@@ -87,3 +87,6 @@ TempPassword123!
 - **Home Town**: Yaoundé (YDE)
 - **Temporary Password**: `TempPassword123!`
 - **Expected Flow**: Login rejected (Account is pending activation, `hasAppAccess: false`)
+
+
+

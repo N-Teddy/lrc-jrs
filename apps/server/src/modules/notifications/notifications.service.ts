@@ -9,7 +9,7 @@ import {
 } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { type FilterQuery, type Model, Types } from 'mongoose';
+import { type Model, type QueryFilter, Types } from 'mongoose';
 import {
   BadRequestAppException,
   NotFoundAppException,
@@ -50,7 +50,7 @@ export class NotificationsService {
     dto: CreateNotificationDto,
     actorId?: string,
   ): Promise<{ deliveredCount: number }> {
-    const query: FilterQuery<UserDocument> = {
+    const query: QueryFilter<UserDocument> = {
       'account.hasAppAccess': true,
       'account.isAccessRevoked': { $ne: true },
       'account.status': { $ne: AccountStatus.REVOKED },
@@ -242,7 +242,7 @@ export class NotificationsService {
     const limit = Math.min(50, Math.max(1, Number(queryDto.limit) || 20));
     const skip = (page - 1) * limit;
 
-    const filter: FilterQuery<NotificationDocument> = { recipientId: userId };
+    const filter: QueryFilter<NotificationDocument> = { recipientId: userId };
     if (queryDto.unreadOnly) {
       filter.read = false;
     }
