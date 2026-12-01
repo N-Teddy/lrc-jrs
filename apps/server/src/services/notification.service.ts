@@ -9,11 +9,15 @@ export class NotificationService {
   private strategies: Map<string, NotificationStrategy> = new Map();
 
   constructor(
-    private readonly emailService: EmailService,
-    private readonly whatsappService: WhatsAppService,
+    private readonly emailService?: EmailService,
+    private readonly whatsappService?: WhatsAppService,
   ) {
-    this.strategies.set(this.emailService.channel, this.emailService);
-    this.strategies.set(this.whatsappService.channel, this.whatsappService);
+    if (this.emailService?.channel) {
+      this.strategies.set(this.emailService.channel, this.emailService);
+    }
+    if (this.whatsappService?.channel) {
+      this.strategies.set(this.whatsappService.channel, this.whatsappService);
+    }
   }
 
   async sendNotification(
