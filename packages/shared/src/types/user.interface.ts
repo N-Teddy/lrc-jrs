@@ -65,7 +65,6 @@ export interface ILoginResponse {
   expiresIn?: number;
   requiresPasswordChange?: boolean;
   setupToken?: string;
-  message?: string;
   user: IAuthUser;
 }
 
@@ -74,19 +73,16 @@ export interface IForgotPasswordResponse {
   channel?: string;
   maskedDestination?: string;
   expiresInMinutes?: number;
-  message: string;
 }
 
 export interface IVerifyResetCodeResponse {
   valid: boolean;
   resetToken: string;
   expiresInMinutes: number;
-  message: string;
 }
 
 export interface IResetPasswordResponse {
   success: boolean;
-  message: string;
 }
 
 export interface IRefreshTokenResponse {

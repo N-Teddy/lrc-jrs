@@ -1,5 +1,4 @@
 import {
-  toast,
   useAuth,
   useCreateMemberMutation,
   useDeleteMemberMutation,
@@ -129,11 +128,6 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
         homeTownId: activeTownId || undefined,
       });
     }
-    toast.success(
-      t('members:memberCreatedSuccess', {
-        defaultValue: 'Member profile registered successfully',
-      }),
-    );
   };
 
   const handleUpdateMember = async (
@@ -141,20 +135,10 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
     dto: IUpdateMemberDto | FormData,
   ) => {
     await updateMemberMutation.mutateAsync({ id, dto });
-    toast.success(
-      t('members:memberUpdatedSuccess', {
-        defaultValue: 'Member profile updated successfully',
-      }),
-    );
   };
 
   const handleConfirmDelete = async (id: string) => {
     await deleteMemberMutation.mutateAsync(id);
-    toast.success(
-      t('members:memberDeletedSuccess', {
-        defaultValue: 'Member profile deleted successfully',
-      }),
-    );
     if (selectedMember?.id === id) {
       setSelectedMember(null);
     }

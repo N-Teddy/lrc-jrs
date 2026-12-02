@@ -92,6 +92,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
         {
           identifier: trimmed,
         },
+        { skipSuccessToast: true },
       );
 
       const effectiveChannel =

@@ -1,9 +1,4 @@
-import {
-  ErrorService,
-  toast,
-  useTransferTownMutation,
-  useTranslation,
-} from '@jrs/client-core';
+import { useTransferTownMutation, useTranslation } from '@jrs/client-core';
 import type { ITown, IUser } from '@jrs/shared';
 import { ArrowsLeftRight, WarningCircle, X } from '@phosphor-icons/react';
 import type React from 'react';
@@ -130,12 +125,9 @@ export const InitiateTransferModal: React.FC<InitiateTransferModalProps> = ({
           reason: transferReason.trim() || undefined,
         },
       });
-      toast.success(
-        t('transfers:modal.success', 'Member transfer initiated successfully.'),
-      );
       onClose();
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 

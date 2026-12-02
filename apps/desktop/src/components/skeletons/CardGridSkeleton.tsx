@@ -18,7 +18,7 @@ export const CardGridSkeleton: React.FC<CardGridSkeletonProps> = ({
           {Array.from({ length: cardCount }, (_, i) => (
             <div
               key={i}
-              className="rounded-xl bg-white border border-[#e8e1dd] p-5 flex flex-col justify-between shadow-2xs min-h-[220px]"
+              className="rounded-sm bg-white border border-[#e8e1dd] p-5 flex flex-col justify-between shadow-2xs min-h-[220px]"
             >
               {/* Card Header */}
               <div>
@@ -56,7 +56,7 @@ export const CardGridSkeleton: React.FC<CardGridSkeletonProps> = ({
 
         {/* Bottom Pagination Control Skeleton */}
         {showPagination && (
-          <div className="bg-white rounded-xl border border-[#e8e1dd] px-4 py-3 flex items-center justify-between">
+          <div className="bg-white rounded-sm border border-[#e8e1dd] px-4 py-3 flex items-center justify-between">
             <Skeleton width={160} height={14} />
             <div className="flex items-center gap-1.5">
               <Skeleton width={32} height={32} borderRadius={6} />

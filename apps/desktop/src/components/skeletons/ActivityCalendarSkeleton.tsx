@@ -5,7 +5,7 @@ import { AppSkeletonTheme } from './AppSkeletonTheme';
 export const ActivityCalendarSkeleton: React.FC = () => {
   return (
     <AppSkeletonTheme>
-      <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs overflow-hidden flex flex-col">
+      <div className="bg-white rounded-sm border border-[#e8e1dd] shadow-xs overflow-hidden flex flex-col">
         {/* Calendar Navigation Header */}
         <div className="p-4 border-b border-[#e8e1dd] flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#faf2ee]/30">
           <div className="flex items-center gap-3">

@@ -44,7 +44,7 @@ export const MemberStatsOverview: React.FC<MemberStatsOverviewProps> = ({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       {/* 1. Total Registered */}
-      <div className="bg-white p-5 rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
@@ -72,7 +72,7 @@ export const MemberStatsOverview: React.FC<MemberStatsOverviewProps> = ({
       </div>
 
       {/* 2. Youth Age Range (18–30) */}
-      <div className="bg-white p-5 rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
@@ -98,7 +98,7 @@ export const MemberStatsOverview: React.FC<MemberStatsOverviewProps> = ({
       </div>
 
       {/* 3. Leadership Contacts */}
-      <div className="bg-white p-5 rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
@@ -136,7 +136,7 @@ export const MemberStatsOverview: React.FC<MemberStatsOverviewProps> = ({
       </div>
 
       {/* 4. Portal Accounts */}
-      <div className="bg-white p-5 rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">

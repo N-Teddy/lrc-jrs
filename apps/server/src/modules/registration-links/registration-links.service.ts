@@ -7,6 +7,9 @@ import {
   type IUser,
   isJrAgeEligible,
   JR_AGE_RANGE,
+  type OperationResult,
+  operationResult,
+  SuccessCode,
   UserRole,
 } from '@jrs/shared';
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -75,7 +78,7 @@ export class RegistrationLinksService {
   async createLink(
     dto: CreateRegistrationLinkDto,
     currentUser: IAuthUser,
-  ): Promise<IRegistrationLink> {
+  ): Promise<OperationResult<IRegistrationLink>> {
     // Determine target town
     const targetTownId =
       currentUser.role === UserRole.AP && dto.homeTownId
@@ -134,30 +137,33 @@ export class RegistrationLinksService {
 
     const populatedTown = link.homeTownId as unknown as TownDocument;
 
-    return {
-      id: link._id.toString(),
-      token: link.token,
-      title: link.title,
-      homeTownId: link.homeTownId._id
-        ? link.homeTownId._id.toString()
-        : link.homeTownId.toString(),
-      homeTown: populatedTown?.name
-        ? {
-            id: populatedTown._id.toString(),
-            name: populatedTown.name,
-            code: populatedTown.code,
-            activePcCount: 0,
-          }
-        : undefined,
-      createdBy: link.createdBy.toString(),
-      expiresAt: link.expiresAt.toISOString(),
-      isActive: link.isActive,
-      usageCount: link.usageCount,
-      maxUses: link.maxUses,
-      customMessage: link.customMessage,
-      createdAt: (link as any).createdAt?.toISOString(),
-      updatedAt: (link as any).updatedAt?.toISOString(),
-    };
+    return operationResult(
+      {
+        id: link._id.toString(),
+        token: link.token,
+        title: link.title,
+        homeTownId: link.homeTownId._id
+          ? link.homeTownId._id.toString()
+          : link.homeTownId.toString(),
+        homeTown: populatedTown?.name
+          ? {
+              id: populatedTown._id.toString(),
+              name: populatedTown.name,
+              code: populatedTown.code,
+              activePcCount: 0,
+            }
+          : undefined,
+        createdBy: link.createdBy.toString(),
+        expiresAt: link.expiresAt.toISOString(),
+        isActive: link.isActive,
+        usageCount: link.usageCount,
+        maxUses: link.maxUses,
+        customMessage: link.customMessage,
+        createdAt: (link as any).createdAt?.toISOString(),
+        updatedAt: (link as any).updatedAt?.toISOString(),
+      },
+      SuccessCode.INTAKE_LINK_CREATED,
+    );
   }
 
   /**
@@ -228,7 +234,7 @@ export class RegistrationLinksService {
   async deactivateLink(
     linkId: string,
     currentUser: IAuthUser,
-  ): Promise<{ success: boolean; message: string }> {
+  ): Promise<OperationResult<{ success: boolean }>> {
     const link = await this.linkModel.findById(linkId).exec();
     if (!link) {
       throw new NotFoundAppException(ErrorCode.INTAKE_LINK_NOT_FOUND);
@@ -260,10 +266,12 @@ export class RegistrationLinksService {
       actorName: currentUser.fullName,
     } satisfies RegistrationLinkDeactivatedEvent);
 
-    return {
-      success: true,
-      message: 'Registration link deactivated successfully.',
-    };
+    return operationResult(
+      {
+        success: true,
+      },
+      SuccessCode.INTAKE_LINK_DEACTIVATED,
+    );
   }
 
   /**
@@ -316,13 +324,14 @@ export class RegistrationLinksService {
     token: string,
     dto: PublicSubmitMemberDto,
     file?: Express.Multer.File,
-  ): Promise<{
-    success: boolean;
-    referenceCode: string;
-    fullName: string;
-    memberId: string;
-    message: string;
-  }> {
+  ): Promise<
+    OperationResult<{
+      success: boolean;
+      referenceCode: string;
+      fullName: string;
+      memberId: string;
+    }>
+  > {
     const link = await this.linkModel.findOne({ token }).exec();
     if (!link) {
       throw new NotFoundAppException(ErrorCode.INTAKE_LINK_NOT_FOUND);
@@ -463,14 +472,15 @@ export class RegistrationLinksService {
       townId: effectiveTownId.toString(),
     } satisfies IntakeSubmittedEvent);
 
-    return {
-      success: true,
-      referenceCode,
-      fullName: newMember.fullName,
-      memberId: newMember._id.toString(),
-      message:
-        'Your profile has been successfully submitted and is awaiting leader review.',
-    };
+    return operationResult(
+      {
+        success: true,
+        referenceCode,
+        fullName: newMember.fullName,
+        memberId: newMember._id.toString(),
+      },
+      SuccessCode.INTAKE_SUBMITTED,
+    );
   }
 
   /**
@@ -518,7 +528,7 @@ export class RegistrationLinksService {
     memberId: string,
     dto: ReviewMemberDto,
     currentUser: IAuthUser,
-  ): Promise<{ success: boolean; message: string; member: IUser }> {
+  ): Promise<OperationResult<{ success: boolean; member: IUser }>> {
     const member = await this.userModel
       .findById(memberId)
       .populate('homeTownId')
@@ -656,11 +666,13 @@ export class RegistrationLinksService {
         actorName: currentUser.fullName,
       } satisfies IntakeApprovedEvent);
 
-      return {
-        success: true,
-        message: `Member ${member.fullName} has been approved.`,
-        member: this.mapUser(member),
-      };
+      return operationResult(
+        {
+          success: true,
+          member: this.mapUser(member),
+        },
+        SuccessCode.INTAKE_APPROVED,
+      );
     } else {
       member.intakeStatus = IntakeStatus.REJECTED;
       if (dto.notes) {
@@ -686,11 +698,13 @@ export class RegistrationLinksService {
         actorName: currentUser.fullName,
       } satisfies IntakeRejectedEvent);
 
-      return {
-        success: true,
-        message: `Member submission for ${member.fullName} has been rejected.`,
-        member: this.mapUser(member),
-      };
+      return operationResult(
+        {
+          success: true,
+          member: this.mapUser(member),
+        },
+        SuccessCode.INTAKE_REJECTED,
+      );
     }
   }
 }

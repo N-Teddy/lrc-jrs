@@ -55,11 +55,11 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
 
         {/* Right Controls: Period Filter & Legend */}
         <div className="flex flex-col sm:items-end gap-2.5">
-          <div className="flex items-center bg-slate-50 p-1 rounded-xl border border-slate-150 text-xs font-bold">
+          <div className="flex items-center bg-slate-50 p-1 rounded-sm border border-slate-150 text-xs font-bold">
             <button
               type="button"
               onClick={() => onPeriodChange('month')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-sm transition-all cursor-pointer ${
                 period === 'month'
                   ? 'bg-white text-emerald-700 shadow-xs'
                   : 'text-slate-500 hover:text-slate-900'
@@ -70,7 +70,7 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
             <button
               type="button"
               onClick={() => onPeriodChange('quarter')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-sm transition-all cursor-pointer ${
                 period === 'quarter'
                   ? 'bg-white text-emerald-700 shadow-xs'
                   : 'text-slate-500 hover:text-slate-900'
@@ -81,7 +81,7 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
             <button
               type="button"
               onClick={() => onPeriodChange('year')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-sm transition-all cursor-pointer ${
                 period === 'year'
                   ? 'bg-white text-emerald-700 shadow-xs'
                   : 'text-slate-500 hover:text-slate-900'

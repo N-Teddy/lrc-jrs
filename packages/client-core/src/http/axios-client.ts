@@ -2,6 +2,7 @@ import {
   type ApiErrorResponse,
   type ApiResponse,
   ErrorCode,
+  SuccessCode,
 } from '@jrs/shared';
 import axios, {
   type AxiosInstance,
@@ -15,8 +16,13 @@ import { ApiError } from './api-error';
 declare module 'axios' {
   export interface AxiosRequestConfig {
     skipToast?: boolean;
+    skipSuccessToast?: boolean;
+    skipErrorToast?: boolean;
   }
 }
+
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const SUCCESS_CODES = new Set<string>(Object.values(SuccessCode));
 
 export interface HttpServiceConfig {
   baseUrl: string;
@@ -202,6 +208,17 @@ export class HttpService {
           body.success === true &&
           'data' in body
         ) {
+          const successCode = body.successCode;
+          const method = response.config.method?.toUpperCase() ?? '';
+          if (
+            successCode &&
+            SUCCESS_CODES.has(successCode) &&
+            MUTATING_METHODS.has(method) &&
+            !response.config.skipToast &&
+            !response.config.skipSuccessToast
+          ) {
+            ErrorService.handleSuccess(successCode);
+          }
           return body.data as never;
         }
         return response.data;
@@ -252,7 +269,10 @@ export class HttpService {
               resolvedErrorCode,
               errBody?.details,
             );
-            if (!originalRequest?.skipToast) {
+            if (
+              !originalRequest?.skipToast &&
+              !originalRequest?.skipErrorToast
+            ) {
               ErrorService.handle(apiError);
             }
             throw apiError;
@@ -303,7 +323,7 @@ export class HttpService {
           errBody?.details,
         );
 
-        if (!error.config?.skipToast) {
+        if (!error.config?.skipToast && !error.config?.skipErrorToast) {
           ErrorService.handle(apiError);
         }
 

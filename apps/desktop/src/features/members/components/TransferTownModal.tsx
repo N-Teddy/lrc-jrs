@@ -1,6 +1,4 @@
 import {
-  ErrorService,
-  toast,
   useTownsQuery,
   useTransferTownMutation,
   useTranslation,
@@ -104,12 +102,9 @@ export const TransferTownModal: React.FC<TransferTownModalProps> = ({
           reason: reason.trim() || undefined,
         },
       });
-      toast.success(
-        t('members:transferModal.success', 'Member transferred successfully.'),
-      );
       onClose();
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 

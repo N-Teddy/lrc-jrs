@@ -163,9 +163,9 @@ export function CustomSelect<T extends string = string>({
       : 'bg-[#faf2ee] hover:bg-[#f4ece9] border-[#e8e1dd] hover:border-[#ddc0b7]';
 
   const sizeStyles = {
-    sm: 'h-8 px-2.5 text-xs rounded-md',
-    md: 'h-10 px-3.5 text-xs rounded-md',
-    lg: 'h-11 px-4 text-sm rounded-md',
+    sm: 'h-8 px-2.5 text-xs rounded-sm',
+    md: 'h-10 px-3.5 text-xs rounded-sm',
+    lg: 'h-11 px-4 text-sm rounded-sm',
   }[size];
 
   const renderDropdownContent = () => (
@@ -194,7 +194,7 @@ export function CustomSelect<T extends string = string>({
                 : 'top-[calc(100%+4px)]'
             } min-w-[210px] w-full`
           : ''
-      } max-h-64 overflow-y-auto bg-white rounded-md border border-[#e8e1dd] shadow-2xl p-1 animate-in fade-in zoom-in-95 duration-100 focus:outline-none ${menuClassName}`}
+      } max-h-64 overflow-y-auto bg-white rounded-sm border border-[#e8e1dd] shadow-2xl p-1 animate-in fade-in zoom-in-95 duration-100 focus:outline-none ${menuClassName}`}
     >
       {options.map((option) => {
         const isSelected = option.value === value;
@@ -210,7 +210,7 @@ export function CustomSelect<T extends string = string>({
             style={{
               paddingLeft: level > 0 ? `${level * 16 + 10}px` : undefined,
             }}
-            className={`w-full text-left flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition-all ${
+            className={`w-full text-left flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-sm text-xs font-semibold cursor-pointer transition-all ${
               option.disabled
                 ? 'opacity-40 cursor-not-allowed text-[#8a726a]'
                 : isSelected

@@ -111,10 +111,14 @@ export function AuthProvider({ children, storage, http }: AuthProviderProps) {
 
   const signIn = useCallback(
     async (identifier: string, password: string): Promise<ILoginResponse> => {
-      const res = await http.post<ILoginResponse>('/auth/login', {
-        identifier,
-        password,
-      });
+      const res = await http.post<ILoginResponse>(
+        '/auth/login',
+        {
+          identifier,
+          password,
+        },
+        { skipSuccessToast: true },
+      );
 
       if (res.accessToken) {
         await storage.setItem('jrs_access_token', res.accessToken);
@@ -142,7 +146,11 @@ export function AuthProvider({ children, storage, http }: AuthProviderProps) {
     try {
       const refreshToken = await storage.getItem('jrs_refresh_token');
       await http
-        .post('/auth/logout', { refreshToken: refreshToken || undefined })
+        .post(
+          '/auth/logout',
+          { refreshToken: refreshToken || undefined },
+          { skipToast: true },
+        )
         .catch(() => {});
     } finally {
       await storage.removeItem('jrs_access_token');

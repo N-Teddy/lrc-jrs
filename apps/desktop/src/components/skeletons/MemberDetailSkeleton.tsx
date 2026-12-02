@@ -13,7 +13,7 @@ export const MemberDetailSkeleton: React.FC = () => {
         </div>
 
         {/* Member Profile Hero Banner Card */}
-        <div className="bg-white rounded-2xl border border-[#e8e1dd] p-6 shadow-xs flex flex-col gap-6">
+        <div className="bg-white rounded-sm border border-[#e8e1dd] p-6 shadow-xs flex flex-col gap-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#f4ece9]">
             {/* Identity */}
             <div className="flex items-center gap-5">
@@ -41,7 +41,7 @@ export const MemberDetailSkeleton: React.FC = () => {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="p-3.5 rounded-xl bg-[#faf2ee]/50 border border-[#e8e1dd] flex flex-col gap-1.5"
+                className="p-3.5 rounded-sm bg-[#faf2ee]/50 border border-[#e8e1dd] flex flex-col gap-1.5"
               >
                 <Skeleton width={90} height={12} />
                 <Skeleton width={50} height={22} />
@@ -61,7 +61,7 @@ export const MemberDetailSkeleton: React.FC = () => {
         {/* Details Panels (2 Columns) */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Personal Info Card */}
-          <div className="bg-white rounded-xl border border-[#e8e1dd] p-6 shadow-xs flex flex-col gap-5">
+          <div className="bg-white rounded-sm border border-[#e8e1dd] p-6 shadow-xs flex flex-col gap-5">
             <div className="flex items-center justify-between pb-3 border-b border-[#f4ece9]">
               <Skeleton width={140} height={18} />
               <Skeleton width={20} height={20} borderRadius={4} />
@@ -77,7 +77,7 @@ export const MemberDetailSkeleton: React.FC = () => {
           </div>
 
           {/* Community & System Card */}
-          <div className="bg-white rounded-xl border border-[#e8e1dd] p-6 shadow-xs flex flex-col gap-5">
+          <div className="bg-white rounded-sm border border-[#e8e1dd] p-6 shadow-xs flex flex-col gap-5">
             <div className="flex items-center justify-between pb-3 border-b border-[#f4ece9]">
               <Skeleton width={150} height={18} />
               <Skeleton width={20} height={20} borderRadius={4} />

@@ -77,7 +77,7 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
       <div className="fixed inset-0" onClick={onClose} />
 
       {/* Centered Modal Card */}
-      <div className="relative w-full max-w-lg bg-white rounded-xl shadow-2xl border border-[#e8e1dd] overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-150 z-10">
+      <div className="relative w-full max-w-lg bg-white rounded-md shadow-2xl border border-[#e8e1dd] overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-150 z-10">
         {/* Header */}
         <div className="px-5 py-4 bg-gradient-to-r from-[#faf6f4] to-[#faf2ee] border-b border-[#e8e1dd] flex items-center justify-between">
           <div className="flex items-center gap-3">

@@ -12,7 +12,7 @@ export const AppSkeletonTheme: React.FC<AppSkeletonThemeProps> = ({
     <SkeletonTheme
       baseColor="#f4ece9"
       highlightColor="#fdfbf9"
-      borderRadius="0.5rem"
+      borderRadius="0.25rem"
       duration={1.5}
     >
       {children}

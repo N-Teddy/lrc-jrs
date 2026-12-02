@@ -144,10 +144,7 @@ export function useChangeTownPcMutation() {
 
   return useMutation({
     mutationFn: (dto: IChangeTownPcDto) =>
-      http.post<{ message: string; newPc: IUser; outgoingPc?: IUser }>(
-        '/users/change-pc',
-        dto,
-      ),
+      http.post<{ newPc: IUser; outgoingPc?: IUser }>('/users/change-pc', dto),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
       queryClient.invalidateQueries({ queryKey: ['users', 'stats'] });

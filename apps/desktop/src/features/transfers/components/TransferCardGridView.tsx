@@ -225,7 +225,7 @@ export const TransferCardGridView: React.FC<TransferCardGridViewProps> = ({
 
       {/* Pagination Footer */}
       {totalPages > 1 && (
-        <div className="p-4 bg-white rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8a726a]">
+        <div className="p-4 bg-white rounded-sm border border-[#e8e1dd] shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8a726a]">
           <div>
             {t('common:showingTransfers', { count: transfers.length, total }) ||
               `Showing ${transfers.length} of ${total} recorded relocations`}

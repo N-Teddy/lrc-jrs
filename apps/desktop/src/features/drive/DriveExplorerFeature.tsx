@@ -1,5 +1,4 @@
 import {
-  ErrorService,
   type IDriveFileVaultItem,
   type IDriveFolderOption,
   toast,
@@ -717,12 +716,11 @@ export const DriveExplorerFeature: React.FC = () => {
       }
 
       await uploadStandaloneMutation.mutateAsync({ formData });
-      toast.success('Files uploaded to Google Drive successfully.');
       setIsUploadModalOpen(false);
       setUploadFiles([]);
       setUploadSummary('');
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     } finally {
       setIsUploading(false);
     }
@@ -748,7 +746,6 @@ export const DriveExplorerFeature: React.FC = () => {
         if (created?.id) {
           setSelectedFolderId(created.id);
         }
-        toast.success('Folder created successfully.');
       } else if (
         folderModalState?.mode === 'rename' &&
         folderModalState.folder
@@ -757,12 +754,11 @@ export const DriveExplorerFeature: React.FC = () => {
           id: folderModalState.folder.id,
           name,
         });
-        toast.success('Folder renamed successfully.');
       }
       setFolderModalState(null);
       setFolderNameInput('');
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     } finally {
       setIsFolderSubmitting(false);
     }

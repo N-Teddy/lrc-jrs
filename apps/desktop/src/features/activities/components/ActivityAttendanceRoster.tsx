@@ -1,5 +1,4 @@
 import {
-  ErrorService,
   toast,
   useAttendanceQuery,
   useAuth,
@@ -139,16 +138,10 @@ export const ActivityAttendanceRoster: React.FC<
         activityId: activity.id,
         reason: lockReason.trim() || 'Roll call finalized',
       });
-      toast.success(
-        t(
-          'attendance:lockSuccess',
-          'Attendance finalized and locked successfully',
-        ),
-      );
       setIsLockModalOpen(false);
       setLockReason('');
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 
@@ -159,13 +152,10 @@ export const ActivityAttendanceRoster: React.FC<
         activityId: activity.id,
         reason: unlockReason.trim(),
       });
-      toast.success(
-        t('attendance:unlockSuccess', 'Attendance unlocked via AP override'),
-      );
       setIsUnlockModalOpen(false);
       setLockReason('');
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 
@@ -521,14 +511,8 @@ export const ActivityAttendanceRoster: React.FC<
         },
       });
       setInitialSnapshot(currentSnapshot);
-      toast.success(
-        t(
-          'activities:attendance.savedSuccess',
-          'Attendance recorded and synchronized successfully.',
-        ),
-      );
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 
@@ -944,7 +928,7 @@ export const ActivityAttendanceRoster: React.FC<
         </div>
 
         {/* Tab Actions Toolbar & Content Container */}
-        <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs overflow-hidden flex flex-col">
+        <div className="bg-white rounded-sm border border-[#e8e1dd] shadow-xs overflow-hidden flex flex-col">
           <div className="p-4 bg-[#faf2ee] flex flex-wrap items-center justify-between gap-3">
             {activeTab === 'members' ? (
               <div className="flex flex-wrap items-center gap-2.5 w-full justify-between">
@@ -1460,7 +1444,7 @@ export const ActivityAttendanceRoster: React.FC<
       {/* Add Guest Modal */}
       {isAddGuestModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#23201e]/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-2xl max-w-md w-full overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-white rounded-md border border-[#e8e1dd] shadow-2xl max-w-md w-full overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-5 flex items-center justify-between border-b border-[#f4ece9] bg-[#faf8f6]/50">
               <h3 className="font-bold text-base text-[#1e1b19]">
                 {t('attendance:guest.addGuest')}
@@ -1567,7 +1551,7 @@ export const ActivityAttendanceRoster: React.FC<
       {/* Custom Lock Attendance Modal */}
       {isLockModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#1e1b19]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-white rounded-xl border border-[#e8e1dd] shadow-2xl overflow-hidden flex flex-col">
+          <div className="w-full max-w-md bg-white rounded-md border border-[#e8e1dd] shadow-2xl overflow-hidden flex flex-col">
             <div className="p-6 border-b border-[#f4ece9] flex items-start justify-between bg-[#fffbf9]">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-xl bg-[#fff8e1] border border-[#ffe082] text-[#812901] flex items-center justify-center shrink-0">
@@ -1644,7 +1628,7 @@ export const ActivityAttendanceRoster: React.FC<
       {/* Custom Unlock Attendance Modal */}
       {isUnlockModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#1e1b19]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-white rounded-xl border border-[#e8e1dd] shadow-2xl overflow-hidden flex flex-col">
+          <div className="w-full max-w-md bg-white rounded-md border border-[#e8e1dd] shadow-2xl overflow-hidden flex flex-col">
             <div className="p-6 border-b border-[#f4ece9] flex items-start justify-between bg-[#fffbf9]">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-xl bg-[#fff2ee] border border-[#ffdbcf] text-[#b85028] flex items-center justify-center shrink-0">

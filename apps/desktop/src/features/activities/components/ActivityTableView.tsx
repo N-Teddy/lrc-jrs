@@ -172,7 +172,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
   }
 
   return (
-    <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs overflow-hidden flex flex-col">
+    <div className="bg-white rounded-sm border border-[#e8e1dd] shadow-xs overflow-hidden flex flex-col">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>

@@ -27,7 +27,7 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md bg-white rounded-2xl border border-[#e8e1dd] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-150"
+        className="relative w-full max-w-md bg-white rounded-md border border-[#e8e1dd] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Decorative Header */}
@@ -43,7 +43,7 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
 
           {/* Glowing Icon Badge */}
           <div className="relative mb-3">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#b85028] to-[#963c19] text-white flex items-center justify-center shadow-lg shadow-[#b85028]/25 ring-4 ring-[#ffdbcf]/50">
+            <div className="w-16 h-16 rounded-sm bg-gradient-to-br from-[#b85028] to-[#963c19] text-white flex items-center justify-center shadow-lg shadow-[#b85028]/25 ring-4 ring-[#ffdbcf]/50">
               <RocketLaunch size={30} weight="fill" />
             </div>
             <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-amber-400 text-amber-950 flex items-center justify-center shadow-xs">
@@ -78,7 +78,7 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
               )}
           </p>
 
-          <div className="p-3.5 rounded-xl bg-[#faf2ee] border border-[#e8e1dd] text-[11px] text-[#8a726a] text-left flex items-start gap-2.5">
+          <div className="p-3.5 rounded-sm bg-[#faf2ee] border border-[#e8e1dd] text-[11px] text-[#8a726a] text-left flex items-start gap-2.5">
             <Sparkle
               size={16}
               weight="fill"
@@ -96,7 +96,7 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-full h-10 rounded-xl bg-[#b85028] hover:bg-[#a44520] active:scale-[0.99] text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center"
+              className="w-full h-10 rounded-sm bg-[#b85028] hover:bg-[#a44520] active:scale-[0.99] text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center"
             >
               {t('common:close', 'Got It')}
             </button>

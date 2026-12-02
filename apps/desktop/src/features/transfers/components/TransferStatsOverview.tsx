@@ -40,7 +40,7 @@ export const TransferStatsOverview: React.FC<TransferStatsOverviewProps> = ({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       {/* 1. Total Relocations */}
-      <div className="bg-white p-5 rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
@@ -68,7 +68,7 @@ export const TransferStatsOverview: React.FC<TransferStatsOverviewProps> = ({
       </div>
 
       {/* 2. Inbound to Current Hub */}
-      <div className="bg-white p-5 rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
@@ -102,7 +102,7 @@ export const TransferStatsOverview: React.FC<TransferStatsOverviewProps> = ({
       </div>
 
       {/* 3. Outbound from Current Hub */}
-      <div className="bg-white p-5 rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
@@ -136,7 +136,7 @@ export const TransferStatsOverview: React.FC<TransferStatsOverviewProps> = ({
       </div>
 
       {/* 4. Transferred Members */}
-      <div className="bg-white p-5 rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">

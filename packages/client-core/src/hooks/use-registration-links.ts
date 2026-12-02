@@ -60,7 +60,7 @@ export function useDeactivateRegistrationLinkMutation() {
 
   return useMutation({
     mutationFn: (id: string) =>
-      http.delete<{ success: boolean; message: string }>(
+      http.delete<{ success: boolean }>(
         `/registration-links/${encodeURIComponent(id)}`,
       ),
     onSuccess: () => {
@@ -101,7 +101,6 @@ export function useReviewMemberMutation() {
     }) =>
       http.patch<{
         success: boolean;
-        message: string;
         member: IUser;
       }>(`/registration-links/review/${encodeURIComponent(memberId)}`, dto),
     onSuccess: () => {

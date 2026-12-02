@@ -190,7 +190,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Profile Dropdown Menu */}
           {isProfileMenuOpen && (
-            <div className="absolute right-0 top-12 z-40 w-64 rounded-xl bg-white border border-[#e8e1dd] shadow-xl p-2 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 top-12 z-40 w-64 rounded-md bg-white border border-[#e8e1dd] shadow-xl p-2 animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-center gap-3 px-2 py-2 border-b border-[#e8e1dd] mb-1">
                 <UserAvatar
                   avatarUrl={user?.avatarUrl}

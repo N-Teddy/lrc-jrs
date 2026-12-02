@@ -1,3 +1,4 @@
+import type { SuccessCode } from '@jrs/shared';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
@@ -89,6 +90,10 @@ export const _assertSuccessParity: ValidateParity<
   typeof successEn,
   typeof successFr
 > = true;
+export const _assertEnglishSuccessCodeCoverage: Record<SuccessCode, string> =
+  successEn;
+export const _assertFrenchSuccessCodeCoverage: Record<SuccessCode, string> =
+  successFr;
 
 export function isDevEnvironment(): boolean {
   try {

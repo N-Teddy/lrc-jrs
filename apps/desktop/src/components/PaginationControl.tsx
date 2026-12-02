@@ -31,7 +31,7 @@ export const PaginationControl: React.FC<PaginationControlProps> = ({
         type="button"
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
-        className={`px-2.5 py-1 rounded-md ${btnBg} border border-[#e8e1dd] text-[#1e1b19] font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer`}
+        className={`px-2.5 py-1 rounded-sm ${btnBg} border border-[#e8e1dd] text-[#1e1b19] font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer`}
       >
         {t('common:prev') || 'Prev'}
       </button>
@@ -42,7 +42,7 @@ export const PaginationControl: React.FC<PaginationControlProps> = ({
         type="button"
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
-        className={`px-2.5 py-1 rounded-md ${btnBg} border border-[#e8e1dd] text-[#1e1b19] font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer`}
+        className={`px-2.5 py-1 rounded-sm ${btnBg} border border-[#e8e1dd] text-[#1e1b19] font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer`}
       >
         {t('common:next') || 'Next'}
       </button>

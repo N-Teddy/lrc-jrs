@@ -128,16 +128,16 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
           identifier,
           code,
         },
+        { skipSuccessToast: true },
       );
 
       if (res.valid && res.resetToken) {
         onCodeVerified(res.resetToken);
       } else {
         setErrorMessage(
-          res.message ||
-            (isFrench
-              ? 'Code de vérification invalide ou expiré.'
-              : 'Invalid or expired verification code.'),
+          isFrench
+            ? 'Code de vérification invalide ou expiré.'
+            : 'Invalid or expired verification code.',
         );
       }
     } catch (err: any) {
@@ -160,9 +160,11 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
     setErrorMessage(null);
 
     try {
-      await http.post<IForgotPasswordResponse>('/auth/forgot-password', {
-        identifier,
-      });
+      await http.post<IForgotPasswordResponse>(
+        '/auth/forgot-password',
+        { identifier },
+        { skipSuccessToast: true },
+      );
 
       setSecondsRemaining(60);
       setResendNotice(

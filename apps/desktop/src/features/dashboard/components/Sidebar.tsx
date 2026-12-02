@@ -470,9 +470,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Logout Confirmation Warning Modal */}
       {isLogoutModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#23201e]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md my-auto bg-white rounded-xl border border-[#e8e1dd] shadow-2xl flex flex-col overflow-hidden">
+          <div className="relative w-full max-w-md my-auto bg-white rounded-md border border-[#e8e1dd] shadow-2xl flex flex-col overflow-hidden">
             {/* Header */}
-            <div className="px-6 py-5 flex items-start justify-between border-b border-[#f4ece9] bg-[#faf8f6]/50 rounded-t-xl">
+            <div className="px-6 py-5 flex items-start justify-between border-b border-[#f4ece9] bg-[#faf8f6]/50 rounded-t-md">
               <div className="flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-lg bg-[#ffdad6] border border-[#ffb4a8] text-[#ba1a1a] flex items-center justify-center shrink-0 shadow-xs">
                   <Warning size={22} weight="fill" />

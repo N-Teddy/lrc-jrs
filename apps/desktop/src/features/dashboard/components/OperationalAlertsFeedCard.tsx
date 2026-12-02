@@ -68,7 +68,7 @@ export const OperationalAlertsFeedCard: React.FC<
 
       <div className="py-3 flex flex-col gap-4 flex-1">
         {/* Visual Diagram: Semi-Circular Operational Health Meter */}
-        <div className="p-3 rounded-xl bg-gradient-to-r from-[#faf2ee]/70 via-white to-[#faf2ee]/70 border border-[#e8e1dd] flex items-center justify-between gap-3">
+        <div className="p-3 rounded-sm bg-gradient-to-r from-[#faf2ee]/70 via-white to-[#faf2ee]/70 border border-[#e8e1dd] flex items-center justify-between gap-3">
           <div className="flex flex-col">
             <span className="text-[10px] font-bold text-[#8a726a] uppercase tracking-wider">
               Indice de Conformité
@@ -127,7 +127,7 @@ export const OperationalAlertsFeedCard: React.FC<
           {alerts.pendingIntakesCount > 0 && (
             <div
               onClick={onNavigateToIntake}
-              className="p-2.5 rounded-xl bg-[#fff5f2] border border-[#ffb59c] flex items-center justify-between gap-2.5 cursor-pointer hover:bg-[#fff2ee] transition-colors"
+              className="p-2.5 rounded-sm bg-[#fff5f2] border border-[#ffb59c] flex items-center justify-between gap-2.5 cursor-pointer hover:bg-[#fff2ee] transition-colors"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <ShieldCheck
@@ -139,7 +139,7 @@ export const OperationalAlertsFeedCard: React.FC<
                   Admissions en attente de validation
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded-md bg-[#b85028] text-white text-[11px] font-bold shrink-0 font-mono">
+              <span className="px-2 py-0.5 rounded-sm bg-[#b85028] text-white text-[11px] font-bold shrink-0 font-mono">
                 {alerts.pendingIntakesCount}
               </span>
             </div>
@@ -147,7 +147,7 @@ export const OperationalAlertsFeedCard: React.FC<
 
           {/* Unsealed Attendance */}
           {alerts.unsealedAttendanceCount > 0 && (
-            <div className="p-2.5 rounded-xl bg-[#faf2ee] border border-[#e8e1dd] flex items-center justify-between gap-2.5">
+            <div className="p-2.5 rounded-sm bg-[#faf2ee] border border-[#e8e1dd] flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2 min-w-0">
                 <LockSimple
                   size={16}
@@ -158,7 +158,7 @@ export const OperationalAlertsFeedCard: React.FC<
                   Registres de présence non scellés
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded-md bg-[#f4ece9] text-[#57423b] text-[11px] font-bold shrink-0 font-mono">
+              <span className="px-2 py-0.5 rounded-sm bg-[#f4ece9] text-[#57423b] text-[11px] font-bold shrink-0 font-mono">
                 {alerts.unsealedAttendanceCount}
               </span>
             </div>
@@ -166,7 +166,7 @@ export const OperationalAlertsFeedCard: React.FC<
 
           {/* Missing Drive Reports */}
           {alerts.missingReportsCount > 0 && (
-            <div className="p-2.5 rounded-xl bg-[#faf2ee] border border-[#e8e1dd] flex items-center justify-between gap-2.5">
+            <div className="p-2.5 rounded-sm bg-[#faf2ee] border border-[#e8e1dd] flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2 min-w-0">
                 <FileText
                   size={16}
@@ -177,7 +177,7 @@ export const OperationalAlertsFeedCard: React.FC<
                   Rapports Drive en attente de dépôt
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded-md bg-[#f4ece9] text-[#57423b] text-[11px] font-bold shrink-0 font-mono">
+              <span className="px-2 py-0.5 rounded-sm bg-[#f4ece9] text-[#57423b] text-[11px] font-bold shrink-0 font-mono">
                 {alerts.missingReportsCount}
               </span>
             </div>

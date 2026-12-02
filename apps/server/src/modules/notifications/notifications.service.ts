@@ -4,7 +4,10 @@ import {
   type INotification,
   type NotificationQueryDto,
   type NotificationResource,
+  type OperationResult,
+  operationResult,
   type RegisterPushTokenDto,
+  SuccessCode,
   UserRole,
 } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
@@ -302,7 +305,7 @@ export class NotificationsService {
   async markAsRead(
     userId: string,
     notificationId: string,
-  ): Promise<INotification> {
+  ): Promise<OperationResult<INotification>> {
     if (!Types.ObjectId.isValid(notificationId)) {
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST, {
         id: notificationId,
@@ -326,29 +329,36 @@ export class NotificationsService {
     const unreadCount = await this.getUnreadCount(userId);
     this.notificationsGateway.emitUnreadCount(userId, unreadCount);
 
-    return {
-      _id: doc._id.toString(),
-      recipientId: doc.recipientId,
-      townId: doc.townId,
-      level: doc.level as INotification['level'],
-      action: doc.action as INotification['action'],
-      titleKey: doc.titleKey,
-      titleParams: doc.titleParams as
-        | Record<string, string | number>
-        | undefined,
-      bodyKey: doc.bodyKey,
-      bodyParams: doc.bodyParams as Record<string, string | number> | undefined,
-      resource: doc.resource as unknown as NotificationResource | undefined,
-      read: doc.read,
-      readAt: doc.readAt?.toISOString(),
-      createdAt: doc.createdAt?.toISOString() || new Date().toISOString(),
-    };
+    return operationResult(
+      {
+        _id: doc._id.toString(),
+        recipientId: doc.recipientId,
+        townId: doc.townId,
+        level: doc.level as INotification['level'],
+        action: doc.action as INotification['action'],
+        titleKey: doc.titleKey,
+        titleParams: doc.titleParams as
+          | Record<string, string | number>
+          | undefined,
+        bodyKey: doc.bodyKey,
+        bodyParams: doc.bodyParams as
+          | Record<string, string | number>
+          | undefined,
+        resource: doc.resource as unknown as NotificationResource | undefined,
+        read: doc.read,
+        readAt: doc.readAt?.toISOString(),
+        createdAt: doc.createdAt?.toISOString() || new Date().toISOString(),
+      },
+      SuccessCode.NOTIFICATION_MARKED_READ,
+    );
   }
 
   /**
    * Mark all unread notifications as read for current user
    */
-  async markAllAsRead(userId: string): Promise<{ modifiedCount: number }> {
+  async markAllAsRead(
+    userId: string,
+  ): Promise<OperationResult<{ modifiedCount: number }>> {
     const res = await this.notificationModel
       .updateMany(
         { recipientId: userId, read: false },
@@ -358,7 +368,10 @@ export class NotificationsService {
 
     this.notificationsGateway.emitUnreadCount(userId, 0);
 
-    return { modifiedCount: res.modifiedCount };
+    return operationResult(
+      { modifiedCount: res.modifiedCount },
+      SuccessCode.NOTIFICATIONS_ALL_MARKED_READ,
+    );
   }
 
   /**
@@ -367,7 +380,7 @@ export class NotificationsService {
   async registerPushToken(
     userId: string,
     dto: RegisterPushTokenDto,
-  ): Promise<{ success: boolean }> {
+  ): Promise<OperationResult<{ success: boolean }>> {
     if (
       !dto.token ||
       !this.pushNotificationService.isExpoPushToken(dto.token)
@@ -399,7 +412,10 @@ export class NotificationsService {
       })
       .exec();
 
-    return { success: true };
+    return operationResult(
+      { success: true },
+      SuccessCode.PUSH_TOKEN_REGISTERED,
+    );
   }
 
   /**
@@ -408,14 +424,14 @@ export class NotificationsService {
   async removePushToken(
     userId: string,
     token: string,
-  ): Promise<{ success: boolean }> {
+  ): Promise<OperationResult<{ success: boolean }>> {
     await this.userModel
       .findByIdAndUpdate(new Types.ObjectId(userId), {
         $pull: { pushTokens: { token } },
       })
       .exec();
 
-    return { success: true };
+    return operationResult({ success: true }, SuccessCode.PUSH_TOKEN_REMOVED);
   }
 
   /**

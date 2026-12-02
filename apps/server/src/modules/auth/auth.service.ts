@@ -1,5 +1,5 @@
 import * as crypto from 'node:crypto';
-import { ErrorCode } from '@jrs/shared';
+import { ErrorCode, operationResult, SuccessCode } from '@jrs/shared';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { JwtService } from '@nestjs/jwt';
@@ -156,13 +156,14 @@ export class AuthService {
           { expiresIn: '15m' },
         );
 
-        return {
-          requiresPasswordChange: true,
-          setupToken,
-          user: this.formatUserResponse(user),
-          message:
-            'Temporary password verified. Please create your permanent password.',
-        };
+        return operationResult(
+          {
+            requiresPasswordChange: true,
+            setupToken,
+            user: this.formatUserResponse(user),
+          },
+          SuccessCode.AUTH_TEMP_PASSWORD_VERIFIED,
+        );
       }
     }
 
@@ -181,13 +182,16 @@ export class AuthService {
       user._id as Types.ObjectId,
     );
 
-    return {
-      accessToken,
-      refreshToken,
-      expiresIn: 604800, // 7 days
-      requiresPasswordChange: false,
-      user: this.formatUserResponse(user),
-    };
+    return operationResult(
+      {
+        accessToken,
+        refreshToken,
+        expiresIn: 604800, // 7 days
+        requiresPasswordChange: false,
+        user: this.formatUserResponse(user),
+      },
+      SuccessCode.AUTH_LOGIN_SUCCESS,
+    );
   }
 
   /**
@@ -232,13 +236,15 @@ export class AuthService {
       user._id as Types.ObjectId,
     );
 
-    return {
-      accessToken,
-      refreshToken,
-      expiresIn: 604800,
-      user: this.formatUserResponse(user),
-      message: 'Your permanent password has been set successfully.',
-    };
+    return operationResult(
+      {
+        accessToken,
+        refreshToken,
+        expiresIn: 604800,
+        user: this.formatUserResponse(user),
+      },
+      SuccessCode.AUTH_SETUP_COMPLETED,
+    );
   }
 
   /**
@@ -291,11 +297,14 @@ export class AuthService {
 
     const accessToken = this.generateAccessToken(user);
 
-    return {
-      accessToken,
-      refreshToken: newRawToken,
-      expiresIn: 604800,
-    };
+    return operationResult(
+      {
+        accessToken,
+        refreshToken: newRawToken,
+        expiresIn: 604800,
+      },
+      SuccessCode.AUTH_TOKEN_REFRESHED,
+    );
   }
 
   /**
@@ -334,7 +343,7 @@ export class AuthService {
       await this.refreshTokenModel.updateMany({ userId }, { isRevoked: true });
     }
 
-    return { message: 'Logged out successfully' };
+    return operationResult({ success: true }, SuccessCode.AUTH_LOGOUT_SUCCESS);
   }
 
   /**
@@ -347,13 +356,14 @@ export class AuthService {
 
     // Anti-enumeration: always return generic success if user does not exist
     if (!user) {
-      return {
-        sent: true,
-        channel: 'auto',
-        expiresInMinutes: 10,
-        message:
-          'If an account matches this identifier, a verification code has been sent.',
-      };
+      return operationResult(
+        {
+          sent: true,
+          channel: 'auto',
+          expiresInMinutes: 10,
+        },
+        SuccessCode.AUTH_OTP_SENT,
+      );
     }
 
     // Invalidate existing pending tokens for this user
@@ -400,14 +410,15 @@ export class AuthService {
       }
     }
 
-    return {
-      sent: true,
-      channel,
-      maskedDestination,
-      expiresInMinutes: 10,
-      message:
-        'If an account matches this identifier, a verification code has been sent.',
-    };
+    return operationResult(
+      {
+        sent: true,
+        channel,
+        maskedDestination,
+        expiresInMinutes: 10,
+      },
+      SuccessCode.AUTH_OTP_SENT,
+    );
   }
 
   /**
@@ -462,12 +473,14 @@ export class AuthService {
     resetRecord.resetTokenExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
     await resetRecord.save();
 
-    return {
-      valid: true,
-      resetToken,
-      expiresInMinutes: 15,
-      message: 'Code verified. Please set your new password.',
-    };
+    return operationResult(
+      {
+        valid: true,
+        resetToken,
+        expiresInMinutes: 15,
+      },
+      SuccessCode.AUTH_RESET_CODE_VERIFIED,
+    );
   }
 
   /**
@@ -515,10 +528,12 @@ export class AuthService {
       userId: user._id.toString(),
     } satisfies AuthPasswordChangedEvent);
 
-    return {
-      success: true,
-      message: 'Your password has been successfully reset. You can now log in.',
-    };
+    return operationResult(
+      {
+        success: true,
+      },
+      SuccessCode.AUTH_PASSWORD_RESET,
+    );
   }
 
   /**
@@ -550,9 +565,11 @@ export class AuthService {
       userId: user._id.toString(),
     } satisfies AuthPasswordChangedEvent);
 
-    return {
-      success: true,
-      message: 'Password changed successfully',
-    };
+    return operationResult(
+      {
+        success: true,
+      },
+      SuccessCode.AUTH_PASSWORD_UPDATED,
+    );
   }
 }

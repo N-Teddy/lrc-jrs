@@ -1,4 +1,4 @@
-import { ErrorService, useTranslation } from '@jrs/client-core';
+import { useTranslation } from '@jrs/client-core';
 import {
   ActivityStatus,
   ActivityType,
@@ -285,8 +285,8 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
           : {}),
       });
       onClose();
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 

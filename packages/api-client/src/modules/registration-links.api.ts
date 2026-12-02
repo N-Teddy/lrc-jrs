@@ -31,7 +31,6 @@ export interface IPublicSubmitResponse {
   referenceCode: string;
   fullName: string;
   memberId: string;
-  message: string;
 }
 
 export class RegistrationLinksApi {
@@ -66,10 +65,8 @@ export class RegistrationLinksApi {
     return this.http.post<IRegistrationLink>('/registration-links', dto);
   }
 
-  public deactivateLink(
-    id: string,
-  ): Promise<{ success: boolean; message: string }> {
-    return this.http.delete<{ success: boolean; message: string }>(
+  public deactivateLink(id: string): Promise<{ success: boolean }> {
+    return this.http.delete<{ success: boolean }>(
       `/registration-links/${encodeURIComponent(id)}`,
     );
   }
@@ -84,10 +81,9 @@ export class RegistrationLinksApi {
   public reviewMember(
     memberId: string,
     dto: IReviewMemberDto,
-  ): Promise<{ success: boolean; message: string; member: IUser }> {
+  ): Promise<{ success: boolean; member: IUser }> {
     return this.http.patch<{
       success: boolean;
-      message: string;
       member: IUser;
     }>(`/registration-links/review/${encodeURIComponent(memberId)}`, dto);
   }

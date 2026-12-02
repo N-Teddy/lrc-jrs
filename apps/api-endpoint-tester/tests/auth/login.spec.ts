@@ -4,7 +4,9 @@ import { expectSuccessResponse } from '../../src/utils/success.assert.js';
 import { TEST_USERS } from '../../src/fixtures/users.js';
 
 test.describe('Auth - Login', () => {
-  test('login with valid credentials returns tokens and user', async ({ request }) => {
+  test('login with valid credentials returns tokens and user', async ({
+    request,
+  }) => {
     const response = await request.post('/api/auth/login', {
       data: {
         identifier: TEST_USERS.ap.identifier,
@@ -12,7 +14,11 @@ test.describe('Auth - Login', () => {
       },
     });
 
-    const body = await expectSuccessResponse(response, { status: 200, hasData: true });
+    const body = await expectSuccessResponse(response, {
+      status: 200,
+      hasData: true,
+      successCode: 'SUCCESS_AUTH_LOGIN_SUCCESS',
+    });
     const data = body.data;
     expect(data).toBeDefined();
     expect(typeof data).toBe('object');
@@ -36,7 +42,9 @@ test.describe('Auth - Login', () => {
     expect(typeof data.expiresIn).toBe('number');
   });
 
-  test('login with invalid identifier returns ERR_AUTH_INVALID_CREDENTIALS', async ({ request }) => {
+  test('login with invalid identifier returns ERR_AUTH_INVALID_CREDENTIALS', async ({
+    request,
+  }) => {
     const response = await request.post('/api/auth/login', {
       data: {
         identifier: '999999999999',
@@ -44,10 +52,15 @@ test.describe('Auth - Login', () => {
       },
     });
 
-    await expectAppError(response, { status: 401, errorCode: 'ERR_AUTH_INVALID_CREDENTIALS' });
+    await expectAppError(response, {
+      status: 401,
+      errorCode: 'ERR_AUTH_INVALID_CREDENTIALS',
+    });
   });
 
-  test('login with wrong password returns ERR_AUTH_INVALID_CREDENTIALS', async ({ request }) => {
+  test('login with wrong password returns ERR_AUTH_INVALID_CREDENTIALS', async ({
+    request,
+  }) => {
     const response = await request.post('/api/auth/login', {
       data: {
         identifier: TEST_USERS.ap.identifier,
@@ -55,10 +68,15 @@ test.describe('Auth - Login', () => {
       },
     });
 
-    await expectAppError(response, { status: 401, errorCode: 'ERR_AUTH_INVALID_CREDENTIALS' });
+    await expectAppError(response, {
+      status: 401,
+      errorCode: 'ERR_AUTH_INVALID_CREDENTIALS',
+    });
   });
 
-  test('login with missing identifier returns validation error', async ({ request }) => {
+  test('login with missing identifier returns validation error', async ({
+    request,
+  }) => {
     const response = await request.post('/api/auth/login', {
       data: {
         password: 'SomePassword123!',
@@ -68,7 +86,9 @@ test.describe('Auth - Login', () => {
     expect(response.status()).toBe(400);
   });
 
-  test('login with missing password returns validation error', async ({ request }) => {
+  test('login with missing password returns validation error', async ({
+    request,
+  }) => {
     const response = await request.post('/api/auth/login', {
       data: {
         identifier: TEST_USERS.ap.identifier,
@@ -78,7 +98,9 @@ test.describe('Auth - Login', () => {
     expect(response.status()).toBe(400);
   });
 
-  test('login with short password returns validation error', async ({ request }) => {
+  test('login with short password returns validation error', async ({
+    request,
+  }) => {
     const response = await request.post('/api/auth/login', {
       data: {
         identifier: TEST_USERS.ap.identifier,

@@ -217,7 +217,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         <div className="max-w-[1536px] mx-auto w-full p-4 sm:p-6 lg:p-8">
           {/* External Town Ambient Notification */}
           {!isViewingHomeTown && activeTown && (
-            <div className="mb-4 px-5 py-3 rounded-xl bg-[#fff8e1] border-2 border-[#ffe082] shadow-xs flex flex-wrap items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200 shrink-0">
+            <div className="mb-4 px-5 py-3 rounded-sm bg-[#fff8e1] border-2 border-[#ffe082] shadow-xs flex flex-wrap items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200 shrink-0">
               <div className="flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-lg bg-[#ffecb3] border border-[#ffd54f] flex items-center justify-center text-[#b78103] shrink-0">
                   <Buildings size={22} weight="duotone" />

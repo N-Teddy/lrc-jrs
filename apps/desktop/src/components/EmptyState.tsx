@@ -79,7 +79,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           />
         </div>
       ) : icon ? (
-        <div className="w-16 h-16 rounded-2xl bg-white border border-[#e8e1dd] flex items-center justify-center text-[#b85028] mb-5 shadow-xs">
+        <div className="w-16 h-16 rounded-sm bg-white border border-[#e8e1dd] flex items-center justify-center text-[#b85028] mb-5 shadow-xs">
           {icon}
         </div>
       ) : null}
@@ -100,7 +100,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             <button
               type="button"
               onClick={primaryAction.onClick}
-              className="px-5 py-2.5 rounded-xl bg-[#b85028] hover:bg-[#a44520] active:scale-[0.98] text-white text-xs sm:text-sm font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 rounded-sm bg-[#b85028] hover:bg-[#a44520] active:scale-[0.98] text-white text-xs sm:text-sm font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer"
             >
               {primaryAction.icon}
               <span>{primaryAction.label}</span>
@@ -111,7 +111,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             <button
               type="button"
               onClick={secondaryAction.onClick}
-              className="px-5 py-2.5 rounded-xl bg-white hover:bg-[#faf2ee] active:scale-[0.98] text-[#57423b] hover:text-[#1e1b19] text-xs sm:text-sm font-bold transition-all border border-[#e8e1dd] shadow-2xs flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 rounded-sm bg-white hover:bg-[#faf2ee] active:scale-[0.98] text-[#57423b] hover:text-[#1e1b19] text-xs sm:text-sm font-bold transition-all border border-[#e8e1dd] shadow-2xs flex items-center gap-2 cursor-pointer"
             >
               {secondaryAction.icon}
               <span>{secondaryAction.label}</span>

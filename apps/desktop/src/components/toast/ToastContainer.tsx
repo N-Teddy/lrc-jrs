@@ -181,12 +181,12 @@ export const ToastItemComponent: React.FC<{
       exit={{ opacity: 0, y: -16, scale: 0.96 }}
       transition={{ type: 'spring', stiffness: 450, damping: 28 }}
       role="alert"
-      className={`pointer-events-auto relative overflow-hidden flex flex-col rounded-lg border ${config.bg} ${config.border} ${config.glow} max-w-md w-full transition-shadow duration-200`}
+      className={`pointer-events-auto relative overflow-hidden flex flex-col rounded-sm border ${config.bg} ${config.border} ${config.glow} max-w-md w-full transition-shadow duration-200`}
     >
       <div className="flex items-start gap-3 p-3.5">
         {/* Type Icon with sleek container */}
         <div
-          className={`shrink-0 p-1.5 rounded-md ${config.badgeBg} border ${config.iconColor}`}
+          className={`shrink-0 p-1.5 rounded-sm ${config.badgeBg} border ${config.iconColor}`}
         >
           <Icon size={18} weight="fill" />
         </div>
@@ -195,7 +195,7 @@ export const ToastItemComponent: React.FC<{
         <div className="flex-1 min-w-0 pr-1">
           <div className="flex items-center gap-2 mb-1">
             <span
-              className={`inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${config.badgeBg} ${config.badgeText}`}
+              className={`inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-bold uppercase tracking-wider border ${config.badgeBg} ${config.badgeText}`}
             >
               {resolvedTitle}
             </span>
@@ -223,7 +223,7 @@ export const ToastItemComponent: React.FC<{
         <button
           type="button"
           onClick={() => onDismiss(item.id)}
-          className="shrink-0 p-1 rounded-md text-[#8a726a] hover:text-[#1e1b19] hover:bg-[#faf2ee] transition-colors cursor-pointer"
+          className="shrink-0 p-1 rounded-sm text-[#8a726a] hover:text-[#1e1b19] hover:bg-[#faf2ee] transition-colors cursor-pointer"
           aria-label={t('common:toast.dismiss', 'Dismiss notification')}
         >
           <X size={15} weight="bold" />

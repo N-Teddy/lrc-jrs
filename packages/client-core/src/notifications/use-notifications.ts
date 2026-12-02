@@ -70,7 +70,9 @@ export function useMarkNotificationReadMutation() {
 
   return useMutation({
     mutationFn: (id: string) =>
-      http.patch<INotification>(`/notifications/${id}/read`),
+      http.patch<INotification>(`/notifications/${id}/read`, undefined, {
+        skipSuccessToast: true,
+      }),
     onSuccess: (updatedNotification) => {
       // Optimistically update list cache
       queryClient.setQueriesData<PaginatedNotifications>(
@@ -104,7 +106,11 @@ export function useMarkAllNotificationsReadMutation() {
 
   return useMutation({
     mutationFn: () =>
-      http.patch<{ modifiedCount: number }>('/notifications/mark-all-read'),
+      http.patch<{ modifiedCount: number }>(
+        '/notifications/mark-all-read',
+        undefined,
+        { skipSuccessToast: true },
+      ),
     onSuccess: () => {
       // Mark all in cache as read
       queryClient.setQueriesData<PaginatedNotifications>(
@@ -132,7 +138,9 @@ export function useRegisterPushTokenMutation() {
 
   return useMutation({
     mutationFn: (dto: RegisterPushTokenDto) =>
-      http.post<{ success: boolean }>('/notifications/push-token', dto),
+      http.post<{ success: boolean }>('/notifications/push-token', dto, {
+        skipSuccessToast: true,
+      }),
   });
 }
 

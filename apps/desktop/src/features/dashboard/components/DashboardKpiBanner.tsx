@@ -58,7 +58,7 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
               <span className="text-[11px] text-[#8a726a]">inscrits</span>
             </div>
           </div>
-          <div className="w-9 h-9 rounded-xl bg-[#fff2ee] text-[#b85028] flex items-center justify-center border border-[#ffdbcf] shrink-0">
+          <div className="w-9 h-9 rounded-sm bg-[#fff2ee] text-[#b85028] flex items-center justify-center border border-[#ffdbcf] shrink-0">
             <Users size={20} weight="duotone" />
           </div>
         </div>
@@ -223,7 +223,7 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
               <span className="text-[11px] text-[#8a726a]">à venir</span>
             </div>
           </div>
-          <div className="w-9 h-9 rounded-xl bg-[#faf2ee] text-[#57423b] flex items-center justify-center border border-[#e8e1dd] shrink-0">
+          <div className="w-9 h-9 rounded-sm bg-[#faf2ee] text-[#57423b] flex items-center justify-center border border-[#e8e1dd] shrink-0">
             <CalendarBlank size={20} weight="duotone" />
           </div>
         </div>

@@ -107,7 +107,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
         <button
           type="button"
           onClick={handleReload}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#b85028] hover:bg-[#983912] text-white text-xs font-bold transition-all shadow-xs hover:shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#b85028] hover:bg-[#983912] text-white text-xs font-bold transition-all shadow-xs hover:shadow-sm cursor-pointer"
         >
           <ArrowClockwise size={16} weight="bold" />
           <span>{t('crash:reload', 'Reload Application')}</span>
@@ -116,7 +116,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
         <button
           type="button"
           onClick={handleReturnHome}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#faf2ee] text-[#1e1b19] border border-[#e8e1dd] text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-white hover:bg-[#faf2ee] text-[#1e1b19] border border-[#e8e1dd] text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer"
         >
           <House size={16} weight="bold" />
           <span>{t('crash:returnHome', 'Return to Sign-In')}</span>
@@ -143,7 +143,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
         </button>
 
         {showDetails && (
-          <div className="w-full bg-[#2a211d] text-[#faf2ee] rounded-xl p-4 border border-[#433027] shadow-md animate-in fade-in slide-in-from-top-2 duration-150">
+          <div className="w-full bg-[#2a211d] text-[#faf2ee] rounded-sm p-4 border border-[#433027] shadow-md animate-in fade-in slide-in-from-top-2 duration-150">
             <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#433027] text-[11px] text-[#ffdbcf]">
               <span className="font-mono font-bold">
                 {error?.name || 'Error'}

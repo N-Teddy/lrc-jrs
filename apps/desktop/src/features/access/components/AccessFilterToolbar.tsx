@@ -83,7 +83,7 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
   );
 
   return (
-    <div className="bg-white rounded-xl border border-[#e8e1dd] p-4 shadow-xs flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
+    <div className="bg-white rounded-sm border border-[#e8e1dd] p-4 shadow-xs flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
       {/* Search Input */}
       <div className="relative flex items-center gap-2.5 px-3.5 h-10 rounded-md bg-[#faf2ee] border border-[#e8e1dd] focus-within:ring-2 focus-within:ring-[#b85028]/20 focus-within:border-[#b85028] focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial">
         <MagnifyingGlass

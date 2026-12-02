@@ -199,12 +199,12 @@ export class UsersController {
 
   @Delete(':id')
   @Roles(UserRole.AP)
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Remove a member (AP only)' })
-  @ApiResponse({ status: 204, description: 'Member removed' })
+  @ApiResponse({ status: 200, description: 'Member removed' })
   @ApiResponse({ status: 403, description: 'Forbidden (non-AP)' })
   @ApiResponse({ status: 404, description: 'Member not found' })
   async remove(@Param('id') id: string, @CurrentUser() currentUser: IAuthUser) {
-    await this.usersService.deleteMember(id, currentUser);
+    return this.usersService.deleteMember(id, currentUser);
   }
 }

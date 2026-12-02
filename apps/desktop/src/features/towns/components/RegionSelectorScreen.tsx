@@ -321,7 +321,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
 
       {/* Floating Selected Hub Action Card (Bottom-Right) */}
       {selectedTown ? (
-        <div className="absolute right-8 bottom-8 z-20 w-80 rounded-xl border border-[#e8e1dd] bg-white/95 p-5 shadow-xl backdrop-blur-md transition-all duration-300 sm:w-92">
+        <div className="absolute right-8 bottom-8 z-20 w-80 rounded-sm border border-[#e8e1dd] bg-white/95 p-5 shadow-xl backdrop-blur-md transition-all duration-300 sm:w-92">
           <div className="flex items-start justify-between">
             <div>
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#8a726a]">
@@ -359,7 +359,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
           </div>
         </div>
       ) : (
-        <div className="absolute right-8 bottom-8 z-20 w-80 rounded-xl border border-[#e8e1dd] bg-white/95 p-6 text-center text-[#8a726a] shadow-xl backdrop-blur-md sm:w-92">
+        <div className="absolute right-8 bottom-8 z-20 w-80 rounded-sm border border-[#e8e1dd] bg-white/95 p-6 text-center text-[#8a726a] shadow-xl backdrop-blur-md sm:w-92">
           <MapPin size={28} className="mx-auto mb-2 text-[#b85028]" />
           <p className="font-semibold text-sm text-[#1e1b19]">
             {t('towns:noRegionSelected')}

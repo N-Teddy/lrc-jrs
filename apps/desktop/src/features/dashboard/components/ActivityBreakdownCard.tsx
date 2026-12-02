@@ -27,7 +27,7 @@ export const ActivityBreakdownCard: React.FC<ActivityBreakdownCardProps> = ({
     activeItems.reduce((acc, curr) => acc + curr.count, 0) || totalCount || 1;
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-slate-200">
+    <div className="bg-white rounded-sm border border-slate-100 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-slate-200">
       {/* Header with Month Selector (Matching Reference Cost Analysis) */}
       <div className="flex items-center justify-between">
         <div>
@@ -42,7 +42,7 @@ export const ActivityBreakdownCard: React.FC<ActivityBreakdownCardProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-150 text-xs font-bold text-slate-700">
+        <div className="flex items-center gap-1 px-2.5 py-1 rounded-sm bg-slate-50 border border-slate-150 text-xs font-bold text-slate-700">
           <span>2026</span>
           <CaretDown size={12} weight="bold" className="text-slate-400" />
         </div>

@@ -1,3 +1,5 @@
+import type { SuccessCode } from '../constants/success-codes.constant.js';
+
 export interface PaginationMeta {
   page?: number;
   limit?: number;
@@ -8,7 +10,7 @@ export interface PaginationMeta {
 export interface ApiResponse<T> {
   success: true;
   statusCode: number;
-  message?: string;
+  successCode?: SuccessCode;
   data: T;
   meta?: PaginationMeta;
   timestamp: string;
