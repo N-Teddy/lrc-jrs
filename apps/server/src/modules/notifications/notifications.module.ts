@@ -21,7 +21,6 @@ import { JifiHubWhatsAppChannel } from './channels/whatsapp/jifihub.whatsapp.cha
 import { WHATSAPP_CHANNEL } from './channels/whatsapp/whatsapp.channel.interface';
 import { ActivityNotificationListener } from './listeners/activity.listener';
 import { AttendanceNotificationListener } from './listeners/attendance.listener';
-
 // Listeners
 import { AuthNotificationListener } from './listeners/auth.listener';
 import { IntakeNotificationListener } from './listeners/intake.listener';
@@ -33,6 +32,7 @@ import { NotificationDispatchService } from './notification-dispatch.service';
 // REST
 import { NotificationsController } from './notifications.controller';
 import { NotificationsService } from './notifications.service';
+import { PushNotificationService } from './push-notification.service';
 
 @Global()
 @Module({
@@ -67,6 +67,7 @@ import { NotificationsService } from './notifications.service';
     InAppGateway,
     InAppChannel,
     ExpoPushChannel,
+    PushNotificationService,
     { provide: WHATSAPP_CHANNEL, useClass: JifiHubWhatsAppChannel },
     { provide: EMAIL_CHANNEL, useClass: NodemailerEmailChannel },
 
