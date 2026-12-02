@@ -1,8 +1,9 @@
 version: 2
 updates:
-  # Maintain pnpm root and workspace dependencies
+  # Maintain pnpm root and workspace dependencies — target staging branch only
   - package-ecosystem: "npm"
     directory: "/"
+    target-branch: "staging"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
@@ -10,9 +11,10 @@ updates:
       - "dependencies"
       - "security"
 
-  # Maintain GitHub Actions dependencies
+  # Maintain GitHub Actions dependencies — target staging branch only
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: "staging"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
