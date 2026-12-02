@@ -25,7 +25,7 @@ import {
   Notification,
   type NotificationDocument,
 } from '../../database/schemas/notification.schema';
-import { NotificationsGateway } from './notifications.gateway';
+import { InAppGateway } from './channels/in-app/in-app.gateway';
 import { PushNotificationService } from './push-notification.service';
 
 @Injectable()
@@ -39,7 +39,7 @@ export class NotificationsService {
     private readonly userModel: Model<UserDocument>,
     @InjectModel(Town.name)
     private readonly townModel: Model<TownDocument>,
-    private readonly notificationsGateway: NotificationsGateway,
+    private readonly notificationsGateway: InAppGateway,
     private readonly pushNotificationService: PushNotificationService,
   ) {}
 
