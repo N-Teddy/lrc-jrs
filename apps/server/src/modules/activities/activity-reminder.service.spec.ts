@@ -1,6 +1,6 @@
 import { ActivityType, UserRole } from '@jrs/shared';
-import { ConfigService } from '@nestjs/config';
 import { Types } from 'mongoose';
+import { AppConfigService } from '../../config/config.service';
 import { ActivityReminderService } from './activity-reminder.service';
 
 describe('ActivityReminderService', () => {
@@ -82,11 +82,8 @@ describe('ActivityReminderService', () => {
     };
 
     mockConfigService = {
-      get: jest.fn().mockImplementation((key: string) => {
-        if (key === 'APP_FRONTEND_URL') return 'https://lrc-jrs.org';
-        return undefined;
-      }),
-    };
+      media: { appUrl: 'https://lrc-jrs.org' },
+    } as unknown as AppConfigService;
 
     mockWhatsAppService = {
       sendTextMessage: jest.fn().mockResolvedValue(true),
@@ -101,7 +98,7 @@ describe('ActivityReminderService', () => {
       mockTemplateModel,
       mockTownModel,
       mockUserModel,
-      mockConfigService as ConfigService,
+      mockConfigService as AppConfigService,
       mockWhatsAppService,
       mockNotificationsService,
     );

@@ -1,13 +1,9 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { appConfig } from './config/app.config';
-import { databaseConfig } from './config/database.config';
-import { validateEnvironment } from './config/env.validation';
-import { jwtConfig } from './config/jwt.config';
+import { AppConfigModule } from './config/config.module';
 import { DatabaseModule } from './core/database/database.module';
 import { AllExceptionsFilter } from './core/filters/all-exceptions.filter';
 import { HttpExceptionFilter } from './core/filters/http-exception.filter';
@@ -31,12 +27,7 @@ import { ServicesModule } from './services/services.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      load: [appConfig, databaseConfig, jwtConfig],
-      validate: validateEnvironment,
-      envFilePath: ['.env', 'apps/server/.env'],
-    }),
+    AppConfigModule,
     ScheduleModule.forRoot(),
     DatabaseModule,
     ServicesModule,

@@ -1,10 +1,10 @@
 import * as path from 'node:path';
 import { Logger, ValidationPipe } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
 import { AppModule } from './app.module';
+import { AppConfigService } from './config/config.service';
 import { SentryService } from './core/sentry/sentry.service';
 import { setupSwagger } from './core/swagger/swagger.config';
 
@@ -39,9 +39,9 @@ async function bootstrap() {
     }),
   );
 
-  const configService = app.get(ConfigService);
-  const port = configService.get<number>('app.port', 3000);
-  const apiPrefix = configService.get<string>('app.apiPrefix', 'api');
+  const configService = app.get(AppConfigService);
+  const port = configService.app.port;
+  const apiPrefix = configService.app.apiPrefix;
 
   // Enable CORS for mobile and desktop clients
   app.enableCors({
@@ -72,9 +72,7 @@ async function bootstrap() {
 
   await app.listen(port);
   logger.log(`Server running on: http://localhost:${port}/${apiPrefix}`);
-  logger.log(
-    `Swagger documentation available at: http://localhost:${port}/api/docs`,
-  );
+  logger.log(`Swagger doc available at: http://localhost:${port}/api/docs`);
 }
 
 bootstrap();

@@ -1,12 +1,12 @@
 import * as crypto from 'node:crypto';
 import { ErrorCode } from '@jrs/shared';
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import type { Model, Types } from 'mongoose';
+import { AppConfigService } from '../../config/config.service';
 import {
   BadRequestAppException,
   ForbiddenAppException,
@@ -49,7 +49,7 @@ export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
-    private readonly configService: ConfigService,
+    private readonly configService: AppConfigService,
     private readonly eventEmitter: EventEmitter2,
     @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
     @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
@@ -104,7 +104,7 @@ export class AuthService {
   }
 
   private generateAccessToken(user: UserDocument): string {
-    const expiresIn = this.configService.get<string>('jwt.expiresIn') || '7d';
+    const expiresIn = this.configService.jwt.expiresIn;
     return this.jwtService.sign(
       {
         sub: user._id.toString(),

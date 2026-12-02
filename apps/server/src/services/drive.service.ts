@@ -1,8 +1,8 @@
 import crypto from 'node:crypto';
 import https from 'node:https';
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
+import { AppConfigService } from '../config/config.service';
 
 export interface IDriveFileUploadOptions {
   filename: string;
@@ -48,16 +48,10 @@ export class DriveService {
   private mockFiles: IDriveFileItem[] = [];
   private mockCustomFolders: IDriveFolderItem[] = [];
 
-  constructor(private readonly configService: ConfigService) {
-    this.clientEmail = this.configService.get<string>(
-      'GOOGLE_DRIVE_CLIENT_EMAIL',
-    );
-    this.privateKey = this.configService.get<string>(
-      'GOOGLE_DRIVE_PRIVATE_KEY',
-    );
-    this.rootFolderId = this.configService.get<string>(
-      'GOOGLE_DRIVE_ROOT_FOLDER_ID',
-    );
+  constructor(private readonly configService: AppConfigService) {
+    this.clientEmail = configService.googleDrive.clientEmail ?? undefined;
+    this.privateKey = configService.googleDrive.privateKey ?? undefined;
+    this.rootFolderId = configService.googleDrive.rootFolderId ?? undefined;
 
     if (!this.clientEmail || !this.privateKey) {
       this.logger.warn(

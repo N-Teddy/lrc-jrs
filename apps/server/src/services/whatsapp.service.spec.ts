@@ -1,5 +1,5 @@
-import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
+import { AppConfigService } from '../config/config.service';
 import { WhatsAppService } from './whatsapp.service';
 
 jest.mock('axios');
@@ -7,7 +7,7 @@ const mockedAxios = axios as jest.Mocked<typeof axios>;
 
 describe('WhatsAppService - Production Guard', () => {
   let service: WhatsAppService;
-  let mockConfigService: Partial<ConfigService>;
+  let mockConfigService: Partial<AppConfigService>;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -15,19 +15,14 @@ describe('WhatsAppService - Production Guard', () => {
 
   it('should suppress and log WhatsApp messages in development mode (NODE_ENV !== production)', async () => {
     mockConfigService = {
-      getOrThrow: jest.fn().mockImplementation((key: string) => {
-        if (key === 'WHATSAPP_API_BASE_URL')
-          return 'https://dash.jifihub.com/api';
-        if (key === 'WHATSAPP_API_KEY') return 'Bearer mock_key';
-        return '';
-      }),
-      get: jest.fn().mockImplementation((key: string) => {
-        if (key === 'NODE_ENV') return 'development';
-        return undefined;
-      }),
-    };
+      whatsapp: {
+        apiBaseUrl: 'https://dash.jifihub.com/api',
+        apiKey: 'Bearer mock_key',
+      },
+      app: { nodeEnv: 'development', port: 3000, apiPrefix: 'api' },
+    } as unknown as AppConfigService;
 
-    service = new WhatsAppService(mockConfigService as ConfigService);
+    service = new WhatsAppService(mockConfigService as AppConfigService);
 
     const result = await service.sendTextMessage(
       '+237670000000',
@@ -40,23 +35,18 @@ describe('WhatsAppService - Production Guard', () => {
 
   it('should dispatch WhatsApp messages via axios when in production mode (NODE_ENV === production)', async () => {
     mockConfigService = {
-      getOrThrow: jest.fn().mockImplementation((key: string) => {
-        if (key === 'WHATSAPP_API_BASE_URL')
-          return 'https://dash.jifihub.com/api';
-        if (key === 'WHATSAPP_API_KEY') return 'Bearer mock_key';
-        return '';
-      }),
-      get: jest.fn().mockImplementation((key: string) => {
-        if (key === 'NODE_ENV') return 'production';
-        return undefined;
-      }),
-    };
+      whatsapp: {
+        apiBaseUrl: 'https://dash.jifihub.com/api',
+        apiKey: 'Bearer mock_key',
+      },
+      app: { nodeEnv: 'production', port: 3000, apiPrefix: 'api' },
+    } as unknown as AppConfigService;
 
     mockedAxios.post.mockResolvedValueOnce({
       data: { success: true, messageId: 'msg-123' },
     });
 
-    service = new WhatsAppService(mockConfigService as ConfigService);
+    service = new WhatsAppService(mockConfigService as AppConfigService);
 
     const result = await service.sendTextMessage(
       '+237670000000',
