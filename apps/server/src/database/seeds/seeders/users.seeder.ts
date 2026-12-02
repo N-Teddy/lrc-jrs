@@ -1,13 +1,15 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
+import type { IEmailChannel } from '../../../modules/notifications/channels/email/email.channel.interface';
+import { EMAIL_CHANNEL } from '../../../modules/notifications/channels/email/email.channel.interface';
+import type { IWhatsAppChannel } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
+import { WHATSAPP_CHANNEL } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
 import { UsersService } from '../../../modules/users/users.service';
-import { EmailService } from '../../../services/email.service';
 import { MediaService } from '../../../services/media.service';
-import { WhatsAppService } from '../../../services/whatsapp.service';
 import { AccountStatus, Town, type TownDocument } from '../../schemas';
 import { SEED_MEMBERS_NO_APP_ACCESS } from '../data/members-no-access.data';
 import {
@@ -37,8 +39,8 @@ export class UsersSeeder {
 
   constructor(
     private readonly usersService: UsersService,
-    private readonly emailService: EmailService,
-    private readonly whatsappService: WhatsAppService,
+    @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
+    @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
     private readonly mediaService: MediaService,
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
   ) {}
@@ -202,15 +204,14 @@ export class UsersSeeder {
       if (hasAppAccess && isTemporary) {
         // 1. WhatsApp Notification via JiFi Hub
         try {
-          whatsappSent =
-            await this.whatsappService.sendTemporaryPasswordMessage(
-              sanitizedPhone,
-              {
-                fullName: userData.fullName,
-                tempPassword: plainPassword,
-                expiresInHours: 48,
-              },
-            );
+          whatsappSent = await this.whatsApp.sendTemporaryPassword(
+            sanitizedPhone,
+            {
+              fullName: userData.fullName,
+              tempPassword: plainPassword,
+              expiresInHours: 48,
+            },
+          );
           if (whatsappSent) {
             this.logger.log(
               `📲 Sent temporary password via WhatsApp to ${PhoneSanitizer.maskPhoneNumber(sanitizedPhone)}`,
@@ -224,15 +225,11 @@ export class UsersSeeder {
 
         // 2. Email Notification via SMTP
         try {
-          emailSent = await this.emailService.sendTemporaryPasswordEmail(
-            userData.email,
-            {
-              fullName: userData.fullName,
-              tempPassword: plainPassword,
-              expiresInHours: 48,
-              loginUrl: 'https://lrcjrs.org/login',
-            },
-          );
+          emailSent = await this.email.sendTemporaryPassword(userData.email, {
+            fullName: userData.fullName,
+            tempPassword: plainPassword,
+            expiresInHours: 48,
+          });
           if (emailSent) {
             this.logger.log(
               `📧 Sent temporary password email to ${userData.email}`,

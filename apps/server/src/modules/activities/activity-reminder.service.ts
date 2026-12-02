@@ -5,8 +5,9 @@ import {
   type IChecklistItem,
   UserRole,
 } from '@jrs/shared';
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { Cron } from '@nestjs/schedule';
 import { type Model, Types } from 'mongoose';
@@ -21,8 +22,16 @@ import {
   User,
   type UserDocument,
 } from '../../database/schemas';
-import { WhatsAppService } from '../../services/whatsapp.service';
-import { NotificationsService } from '../notifications/notifications.service';
+import type { IWhatsAppChannel } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
+import { WHATSAPP_CHANNEL } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
+import type {
+  ActivityParticipatingReminderEvent,
+  ActivityReminderEvent,
+  MonthlyDigestEvent,
+  ReportUploadWarningEvent,
+  SystemAnnouncementEvent,
+} from '../notifications/events/activity.events';
+import { AppEvent } from '../notifications/events/app.events';
 
 const DEFAULT_TEMPLATES: Array<{
   activityType: ActivityType;
@@ -354,8 +363,8 @@ export class ActivityReminderService implements OnModuleInit {
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
     private readonly configService: ConfigService,
-    private readonly whatsAppService: WhatsAppService,
-    private readonly notificationsService: NotificationsService,
+    private readonly eventEmitter: EventEmitter2,
+    @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -435,28 +444,12 @@ export class ActivityReminderService implements OnModuleInit {
         { new: true, upsert: true },
       )
       .lean();
-    this.notificationsService
-      .createNotification({
-        target: {
-          roles: [UserRole.AP, UserRole.PC],
-        },
-        level: 'INFO',
-        action: 'SYSTEM_ANNOUNCEMENT',
-        titleKey: 'notifications:reminderTemplateUpdatedTitle',
-        bodyKey: 'notifications:reminderTemplateUpdatedBody',
-        bodyParams: { type: activityType },
-        resource: {
-          entityType: 'ACTIVITY',
-          entityId: updated._id.toString(),
-          subTab: 'preparation',
-        },
-        sendPush: true,
-      })
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch reminder template updated notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.SYSTEM_ANNOUNCEMENT, {
+      titleKey: 'notifications:reminderTemplateUpdatedTitle',
+      bodyKey: 'notifications:reminderTemplateUpdatedBody',
+      bodyParams: { type: activityType },
+      targetRoles: [UserRole.AP, UserRole.PC],
+    } satisfies SystemAnnouncementEvent);
 
     return {
       id: updated._id.toString(),
@@ -677,28 +670,27 @@ export class ActivityReminderService implements OnModuleInit {
 
       if (townPcs.length === 0) continue;
 
-      // 1. Dispatch In-App Notification
-      await this.notificationsService.createNotification({
-        level: 'INFO',
-        action: 'MONTHLY_ACTIVITIES_DIGEST',
-        titleKey: 'notifications.activity.monthlyDigest.title',
-        titleParams: {
+      // 1. Dispatch In-App + push Notification via event
+      const digestMonth = new Date().getMonth();
+      const digestYear = new Date().getFullYear();
+      const completed = townActivities.filter(
+        (a) => a.status === ActivityStatus.COMPLETED,
+      ).length;
+      const pending = townActivities.length - completed;
+
+      for (const pc of townPcs) {
+        this.eventEmitter.emit(AppEvent.REMINDER_MONTHLY_DIGEST, {
+          townId: townIdStr,
+          pcId: pc._id.toString(),
+          pcPhone: pc.phoneNumber,
+          pcLocale: (pc.preferredLanguage as 'fr' | 'en') ?? 'fr',
           month: monthNameFr,
-          year: yearStr,
-        },
-        bodyKey: 'notifications.activity.monthlyDigest.body',
-        bodyParams: {
-          count: townActivities.length,
-        },
-        target: {
-          townId: townIdStr,
-          roles: [UserRole.PC],
-        },
-        resource: {
-          entityType: 'ACTIVITY',
-          townId: townIdStr,
-        },
-      });
+          year: digestYear,
+          activitiesCount: townActivities.length,
+          completedCount: completed,
+          pendingCount: pending,
+        } satisfies MonthlyDigestEvent);
+      }
 
       // 2. Dispatch WhatsApp digest to each PC in preferred language
       for (const pc of townPcs) {
@@ -727,7 +719,7 @@ export class ActivityReminderService implements OnModuleInit {
           appUrl,
         });
 
-        await this.whatsAppService.sendTextMessage(pc.phoneNumber, message);
+        await this.whatsApp.sendText(pc.phoneNumber, message);
       }
 
       townsProcessed++;
@@ -774,35 +766,24 @@ export class ActivityReminderService implements OnModuleInit {
         ? 'ACTIVITY_REMINDER_2_WEEKS'
         : 'ACTIVITY_REMINDER_1_WEEK';
 
-    // 1. Send in-app notification to host town PC
-    await this.notificationsService.createNotification({
-      level: milestone === '2_WEEKS' ? 'INFO' : 'WARNING',
-      action,
-      titleKey:
+    // 1. Send in-app + push notification to host town PCs via event
+    for (const pc of townPcs) {
+      this.eventEmitter.emit(
         milestone === '2_WEEKS'
-          ? 'notifications.activity.reminder2Weeks.title'
-          : 'notifications.activity.reminder1Week.title',
-      titleParams: {
-        activityName: activity.title,
-      },
-      bodyKey:
-        milestone === '2_WEEKS'
-          ? 'notifications.activity.reminder2Weeks.body'
-          : 'notifications.activity.reminder1Week.body',
-      bodyParams: {
-        activityName: activity.title,
-        date: this.formatDate(activity.startDate, 'fr'),
-      },
-      target: {
-        townId: townIdStr,
-        roles: [UserRole.PC],
-      },
-      resource: {
-        entityType: 'ACTIVITY',
-        entityId: activity._id.toString(),
-        townId: townIdStr,
-      },
-    });
+          ? AppEvent.REMINDER_ACTIVITY_2_WEEKS
+          : AppEvent.REMINDER_ACTIVITY_1_WEEK,
+        {
+          activityId: activity._id.toString(),
+          activityTitle: activity.title,
+          hostTownId: townIdStr,
+          hostPcId: pc._id.toString(),
+          hostPcPhone: pc.phoneNumber,
+          hostPcLocale: (pc.preferredLanguage as 'fr' | 'en') ?? 'fr',
+          daysUntil: milestone === '2_WEEKS' ? 14 : 7,
+          scheduledDate: this.formatDate(activity.startDate, 'fr'),
+        } satisfies ActivityReminderEvent,
+      );
+    }
 
     // 2. Dispatch WhatsApp messages to host town PCs (with checklist/instructions)
     for (const pc of townPcs) {
@@ -842,11 +823,10 @@ export class ActivityReminderService implements OnModuleInit {
         appUrl: `${appUrl}/activities/${activity._id.toString()}`,
       });
 
-      await this.whatsAppService.sendTextMessage(pc.phoneNumber, message);
+      await this.whatsApp.sendText(pc.phoneNumber, message);
     }
 
     // 3. Dispatch Reminders to Participating Towns (includedTownIds)
-    // Participating town PCs receive an inter-town activity reminder without preparation checklist
     if (activity.includedTownIds && activity.includedTownIds.length > 0) {
       const daysAhead = milestone === '2_WEEKS' ? '14' : '7';
 
@@ -854,33 +834,23 @@ export class ActivityReminderService implements OnModuleInit {
         const incTownIdStr = incTownId.toString();
         if (incTownIdStr === townIdStr) continue;
 
-        // In-app notification for participating town PCs
-        await this.notificationsService.createNotification({
-          level: milestone === '2_WEEKS' ? 'INFO' : 'WARNING',
-          action: 'ACTIVITY_REMINDER_PARTICIPATING',
-          titleKey: 'notifications.activity.reminderParticipating.title',
-          titleParams: {
-            activityName: activity.title,
-          },
-          bodyKey: 'notifications.activity.reminderParticipating.body',
-          bodyParams: {
-            activityName: activity.title,
-            hostTown: hostTownName,
-            date: this.formatDate(activity.startDate, 'fr'),
-          },
-          target: {
-            townId: incTownIdStr,
-            roles: [UserRole.PC],
-          },
-          resource: {
-            entityType: 'ACTIVITY',
-            entityId: activity._id.toString(),
-            townId: incTownIdStr,
-          },
-        });
+        const participatingPcs = await this.getTownCoordinators(incTownId);
+
+        // In-app + push notification for participating town PCs via event
+        for (const pc of participatingPcs) {
+          this.eventEmitter.emit(AppEvent.REMINDER_ACTIVITY_1_WEEK, {
+            activityId: activity._id.toString(),
+            activityTitle: activity.title,
+            hostTownId: incTownIdStr,
+            hostPcId: pc._id.toString(),
+            hostPcPhone: pc.phoneNumber,
+            hostPcLocale: (pc.preferredLanguage as 'fr' | 'en') ?? 'fr',
+            daysUntil: milestone === '2_WEEKS' ? 14 : 7,
+            scheduledDate: this.formatDate(activity.startDate, 'fr'),
+          } satisfies ActivityReminderEvent);
+        }
 
         // WhatsApp notification for participating town PCs
-        const participatingPcs = await this.getTownCoordinators(incTownId);
         for (const pc of participatingPcs) {
           const lang = pc.preferredLanguage || 'fr';
           const templateFile =
@@ -907,7 +877,7 @@ export class ActivityReminderService implements OnModuleInit {
             appUrl: `${appUrl}/activities/${activity._id.toString()}`,
           });
 
-          await this.whatsAppService.sendTextMessage(pc.phoneNumber, message);
+          await this.whatsApp.sendText(pc.phoneNumber, message);
         }
       }
     }
@@ -929,29 +899,17 @@ export class ActivityReminderService implements OnModuleInit {
       .exec();
     const townName = town?.name || '';
 
-    // 1. In-app notification
-    await this.notificationsService.createNotification({
-      level: 'WARNING',
-      action: 'REPORT_UPLOAD_WARNING',
-      titleKey: 'notifications.activity.reportWarning.title',
-      titleParams: {
-        activityName: activity.title,
-      },
-      bodyKey: 'notifications.activity.reportWarning.body',
-      bodyParams: {
-        activityName: activity.title,
-      },
-      target: {
+    // 1. In-app + push notification via event (one per PC)
+    for (const pc of townPcs) {
+      this.eventEmitter.emit(AppEvent.REMINDER_REPORT_MISSING, {
+        activityId: activity._id.toString(),
+        activityTitle: activity.title,
         townId: townIdStr,
-        roles: [UserRole.PC],
-      },
-      resource: {
-        entityType: 'REPORT',
-        entityId: activity._id.toString(),
-        townId: townIdStr,
-        subTab: 'report',
-      },
-    });
+        pcId: pc._id.toString(),
+        pcPhone: pc.phoneNumber,
+        pcLocale: (pc.preferredLanguage as 'fr' | 'en') ?? 'fr',
+      } satisfies ReportUploadWarningEvent);
+    }
 
     // 2. Dispatch WhatsApp warning to PCs
     for (const pc of townPcs) {
@@ -969,7 +927,7 @@ export class ActivityReminderService implements OnModuleInit {
         appUrl: `${appUrl}/activities/${activity._id.toString()}`,
       });
 
-      await this.whatsAppService.sendTextMessage(pc.phoneNumber, message);
+      await this.whatsApp.sendText(pc.phoneNumber, message);
     }
 
     return true;

@@ -1,10 +1,15 @@
 import { type IUpcomingBirthday, UserRole } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { Cron } from '@nestjs/schedule';
 import { type Model, Types } from 'mongoose';
 import { User, type UserDocument } from '../../database/schemas';
-import { NotificationsService } from '../notifications/notifications.service';
+import { AppEvent } from '../notifications/events/app.events';
+import type {
+  BirthdayTodayEvent,
+  BirthdayUpcomingEvent,
+} from '../notifications/events/intake.events';
 
 @Injectable()
 export class BirthdayReminderService {
@@ -13,7 +18,7 @@ export class BirthdayReminderService {
   constructor(
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
-    private readonly notificationsService: NotificationsService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   /**
@@ -71,35 +76,19 @@ export class BirthdayReminderService {
         (user.homeTownId as unknown as { name?: string })?.name ||
         'la communauté';
 
-      // 1. Day-of Birthday Milestone
       if (birthMonth === todayMonth && birthDay === todayDay) {
         const ageTurning = referenceDate.getFullYear() - birthYear;
         try {
-          await this.notificationsService.createNotification({
-            titleKey: 'notifications:birthday.todayTitle',
-            titleParams: { name: user.fullName, age: ageTurning },
-            bodyKey: 'notifications:birthday.todayBody',
-            bodyParams: {
-              name: user.fullName,
-              age: ageTurning,
-              town: townName,
-            },
-            level: 'INFO',
-            action: 'MEMBER_BIRTHDAY_TODAY',
-            resource: {
-              entityType: 'BIRTHDAY',
-              entityId: user._id.toString(),
-              townId,
-            },
-            target: {
-              roles: [UserRole.PC, UserRole.AP],
-              townId,
-            },
-          });
+          this.eventEmitter.emit(AppEvent.REMINDER_BIRTHDAY_TODAY, {
+            memberId: user._id.toString(),
+            memberName: user.fullName,
+            townId: townId ?? '',
+            age: ageTurning,
+          } satisfies BirthdayTodayEvent);
           remindersToday++;
         } catch (err) {
           this.logger.error(
-            `Failed to send day-of birthday notification for ${user.fullName}:`,
+            `Failed to emit birthday today event for ${user.fullName}:`,
             err,
           );
         }
@@ -110,32 +99,18 @@ export class BirthdayReminderService {
         const ageTurning = in7Days.getFullYear() - birthYear;
         const formattedDate = `${String(birthDay).padStart(2, '0')}/${String(birthMonth).padStart(2, '0')}`;
         try {
-          await this.notificationsService.createNotification({
-            titleKey: 'notifications:birthday.upcoming7dTitle',
-            titleParams: { name: user.fullName, age: ageTurning },
-            bodyKey: 'notifications:birthday.upcoming7dBody',
-            bodyParams: {
-              name: user.fullName,
-              age: ageTurning,
-              date: formattedDate,
-              town: townName,
-            },
-            level: 'INFO',
-            action: 'MEMBER_BIRTHDAY_UPCOMING_7D',
-            resource: {
-              entityType: 'BIRTHDAY',
-              entityId: user._id.toString(),
-              townId,
-            },
-            target: {
-              roles: [UserRole.PC, UserRole.AP],
-              townId,
-            },
-          });
+          this.eventEmitter.emit(AppEvent.REMINDER_BIRTHDAY_UPCOMING, {
+            memberId: user._id.toString(),
+            memberName: user.fullName,
+            townId: townId ?? '',
+            age: ageTurning,
+            daysUntil: 7,
+            formattedDate,
+          } satisfies BirthdayUpcomingEvent);
           reminders7d++;
         } catch (err) {
           this.logger.error(
-            `Failed to send 7-day birthday reminder for ${user.fullName}:`,
+            `Failed to emit birthday upcoming event for ${user.fullName}:`,
             err,
           );
         }

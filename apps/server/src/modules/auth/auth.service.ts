@@ -1,7 +1,8 @@
 import * as crypto from 'node:crypto';
-import { ErrorCode, UserRole } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { ErrorCode } from '@jrs/shared';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
@@ -21,9 +22,15 @@ import {
   type RefreshTokenDocument,
   type UserDocument,
 } from '../../database/schemas';
-import { EmailService } from '../../services/email.service';
-import { WhatsAppService } from '../../services/whatsapp.service';
-import { NotificationsService } from '../notifications/notifications.service';
+import type { IEmailChannel } from '../notifications/channels/email/email.channel.interface';
+import { EMAIL_CHANNEL } from '../notifications/channels/email/email.channel.interface';
+import type { IWhatsAppChannel } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
+import { WHATSAPP_CHANNEL } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
+import { AppEvent } from '../notifications/events/app.events';
+import type {
+  AuthAccountSetupCompleteEvent,
+  AuthPasswordChangedEvent,
+} from '../notifications/events/auth.events';
 import { UsersService } from '../users/users.service';
 import type { ChangePasswordDto } from './dto/change-password.dto';
 import type { CompleteSetupDto } from './dto/complete-setup.dto';
@@ -43,9 +50,9 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
-    private readonly whatsAppService: WhatsAppService,
-    private readonly emailService: EmailService,
-    private readonly notificationsService: NotificationsService,
+    private readonly eventEmitter: EventEmitter2,
+    @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
+    @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
     @InjectModel(RefreshToken.name)
     private readonly refreshTokenModel: Model<RefreshTokenDocument>,
     @InjectModel(PasswordResetToken.name)
@@ -207,55 +214,17 @@ export class AuthService {
 
     await user.save();
 
-    this.notificationsService
-      .createNotification({
-        target: {
-          userIds: [user._id.toString()],
-        },
-        level: 'INFO',
-        action: 'PASSWORD_CHANGED',
-        titleKey: 'notifications:passwordChangedTitle',
-        bodyKey: 'notifications:passwordChangedBody',
-        resource: {
-          entityType: 'SYSTEM',
-          entityId: user._id.toString(),
-          townId: user.homeTownId?.toString(),
-        },
-        sendPush: true,
-      })
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch setup complete notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
+      userId: user._id.toString(),
+    } satisfies AuthPasswordChangedEvent);
 
     const userTownId = user.homeTownId?.toString();
     if (userTownId) {
-      this.notificationsService
-        .createNotification({
-          target: {
-            townId: userTownId,
-            roles: [UserRole.AP, UserRole.PC],
-            excludeUserIds: [user._id.toString()],
-          },
-          level: 'SUCCESS',
-          action: 'ACCESS_GRANTED',
-          titleKey: 'notifications:memberAccountActivatedTitle',
-          bodyKey: 'notifications:memberAccountActivatedBody',
-          bodyParams: { name: user.fullName },
-          resource: {
-            entityType: 'MEMBER',
-            entityId: user._id.toString(),
-            townId: userTownId,
-            subTab: 'directory',
-          },
-          sendPush: true,
-        })
-        .catch((err) =>
-          this.logger.warn(
-            `Failed to notify coordinators of member activation: ${err.message}`,
-          ),
-        );
+      this.eventEmitter.emit(AppEvent.AUTH_ACCOUNT_SETUP_COMPLETE, {
+        userId: user._id.toString(),
+        memberName: user.fullName,
+        townId: userTownId,
+      } satisfies AuthAccountSetupCompleteEvent);
     }
 
     const accessToken = this.generateAccessToken(user);
@@ -410,7 +379,7 @@ export class AuthService {
     let maskedDestination = '';
 
     if (user.phoneNumber) {
-      await this.whatsAppService.sendPasswordResetMessage(user.phoneNumber, {
+      await this.whatsApp.sendPasswordResetOtp(user.phoneNumber, {
         fullName: user.fullName,
         code,
         expiresInMinutes: 10,
@@ -420,7 +389,7 @@ export class AuthService {
     }
 
     if (user.email) {
-      await this.emailService.sendPasswordResetEmail(user.email, {
+      await this.email.sendPasswordResetOtp(user.email, {
         fullName: user.fullName,
         code,
         expiresInMinutes: 10,
@@ -542,27 +511,9 @@ export class AuthService {
       { isRevoked: true },
     );
 
-    this.notificationsService
-      .createNotification({
-        target: {
-          userIds: [user._id.toString()],
-        },
-        level: 'INFO',
-        action: 'PASSWORD_CHANGED',
-        titleKey: 'notifications:passwordChangedTitle',
-        bodyKey: 'notifications:passwordChangedBody',
-        resource: {
-          entityType: 'SYSTEM',
-          entityId: user._id.toString(),
-          townId: user.homeTownId?.toString(),
-        },
-        sendPush: true,
-      })
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch reset password notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
+      userId: user._id.toString(),
+    } satisfies AuthPasswordChangedEvent);
 
     return {
       success: true,
@@ -595,27 +546,9 @@ export class AuthService {
     );
     await user.save();
 
-    this.notificationsService
-      .createNotification({
-        target: {
-          userIds: [user._id.toString()],
-        },
-        level: 'INFO',
-        action: 'PASSWORD_CHANGED',
-        titleKey: 'notifications:passwordChangedTitle',
-        bodyKey: 'notifications:passwordChangedBody',
-        resource: {
-          entityType: 'SYSTEM',
-          entityId: user._id.toString(),
-          townId: user.homeTownId?.toString(),
-        },
-        sendPush: true,
-      })
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch password changed notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
+      userId: user._id.toString(),
+    } satisfies AuthPasswordChangedEvent);
 
     return {
       success: true,
