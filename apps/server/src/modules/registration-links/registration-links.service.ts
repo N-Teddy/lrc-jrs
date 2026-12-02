@@ -9,7 +9,8 @@ import {
   JR_AGE_RANGE,
   UserRole,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import {
@@ -29,8 +30,15 @@ import {
   type UserDocument,
 } from '../../database/schemas';
 import { MediaService } from '../../services/media.service';
-import { WhatsAppService } from '../../services/whatsapp.service';
-import { NotificationsService } from '../notifications/notifications.service';
+import type { IWhatsAppChannel } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
+import { WHATSAPP_CHANNEL } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
+import { AppEvent } from '../notifications/events/app.events';
+import type {
+  IntakeApprovedEvent,
+  IntakeRejectedEvent,
+  IntakeSubmittedEvent,
+  RegistrationLinkDeactivatedEvent,
+} from '../notifications/events/intake.events';
 import {
   type CreateRegistrationLinkDto,
   IntakeReviewAction,
@@ -50,8 +58,8 @@ export class RegistrationLinksService {
     @InjectModel('Town')
     private readonly townModel: Model<TownDocument>,
     private readonly mediaService: MediaService,
-    private readonly notificationsService: NotificationsService,
-    private readonly whatsAppService: WhatsAppService,
+    private readonly eventEmitter: EventEmitter2,
+    @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
   ) {}
 
   /**
@@ -244,37 +252,13 @@ export class RegistrationLinksService {
     const townName = town?.name || 'Town';
     const townIdStr = link.homeTownId.toString();
 
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            roles: [UserRole.AP, UserRole.PC],
-            townId: townIdStr,
-            excludeUserIds: [currentUser.id],
-          },
-          level: 'WARNING',
-          action: 'SYSTEM_ANNOUNCEMENT',
-          titleKey: 'notifications:registrationLinkDeactivatedTitle',
-          bodyKey: 'notifications:registrationLinkDeactivatedBody',
-          bodyParams: {
-            town: townName,
-            by: currentUser.fullName,
-          },
-          resource: {
-            entityType: 'INTAKE',
-            entityId: link._id.toString(),
-            townId: townIdStr,
-            subTab: 'links',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch registration link deactivated notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.REGISTRATION_LINK_DEACTIVATED, {
+      linkId: link._id.toString(),
+      townId: townIdStr,
+      townName: townName,
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+    } satisfies RegistrationLinkDeactivatedEvent);
 
     return {
       success: true,
@@ -473,33 +457,11 @@ export class RegistrationLinksService {
     const town = await this.townModel.findById(effectiveTownId).exec();
     const townName = town?.name || 'Town';
 
-    this.notificationsService
-      .createNotification({
-        target: {
-          townId: effectiveTownId.toString(),
-          roles: [UserRole.AP, UserRole.PC],
-        },
-        level: 'INFO',
-        action: 'MEMBER_INTAKE_SUBMITTED',
-        titleKey: 'notifications:memberIntakeSubmittedTitle',
-        bodyKey: 'notifications:memberIntakeSubmittedBody',
-        bodyParams: {
-          name: newMember.fullName,
-          town: townName,
-        },
-        resource: {
-          entityType: 'INTAKE',
-          entityId: newMember._id.toString(),
-          townId: effectiveTownId.toString(),
-          subTab: 'reviews',
-        },
-        sendPush: true,
-      })
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch intake submission notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.INTAKE_SUBMITTED, {
+      intakeId: newMember._id.toString(),
+      applicantName: newMember.fullName,
+      townId: effectiveTownId.toString(),
+    } satisfies IntakeSubmittedEvent);
 
     return {
       success: true,
@@ -685,37 +647,14 @@ export class RegistrationLinksService {
         member.homeTownId?.toString() ||
         '';
 
-      this.notificationsService
-        .createNotification(
-          {
-            target: {
-              userIds: [member._id.toString()],
-              roles: [UserRole.AP, UserRole.PC],
-              townId: townIdStr,
-              excludeUserIds: [currentUser.id],
-            },
-            level: 'SUCCESS',
-            action: 'MEMBER_INTAKE_APPROVED',
-            titleKey: 'notifications:memberIntakeApprovedTitle',
-            bodyKey: 'notifications:memberIntakeApprovedBody',
-            bodyParams: {
-              town: townName,
-            },
-            resource: {
-              entityType: 'INTAKE',
-              entityId: member._id.toString(),
-              townId: townIdStr,
-              subTab: 'reviews',
-            },
-            sendPush: true,
-          },
-          currentUser.id,
-        )
-        .catch((err) =>
-          this.logger.warn(
-            `Failed to dispatch intake approved notification: ${err.message}`,
-          ),
-        );
+      this.eventEmitter.emit(AppEvent.INTAKE_APPROVED, {
+        intakeId: member._id.toString(),
+        memberId: member._id.toString(),
+        memberName: member.fullName,
+        townId: townIdStr,
+        actorId: currentUser.id,
+        actorName: currentUser.fullName,
+      } satisfies IntakeApprovedEvent);
 
       return {
         success: true,
@@ -738,46 +677,14 @@ export class RegistrationLinksService {
         member.homeTownId?.toString() ||
         '';
 
-      if (member.phoneNumber) {
-        const reasonMsg = dto.notes ? `\nMotif: ${dto.notes}` : '';
-        const whatsappMsg = `Bonjour ${member.fullName},\n\nVotre fiche de renseignement pour la communauté LRC de ${townName} n'a pas pu être validée pour le moment.${reasonMsg}\n\nPour toute question, veuillez vous rapprocher de la coordination paroissiale.`;
-        this.whatsAppService
-          .sendTextMessage(member.phoneNumber, whatsappMsg)
-          .catch((err) =>
-            this.logger.warn(`WhatsApp rejection error: ${err.message}`),
-          );
-      }
-
-      this.notificationsService
-        .createNotification(
-          {
-            target: {
-              roles: [UserRole.AP, UserRole.PC],
-              townId: townIdStr,
-              excludeUserIds: [currentUser.id],
-            },
-            level: 'WARNING',
-            action: 'MEMBER_INTAKE_REJECTED',
-            titleKey: 'notifications:memberIntakeRejectedTitle',
-            bodyKey: 'notifications:memberIntakeRejectedBody',
-            bodyParams: {
-              town: townName,
-            },
-            resource: {
-              entityType: 'INTAKE',
-              entityId: member._id.toString(),
-              townId: townIdStr,
-              subTab: 'reviews',
-            },
-            sendPush: true,
-          },
-          currentUser.id,
-        )
-        .catch((err) =>
-          this.logger.warn(
-            `Failed to dispatch intake rejected notification: ${err.message}`,
-          ),
-        );
+      this.eventEmitter.emit(AppEvent.INTAKE_REJECTED, {
+        intakeId: member._id.toString(),
+        applicantName: member.fullName,
+        applicantPhone: member.phoneNumber ?? undefined,
+        townId: townIdStr,
+        actorId: currentUser.id,
+        actorName: currentUser.fullName,
+      } satisfies IntakeRejectedEvent);
 
       return {
         success: true,

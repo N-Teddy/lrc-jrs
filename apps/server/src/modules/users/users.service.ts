@@ -7,7 +7,8 @@ import {
   JR_AGE_RANGE,
   UserRole,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
@@ -27,10 +28,24 @@ import {
   User,
   type UserDocument,
 } from '../../database/schemas';
-import { EmailService } from '../../services/email.service';
 import { MediaService } from '../../services/media.service';
-import { WhatsAppService } from '../../services/whatsapp.service';
-import { NotificationsService } from '../notifications/notifications.service';
+import type { IEmailChannel } from '../notifications/channels/email/email.channel.interface';
+import { EMAIL_CHANNEL } from '../notifications/channels/email/email.channel.interface';
+import { InAppGateway } from '../notifications/channels/in-app/in-app.gateway';
+import type { IWhatsAppChannel } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
+import { WHATSAPP_CHANNEL } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
+import { AppEvent } from '../notifications/events/app.events';
+import type {
+  UserAccessGrantedEvent,
+  UserAccessRevokedEvent,
+  UserMemberDeletedEvent,
+  UserMemberRegisteredEvent,
+  UserMemberTransferredEvent,
+  UserMemberUpdatedEvent,
+  UserPcAppointedEvent,
+  UserRoleChangedEvent,
+  UserTownScopeUpdatedEvent,
+} from '../notifications/events/user.events';
 import type {
   ChangeTownPcDto,
   CreateMemberDto,
@@ -47,10 +62,11 @@ export class UsersService {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
-    private readonly emailService: EmailService,
-    private readonly whatsAppService: WhatsAppService,
     private readonly mediaService: MediaService,
-    private readonly notificationsService: NotificationsService,
+    private readonly eventEmitter: EventEmitter2,
+    private readonly gateway: InAppGateway,
+    @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
+    @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
   ) {
     void InjectModel;
     void Town;
@@ -414,8 +430,7 @@ export class UsersService {
     }
 
     // Check WhatsApp existence
-    const isWhatsappVerified =
-      await this.whatsAppService.checkContact(sanitizedPhone);
+    const isWhatsappVerified = await this.whatsApp.checkContact(sanitizedPhone);
 
     // 6.5 Resolve avatar: uploaded file or generated DiceBear avatar based on gender
     let avatarUrl = dto.avatarUrl;
@@ -483,37 +498,14 @@ export class UsersService {
     const populated = await savedUser.populate('homeTownId');
     const townName = (populated.homeTownId as any)?.name || 'Town';
 
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            townId: townObjectId.toString(),
-            roles: [UserRole.AP, UserRole.PC],
-            excludeUserIds: [currentUser.id],
-          },
-          level: 'INFO',
-          action: 'MEMBER_REGISTERED',
-          titleKey: 'notifications:memberRegisteredTitle',
-          bodyKey: 'notifications:memberRegisteredBody',
-          bodyParams: {
-            name: savedUser.fullName,
-            town: townName,
-          },
-          resource: {
-            entityType: 'MEMBER',
-            entityId: savedUser._id.toString(),
-            townId: townObjectId.toString(),
-            subTab: 'directory',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch member registered notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.USER_MEMBER_REGISTERED, {
+      memberId: savedUser._id.toString(),
+      memberName: savedUser.fullName,
+      townId: townObjectId.toString(),
+      townName,
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+    } satisfies UserMemberRegisteredEvent);
 
     return this.mapUser(populated);
   }
@@ -650,38 +642,17 @@ export class UsersService {
 
     if (isSensitiveChange || isEditedByLeader) {
       const townIdStr = user.homeTownId?.toString();
-      this.notificationsService
-        .createNotification(
-          {
-            target: {
-              userIds: [user._id.toString()],
-              roles: [UserRole.AP, UserRole.PC],
-              townId: townIdStr,
-              excludeUserIds: [currentUser.id],
-            },
-            level: 'INFO',
-            action: 'MEMBER_UPDATED',
-            titleKey: 'notifications:memberUpdatedTitle',
-            bodyKey: 'notifications:memberUpdatedBody',
-            bodyParams: {
-              name: user.fullName,
-              by: currentUser.fullName,
-            },
-            resource: {
-              entityType: 'MEMBER',
-              entityId: user._id.toString(),
-              townId: townIdStr,
-              subTab: 'directory',
-            },
-            sendPush: true,
-          },
-          currentUser.id,
-        )
-        .catch((err) =>
-          this.logger.warn(
-            `Failed to dispatch member updated notification: ${err.message}`,
-          ),
-        );
+      const changedFields = Object.keys(dto).filter(
+        (k) => (dto as Record<string, unknown>)[k] !== undefined,
+      );
+      this.eventEmitter.emit(AppEvent.USER_MEMBER_UPDATED, {
+        memberId: user._id.toString(),
+        memberName: user.fullName,
+        townId: townIdStr ?? '',
+        actorId: currentUser.id,
+        actorName: currentUser.fullName,
+        changedFields,
+      } satisfies UserMemberUpdatedEvent);
     }
 
     return this.mapUser(populated);
@@ -775,135 +746,28 @@ export class UsersService {
     const populated = await saved.populate('homeTownId');
 
     if (accessGranted) {
-      this.notificationsService
-        .createNotification(
-          {
-            target: {
-              userIds: [user._id.toString()],
-            },
-            level: 'SUCCESS',
-            action: 'ACCESS_GRANTED',
-            titleKey: 'notifications:accessGrantedTitle',
-            bodyKey: 'notifications:accessGrantedBody',
-            resource: {
-              entityType: 'ACCESS',
-              entityId: user._id.toString(),
-              townId: user.homeTownId?.toString(),
-              subTab: 'access',
-            },
-            sendPush: true,
-          },
-          _currentUser.id,
-        )
-        .catch((err) =>
-          this.logger.warn(
-            `Failed to dispatch access granted notification: ${err.message}`,
-          ),
-        );
+      this.eventEmitter.emit(AppEvent.USER_ACCESS_GRANTED, {
+        userId: user._id.toString(),
+        memberName: user.fullName,
+        townId: user.homeTownId?.toString() ?? '',
+        actorId: _currentUser.id,
+        actorName: _currentUser.fullName,
+      } satisfies UserAccessGrantedEvent);
     } else if (accessRevoked) {
-      // 1. Terminate user session immediately in real-time
-      this.notificationsService.terminateUserSession(user._id.toString());
-
-      // 2. Direct notification to revoked user
-      this.notificationsService
-        .createNotification(
-          {
-            target: {
-              userIds: [user._id.toString()],
-            },
-            level: 'ERROR',
-            action: 'ACCESS_REVOKED',
-            titleKey: 'notifications:accessRevokedTitle',
-            bodyKey: 'notifications:accessRevokedBody',
-            resource: {
-              entityType: 'ACCESS',
-              entityId: user._id.toString(),
-              townId: user.homeTownId?.toString(),
-              subTab: 'access',
-            },
-            sendPush: true,
-          },
-          _currentUser.id,
-        )
-        .catch((err) =>
-          this.logger.warn(
-            `Failed to dispatch access revoked notification: ${err.message}`,
-          ),
-        );
-
-      // 3. Broadcast in-app notification to all other users with active app access
-      this.userModel
-        .find({
-          _id: { $ne: user._id },
-          'account.hasAppAccess': true,
-          'account.isAccessRevoked': { $ne: true },
-        })
-        .select('_id')
-        .exec()
-        .then((others) => {
-          const otherUserIds = others.map((o) => o._id.toString());
-          if (otherUserIds.length > 0) {
-            this.notificationsService
-              .createNotification(
-                {
-                  target: {
-                    userIds: otherUserIds,
-                  },
-                  level: 'WARNING',
-                  action: 'ACCESS_REVOKED',
-                  titleKey: 'notifications:accessRevokedBroadcastTitle',
-                  bodyKey: 'notifications:accessRevokedBroadcastBody',
-                  bodyParams: {
-                    name: user.fullName,
-                  },
-                  resource: {
-                    entityType: 'ACCESS',
-                    entityId: user._id.toString(),
-                    townId: user.homeTownId?.toString(),
-                    subTab: 'access',
-                  },
-                  sendPush: false,
-                },
-                _currentUser.id,
-              )
-              .catch((err) =>
-                this.logger.warn(
-                  `Failed to dispatch broadcast access revoked notification: ${err.message}`,
-                ),
-              );
-          }
-        })
-        .catch((err) =>
-          this.logger.warn(
-            `Failed to query users for broadcast access revoked notification: ${err.message}`,
-          ),
-        );
+      this.eventEmitter.emit(AppEvent.USER_ACCESS_REVOKED, {
+        userId: user._id.toString(),
+        memberName: user.fullName,
+        townId: user.homeTownId?.toString() ?? '',
+        actorId: _currentUser.id,
+        actorName: _currentUser.fullName,
+      } satisfies UserAccessRevokedEvent);
     } else if (dto.allowedReadTownIds !== undefined) {
-      this.notificationsService
-        .createNotification(
-          {
-            target: {
-              userIds: [user._id.toString()],
-            },
-            level: 'INFO',
-            action: 'TOWN_SCOPE_UPDATED',
-            titleKey: 'notifications:townScopeUpdatedTitle',
-            bodyKey: 'notifications:townScopeUpdatedBody',
-            resource: {
-              entityType: 'ACCESS',
-              entityId: user._id.toString(),
-              townId: user.homeTownId?.toString(),
-              subTab: 'access',
-            },
-            sendPush: true,
-          },
-          _currentUser.id,
-        )
-        .catch((err) =>
-          this.logger.warn(
-            `Failed to dispatch town scope updated notification: ${err.message}`,
-          ),
-        );
+      this.eventEmitter.emit(AppEvent.USER_TOWN_SCOPE_UPDATED, {
+        userId: user._id.toString(),
+        memberName: user.fullName,
+        townId: user.homeTownId?.toString() ?? '',
+        actorId: _currentUser.id,
+      } satisfies UserTownScopeUpdatedEvent);
     }
 
     return this.mapUser(populated);
@@ -936,38 +800,14 @@ export class UsersService {
         .exec();
     }
 
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            townId: townIdStr,
-            roles: [UserRole.AP, UserRole.PC],
-            excludeUserIds: [currentUser.id],
-          },
-          level: 'WARNING',
-          action: 'MEMBER_DELETED',
-          titleKey: 'notifications:memberDeletedTitle',
-          bodyKey: 'notifications:memberDeletedBody',
-          bodyParams: {
-            name: user.fullName,
-            town: townName,
-            by: currentUser.fullName,
-          },
-          resource: {
-            entityType: 'MEMBER',
-            entityId: id,
-            townId: townIdStr,
-            subTab: 'directory',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch member deleted notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.USER_MEMBER_DELETED, {
+      memberId: id,
+      memberName: user.fullName,
+      townId: townIdStr ?? '',
+      townName,
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+    } satisfies UserMemberDeletedEvent);
   }
 
   async deleteAll(): Promise<void> {
@@ -1055,81 +895,45 @@ export class UsersService {
     const fromTownName = fromTown?.name || 'Former Town';
     const toTownName = destTown.name;
 
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            userIds: [user._id.toString()],
-            roles: [UserRole.AP, UserRole.PC],
-            townId: destTownIdStr,
-            excludeUserIds: [currentUser.id],
-          },
-          level: 'INFO',
-          action: 'TOWN_TRANSFER',
-          titleKey: 'notifications:townTransferTitle',
-          bodyKey: 'notifications:townTransferBody',
-          bodyParams: {
-            name: user.fullName,
-            fromTown: fromTownName,
-            toTown: toTownName,
-          },
-          resource: {
-            entityType: 'TOWN_TRANSFER',
-            entityId: user._id.toString(),
-            townId: destTownIdStr,
-            subTab: 'directory',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch town transfer notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.USER_MEMBER_TRANSFERRED, {
+      memberId: user._id.toString(),
+      memberName: user.fullName,
+      fromTownId: currentTownIdStr ?? '',
+      fromTownName,
+      toTownId: destTownIdStr,
+      toTownName,
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+    } satisfies UserMemberTransferredEvent);
 
     user.homeTownId = destTown as any;
     return this.mapUser(user);
   }
 
-  /**
-   * Helper to dispatch initial or reset credentials via WhatsApp & Email
-   */
   private dispatchCredentials(
     name: string,
     phone: string,
     email?: string,
     tempPassword?: string,
     language: 'fr' | 'en' = 'fr',
-  ) {
+  ): void {
     if (!tempPassword) return;
 
-    // Send WhatsApp (non-blocking)
-    this.whatsAppService
-      .sendTemporaryPasswordMessage(
+    this.whatsApp
+      .sendTemporaryPassword(
         phone,
-        {
-          fullName: name,
-          tempPassword,
-          expiresInHours: 48,
-        },
+        { fullName: name, tempPassword, expiresInHours: 48 },
         language,
       )
       .catch((err) =>
         this.logger.warn(`Failed sending WhatsApp invite: ${err.message}`),
       );
 
-    // Send Email if address exists (non-blocking)
     if (email) {
-      this.emailService
-        .sendTemporaryPasswordEmail(
+      this.email
+        .sendTemporaryPassword(
           email,
-          {
-            fullName: name,
-            tempPassword,
-            expiresInHours: 48,
-          },
+          { fullName: name, tempPassword, expiresInHours: 48 },
           language,
         )
         .catch((err) =>
@@ -1245,108 +1049,20 @@ export class UsersService {
       );
     }
 
-    // Notify newly appointed PC
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            userIds: [newPc._id.toString()],
-          },
-          level: 'SUCCESS',
-          action: 'ROLE_CHANGED',
-          titleKey: 'notifications:roleChangedTitle',
-          bodyKey: 'notifications:roleChangedBody',
-          bodyParams: {
-            role: 'PC',
-          },
-          resource: {
-            entityType: 'MEMBER',
-            entityId: newPc._id.toString(),
-            townId: dto.townId,
-            subTab: 'access',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch new PC role notification: ${err.message}`,
-        ),
-      );
-
-    // Notify outgoing PC if applicable
-    if (outgoingPc) {
-      const isRevoked = dto.outgoingPcDisposition === 'revoke_access';
-      this.notificationsService
-        .createNotification(
-          {
-            target: {
-              userIds: [outgoingPc._id.toString()],
-            },
-            level: isRevoked ? 'ERROR' : 'WARNING',
-            action: isRevoked ? 'ACCESS_REVOKED' : 'ROLE_CHANGED',
-            titleKey: isRevoked
-              ? 'notifications:accessRevokedTitle'
-              : 'notifications:roleChangedTitle',
-            bodyKey: isRevoked
-              ? 'notifications:accessRevokedBody'
-              : 'notifications:roleChangedBody',
-            bodyParams: isRevoked ? {} : { role: 'MEMBER' },
-            resource: {
-              entityType: 'MEMBER',
-              entityId: outgoingPc._id.toString(),
-              townId: dto.townId,
-              subTab: 'access',
-            },
-            sendPush: true,
-          },
-          currentUser.id,
-        )
-        .catch((err) =>
-          this.logger.warn(
-            `Failed to dispatch outgoing PC notification: ${err.message}`,
-          ),
-        );
-    }
-
-    // Broadcast announcement to all fellowship members of the town
+    // Emit a single event — the listener handles new PC, outgoing PC, and town broadcast
     const town = await this.townModel.findById(townObjectId).exec();
     const townName = town?.name || 'Town';
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            townId: dto.townId,
-            excludeUserIds: [
-              currentUser.id,
-              newPc._id.toString(),
-              ...(outgoingPc ? [outgoingPc._id.toString()] : []),
-            ],
-          },
-          level: 'INFO',
-          action: 'ROLE_CHANGED',
-          titleKey: 'notifications:newTownPcAnnouncedTitle',
-          bodyKey: 'notifications:newTownPcAnnouncedBody',
-          bodyParams: {
-            name: newPc.fullName,
-            town: townName,
-          },
-          resource: {
-            entityType: 'MEMBER',
-            entityId: newPc._id.toString(),
-            townId: dto.townId,
-            subTab: 'directory',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch town PC announcement notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.USER_PC_APPOINTED, {
+      newPcId: newPc._id.toString(),
+      newPcName: newPc.fullName,
+      outgoingPcId: outgoingPc?._id.toString(),
+      outgoingPcName: outgoingPc?.fullName,
+      outgoingPcRevoked: dto.outgoingPcDisposition === 'revoke_access',
+      townId: dto.townId,
+      townName,
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+    } satisfies UserPcAppointedEvent);
 
     return {
       message: outgoingPc

@@ -15,11 +15,10 @@ import {
   type IMemberAttendanceHistoryResponse,
   type IPaginatedActivitiesResponse,
   type MemberEngagementLevel,
-  type NotificationAction,
-  type NotificationLevel,
   UserRole,
 } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import {
@@ -38,7 +37,26 @@ import {
   type UserDocument,
 } from '../../database/schemas';
 import { DriveService } from '../../services/drive.service';
-import { NotificationsService } from '../notifications/notifications.service';
+import type {
+  ActivityCancelledEvent,
+  ActivityCompletedEvent,
+  ActivityCreatedEvent,
+  ActivityDeletedEvent,
+  ActivityReopenedEvent,
+  ActivityUpdatedEvent,
+} from '../notifications/events/activity.events';
+import { AppEvent } from '../notifications/events/app.events';
+import type {
+  AttendanceLockedEvent,
+  AttendanceRecordedEvent,
+  AttendanceUnlockedEvent,
+} from '../notifications/events/attendance.events';
+import type {
+  DriveFileDeletedEvent,
+  DriveFileUploadedEvent,
+  ReportDeletedEvent,
+  ReportUploadedEvent,
+} from '../notifications/events/report.events';
 import type {
   ActivityQueryDto,
   CreateActivityDto,
@@ -59,7 +77,7 @@ export class ActivitiesService {
     private readonly townModel: Model<TownDocument>,
     @InjectModel(User.name) readonly _userModel: Model<UserDocument>,
     private readonly driveService: DriveService,
-    private readonly notificationsService: NotificationsService,
+    private readonly eventEmitter: EventEmitter2,
   ) {
     void InjectModel;
     void Activity;
@@ -727,35 +745,15 @@ export class ActivitiesService {
       ...(includedTownIds || []).map((id) => id.toString()),
     ].filter(Boolean);
 
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            townIds: allTownIds,
-          },
-          level: 'INFO',
-          action: 'ACTIVITY_CREATED',
-          titleKey: 'notifications:activityCreatedTitle',
-          bodyKey: 'notifications:activityCreatedBody',
-          bodyParams: {
-            name: saved.title,
-            date: new Date(saved.startDate).toLocaleDateString(),
-          },
-          resource: {
-            entityType: 'ACTIVITY',
-            entityId: saved._id.toString(),
-            townId: townId.toString(),
-            subTab: 'upcoming',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch activity notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.ACTIVITY_CREATED, {
+      activityId: saved._id.toString(),
+      activityTitle: saved.title,
+      hostTownId: (hostTownId ?? townId).toString(),
+      includedTownIds: includedTownIds.map((id) => id.toString()),
+      scheduledDate: new Date(saved.startDate).toLocaleDateString(),
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+    } satisfies ActivityCreatedEvent);
 
     return result;
   }
@@ -1016,89 +1014,56 @@ export class ActivitiesService {
       ...(activity.includedTownIds || []).map((t: any) => t?.toString()),
     ].filter(Boolean);
 
-    let action: NotificationAction = 'ACTIVITY_UPDATED';
-    let level: NotificationLevel = 'INFO';
-    let titleKey = 'notifications:activityUpdatedTitle';
-    let bodyKey = 'notifications:activityUpdatedBody';
-    let bodyParams: Record<string, string | number> = {
-      name: activity.title,
-    };
+    // Determine which specific event to emit
+    const changedFields: string[] = [];
+    if (dateChanged) changedFields.push('date');
+    if (locationChanged) changedFields.push('location');
+    if (statusChanged) changedFields.push('status');
 
     if (activity.status === ActivityStatus.CANCELLED) {
-      action = 'ACTIVITY_CANCELLED';
-      level = 'WARNING';
-      titleKey = 'notifications:activityCancelledTitle';
-      bodyKey = 'notifications:activityCancelledBody';
-      bodyParams = {
-        name: activity.title,
-        date: new Date(activity.startDate).toLocaleDateString(),
-      };
+      this.eventEmitter.emit(AppEvent.ACTIVITY_CANCELLED, {
+        activityId: id,
+        activityTitle: activity.title,
+        hostTownId: townIdStr,
+        includedTownIds: allTownIds.slice(1),
+        actorId: currentUser.id,
+        actorName: currentUser.fullName,
+      } satisfies ActivityCancelledEvent);
     } else if (previousValues.status === ActivityStatus.CANCELLED) {
-      action = 'ACTIVITY_REOPENED';
-      level = 'SUCCESS';
-      titleKey = 'notifications:activityReopenedTitle';
-      bodyKey = 'notifications:activityReopenedBody';
-      bodyParams = {
-        name: activity.title,
-        date: new Date(activity.startDate).toLocaleDateString(),
-      };
-    } else if (dateChanged) {
-      action = 'ACTIVITY_RESCHEDULED';
-      level = 'WARNING';
-      titleKey = 'notifications:activityRescheduledTitle';
-      bodyKey = 'notifications:activityRescheduledBody';
-      bodyParams = {
-        name: activity.title,
-        oldDate: new Date(
-          previousValues.startDate || activity.startDate,
-        ).toLocaleDateString(),
-        newDate: new Date(activity.startDate).toLocaleDateString(),
-      };
-    } else if (locationChanged) {
-      action = 'ACTIVITY_LOCATION_CHANGED';
-      level = 'INFO';
-      titleKey = 'notifications:activityLocationChangedTitle';
-      bodyKey = 'notifications:activityLocationChangedBody';
-      bodyParams = {
-        name: activity.title,
-      };
+      this.eventEmitter.emit(AppEvent.ACTIVITY_REOPENED, {
+        activityId: id,
+        activityTitle: activity.title,
+        hostTownId: townIdStr,
+        includedTownIds: allTownIds.slice(1),
+        actorId: currentUser.id,
+        actorName: currentUser.fullName,
+      } satisfies ActivityReopenedEvent);
     } else if (activity.status === ActivityStatus.COMPLETED) {
-      action = 'ACTIVITY_COMPLETED';
-      level = 'INFO';
-      titleKey = 'notifications:activityCompletedTitle';
-      bodyKey = 'notifications:activityCompletedBody';
-      bodyParams = {
-        name: activity.title,
-      };
+      this.eventEmitter.emit(AppEvent.ACTIVITY_COMPLETED, {
+        activityId: id,
+        activityTitle: activity.title,
+        hostTownId: townIdStr,
+        includedTownIds: allTownIds.slice(1),
+        actorId: currentUser.id,
+        actorName: currentUser.fullName,
+      } satisfies ActivityCompletedEvent);
+    } else {
+      this.eventEmitter.emit(AppEvent.ACTIVITY_UPDATED, {
+        activityId: id,
+        activityTitle: activity.title,
+        hostTownId: townIdStr,
+        includedTownIds: allTownIds.slice(1),
+        changedFields,
+        newDate: dateChanged
+          ? new Date(activity.startDate).toLocaleDateString()
+          : undefined,
+        newLocation: locationChanged
+          ? (activity.townId?.toString() ?? undefined)
+          : undefined,
+        actorId: currentUser.id,
+        actorName: currentUser.fullName,
+      } satisfies ActivityUpdatedEvent);
     }
-
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            townIds: allTownIds,
-            excludeUserIds: [currentUser.id],
-          },
-          level,
-          action,
-          titleKey,
-          bodyKey,
-          bodyParams,
-          resource: {
-            entityType: 'ACTIVITY',
-            entityId: id,
-            townId: townIdStr,
-            subTab: 'overview',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch activity ${action} notification: ${err.message}`,
-        ),
-      );
 
     return this.findById(id);
   }
@@ -1206,36 +1171,14 @@ export class ActivitiesService {
 
     const townIdStr =
       activity.townId?._id?.toString() || activity.townId?.toString() || '';
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            townId: townIdStr,
-            roles: [UserRole.AP, UserRole.PC],
-            excludeUserIds: [currentUser.id],
-          },
-          level: 'SUCCESS',
-          action: 'ATTENDANCE_RECORDED',
-          titleKey: 'notifications:attendanceRecordedTitle',
-          bodyKey: 'notifications:attendanceRecordedBody',
-          bodyParams: {
-            name: activity.title,
-          },
-          resource: {
-            entityType: 'ATTENDANCE',
-            entityId: activityId,
-            townId: townIdStr,
-            subTab: 'history',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch attendance notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.ATTENDANCE_RECORDED, {
+      activityId,
+      activityTitle: activity.title,
+      townId: townIdStr,
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+      attendeeCount: processedAttendees.length,
+    } satisfies AttendanceRecordedEvent);
 
     return this.getAttendance(activityId);
   }
@@ -1383,37 +1326,14 @@ export class ActivitiesService {
       ...(activity.includedTownIds || []).map((t: any) => t?.toString()),
     ].filter(Boolean);
 
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            townIds: allTownIds,
-            roles: [UserRole.AP, UserRole.PC],
-            excludeUserIds: [currentUser.id],
-          },
-          level: 'WARNING',
-          action: 'ACTIVITY_DELETED',
-          titleKey: 'notifications:activityDeletedTitle',
-          bodyKey: 'notifications:activityDeletedBody',
-          bodyParams: {
-            name: activity.title,
-            by: currentUser.fullName,
-          },
-          resource: {
-            entityType: 'ACTIVITY',
-            entityId: id,
-            townId: townIdStr,
-            subTab: 'overview',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch activity deleted notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.ACTIVITY_DELETED, {
+      activityId: id,
+      activityTitle: activity.title,
+      hostTownId: townIdStr,
+      includedTownIds: allTownIds.slice(1),
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+    } satisfies ActivityDeletedEvent);
 
     return { success: true };
   }
@@ -1663,36 +1583,13 @@ export class ActivitiesService {
 
     const lockTownIdStr =
       activity.townId?._id?.toString() || activity.townId?.toString() || '';
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            townId: lockTownIdStr,
-            roles: [UserRole.AP, UserRole.PC],
-            excludeUserIds: [currentUser.id],
-          },
-          level: 'INFO',
-          action: 'ATTENDANCE_LOCKED',
-          titleKey: 'notifications:attendanceLockedTitle',
-          bodyKey: 'notifications:attendanceLockedBody',
-          bodyParams: {
-            name: activity.title,
-          },
-          resource: {
-            entityType: 'ATTENDANCE',
-            entityId: activityId,
-            townId: lockTownIdStr,
-            subTab: 'attendance',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch attendance locked notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.ATTENDANCE_LOCKED, {
+      activityId,
+      activityTitle: activity.title,
+      townId: lockTownIdStr,
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+    } satisfies AttendanceLockedEvent);
 
     return this.mapActivity(activity);
   }
@@ -1743,36 +1640,13 @@ export class ActivitiesService {
 
     const unlockTownIdStr =
       activity.townId?._id?.toString() || activity.townId?.toString() || '';
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            townId: unlockTownIdStr,
-            roles: [UserRole.AP, UserRole.PC],
-            excludeUserIds: [currentUser.id],
-          },
-          level: 'WARNING',
-          action: 'ATTENDANCE_UNLOCKED',
-          titleKey: 'notifications:attendanceUnlockedTitle',
-          bodyKey: 'notifications:attendanceUnlockedBody',
-          bodyParams: {
-            name: activity.title,
-          },
-          resource: {
-            entityType: 'ATTENDANCE',
-            entityId: activityId,
-            townId: unlockTownIdStr,
-            subTab: 'attendance',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch attendance unlocked notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.ATTENDANCE_UNLOCKED, {
+      activityId,
+      activityTitle: activity.title,
+      townId: unlockTownIdStr,
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+    } satisfies AttendanceUnlockedEvent);
 
     return this.mapActivity(activity);
   }
@@ -1975,37 +1849,13 @@ export class ActivitiesService {
 
     const reportTownIdStr =
       activity.townId?._id?.toString() || activity.townId?.toString() || '';
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            townId: reportTownIdStr,
-            roles: [UserRole.AP, UserRole.PC],
-            excludeUserIds: [currentUser.id],
-          },
-          level: 'SUCCESS',
-          action: 'REPORT_UPLOADED',
-          titleKey: 'notifications:reportUploadedTitle',
-          bodyKey: 'notifications:reportUploadedBody',
-          bodyParams: {
-            fileName: validFiles[0]?.originalname || 'Report',
-            name: activity.title,
-          },
-          resource: {
-            entityType: 'REPORT',
-            entityId: activityId,
-            townId: reportTownIdStr,
-            subTab: 'reports',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch report uploaded notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.REPORT_UPLOADED, {
+      activityId,
+      activityTitle: activity.title,
+      townId: reportTownIdStr,
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+    } satisfies ReportUploadedEvent);
 
     return this.mapActivity(activity);
   }
@@ -2057,36 +1907,13 @@ export class ActivitiesService {
 
     const reportTownIdStr =
       activity.townId?._id?.toString() || activity.townId?.toString() || '';
-    this.notificationsService
-      .createNotification(
-        {
-          target: {
-            townId: reportTownIdStr,
-            roles: [UserRole.AP, UserRole.PC],
-            excludeUserIds: [currentUser.id],
-          },
-          level: 'WARNING',
-          action: 'REPORT_DELETED',
-          titleKey: 'notifications:reportDeletedTitle',
-          bodyKey: 'notifications:reportDeletedBody',
-          bodyParams: {
-            name: activity.title,
-          },
-          resource: {
-            entityType: 'REPORT',
-            entityId: activityId,
-            townId: reportTownIdStr,
-            subTab: 'report',
-          },
-          sendPush: true,
-        },
-        currentUser.id,
-      )
-      .catch((err) =>
-        this.logger.warn(
-          `Failed to dispatch report deleted notification: ${err.message}`,
-        ),
-      );
+    this.eventEmitter.emit(AppEvent.REPORT_DELETED, {
+      activityId,
+      activityTitle: activity.title,
+      townId: reportTownIdStr,
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+    } satisfies ReportDeletedEvent);
 
     return this.mapActivity(activity);
   }
@@ -2135,35 +1962,14 @@ export class ActivitiesService {
 
     const userTownId = currentUser.homeTownId;
     if (uploadedResults.length > 0 && userTownId) {
-      this.notificationsService
-        .createNotification(
-          {
-            target: {
-              townId: userTownId,
-              roles: [UserRole.AP, UserRole.PC],
-              excludeUserIds: [currentUser.id],
-            },
-            level: 'INFO',
-            action: 'DRIVE_FILE_UPLOADED',
-            titleKey: 'notifications:driveFileUploadedTitle',
-            bodyKey: 'notifications:driveFileUploadedBody',
-            bodyParams: {
-              fileName: uploadedResults[0].filename,
-            },
-            resource: {
-              entityType: 'DRIVE_FILE',
-              entityId: uploadedResults[0].fileId,
-              townId: userTownId,
-            },
-            sendPush: true,
-          },
-          currentUser.id,
-        )
-        .catch((err) =>
-          this.logger.warn(
-            `Failed to dispatch drive file uploaded notification: ${err.message}`,
-          ),
-        );
+      this.eventEmitter.emit(AppEvent.DRIVE_FILE_UPLOADED, {
+        activityId: uploadedResults[0].fileId,
+        activityTitle: 'Vault',
+        townId: userTownId,
+        fileName: uploadedResults[0].filename,
+        actorId: currentUser.id,
+        actorName: currentUser.fullName,
+      } satisfies DriveFileUploadedEvent);
     }
 
     return uploadedResults;
@@ -2201,41 +2007,24 @@ export class ActivitiesService {
 
     const targetTownId = activity?.townId?.toString() || currentUser.homeTownId;
     if (targetTownId) {
-      this.notificationsService
-        .createNotification(
-          {
-            target: {
-              townId: targetTownId,
-              roles: [UserRole.AP, UserRole.PC],
-              excludeUserIds: [currentUser.id],
-            },
-            level: 'WARNING',
-            action: activity ? 'REPORT_DELETED' : 'DRIVE_FILE_DELETED',
-            titleKey: activity
-              ? 'notifications:reportDeletedTitle'
-              : 'notifications:driveFileDeletedTitle',
-            bodyKey: activity
-              ? 'notifications:reportDeletedBody'
-              : 'notifications:driveFileDeletedBody',
-            bodyParams: {
-              name: activity ? activity.title : 'Vault',
-              fileName: fileId,
-              by: currentUser.fullName,
-            },
-            resource: {
-              entityType: activity ? 'REPORT' : 'DRIVE_FILE',
-              entityId: activity ? activity._id.toString() : fileId,
-              townId: targetTownId,
-            },
-            sendPush: true,
-          },
-          currentUser.id,
-        )
-        .catch((err) =>
-          this.logger.warn(
-            `Failed to dispatch file deletion notification: ${err.message}`,
-          ),
-        );
+      if (activity) {
+        this.eventEmitter.emit(AppEvent.REPORT_DELETED, {
+          activityId: activity._id.toString(),
+          activityTitle: activity.title,
+          townId: targetTownId,
+          actorId: currentUser.id,
+          actorName: currentUser.fullName,
+        } satisfies ReportDeletedEvent);
+      } else {
+        this.eventEmitter.emit(AppEvent.DRIVE_FILE_DELETED, {
+          activityId: fileId,
+          activityTitle: 'Vault',
+          townId: targetTownId,
+          fileName: fileId,
+          actorId: currentUser.id,
+          actorName: currentUser.fullName,
+        } satisfies DriveFileDeletedEvent);
+      }
     }
 
     return { success: true, fileId };
@@ -2269,34 +2058,16 @@ export class ActivitiesService {
 
     if (currentUser) {
       const townId = currentUser.homeTownId?.toString();
-      this.notificationsService
-        .createNotification(
-          {
-            target: {
-              ...(townId ? { townId } : {}),
-              roles: [UserRole.AP, UserRole.PC],
-              excludeUserIds: [currentUser.id],
-            },
-            level: 'WARNING',
-            action: 'DRIVE_FILE_DELETED',
-            titleKey: 'notifications:driveFolderDeletedTitle',
-            bodyKey: 'notifications:driveFolderDeletedBody',
-            bodyParams: { by: currentUser.fullName },
-            resource: {
-              entityType: 'DRIVE_FILE',
-              entityId: folderId,
-              townId,
-              subTab: 'drive',
-            },
-            sendPush: true,
-          },
-          currentUser.id,
-        )
-        .catch((err) =>
-          this.logger.warn(
-            `Failed to dispatch drive folder deleted notification: ${err.message}`,
-          ),
-        );
+      if (townId) {
+        this.eventEmitter.emit(AppEvent.DRIVE_FILE_DELETED, {
+          activityId: folderId,
+          activityTitle: 'Vault',
+          townId,
+          fileName: folderId,
+          actorId: currentUser.id,
+          actorName: currentUser.fullName,
+        } satisfies DriveFileDeletedEvent);
+      }
     }
 
     return result;
