@@ -8,6 +8,8 @@ allowBuilds:
   bcrypt: true
   esbuild: true
   unrs-resolver: true
+minimumReleaseAgeExclude:
+  - playwright-core@1.65.2
 overrides:
   tar: '>=7.5.18'
   js-yaml: '>=5.4.1'
