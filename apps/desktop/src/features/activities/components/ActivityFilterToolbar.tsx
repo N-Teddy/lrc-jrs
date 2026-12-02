@@ -108,7 +108,7 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
     status !== 'all';
 
   return (
-    <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs p-4 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
+    <div className="bg-white rounded-sm border border-[#e8e1dd] shadow-xs p-4 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
       {/* Left Filter Controls */}
       <div className="flex flex-wrap items-center gap-2.5 flex-1">
         {/* Search Input */}

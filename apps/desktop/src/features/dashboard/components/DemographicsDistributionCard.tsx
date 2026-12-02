@@ -196,7 +196,7 @@ export const DemographicsDistributionCard: React.FC<
                   key={g.label}
                   onMouseEnter={() => setActiveGroupIndex(i)}
                   onMouseLeave={() => setActiveGroupIndex(null)}
-                  className={`p-2 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
+                  className={`p-2 rounded-sm border transition-all cursor-pointer flex flex-col justify-between ${
                     isHovered
                       ? 'bg-[#faf2ee] border-[#b85028]/40 shadow-xs scale-102'
                       : 'bg-[#faf2ee]/40 border-[#e8e1dd] hover:bg-[#faf2ee]'

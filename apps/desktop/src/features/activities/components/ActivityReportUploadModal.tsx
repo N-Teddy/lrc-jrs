@@ -1,5 +1,4 @@
 import {
-  ErrorService,
   type IDriveFolderOption,
   toast,
   useDeleteActivityReportMutation,
@@ -241,16 +240,10 @@ export const ActivityReportUploadModal: React.FC<
       });
 
       setSelectedFiles([]);
-      toast.success(
-        t(
-          'activities:reportsModal.uploadSuccess',
-          'Activity reports uploaded successfully.',
-        ),
-      );
       onSuccess?.();
       onClose();
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 
@@ -262,15 +255,9 @@ export const ActivityReportUploadModal: React.FC<
         fileId: reportToDelete.fileId,
       });
       setReportToDelete(null);
-      toast.success(
-        t(
-          'activities:reportsModal.deleteSuccess',
-          'Report removed successfully.',
-        ),
-      );
       onSuccess?.();
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 

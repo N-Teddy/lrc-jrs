@@ -1,4 +1,4 @@
-import type { ApiResponse } from '@jrs/shared';
+import { isOperationResult } from '@jrs/shared';
 import {
   type CallHandler,
   type ExecutionContext,
@@ -9,18 +9,35 @@ import type { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable()
-export class TransformResponseInterceptor<T>
-  implements NestInterceptor<T, ApiResponse<T>>
+export class TransformResponseInterceptor
+  implements NestInterceptor<unknown, unknown>
 {
   intercept(
     context: ExecutionContext,
-    next: CallHandler,
-  ): Observable<ApiResponse<T>> {
+    next: CallHandler<unknown>,
+  ): Observable<unknown> {
     const response = context.switchToHttp().getResponse();
     const statusCode = response.statusCode;
 
     return next.handle().pipe(
       map((resData) => {
+        // Controllers that own the raw response (streams/downloads) must not be
+        // wrapped after they have already sent headers.
+        if (response.headersSent) {
+          return resData;
+        }
+
+        if (isOperationResult(resData)) {
+          return {
+            success: true,
+            statusCode,
+            successCode: resData.successCode,
+            data: resData.data,
+            ...(resData.meta ? { meta: resData.meta } : {}),
+            timestamp: new Date().toISOString(),
+          };
+        }
+
         // If handler already prepared pagination meta or message
         if (
           resData &&
@@ -28,12 +45,15 @@ export class TransformResponseInterceptor<T>
           'data' in resData &&
           ('meta' in resData || 'message' in resData)
         ) {
+          const legacyResult = resData as {
+            data: unknown;
+            meta?: unknown;
+          };
           return {
             success: true,
             statusCode,
-            message: resData.message || 'Operation successful',
-            data: resData.data,
-            meta: resData.meta,
+            data: legacyResult.data,
+            meta: legacyResult.meta,
             timestamp: new Date().toISOString(),
           };
         }
@@ -41,7 +61,6 @@ export class TransformResponseInterceptor<T>
         return {
           success: true,
           statusCode,
-          message: 'Operation successful',
           data: resData,
           timestamp: new Date().toISOString(),
         };

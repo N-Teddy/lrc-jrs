@@ -328,7 +328,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
             {/* Floating Interactive Tooltip */}
             {hoveredPoint && hoveredIndex !== null && (
               <div
-                className="absolute z-20 pointer-events-none bg-[#1e1b19] text-white p-2.5 rounded-xl shadow-xl text-xs w-48 animate-in fade-in zoom-in-95 duration-150 -translate-x-1/2 -top-6"
+                className="absolute z-20 pointer-events-none bg-[#1e1b19] text-white p-2.5 rounded-sm shadow-xl text-xs w-48 animate-in fade-in zoom-in-95 duration-150 -translate-x-1/2 -top-6"
                 style={{
                   left: `${(memberPoints[hoveredIndex].x / svgWidth) * 100}%`,
                 }}

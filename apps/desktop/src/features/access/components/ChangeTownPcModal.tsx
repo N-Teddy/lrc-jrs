@@ -1,5 +1,4 @@
 import {
-  ErrorService,
   toast,
   useAuth,
   useChangeTownPcMutation,
@@ -169,18 +168,16 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
     }
 
     try {
-      const res = await changeTownPcMutation.mutateAsync({
+      await changeTownPcMutation.mutateAsync({
         townId: selectedTownId,
         newPcUserId: newPcId,
         outgoingPcUserId: outgoingPcId || undefined,
         outgoingPcDisposition: outgoingPcId ? disposition : undefined,
       });
-
-      toast.success(res.message);
       onSuccess?.();
       onClose();
-    } catch (err: unknown) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 

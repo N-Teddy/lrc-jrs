@@ -37,7 +37,7 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* 1. Total Gatherings */}
-      <div className="bg-white p-5 rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
@@ -63,7 +63,7 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
       </div>
 
       {/* 2. Upcoming Gatherings */}
-      <div className="bg-white p-5 rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
@@ -89,7 +89,7 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
       </div>
 
       {/* 3. Completed Sessions */}
-      <div className="bg-white p-5 rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
@@ -115,7 +115,7 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
       </div>
 
       {/* 4. Average Attendance Turnout / Guests */}
-      <div className="bg-white p-5 rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">

@@ -78,7 +78,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                 onTriggerCelebration(celebrant);
               }
             }}
-            className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="px-3 py-1.5 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <Confetti size={14} weight="bold" />
             <span>Fêter 🎉</span>
@@ -235,7 +235,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                     <button
                       type="button"
                       onClick={() => onTriggerCelebration(b)}
-                      className="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
+                      className="px-2.5 py-1 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
                       title="Lancer l'animation de fête"
                     >
                       <Confetti size={12} weight="bold" />
@@ -248,7 +248,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                       href={whatsappUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="w-8 h-8 rounded-xl bg-emerald-500/10 hover:bg-[#25D366] text-[#128C7E] hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+                      className="w-8 h-8 rounded-sm bg-emerald-500/10 hover:bg-[#25D366] text-[#128C7E] hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs"
                       title={`Souhaiter joyeux anniversaire sur WhatsApp à ${b.fullName}`}
                     >
                       <WhatsappLogo size={16} weight="fill" />

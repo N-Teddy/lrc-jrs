@@ -17,7 +17,7 @@ export const StatsOverviewSkeleton: React.FC<StatsOverviewSkeletonProps> = ({
         {Array.from({ length: count }, (_, i) => i + 1).map((i) => (
           <div
             key={i}
-            className="bg-white p-5 rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 min-h-[128px]"
+            className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 min-h-[128px]"
           >
             <div className="flex items-start justify-between">
               <div className="flex flex-col gap-2">

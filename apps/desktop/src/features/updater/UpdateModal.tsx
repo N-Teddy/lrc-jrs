@@ -81,7 +81,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#23201e]/40 backdrop-blur-xs p-4 sm:p-6 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl overflow-hidden rounded-xl bg-white shadow-2xl border border-[#e8e1dd] flex flex-col max-h-[88vh]">
+      <div className="relative w-full max-w-3xl overflow-hidden rounded-md bg-white shadow-2xl border border-[#e8e1dd] flex flex-col max-h-[88vh]">
         {/* Welcoming Warm Light Header (No Dark Colors) */}
         <div className="bg-gradient-to-r from-[#fff8f5] via-[#faf2ee] to-[#fff8f5] p-5 sm:p-6 border-b border-[#e8e1dd] shrink-0">
           <div className="flex items-start justify-between gap-4">

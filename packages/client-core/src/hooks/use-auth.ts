@@ -60,7 +60,9 @@ export function useForgotPasswordMutation() {
 
   return useMutation({
     mutationFn: (dto: IForgotPasswordDto) =>
-      http.post<IForgotPasswordResponse>('/auth/forgot-password', dto),
+      http.post<IForgotPasswordResponse>('/auth/forgot-password', dto, {
+        skipSuccessToast: true,
+      }),
   });
 }
 
@@ -69,7 +71,9 @@ export function useVerifyResetCodeMutation() {
 
   return useMutation({
     mutationFn: (dto: IVerifyResetCodeDto) =>
-      http.post<IVerifyResetCodeResponse>('/auth/verify-reset-code', dto),
+      http.post<IVerifyResetCodeResponse>('/auth/verify-reset-code', dto, {
+        skipSuccessToast: true,
+      }),
   });
 }
 
@@ -79,7 +83,9 @@ export function useResetPasswordMutation() {
 
   return useMutation({
     mutationFn: (dto: IResetPasswordDto) =>
-      http.post<IResetPasswordResponse>('/auth/reset-password', dto),
+      http.post<IResetPasswordResponse>('/auth/reset-password', dto, {
+        skipSuccessToast: true,
+      }),
     onSuccess: () => {
       queryClient.clear();
     },
@@ -91,10 +97,9 @@ export function useChangePasswordMutation() {
 
   return useMutation({
     mutationFn: (dto: IChangePasswordDto) =>
-      http.post<{ success: boolean; message: string }>(
-        '/auth/change-password',
-        dto,
-      ),
+      http.post<{ success: boolean }>('/auth/change-password', dto, {
+        skipSuccessToast: true,
+      }),
   });
 }
 

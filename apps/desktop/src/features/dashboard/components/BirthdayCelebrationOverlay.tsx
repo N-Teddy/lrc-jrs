@@ -289,7 +289,7 @@ export const BirthdayCelebrationOverlay: React.FC<
           </div>
 
           {/* Motivational Quote / Warm Greeting */}
-          <div className="bg-[#faf2ee] rounded-xl p-3 border border-[#e8e1dd] text-xs text-[#57423b] leading-relaxed italic">
+          <div className="bg-[#faf2ee] rounded-sm p-3 border border-[#e8e1dd] text-xs text-[#57423b] leading-relaxed italic">
             {isSelfCelebrant
               ? 'Toute la communauté JRS vous remercie pour votre engagement et vous souhaite une année féconde, rayonnante et remplie de succès !'
               : `N'hésitez pas à lui souhaiter une merveilleuse journée et à lui témoigner la bienveillance de la jeunesse de ${primaryCelebrant.homeTownName || 'la communauté'} !`}
@@ -300,7 +300,7 @@ export const BirthdayCelebrationOverlay: React.FC<
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl bg-white border border-[#e8e1dd] text-[#57423b] font-bold text-xs hover:bg-[#faf2ee] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-sm bg-white border border-[#e8e1dd] text-[#57423b] font-bold text-xs hover:bg-[#faf2ee] transition-colors cursor-pointer"
             >
               Plus tard
             </button>
@@ -310,7 +310,7 @@ export const BirthdayCelebrationOverlay: React.FC<
                 href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-sm bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <WhatsappLogo size={16} weight="fill" />
                 <span>Souhaiter sur WhatsApp</span>

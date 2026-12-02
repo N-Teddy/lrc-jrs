@@ -15,6 +15,9 @@ import {
   type IMemberAttendanceHistoryResponse,
   type IPaginatedActivitiesResponse,
   type MemberEngagementLevel,
+  type OperationResult,
+  operationResult,
+  SuccessCode,
   UserRole,
 } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
@@ -677,7 +680,7 @@ export class ActivitiesService {
   async create(
     dto: CreateActivityDto,
     currentUser: IAuthUser,
-  ): Promise<IActivity> {
+  ): Promise<OperationResult<IActivity>> {
     const startDate = new Date(dto.startDate);
     this.validateActivityDate(startDate);
 
@@ -755,7 +758,7 @@ export class ActivitiesService {
       actorName: currentUser.fullName,
     } satisfies ActivityCreatedEvent);
 
-    return result;
+    return operationResult(result, SuccessCode.ACTIVITY_CREATED);
   }
 
   /**
@@ -765,7 +768,7 @@ export class ActivitiesService {
     id: string,
     dto: UpdateActivityDto,
     currentUser: IAuthUser,
-  ): Promise<IActivity> {
+  ): Promise<OperationResult<IActivity>> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_INVALID_ID, { id });
     }
@@ -1065,7 +1068,17 @@ export class ActivitiesService {
       } satisfies ActivityUpdatedEvent);
     }
 
-    return this.findById(id);
+    const result = await this.findById(id);
+    const successCode =
+      activity.status === ActivityStatus.CANCELLED
+        ? SuccessCode.ACTIVITY_CANCELLED
+        : previousValues.status === ActivityStatus.CANCELLED
+          ? SuccessCode.ACTIVITY_REOPENED
+          : activity.status === ActivityStatus.COMPLETED
+            ? SuccessCode.ACTIVITY_CLOSED
+            : SuccessCode.ACTIVITY_UPDATED;
+
+    return operationResult(result, successCode);
   }
 
   /**
@@ -1075,7 +1088,7 @@ export class ActivitiesService {
     activityId: string,
     dto: RecordAttendanceDto,
     currentUser: IAuthUser,
-  ): Promise<IAttendance> {
+  ): Promise<OperationResult<IAttendance>> {
     const activity = await this.findValidActivityById(activityId);
 
     // STRICT LOCK & STATUS GUARD: Attendance cannot be modified if finalized and locked or if activity is cancelled
@@ -1180,7 +1193,8 @@ export class ActivitiesService {
       attendeeCount: processedAttendees.length,
     } satisfies AttendanceRecordedEvent);
 
-    return this.getAttendance(activityId);
+    const attendance = await this.getAttendance(activityId);
+    return operationResult(attendance, SuccessCode.ATTENDANCE_RECORDED);
   }
 
   /**
@@ -1304,7 +1318,7 @@ export class ActivitiesService {
   async delete(
     id: string,
     currentUser: IAuthUser,
-  ): Promise<{ success: boolean }> {
+  ): Promise<OperationResult<{ success: boolean }>> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_INVALID_ID);
     }
@@ -1335,7 +1349,7 @@ export class ActivitiesService {
       actorName: currentUser.fullName,
     } satisfies ActivityDeletedEvent);
 
-    return { success: true };
+    return operationResult({ success: true }, SuccessCode.ACTIVITY_DELETED);
   }
 
   /**
@@ -1548,7 +1562,7 @@ export class ActivitiesService {
     activityId: string,
     currentUser: IAuthUser,
     reason?: string,
-  ): Promise<IActivity> {
+  ): Promise<OperationResult<IActivity>> {
     const activity = await this.findValidActivityById(activityId);
 
     if (currentUser.role !== UserRole.AP && currentUser.role !== UserRole.PC) {
@@ -1591,7 +1605,10 @@ export class ActivitiesService {
       actorName: currentUser.fullName,
     } satisfies AttendanceLockedEvent);
 
-    return this.mapActivity(activity);
+    return operationResult(
+      this.mapActivity(activity),
+      SuccessCode.ATTENDANCE_LOCKED,
+    );
   }
 
   /**
@@ -1601,7 +1618,7 @@ export class ActivitiesService {
     activityId: string,
     currentUser: IAuthUser,
     reason?: string,
-  ): Promise<IActivity> {
+  ): Promise<OperationResult<IActivity>> {
     const activity = await this.findValidActivityById(activityId);
 
     // Strict AP authority check
@@ -1648,7 +1665,10 @@ export class ActivitiesService {
       actorName: currentUser.fullName,
     } satisfies AttendanceUnlockedEvent);
 
-    return this.mapActivity(activity);
+    return operationResult(
+      this.mapActivity(activity),
+      SuccessCode.ATTENDANCE_UNLOCKED,
+    );
   }
 
   /**
@@ -1776,7 +1796,7 @@ export class ActivitiesService {
     summary: string | undefined,
     currentUser: IAuthUser,
     folderId?: string,
-  ): Promise<IActivity> {
+  ): Promise<OperationResult<IActivity>> {
     const activity = await this.findValidActivityById(activityId);
 
     // Strict timing & status check: Must be past activity date and COMPLETED
@@ -1857,7 +1877,10 @@ export class ActivitiesService {
       actorName: currentUser.fullName,
     } satisfies ReportUploadedEvent);
 
-    return this.mapActivity(activity);
+    return operationResult(
+      this.mapActivity(activity),
+      SuccessCode.ACTIVITY_REPORT_UPLOADED,
+    );
   }
 
   /**
@@ -1867,7 +1890,7 @@ export class ActivitiesService {
     activityId: string,
     currentUser: IAuthUser,
     fileId?: string,
-  ): Promise<IActivity> {
+  ): Promise<OperationResult<IActivity>> {
     const activity = await this.findValidActivityById(activityId);
 
     if (currentUser.role !== UserRole.AP) {
@@ -1915,7 +1938,12 @@ export class ActivitiesService {
       actorName: currentUser.fullName,
     } satisfies ReportDeletedEvent);
 
-    return this.mapActivity(activity);
+    return operationResult(
+      this.mapActivity(activity),
+      fileId
+        ? SuccessCode.ACTIVITY_REPORT_FILE_DELETED
+        : SuccessCode.ACTIVITY_REPORTS_DELETED,
+    );
   }
 
   /**
@@ -1972,7 +2000,7 @@ export class ActivitiesService {
       } satisfies DriveFileUploadedEvent);
     }
 
-    return uploadedResults;
+    return operationResult(uploadedResults, SuccessCode.DRIVE_FILE_UPLOADED);
   }
 
   /**
@@ -2027,7 +2055,10 @@ export class ActivitiesService {
       }
     }
 
-    return { success: true, fileId };
+    return operationResult(
+      { success: true, fileId },
+      SuccessCode.DRIVE_FILE_DELETED,
+    );
   }
 
   /**
@@ -2037,7 +2068,8 @@ export class ActivitiesService {
     if (!name?.trim()) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_FOLDER_NAME_EMPTY);
     }
-    return this.driveService.createFolder(name.trim(), parentId);
+    const folder = await this.driveService.createFolder(name.trim(), parentId);
+    return operationResult(folder, SuccessCode.DRIVE_FOLDER_CREATED);
   }
 
   /**
@@ -2047,7 +2079,8 @@ export class ActivitiesService {
     if (!name?.trim()) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_FOLDER_NAME_EMPTY);
     }
-    return this.driveService.renameFolder(folderId, name.trim());
+    const folder = await this.driveService.renameFolder(folderId, name.trim());
+    return operationResult(folder, SuccessCode.DRIVE_FOLDER_RENAMED);
   }
 
   /**
@@ -2070,6 +2103,6 @@ export class ActivitiesService {
       }
     }
 
-    return result;
+    return operationResult(result, SuccessCode.DRIVE_FOLDER_DELETED);
   }
 }

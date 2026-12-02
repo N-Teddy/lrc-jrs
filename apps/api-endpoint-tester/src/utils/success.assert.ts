@@ -5,31 +5,37 @@ export interface SuccessResponseExpectation {
   hasData?: boolean;
   hasMeta?: boolean;
   checkData?: boolean;
+  successCode?: string;
 }
 
-export async function expectSuccessResponse(response: any, expected: SuccessResponseExpectation = {}) {
+export async function expectSuccessResponse(
+  response: any,
+  expected: SuccessResponseExpectation = {},
+) {
   const status = expected.status ?? 200;
   expect(response.status()).toBe(status);
-  
+
   const body = await response.json();
-  
+
   expect(body).toHaveProperty('success');
   expect(body.success).toBe(true);
   expect(body).toHaveProperty('statusCode');
   expect(body.statusCode).toBe(status);
-  expect(body).toHaveProperty('message');
-  expect(typeof body.message).toBe('string');
   expect(body).toHaveProperty('timestamp');
   expect(typeof body.timestamp).toBe('string');
-  
+
+  if (expected.successCode) {
+    expect(body).toHaveProperty('successCode', expected.successCode);
+  }
+
   if (expected.hasData !== false) {
     expect(body).toHaveProperty('data');
   }
-  
+
   if (expected.hasMeta) {
     expect(body).toHaveProperty('meta');
   }
-  
+
   return body;
 }
 

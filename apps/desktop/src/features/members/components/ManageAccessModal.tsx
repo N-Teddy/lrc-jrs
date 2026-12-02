@@ -1,4 +1,4 @@
-import { ErrorService, toast, useTranslation } from '@jrs/client-core';
+import { toast, useTranslation } from '@jrs/client-core';
 import type { IUpdateMemberAccessDto, IUser } from '@jrs/shared';
 import {
   ChatCircleText,
@@ -57,14 +57,8 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
         resendInvite: true,
         preferredLanguage,
       });
-      toast.success(
-        t(
-          'members:accessModal.resendSuccess',
-          'Credentials resent successfully.',
-        ),
-      );
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     } finally {
       setIsSubmitting(false);
     }
@@ -78,11 +72,8 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
         channel: inviteChannel,
         preferredLanguage,
       });
-      toast.success(
-        t('members:access.inviteSuccess', 'Invitation sent successfully.'),
-      );
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     } finally {
       setIsSubmitting(false);
     }
@@ -95,19 +86,8 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
       await onUpdateAccess(member.id, {
         isAccessRevoked: nextRevoked,
       });
-      toast.success(
-        nextRevoked
-          ? t(
-              'members:accessModal.accountSuspendedSuccess',
-              'Account access has been suspended.',
-            )
-          : t(
-              'members:accessModal.accountReactivatedSuccess',
-              'Account successfully reactivated.',
-            ),
-      );
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     } finally {
       setIsSubmitting(false);
     }

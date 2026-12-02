@@ -167,7 +167,7 @@ export const ActivityTypeBreakdownCard: React.FC<
                 key={item.type}
                 onMouseEnter={() => setHoveredType(item.type)}
                 onMouseLeave={() => setHoveredType(null)}
-                className={`px-2.5 py-1 rounded-xl transition-all flex items-center justify-between text-xs cursor-pointer border ${
+                className={`px-2.5 py-1 rounded-sm transition-all flex items-center justify-between text-xs cursor-pointer border ${
                   isHovered
                     ? 'bg-[#faf2ee] border-[#b85028]/40 shadow-xs'
                     : hasActivity
@@ -194,7 +194,7 @@ export const ActivityTypeBreakdownCard: React.FC<
                 <div className="flex items-center gap-1.5 shrink-0 font-mono text-[11px]">
                   {hasActivity ? (
                     <span
-                      className="font-bold px-1.5 py-0.2 rounded-md"
+                      className="font-bold px-1.5 py-0.2 rounded-sm"
                       style={{
                         backgroundColor: `${item.color}15`,
                         color: item.color,

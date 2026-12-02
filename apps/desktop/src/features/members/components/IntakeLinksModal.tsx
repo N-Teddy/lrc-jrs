@@ -1,6 +1,4 @@
 import {
-  ErrorService,
-  toast,
   useCreateRegistrationLinkMutation,
   useDeactivateRegistrationLinkMutation,
   useRegistrationLinksQuery,
@@ -146,15 +144,9 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
       });
 
       setCreatedSuccessLink(res);
-      toast.success(
-        t(
-          'members:intakeLinks.generateSuccess',
-          'Registration link generated successfully.',
-        ),
-      );
       setActiveTab('list');
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 

@@ -3,6 +3,7 @@ import type {
   INotification,
   NotificationQueryDto,
   NotificationStatsDto,
+  OperationResult,
   RegisterPushTokenDto,
 } from '@jrs/shared';
 import {
@@ -58,7 +59,7 @@ export class NotificationsController {
   async markAsRead(
     @CurrentUser() user: IAuthUser,
     @Param('id') id: string,
-  ): Promise<INotification> {
+  ): Promise<OperationResult<INotification>> {
     return this.notificationsService.markAsRead(user.id, id);
   }
 

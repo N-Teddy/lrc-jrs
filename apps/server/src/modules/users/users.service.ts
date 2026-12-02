@@ -5,6 +5,9 @@ import {
   type IUser,
   isJrAgeEligible,
   JR_AGE_RANGE,
+  type OperationResult,
+  operationResult,
+  SuccessCode,
   UserRole,
 } from '@jrs/shared';
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -351,7 +354,7 @@ export class UsersService {
     currentUser: IAuthUser,
     activeTownId?: string,
     file?: Express.Multer.File,
-  ): Promise<IUser> {
+  ): Promise<OperationResult<IUser>> {
     // 1. Resolve target town
     const targetTownIdentifier =
       dto.homeTownId || activeTownId || currentUser.homeTownId;
@@ -507,7 +510,7 @@ export class UsersService {
       actorName: currentUser.fullName,
     } satisfies UserMemberRegisteredEvent);
 
-    return this.mapUser(populated);
+    return operationResult(this.mapUser(populated), SuccessCode.MEMBER_CREATED);
   }
 
   /**
@@ -518,7 +521,7 @@ export class UsersService {
     dto: UpdateMemberDto,
     currentUser: IAuthUser,
     file?: Express.Multer.File,
-  ): Promise<IUser> {
+  ): Promise<OperationResult<IUser>> {
     const user = await this.userModel.findById(id).exec();
     if (!user) {
       throw new NotFoundAppException(ErrorCode.MEMBER_NOT_FOUND, { id });
@@ -655,7 +658,7 @@ export class UsersService {
       } satisfies UserMemberUpdatedEvent);
     }
 
-    return this.mapUser(populated);
+    return operationResult(this.mapUser(populated), SuccessCode.MEMBER_UPDATED);
   }
 
   /**
@@ -665,7 +668,7 @@ export class UsersService {
     id: string,
     dto: UpdateAccessDto,
     _currentUser: IAuthUser,
-  ): Promise<IUser> {
+  ): Promise<OperationResult<IUser>> {
     const user = await this.userModel.findById(id).exec();
     if (!user) {
       throw new NotFoundAppException(ErrorCode.MEMBER_NOT_FOUND, { id });
@@ -770,13 +773,22 @@ export class UsersService {
       } satisfies UserTownScopeUpdatedEvent);
     }
 
-    return this.mapUser(populated);
+    const successCode = dto.resendInvite
+      ? SuccessCode.ACCESS_CREDENTIALS_RESENT
+      : dto.isAccessRevoked === true
+        ? SuccessCode.ACCESS_REVOKED
+        : SuccessCode.ACCESS_UPDATED;
+
+    return operationResult(this.mapUser(populated), successCode);
   }
 
   /**
    * Deactivates or removes a member (AP only)
    */
-  async deleteMember(id: string, currentUser: IAuthUser): Promise<void> {
+  async deleteMember(
+    id: string,
+    currentUser: IAuthUser,
+  ): Promise<OperationResult<null>> {
     if (currentUser.role !== UserRole.AP) {
       throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
     }
@@ -808,6 +820,8 @@ export class UsersService {
       actorId: currentUser.id,
       actorName: currentUser.fullName,
     } satisfies UserMemberDeletedEvent);
+
+    return operationResult(null, SuccessCode.MEMBER_DELETED);
   }
 
   async deleteAll(): Promise<void> {
@@ -821,7 +835,7 @@ export class UsersService {
     userId: string,
     dto: TransferTownDto,
     currentUser: IAuthUser,
-  ): Promise<IUser> {
+  ): Promise<OperationResult<IUser>> {
     if (!Types.ObjectId.isValid(userId)) {
       throw new BadRequestAppException(ErrorCode.MEMBER_INVALID_ID);
     }
@@ -907,7 +921,7 @@ export class UsersService {
     } satisfies UserMemberTransferredEvent);
 
     user.homeTownId = destTown as any;
-    return this.mapUser(user);
+    return operationResult(this.mapUser(user), SuccessCode.TOWN_TRANSFERRED);
   }
 
   private dispatchCredentials(
@@ -951,11 +965,12 @@ export class UsersService {
   async changeTownPc(
     dto: ChangeTownPcDto,
     currentUser: IAuthUser,
-  ): Promise<{
-    message: string;
-    newPc: UserDocument;
-    outgoingPc?: UserDocument;
-  }> {
+  ): Promise<
+    OperationResult<{
+      newPc: IUser;
+      outgoingPc?: IUser;
+    }>
+  > {
     // 1. Authorization: Only AP or the active PC of that town can transition leadership
     const isAP = currentUser.role === UserRole.AP;
     const isCurrentTownPC =
@@ -1064,19 +1079,21 @@ export class UsersService {
       actorName: currentUser.fullName,
     } satisfies UserPcAppointedEvent);
 
-    return {
-      message: outgoingPc
-        ? `PC leadership transferred from ${outgoingPc.fullName} to ${newPc.fullName} successfully.`
-        : `${newPc.fullName} has been appointed as PC successfully.`,
-      newPc,
-      outgoingPc: outgoingPc || undefined,
-    };
+    return operationResult(
+      {
+        newPc: this.mapUser(newPc),
+        outgoingPc: outgoingPc ? this.mapUser(outgoingPc) : undefined,
+      },
+      outgoingPc
+        ? SuccessCode.PC_LEADERSHIP_TRANSFERRED
+        : SuccessCode.PC_APPOINTED,
+    );
   }
 
   async updateLanguagePreference(
     userId: string,
     language: 'fr' | 'en',
-  ): Promise<{ preferredLanguage: 'fr' | 'en' }> {
+  ): Promise<OperationResult<{ preferredLanguage: 'fr' | 'en' }>> {
     if (!['fr', 'en'].includes(language)) {
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST, {
         message: 'Invalid language. Allowed values are "fr" and "en".',
@@ -1092,6 +1109,9 @@ export class UsersService {
         id: userId,
       });
     }
-    return { preferredLanguage: user.preferredLanguage };
+    return operationResult(
+      { preferredLanguage: user.preferredLanguage },
+      SuccessCode.LANGUAGE_PREFERENCE_UPDATED,
+    );
   }
 }

@@ -28,10 +28,14 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
     setIsLoading(true);
 
     try {
-      await http.post<IResetPasswordResponse>('/auth/reset-password', {
-        resetToken,
-        newPassword,
-      });
+      await http.post<IResetPasswordResponse>(
+        '/auth/reset-password',
+        {
+          resetToken,
+          newPassword,
+        },
+        { skipSuccessToast: true },
+      );
 
       onPasswordResetComplete();
     } catch (err: any) {

@@ -53,7 +53,7 @@ export const AccessStatsOverview: React.FC<AccessStatsOverviewProps> = ({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {/* 1. Total Portal Accounts */}
-      <div className="bg-white rounded-xl border border-[#e8e1dd] p-5 shadow-xs flex flex-col justify-between">
+      <div className="bg-white rounded-lg border border-[#e8e1dd] p-5 shadow-xs flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-[#8a726a] uppercase tracking-wider">
             {t('access:stats.totalPortal')}
@@ -81,7 +81,7 @@ export const AccessStatsOverview: React.FC<AccessStatsOverviewProps> = ({
       </div>
 
       {/* 2. Active & Verified */}
-      <div className="bg-white rounded-xl border border-[#e8e1dd] p-5 shadow-xs flex flex-col justify-between">
+      <div className="bg-white rounded-lg border border-[#e8e1dd] p-5 shadow-xs flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-[#8a726a] uppercase tracking-wider">
             {t('access:stats.activeVerified')}
@@ -101,7 +101,7 @@ export const AccessStatsOverview: React.FC<AccessStatsOverviewProps> = ({
       </div>
 
       {/* 3. Awaiting Setup / Temporary Credentials */}
-      <div className="bg-white rounded-xl border border-[#e8e1dd] p-5 shadow-xs flex flex-col justify-between">
+      <div className="bg-white rounded-lg border border-[#e8e1dd] p-5 shadow-xs flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-[#8a726a] uppercase tracking-wider">
             {t('access:stats.pendingSetup')}
@@ -121,7 +121,7 @@ export const AccessStatsOverview: React.FC<AccessStatsOverviewProps> = ({
       </div>
 
       {/* 4. Suspended / Revoked Access */}
-      <div className="bg-white rounded-xl border border-[#e8e1dd] p-5 shadow-xs flex flex-col justify-between">
+      <div className="bg-white rounded-lg border border-[#e8e1dd] p-5 shadow-xs flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-[#8a726a] uppercase tracking-wider">
             {t('access:stats.suspended')}

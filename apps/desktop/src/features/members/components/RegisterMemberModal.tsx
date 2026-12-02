@@ -1,4 +1,4 @@
-import { ErrorService, toast, useTranslation } from '@jrs/client-core';
+import { useTranslation } from '@jrs/client-core';
 import {
   type ICreateMemberDto,
   MAX_ACTIVE_PCS_PER_TOWN,
@@ -150,12 +150,9 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
           preferredLanguage: formData.preferredLanguage,
         });
       }
-      toast.success(
-        t('members:registerModal.success', 'Member registered successfully.'),
-      );
       onClose();
-    } catch (err: any) {
-      ErrorService.handle(err);
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 

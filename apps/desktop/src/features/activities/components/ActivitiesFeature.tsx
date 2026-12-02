@@ -1,5 +1,4 @@
 import {
-  toast,
   useActivitiesQuery,
   useActivityDetailQuery,
   useActivityStatsQuery,
@@ -196,11 +195,6 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
         id: editingActivity.id,
         dto: formData,
       });
-      toast.success(
-        t('activities:activityUpdatedSuccess', {
-          defaultValue: 'Activity updated successfully',
-        }),
-      );
       // If we are currently in audit-log view or attendance view, update selectedActivity
       if (selectedActivity?.id === editingActivity.id) {
         setSelectedActivity({ ...selectedActivity, ...formData });
@@ -211,21 +205,11 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
         ...createPayload,
         townId: createPayload.townId || activeTownId,
       });
-      toast.success(
-        t('activities:activityCreatedSuccess', {
-          defaultValue: 'Activity created successfully',
-        }),
-      );
     }
   };
 
   const handleConfirmDelete = async (id: string) => {
     await deleteActivityMutation.mutateAsync(id);
-    toast.success(
-      t('activities:activityDeletedSuccess', {
-        defaultValue: 'Activity deleted successfully',
-      }),
-    );
     if (selectedActivity?.id === id) {
       setSelectedActivity(null);
       setSubView('list');

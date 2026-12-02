@@ -362,7 +362,7 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
   return (
     <div className="w-full space-y-6">
       {/* 1. Header Overview Banner */}
-      <div className="relative rounded-lg bg-white border border-[#e8e1dd] p-6 shadow-xs overflow-hidden flex flex-wrap items-center justify-between gap-4">
+      <div className="relative rounded-sm bg-white border border-[#e8e1dd] p-6 shadow-xs overflow-hidden flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-lg bg-[#fff5f0] border border-[#ffd8cb] text-[#b85028] flex items-center justify-center shrink-0 shadow-2xs">
             <Bell size={24} weight="duotone" />
@@ -373,11 +373,11 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
                 {t('notifications:pageTitle', 'Notifications & Alerts')}
               </h2>
               {unreadCount > 0 ? (
-                <span className="px-2.5 py-0.5 rounded-md bg-[#fff2ee] text-[#b85028] border border-[#ffd8cb] text-xs font-bold">
+                <span className="px-2.5 py-0.5 rounded-sm bg-[#fff2ee] text-[#b85028] border border-[#ffd8cb] text-xs font-bold">
                   {unreadCount} {t('notifications:unread', 'unread')}
                 </span>
               ) : (
-                <span className="px-2.5 py-0.5 rounded-md bg-[#edf3ee] text-[#2c4e37] border border-[#c2e9ca] text-xs font-bold flex items-center gap-1">
+                <span className="px-2.5 py-0.5 rounded-sm bg-[#edf3ee] text-[#2c4e37] border border-[#c2e9ca] text-xs font-bold flex items-center gap-1">
                   <Check size={12} weight="bold" />
                   <span>{t('notifications:allCaughtUp', 'All caught up')}</span>
                 </span>

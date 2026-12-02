@@ -38,8 +38,8 @@ export class AuthApi {
     });
   }
 
-  public logout(refreshToken: string): Promise<{ message: string }> {
-    return this.http.post<{ message: string }>('/auth/logout', {
+  public logout(refreshToken: string): Promise<{ success: boolean }> {
+    return this.http.post<{ success: boolean }>('/auth/logout', {
       refreshToken,
     });
   }
@@ -81,10 +81,10 @@ export class AuthApi {
   public changePassword(
     currentPassword: string,
     newPassword: string,
-  ): Promise<{ success: boolean; message: string }> {
-    return this.http.post<{ success: boolean; message: string }>(
-      '/auth/change-password',
-      { currentPassword, newPassword },
-    );
+  ): Promise<{ success: boolean }> {
+    return this.http.post<{ success: boolean }>('/auth/change-password', {
+      currentPassword,
+      newPassword,
+    });
   }
 }

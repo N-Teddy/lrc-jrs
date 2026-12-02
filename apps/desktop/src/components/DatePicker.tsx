@@ -197,7 +197,7 @@ const PickerTrigger: React.FC<PickerTriggerProps> = ({
         onToggle();
       }
     }}
-    className={`w-full flex items-center justify-between h-10 px-3.5 rounded-md border text-xs transition-all cursor-pointer select-none ${
+    className={`w-full flex items-center justify-between h-10 px-3.5 rounded-sm border text-xs transition-all cursor-pointer select-none ${
       disabled
         ? 'opacity-60 bg-[#f4ece9] border-[#e8e1dd] cursor-not-allowed'
         : isOpen
@@ -398,7 +398,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             openUpwards
               ? 'bottom-[calc(100%+6px)] origin-bottom-left'
               : 'top-[calc(100%+6px)] origin-top-left'
-          } left-0 z-50 w-72 bg-white rounded-xl border border-[#e8e1dd] shadow-xl p-3.5 animate-in fade-in zoom-in-95 duration-150`}
+          } left-0 z-50 w-72 bg-white rounded-md border border-[#e8e1dd] shadow-xl p-3.5 animate-in fade-in zoom-in-95 duration-150`}
         >
           {/* Header */}
           <div className="flex items-center justify-between mb-3 pb-2 border-b border-[#f4ece9]">
@@ -408,7 +408,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                 onClick={() =>
                   setViewMode(viewMode === 'months' ? 'days' : 'months')
                 }
-                className="px-2 py-1 rounded-md text-xs font-bold text-[#1e1b19] hover:bg-[#faf2ee] hover:text-[#b85028] transition-colors flex items-center gap-1"
+                className="px-2 py-1 rounded-sm text-xs font-bold text-[#1e1b19] hover:bg-[#faf2ee] hover:text-[#b85028] transition-colors flex items-center gap-1"
               >
                 <span>{monthNames[viewMonth]}</span>
                 <CaretDown size={11} weight="bold" />
@@ -418,7 +418,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                 onClick={() =>
                   setViewMode(viewMode === 'years' ? 'days' : 'years')
                 }
-                className="px-2 py-1 rounded-md text-xs font-bold text-[#1e1b19] hover:bg-[#faf2ee] hover:text-[#b85028] transition-colors flex items-center gap-1"
+                className="px-2 py-1 rounded-sm text-xs font-bold text-[#1e1b19] hover:bg-[#faf2ee] hover:text-[#b85028] transition-colors flex items-center gap-1"
               >
                 <span>{viewYear}</span>
                 <CaretDown size={11} weight="bold" />
@@ -429,7 +429,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               <button
                 type="button"
                 onClick={handlePrevMonth}
-                className="w-7 h-7 rounded-md hover:bg-[#faf2ee] flex items-center justify-center text-[#57423b] hover:text-[#1e1b19] transition-colors"
+                className="w-7 h-7 rounded-sm hover:bg-[#faf2ee] flex items-center justify-center text-[#57423b] hover:text-[#1e1b19] transition-colors"
                 title={isFrench ? 'Mois précédent' : 'Previous month'}
               >
                 <CaretLeft size={14} weight="bold" />
@@ -437,7 +437,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               <button
                 type="button"
                 onClick={handleNextMonth}
-                className="w-7 h-7 rounded-md hover:bg-[#faf2ee] flex items-center justify-center text-[#57423b] hover:text-[#1e1b19] transition-colors"
+                className="w-7 h-7 rounded-sm hover:bg-[#faf2ee] flex items-center justify-center text-[#57423b] hover:text-[#1e1b19] transition-colors"
                 title={isFrench ? 'Mois suivant' : 'Next month'}
               >
                 <CaretRight size={14} weight="bold" />
@@ -458,7 +458,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                       setViewMonth(idx);
                       setViewMode('days');
                     }}
-                    className={`h-9 rounded-md text-xs font-bold transition-all ${
+                    className={`h-9 rounded-sm text-xs font-bold transition-all ${
                       isSelected
                         ? 'bg-[#b85028] text-white shadow-xs'
                         : 'text-[#57423b] hover:bg-[#faf2ee] hover:text-[#1e1b19]'
@@ -484,7 +484,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                       setViewYear(y);
                       setViewMode('days');
                     }}
-                    className={`h-8 rounded-md text-xs font-semibold transition-all ${
+                    className={`h-8 rounded-sm text-xs font-semibold transition-all ${
                       isSelected
                         ? 'bg-[#b85028] text-white font-bold shadow-xs'
                         : 'text-[#57423b] hover:bg-[#faf2ee] hover:text-[#1e1b19]'
@@ -544,7 +544,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                       type="button"
                       disabled={isDisabled}
                       onClick={() => handleSelectDay(day)}
-                      className={`h-8 rounded-md text-xs font-medium transition-all flex items-center justify-center relative ${
+                      className={`h-8 rounded-sm text-xs font-medium transition-all flex items-center justify-center relative ${
                         isSelected
                           ? 'bg-[#b85028] text-white font-bold shadow-xs'
                           : isToday
@@ -704,14 +704,14 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
             openUpwards
               ? 'bottom-[calc(100%+6px)] origin-bottom-left'
               : 'top-[calc(100%+6px)] origin-top-left'
-          } left-0 z-50 w-64 bg-white rounded-xl border border-[#e8e1dd] shadow-xl p-3.5 animate-in fade-in zoom-in-95 duration-150`}
+          } left-0 z-50 w-64 bg-white rounded-md border border-[#e8e1dd] shadow-xl p-3.5 animate-in fade-in zoom-in-95 duration-150`}
         >
           {/* Year Navigation */}
           <div className="flex items-center justify-between mb-3 pb-2 border-b border-[#f4ece9]">
             <button
               type="button"
               onClick={() => setViewYear((y) => y - 1)}
-              className="w-7 h-7 rounded-md hover:bg-[#faf2ee] flex items-center justify-center text-[#57423b] hover:text-[#1e1b19] transition-colors"
+              className="w-7 h-7 rounded-sm hover:bg-[#faf2ee] flex items-center justify-center text-[#57423b] hover:text-[#1e1b19] transition-colors"
               title={isFrench ? 'Année précédente' : 'Previous Year'}
             >
               <CaretLeft size={14} weight="bold" />
@@ -720,7 +720,7 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
             <button
               type="button"
               onClick={() => setViewYear((y) => y + 1)}
-              className="w-7 h-7 rounded-md hover:bg-[#faf2ee] flex items-center justify-center text-[#57423b] hover:text-[#1e1b19] transition-colors"
+              className="w-7 h-7 rounded-sm hover:bg-[#faf2ee] flex items-center justify-center text-[#57423b] hover:text-[#1e1b19] transition-colors"
               title={isFrench ? 'Année suivante' : 'Next Year'}
             >
               <CaretRight size={14} weight="bold" />
@@ -741,7 +741,7 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
                   key={mShort}
                   type="button"
                   onClick={() => handleSelectMonth(idx)}
-                  className={`h-9 rounded-md text-xs font-bold transition-all relative ${
+                  className={`h-9 rounded-sm text-xs font-bold transition-all relative ${
                     isSelected
                       ? 'bg-[#b85028] text-white shadow-xs'
                       : isCurrent
@@ -911,7 +911,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
             openUpwards
               ? 'bottom-[calc(100%+6px)] origin-bottom-left'
               : 'top-[calc(100%+6px)] origin-top-left'
-          } left-0 z-50 w-80 bg-white rounded-xl border border-[#e8e1dd] shadow-xl p-3.5 animate-in fade-in zoom-in-95 duration-150`}
+          } left-0 z-50 w-80 bg-white rounded-md border border-[#e8e1dd] shadow-xl p-3.5 animate-in fade-in zoom-in-95 duration-150`}
         >
           <DatePicker
             value={datePart}
@@ -923,7 +923,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
           />
 
           {/* Time Picker Bar */}
-          <div className="p-3 bg-[#faf2ee] rounded-md border border-[#e8e1dd] flex items-center justify-between">
+          <div className="p-3 bg-[#faf2ee] rounded-sm border border-[#e8e1dd] flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-xs font-bold text-[#57423b]">
               <Clock size={16} weight="duotone" className="text-[#b85028]" />
               <span>{isFrench ? 'Heure :' : 'Time:'}</span>
@@ -955,7 +955,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="px-3.5 py-1.5 bg-[#b85028] hover:bg-[#a44520] text-white text-xs font-bold rounded-md shadow-xs cursor-pointer"
+              className="px-3.5 py-1.5 bg-[#b85028] hover:bg-[#a44520] text-white text-xs font-bold rounded-sm shadow-xs cursor-pointer"
             >
               {isFrench ? 'Terminé' : 'Done'}
             </button>

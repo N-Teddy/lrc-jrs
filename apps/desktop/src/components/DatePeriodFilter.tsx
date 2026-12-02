@@ -274,7 +274,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
             computedAlign === 'right'
               ? 'right-0 left-auto'
               : 'left-0 right-auto'
-          } top-full mt-1.5 z-50 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-xl border border-[#e8e1dd] shadow-xl p-3.5 flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-100`}
+          } top-full mt-1.5 z-50 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-md border border-[#e8e1dd] shadow-xl p-3.5 flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-100`}
         >
           {/* Header Segmented Control */}
           <div className="grid grid-cols-3 p-1 bg-[#faf2ee] rounded-md border border-[#e8e1dd]/80 text-[11px] font-bold">

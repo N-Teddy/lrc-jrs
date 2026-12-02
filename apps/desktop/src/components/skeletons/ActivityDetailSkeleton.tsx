@@ -13,7 +13,7 @@ export const ActivityDetailSkeleton: React.FC = () => {
         </div>
 
         {/* Hero Card */}
-        <div className="bg-white rounded-2xl border border-[#e8e1dd] p-6 shadow-xs flex flex-col gap-6">
+        <div className="bg-white rounded-sm border border-[#e8e1dd] p-6 shadow-xs flex flex-col gap-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#f4ece9]">
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-3">

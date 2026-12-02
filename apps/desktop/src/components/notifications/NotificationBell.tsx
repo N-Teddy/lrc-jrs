@@ -357,7 +357,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.98 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute right-0 top-12 z-50 w-[420px] sm:w-[460px] rounded-lg bg-white/98 backdrop-blur-xl border border-[#e8e1dd] shadow-[0_20px_50px_-10px_rgba(30,27,25,0.18)] overflow-hidden flex flex-col"
+            className="absolute right-0 top-12 z-50 w-[420px] sm:w-[460px] rounded-md bg-white/98 backdrop-blur-xl border border-[#e8e1dd] shadow-[0_20px_50px_-10px_rgba(30,27,25,0.18)] overflow-hidden flex flex-col"
           >
             {/* Header Toolbar */}
             <div className="p-3.5 border-b border-[#f2eae5] bg-gradient-to-b from-[#fffbf9] to-white flex items-center justify-between">

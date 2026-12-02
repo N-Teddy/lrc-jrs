@@ -60,7 +60,8 @@ test.describe('Notifications', () => {
       headers: auth.authHeaders(tokens.accessToken),
     });
 
-    // Should be ok
-    expect(response.ok()).toBeTruthy();
+    await expectSuccessResponse(response, {
+      successCode: 'SUCCESS_NOTIFICATIONS_ALL_MARKED_READ',
+    });
   });
 });

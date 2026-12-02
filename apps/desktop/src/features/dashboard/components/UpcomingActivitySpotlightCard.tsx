@@ -21,10 +21,10 @@ export const UpcomingActivitySpotlightCard: React.FC<
 > = ({ activity, onOpenActivity, onCreateActivity }) => {
   if (!activity) {
     return (
-      <div className="bg-white rounded-2xl border border-[#e8e1dd] shadow-xs p-5 transition-all hover:border-[#cfc4be]">
+      <div className="bg-white rounded-sm border border-[#e8e1dd] shadow-xs p-5 transition-all hover:border-[#cfc4be]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-[#faf2ee] text-[#8a726a] flex items-center justify-center border border-[#e8e1dd] shrink-0">
+            <div className="w-11 h-11 rounded-sm bg-[#faf2ee] text-[#8a726a] flex items-center justify-center border border-[#e8e1dd] shrink-0">
               <CalendarBlank size={22} weight="duotone" />
             </div>
             <div>
@@ -46,7 +46,7 @@ export const UpcomingActivitySpotlightCard: React.FC<
             <button
               type="button"
               onClick={onCreateActivity}
-              className="h-9 px-4 rounded-xl bg-[#b85028] hover:bg-[#a44520] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer"
+              className="h-9 px-4 rounded-sm bg-[#b85028] hover:bg-[#a44520] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer"
             >
               <span>+ Programmer une activité</span>
             </button>
@@ -70,7 +70,7 @@ export const UpcomingActivitySpotlightCard: React.FC<
   });
 
   return (
-    <div className="relative overflow-hidden bg-gradient-to-br from-[#fff7f5] via-white to-white rounded-2xl border border-[#ffdbcf] shadow-xs p-5 transition-all hover:border-[#ffb59c] hover:shadow-sm">
+    <div className="relative overflow-hidden bg-gradient-to-br from-[#fff7f5] via-white to-white rounded-sm border border-[#ffdbcf] shadow-xs p-5 transition-all hover:border-[#ffb59c] hover:shadow-sm">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Left Side: Activity Type Pill, Title, Details */}
         <div className="flex flex-col gap-2 min-w-0 flex-1">
@@ -148,7 +148,7 @@ export const UpcomingActivitySpotlightCard: React.FC<
           <button
             type="button"
             onClick={() => onOpenActivity?.(activity.id)}
-            className="h-10 px-5 rounded-xl bg-[#b85028] hover:bg-[#a44520] text-white font-bold text-xs shadow-xs transition-all flex items-center gap-2 cursor-pointer group"
+            className="h-10 px-5 rounded-sm bg-[#b85028] hover:bg-[#a44520] text-white font-bold text-xs shadow-xs transition-all flex items-center gap-2 cursor-pointer group"
           >
             <span>Consulter le registre</span>
             <ArrowRight
