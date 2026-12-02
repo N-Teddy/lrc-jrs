@@ -13,8 +13,8 @@ import {
 import { createAvatar } from '@dicebear/core';
 import { ErrorCode } from '@jrs/shared';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
+import { AppConfigService } from '../config/config.service';
 import { BadRequestAppException } from '../core/exceptions/app.exception';
 
 const AVATAR_STYLES: Record<string, any> = {
@@ -35,40 +35,33 @@ export class MediaService implements OnModuleInit {
   private readonly baseUrl: string;
   private readonly isProd: boolean;
 
-  constructor(private readonly configService: ConfigService) {
-    this.isProd = this.configService.get<string>('NODE_ENV') === 'production';
-    const explicitDriver = this.configService.get<string>(
-      'MEDIA_STORAGE_DRIVER',
-    );
-    this.storageDriver =
-      (explicitDriver as 'local' | 'cloudinary') ||
-      (this.isProd ? 'cloudinary' : 'local');
+  constructor(private readonly configService: AppConfigService) {
+    const { nodeEnv, port } = configService.app;
+    const {
+      storageDriver,
+      uploadDir,
+      appUrl,
+      cloudinary: cld,
+    } = configService.media;
 
-    const port = this.configService.get<number>('PORT', 3000);
-    const host =
-      this.configService.get<string>('APP_URL') ||
-      this.configService.get<string>('RENDER_EXTERNAL_URL') ||
-      `http://localhost:${port}`;
+    this.isProd = nodeEnv === 'production';
+    this.storageDriver = storageDriver;
+
+    const host = appUrl ?? `http://localhost:${port}`;
     this.baseUrl = host.replace(/\/$/, '');
 
-    const customUploadDir = this.configService.get<string>('UPLOAD_DIR');
-    this.uploadDir = customUploadDir
-      ? path.resolve(customUploadDir)
+    this.uploadDir = uploadDir
+      ? path.resolve(uploadDir)
       : path.join(process.cwd(), 'uploads');
 
-    // Initialize Cloudinary if credentials are present
-    const cloudName = this.configService.get<string>('CLOUDINARY_CLOUD_NAME');
-    const apiKey = this.configService.get<string>('CLOUDINARY_API_KEY');
-    const apiSecret = this.configService.get<string>('CLOUDINARY_API_SECRET');
-
-    if (cloudName && apiKey && apiSecret) {
+    if (cld.cloudName && cld.apiKey && cld.apiSecret) {
       cloudinary.config({
-        cloud_name: cloudName,
-        api_key: apiKey,
-        api_secret: apiSecret,
+        cloud_name: cld.cloudName,
+        api_key: cld.apiKey,
+        api_secret: cld.apiSecret,
         secure: true,
       });
-      this.logger.log(`Cloudinary configured for cloud "${cloudName}".`);
+      this.logger.log(`Cloudinary configured for cloud "${cld.cloudName}".`);
     } else if (this.storageDriver === 'cloudinary') {
       this.logger.warn(
         'Cloudinary credentials are not configured. Falling back to local storage driver.',
@@ -156,10 +149,7 @@ export class MediaService implements OnModuleInit {
     identifier?: string,
     gender?: 'MALE' | 'FEMALE' | string,
   ): Promise<string> {
-    const chosenStyleKey = (
-      this.configService.get<string>('MEDIA_AVATAR_STYLE', 'avataaars') ||
-      'avataaars'
-    ).toLowerCase();
+    const chosenStyleKey = this.configService.media.avatarStyle.toLowerCase();
 
     const selectedStyle = AVATAR_STYLES[chosenStyleKey] || avataaars;
 
@@ -285,12 +275,14 @@ export class MediaService implements OnModuleInit {
    * Determines whether to upload to Cloudinary.
    */
   private shouldUseCloudinary(): boolean {
-    const hasCloudinaryCreds =
-      Boolean(this.configService.get<string>('CLOUDINARY_CLOUD_NAME')) &&
-      Boolean(this.configService.get<string>('CLOUDINARY_API_KEY')) &&
-      Boolean(this.configService.get<string>('CLOUDINARY_API_SECRET'));
-
-    return this.storageDriver === 'cloudinary' && hasCloudinaryCreds;
+    const { cloudName, apiKey, apiSecret } =
+      this.configService.media.cloudinary;
+    return (
+      this.storageDriver === 'cloudinary' &&
+      Boolean(cloudName) &&
+      Boolean(apiKey) &&
+      Boolean(apiSecret)
+    );
   }
 
   /**
@@ -324,10 +316,8 @@ export class MediaService implements OnModuleInit {
     subfolder: string,
     mimeType: string,
   ): Promise<string> {
-    const cloudFolder = this.configService.get<string>(
-      'CLOUDINARY_FOLDER',
-      `lrc-jrs/${subfolder}`,
-    );
+    const cloudFolder =
+      this.configService.media.cloudinary.folder ?? `lrc-jrs/${subfolder}`;
 
     const isSvg = mimeType === 'image/svg+xml';
 

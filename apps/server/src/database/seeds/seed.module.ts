@@ -1,9 +1,6 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { appConfig } from '../../config/app.config';
-import { databaseConfig } from '../../config/database.config';
-import { jwtConfig } from '../../config/jwt.config';
+import { AppConfigModule } from '../../config/config.module';
 import { DatabaseModule } from '../../core/database/database.module';
 import { NotificationsModule } from '../../modules/notifications/notifications.module';
 import { TownsModule } from '../../modules/towns/towns.module';
@@ -27,11 +24,7 @@ import { UsersSeeder } from './seeders/users.seeder';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      load: [appConfig, databaseConfig, jwtConfig],
-      envFilePath: ['.env', 'apps/server/.env'],
-    }),
+    AppConfigModule,
     DatabaseModule,
     ServicesModule,
     NotificationsModule,

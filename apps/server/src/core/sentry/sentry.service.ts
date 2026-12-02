@@ -27,25 +27,16 @@ export class SentryService {
   /**
    * Initializes Sentry using process.env or provided DSN.
    * Safe to call multiple times; will only initialize once if DSN is valid.
+   *
+   * NOTE: This method is intentionally static and reads process.env directly.
+   * It is called before the NestJS container bootstraps (top of main.ts), so
+   * AppConfigService is not yet available. This is the ONLY place in the app
+   * where process.env is read outside of config.ts.
    */
   static init(customDsn?: string): void {
     if (SentryService.isInitialized) return;
 
-    // Ensure .env files are loaded into process.env if running on Node 20+
-    if (
-      !process.env.SENTRY_DSN &&
-      !process.env.SENTRY_BACKEND_DSN &&
-      typeof process.loadEnvFile === 'function'
-    ) {
-      try {
-        process.loadEnvFile('apps/server/.env');
-      } catch {}
-      try {
-        process.loadEnvFile('.env');
-      } catch {}
-    }
-
-    // Ensure .env files are loaded into process.env if running on Node 20+
+    // Attempt to load .env early if running on Node 20+ and DSN is not yet set
     if (
       !process.env.SENTRY_DSN &&
       !process.env.SENTRY_BACKEND_DSN &&

@@ -6,11 +6,11 @@ import {
   UserRole,
 } from '@jrs/shared';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { Cron } from '@nestjs/schedule';
 import { type Model, Types } from 'mongoose';
+import { AppConfigService } from '../../config/config.service';
 import { TemplateLoaderUtil } from '../../core/utils/template-loader.util';
 import {
   Activity,
@@ -362,7 +362,7 @@ export class ActivityReminderService implements OnModuleInit {
     private readonly townModel: Model<TownDocument>,
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
-    private readonly configService: ConfigService,
+    private readonly configService: AppConfigService,
     private readonly eventEmitter: EventEmitter2,
     @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
   ) {}
@@ -498,9 +498,7 @@ export class ActivityReminderService implements OnModuleInit {
     reportWarnings: number;
   }> {
     const now = new Date();
-    const appUrl =
-      this.configService.get<string>('APP_FRONTEND_URL') ||
-      'https://lrc-jrs.org';
+    const appUrl = this.configService.media.appUrl ?? 'https://lrc-jrs.org';
 
     // 1. Process 14-day milestone
     const target14Start = new Date(now);
@@ -618,9 +616,7 @@ export class ActivityReminderService implements OnModuleInit {
 
   async processMonthlyDigest(): Promise<{ townsProcessed: number }> {
     const now = new Date();
-    const appUrl =
-      this.configService.get<string>('APP_FRONTEND_URL') ||
-      'https://lrc-jrs.org';
+    const appUrl = this.configService.media.appUrl ?? 'https://lrc-jrs.org';
 
     const startOfMonth = new Date(
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0),

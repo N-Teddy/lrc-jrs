@@ -1,22 +1,28 @@
 import * as fs from 'node:fs';
+import type { AppConfigService } from '../config/config.service';
 import { MediaService } from './media.service';
 
 describe('MediaService', () => {
   let service: MediaService;
 
   beforeEach(async () => {
-    const mockConfigService = {
-      get: (key: string, defaultValue?: any) => {
-        if (key === 'NODE_ENV') return 'development';
-        if (key === 'MEDIA_STORAGE_DRIVER') return 'local';
-        if (key === 'PORT') return 3000;
-        if (key === 'APP_URL') return 'http://localhost:3000';
-        if (key === 'UPLOAD_DIR') return './uploads';
-        return defaultValue;
+    const mockConfigService: Partial<AppConfigService> = {
+      app: { nodeEnv: 'development', port: 3000, apiPrefix: 'api' },
+      media: {
+        storageDriver: 'local',
+        uploadDir: './uploads',
+        appUrl: 'http://localhost:3000',
+        avatarStyle: 'avataaars',
+        cloudinary: {
+          cloudName: null,
+          apiKey: null,
+          apiSecret: null,
+          folder: null,
+        },
       },
-    };
+    } as unknown as Partial<AppConfigService>;
 
-    service = new MediaService(mockConfigService as any);
+    service = new MediaService(mockConfigService as AppConfigService);
     await service.onModuleInit();
   });
 

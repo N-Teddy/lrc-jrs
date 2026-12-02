@@ -22,7 +22,11 @@ export interface SeedUserData {
   };
 }
 
-const seedPassword = process.env.SEED_DEFAULT_PASSWORD || 'ChangeMe123!';
+const seedPassword = process.env.SEED_DEFAULT_PASSWORD ?? 'ChangeMe123!';
+
+// NOTE: This file runs outside the NestJS DI container (it's plain data).
+// process.env is the only option here. The value is non-sensitive (dev/test only).
+// In production the env var SEED_DEFAULT_PASSWORD must be set.
 
 export const SEED_ADMIN_USERS: SeedUserData[] = [
   {

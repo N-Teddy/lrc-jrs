@@ -1,8 +1,8 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
+import { AppConfigService } from '../../../../config/config.service';
 import { TemplateLoaderUtil } from '../../../../core/utils/template-loader.util';
 import { ChannelRegistryService } from '../../channel-registry.service';
 import type { ChannelPayload } from '../channel.interface';
@@ -17,57 +17,44 @@ export class NodemailerEmailChannel implements IEmailChannel, OnModuleInit {
   private readonly fromAddress: string;
 
   constructor(
-    private readonly configService: ConfigService,
+    private readonly configService: AppConfigService,
     private readonly registry: ChannelRegistryService,
   ) {
-    const isDev = this.configService.get<string>('NODE_ENV') !== 'production';
-    const host =
-      this.configService.get<string>('SMTP_HOST') ||
-      (isDev ? 'localhost' : undefined);
+    const { nodeEnv, port } = configService.app;
+    const {
+      host,
+      port: smtpPort,
+      secure,
+      user,
+      pass,
+      from,
+    } = configService.smtp;
+
+    const isDev = nodeEnv !== 'production';
     const isMaildev = host === 'localhost' || host === '127.0.0.1';
-    const configuredPort = Number(this.configService.get<string>('SMTP_PORT'));
-    const port =
-      configuredPort && (!isMaildev || configuredPort !== 587)
-        ? configuredPort
-        : isMaildev
-          ? 1025
-          : 587;
-    const smtpSecureEnv = this.configService.get<string>('SMTP_SECURE');
-    const secure =
-      smtpSecureEnv !== undefined ? smtpSecureEnv === 'true' : port === 465;
-    const user = this.configService.get<string>('SMTP_USER');
-    const pass = this.configService.get<string>('SMTP_PASS');
 
-    this.fromAddress =
-      this.configService.get<string>('SMTP_FROM') ||
-      'LRC JRS <noreply@lrcjrs.org>';
+    this.fromAddress = from;
 
-    if (host) {
-      if (!isDev && isMaildev) {
-        this.logger.warn(
-          '⚠️  SMTP_HOST is set to localhost in a production environment. Please configure an external SMTP provider.',
-        );
-      }
-
-      this.transporter = nodemailer.createTransport({
-        host,
-        port,
-        secure,
-        ignoreTLS: isMaildev,
-        auth: user && pass ? { user, pass } : undefined,
-        connectionTimeout: 15_000,
-        greetingTimeout: 15_000,
-        socketTimeout: 30_000,
-      });
-
-      if (isMaildev) {
-        this.logger.log(
-          `📧 [Maildev] Configured SMTP on ${host}:${port} (Webmail UI at http://localhost:1080)`,
-        );
-      }
-    } else {
+    if (!isDev && isMaildev) {
       this.logger.warn(
-        'SMTP_HOST is not configured. Email notifications will be logged to console in stub mode.',
+        '⚠️  SMTP_HOST is set to localhost in a production environment. Please configure an external SMTP provider.',
+      );
+    }
+
+    this.transporter = nodemailer.createTransport({
+      host,
+      port: smtpPort,
+      secure,
+      ignoreTLS: isMaildev,
+      auth: user && pass ? { user, pass } : undefined,
+      connectionTimeout: 15_000,
+      greetingTimeout: 15_000,
+      socketTimeout: 30_000,
+    });
+
+    if (isMaildev) {
+      this.logger.log(
+        `📧 [Maildev] Configured SMTP on ${host}:${smtpPort} (Webmail UI at http://localhost:1080)`,
       );
     }
   }
@@ -103,7 +90,8 @@ export class NodemailerEmailChannel implements IEmailChannel, OnModuleInit {
     data: { fullName: string; code: string; expiresInMinutes: number },
   ): Promise<boolean> {
     const host =
-      this.configService.get<string>('APP_URL') || 'http://localhost:3000';
+      this.configService.media.appUrl ??
+      `http://localhost:${this.configService.app.port}`;
     const logoUrl = `${host}/uploads/branding/logo.png`;
     const loginUrl = `lrc-jrs://reset-password?code=${encodeURIComponent(data.code)}&email=${encodeURIComponent(to)}`;
     const html = TemplateLoaderUtil.render('emails/password-reset.hbs', {
@@ -124,7 +112,8 @@ export class NodemailerEmailChannel implements IEmailChannel, OnModuleInit {
     locale: 'fr' | 'en' = 'fr',
   ): Promise<boolean> {
     const host =
-      this.configService.get<string>('APP_URL') || 'http://localhost:3000';
+      this.configService.media.appUrl ??
+      `http://localhost:${this.configService.app.port}`;
     const logoUrl = `${host}/uploads/branding/logo.png`;
     const loginUrl = `lrc-jrs://login?email=${encodeURIComponent(to)}`;
     const template =

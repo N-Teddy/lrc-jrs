@@ -1,6 +1,6 @@
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
+import { AppConfigService } from '../../../../config/config.service';
 import { PhoneSanitizer } from '../../../../core/utils/phone-sanitizer.util';
 import { TemplateLoaderUtil } from '../../../../core/utils/template-loader.util';
 import { ChannelRegistryService } from '../../channel-registry.service';
@@ -29,16 +29,12 @@ export class JifiHubWhatsAppChannel implements IWhatsAppChannel, OnModuleInit {
   private readonly apiKey: string;
 
   constructor(
-    private readonly configService: ConfigService,
+    private readonly configService: AppConfigService,
     private readonly registry: ChannelRegistryService,
   ) {
-    this.baseUrl = this.configService
-      .getOrThrow<string>('WHATSAPP_API_BASE_URL')
-      .trim()
-      .replace(/\/+$/, '');
+    this.baseUrl = configService.whatsapp.apiBaseUrl.trim().replace(/\/+$/, '');
 
-    const rawKey = this.configService
-      .getOrThrow<string>('WHATSAPP_API_KEY')
+    const rawKey = configService.whatsapp.apiKey
       .trim()
       .replace(/^["']|["']$/g, '');
 
@@ -92,8 +88,7 @@ export class JifiHubWhatsAppChannel implements IWhatsAppChannel, OnModuleInit {
       return false;
     }
 
-    const isProduction =
-      this.configService.get<string>('NODE_ENV') === 'production';
+    const isProduction = this.configService.app.nodeEnv === 'production';
     if (!isProduction) {
       this.logger.log(
         `[DEV MODE] WhatsApp message suppressed for ${PhoneSanitizer.maskPhoneNumber(sanitized)}:\n${text}`,

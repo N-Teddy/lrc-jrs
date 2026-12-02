@@ -4,14 +4,19 @@ import {
   Catch,
   type ExceptionFilter,
   HttpStatus,
+  Injectable,
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { AppConfigService } from '../../config/config.service';
 import { SentryService } from '../sentry/sentry.service';
 
+@Injectable()
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger('AllExceptions');
+
+  constructor(private readonly appConfig: AppConfigService) {}
 
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
@@ -83,7 +88,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       error: errorName,
       message:
         status === HttpStatus.INTERNAL_SERVER_ERROR &&
-        process.env.NODE_ENV === 'production'
+        this.appConfig.app.nodeEnv === 'production'
           ? 'Internal server error'
           : message,
       path: request.url,

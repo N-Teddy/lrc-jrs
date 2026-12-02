@@ -1,8 +1,8 @@
 import { Global, Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
+import { AppConfigService } from '../../config/config.service';
 import {
   Notification,
   NotificationSchema,
@@ -44,21 +44,14 @@ import { PushNotificationService } from './push-notification.service';
       { name: Town.name, schema: TownSchema },
     ]),
     JwtModule.registerAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        secret:
-          config.get<string>('jwt.secret') ||
-          config.get<string>('JWT_SECRET') ||
-          'default_secret',
+      inject: [AppConfigService],
+      useFactory: (cfg: AppConfigService) => ({
+        secret: cfg.jwt.secret,
         signOptions: {
-          expiresIn: (config.get<string>('jwt.expiresIn') ||
-            config.get<string>('JWT_EXPIRATION') ||
-            '7d') as never,
+          expiresIn: cfg.jwt.expiresIn as never,
         },
       }),
     }),
-    ConfigModule,
   ],
   controllers: [NotificationsController],
   providers: [
