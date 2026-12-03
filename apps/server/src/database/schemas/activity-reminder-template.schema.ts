@@ -1,10 +1,7 @@
 import { ActivityType } from '@jrs/shared';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { type Document } from 'mongoose';
-import {
-  BaseDocument,
-  baseSchemaOptions,
-} from '../../core/database/base.schema';
+import { BaseDocument, baseSchemaOptions } from '../base.schema';
 
 export type ActivityReminderTemplateDocument = ActivityReminderTemplate &
   Document;

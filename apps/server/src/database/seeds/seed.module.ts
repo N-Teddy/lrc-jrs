@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AppConfigModule } from '../../config/config.module';
-import { DatabaseModule } from '../../core/database/database.module';
 import { NotificationsModule } from '../../modules/notifications/notifications.module';
 import { TownsModule } from '../../modules/towns/towns.module';
 import { UsersModule } from '../../modules/users/users.module';
 import { ServicesModule } from '../../services/services.module';
+import { DatabaseModule } from '../database.module';
 import {
   Activity,
   ActivitySchema,
