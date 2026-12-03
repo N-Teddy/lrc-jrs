@@ -46,6 +46,26 @@ describe('TransformResponseInterceptor', () => {
       successCode: SuccessCode.MEMBER_CREATED,
       data: { id: 'member-1' },
     });
+    expect(result).not.toHaveProperty('message');
+  });
+
+  it('preserves legacy pagination metadata', async () => {
+    const result = await firstValueFrom(
+      interceptor.intercept(
+        context(),
+        handler({
+          data: [{ id: 'member-1' }],
+          meta: { page: 1, limit: 20, total: 1, totalPages: 1 },
+        }),
+      ),
+    );
+
+    expect(result).toMatchObject({
+      success: true,
+      statusCode: 200,
+      data: [{ id: 'member-1' }],
+      meta: { page: 1, limit: 20, total: 1, totalPages: 1 },
+    });
   });
 
   it('does not wrap a response after headers have been sent', async () => {
