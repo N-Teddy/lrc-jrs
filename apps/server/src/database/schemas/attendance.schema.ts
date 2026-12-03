@@ -1,10 +1,7 @@
 import { AttendanceStatus, AttendeeType } from '@jrs/shared';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { type Document, Schema as MongooseSchema, Types } from 'mongoose';
-import {
-  BaseDocument,
-  baseSchemaOptions,
-} from '../../core/database/base.schema';
+import { BaseDocument, baseSchemaOptions } from '../base.schema';
 
 export type AttendanceDocument = Attendance & Document;
 

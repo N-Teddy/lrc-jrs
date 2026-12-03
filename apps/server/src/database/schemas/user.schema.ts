@@ -1,10 +1,7 @@
 import { UserRole } from '@jrs/shared';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { type Document, Types } from 'mongoose';
-import {
-  BaseDocument,
-  baseSchemaOptions,
-} from '../../core/database/base.schema';
+import { BaseDocument, baseSchemaOptions } from '../base.schema';
 
 export type UserDocument = User & Document;
 

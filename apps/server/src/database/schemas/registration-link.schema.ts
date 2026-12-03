@@ -1,9 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { type Document, Types } from 'mongoose';
-import {
-  BaseDocument,
-  baseSchemaOptions,
-} from '../../core/database/base.schema';
+import { BaseDocument, baseSchemaOptions } from '../base.schema';
 
 export type RegistrationLinkDocument = RegistrationLink & Document;
 
