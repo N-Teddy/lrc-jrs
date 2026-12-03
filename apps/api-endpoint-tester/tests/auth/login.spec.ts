@@ -1,7 +1,7 @@
-import { test, expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { TEST_USERS } from '../../src/fixtures/users.js';
 import { expectAppError } from '../../src/utils/error.assert.js';
 import { expectSuccessResponse } from '../../src/utils/success.assert.js';
-import { TEST_USERS } from '../../src/fixtures/users.js';
 
 test.describe('Auth - Login', () => {
   test('login with valid credentials returns tokens and user', async ({
@@ -17,7 +17,7 @@ test.describe('Auth - Login', () => {
     const body = await expectSuccessResponse(response, {
       status: 200,
       hasData: true,
-      successCode: 'SUCCESS_AUTH_LOGIN_SUCCESS',
+      successCode: 'SUCCESS_AUTH_LOGIN',
     });
     const data = body.data;
     expect(data).toBeDefined();
