@@ -2,8 +2,8 @@ import { UserRole } from '@jrs/shared';
 import { ApiPropertyOptional, IntersectionType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsBoolean, IsEnum, IsOptional, IsString } from 'class-validator';
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
-import { TownFilterDto } from '../../../common/dto/town-filter.dto';
+import { PaginationQueryDto } from '../../../shared/dto/pagination-query.dto';
+import { TownFilterDto } from '../../../shared/dto/town-filter.dto';
 
 export class MemberQueryDto extends IntersectionType(
   PaginationQueryDto,
