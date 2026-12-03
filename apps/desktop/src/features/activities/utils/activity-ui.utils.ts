@@ -1,3 +1,4 @@
+import type { TFunction } from '@jrs/client-core';
 import { ActivityStatus, ActivityType, type IActivity } from '@jrs/shared';
 import {
   CalendarBlank,
@@ -30,7 +31,7 @@ export interface ActivityStatusConfig {
 
 export function getActivityTypeConfig(
   type: ActivityType,
-  t?: (key: string, options?: any) => string,
+  t?: TFunction,
 ): ActivityTypeConfig {
   switch (type) {
     case ActivityType.MONTHLY_MEETING:
@@ -102,7 +103,7 @@ export function getActivityTypeConfig(
 
 export function getActivityStatusConfig(
   status: ActivityStatus,
-  t?: (key: string, options?: any) => string,
+  t?: TFunction,
 ): ActivityStatusConfig {
   switch (status) {
     case ActivityStatus.SCHEDULED:
