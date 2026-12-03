@@ -16,6 +16,26 @@ export class HealthController {
   ) {}
 
   @Public()
+  @Get(['/', 'api'])
+  @Head(['/', 'api'])
+  @ApiOperation({ summary: 'Liveness status and API version info' })
+  status(): {
+    status: string;
+    service: string;
+    version: string;
+    minClientVersion: string;
+    serverTime: string;
+  } {
+    return {
+      status: 'online',
+      service: 'LRC Youth Community Platform API',
+      version: '1.0.0',
+      minClientVersion: '1.0.0',
+      serverTime: new Date().toISOString(),
+    };
+  }
+
+  @Public()
   @Get(['health', 'api/health'])
   @Head(['health', 'api/health'])
   @HealthCheck()
