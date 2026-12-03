@@ -10,7 +10,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { Cron } from '@nestjs/schedule';
 import { type Model, Types } from 'mongoose';
-import { AppConfigService } from '../../config/config.service';
+import { AppConfigService } from '../../core/config/config.service';
 import { TemplateLoaderUtil } from '../../core/utils/template-loader.util';
 import {
   Activity,

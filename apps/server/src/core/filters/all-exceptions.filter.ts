@@ -8,7 +8,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { AppConfigService } from '../../config/config.service';
+import { AppConfigService } from '../../core/config/config.service';
 import { SentryService } from '../sentry/sentry.service';
 
 @Injectable()

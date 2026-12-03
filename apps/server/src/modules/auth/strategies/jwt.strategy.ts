@@ -2,7 +2,7 @@ import { ErrorCode } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { AppConfigService } from '../../../config/config.service';
+import { AppConfigService } from '../../../core/config/config.service';
 import { UnauthorizedAppException } from '../../../core/exceptions/app.exception';
 import { UsersService } from '../../users/users.service';
 

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { AppConfigModule } from '../../config/config.module';
+import { AppConfigModule } from '../../core/config/config.module';
 import { NotificationsModule } from '../../modules/notifications/notifications.module';
 import { TownsModule } from '../../modules/towns/towns.module';
 import { UsersModule } from '../../modules/users/users.module';

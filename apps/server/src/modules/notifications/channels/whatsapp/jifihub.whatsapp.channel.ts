@@ -1,6 +1,6 @@
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import axios from 'axios';
-import { AppConfigService } from '../../../../config/config.service';
+import { AppConfigService } from '../../../../core/config/config.service';
 import { PhoneSanitizer } from '../../../../core/utils/phone-sanitizer.util';
 import { TemplateLoaderUtil } from '../../../../core/utils/template-loader.util';
 import { ChannelRegistryService } from '../../channel-registry.service';

@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
-import { AppConfigService } from '../../../../config/config.service';
+import { AppConfigService } from '../../../../core/config/config.service';
 import { TemplateLoaderUtil } from '../../../../core/utils/template-loader.util';
 import { ChannelRegistryService } from '../../channel-registry.service';
 import type { ChannelPayload } from '../channel.interface';
