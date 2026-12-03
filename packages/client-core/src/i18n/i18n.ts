@@ -214,5 +214,6 @@ export function initI18n(
   return i18n;
 }
 
+export type { TFunction } from 'i18next';
 export { Trans, useTranslation } from 'react-i18next';
 export { i18n };
