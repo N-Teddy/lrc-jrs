@@ -1,6 +1,6 @@
 import { ActivityType, UserRole } from '@jrs/shared';
 import { Types } from 'mongoose';
-import { AppConfigService } from '../../config/config.service';
+import { AppConfigService } from '../../core/config/config.service';
 import { ActivityReminderService } from './activity-reminder.service';
 
 describe('ActivityReminderService', () => {

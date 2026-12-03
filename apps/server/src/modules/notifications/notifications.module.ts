@@ -2,7 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
-import { AppConfigService } from '../../config/config.service';
+import { AppConfigService } from '../../core/config/config.service';
 import {
   Notification,
   NotificationSchema,

@@ -1,7 +1,7 @@
 import { Logger, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import type { Connection } from 'mongoose';
-import { AppConfigService } from '../config/config.service';
+import { AppConfigService } from '../core/config/config.service';
 
 @Module({
   imports: [

@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import https from 'node:https';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
-import { AppConfigService } from '../config/config.service';
+import { AppConfigService } from '../core/config/config.service';
 
 export interface IDriveFileUploadOptions {
   filename: string;

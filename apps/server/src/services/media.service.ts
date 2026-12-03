@@ -14,7 +14,7 @@ import { createAvatar } from '@dicebear/core';
 import { ErrorCode } from '@jrs/shared';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { v2 as cloudinary, type UploadApiResponse } from 'cloudinary';
-import { AppConfigService } from '../config/config.service';
+import { AppConfigService } from '../core/config/config.service';
 import { BadRequestAppException } from '../core/exceptions/app.exception';
 
 const AVATAR_STYLES: Record<string, any> = {

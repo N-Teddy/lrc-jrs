@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { AppConfigService } from '../config/config.service';
+import { AppConfigService } from '../core/config/config.service';
 import { WhatsAppService } from './whatsapp.service';
 
 jest.mock('axios');

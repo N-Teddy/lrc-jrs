@@ -4,9 +4,9 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
 import { AppModule } from './app.module';
-import { AppConfigService } from './config/config.service';
+import { AppConfigService } from './core/config/config.service';
+import { setupSwagger } from './core/config/swagger.config';
 import { SentryService } from './core/sentry/sentry.service';
-import { setupSwagger } from './core/swagger/swagger.config';
 
 async function bootstrap() {
   // Initialize Sentry error tracking as early as possible

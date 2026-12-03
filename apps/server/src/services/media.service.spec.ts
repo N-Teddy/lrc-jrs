@@ -1,5 +1,5 @@
 import * as fs from 'node:fs';
-import type { AppConfigService } from '../config/config.service';
+import type { AppConfigService } from '../core/config/config.service';
 import { MediaService } from './media.service';
 
 describe('MediaService', () => {
