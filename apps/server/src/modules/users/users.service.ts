@@ -1,11 +1,14 @@
 import {
+  AUTH_LIFETIMES,
   calculateAge,
+  DateUtil,
   ErrorCode,
   type IAuthUser,
   type IUser,
   isJrAgeEligible,
   type OperationResult,
   operationResult,
+  PaginationUtil,
   SuccessCode,
   UserRole,
 } from '@jrs/shared';
@@ -17,6 +20,7 @@ import { type Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../core/utils/phone-sanitizer.util';
+import { QueryFilterUtil } from '../../core/utils/query-filter.util';
 import { UserMapperUtil } from '../../core/utils/user-mapper.util';
 import {
   AccountStatus,
@@ -111,9 +115,7 @@ export class UsersService {
     scopedTownId?: string,
     currentUser?: IAuthUser,
   ) {
-    const page = Math.max(1, Number(query.page) || 1);
-    const limit = Math.max(1, Math.min(100, Number(query.limit) || 20));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = PaginationUtil.normalize(query);
 
     const filter: Record<string, any> = {};
     const andConditions: any[] = [];
@@ -209,18 +211,12 @@ export class UsersService {
     }
 
     // Search query matching name, phone, or email
-    if (query.search?.trim()) {
-      const escaped = query.search
-        .trim()
-        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = new RegExp(escaped, 'i');
-      const searchCondition = [
-        { fullName: regex },
-        { phoneNumber: regex },
-        { email: regex },
-      ];
-      andConditions.push({ $or: searchCondition });
-    }
+    const searchCondition = QueryFilterUtil.search(query.search, [
+      'fullName',
+      'phoneNumber',
+      'email',
+    ]);
+    if (searchCondition) andConditions.push(searchCondition);
 
     if (andConditions.length > 0) {
       filter.$and = andConditions;
@@ -238,14 +234,9 @@ export class UsersService {
     ]);
 
     const items = docs.map((d) => this.mapUser(d));
-    const totalPages = Math.ceil(total / limit) || 1;
-
     return {
       items,
-      total,
-      page,
-      limit,
-      totalPages,
+      ...PaginationUtil.metadata(total, { page, limit }),
     };
   }
 
@@ -381,7 +372,10 @@ export class UsersService {
       generatedTempPassword = PasswordGeneratorUtil.generateTemporaryPassword();
       passwordHash = await bcrypt.hash(generatedTempPassword, 10);
       tempPasswordHash = passwordHash;
-      tempPasswordExpiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000); // 48h validity
+      tempPasswordExpiresAt = DateUtil.addHours(
+        DateUtil.now(),
+        AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+      );
       isTemporaryPassword = true;
     }
 
@@ -633,7 +627,10 @@ export class UsersService {
         const hash = await bcrypt.hash(tempPassword, 10);
         user.passwordHash = hash;
         user.tempPasswordHash = hash;
-        user.tempPasswordExpiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
+        user.tempPasswordExpiresAt = DateUtil.addHours(
+          DateUtil.now(),
+          AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+        );
         user.isTemporaryPassword = true;
         user.account.isAccessRevoked = false;
         user.account.status = AccountStatus.MUST_CHANGE_PASSWORD;
@@ -667,7 +664,10 @@ export class UsersService {
       const hash = await bcrypt.hash(tempPassword, 10);
       user.passwordHash = hash;
       user.tempPasswordHash = hash;
-      user.tempPasswordExpiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
+      user.tempPasswordExpiresAt = DateUtil.addHours(
+        DateUtil.now(),
+        AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+      );
       user.isTemporaryPassword = true;
       user.account.hasAppAccess = true;
       user.account.isAccessRevoked = false;
@@ -862,7 +862,11 @@ export class UsersService {
     this.whatsApp
       .sendTemporaryPassword(
         phone,
-        { fullName: name, tempPassword, expiresInHours: 48 },
+        {
+          fullName: name,
+          tempPassword,
+          expiresInHours: AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+        },
         language,
       )
       .catch((err) =>
@@ -873,7 +877,11 @@ export class UsersService {
       this.email
         .sendTemporaryPassword(
           email,
-          { fullName: name, tempPassword, expiresInHours: 48 },
+          {
+            fullName: name,
+            tempPassword,
+            expiresInHours: AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+          },
           language,
         )
         .catch((err) =>
@@ -963,7 +971,10 @@ export class UsersService {
       generatedPassword = PasswordGeneratorUtil.generateTemporaryPassword();
       newPc.passwordHash = await bcrypt.hash(generatedPassword, 10);
       newPc.tempPasswordHash = newPc.passwordHash;
-      newPc.tempPasswordExpiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
+      newPc.tempPasswordExpiresAt = DateUtil.addHours(
+        DateUtil.now(),
+        AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+      );
       newPc.isTemporaryPassword = true;
     }
 

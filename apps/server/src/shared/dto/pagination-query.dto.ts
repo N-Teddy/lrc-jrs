@@ -1,22 +1,27 @@
+import { PAGINATION } from '@jrs/shared';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class PaginationQueryDto {
-  @ApiPropertyOptional({ default: 1, minimum: 1 })
+  @ApiPropertyOptional({ default: PAGINATION.DEFAULT_PAGE, minimum: 1 })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  page?: number = 1;
+  page?: number = PAGINATION.DEFAULT_PAGE;
 
-  @ApiPropertyOptional({ default: 20, minimum: 1, maximum: 1000 })
+  @ApiPropertyOptional({
+    default: PAGINATION.DEFAULT_LIMIT,
+    minimum: 1,
+    maximum: PAGINATION.MAX_LIMIT,
+  })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  @Max(1000)
-  limit?: number = 20;
+  @Max(PAGINATION.MAX_LIMIT)
+  limit?: number = PAGINATION.DEFAULT_LIMIT;
 
   @ApiPropertyOptional({
     description: 'Search string matching name, phone, or email',

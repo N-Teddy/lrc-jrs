@@ -1,8 +1,11 @@
 import {
+  ACTIVITY_RULES,
   ActivityStatus,
   ActivityType,
+  DateUtil,
   type IActivityReminderTemplate,
   type IChecklistItem,
+  SCHEDULES,
   UserRole,
 } from '@jrs/shared';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
@@ -469,7 +472,7 @@ export class ActivityReminderService implements OnModuleInit {
    * Daily milestone check at 08:00 AM UTC (0 8 * * *).
    * Checks for 14-day milestones, 7-day milestones, and missing report warnings.
    */
-  @Cron('0 8 * * *')
+  @Cron(SCHEDULES.DAILY_AT_8_AM)
   async handleDailyMilestones(): Promise<{
     reminders14d: number;
     reminders7d: number;
@@ -482,7 +485,7 @@ export class ActivityReminderService implements OnModuleInit {
   /**
    * Monthly digest check on the 1st of every month at 08:00 AM UTC (0 8 1 * *).
    */
-  @Cron('0 8 1 * *')
+  @Cron(SCHEDULES.MONTHLY_FIRST_AT_8_AM)
   async handleMonthlyDigest(): Promise<{ townsProcessed: number }> {
     this.logger.log('Starting monthly activities digest dispatch...');
     return this.processMonthlyDigest();
@@ -497,16 +500,20 @@ export class ActivityReminderService implements OnModuleInit {
     reminders7d: number;
     reportWarnings: number;
   }> {
-    const now = new Date();
+    const now = DateUtil.now();
     const appUrl = this.configService.media.appUrl ?? 'https://lrc-jrs.org';
 
     // 1. Process 14-day milestone
-    const target14Start = new Date(now);
-    target14Start.setDate(target14Start.getDate() + 13);
+    const target14Start = DateUtil.addDays(
+      now,
+      ACTIVITY_RULES.FIRST_REMINDER_DAYS - 1,
+    );
     target14Start.setUTCHours(12, 0, 0, 0);
 
-    const target14End = new Date(now);
-    target14End.setDate(target14End.getDate() + 15);
+    const target14End = DateUtil.addDays(
+      now,
+      ACTIVITY_RULES.FIRST_REMINDER_DAYS + 1,
+    );
     target14End.setUTCHours(12, 0, 0, 0);
 
     const activities14 = await this.activityModel
@@ -535,12 +542,16 @@ export class ActivityReminderService implements OnModuleInit {
     }
 
     // 2. Process 7-day milestone
-    const target7Start = new Date(now);
-    target7Start.setDate(target7Start.getDate() + 6);
+    const target7Start = DateUtil.addDays(
+      now,
+      ACTIVITY_RULES.SECOND_REMINDER_DAYS - 1,
+    );
     target7Start.setUTCHours(12, 0, 0, 0);
 
-    const target7End = new Date(now);
-    target7End.setDate(target7End.getDate() + 8);
+    const target7End = DateUtil.addDays(
+      now,
+      ACTIVITY_RULES.SECOND_REMINDER_DAYS + 1,
+    );
     target7End.setUTCHours(12, 0, 0, 0);
 
     const activities7 = await this.activityModel
@@ -570,7 +581,10 @@ export class ActivityReminderService implements OnModuleInit {
 
     // 3. Process Post-Activity Missing Report Warning
     // Activities that ended in the past 30 days where no report has been uploaded
-    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    const thirtyDaysAgo = DateUtil.subtractDays(
+      now,
+      ACTIVITY_RULES.REMINDER_LOOKBACK_DAYS,
+    );
     const pastActivities = await this.activityModel
       .find({
         isDeleted: false,

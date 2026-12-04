@@ -1,5 +1,11 @@
 import * as crypto from 'node:crypto';
-import { ErrorCode, operationResult, SuccessCode } from '@jrs/shared';
+import {
+  AUTH_LIFETIMES,
+  DateUtil,
+  ErrorCode,
+  operationResult,
+  SuccessCode,
+} from '@jrs/shared';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { JwtService } from '@nestjs/jwt';
@@ -105,7 +111,10 @@ export class AuthService {
   private async generateRefreshToken(userId: Types.ObjectId): Promise<string> {
     const rawToken = crypto.randomBytes(32).toString('hex');
     const tokenHash = this.hashToken(rawToken);
-    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
+    const expiresAt = DateUtil.addDays(
+      DateUtil.now(),
+      AUTH_LIFETIMES.REFRESH_TOKEN_DAYS,
+    );
 
     await this.refreshTokenModel.create({
       userId,
@@ -169,7 +178,7 @@ export class AuthService {
         // Issue short-lived setup token for mandatory password change
         const setupToken = this.jwtService.sign(
           { sub: user._id.toString(), isSetup: true },
-          { expiresIn: '15m' },
+          { expiresIn: AUTH_LIFETIMES.SETUP_TOKEN_EXPIRES_IN },
         );
 
         return operationResult(
@@ -202,7 +211,7 @@ export class AuthService {
       {
         accessToken,
         refreshToken,
-        expiresIn: 604800, // 7 days
+        expiresIn: AUTH_LIFETIMES.REFRESH_TOKEN_SECONDS,
         requiresPasswordChange: false,
         user: this.formatUserResponse(user),
       },
@@ -257,7 +266,7 @@ export class AuthService {
       {
         accessToken,
         refreshToken,
-        expiresIn: 604800,
+        expiresIn: AUTH_LIFETIMES.REFRESH_TOKEN_SECONDS,
         user: this.formatUserResponse(user),
       },
       SuccessCode.AUTH_SETUP_COMPLETED,
@@ -305,7 +314,10 @@ export class AuthService {
     // Rotate token
     const newRawToken = crypto.randomBytes(32).toString('hex');
     const newTokenHash = this.hashToken(newRawToken);
-    const newExpiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const newExpiresAt = DateUtil.addDays(
+      DateUtil.now(),
+      AUTH_LIFETIMES.REFRESH_TOKEN_DAYS,
+    );
 
     storedToken.isRevoked = true;
     storedToken.replacedByTokenHash = newTokenHash;
@@ -324,7 +336,7 @@ export class AuthService {
       {
         accessToken,
         refreshToken: newRawToken,
-        expiresIn: 604800,
+        expiresIn: AUTH_LIFETIMES.REFRESH_TOKEN_SECONDS,
       },
       SuccessCode.AUTH_TOKEN_REFRESHED,
     );
@@ -385,7 +397,7 @@ export class AuthService {
         {
           sent: true,
           channel: 'auto',
-          expiresInMinutes: 10,
+          expiresInMinutes: AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
         },
         SuccessCode.AUTH_OTP_SENT,
       );
@@ -399,7 +411,10 @@ export class AuthService {
 
     const code = PasswordGeneratorUtil.generateNumericOtp();
     const codeHash = await bcrypt.hash(code, 10);
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    const expiresAt = DateUtil.addMinutes(
+      DateUtil.now(),
+      AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
+    );
 
     await this.passwordResetModel.create({
       userId: user._id,
@@ -417,7 +432,7 @@ export class AuthService {
       await this.whatsApp.sendPasswordResetOtp(user.phoneNumber, {
         fullName: user.fullName,
         code,
-        expiresInMinutes: 10,
+        expiresInMinutes: AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
       });
       channel = 'whatsapp';
       maskedDestination = PhoneSanitizer.maskPhoneNumber(user.phoneNumber);
@@ -427,7 +442,7 @@ export class AuthService {
       await this.email.sendPasswordResetOtp(user.email, {
         fullName: user.fullName,
         code,
-        expiresInMinutes: 10,
+        expiresInMinutes: AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
       });
       if (channel === 'none') {
         channel = 'email';
@@ -440,7 +455,7 @@ export class AuthService {
         sent: true,
         channel,
         maskedDestination,
-        expiresInMinutes: 10,
+        expiresInMinutes: AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
       },
       SuccessCode.AUTH_OTP_SENT,
     );
@@ -499,14 +514,17 @@ export class AuthService {
     // Generate high-entropy resetToken
     const resetToken = crypto.randomBytes(32).toString('hex');
     resetRecord.resetToken = resetToken;
-    resetRecord.resetTokenExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
+    resetRecord.resetTokenExpiresAt = DateUtil.addMinutes(
+      DateUtil.now(),
+      AUTH_LIFETIMES.PASSWORD_RESET_TOKEN_MINUTES,
+    );
     await resetRecord.save();
 
     return operationResult(
       {
         valid: true,
         resetToken,
-        expiresInMinutes: 15,
+        expiresInMinutes: AUTH_LIFETIMES.PASSWORD_RESET_TOKEN_MINUTES,
       },
       SuccessCode.AUTH_RESET_CODE_VERIFIED,
     );
