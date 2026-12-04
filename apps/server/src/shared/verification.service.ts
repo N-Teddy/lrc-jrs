@@ -2,7 +2,6 @@ import {
   calculateAge,
   DateUtil,
   ErrorCode,
-  type IAuthUser,
   isJrAgeEligible,
   JR_AGE_RANGE,
   UserRole,
@@ -116,60 +115,7 @@ export class VerificationService {
    * Mirrors `TownScopeGuard`: AP has full access; PC is scoped to its home town
    * (read-only elsewhere); MEMBER is read-only within its allow-list.
    */
-  authorize(
-    user: IAuthUser | undefined | null,
-    opts: {
-      roles?: UserRole[];
-      townId?: string | Types.ObjectId | null;
-      write?: boolean;
-    } = {},
-  ): void {
-    if (!user) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
-
-    const { roles, townId, write } = opts;
-
-    if (roles && roles.length > 0 && !roles.includes(user.role)) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
-
-    if (townId === undefined || townId === null || townId === '') {
-      return;
-    }
-
-    const target = townId.toString();
-
-    // Rule 1: AP has full access across all towns.
-    if (user.role === UserRole.AP) {
-      return;
-    }
-
-    // Rule 2: PC has full access to its home town, read-only elsewhere.
-    const isHomeTown = String(user.homeTownId) === target;
-    if (user.role === UserRole.PC) {
-      if (isHomeTown) {
-        return;
-      }
-      if (write) {
-        throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-      }
-      return;
-    }
-
-    // Rule 3: Invited JR Member — read-only within allow-list.
-    if (!user.account?.hasAppAccess) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
-    if (write) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
-    const allowedTowns = (user.account.allowedReadTownIds || []).map(String);
-    if (!allowedTowns.includes(target)) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
-  }
-
+  // Rule 3: Invited JR Member — read-only within allow-list.
   // ---------------------------------------------------------------------------
   // Generic uniqueness
   // ---------------------------------------------------------------------------

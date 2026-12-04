@@ -1,4 +1,3 @@
-import * as crypto from 'node:crypto';
 import {
   AUTH_LIFETIMES,
   DateUtil,
@@ -6,29 +5,23 @@ import {
   operationResult,
   SuccessCode,
 } from '@jrs/shared';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
-import * as bcrypt from 'bcrypt';
 import type { Model, QueryFilter, Types } from 'mongoose';
-import { AppConfigService } from '../../core/config/config.service';
 import {
   BadRequestAppException,
-  ForbiddenAppException,
   UnauthorizedAppException,
 } from '../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../core/utils/phone-sanitizer.util';
+import { AccountStatus, User, type UserDocument } from '../../database/schemas';
 import {
-  AccountStatus,
-  PasswordResetToken,
-  type PasswordResetTokenDocument,
-  RefreshToken,
-  type RefreshTokenDocument,
-  User,
-  type UserDocument,
-} from '../../database/schemas';
+  PasswordResetTokenService,
+  SecretType,
+  TokenService,
+  TokenType,
+} from '../../shared/token';
 import { VerificationService } from '../../shared/verification.service';
 import type { IEmailChannel } from '../notifications/channels/email/email.channel.interface';
 import { EMAIL_CHANNEL } from '../notifications/channels/email/email.channel.interface';
@@ -48,31 +41,19 @@ import type { RefreshTokenDto } from './dto/refresh-token.dto';
 import type { ResetPasswordDto } from './dto/reset-password.dto';
 import type { VerifyResetCodeDto } from './dto/verify-reset-code.dto';
 
-const SALT_ROUNDS = 12;
-
 @Injectable()
 export class AuthService {
-  private readonly logger = new Logger(AuthService.name);
-
   constructor(
     private readonly usersService: UsersService,
-    private readonly jwtService: JwtService,
-    private readonly configService: AppConfigService,
+    private readonly tokenService: TokenService,
     private readonly eventEmitter: EventEmitter2,
     @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
     @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
-    @InjectModel(RefreshToken.name)
-    private readonly refreshTokenModel: Model<RefreshTokenDocument>,
-    @InjectModel(PasswordResetToken.name)
-    private readonly passwordResetModel: Model<PasswordResetTokenDocument>,
+    private readonly passwordResetTokens: PasswordResetTokenService,
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
     private readonly verify: VerificationService,
-  ) {
-    void InjectModel;
-    void RefreshToken;
-    void PasswordResetToken;
-  }
+  ) {}
 
   public formatUserResponse(user: UserDocument) {
     return {
@@ -95,10 +76,6 @@ export class AuthService {
     };
   }
 
-  private hashToken(token: string): string {
-    return crypto.createHash('sha256').update(token).digest('hex');
-  }
-
   private userIdentifierFilter(identifier: string): QueryFilter<UserDocument> {
     const normalized = identifier.trim();
     return normalized.includes('@')
@@ -106,36 +83,6 @@ export class AuthService {
       : {
           phoneNumber: PhoneSanitizer.toInternationalDigits(normalized),
         };
-  }
-
-  private async generateRefreshToken(userId: Types.ObjectId): Promise<string> {
-    const rawToken = crypto.randomBytes(32).toString('hex');
-    const tokenHash = this.hashToken(rawToken);
-    const expiresAt = DateUtil.addDays(
-      DateUtil.now(),
-      AUTH_LIFETIMES.REFRESH_TOKEN_DAYS,
-    );
-
-    await this.refreshTokenModel.create({
-      userId,
-      tokenHash,
-      expiresAt,
-      isRevoked: false,
-    });
-
-    return rawToken;
-  }
-
-  private generateAccessToken(user: UserDocument): string {
-    const expiresIn = this.configService.jwt.expiresIn;
-    return this.jwtService.sign(
-      {
-        sub: user._id.toString(),
-        role: user.role,
-        homeTownId: user.homeTownId.toString(),
-      },
-      { expiresIn: expiresIn as any },
-    );
   }
 
   /**
@@ -159,27 +106,23 @@ export class AuthService {
 
     // Check temporary password first if user has one
     if (user.isTemporaryPassword && user.tempPasswordHash) {
-      const isTempMatch = await bcrypt.compare(
+      const isTempMatch = await this.tokenService.matchesSecret(
         loginDto.password,
         user.tempPasswordHash,
       );
 
       if (isTempMatch) {
         // Validate temporary password expiration
-        if (
-          user.tempPasswordExpiresAt &&
-          new Date() > user.tempPasswordExpiresAt
-        ) {
-          throw new UnauthorizedAppException(
-            ErrorCode.AUTH_TEMP_PASSWORD_EXPIRED,
-          );
-        }
+        this.tokenService.assertNotExpired(
+          user.tempPasswordExpiresAt,
+          () =>
+            new UnauthorizedAppException(ErrorCode.AUTH_TEMP_PASSWORD_EXPIRED),
+        );
 
         // Issue short-lived setup token for mandatory password change
-        const setupToken = this.jwtService.sign(
-          { sub: user._id.toString(), isSetup: true },
-          { expiresIn: AUTH_LIFETIMES.SETUP_TOKEN_EXPIRES_IN },
-        );
+        const setupToken = this.tokenService.generateToken(TokenType.SETUP, {
+          userId: user._id.toString(),
+        });
 
         return operationResult(
           {
@@ -193,25 +136,20 @@ export class AuthService {
     }
 
     // Check permanent password
-    if (!user.passwordHash) {
-      throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_CREDENTIALS);
-    }
-
-    const isMatch = await bcrypt.compare(loginDto.password, user.passwordHash);
-    if (!isMatch) {
-      throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_CREDENTIALS);
-    }
-
-    const accessToken = this.generateAccessToken(user);
-    const refreshToken = await this.generateRefreshToken(
-      user._id as Types.ObjectId,
+    await this.tokenService.assertSecretMatches(
+      loginDto.password,
+      user.passwordHash,
     );
+
+    const session = await this.tokenService.createSession({
+      id: user._id.toString(),
+      role: user.role,
+      homeTownId: user.homeTownId.toString(),
+    });
 
     return operationResult(
       {
-        accessToken,
-        refreshToken,
-        expiresIn: AUTH_LIFETIMES.REFRESH_TOKEN_SECONDS,
+        ...session,
         requiresPasswordChange: false,
         user: this.formatUserResponse(user),
       },
@@ -229,9 +167,9 @@ export class AuthService {
         new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND, params),
     });
 
-    const passwordHash = await bcrypt.hash(
+    const passwordHash = await this.tokenService.hashSecret(
       completeSetupDto.newPassword,
-      SALT_ROUNDS,
+      SecretType.PASSWORD,
     );
 
     user.passwordHash = passwordHash;
@@ -257,16 +195,15 @@ export class AuthService {
       } satisfies AuthAccountSetupCompleteEvent);
     }
 
-    const accessToken = this.generateAccessToken(user);
-    const refreshToken = await this.generateRefreshToken(
-      user._id as Types.ObjectId,
-    );
+    const session = await this.tokenService.createSession({
+      id: user._id.toString(),
+      role: user.role,
+      homeTownId: user.homeTownId.toString(),
+    });
 
     return operationResult(
       {
-        accessToken,
-        refreshToken,
-        expiresIn: AUTH_LIFETIMES.REFRESH_TOKEN_SECONDS,
+        ...session,
         user: this.formatUserResponse(user),
       },
       SuccessCode.AUTH_SETUP_COMPLETED,
@@ -277,65 +214,31 @@ export class AuthService {
    * Refreshes access token and rotates the refresh token.
    */
   async refresh(refreshTokenDto: RefreshTokenDto) {
-    const tokenHash = this.hashToken(refreshTokenDto.refreshToken);
-    const storedToken = await this.refreshTokenModel.findOne({ tokenHash });
-
-    if (!storedToken) {
-      throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
-    }
-
-    // Reuse detection: If token was already revoked, someone may have compromised it!
-    if (storedToken.isRevoked) {
-      this.logger.warn(
-        `Token reuse detected for user ${storedToken.userId}. Revoking all sessions.`,
-      );
-      await this.refreshTokenModel.updateMany(
-        { userId: storedToken.userId },
-        { isRevoked: true },
-      );
-      throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
-    }
-
-    if (new Date() > storedToken.expiresAt) {
-      throw new UnauthorizedAppException(ErrorCode.AUTH_REFRESH_TOKEN_EXPIRED);
-    }
-
-    const user = await this.verify.requireById(
-      this.userModel,
-      storedToken.userId,
-      {
-        notFoundCode: ErrorCode.AUTH_ACCOUNT_REVOKED,
-        errorFactory: (params) =>
-          new ForbiddenAppException(ErrorCode.AUTH_ACCOUNT_REVOKED, params),
+    const rotated = await this.tokenService.rotateRefreshToken(
+      refreshTokenDto.refreshToken,
+      async (userId) => {
+        const user = await this.verify.requireById(this.userModel, userId, {
+          notFoundCode: ErrorCode.AUTH_ACCOUNT_REVOKED,
+          errorFactory: (params) =>
+            new UnauthorizedAppException(
+              ErrorCode.AUTH_ACCOUNT_REVOKED,
+              params,
+            ),
+        });
+        this.verify.assertAccountActive(user);
+        return user;
       },
     );
-    this.verify.assertAccountActive(user);
-
-    // Rotate token
-    const newRawToken = crypto.randomBytes(32).toString('hex');
-    const newTokenHash = this.hashToken(newRawToken);
-    const newExpiresAt = DateUtil.addDays(
-      DateUtil.now(),
-      AUTH_LIFETIMES.REFRESH_TOKEN_DAYS,
-    );
-
-    storedToken.isRevoked = true;
-    storedToken.replacedByTokenHash = newTokenHash;
-    await storedToken.save();
-
-    await this.refreshTokenModel.create({
-      userId: user._id,
-      tokenHash: newTokenHash,
-      expiresAt: newExpiresAt,
-      isRevoked: false,
+    const accessToken = this.tokenService.generateToken(TokenType.ACCESS, {
+      id: rotated.subject._id.toString(),
+      role: rotated.subject.role,
+      homeTownId: rotated.subject.homeTownId.toString(),
     });
-
-    const accessToken = this.generateAccessToken(user);
 
     return operationResult(
       {
         accessToken,
-        refreshToken: newRawToken,
+        refreshToken: rotated.refreshToken,
         expiresIn: AUTH_LIFETIMES.REFRESH_TOKEN_SECONDS,
       },
       SuccessCode.AUTH_TOKEN_REFRESHED,
@@ -346,37 +249,14 @@ export class AuthService {
    * Logs out user, invalidates access token sessions by stamping lastLogoutAt,
    * and revokes refresh tokens.
    */
-  async logout(refreshTokenDto?: RefreshTokenDto, authHeader?: string) {
-    let userId: string | null = null;
-
-    if (authHeader?.startsWith('Bearer ')) {
-      const token = authHeader.substring(7);
-      try {
-        const decoded = this.jwtService.decode(token) as any;
-        if (decoded?.sub) {
-          userId = decoded.sub;
-        }
-      } catch {
-        // ignore decode errors
-      }
+  async logout(userId: string, refreshToken?: string) {
+    if (refreshToken) {
+      await this.tokenService.revokeToken(refreshToken);
     }
-
-    if (refreshTokenDto?.refreshToken) {
-      const tokenHash = this.hashToken(refreshTokenDto.refreshToken);
-      const storedToken = await this.refreshTokenModel.findOne({ tokenHash });
-      if (storedToken) {
-        storedToken.isRevoked = true;
-        await storedToken.save();
-        if (!userId) {
-          userId = storedToken.userId.toString();
-        }
-      }
-    }
-
-    if (userId) {
-      await this.usersService.update(userId, { lastLogoutAt: new Date() });
-      await this.refreshTokenModel.updateMany({ userId }, { isRevoked: true });
-    }
+    await Promise.all([
+      this.usersService.update(userId, { lastLogoutAt: DateUtil.now() }),
+      this.tokenService.revokeAllForUser(userId),
+    ]);
 
     return operationResult({ success: true }, SuccessCode.AUTH_LOGOUT_SUCCESS);
   }
@@ -403,26 +283,8 @@ export class AuthService {
       );
     }
 
-    // Invalidate existing pending tokens for this user
-    await this.passwordResetModel.updateMany(
-      { userId: user._id, used: false },
-      { used: true },
-    );
-
     const code = PasswordGeneratorUtil.generateNumericOtp();
-    const codeHash = await bcrypt.hash(code, 10);
-    const expiresAt = DateUtil.addMinutes(
-      DateUtil.now(),
-      AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
-    );
-
-    await this.passwordResetModel.create({
-      userId: user._id,
-      codeHash,
-      expiresAt,
-      attempts: 0,
-      used: false,
-    });
+    await this.passwordResetTokens.createCode(user._id as Types.ObjectId, code);
 
     // Deliver via WhatsApp and/or Email
     let channel = 'none';
@@ -478,47 +340,10 @@ export class AuthService {
       },
     );
 
-    const resetRecord = await this.passwordResetModel
-      .findOne({
-        userId: user._id,
-        used: false,
-        expiresAt: { $gt: new Date() },
-      })
-      .sort({ createdAt: -1 });
-
-    if (!resetRecord) {
-      throw new BadRequestAppException(
-        ErrorCode.AUTH_INVALID_VERIFICATION_CODE,
-      );
-    }
-
-    if (resetRecord.attempts >= 5) {
-      resetRecord.used = true;
-      await resetRecord.save();
-      throw new BadRequestAppException(ErrorCode.AUTH_TOO_MANY_ATTEMPTS);
-    }
-
-    resetRecord.attempts += 1;
-
-    const isMatch = await bcrypt.compare(
+    const resetToken = await this.passwordResetTokens.verifyCode(
+      user._id as Types.ObjectId,
       verifyResetCodeDto.code,
-      resetRecord.codeHash,
     );
-    if (!isMatch) {
-      await resetRecord.save();
-      throw new BadRequestAppException(
-        ErrorCode.AUTH_INVALID_VERIFICATION_CODE,
-      );
-    }
-
-    // Generate high-entropy resetToken
-    const resetToken = crypto.randomBytes(32).toString('hex');
-    resetRecord.resetToken = resetToken;
-    resetRecord.resetTokenExpiresAt = DateUtil.addMinutes(
-      DateUtil.now(),
-      AUTH_LIFETIMES.PASSWORD_RESET_TOKEN_MINUTES,
-    );
-    await resetRecord.save();
 
     return operationResult(
       {
@@ -534,15 +359,9 @@ export class AuthService {
    * Finalizes password reset using the verified resetToken.
    */
   async resetPassword(resetPasswordDto: ResetPasswordDto) {
-    const resetRecord = await this.passwordResetModel.findOne({
-      resetToken: resetPasswordDto.resetToken,
-      used: false,
-      resetTokenExpiresAt: { $gt: new Date() },
-    });
-
-    if (!resetRecord) {
-      throw new BadRequestAppException(ErrorCode.AUTH_RESET_SESSION_INVALID);
-    }
+    const resetRecord = await this.passwordResetTokens.requireValid(
+      resetPasswordDto.resetToken,
+    );
 
     const user = await this.verify.require(
       this.userModel,
@@ -554,9 +373,9 @@ export class AuthService {
       },
     );
 
-    const newHash = await bcrypt.hash(
+    const newHash = await this.tokenService.hashSecret(
       resetPasswordDto.newPassword,
-      SALT_ROUNDS,
+      SecretType.PASSWORD,
     );
     user.passwordHash = newHash;
     user.tempPasswordHash = undefined;
@@ -567,14 +386,10 @@ export class AuthService {
     }
     await user.save();
 
-    resetRecord.used = true;
-    await resetRecord.save();
+    await this.passwordResetTokens.consume(resetRecord);
 
     // Revoke all existing sessions for security
-    await this.refreshTokenModel.updateMany(
-      { userId: user._id },
-      { isRevoked: true },
-    );
+    await this.tokenService.revokeAllForUser(user._id as Types.ObjectId);
 
     this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
       userId: user._id.toString(),
@@ -605,19 +420,15 @@ export class AuthService {
       throw new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND);
     }
 
-    const isMatch = await bcrypt.compare(
+    await this.tokenService.assertSecretMatches(
       changePasswordDto.currentPassword,
       user.passwordHash,
+      () =>
+        new BadRequestAppException(ErrorCode.AUTH_CURRENT_PASSWORD_INCORRECT),
     );
-    if (!isMatch) {
-      throw new BadRequestAppException(
-        ErrorCode.AUTH_CURRENT_PASSWORD_INCORRECT,
-      );
-    }
-
-    user.passwordHash = await bcrypt.hash(
+    user.passwordHash = await this.tokenService.hashSecret(
       changePasswordDto.newPassword,
-      SALT_ROUNDS,
+      SecretType.PASSWORD,
     );
     await user.save();
 

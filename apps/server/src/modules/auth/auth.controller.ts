@@ -5,7 +5,6 @@ import {
   HttpCode,
   HttpStatus,
   Post,
-  Req,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -16,7 +15,8 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '../../core/decorators/current-user.decorator';
 import { Public } from '../../core/decorators/public.decorator';
-import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
+import { SetupToken } from '../../core/decorators/setup-token.decorator';
+import { SetupJwtAuthGuard } from '../../core/guards/setup-jwt-auth.guard';
 import { AuthService } from './auth.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { CompleteSetupDto } from './dto/complete-setup.dto';
@@ -46,7 +46,8 @@ export class AuthController {
     return this.authService.login(loginDto);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @SetupToken()
+  @UseGuards(SetupJwtAuthGuard)
   @ApiBearerAuth()
   @Post('complete-setup')
   @HttpCode(HttpStatus.OK)
@@ -69,15 +70,17 @@ export class AuthController {
     return this.authService.refresh(refreshTokenDto);
   }
 
-  @Public()
   @Post('logout')
+  @ApiBearerAuth()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Logout and revoke active access and refresh tokens',
   })
-  async logout(@Req() req: any, @Body() refreshTokenDto?: RefreshTokenDto) {
-    const authHeader = req?.headers?.authorization;
-    return this.authService.logout(refreshTokenDto, authHeader);
+  async logout(
+    @CurrentUser('id') userId: string,
+    @Body() refreshTokenDto?: RefreshTokenDto,
+  ) {
+    return this.authService.logout(userId, refreshTokenDto?.refreshToken);
   }
 
   @Public()
@@ -110,7 +113,6 @@ export class AuthController {
     return this.authService.resetPassword(resetPasswordDto);
   }
 
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @Get('me')
   @ApiOperation({ summary: 'Get current authenticated user profile' })
@@ -118,7 +120,6 @@ export class AuthController {
     return this.authService.formatUserResponse(user);
   }
 
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @Post('change-password')
   @HttpCode(HttpStatus.OK)

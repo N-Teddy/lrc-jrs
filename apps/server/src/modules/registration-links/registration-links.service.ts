@@ -248,13 +248,6 @@ export class RegistrationLinksService {
       notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND,
     });
 
-    // Role check: PC cannot deactivate links for other towns
-    this.verify.authorize(currentUser, {
-      roles: [UserRole.AP, UserRole.PC],
-      townId: link.homeTownId,
-      write: true,
-    });
-
     link.isActive = false;
     await link.save();
 
@@ -515,16 +508,6 @@ export class RegistrationLinksService {
     await member.populate('homeTownId');
 
     this.verify.assertIntakePending(member);
-
-    // Role check: PC can only review members in their town
-    const memberTownIdStr =
-      (member.homeTownId as any)?._id?.toString() ||
-      member.homeTownId?.toString();
-    this.verify.authorize(currentUser, {
-      roles: [UserRole.AP, UserRole.PC],
-      townId: memberTownIdStr,
-      write: true,
-    });
 
     if (dto.action === IntakeReviewAction.APPROVE) {
       member.intakeStatus = IntakeStatus.APPROVED;

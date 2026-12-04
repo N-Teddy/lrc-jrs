@@ -18,6 +18,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Authorize } from '../../core/decorators/authorize.decorator';
 import { CurrentUser } from '../../core/decorators/current-user.decorator';
 import { Roles } from '../../core/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
@@ -28,7 +29,6 @@ import { RegistrationLinksService } from './registration-links.service';
 @ApiTags('Registration Links & Intake')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
-@Roles(UserRole.AP, UserRole.PC)
 @Controller('registration-links')
 export class RegistrationLinksController {
   constructor(
@@ -36,6 +36,11 @@ export class RegistrationLinksController {
   ) {}
 
   @Post()
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    town: { source: 'body', key: 'homeTownId' },
+  })
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Generate a new expiring registration link' })
   @ApiResponse({
@@ -50,6 +55,11 @@ export class RegistrationLinksController {
   }
 
   @Get()
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'read',
+    town: { source: 'query', key: 'townId' },
+  })
   @ApiOperation({
     summary: 'Get all registration links for current town or leader',
   })
@@ -62,6 +72,11 @@ export class RegistrationLinksController {
   }
 
   @Delete(':id')
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    resource: { type: 'registration-link', param: 'id' },
+  })
   @ApiOperation({
     summary: 'Deactivate an active registration link immediately',
   })
@@ -74,6 +89,11 @@ export class RegistrationLinksController {
   }
 
   @Get('pending-reviews')
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'read',
+    town: { source: 'query', key: 'townId' },
+  })
   @ApiOperation({
     summary: 'List members submitted via intake awaiting leader review',
   })
@@ -89,6 +109,11 @@ export class RegistrationLinksController {
   }
 
   @Patch('review/:memberId')
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    resource: { type: 'member', param: 'memberId' },
+  })
   @ApiOperation({ summary: 'Approve or reject a submitted member intake' })
   @ApiResponse({ status: 200, description: 'Review decision processed' })
   async reviewMember(
