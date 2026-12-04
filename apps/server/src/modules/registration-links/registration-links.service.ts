@@ -6,7 +6,6 @@ import {
   type IRegistrationLinkPublicInfo,
   type IUser,
   isJrAgeEligible,
-  JR_AGE_RANGE,
   type OperationResult,
   operationResult,
   SuccessCode,
@@ -20,8 +19,6 @@ import {
   BadRequestAppException,
   ConflictAppException,
   ForbiddenAppException,
-  GoneAppException,
-  NotFoundAppException,
 } from '../../core/exceptions/app.exception';
 import { PhoneSanitizer } from '../../core/utils/phone-sanitizer.util';
 import { UserMapperUtil } from '../../core/utils/user-mapper.util';
@@ -33,6 +30,7 @@ import {
   type UserDocument,
 } from '../../database/schemas';
 import { MediaService } from '../../services/media.service';
+import { VerificationService } from '../../shared/verification.service';
 import type { IWhatsAppChannel } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
 import { WHATSAPP_CHANNEL } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
 import { AppEvent } from '../notifications/events/app.events';
@@ -49,6 +47,13 @@ import {
   type ReviewMemberDto,
 } from './dto';
 
+function townFilter(identifier: string | Types.ObjectId) {
+  const value = String(identifier).trim();
+  return Types.ObjectId.isValid(value) && value.length === 24
+    ? { _id: value }
+    : { code: value.toUpperCase() };
+}
+
 @Injectable()
 export class RegistrationLinksService {
   private readonly logger = new Logger(RegistrationLinksService.name);
@@ -63,6 +68,7 @@ export class RegistrationLinksService {
     private readonly mediaService: MediaService,
     private readonly eventEmitter: EventEmitter2,
     @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
+    private readonly verify: VerificationService,
   ) {}
 
   /**
@@ -89,14 +95,16 @@ export class RegistrationLinksService {
       throw new BadRequestAppException(ErrorCode.INTAKE_TARGET_TOWN_REQUIRED);
     }
 
-    const townObjectId = Types.ObjectId.isValid(targetTownId)
-      ? new Types.ObjectId(targetTownId)
-      : (await this.townModel.findOne({ code: targetTownId.toUpperCase() }))
-          ?._id;
-
-    if (!townObjectId) {
-      throw new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND);
-    }
+    const targetTown = await this.verify.require(
+      this.townModel,
+      townFilter(targetTownId),
+      {
+        notFoundCode: ErrorCode.TOWN_NOT_FOUND,
+        errorFactory: () =>
+          new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND),
+      },
+    );
+    const townObjectId = targetTown._id as Types.ObjectId;
 
     // Determine expiration
     let expiresAt: Date;
@@ -176,21 +184,21 @@ export class RegistrationLinksService {
     const filter: Record<string, any> = {};
 
     if (currentUser?.role === UserRole.AP) {
-      if (townId && townId !== 'all') {
-        const resolvedId = Types.ObjectId.isValid(townId)
-          ? new Types.ObjectId(townId)
-          : (await this.townModel.findOne({ code: townId.toUpperCase() }))?._id;
-        if (resolvedId) filter.homeTownId = resolvedId;
+      if (townId && !['all', 'national'].includes(townId.toLowerCase())) {
+        const town = await this.verify.require(
+          this.townModel,
+          townFilter(townId),
+          { required: false },
+        );
+        if (town) filter.homeTownId = town._id;
       }
     } else if (currentUser?.homeTownId) {
-      const resolvedId = Types.ObjectId.isValid(currentUser.homeTownId)
-        ? new Types.ObjectId(currentUser.homeTownId)
-        : (
-            await this.townModel.findOne({
-              code: currentUser.homeTownId.toUpperCase(),
-            })
-          )?._id;
-      if (resolvedId) filter.homeTownId = resolvedId;
+      const town = await this.verify.require(
+        this.townModel,
+        townFilter(currentUser.homeTownId),
+        { required: false },
+      );
+      if (town) filter.homeTownId = town._id;
     }
 
     const links = await this.linkModel
@@ -235,21 +243,16 @@ export class RegistrationLinksService {
     linkId: string,
     currentUser: IAuthUser,
   ): Promise<OperationResult<{ success: boolean }>> {
-    const link = await this.linkModel.findById(linkId).exec();
-    if (!link) {
-      throw new NotFoundAppException(ErrorCode.INTAKE_LINK_NOT_FOUND);
-    }
+    const link = await this.verify.requireById(this.linkModel, linkId, {
+      notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND,
+    });
 
     // Role check: PC cannot deactivate links for other towns
-    const rawUserTownId =
-      (currentUser.homeTownId as any)?._id?.toString() ||
-      currentUser.homeTownId?.toString();
-    if (
-      currentUser.role !== UserRole.AP &&
-      link.homeTownId.toString() !== rawUserTownId
-    ) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
+    this.verify.authorize(currentUser, {
+      roles: [UserRole.AP, UserRole.PC],
+      townId: link.homeTownId,
+      write: true,
+    });
 
     link.isActive = false;
     await link.save();
@@ -278,14 +281,12 @@ export class RegistrationLinksService {
    * Public info query to validate token and return presentation metadata
    */
   async getPublicLinkInfo(token: string): Promise<IRegistrationLinkPublicInfo> {
-    const link = await this.linkModel
-      .findOne({ token })
-      .populate('homeTownId')
-      .exec();
-
-    if (!link) {
-      throw new NotFoundAppException(ErrorCode.INTAKE_LINK_NOT_FOUND);
-    }
+    const link = await this.verify.require(
+      this.linkModel,
+      { token },
+      { notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND },
+    );
+    await link.populate('homeTownId');
 
     const now = new Date();
     const isExpired =
@@ -332,32 +333,17 @@ export class RegistrationLinksService {
       memberId: string;
     }>
   > {
-    const link = await this.linkModel.findOne({ token }).exec();
-    if (!link) {
-      throw new NotFoundAppException(ErrorCode.INTAKE_LINK_NOT_FOUND);
-    }
+    const link = await this.verify.require(
+      this.linkModel,
+      { token },
+      { notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND },
+    );
 
     // Check validity
-    if (!link.isActive) {
-      throw new GoneAppException(ErrorCode.INTAKE_LINK_INVALID);
-    }
-
-    const now = new Date();
-    if (now > link.expiresAt) {
-      throw new GoneAppException(ErrorCode.INTAKE_LINK_EXPIRED);
-    }
-
-    if (link.maxUses && link.usageCount >= link.maxUses) {
-      throw new GoneAppException(ErrorCode.INTAKE_LINK_USAGE_EXCEEDED);
-    }
+    this.verify.assertLinkUsable(link);
 
     // Sanitize phone
-    const sanitizedPhone = PhoneSanitizer.toInternationalDigits(
-      dto.phoneNumber,
-    );
-    if (!sanitizedPhone) {
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
-    }
+    const sanitizedPhone = this.verify.sanitizePhone(dto.phoneNumber);
 
     // Check phone uniqueness
     const existingPhone = await this.userModel
@@ -385,14 +371,7 @@ export class RegistrationLinksService {
     }
 
     // Age validation
-    const _isJr = isJrAgeEligible(dto.dateOfBirth);
-    const isJr = _isJr;
-    if (!isJr) {
-      throw new BadRequestAppException(ErrorCode.MEMBER_AGE_INELIGIBLE, {
-        min: JR_AGE_RANGE.MIN,
-        max: JR_AGE_RANGE.MAX,
-      });
-    }
+    this.verify.assertJrEligible(dto.dateOfBirth, UserRole.MEMBER);
 
     // Avatar resolution
     let avatarUrl = dto.avatarUrl;
@@ -495,21 +474,21 @@ export class RegistrationLinksService {
     };
 
     if (currentUser?.role === UserRole.AP) {
-      if (townId && townId !== 'all') {
-        const resolvedId = Types.ObjectId.isValid(townId)
-          ? new Types.ObjectId(townId)
-          : (await this.townModel.findOne({ code: townId.toUpperCase() }))?._id;
-        if (resolvedId) filter.homeTownId = resolvedId;
+      if (townId && !['all', 'national'].includes(townId.toLowerCase())) {
+        const town = await this.verify.require(
+          this.townModel,
+          townFilter(townId),
+          { required: false },
+        );
+        if (town) filter.homeTownId = town._id;
       }
     } else if (currentUser?.homeTownId) {
-      const resolvedId = Types.ObjectId.isValid(currentUser.homeTownId)
-        ? new Types.ObjectId(currentUser.homeTownId)
-        : (
-            await this.townModel.findOne({
-              code: currentUser.homeTownId.toUpperCase(),
-            })
-          )?._id;
-      if (resolvedId) filter.homeTownId = resolvedId;
+      const town = await this.verify.require(
+        this.townModel,
+        townFilter(currentUser.homeTownId),
+        { required: false },
+      );
+      if (town) filter.homeTownId = town._id;
     }
 
     const members = await this.userModel
@@ -529,38 +508,22 @@ export class RegistrationLinksService {
     dto: ReviewMemberDto,
     currentUser: IAuthUser,
   ): Promise<OperationResult<{ success: boolean; member: IUser }>> {
-    const member = await this.userModel
-      .findById(memberId)
-      .populate('homeTownId')
-      .exec();
-    if (!member) {
-      throw new NotFoundAppException(ErrorCode.MEMBER_NOT_FOUND);
-    }
+    const member = await this.verify.requireById(this.userModel, memberId, {
+      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+    });
+    await member.populate('homeTownId');
 
-    if (member.intakeStatus !== IntakeStatus.PENDING_REVIEW) {
-      throw new BadRequestAppException(ErrorCode.INTAKE_INVALID_STATUS);
-    }
+    this.verify.assertIntakePending(member);
 
     // Role check: PC can only review members in their town
-    if (currentUser.role !== UserRole.AP) {
-      const memberTownIdStr =
-        (member.homeTownId as any)?._id?.toString() ||
-        member.homeTownId?.toString();
-      const rawUserTown =
-        (currentUser.homeTownId as any)?._id || currentUser.homeTownId;
-      const userTownId =
-        Types.ObjectId.isValid(rawUserTown) && String(rawUserTown).length === 24
-          ? rawUserTown.toString()
-          : (
-              await this.townModel
-                .findOne({ code: String(rawUserTown).toUpperCase() })
-                .exec()
-            )?._id?.toString();
-
-      if (memberTownIdStr !== userTownId) {
-        throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-      }
-    }
+    const memberTownIdStr =
+      (member.homeTownId as any)?._id?.toString() ||
+      member.homeTownId?.toString();
+    this.verify.authorize(currentUser, {
+      roles: [UserRole.AP, UserRole.PC],
+      townId: memberTownIdStr,
+      write: true,
+    });
 
     if (dto.action === IntakeReviewAction.APPROVE) {
       member.intakeStatus = IntakeStatus.APPROVED;
@@ -575,15 +538,11 @@ export class RegistrationLinksService {
           dto.phoneNumber,
         );
         if (sanitizedPhone) {
-          const existingPhone = await this.userModel
-            .findOne({
-              phoneNumber: sanitizedPhone,
-              _id: { $ne: member._id },
-            })
-            .exec();
-          if (existingPhone) {
-            throw new ConflictAppException(ErrorCode.MEMBER_ALREADY_EXISTS);
-          }
+          await this.verify.assertUnique(
+            this.userModel,
+            { phoneNumber: sanitizedPhone, _id: { $ne: member._id } },
+            ErrorCode.MEMBER_ALREADY_EXISTS,
+          );
           member.phoneNumber = sanitizedPhone;
         }
       }
@@ -591,15 +550,11 @@ export class RegistrationLinksService {
       if (dto.email !== undefined) {
         const normalizedEmail = dto.email?.trim().toLowerCase();
         if (normalizedEmail) {
-          const existingEmail = await this.userModel
-            .findOne({
-              email: normalizedEmail,
-              _id: { $ne: member._id },
-            })
-            .exec();
-          if (existingEmail) {
-            throw new ConflictAppException(ErrorCode.MEMBER_ALREADY_EXISTS);
-          }
+          await this.verify.assertUnique(
+            this.userModel,
+            { email: normalizedEmail, _id: { $ne: member._id } },
+            ErrorCode.MEMBER_ALREADY_EXISTS,
+          );
           member.email = normalizedEmail;
         } else {
           member.email = undefined;
@@ -616,22 +571,23 @@ export class RegistrationLinksService {
       }
 
       if (dto.homeTownId) {
-        const resolvedTown = Types.ObjectId.isValid(dto.homeTownId)
-          ? await this.townModel.findById(dto.homeTownId).exec()
-          : await this.townModel
-              .findOne({ code: String(dto.homeTownId).toUpperCase() })
-              .exec();
+        const town = await this.verify.require(
+          this.townModel,
+          townFilter(dto.homeTownId),
+          { required: false },
+        );
+        const resolvedTown = town?._id as Types.ObjectId | undefined;
         if (resolvedTown) {
           const currentMemberTownId =
             (member.homeTownId as any)?._id?.toString() ||
             member.homeTownId?.toString();
           if (
             currentUser.role !== UserRole.AP &&
-            resolvedTown._id.toString() !== currentMemberTownId
+            resolvedTown.toString() !== currentMemberTownId
           ) {
             throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
           }
-          member.homeTownId = resolvedTown._id as Types.ObjectId;
+          member.homeTownId = resolvedTown;
         }
       }
 

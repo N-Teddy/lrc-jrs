@@ -1,18 +1,24 @@
-import { UsersService } from '../../../src/modules/users/users.service';
-import { UsersSeeder } from '../../../src/database/seeds/seeders/users.seeder';
-import { Test, TestingModule } from '@nestjs/testing';
+import { ErrorCode, UserRole } from '@jrs/shared';
 import { getModelToken } from '@nestjs/mongoose';
-import { User, Town } from '../../../src/database/schemas';
-import { AccountStatus } from '../../../src/database/schemas/user.schema';
-import { IntakeStatus } from '../../../src/database/schemas/user.schema';
-import { EmailService } from '../../../src/services/email.service';
-import { WhatsAppService } from '../../../src/services/whatsapp.service';
-import { MediaService } from '../../../src/services/media.service';
-import { NotificationsService } from '../../../src/modules/notifications/notifications.service';
+import { Test, TestingModule } from '@nestjs/testing';
 import { Types } from 'mongoose';
-import { BadRequestAppException, ConflictAppException, ForbiddenAppException, NotFoundAppException } from '../../../src/core/exceptions/app.exception';
-import { ErrorCode } from '@jrs/shared';
-import { UserRole } from '@jrs/shared';
+import {
+  BadRequestAppException,
+  ConflictAppException,
+  ForbiddenAppException,
+  NotFoundAppException,
+} from '../../../src/core/exceptions/app.exception';
+import { Town, User } from '../../../src/database/schemas';
+import {
+  AccountStatus,
+  IntakeStatus,
+} from '../../../src/database/schemas/user.schema';
+import { UsersSeeder } from '../../../src/database/seeds/seeders/users.seeder';
+import { NotificationsService } from '../../../src/modules/notifications/notifications.service';
+import { UsersService } from '../../../src/modules/users/users.service';
+import { EmailService } from '../../../src/services/email.service';
+import { MediaService } from '../../../src/services/media.service';
+import { WhatsAppService } from '../../../src/services/whatsapp.service';
 
 jest.mock('../../../src/database/seeds/seeders/users.seeder');
 
@@ -52,7 +58,6 @@ const createMockUserDoc = (overrides = {}) => {
     populate: jest.fn().mockResolvedValue(undefined),
     ...overrides,
   };
-  return mockDoc;
 };
 
 const createMockTownDoc = (overrides = {}) => ({
@@ -110,8 +115,12 @@ describe('UsersService', () => {
     };
 
     mockMediaService = {
-      uploadAvatar: jest.fn().mockResolvedValue('http://localhost:3000/uploads/avatars/test.svg'),
-      generateAndSaveDefaultAvatar: jest.fn().mockResolvedValue('http://localhost:3000/uploads/avatars/test.svg'),
+      uploadAvatar: jest
+        .fn()
+        .mockResolvedValue('http://localhost:3000/uploads/avatars/test.svg'),
+      generateAndSaveDefaultAvatar: jest
+        .fn()
+        .mockResolvedValue('http://localhost:3000/uploads/avatars/test.svg'),
     };
 
     mockNotificationsService = {
@@ -134,38 +143,12 @@ describe('UsersService', () => {
     service = module.get<UsersService>(UsersService);
   });
 
-  describe('resolveTownObjectId', () => {
-    it('should return null for empty identifier', async () => {
-      const result = await service.resolveTownObjectId('');
-      expect(result).toBeNull();
-    });
-
-    it('should return ObjectId for valid 24-char hex string', async () => {
-      const id = new Types.ObjectId().toString();
-      const result = await service.resolveTownObjectId(id);
-      expect(result).toEqual(new Types.ObjectId(id));
-    });
-
-    it('should find town by code (case-insensitive)', async () => {
-      const town = createMockTownDoc({ code: 'DLA' });
-      mockTownModel.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(town) });
-
-      const result = await service.resolveTownObjectId('dla');
-      expect(result).toEqual(town._id);
-    });
-
-    it('should return null for unknown town code', async () => {
-      mockTownModel.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
-
-      const result = await service.resolveTownObjectId('UNKNOWN');
-      expect(result).toBeNull();
-    });
-  });
-
   describe('findById', () => {
     it('should return user document', async () => {
       const user = createMockUserDoc();
-      mockUserModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(user) });
+      mockUserModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(user),
+      });
 
       const result = await service.findById(user._id);
       expect(result).toEqual(user);
@@ -175,29 +158,39 @@ describe('UsersService', () => {
   describe('findByPhone', () => {
     it('should sanitize phone and find user', async () => {
       const user = createMockUserDoc({ phoneNumber: '237693087159' });
-      mockUserModel.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(user) });
+      mockUserModel.findOne.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(user),
+      });
 
       const result = await service.findByPhone('+237 693 08 71 59');
       expect(result).toEqual(user);
-      expect(mockUserModel.findOne).toHaveBeenCalledWith({ phoneNumber: '237693087159' });
+      expect(mockUserModel.findOne).toHaveBeenCalledWith({
+        phoneNumber: '237693087159',
+      });
     });
   });
 
   describe('findByEmail', () => {
     it('should find user by normalized email', async () => {
       const user = createMockUserDoc({ email: 'test@example.com' });
-      mockUserModel.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(user) });
+      mockUserModel.findOne.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(user),
+      });
 
       const result = await service.findByEmail('TEST@EXAMPLE.COM');
       expect(result).toEqual(user);
-      expect(mockUserModel.findOne).toHaveBeenCalledWith({ email: 'test@example.com' });
+      expect(mockUserModel.findOne).toHaveBeenCalledWith({
+        email: 'test@example.com',
+      });
     });
   });
 
   describe('findByIdentifier', () => {
     it('should find by email when identifier contains @', async () => {
       const user = createMockUserDoc({ email: 'test@example.com' });
-      mockUserModel.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(user) });
+      mockUserModel.findOne.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(user),
+      });
 
       const result = await service.findByIdentifier('test@example.com');
       expect(result).toEqual(user);
@@ -205,7 +198,9 @@ describe('UsersService', () => {
 
     it('should find by phone when identifier is numeric', async () => {
       const user = createMockUserDoc({ phoneNumber: '237693087159' });
-      mockUserModel.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(user) });
+      mockUserModel.findOne.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(user),
+      });
 
       const result = await service.findByIdentifier('+237 693 08 71 59');
       expect(result).toEqual(user);
@@ -214,7 +209,9 @@ describe('UsersService', () => {
 
   describe('countActivePcsForTown', () => {
     it('should count active PCs for town', async () => {
-      mockUserModel.countDocuments.mockReturnValue({ exec: jest.fn().mockResolvedValue(2) });
+      mockUserModel.countDocuments.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(2),
+      });
 
       const count = await service.countActivePcsForTown(new Types.ObjectId());
       expect(count).toBe(2);
@@ -223,8 +220,13 @@ describe('UsersService', () => {
 
   describe('findAll', () => {
     it('should return paginated results with filters', async () => {
-      const users = [createMockUserDoc(), createMockUserDoc({ _id: new Types.ObjectId() })];
-      mockUserModel.countDocuments.mockReturnValue({ exec: jest.fn().mockResolvedValue(2) });
+      const users = [
+        createMockUserDoc(),
+        createMockUserDoc({ _id: new Types.ObjectId() }),
+      ];
+      mockUserModel.countDocuments.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(2),
+      });
       mockUserModel.find.mockReturnValue({
         populate: jest.fn().mockReturnValue({
           sort: jest.fn().mockReturnValue({
@@ -248,14 +250,22 @@ describe('UsersService', () => {
       const townId1 = new Types.ObjectId();
       const townId2 = new Types.ObjectId();
       mockTownModel.findOne
-        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue({ _id: townId1 }) })
-        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue({ _id: townId2 }) });
-      mockUserModel.countDocuments.mockReturnValue({ exec: jest.fn().mockResolvedValue(0) });
+        .mockReturnValueOnce({
+          exec: jest.fn().mockResolvedValue({ _id: townId1 }),
+        })
+        .mockReturnValueOnce({
+          exec: jest.fn().mockResolvedValue({ _id: townId2 }),
+        });
+      mockUserModel.countDocuments.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(0),
+      });
       mockUserModel.find.mockReturnValue({
         populate: jest.fn().mockReturnValue({
           sort: jest.fn().mockReturnValue({
             skip: jest.fn().mockReturnValue({
-              limit: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
+              limit: jest
+                .fn()
+                .mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
             }),
           }),
         }),
@@ -267,18 +277,25 @@ describe('UsersService', () => {
 
     it('should scope non-AP users to their town', async () => {
       const userTownId = new Types.ObjectId();
-      mockUserModel.countDocuments.mockReturnValue({ exec: jest.fn().mockResolvedValue(0) });
+      mockUserModel.countDocuments.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(0),
+      });
       mockUserModel.find.mockReturnValue({
         populate: jest.fn().mockReturnValue({
           sort: jest.fn().mockReturnValue({
             skip: jest.fn().mockReturnValue({
-              limit: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
+              limit: jest
+                .fn()
+                .mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
             }),
           }),
         }),
       });
 
-      await service.findAll({}, undefined, { role: UserRole.PC, homeTownId: userTownId.toString() });
+      await service.findAll({}, undefined, {
+        role: UserRole.PC,
+        homeTownId: userTownId.toString(),
+      });
       expect(mockUserModel.find).toHaveBeenCalledWith(
         expect.objectContaining({ homeTownId: userTownId }),
         expect.anything(),
@@ -286,12 +303,16 @@ describe('UsersService', () => {
     });
 
     it('should apply search regex on name/phone/email', async () => {
-      mockUserModel.countDocuments.mockReturnValue({ exec: jest.fn().mockResolvedValue(0) });
+      mockUserModel.countDocuments.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(0),
+      });
       mockUserModel.find.mockReturnValue({
         populate: jest.fn().mockReturnValue({
           sort: jest.fn().mockReturnValue({
             skip: jest.fn().mockReturnValue({
-              limit: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
+              limit: jest
+                .fn()
+                .mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
             }),
           }),
         }),
@@ -327,7 +348,9 @@ describe('UsersService', () => {
     it('should return mapped user when found', async () => {
       const user = createMockUserDoc();
       mockUserModel.findById.mockReturnValue({
-        populate: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue(user) }),
+        populate: jest
+          .fn()
+          .mockReturnValue({ exec: jest.fn().mockResolvedValue(user) }),
       });
 
       const result = await service.findMemberDetail(user._id.toString());
@@ -336,10 +359,14 @@ describe('UsersService', () => {
 
     it('should throw NotFoundAppException when user not found', async () => {
       mockUserModel.findById.mockReturnValue({
-        populate: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue(null) }),
+        populate: jest
+          .fn()
+          .mockReturnValue({ exec: jest.fn().mockResolvedValue(null) }),
       });
 
-      await expect(service.findMemberDetail('invalid-id')).rejects.toThrow(NotFoundAppException);
+      await expect(service.findMemberDetail('invalid-id')).rejects.toThrow(
+        NotFoundAppException,
+      );
     });
   });
 
@@ -355,20 +382,38 @@ describe('UsersService', () => {
       preferredLanguage: 'fr',
     };
 
-    const currentUser = { id: 'user-1', role: UserRole.AP, homeTownId: 'town-1', fullName: 'Admin' };
+    const currentUser = {
+      id: 'user-1',
+      role: UserRole.AP,
+      homeTownId: 'town-1',
+      fullName: 'Admin',
+    };
 
     beforeEach(() => {
       const town = createMockTownDoc();
-      mockTownModel.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(town) });
-      mockTownModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(town) });
-      mockUserModel.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
+      mockTownModel.findOne.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(town),
+      });
+      mockTownModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(town),
+      });
+      mockUserModel.findOne.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(null),
+      });
       mockWhatsAppService.checkContact.mockResolvedValue(true);
-      mockMediaService.generateAndSaveDefaultAvatar.mockResolvedValue('http://avatar.svg');
-      mockUserModel.create.mockImplementation((data) => Promise.resolve(createMockUserDoc(data)));
+      mockMediaService.generateAndSaveDefaultAvatar.mockResolvedValue(
+        'http://avatar.svg',
+      );
+      mockUserModel.create.mockImplementation((data) =>
+        Promise.resolve(createMockUserDoc(data)),
+      );
     });
 
     it('should create member with all validations', async () => {
-      const result = await service.createMember(validDto as any, currentUser as any);
+      const result = await service.createMember(
+        validDto as any,
+        currentUser as any,
+      );
 
       expect(result.fullName).toBe('John Doe');
       expect(result.phoneNumber).toBe('237693087159');
@@ -379,45 +424,65 @@ describe('UsersService', () => {
 
     it('should throw BadRequestAppException for invalid phone', async () => {
       await expect(
-        service.createMember({ ...validDto, phoneNumber: 'invalid' }, currentUser as any),
+        service.createMember(
+          { ...validDto, phoneNumber: 'invalid' },
+          currentUser as any,
+        ),
       ).rejects.toThrow(BadRequestAppException);
     });
 
     it('should throw ConflictAppException for duplicate phone', async () => {
-      mockUserModel.findOne.mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(createMockUserDoc()) });
+      mockUserModel.findOne.mockReturnValueOnce({
+        exec: jest.fn().mockResolvedValue(createMockUserDoc()),
+      });
 
-      await expect(service.createMember(validDto as any, currentUser as any)).rejects.toThrow(
-        ConflictAppException,
-      );
+      await expect(
+        service.createMember(validDto as any, currentUser as any),
+      ).rejects.toThrow(ConflictAppException);
     });
 
     it('should throw ConflictAppException for duplicate email', async () => {
       mockUserModel.findOne
         .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(null) }) // phone check
-        .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(createMockUserDoc()) }); // email check
+        .mockReturnValueOnce({
+          exec: jest.fn().mockResolvedValue(createMockUserDoc()),
+        }); // email check
 
-      await expect(service.createMember(validDto as any, currentUser as any)).rejects.toThrow(
-        ConflictAppException,
-      );
+      await expect(
+        service.createMember(validDto as any, currentUser as any),
+      ).rejects.toThrow(ConflictAppException);
     });
 
     it('should throw BadRequestAppException for age ineligible JR', async () => {
       await expect(
-        service.createMember({ ...validDto, dateOfBirth: '1990-01-01' }, currentUser as any),
+        service.createMember(
+          { ...validDto, dateOfBirth: '1990-01-01' },
+          currentUser as any,
+        ),
       ).rejects.toThrow(BadRequestAppException);
     });
 
     it('should throw BadRequestAppException when PC quota exceeded', async () => {
-      mockUserModel.countDocuments.mockReturnValue({ exec: jest.fn().mockResolvedValue(2) });
+      mockUserModel.countDocuments.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(2),
+      });
 
       await expect(
-        service.createMember({ ...validDto, role: UserRole.PC }, currentUser as any),
+        service.createMember(
+          { ...validDto, role: UserRole.PC },
+          currentUser as any,
+        ),
       ).rejects.toThrow(BadRequestAppException);
     });
 
     it('should upload avatar when file provided', async () => {
       const mockFile = { buffer: Buffer.from('test') } as any;
-      await service.createMember(validDto as any, currentUser as any, undefined, mockFile);
+      await service.createMember(
+        validDto as any,
+        currentUser as any,
+        undefined,
+        mockFile,
+      );
       expect(mockMediaService.uploadAvatar).toHaveBeenCalledWith(mockFile);
     });
   });
@@ -427,73 +492,129 @@ describe('UsersService', () => {
     const currentUser = { id: 'user-1', role: UserRole.AP, fullName: 'Admin' };
 
     beforeEach(() => {
-      mockUserModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(user) });
-      mockUserModel.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
-      mockTownModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(createMockTownDoc()) });
-      mockUserModel.countDocuments.mockReturnValue({ exec: jest.fn().mockResolvedValue(1) });
+      mockUserModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(user),
+      });
+      mockUserModel.findOne.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(null),
+      });
+      mockTownModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(createMockTownDoc()),
+      });
+      mockUserModel.countDocuments.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(1),
+      });
     });
 
     it('should update member fields', async () => {
-      const result = await service.updateMember(user._id.toString(), { fullName: 'Jane Doe' }, currentUser as any);
+      const result = await service.updateMember(
+        user._id.toString(),
+        { fullName: 'Jane Doe' },
+        currentUser as any,
+      );
       expect(result.fullName).toBe('Jane Doe');
       expect(user.save).toHaveBeenCalled();
     });
 
     it('should throw NotFoundAppException for non-existent member', async () => {
-      mockUserModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
+      mockUserModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(null),
+      });
 
-      await expect(service.updateMember('invalid-id', {}, currentUser as any)).rejects.toThrow(
-        NotFoundAppException,
-      );
+      await expect(
+        service.updateMember('invalid-id', {}, currentUser as any),
+      ).rejects.toThrow(NotFoundAppException);
     });
 
     it('should throw ConflictAppException for duplicate phone', async () => {
-      mockUserModel.findOne.mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(createMockUserDoc({ _id: new Types.ObjectId() })) });
+      mockUserModel.findOne.mockReturnValueOnce({
+        exec: jest
+          .fn()
+          .mockResolvedValue(createMockUserDoc({ _id: new Types.ObjectId() })),
+      });
 
       await expect(
-        service.updateMember(user._id.toString(), { phoneNumber: '+237 699 99 99 99' }, currentUser as any),
+        service.updateMember(
+          user._id.toString(),
+          { phoneNumber: '+237 699 99 99 99' },
+          currentUser as any,
+        ),
       ).rejects.toThrow(ConflictAppException);
     });
 
     it('should regenerate avatar when gender changed and avatar is auto-generated', async () => {
       user.avatarUrl = 'http://localhost:3000/uploads/avatars/old.svg';
-      await service.updateMember(user._id.toString(), { gender: 'FEMALE' }, currentUser as any);
+      await service.updateMember(
+        user._id.toString(),
+        { gender: 'FEMALE' },
+        currentUser as any,
+      );
       expect(mockMediaService.generateAndSaveDefaultAvatar).toHaveBeenCalled();
     });
   });
 
   describe('updateAccess', () => {
-    const user = createMockUserDoc({ account: { hasAppAccess: false, isAccessRevoked: false, allowedReadTownIds: [] } });
+    const user = createMockUserDoc({
+      account: {
+        hasAppAccess: false,
+        isAccessRevoked: false,
+        allowedReadTownIds: [],
+      },
+    });
     const currentUser = { id: 'user-1', role: UserRole.AP, fullName: 'Admin' };
 
     beforeEach(() => {
-      mockUserModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(user) });
-      mockTownModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(createMockTownDoc()) });
+      mockUserModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(user),
+      });
+      mockTownModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(createMockTownDoc()),
+      });
       mockUserModel.find.mockReturnValue({
-        select: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
+        select: jest
+          .fn()
+          .mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
       });
     });
 
     it('should grant app access and dispatch credentials', async () => {
-      const result = await service.updateAccess(user._id.toString(), { hasAppAccess: true }, currentUser as any);
+      const result = await service.updateAccess(
+        user._id.toString(),
+        { hasAppAccess: true },
+        currentUser as any,
+      );
       expect(result.account.hasAppAccess).toBe(true);
       expect(result.account.status).toBe(AccountStatus.MUST_CHANGE_PASSWORD);
-      expect(mockWhatsAppService.sendTemporaryPasswordMessage).toHaveBeenCalled();
+      expect(
+        mockWhatsAppService.sendTemporaryPasswordMessage,
+      ).toHaveBeenCalled();
     });
 
     it('should revoke access and terminate session', async () => {
       user.account.hasAppAccess = true;
-      const result = await service.updateAccess(user._id.toString(), { isAccessRevoked: true }, currentUser as any);
+      const result = await service.updateAccess(
+        user._id.toString(),
+        { isAccessRevoked: true },
+        currentUser as any,
+      );
       expect(result.account.isAccessRevoked).toBe(true);
       expect(result.account.status).toBe(AccountStatus.REVOKED);
-      expect(mockNotificationsService.terminateUserSession).toHaveBeenCalledWith(user._id.toString());
+      expect(
+        mockNotificationsService.terminateUserSession,
+      ).toHaveBeenCalledWith(user._id.toString());
     });
 
     it('should resend invite when requested', async () => {
       user.isTemporaryPassword = true;
-      const result = await service.updateAccess(user._id.toString(), { resendInvite: true }, currentUser as any);
+      const result = await service.updateAccess(
+        user._id.toString(),
+        { resendInvite: true },
+        currentUser as any,
+      );
       expect(result.account.hasAppAccess).toBe(true);
-      expect(mockWhatsAppService.sendTemporaryPasswordMessage).toHaveBeenCalled();
+      expect(
+        mockWhatsAppService.sendTemporaryPasswordMessage,
+      ).toHaveBeenCalled();
     });
   });
 
@@ -506,8 +627,12 @@ describe('UsersService', () => {
         exec: jest.fn().mockResolvedValue(user),
         populate: jest.fn().mockResolvedValue(user),
       });
-      mockTownModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(createMockTownDoc()) });
-      mockUserModel.countDocuments.mockReturnValue({ exec: jest.fn().mockResolvedValue(0) });
+      mockTownModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(createMockTownDoc()),
+      });
+      mockUserModel.countDocuments.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(0),
+      });
     });
 
     it('should delete member when currentUser is AP', async () => {
@@ -518,22 +643,38 @@ describe('UsersService', () => {
 
     it('should throw ForbiddenAppException when currentUser is not AP', async () => {
       const pcUser = { ...currentUser, role: UserRole.PC };
-      await expect(service.deleteMember(user._id.toString(), pcUser as any)).rejects.toThrow(
-        ForbiddenAppException,
-      );
+      await expect(
+        service.deleteMember(user._id.toString(), pcUser as any),
+      ).rejects.toThrow(ForbiddenAppException);
     });
   });
 
   describe('transferMember', () => {
-    const user = createMockUserDoc({ role: UserRole.MEMBER, homeTownId: new Types.ObjectId() });
-    const currentUser = { id: 'user-1', role: UserRole.AP, fullName: 'Admin', homeTownId: user.homeTownId };
+    const user = createMockUserDoc({
+      role: UserRole.MEMBER,
+      homeTownId: new Types.ObjectId(),
+    });
+    const currentUser = {
+      id: 'user-1',
+      role: UserRole.AP,
+      fullName: 'Admin',
+      homeTownId: user.homeTownId,
+    };
     const destTown = createMockTownDoc({ _id: new Types.ObjectId() });
 
     beforeEach(() => {
-      mockUserModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(user) });
-      mockTownModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(destTown) });
-      mockTownModel.findById.mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(createMockTownDoc()) });
-      mockNotificationsService.createNotification.mockResolvedValue({ deliveredCount: 1 });
+      mockUserModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(user),
+      });
+      mockTownModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(destTown),
+      });
+      mockTownModel.findById.mockReturnValueOnce({
+        exec: jest.fn().mockResolvedValue(createMockTownDoc()),
+      });
+      mockNotificationsService.createNotification.mockResolvedValue({
+        deliveredCount: 1,
+      });
     });
 
     it('should transfer member to new town', async () => {
@@ -573,7 +714,11 @@ describe('UsersService', () => {
     });
 
     it('should forbid PC from transferring members from other towns', async () => {
-      const pcUser = { ...currentUser, role: UserRole.PC, homeTownId: new Types.ObjectId().toString() };
+      const pcUser = {
+        ...currentUser,
+        role: UserRole.PC,
+        homeTownId: new Types.ObjectId().toString(),
+      };
       await expect(
         service.transferMember(
           user._id.toString(),
@@ -586,22 +731,47 @@ describe('UsersService', () => {
 
   describe('changeTownPc', () => {
     const townId = new Types.ObjectId();
-    const newPc = createMockUserDoc({ _id: new Types.ObjectId(), role: UserRole.MEMBER, homeTownId: townId });
-    const outgoingPc = createMockUserDoc({ _id: new Types.ObjectId(), role: UserRole.PC, isActivePC: true, homeTownId: townId });
-    const currentUser = { id: 'user-1', role: UserRole.AP, fullName: 'Admin', homeTownId: townId };
+    const newPc = createMockUserDoc({
+      _id: new Types.ObjectId(),
+      role: UserRole.MEMBER,
+      homeTownId: townId,
+    });
+    const outgoingPc = createMockUserDoc({
+      _id: new Types.ObjectId(),
+      role: UserRole.PC,
+      isActivePC: true,
+      homeTownId: townId,
+    });
+    const currentUser = {
+      id: 'user-1',
+      role: UserRole.AP,
+      fullName: 'Admin',
+      homeTownId: townId,
+    };
 
     beforeEach(() => {
       mockUserModel.findById
         .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(newPc) }) // new PC
         .mockReturnValueOnce({ exec: jest.fn().mockResolvedValue(outgoingPc) }); // outgoing PC
-      mockTownModel.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(createMockTownDoc({ _id: townId })) });
-      mockUserModel.countDocuments.mockReturnValue({ exec: jest.fn().mockResolvedValue(0) });
-      mockNotificationsService.createNotification.mockResolvedValue({ deliveredCount: 1 });
+      mockTownModel.findById.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(createMockTownDoc({ _id: townId })),
+      });
+      mockUserModel.countDocuments.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(0),
+      });
+      mockNotificationsService.createNotification.mockResolvedValue({
+        deliveredCount: 1,
+      });
     });
 
     it('should transfer PC leadership with demotion', async () => {
       const result = await service.changeTownPc(
-        { townId: townId.toString(), newPcUserId: newPc._id.toString(), outgoingPcUserId: outgoingPc._id.toString(), outgoingPcDisposition: 'demote' },
+        {
+          townId: townId.toString(),
+          newPcUserId: newPc._id.toString(),
+          outgoingPcUserId: outgoingPc._id.toString(),
+          outgoingPcDisposition: 'demote',
+        },
         currentUser as any,
       );
 
@@ -616,7 +786,12 @@ describe('UsersService', () => {
 
     it('should revoke outgoing PC access when disposition is revoke_access', async () => {
       const result = await service.changeTownPc(
-        { townId: townId.toString(), newPcUserId: newPc._id.toString(), outgoingPcUserId: outgoingPc._id.toString(), outgoingPcDisposition: 'revoke_access' },
+        {
+          townId: townId.toString(),
+          newPcUserId: newPc._id.toString(),
+          outgoingPcUserId: outgoingPc._id.toString(),
+          outgoingPcDisposition: 'revoke_access',
+        },
         currentUser as any,
       );
 
@@ -635,7 +810,9 @@ describe('UsersService', () => {
     });
 
     it('should throw BadRequestAppException when PC quota exceeded', async () => {
-      mockUserModel.countDocuments.mockReturnValue({ exec: jest.fn().mockResolvedValue(2) });
+      mockUserModel.countDocuments.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(2),
+      });
 
       await expect(
         service.changeTownPc(
@@ -653,14 +830,17 @@ describe('UsersService', () => {
         exec: jest.fn().mockResolvedValue({ ...user, preferredLanguage: 'en' }),
       });
 
-      const result = await service.updateLanguagePreference(user._id.toString(), 'en');
+      const result = await service.updateLanguagePreference(
+        user._id.toString(),
+        'en',
+      );
       expect(result.preferredLanguage).toBe('en');
     });
 
     it('should throw BadRequestAppException for invalid language', async () => {
-      await expect(service.updateLanguagePreference('user-id', 'es' as any)).rejects.toThrow(
-        BadRequestAppException,
-      );
+      await expect(
+        service.updateLanguagePreference('user-id', 'es' as any),
+      ).rejects.toThrow(BadRequestAppException);
     });
 
     it('should throw NotFoundAppException for non-existent user', async () => {
@@ -668,9 +848,9 @@ describe('UsersService', () => {
         exec: jest.fn().mockResolvedValue(null),
       });
 
-      await expect(service.updateLanguagePreference('invalid-id', 'en')).rejects.toThrow(
-        NotFoundAppException,
-      );
+      await expect(
+        service.updateLanguagePreference('invalid-id', 'en'),
+      ).rejects.toThrow(NotFoundAppException);
     });
   });
 });

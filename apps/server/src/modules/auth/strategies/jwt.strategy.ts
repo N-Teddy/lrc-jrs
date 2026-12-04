@@ -1,10 +1,13 @@
 import { ErrorCode } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
 import { PassportStrategy } from '@nestjs/passport';
+import type { Model } from 'mongoose';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { AppConfigService } from '../../../core/config/config.service';
 import { UnauthorizedAppException } from '../../../core/exceptions/app.exception';
-import { UsersService } from '../../users/users.service';
+import { User, type UserDocument } from '../../../database/schemas';
+import { VerificationService } from '../../../shared/verification.service';
 
 export interface JwtPayload {
   sub: string;
@@ -19,7 +22,9 @@ export interface JwtPayload {
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     cfg: AppConfigService,
-    private readonly usersService: UsersService,
+    @InjectModel(User.name)
+    private readonly userModel: Model<UserDocument>,
+    private readonly verify: VerificationService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -29,10 +34,15 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
-    const user = await this.usersService.findById(payload.sub);
-    if (!user) {
-      throw new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND);
-    }
+    const user = await this.verify.require(
+      this.userModel,
+      { _id: payload.sub },
+      {
+        notFoundCode: ErrorCode.AUTH_USER_NOT_FOUND,
+        errorFactory: () =>
+          new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND),
+      },
+    );
 
     if (user.account?.isAccessRevoked) {
       throw new UnauthorizedAppException(ErrorCode.AUTH_ACCOUNT_REVOKED);

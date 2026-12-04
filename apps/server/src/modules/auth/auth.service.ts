@@ -5,8 +5,8 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
-import type { Model, Types } from 'mongoose';
-import { AppConfigService } from '../../config/config.service';
+import type { Model, QueryFilter, Types } from 'mongoose';
+import { AppConfigService } from '../../core/config/config.service';
 import {
   BadRequestAppException,
   ForbiddenAppException,
@@ -20,8 +20,10 @@ import {
   type PasswordResetTokenDocument,
   RefreshToken,
   type RefreshTokenDocument,
+  User,
   type UserDocument,
 } from '../../database/schemas';
+import { VerificationService } from '../../shared/verification.service';
 import type { IEmailChannel } from '../notifications/channels/email/email.channel.interface';
 import { EMAIL_CHANNEL } from '../notifications/channels/email/email.channel.interface';
 import type { IWhatsAppChannel } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
@@ -57,6 +59,9 @@ export class AuthService {
     private readonly refreshTokenModel: Model<RefreshTokenDocument>,
     @InjectModel(PasswordResetToken.name)
     private readonly passwordResetModel: Model<PasswordResetTokenDocument>,
+    @InjectModel(User.name)
+    private readonly userModel: Model<UserDocument>,
+    private readonly verify: VerificationService,
   ) {
     void InjectModel;
     void RefreshToken;
@@ -86,6 +91,15 @@ export class AuthService {
 
   private hashToken(token: string): string {
     return crypto.createHash('sha256').update(token).digest('hex');
+  }
+
+  private userIdentifierFilter(identifier: string): QueryFilter<UserDocument> {
+    const normalized = identifier.trim();
+    return normalized.includes('@')
+      ? { email: normalized.toLowerCase() }
+      : {
+          phoneNumber: PhoneSanitizer.toInternationalDigits(normalized),
+        };
   }
 
   private async generateRefreshToken(userId: Types.ObjectId): Promise<string> {
@@ -119,18 +133,20 @@ export class AuthService {
    * Universal Login: accepts email or WhatsApp phone number, permanent or temporary password.
    */
   async login(loginDto: LoginDto) {
-    const user = await this.usersService.findByIdentifier(loginDto.identifier);
-    if (!user) {
-      throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_CREDENTIALS);
-    }
+    const user = await this.verify.require(
+      this.userModel,
+      this.userIdentifierFilter(loginDto.identifier),
+      {
+        notFoundCode: ErrorCode.AUTH_INVALID_CREDENTIALS,
+        errorFactory: (params) =>
+          new UnauthorizedAppException(
+            ErrorCode.AUTH_INVALID_CREDENTIALS,
+            params,
+          ),
+      },
+    );
 
-    if (user.account?.isAccessRevoked) {
-      throw new ForbiddenAppException(ErrorCode.AUTH_ACCOUNT_REVOKED);
-    }
-
-    if (user.account?.hasAppAccess === false) {
-      throw new ForbiddenAppException(ErrorCode.AUTH_NO_APP_ACCESS);
-    }
+    this.verify.assertAccountActive(user, { requireAppAccess: true });
 
     // Check temporary password first if user has one
     if (user.isTemporaryPassword && user.tempPasswordHash) {
@@ -198,10 +214,11 @@ export class AuthService {
    * Sets permanent password when user logs in with temporary password.
    */
   async completeSetup(userId: string, completeSetupDto: CompleteSetupDto) {
-    const user = await this.usersService.findById(userId);
-    if (!user) {
-      throw new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND);
-    }
+    const user = await this.verify.requireById(this.userModel, userId, {
+      notFoundCode: ErrorCode.AUTH_USER_NOT_FOUND,
+      errorFactory: (params) =>
+        new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND, params),
+    });
 
     const passwordHash = await bcrypt.hash(
       completeSetupDto.newPassword,
@@ -274,10 +291,16 @@ export class AuthService {
       throw new UnauthorizedAppException(ErrorCode.AUTH_REFRESH_TOKEN_EXPIRED);
     }
 
-    const user = await this.usersService.findById(storedToken.userId);
-    if (!user || user.account?.isAccessRevoked) {
-      throw new ForbiddenAppException(ErrorCode.AUTH_ACCOUNT_REVOKED);
-    }
+    const user = await this.verify.requireById(
+      this.userModel,
+      storedToken.userId,
+      {
+        notFoundCode: ErrorCode.AUTH_ACCOUNT_REVOKED,
+        errorFactory: (params) =>
+          new ForbiddenAppException(ErrorCode.AUTH_ACCOUNT_REVOKED, params),
+      },
+    );
+    this.verify.assertAccountActive(user);
 
     // Rotate token
     const newRawToken = crypto.randomBytes(32).toString('hex');
@@ -350,8 +373,10 @@ export class AuthService {
    * Request password reset code via WhatsApp or Email (with anti-enumeration protection).
    */
   async forgotPassword(forgotPasswordDto: ForgotPasswordDto) {
-    const user = await this.usersService.findByIdentifier(
-      forgotPasswordDto.identifier,
+    const user = await this.verify.require(
+      this.userModel,
+      this.userIdentifierFilter(forgotPasswordDto.identifier),
+      { required: false },
     );
 
     // Anti-enumeration: always return generic success if user does not exist
@@ -425,14 +450,18 @@ export class AuthService {
    * Verifies 6-digit OTP code and issues a temporary 15-minute reset token.
    */
   async verifyResetCode(verifyResetCodeDto: VerifyResetCodeDto) {
-    const user = await this.usersService.findByIdentifier(
-      verifyResetCodeDto.identifier,
+    const user = await this.verify.require(
+      this.userModel,
+      this.userIdentifierFilter(verifyResetCodeDto.identifier),
+      {
+        notFoundCode: ErrorCode.AUTH_INVALID_VERIFICATION_CODE,
+        errorFactory: (params) =>
+          new BadRequestAppException(
+            ErrorCode.AUTH_INVALID_VERIFICATION_CODE,
+            params,
+          ),
+      },
     );
-    if (!user) {
-      throw new BadRequestAppException(
-        ErrorCode.AUTH_INVALID_VERIFICATION_CODE,
-      );
-    }
 
     const resetRecord = await this.passwordResetModel
       .findOne({
@@ -497,10 +526,15 @@ export class AuthService {
       throw new BadRequestAppException(ErrorCode.AUTH_RESET_SESSION_INVALID);
     }
 
-    const user = await this.usersService.findById(resetRecord.userId);
-    if (!user) {
-      throw new BadRequestAppException(ErrorCode.AUTH_USER_NOT_FOUND);
-    }
+    const user = await this.verify.require(
+      this.userModel,
+      { _id: resetRecord.userId },
+      {
+        notFoundCode: ErrorCode.AUTH_USER_NOT_FOUND,
+        errorFactory: () =>
+          new BadRequestAppException(ErrorCode.AUTH_USER_NOT_FOUND),
+      },
+    );
 
     const newHash = await bcrypt.hash(
       resetPasswordDto.newPassword,
@@ -540,8 +574,16 @@ export class AuthService {
    * Change password for authenticated users.
    */
   async changePassword(userId: string, changePasswordDto: ChangePasswordDto) {
-    const user = await this.usersService.findById(userId);
-    if (!user?.passwordHash) {
+    const user = await this.verify.require(
+      this.userModel,
+      { _id: userId },
+      {
+        notFoundCode: ErrorCode.AUTH_USER_NOT_FOUND,
+        errorFactory: () =>
+          new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND),
+      },
+    );
+    if (!user.passwordHash) {
       throw new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND);
     }
 

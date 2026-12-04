@@ -1,7 +1,11 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import type { Model } from 'mongoose';
 import { PhoneSanitizer } from '../../core/utils/phone-sanitizer.util';
 import { UsersService } from '../../modules/users/users.service';
 import { MediaService } from '../../services/media.service';
+import { VerificationService } from '../../shared/verification.service';
+import { User, type UserDocument } from '../schemas';
 import { SEED_PROD_PC_USER } from './data/users.data';
 import { TownsSeeder } from './seeders/towns.seeder';
 import { UsersSeeder } from './seeders/users.seeder';
@@ -15,6 +19,9 @@ export class ProductionInitService implements OnApplicationBootstrap {
     private readonly usersSeeder: UsersSeeder,
     private readonly usersService: UsersService,
     private readonly mediaService: MediaService,
+    @InjectModel(User.name)
+    private readonly userModel: Model<UserDocument>,
+    private readonly verify: VerificationService,
   ) {}
 
   async onApplicationBootstrap() {
@@ -28,7 +35,11 @@ export class ProductionInitService implements OnApplicationBootstrap {
       const sanitizedPhone = PhoneSanitizer.toInternationalDigits(
         SEED_PROD_PC_USER.phoneNumber,
       );
-      const existingUser = await this.usersService.findByPhone(sanitizedPhone);
+      const existingUser = await this.verify.require(
+        this.userModel,
+        { phoneNumber: sanitizedPhone },
+        { required: false },
+      );
 
       if (!existingUser) {
         this.logger.log(
