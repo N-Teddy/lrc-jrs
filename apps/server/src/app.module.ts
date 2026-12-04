@@ -1,9 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { AppConfigModule } from './config/config.module';
+import { AppConfigModule } from './core/config/config.module';
 import { AllExceptionsFilter } from './core/filters/all-exceptions.filter';
 import { HttpExceptionFilter } from './core/filters/http-exception.filter';
 import { JwtAuthGuard } from './core/guards/jwt-auth.guard';
@@ -24,6 +22,7 @@ import { RegistrationLinksModule } from './modules/registration-links/registrati
 import { TownsModule } from './modules/towns/towns.module';
 import { UsersModule } from './modules/users/users.module';
 import { ServicesModule } from './services/services.module';
+import { SharedModule } from './shared/shared.module';
 
 @Module({
   imports: [
@@ -31,6 +30,7 @@ import { ServicesModule } from './services/services.module';
     ScheduleModule.forRoot(),
     DatabaseModule,
     ServicesModule,
+    SharedModule,
     TownsModule,
     UsersModule,
     ActivitiesModule,
@@ -40,9 +40,8 @@ import { ServicesModule } from './services/services.module';
     NotificationsModule,
     HealthModule,
   ],
-  controllers: [AppController],
+  controllers: [],
   providers: [
-    AppService,
     TownsSeeder,
     UsersSeeder,
     ProductionInitService,

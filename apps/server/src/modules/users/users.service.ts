@@ -4,7 +4,6 @@ import {
   type IAuthUser,
   type IUser,
   isJrAgeEligible,
-  JR_AGE_RANGE,
   type OperationResult,
   operationResult,
   SuccessCode,
@@ -15,12 +14,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
-import {
-  BadRequestAppException,
-  ConflictAppException,
-  ForbiddenAppException,
-  NotFoundAppException,
-} from '../../core/exceptions/app.exception';
+import { BadRequestAppException } from '../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../core/utils/phone-sanitizer.util';
 import { UserMapperUtil } from '../../core/utils/user-mapper.util';
@@ -32,6 +26,7 @@ import {
   type UserDocument,
 } from '../../database/schemas';
 import { MediaService } from '../../services/media.service';
+import { VerificationService } from '../../shared/verification.service';
 import type { IEmailChannel } from '../notifications/channels/email/email.channel.interface';
 import { EMAIL_CHANNEL } from '../notifications/channels/email/email.channel.interface';
 import { InAppGateway } from '../notifications/channels/in-app/in-app.gateway';
@@ -70,28 +65,10 @@ export class UsersService {
     private readonly gateway: InAppGateway,
     @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
     @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
+    private readonly verify: VerificationService,
   ) {
     void InjectModel;
     void Town;
-  }
-
-  /**
-   * Helper to resolve town identifier (either ObjectId string or town code like "DLA")
-   */
-  async resolveTownObjectId(
-    identifier?: string,
-  ): Promise<Types.ObjectId | null> {
-    if (!identifier) return null;
-    const trimmed = identifier.trim();
-
-    if (Types.ObjectId.isValid(trimmed) && trimmed.length === 24) {
-      return new Types.ObjectId(trimmed);
-    }
-
-    const town = await this.townModel
-      .findOne({ code: trimmed.toUpperCase() })
-      .exec();
-    return town ? (town._id as Types.ObjectId) : null;
   }
 
   /**
@@ -99,43 +76,6 @@ export class UsersService {
    */
   private mapUser(doc: UserDocument): IUser {
     return UserMapperUtil.mapUser(doc);
-  }
-
-  async findById(id: string | Types.ObjectId): Promise<UserDocument | null> {
-    return this.userModel.findById(id).exec();
-  }
-
-  async findByPhone(phone: string): Promise<UserDocument | null> {
-    const sanitized = PhoneSanitizer.toInternationalDigits(phone);
-    return this.userModel.findOne({ phoneNumber: sanitized }).exec();
-  }
-
-  async findByEmail(email: string): Promise<UserDocument | null> {
-    return this.userModel.findOne({ email: email.trim().toLowerCase() }).exec();
-  }
-
-  async findByIdentifier(identifier: string): Promise<UserDocument | null> {
-    if (!identifier) return null;
-    const trimmed = identifier.trim();
-
-    if (trimmed.includes('@')) {
-      return this.findByEmail(trimmed);
-    }
-
-    return this.findByPhone(trimmed);
-  }
-
-  async countActivePcsForTown(
-    townId: string | Types.ObjectId,
-  ): Promise<number> {
-    const objectId =
-      typeof townId === 'string' ? new Types.ObjectId(townId) : townId;
-    return this.userModel.countDocuments({
-      homeTownId: objectId,
-      isActivePC: true,
-      role: UserRole.PC,
-      'account.isAccessRevoked': { $ne: true },
-    });
   }
 
   async create(data: Partial<User>): Promise<UserDocument> {
@@ -184,28 +124,56 @@ export class UsersService {
       const idList = query.townIds
         .split(',')
         .map((s) => s.trim())
-        .filter(Boolean);
-      const objectIds = (
-        await Promise.all(idList.map((id) => this.resolveTownObjectId(id)))
-      ).filter(Boolean);
+        .filter(
+          (id) =>
+            Boolean(id) && !['all', 'national'].includes(id.toLowerCase()),
+        );
+      const towns = await Promise.all(
+        idList.map((id) =>
+          this.verify.require(
+            this.townModel,
+            Types.ObjectId.isValid(id) && id.length === 24
+              ? { _id: id }
+              : { code: id.toUpperCase() },
+            { required: false },
+          ),
+        ),
+      );
+      const objectIds = towns
+        .filter((town): town is TownDocument => town !== null)
+        .map((town) => town._id as Types.ObjectId);
       if (objectIds.length > 0) {
         filter.homeTownId = { $in: objectIds };
       }
     } else {
       // AP can query any town or leave open; PC is scoped to target town
       const requestedTown = query.townId || scopedTownId;
-      if (requestedTown && requestedTown !== 'all') {
-        const townObjectId = await this.resolveTownObjectId(requestedTown);
-        if (townObjectId) {
-          filter.homeTownId = townObjectId;
+      if (
+        requestedTown &&
+        !['all', 'national'].includes(requestedTown.toLowerCase())
+      ) {
+        const town = await this.verify.require(
+          this.townModel,
+          Types.ObjectId.isValid(requestedTown) && requestedTown.length === 24
+            ? { _id: requestedTown }
+            : { code: requestedTown.toUpperCase() },
+          { required: false },
+        );
+        if (town) {
+          filter.homeTownId = town._id;
         }
       } else if (currentUser?.role !== UserRole.AP && currentUser?.homeTownId) {
         // Non-AP must always be scoped to their home or active town
-        const fallbackTownId = await this.resolveTownObjectId(
-          scopedTownId || currentUser.homeTownId,
+        const fallbackTown = scopedTownId || currentUser.homeTownId;
+        const town = await this.verify.require(
+          this.townModel,
+          Types.ObjectId.isValid(fallbackTown) && fallbackTown.length === 24
+            ? { _id: fallbackTown }
+            : { code: fallbackTown.toUpperCase() },
+          { required: false },
         );
-        if (fallbackTownId) {
-          filter.homeTownId = fallbackTownId;
+        if (town) {
+          filter.homeTownId = town._id;
         }
       }
     }
@@ -288,10 +256,16 @@ export class UsersService {
     const filter: Record<string, unknown> = {};
     const targetTown = scopedTownId || currentUser?.homeTownId;
 
-    if (targetTown && targetTown !== 'all') {
-      const townObjectId = await this.resolveTownObjectId(targetTown);
-      if (townObjectId) {
-        filter.homeTownId = townObjectId;
+    if (targetTown && !['all', 'national'].includes(targetTown.toLowerCase())) {
+      const town = await this.verify.require(
+        this.townModel,
+        Types.ObjectId.isValid(targetTown) && targetTown.length === 24
+          ? { _id: targetTown }
+          : { code: targetTown.toUpperCase() },
+        { required: false },
+      );
+      if (town) {
+        filter.homeTownId = town._id;
       }
     }
 
@@ -336,13 +310,10 @@ export class UsersService {
    * Fetches full profile for a single member
    */
   async findMemberDetail(id: string): Promise<IUser> {
-    const user = await this.userModel
-      .findById(id)
-      .populate('homeTownId')
-      .exec();
-    if (!user) {
-      throw new NotFoundAppException(ErrorCode.MEMBER_NOT_FOUND, { id });
-    }
+    const user = await this.verify.requireById(this.userModel, id, {
+      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+    });
+    await user.populate('homeTownId');
     return this.mapUser(user);
   }
 
@@ -358,62 +329,44 @@ export class UsersService {
     // 1. Resolve target town
     const targetTownIdentifier =
       dto.homeTownId || activeTownId || currentUser.homeTownId;
-    const townObjectId = await this.resolveTownObjectId(targetTownIdentifier);
-    if (!townObjectId) {
-      throw new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND);
-    }
+    const normalizedTown = String(targetTownIdentifier).trim();
+    const town = await this.verify.require(
+      this.townModel,
+      Types.ObjectId.isValid(normalizedTown) && normalizedTown.length === 24
+        ? { _id: normalizedTown }
+        : { code: normalizedTown.toUpperCase() },
+      { notFoundCode: ErrorCode.TOWN_NOT_FOUND },
+    );
+    const townObjectId = town._id as Types.ObjectId;
 
     // 2. Sanitize and validate phone
-    const sanitizedPhone = PhoneSanitizer.toInternationalDigits(
-      dto.phoneNumber,
-    );
-    if (!sanitizedPhone) {
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
-    }
+    const sanitizedPhone = this.verify.sanitizePhone(dto.phoneNumber);
 
-    const existingPhone = await this.userModel
-      .findOne({ phoneNumber: sanitizedPhone })
-      .exec();
-    if (existingPhone) {
-      throw new ConflictAppException(ErrorCode.MEMBER_ALREADY_EXISTS);
-    }
+    await this.verify.assertUnique(
+      this.userModel,
+      { phoneNumber: sanitizedPhone },
+      ErrorCode.MEMBER_ALREADY_EXISTS,
+    );
 
     // 3. Email uniqueness if provided
     const normalizedEmail = dto.email?.trim().toLowerCase();
     if (normalizedEmail) {
-      const existingEmail = await this.userModel
-        .findOne({ email: normalizedEmail })
-        .exec();
-      if (existingEmail) {
-        throw new ConflictAppException(ErrorCode.MEMBER_ALREADY_EXISTS);
-      }
+      await this.verify.assertUnique(
+        this.userModel,
+        { email: normalizedEmail },
+        ErrorCode.MEMBER_ALREADY_EXISTS,
+      );
     }
 
     // 4. Validate JR age eligibility
     const isJr = isJrAgeEligible(dto.dateOfBirth);
     const assignedRole = dto.role || UserRole.MEMBER;
-
-    if (assignedRole === UserRole.MEMBER || assignedRole === UserRole.PC) {
-      if (!isJr) {
-        throw new BadRequestAppException(ErrorCode.MEMBER_AGE_INELIGIBLE, {
-          min: JR_AGE_RANGE.MIN,
-          max: JR_AGE_RANGE.MAX,
-        });
-      }
-    } else if (assignedRole === UserRole.AP) {
-      const age = calculateAge(dto.dateOfBirth);
-      if (age <= JR_AGE_RANGE.MAX) {
-        throw new BadRequestAppException(ErrorCode.MEMBER_AGE_INELIGIBLE);
-      }
-    }
+    this.verify.assertJrEligible(dto.dateOfBirth, assignedRole);
 
     // 5. Enforce max 2 PCs quota if assigning PC role
     const isPC = assignedRole === UserRole.PC;
     if (isPC) {
-      const currentActivePcs = await this.countActivePcsForTown(townObjectId);
-      if (currentActivePcs >= 2) {
-        throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
-      }
+      await this.verify.assertPcQuota(townObjectId);
     }
 
     // 6. Generate temporary credentials if app access requested
@@ -481,7 +434,7 @@ export class UsersService {
 
     // 7. Update town activePcCount if user is a PC
     if (isPC) {
-      const newPcCount = await this.countActivePcsForTown(townObjectId);
+      const newPcCount = await this.verify.countActivePcs(townObjectId);
       await this.townModel
         .findByIdAndUpdate(townObjectId, { activePcCount: newPcCount })
         .exec();
@@ -522,21 +475,19 @@ export class UsersService {
     currentUser: IAuthUser,
     file?: Express.Multer.File,
   ): Promise<OperationResult<IUser>> {
-    const user = await this.userModel.findById(id).exec();
-    if (!user) {
-      throw new NotFoundAppException(ErrorCode.MEMBER_NOT_FOUND, { id });
-    }
+    const user = await this.verify.requireById(this.userModel, id, {
+      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+    });
 
     // Check phone uniqueness if modified
     if (dto.phoneNumber) {
       const sanitized = PhoneSanitizer.toInternationalDigits(dto.phoneNumber);
       if (sanitized && sanitized !== user.phoneNumber) {
-        const conflict = await this.userModel
-          .findOne({ phoneNumber: sanitized })
-          .exec();
-        if (conflict) {
-          throw new ConflictAppException(ErrorCode.MEMBER_ALREADY_EXISTS);
-        }
+        await this.verify.assertUnique(
+          this.userModel,
+          { phoneNumber: sanitized, _id: { $ne: user._id } },
+          ErrorCode.MEMBER_ALREADY_EXISTS,
+        );
         user.phoneNumber = sanitized;
       }
     }
@@ -545,12 +496,11 @@ export class UsersService {
     if (dto.email !== undefined) {
       const normEmail = dto.email ? dto.email.trim().toLowerCase() : undefined;
       if (normEmail && normEmail !== user.email) {
-        const conflict = await this.userModel
-          .findOne({ email: normEmail })
-          .exec();
-        if (conflict) {
-          throw new ConflictAppException(ErrorCode.MEMBER_ALREADY_EXISTS);
-        }
+        await this.verify.assertUnique(
+          this.userModel,
+          { email: normEmail, _id: { $ne: user._id } },
+          ErrorCode.MEMBER_ALREADY_EXISTS,
+        );
       }
       user.email = normEmail || undefined;
     }
@@ -566,12 +516,7 @@ export class UsersService {
       const roleToCheck = dto.role || user.role;
 
       if (roleToCheck === UserRole.MEMBER || roleToCheck === UserRole.PC) {
-        if (!isJr) {
-          throw new BadRequestAppException(ErrorCode.MEMBER_AGE_INELIGIBLE, {
-            min: JR_AGE_RANGE.MIN,
-            max: JR_AGE_RANGE.MAX,
-          });
-        }
+        this.verify.assertJrEligible(dto.dateOfBirth, roleToCheck);
       }
       user.dateOfBirth = dto.dateOfBirth;
       user.isJr = isJr;
@@ -585,10 +530,7 @@ export class UsersService {
     if (dto.isActivePC !== undefined) {
       if (dto.isActivePC && !user.isActivePC) {
         // Enforce quota
-        const currentPcs = await this.countActivePcsForTown(user.homeTownId);
-        if (currentPcs >= 2) {
-          throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
-        }
+        await this.verify.assertPcQuota(user.homeTownId);
       }
       user.isActivePC = dto.isActivePC;
     }
@@ -626,7 +568,7 @@ export class UsersService {
 
     // Recalculate town PC count
     if (user.homeTownId) {
-      const pcCount = await this.countActivePcsForTown(user.homeTownId);
+      const pcCount = await this.verify.countActivePcs(user.homeTownId);
       await this.townModel
         .findByIdAndUpdate(user.homeTownId, { activePcCount: pcCount })
         .exec();
@@ -669,10 +611,9 @@ export class UsersService {
     dto: UpdateAccessDto,
     _currentUser: IAuthUser,
   ): Promise<OperationResult<IUser>> {
-    const user = await this.userModel.findById(id).exec();
-    if (!user) {
-      throw new NotFoundAppException(ErrorCode.MEMBER_NOT_FOUND, { id });
-    }
+    const user = await this.verify.requireById(this.userModel, id, {
+      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+    });
 
     let accessGranted = false;
     let accessRevoked = false;
@@ -789,14 +730,11 @@ export class UsersService {
     id: string,
     currentUser: IAuthUser,
   ): Promise<OperationResult<null>> {
-    if (currentUser.role !== UserRole.AP) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
+    this.verify.authorize(currentUser, { roles: [UserRole.AP] });
 
-    const user = await this.userModel.findById(id).exec();
-    if (!user) {
-      throw new NotFoundAppException(ErrorCode.MEMBER_NOT_FOUND, { id });
-    }
+    const user = await this.verify.requireById(this.userModel, id, {
+      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+    });
 
     const townId = user.homeTownId;
     const populated = await user.populate('homeTownId');
@@ -806,7 +744,7 @@ export class UsersService {
     await this.userModel.findByIdAndDelete(id).exec();
 
     if (townId) {
-      const pcCount = await this.countActivePcsForTown(townId);
+      const pcCount = await this.verify.countActivePcs(townId);
       await this.townModel
         .findByIdAndUpdate(townId, { activePcCount: pcCount })
         .exec();
@@ -836,19 +774,10 @@ export class UsersService {
     dto: TransferTownDto,
     currentUser: IAuthUser,
   ): Promise<OperationResult<IUser>> {
-    if (!Types.ObjectId.isValid(userId)) {
-      throw new BadRequestAppException(ErrorCode.MEMBER_INVALID_ID);
-    }
-    if (!Types.ObjectId.isValid(dto.toTownId)) {
-      throw new BadRequestAppException(ErrorCode.TOWN_INVALID_ID);
-    }
-
-    const user = await this.userModel.findById(userId).exec();
-    if (!user) {
-      throw new NotFoundAppException(ErrorCode.MEMBER_NOT_FOUND, {
-        id: userId,
-      });
-    }
+    const user = await this.verify.requireById(this.userModel, userId, {
+      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
+    });
 
     const currentTownIdStr = user.homeTownId?.toString();
     const destTownIdStr = dto.toTownId.toString();
@@ -857,24 +786,21 @@ export class UsersService {
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
     }
 
-    const destTown = await this.townModel.findById(dto.toTownId).exec();
-    if (!destTown) {
-      throw new NotFoundAppException(ErrorCode.TOWN_NOT_FOUND);
-    }
+    const destTown = await this.verify.requireById(
+      this.townModel,
+      dto.toTownId,
+      {
+        notFoundCode: ErrorCode.TOWN_NOT_FOUND,
+        invalidIdCode: ErrorCode.TOWN_INVALID_ID,
+      },
+    );
 
     // Role check: AP can transfer anyone; PC can only transfer members out of their assigned hub
-    const isAP = currentUser.role === UserRole.AP;
-    const isPC = currentUser.role === UserRole.PC;
-    if (!isAP && !isPC) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
-
-    const rawCurrentUserTownId =
-      (currentUser.homeTownId as any)?._id?.toString() ||
-      currentUser.homeTownId?.toString();
-    if (isPC && !isAP && currentTownIdStr !== rawCurrentUserTownId) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
+    this.verify.authorize(currentUser, {
+      roles: [UserRole.AP, UserRole.PC],
+      townId: currentTownIdStr,
+      write: true,
+    });
 
     // Build transfer record
     const transferRecord = {
@@ -972,32 +898,23 @@ export class UsersService {
     }>
   > {
     // 1. Authorization: Only AP or the active PC of that town can transition leadership
-    const isAP = currentUser.role === UserRole.AP;
-    const isCurrentTownPC =
-      currentUser.role === UserRole.PC &&
-      currentUser.homeTownId?.toString() === dto.townId;
-
-    if (!isAP && !isCurrentTownPC) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
+    this.verify.authorize(currentUser, {
+      roles: [UserRole.AP, UserRole.PC],
+      townId: dto.townId,
+      write: true,
+    });
 
     const townObjectId = new Types.ObjectId(dto.townId);
 
     // 2. Fetch new PC candidate
-    const newPc = await this.userModel.findById(dto.newPcUserId).exec();
-    if (!newPc) {
-      throw new NotFoundAppException(ErrorCode.MEMBER_NOT_FOUND);
-    }
+    const newPc = await this.verify.requireById(
+      this.userModel,
+      dto.newPcUserId,
+      { notFoundCode: ErrorCode.MEMBER_NOT_FOUND },
+    );
 
     // Validate age eligibility for PC (18-30)
-    const _isJrNew = isJrAgeEligible(newPc.dateOfBirth);
-    const _ageNew = calculateAge(newPc.dateOfBirth);
-    if (!_isJrNew) {
-      throw new BadRequestAppException(ErrorCode.MEMBER_AGE_INELIGIBLE, {
-        min: JR_AGE_RANGE.MIN,
-        max: JR_AGE_RANGE.MAX,
-      });
-    }
+    this.verify.assertJrEligible(newPc.dateOfBirth, UserRole.PC);
 
     let outgoingPc: UserDocument | null = null;
 
@@ -1007,11 +924,11 @@ export class UsersService {
         throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
       }
 
-      outgoingPc = await this.userModel.findById(dto.outgoingPcUserId).exec();
-
-      if (!outgoingPc) {
-        throw new NotFoundAppException(ErrorCode.MEMBER_NOT_FOUND);
-      }
+      outgoingPc = await this.verify.requireById(
+        this.userModel,
+        dto.outgoingPcUserId,
+        { notFoundCode: ErrorCode.MEMBER_NOT_FOUND },
+      );
 
       // Step down from PC role
       outgoingPc.role = UserRole.MEMBER;
@@ -1031,10 +948,7 @@ export class UsersService {
     }
 
     // 4. Verify PC quota for this town (max 2 active PCs)
-    const activePcs = await this.countActivePcsForTown(townObjectId);
-    if (activePcs >= 2) {
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
-    }
+    await this.verify.assertPcQuota(townObjectId);
 
     // 5. Promote new PC
     newPc.role = UserRole.PC;
@@ -1099,16 +1013,11 @@ export class UsersService {
         message: 'Invalid language. Allowed values are "fr" and "en".',
       });
     }
-    const user = await this.userModel.findByIdAndUpdate(
-      userId,
-      { $set: { preferredLanguage: language } },
-      { new: true },
-    );
-    if (!user) {
-      throw new NotFoundAppException(ErrorCode.MEMBER_NOT_FOUND, {
-        id: userId,
-      });
-    }
+    const user = await this.verify.requireById(this.userModel, userId, {
+      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+    });
+    user.preferredLanguage = language;
+    await user.save();
     return operationResult(
       { preferredLanguage: user.preferredLanguage },
       SuccessCode.LANGUAGE_PREFERENCE_UPDATED,

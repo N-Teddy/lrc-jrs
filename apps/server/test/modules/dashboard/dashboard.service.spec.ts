@@ -1,10 +1,20 @@
-import { DashboardService } from '../../../src/modules/dashboard/dashboard.service';
-import { Test, TestingModule } from '@nestjs/testing';
+import {
+  ActivityStatus,
+  ActivityType,
+  IntakeStatus,
+  UserRole,
+} from '@jrs/shared';
 import { getModelToken } from '@nestjs/mongoose';
-import { User, Town, Activity, Attendance } from '../../../src/database/schemas';
-import { BirthdayReminderService } from '../../../src/modules/users/birthday-reminder.service';
+import { Test, TestingModule } from '@nestjs/testing';
 import { Types } from 'mongoose';
-import { UserRole, ActivityStatus, ActivityType, IntakeStatus } from '@jrs/shared';
+import {
+  Activity,
+  Attendance,
+  Town,
+  User,
+} from '../../../src/database/schemas';
+import { DashboardService } from '../../../src/modules/dashboard/dashboard.service';
+import { BirthdayReminderService } from '../../../src/modules/users/birthday-reminder.service';
 
 const createMockUserDoc = (overrides = {}) => ({
   _id: new Types.ObjectId(),
@@ -126,35 +136,18 @@ describe('DashboardService', () => {
         { provide: getModelToken(User.name), useValue: mockUserModel },
         { provide: getModelToken(Town.name), useValue: mockTownModel },
         { provide: getModelToken(Activity.name), useValue: mockActivityModel },
-        { provide: getModelToken(Attendance.name), useValue: mockAttendanceModel },
-        { provide: BirthdayReminderService, useValue: mockBirthdayReminderService },
+        {
+          provide: getModelToken(Attendance.name),
+          useValue: mockAttendanceModel,
+        },
+        {
+          provide: BirthdayReminderService,
+          useValue: mockBirthdayReminderService,
+        },
       ],
     }).compile();
 
     service = module.get<DashboardService>(DashboardService);
-  });
-
-  describe('resolveTownObjectId', () => {
-    it('should return null for all/national/empty', async () => {
-      expect(await service.resolveTownObjectId('all')).toBeNull();
-      expect(await service.resolveTownObjectId('national')).toBeNull();
-      expect(await service.resolveTownObjectId('')).toBeNull();
-      expect(await service.resolveTownObjectId(undefined as any)).toBeNull();
-    });
-
-    it('should return ObjectId for valid 24-char hex', async () => {
-      const id = new Types.ObjectId().toString();
-      const result = await service.resolveTownObjectId(id);
-      expect(result).toEqual(new Types.ObjectId(id));
-    });
-
-    it('should find town by code (case-insensitive)', async () => {
-      const town = createMockTownDoc({ code: 'DLA' });
-      mockTownModel.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(town) });
-
-      const result = await service.resolveTownObjectId('dla');
-      expect(result).toEqual(town._id);
-    });
   });
 
   describe('computeDateRange', () => {
@@ -170,8 +163,12 @@ describe('DashboardService', () => {
       const now = new Date();
       const currentQuarter = Math.floor(now.getMonth() / 3);
       const startMonth = currentQuarter * 3;
-      expect(range.startDate).toEqual(new Date(Date.UTC(2024, startMonth, 1, 0, 0, 0)));
-      expect(range.endDate).toEqual(new Date(Date.UTC(2024, startMonth + 3, 1, 0, 0, 0)));
+      expect(range.startDate).toEqual(
+        new Date(Date.UTC(2024, startMonth, 1, 0, 0, 0)),
+      );
+      expect(range.endDate).toEqual(
+        new Date(Date.UTC(2024, startMonth + 3, 1, 0, 0, 0)),
+      );
     });
 
     it('should compute year range', async () => {
@@ -186,15 +183,25 @@ describe('DashboardService', () => {
     const userTownId = new Types.ObjectId();
 
     beforeEach(() => {
-      mockUserModel.countDocuments.mockReturnValue({ exec: jest.fn().mockResolvedValue(100) });
-      mockUserModel.find.mockReturnValue({ exec: jest.fn().mockResolvedValue([createMockUserDoc()]) });
+      mockUserModel.countDocuments.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(100),
+      });
+      mockUserModel.find.mockReturnValue({
+        exec: jest.fn().mockResolvedValue([createMockUserDoc()]),
+      });
       mockActivityModel.find.mockReturnValue({
         populate: jest.fn().mockReturnValue({
-          sort: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
+          sort: jest
+            .fn()
+            .mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
         }),
       });
-      mockActivityModel.countDocuments.mockReturnValue({ exec: jest.fn().mockResolvedValue(0) });
-      mockAttendanceModel.find.mockReturnValue({ exec: jest.fn().mockResolvedValue([]) });
+      mockActivityModel.countDocuments.mockReturnValue({
+        exec: jest.fn().mockResolvedValue(0),
+      });
+      mockAttendanceModel.find.mockReturnValue({
+        exec: jest.fn().mockResolvedValue([]),
+      });
       mockBirthdayReminderService.getUpcomingBirthdays.mockResolvedValue({
         upcomingBirthdays: [],
         hasBirthdayToday: false,
@@ -247,24 +254,38 @@ describe('DashboardService', () => {
       mockActivityModel.find
         .mockReturnValueOnce({
           populate: jest.fn().mockReturnValue({
-            sort: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue([activity1, activity2]) }),
+            sort: jest
+              .fn()
+              .mockReturnValue({
+                exec: jest.fn().mockResolvedValue([activity1, activity2]),
+              }),
           }),
         })
         .mockReturnValueOnce({
           populate: jest.fn().mockReturnValue({
-            sort: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
+            sort: jest
+              .fn()
+              .mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
           }),
         })
         .mockReturnValueOnce({
           populate: jest.fn().mockReturnValue({
-            sort: jest.fn().mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
+            sort: jest
+              .fn()
+              .mockReturnValue({ exec: jest.fn().mockResolvedValue([]) }),
           }),
         });
 
       mockAttendanceModel.find.mockReturnValue({
         exec: jest.fn().mockResolvedValue([
-          { activityId: activity1._id, attendees: [{ status: 'PRESENT', attendeeType: 'MEMBER' }] },
-          { activityId: activity2._id, attendees: [{ status: 'PRESENT', attendeeType: 'MEMBER' }] },
+          {
+            activityId: activity1._id,
+            attendees: [{ status: 'PRESENT', attendeeType: 'MEMBER' }],
+          },
+          {
+            activityId: activity2._id,
+            attendees: [{ status: 'PRESENT', attendeeType: 'MEMBER' }],
+          },
         ]),
       });
 
@@ -279,11 +300,13 @@ describe('DashboardService', () => {
 
     it('should compute demographics correctly', async () => {
       mockUserModel.find.mockReturnValue({
-        exec: jest.fn().mockResolvedValue([
-          createMockUserDoc({ gender: 'MALE', dateOfBirth: '2000-01-01' }),
-          createMockUserDoc({ gender: 'FEMALE', dateOfBirth: '2005-01-01' }),
-          createMockUserDoc({ gender: 'MALE', dateOfBirth: '1995-01-01' }),
-        ]),
+        exec: jest
+          .fn()
+          .mockResolvedValue([
+            createMockUserDoc({ gender: 'MALE', dateOfBirth: '2000-01-01' }),
+            createMockUserDoc({ gender: 'FEMALE', dateOfBirth: '2005-01-01' }),
+            createMockUserDoc({ gender: 'MALE', dateOfBirth: '1995-01-01' }),
+          ]),
       });
 
       const result = await service.getOverview({}, UserRole.AP);
@@ -298,19 +321,29 @@ describe('DashboardService', () => {
       mockActivityModel.find.mockReturnValue({
         populate: jest.fn().mockReturnValue({
           sort: jest.fn().mockReturnValue({
-            exec: jest.fn().mockResolvedValue([
-              createMockActivityDoc({ activityType: ActivityType.MONTHLY_MEETING }),
-              createMockActivityDoc({ activityType: ActivityType.SERVICE }),
-              createMockActivityDoc({ activityType: ActivityType.MONTHLY_MEETING }),
-            ]),
+            exec: jest
+              .fn()
+              .mockResolvedValue([
+                createMockActivityDoc({
+                  activityType: ActivityType.MONTHLY_MEETING,
+                }),
+                createMockActivityDoc({ activityType: ActivityType.SERVICE }),
+                createMockActivityDoc({
+                  activityType: ActivityType.MONTHLY_MEETING,
+                }),
+              ]),
           }),
         }),
       });
 
       const result = await service.getOverview({}, UserRole.AP);
 
-      const monthlyMeeting = result.activityTypeDistribution.find(d => d.type === ActivityType.MONTHLY_MEETING);
-      const serviceType = result.activityTypeDistribution.find(d => d.type === ActivityType.SERVICE);
+      const monthlyMeeting = result.activityTypeDistribution.find(
+        (d) => d.type === ActivityType.MONTHLY_MEETING,
+      );
+      const serviceType = result.activityTypeDistribution.find(
+        (d) => d.type === ActivityType.SERVICE,
+      );
       expect(monthlyMeeting?.count).toBe(2);
       expect(serviceType?.count).toBe(1);
     });

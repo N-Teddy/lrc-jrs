@@ -27,6 +27,7 @@ import {
   User,
   type UserDocument,
 } from '../../database/schemas';
+import { VerificationService } from '../../shared/verification.service';
 import { BirthdayReminderService } from '../users/birthday-reminder.service';
 
 export interface DashboardQueryParams {
@@ -34,6 +35,13 @@ export interface DashboardQueryParams {
   period?: 'month' | 'quarter' | 'year';
   year?: number;
   month?: number;
+}
+
+function townFilter(identifier: string) {
+  const value = identifier.trim();
+  return Types.ObjectId.isValid(value) && value.length === 24
+    ? { _id: value }
+    : { code: value.toUpperCase() };
 }
 
 @Injectable()
@@ -48,30 +56,8 @@ export class DashboardService {
     @InjectModel(Attendance.name)
     private readonly attendanceModel: Model<AttendanceDocument>,
     private readonly birthdayReminderService: BirthdayReminderService,
+    private readonly verify: VerificationService,
   ) {}
-
-  /**
-   * Resolves a town code or ObjectId to a valid MongoDB Types.ObjectId.
-   */
-  async resolveTownObjectId(
-    townIdentifier?: string,
-  ): Promise<Types.ObjectId | null> {
-    if (
-      !townIdentifier ||
-      townIdentifier === 'all' ||
-      townIdentifier === 'national'
-    ) {
-      return null;
-    }
-    const clean = townIdentifier.trim();
-    if (Types.ObjectId.isValid(clean) && clean.length === 24) {
-      return new Types.ObjectId(clean);
-    }
-    const found = await this.townModel.findOne({
-      code: new RegExp(`^${clean}$`, 'i'),
-    });
-    return (found?._id as Types.ObjectId) || null;
-  }
 
   /**
    * Computes the date range for the specified period and year.
@@ -116,7 +102,14 @@ export class DashboardService {
     // 1. Resolve effective town
     const requestedTown =
       params.townId || (userRole === UserRole.AP ? undefined : userHomeTownId);
-    const effectiveTownId = await this.resolveTownObjectId(requestedTown);
+    const normalizedTown = requestedTown?.trim().toLowerCase();
+    const town =
+      requestedTown && normalizedTown !== 'all' && normalizedTown !== 'national'
+        ? await this.verify.require(this.townModel, townFilter(requestedTown), {
+            required: false,
+          })
+        : null;
+    const effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
 
     // 2. Compute date bounds
     const now = new Date();

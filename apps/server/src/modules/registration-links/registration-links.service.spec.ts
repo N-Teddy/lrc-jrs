@@ -2,6 +2,7 @@ import { ErrorCode, UserRole } from '@jrs/shared';
 import { Types } from 'mongoose';
 import { ForbiddenAppException } from '../../core/exceptions/app.exception';
 import { IntakeStatus } from '../../database/schemas/user.schema';
+import { VerificationService } from '../../shared/verification.service';
 import { IntakeReviewAction } from './dto/review-member.dto';
 import { RegistrationLinksService } from './registration-links.service';
 
@@ -33,10 +34,16 @@ describe('RegistrationLinksService - reviewMember', () => {
     mockMediaService = {};
     mockNotificationsService = {
       createNotification: jest.fn().mockResolvedValue({}),
+      emit: jest.fn(),
     };
     mockWhatsAppService = {
       sendTextMessage: jest.fn().mockResolvedValue({}),
     };
+
+    const verify = new VerificationService(mockUserModel);
+    verify.requireById = jest.fn(async (model: any, id: string) => {
+      return model.findById(id).populate().exec();
+    }) as any;
 
     service = new RegistrationLinksService(
       mockLinkModel,
@@ -45,6 +52,7 @@ describe('RegistrationLinksService - reviewMember', () => {
       mockMediaService,
       mockNotificationsService,
       mockWhatsAppService,
+      verify,
     );
   });
 

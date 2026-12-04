@@ -10,7 +10,14 @@ import type { IWhatsAppChannel } from '../../../modules/notifications/channels/w
 import { WHATSAPP_CHANNEL } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
 import { UsersService } from '../../../modules/users/users.service';
 import { MediaService } from '../../../services/media.service';
-import { AccountStatus, Town, type TownDocument } from '../../schemas';
+import { VerificationService } from '../../../shared/verification.service';
+import {
+  AccountStatus,
+  Town,
+  type TownDocument,
+  User,
+  type UserDocument,
+} from '../../schemas';
 import { SEED_MEMBERS_NO_APP_ACCESS } from '../data/members-no-access.data';
 import {
   SEED_ADMIN_USERS,
@@ -43,6 +50,8 @@ export class UsersSeeder {
     @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
     private readonly mediaService: MediaService,
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
+    @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
+    private readonly verify: VerificationService,
   ) {}
 
   /**
@@ -180,7 +189,11 @@ export class UsersSeeder {
         },
       };
 
-      const existing = await this.usersService.findByPhone(sanitizedPhone);
+      const existing = await this.verify.require(
+        this.userModel,
+        { phoneNumber: sanitizedPhone },
+        { required: false },
+      );
       if (existing) {
         const updatePayload = {
           ...payload,
@@ -268,7 +281,7 @@ export class UsersSeeder {
 
     // Refresh activePcCount on each town using UsersService
     for (const [code, townId] of townMap.entries()) {
-      const count = await this.usersService.countActivePcsForTown(townId);
+      const count = await this.verify.countActivePcs(townId);
       await this.townModel.findByIdAndUpdate(townId, { activePcCount: count });
       this.logger.log(`Updated active PC count for town ${code}: ${count}`);
     }

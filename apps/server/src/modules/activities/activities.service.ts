@@ -26,7 +26,6 @@ import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import {
   BadRequestAppException,
-  ForbiddenAppException,
   NotFoundAppException,
 } from '../../core/exceptions/app.exception';
 import {
@@ -40,6 +39,7 @@ import {
   type UserDocument,
 } from '../../database/schemas';
 import { DriveService } from '../../services/drive.service';
+import { VerificationService } from '../../shared/verification.service';
 import type {
   ActivityCancelledEvent,
   ActivityCompletedEvent,
@@ -67,6 +67,13 @@ import type {
   UpdateActivityDto,
 } from './dto';
 
+function townFilter(identifier: unknown) {
+  const value = String(identifier ?? '').trim();
+  return Types.ObjectId.isValid(value) && value.length === 24
+    ? { _id: value }
+    : { code: value.toUpperCase() };
+}
+
 @Injectable()
 export class ActivitiesService {
   private readonly logger = new Logger(ActivitiesService.name);
@@ -81,11 +88,11 @@ export class ActivitiesService {
     @InjectModel(User.name) readonly _userModel: Model<UserDocument>,
     private readonly driveService: DriveService,
     private readonly eventEmitter: EventEmitter2,
+    private readonly verify: VerificationService,
   ) {
     void InjectModel;
     void Activity;
     void Attendance;
-    void Town;
     void User;
   }
 
@@ -104,29 +111,6 @@ export class ActivitiesService {
   }
 
   /**
-   * Helper to resolve town identifier (ObjectId string or town code like "DLA")
-   */
-  async resolveTownObjectId(
-    identifier?: unknown,
-  ): Promise<Types.ObjectId | null> {
-    if (!identifier) return null;
-    if (identifier instanceof Types.ObjectId) {
-      return identifier;
-    }
-    const str = String(identifier).trim();
-    if (!str) return null;
-
-    if (Types.ObjectId.isValid(str) && str.length === 24) {
-      return new Types.ObjectId(str);
-    }
-
-    const town = await this.townModel
-      .findOne({ code: str.toUpperCase() })
-      .exec();
-    return town ? (town._id as Types.ObjectId) : null;
-  }
-
-  /**
    * Helper to validate activityId and fetch active activity or throw appropriate error
    */
   private async findValidActivityById(
@@ -136,17 +120,14 @@ export class ActivitiesService {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_INVALID_ID);
     }
 
-    const activity = await this.activityModel
-      .findOne({ _id: new Types.ObjectId(activityId), isDeleted: false })
-      .exec();
-
-    if (!activity) {
-      throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND, {
-        id: activityId,
-      });
-    }
-
-    return activity;
+    return this.verify.require(
+      this.activityModel,
+      { _id: activityId, isDeleted: false },
+      {
+        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
+        params: { id: activityId },
+      },
+    );
   }
 
   /**
@@ -325,14 +306,27 @@ export class ActivitiesService {
     // Resolve town scoping: if a specific town is requested via header or query, prioritize it
     let effectiveTownId: Types.ObjectId | null = null;
     const requestedTown = xTownId || query.townId;
-    if (requestedTown) {
-      effectiveTownId = await this.resolveTownObjectId(requestedTown);
+    if (
+      requestedTown &&
+      !['all', 'national'].includes(requestedTown.trim().toLowerCase())
+    ) {
+      const town = await this.verify.require(
+        this.townModel,
+        townFilter(requestedTown),
+        { required: false },
+      );
+      effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
     } else if (
       currentUser &&
       currentUser.role !== UserRole.AP &&
       currentUser.homeTownId
     ) {
-      effectiveTownId = await this.resolveTownObjectId(currentUser.homeTownId);
+      const town = await this.verify.require(
+        this.townModel,
+        townFilter(currentUser.homeTownId),
+        { required: false },
+      );
+      effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
     }
 
     if (effectiveTownId) {
@@ -343,13 +337,26 @@ export class ActivitiesService {
           { includedTownIds: effectiveTownId },
         ],
       });
-    } else if (query.townId) {
-      const townObjId = await this.resolveTownObjectId(query.townId);
+    } else if (
+      query.townId &&
+      !['all', 'national'].includes(query.townId.trim().toLowerCase())
+    ) {
+      const town = await this.verify.require(
+        this.townModel,
+        townFilter(query.townId),
+        { required: false },
+      );
+      const townObjId = town?._id as Types.ObjectId | undefined;
       if (townObjId) andConditions.push({ townId: townObjId });
     }
 
     if (query.hostTownId) {
-      const hostTownObjId = await this.resolveTownObjectId(query.hostTownId);
+      const town = await this.verify.require(
+        this.townModel,
+        townFilter(query.hostTownId),
+        { required: false },
+      );
+      const hostTownObjId = town?._id as Types.ObjectId | undefined;
       if (hostTownObjId) andConditions.push({ hostTownId: hostTownObjId });
     }
 
@@ -485,14 +492,27 @@ export class ActivitiesService {
 
     let effectiveTownId: Types.ObjectId | null = null;
     const requestedTown = xTownId || townId;
-    if (requestedTown) {
-      effectiveTownId = await this.resolveTownObjectId(requestedTown);
+    if (
+      requestedTown &&
+      !['all', 'national'].includes(requestedTown.trim().toLowerCase())
+    ) {
+      const town = await this.verify.require(
+        this.townModel,
+        townFilter(requestedTown),
+        { required: false },
+      );
+      effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
     } else if (
       currentUser &&
       currentUser.role !== UserRole.AP &&
       currentUser.homeTownId
     ) {
-      effectiveTownId = await this.resolveTownObjectId(currentUser.homeTownId);
+      const town = await this.verify.require(
+        this.townModel,
+        townFilter(currentUser.homeTownId),
+        { required: false },
+      );
+      effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
     }
 
     if (effectiveTownId) {
@@ -694,16 +714,32 @@ export class ActivitiesService {
       );
     }
 
-    const townId = await this.resolveTownObjectId(dto.townId);
-    if (!townId) {
-      throw new BadRequestAppException(ErrorCode.ACTIVITY_LOCATION_REQUIRED);
-    }
+    const town = await this.verify.require(
+      this.townModel,
+      townFilter(dto.townId),
+      {
+        notFoundCode: ErrorCode.ACTIVITY_LOCATION_REQUIRED,
+        errorFactory: () =>
+          new BadRequestAppException(ErrorCode.ACTIVITY_LOCATION_REQUIRED),
+      },
+    );
+    const townId = town._id as Types.ObjectId;
 
     let hostTownId: Types.ObjectId | null = null;
     if (dto.hostTownId) {
-      hostTownId = await this.resolveTownObjectId(dto.hostTownId);
+      const hostTown = await this.verify.require(
+        this.townModel,
+        townFilter(dto.hostTownId),
+        { required: false },
+      );
+      hostTownId = (hostTown?._id as Types.ObjectId | undefined) ?? null;
     } else if (currentUser.homeTownId) {
-      hostTownId = await this.resolveTownObjectId(currentUser.homeTownId);
+      const hostTown = await this.verify.require(
+        this.townModel,
+        townFilter(currentUser.homeTownId),
+        { required: false },
+      );
+      hostTownId = (hostTown?._id as Types.ObjectId | undefined) ?? null;
     } else {
       hostTownId = townId;
     }
@@ -713,7 +749,12 @@ export class ActivitiesService {
     const includedTownIds: Types.ObjectId[] = [];
     if (dto.includedTownIds && Array.isArray(dto.includedTownIds)) {
       for (const rawId of dto.includedTownIds) {
-        const resolved = await this.resolveTownObjectId(rawId);
+        const includedTown = await this.verify.require(
+          this.townModel,
+          townFilter(rawId),
+          { required: false },
+        );
+        const resolved = includedTown?._id as Types.ObjectId | undefined;
         if (
           resolved &&
           !resolved.equals(hostTownId) &&
@@ -769,17 +810,7 @@ export class ActivitiesService {
     dto: UpdateActivityDto,
     currentUser: IAuthUser,
   ): Promise<OperationResult<IActivity>> {
-    if (!Types.ObjectId.isValid(id)) {
-      throw new BadRequestAppException(ErrorCode.ACTIVITY_INVALID_ID, { id });
-    }
-
-    const activity = await this.activityModel
-      .findOne({ _id: new Types.ObjectId(id), isDeleted: false })
-      .exec();
-
-    if (!activity) {
-      throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND, { id });
-    }
+    const activity = await this.findValidActivityById(id);
 
     const effectiveStatus =
       activity.status === ActivityStatus.CANCELLED
@@ -829,10 +860,16 @@ export class ActivitiesService {
     }
 
     if (dto.townId) {
-      const newTownId = await this.resolveTownObjectId(dto.townId);
-      if (!newTownId) {
-        throw new BadRequestAppException(ErrorCode.ACTIVITY_LOCATION_REQUIRED);
-      }
+      const newTown = await this.verify.require(
+        this.townModel,
+        townFilter(dto.townId),
+        {
+          notFoundCode: ErrorCode.ACTIVITY_LOCATION_REQUIRED,
+          errorFactory: () =>
+            new BadRequestAppException(ErrorCode.ACTIVITY_LOCATION_REQUIRED),
+        },
+      );
+      const newTownId = newTown._id as Types.ObjectId;
       if (activity.townId.toString() !== newTownId.toString()) {
         locationChanged = true;
         previousValues.townId = activity.townId.toString();
@@ -906,7 +943,12 @@ export class ActivitiesService {
       const updatedIncludedTownIds: Types.ObjectId[] = [];
       if (Array.isArray(dto.includedTownIds)) {
         for (const rawId of dto.includedTownIds) {
-          const resolved = await this.resolveTownObjectId(rawId);
+          const includedTown = await this.verify.require(
+            this.townModel,
+            townFilter(rawId),
+            { required: false },
+          );
+          const resolved = includedTown?._id as Types.ObjectId | undefined;
           if (
             resolved &&
             !resolved.equals(activity.hostTownId) &&
@@ -1319,17 +1361,7 @@ export class ActivitiesService {
     id: string,
     currentUser: IAuthUser,
   ): Promise<OperationResult<{ success: boolean }>> {
-    if (!Types.ObjectId.isValid(id)) {
-      throw new BadRequestAppException(ErrorCode.ACTIVITY_INVALID_ID);
-    }
-
-    const activity = await this.activityModel
-      .findOne({ _id: new Types.ObjectId(id), isDeleted: false })
-      .exec();
-
-    if (!activity) {
-      throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND, { id });
-    }
+    const activity = await this.findValidActivityById(id);
 
     activity.isDeleted = true;
     await activity.save();
@@ -1565,9 +1597,9 @@ export class ActivitiesService {
   ): Promise<OperationResult<IActivity>> {
     const activity = await this.findValidActivityById(activityId);
 
-    if (currentUser.role !== UserRole.AP && currentUser.role !== UserRole.PC) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
+    this.verify.authorize(currentUser, {
+      roles: [UserRole.AP, UserRole.PC],
+    });
 
     if (
       activity.status === ActivityStatus.CANCELLED ||
@@ -1622,9 +1654,7 @@ export class ActivitiesService {
     const activity = await this.findValidActivityById(activityId);
 
     // Strict AP authority check
-    if (currentUser.role !== UserRole.AP) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
+    this.verify.authorize(currentUser, { roles: [UserRole.AP] });
 
     activity.isAttendanceLocked = false;
     activity.attendanceLockedAt = undefined;
@@ -1812,9 +1842,9 @@ export class ActivitiesService {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
     }
 
-    if (currentUser.role !== UserRole.AP && currentUser.role !== UserRole.PC) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
+    this.verify.authorize(currentUser, {
+      roles: [UserRole.AP, UserRole.PC],
+    });
 
     if (
       activity.status === ActivityStatus.CANCELLED ||
@@ -1893,9 +1923,7 @@ export class ActivitiesService {
   ): Promise<OperationResult<IActivity>> {
     const activity = await this.findValidActivityById(activityId);
 
-    if (currentUser.role !== UserRole.AP) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
+    this.verify.authorize(currentUser, { roles: [UserRole.AP] });
 
     if (fileId) {
       // Delete specific file from Google Drive
@@ -1955,9 +1983,9 @@ export class ActivitiesService {
     summary: string | undefined,
     currentUser: IAuthUser,
   ) {
-    if (currentUser.role !== UserRole.AP && currentUser.role !== UserRole.PC) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
+    this.verify.authorize(currentUser, {
+      roles: [UserRole.AP, UserRole.PC],
+    });
 
     if (!files || files.length === 0) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_FILES_REQUIRED);
@@ -2007,9 +2035,9 @@ export class ActivitiesService {
    * Delete a file directly from Drive or from activity report if attached
    */
   async deleteDriveFile(fileId: string, currentUser: IAuthUser) {
-    if (currentUser.role !== UserRole.AP && currentUser.role !== UserRole.PC) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
+    this.verify.authorize(currentUser, {
+      roles: [UserRole.AP, UserRole.PC],
+    });
 
     // 1. Check if linked to any activity
     const activity = await this.activityModel.findOne({
