@@ -2,7 +2,7 @@ import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import { PhoneSanitizer } from '../../core/utils/phone-sanitizer.util';
-import { UsersService } from '../../modules/users/users.service';
+import { AccountPersistenceService } from '../../modules/users/services/account-persistence.service';
 import { MediaService } from '../../services/media.service';
 import { VerificationService } from '../../shared/verification.service';
 import { User, type UserDocument } from '../schemas';
@@ -17,7 +17,7 @@ export class ProductionInitService implements OnApplicationBootstrap {
   constructor(
     private readonly townsSeeder: TownsSeeder,
     private readonly usersSeeder: UsersSeeder,
-    private readonly usersService: UsersService,
+    private readonly usersService: AccountPersistenceService,
     private readonly mediaService: MediaService,
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,

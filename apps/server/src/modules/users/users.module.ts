@@ -11,8 +11,17 @@ import {
   UserSchema,
 } from '../../database/schemas';
 import { BirthdayReminderService } from './birthday-reminder.service';
-import { UsersController } from './users.controller';
-import { UsersService } from './users.service';
+import { MemberAccessController } from './controllers/member-access.controller';
+import { MemberCommandController } from './controllers/member-command.controller';
+import { MemberQueryController } from './controllers/member-query.controller';
+import { MemberTransferController } from './controllers/member-transfer.controller';
+import { TownLeadershipController } from './controllers/town-leadership.controller';
+import { AccountPersistenceService } from './services/account-persistence.service';
+import { MemberAccessService } from './services/member-access.service';
+import { MemberCommandService } from './services/member-command.service';
+import { MemberQueryService } from './services/member-query.service';
+import { MemberTransferService } from './services/member-transfer.service';
+import { TownLeadershipService } from './services/town-leadership.service';
 
 @Module({
   imports: [
@@ -23,8 +32,31 @@ import { UsersService } from './users.service';
       { name: PasswordResetToken.name, schema: PasswordResetTokenSchema },
     ]),
   ],
-  controllers: [UsersController],
-  providers: [UsersService, BirthdayReminderService],
-  exports: [UsersService, BirthdayReminderService, MongooseModule],
+  controllers: [
+    MemberQueryController,
+    MemberCommandController,
+    MemberAccessController,
+    MemberTransferController,
+    TownLeadershipController,
+  ],
+  providers: [
+    AccountPersistenceService,
+    MemberQueryService,
+    MemberCommandService,
+    MemberAccessService,
+    MemberTransferService,
+    TownLeadershipService,
+    BirthdayReminderService,
+  ],
+  exports: [
+    AccountPersistenceService,
+    MemberQueryService,
+    MemberCommandService,
+    MemberAccessService,
+    MemberTransferService,
+    TownLeadershipService,
+    BirthdayReminderService,
+    MongooseModule,
+  ],
 })
 export class UsersModule {}

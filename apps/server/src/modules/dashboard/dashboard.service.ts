@@ -10,7 +10,6 @@ import {
   type IDemographicsStats,
   type IOperationalAlerts,
   type IRecentActivitySummary,
-  type IRecentTransferItem,
   type IUpcomingActivitySpotlight,
   UserRole,
 } from '@jrs/shared';
@@ -31,6 +30,7 @@ import {
 } from '../../database/schemas';
 import { VerificationService } from '../../shared/verification.service';
 import { BirthdayReminderService } from '../users/birthday-reminder.service';
+import { DashboardTransferService } from './services/dashboard-transfer.service';
 
 export interface DashboardQueryParams {
   townId?: string;
@@ -52,6 +52,7 @@ export class DashboardService {
     private readonly attendanceModel: Model<AttendanceDocument>,
     private readonly birthdayReminderService: BirthdayReminderService,
     private readonly verify: VerificationService,
+    private readonly transfers: DashboardTransferService,
   ) {}
 
   /**
@@ -463,53 +464,8 @@ export class DashboardService {
     };
 
     // 9. Recent Town Transfers
-    const recentTransfers: IRecentTransferItem[] = [];
-    try {
-      const transferQuery: Record<string, unknown> = {
-        'transferHistory.0': { $exists: true },
-      };
-      if (effectiveTownId) {
-        const townIdStr = effectiveTownId.toString();
-        transferQuery.$or = [
-          { 'transferHistory.fromTownId': townIdStr },
-          { 'transferHistory.toTownId': townIdStr },
-        ];
-      }
-
-      const usersWithTransfers = await this.userModel
-        .find(transferQuery, 'fullName transferHistory')
-        .sort({ 'transferHistory.transferredAt': -1 })
-        .limit(4)
-        .exec();
-
-      const allTowns = await this.townModel.find({}, 'name code').exec();
-      const townNameMap = new Map<string, string>();
-      for (const t of allTowns) {
-        townNameMap.set(t._id.toString(), t.name);
-        if (t.code) townNameMap.set(t.code, t.name);
-      }
-
-      for (const u of usersWithTransfers) {
-        if (u.transferHistory && u.transferHistory.length > 0) {
-          const latestTransfer =
-            u.transferHistory[u.transferHistory.length - 1];
-          const fromName =
-            townNameMap.get(latestTransfer.fromTownId) ||
-            latestTransfer.fromTownId;
-          const toName =
-            townNameMap.get(latestTransfer.toTownId) || latestTransfer.toTownId;
-          recentTransfers.push({
-            id: `${u._id}_${latestTransfer.transferredAt}`,
-            memberId: u._id.toString(),
-            memberName: u.fullName,
-            fromTownName: fromName,
-            toTownName: toName,
-            transferredAt: latestTransfer.transferredAt,
-            reason: latestTransfer.reason,
-          });
-        }
-      }
-    } catch {}
+    const recentTransfers =
+      await this.transfers.getRecentTransfers(effectiveTownId);
 
     const kpis: IDashboardKpis = {
       totalMembers,

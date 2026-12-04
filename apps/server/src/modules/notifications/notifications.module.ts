@@ -19,6 +19,9 @@ import { InAppGateway } from './channels/in-app/in-app.gateway';
 import { ExpoPushChannel } from './channels/push/expo-push.channel';
 import { JifiHubWhatsAppChannel } from './channels/whatsapp/jifihub.whatsapp.channel';
 import { WHATSAPP_CHANNEL } from './channels/whatsapp/whatsapp.channel.interface';
+// REST
+import { NotificationInboxController } from './controllers/notification-inbox.controller';
+import { PushTokenController } from './controllers/push-token.controller';
 import { ActivityNotificationListener } from './listeners/activity.listener';
 import { AttendanceNotificationListener } from './listeners/attendance.listener';
 // Listeners
@@ -29,8 +32,6 @@ import { ReportNotificationListener } from './listeners/report.listener';
 import { UserNotificationListener } from './listeners/user.listener';
 // Core services
 import { NotificationDispatchService } from './notification-dispatch.service';
-// REST
-import { NotificationsController } from './notifications.controller';
 import { NotificationsService } from './notifications.service';
 import { PushNotificationService } from './push-notification.service';
 import { WhatsAppContactVerifierService } from './whatsapp-contact-verifier.service';
@@ -54,7 +55,7 @@ import { WhatsAppContactVerifierService } from './whatsapp-contact-verifier.serv
       }),
     }),
   ],
-  controllers: [NotificationsController],
+  controllers: [NotificationInboxController, PushTokenController],
   providers: [
     // Channel infrastructure — order matters: registry must be first
     ChannelRegistryService,

@@ -1,9 +1,9 @@
 import { ActivityStatus, ActivityType } from '@jrs/shared';
 import { Types } from 'mongoose';
-import { ActivitiesService } from './activities.service';
+import { ActivityQueryService } from './activity-query.service';
 
-describe('ActivitiesService - Status Filtering', () => {
-  let service: ActivitiesService;
+describe('ActivityQueryService - Status Filtering', () => {
+  let service: ActivityQueryService;
   let mockActivityModel: any;
   let mockAttendanceModel: any;
   let mockTownModel: any;
@@ -36,7 +36,7 @@ describe('ActivitiesService - Status Filtering', () => {
       createNotification: jest.fn().mockResolvedValue({}),
     };
 
-    service = new ActivitiesService(
+    service = new ActivityQueryService(
       mockActivityModel,
       mockAttendanceModel,
       mockTownModel,
