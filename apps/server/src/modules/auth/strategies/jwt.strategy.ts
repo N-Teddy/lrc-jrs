@@ -7,16 +7,8 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { AppConfigService } from '../../../core/config/config.service';
 import { UnauthorizedAppException } from '../../../core/exceptions/app.exception';
 import { User, type UserDocument } from '../../../database/schemas';
+import type { JwtPayload } from '../../../shared/token';
 import { VerificationService } from '../../../shared/verification.service';
-
-export interface JwtPayload {
-  sub: string;
-  role: string;
-  homeTownId: string;
-  isSetup?: boolean;
-  iat?: number;
-  exp?: number;
-}
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -34,6 +26,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
+    if (payload.purpose !== 'access') {
+      throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
+    }
     const user = await this.verify.require(
       this.userModel,
       { _id: payload.sub },

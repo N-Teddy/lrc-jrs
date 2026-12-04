@@ -2,6 +2,7 @@ import { type ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
+import { SETUP_TOKEN_KEY } from '../decorators/setup-token.decorator';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
@@ -15,7 +16,12 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       context.getClass(),
     ]);
 
-    if (isPublic) {
+    const usesSetupToken = this.reflector.getAllAndOverride<boolean>(
+      SETUP_TOKEN_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+
+    if (isPublic || usesSetupToken) {
       return true;
     }
 

@@ -25,12 +25,11 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { Authorize } from '../../core/decorators/authorize.decorator';
 import { CurrentUser } from '../../core/decorators/current-user.decorator';
 import { Public } from '../../core/decorators/public.decorator';
 import { Roles } from '../../core/decorators/roles.decorator';
 import { TownScope } from '../../core/decorators/town-scope.decorator';
-import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
-import { TownScopeGuard } from '../../core/guards/town-scope.guard';
 import { ActivitiesService } from './activities.service';
 import {
   ActivityQueryDto,
@@ -41,13 +40,12 @@ import {
 
 @ApiTags('Activities & Attendance')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, TownScopeGuard)
 @Controller('activities')
 export class ActivitiesController {
   constructor(private readonly activitiesService: ActivitiesService) {}
 
   @Get()
-  @TownScope('townId')
+  @Authorize({ action: 'read', town: { source: 'query', key: 'townId' } })
   @ApiOperation({
     summary: 'List community activities with filters, year/month & pagination',
   })
@@ -61,7 +59,7 @@ export class ActivitiesController {
   }
 
   @Get('stats')
-  @TownScope('townId')
+  @Authorize({ action: 'read', town: { source: 'query', key: 'townId' } })
   @ApiOperation({ summary: 'Get aggregate activity and attendance metrics' })
   @ApiResponse({ status: 200, description: 'Activity summary statistics' })
   async getStats(
@@ -81,6 +79,10 @@ export class ActivitiesController {
   }
 
   @Get('member/:memberId/history')
+  @Authorize({
+    action: 'read',
+    resource: { type: 'member', param: 'memberId' },
+  })
   @ApiOperation({
     summary: 'Get attendance history and engagement summary for a member',
   })
@@ -231,6 +233,7 @@ export class ActivitiesController {
   }
 
   @Get(':id')
+  @Authorize({ action: 'read', resource: { type: 'activity', param: 'id' } })
   @ApiOperation({ summary: 'Get single activity details' })
   @ApiResponse({ status: 200, description: 'Activity details' })
   async findById(@Param('id') id: string) {
@@ -238,7 +241,11 @@ export class ActivitiesController {
   }
 
   @Post()
-  @Roles(UserRole.AP, UserRole.PC)
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    town: { source: 'body', key: 'townId' },
+  })
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Create a new community activity' })
   @ApiResponse({ status: 201, description: 'Activity successfully created' })
@@ -250,7 +257,11 @@ export class ActivitiesController {
   }
 
   @Patch(':id')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    resource: { type: 'activity', param: 'id' },
+  })
   @ApiOperation({
     summary:
       'Update activity details with audit history on reschedules/relocations',
@@ -265,7 +276,11 @@ export class ActivitiesController {
   }
 
   @Delete(':id')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    resource: { type: 'activity', param: 'id' },
+  })
   @ApiOperation({ summary: 'Soft delete an activity' })
   @ApiResponse({ status: 200, description: 'Activity deleted' })
   async delete(@Param('id') id: string, @CurrentUser() currentUser: IAuthUser) {
@@ -273,6 +288,7 @@ export class ActivitiesController {
   }
 
   @Get(':id/attendance')
+  @Authorize({ action: 'read', resource: { type: 'activity', param: 'id' } })
   @ApiOperation({
     summary: 'Get attendance roster and summary for an activity',
   })
@@ -282,7 +298,11 @@ export class ActivitiesController {
   }
 
   @Post(':id/attendance')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    resource: { type: 'activity', param: 'id' },
+  })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
@@ -298,7 +318,11 @@ export class ActivitiesController {
   }
 
   @Post(':id/attendance/lock')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    resource: { type: 'activity', param: 'id' },
+  })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Finalize and lock attendance for an activity' })
   @ApiResponse({ status: 200, description: 'Attendance locked' })
@@ -311,7 +335,11 @@ export class ActivitiesController {
   }
 
   @Post(':id/attendance/unlock')
-  @Roles(UserRole.AP)
+  @Authorize({
+    roles: [UserRole.AP],
+    action: 'write',
+    resource: { type: 'activity', param: 'id' },
+  })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Unlock finalized attendance for an activity (AP only)',
@@ -326,7 +354,11 @@ export class ActivitiesController {
   }
 
   @Post(':id/report')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    resource: { type: 'activity', param: 'id' },
+  })
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(AnyFilesInterceptor())
   @ApiConsumes('multipart/form-data')
@@ -352,7 +384,11 @@ export class ActivitiesController {
   }
 
   @Delete(':id/report/:fileId')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    resource: { type: 'activity', param: 'id' },
+  })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Delete a specific activity report file from Google Drive',
@@ -367,7 +403,11 @@ export class ActivitiesController {
   }
 
   @Delete(':id/report')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    resource: { type: 'activity', param: 'id' },
+  })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Delete activity reports from Google Drive' })
   @ApiResponse({ status: 200, description: 'Reports removed' })

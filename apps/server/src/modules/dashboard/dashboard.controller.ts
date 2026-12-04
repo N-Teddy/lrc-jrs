@@ -7,6 +7,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Authorize } from '../../core/decorators/authorize.decorator';
 import { CurrentUser } from '../../core/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
 import { RolesGuard } from '../../core/guards/roles.guard';
@@ -20,6 +21,7 @@ export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}
 
   @Get('overview')
+  @Authorize({ action: 'read', town: { source: 'query', key: 'townId' } })
   @ApiOperation({
     summary: 'Get unified executive dashboard metrics & analytics',
   })

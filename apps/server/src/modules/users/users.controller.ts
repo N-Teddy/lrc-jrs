@@ -23,11 +23,10 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { Authorize } from '../../core/decorators/authorize.decorator';
 import { CurrentUser } from '../../core/decorators/current-user.decorator';
 import { Roles } from '../../core/decorators/roles.decorator';
 import { TownScope } from '../../core/decorators/town-scope.decorator';
-import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
-import { TownScopeGuard } from '../../core/guards/town-scope.guard';
 import {
   ChangeTownPcDto,
   CreateMemberDto,
@@ -40,13 +39,12 @@ import { UsersService } from './users.service';
 
 @ApiTags('Members & Users')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, TownScopeGuard)
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  @TownScope('townId')
+  @Authorize({ action: 'read', town: { source: 'query', key: 'townId' } })
   @ApiOperation({ summary: 'List community members with pagination & search' })
   @ApiResponse({ status: 200, description: 'Paginated list of members' })
   async findAll(
@@ -58,7 +56,7 @@ export class UsersController {
   }
 
   @Get('stats')
-  @TownScope('townId')
+  @Authorize({ action: 'read', town: { source: 'query', key: 'townId' } })
   @ApiOperation({ summary: 'Get aggregate community metrics for town hub' })
   @ApiResponse({ status: 200, description: 'Member statistics for the hub' })
   async getStats(
@@ -70,6 +68,7 @@ export class UsersController {
   }
 
   @Get(':id')
+  @Authorize({ action: 'read', resource: { type: 'member', param: 'id' } })
   @ApiOperation({ summary: 'Get full member profile details' })
   @ApiResponse({ status: 200, description: 'Member profile' })
   @ApiResponse({ status: 404, description: 'Member not found' })
@@ -78,8 +77,11 @@ export class UsersController {
   }
 
   @Post()
-  @Roles(UserRole.AP, UserRole.PC)
-  @TownScope('homeTownId')
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    town: { source: 'body', key: 'homeTownId' },
+  })
   @HttpCode(HttpStatus.CREATED)
   @UseInterceptors(
     FileFieldsInterceptor([
@@ -121,7 +123,11 @@ export class UsersController {
   }
 
   @Patch(':id')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    resource: { type: 'member', param: 'id' },
+  })
   @UseInterceptors(
     FileFieldsInterceptor([
       { name: 'avatar', maxCount: 1 },
@@ -150,7 +156,11 @@ export class UsersController {
   }
 
   @Patch(':id/access')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    resource: { type: 'member', param: 'id' },
+  })
   @ApiOperation({ summary: 'Update app login access or resend credentials' })
   @ApiResponse({ status: 200, description: 'Access updated successfully' })
   @ApiResponse({ status: 404, description: 'Member not found' })
@@ -163,7 +173,7 @@ export class UsersController {
   }
 
   @Post('change-pc')
-  @Roles(UserRole.AP)
+  @Authorize({ roles: [UserRole.AP], action: 'write' })
   @ApiOperation({
     summary:
       'Transition PC leadership in a town, optionally demoting or revoking outgoing PC access',
@@ -183,7 +193,11 @@ export class UsersController {
   }
 
   @Post(':id/transfer')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    resource: { type: 'member', param: 'id' },
+  })
   @ApiOperation({ summary: 'Transfer a community member to another town hub' })
   @ApiResponse({ status: 200, description: 'Member transferred successfully' })
   @ApiResponse({ status: 400, description: 'Invalid transfer parameters' })
@@ -198,7 +212,11 @@ export class UsersController {
   }
 
   @Delete(':id')
-  @Roles(UserRole.AP)
+  @Authorize({
+    roles: [UserRole.AP],
+    action: 'write',
+    resource: { type: 'member', param: 'id' },
+  })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Remove a member (AP only)' })
   @ApiResponse({ status: 200, description: 'Member removed' })

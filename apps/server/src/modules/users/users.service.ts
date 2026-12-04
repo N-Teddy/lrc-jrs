@@ -730,8 +730,6 @@ export class UsersService {
     id: string,
     currentUser: IAuthUser,
   ): Promise<OperationResult<null>> {
-    this.verify.authorize(currentUser, { roles: [UserRole.AP] });
-
     const user = await this.verify.requireById(this.userModel, id, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
     });
@@ -794,13 +792,6 @@ export class UsersService {
         invalidIdCode: ErrorCode.TOWN_INVALID_ID,
       },
     );
-
-    // Role check: AP can transfer anyone; PC can only transfer members out of their assigned hub
-    this.verify.authorize(currentUser, {
-      roles: [UserRole.AP, UserRole.PC],
-      townId: currentTownIdStr,
-      write: true,
-    });
 
     // Build transfer record
     const transferRecord = {
@@ -905,13 +896,6 @@ export class UsersService {
       outgoingPc?: IUser;
     }>
   > {
-    // 1. Authorization: Only AP or the active PC of that town can transition leadership
-    this.verify.authorize(currentUser, {
-      roles: [UserRole.AP, UserRole.PC],
-      townId: dto.townId,
-      write: true,
-    });
-
     const townObjectId = new Types.ObjectId(dto.townId);
 
     // 2. Fetch new PC candidate

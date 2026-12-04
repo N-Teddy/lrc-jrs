@@ -1586,10 +1586,6 @@ export class ActivitiesService {
   ): Promise<OperationResult<IActivity>> {
     const activity = await this.findValidActivityById(activityId);
 
-    this.verify.authorize(currentUser, {
-      roles: [UserRole.AP, UserRole.PC],
-    });
-
     if (
       activity.status === ActivityStatus.CANCELLED ||
       activity.status === ActivityStatus.SCHEDULED
@@ -1641,9 +1637,6 @@ export class ActivitiesService {
     reason?: string,
   ): Promise<OperationResult<IActivity>> {
     const activity = await this.findValidActivityById(activityId);
-
-    // Strict AP authority check
-    this.verify.authorize(currentUser, { roles: [UserRole.AP] });
 
     activity.isAttendanceLocked = false;
     activity.attendanceLockedAt = undefined;
@@ -1831,10 +1824,6 @@ export class ActivitiesService {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
     }
 
-    this.verify.authorize(currentUser, {
-      roles: [UserRole.AP, UserRole.PC],
-    });
-
     if (
       activity.status === ActivityStatus.CANCELLED ||
       activity.status === ActivityStatus.SCHEDULED
@@ -1912,8 +1901,6 @@ export class ActivitiesService {
   ): Promise<OperationResult<IActivity>> {
     const activity = await this.findValidActivityById(activityId);
 
-    this.verify.authorize(currentUser, { roles: [UserRole.AP] });
-
     if (fileId) {
       // Delete specific file from Google Drive
       await this.driveService.deleteFile(fileId);
@@ -1972,10 +1959,6 @@ export class ActivitiesService {
     summary: string | undefined,
     currentUser: IAuthUser,
   ) {
-    this.verify.authorize(currentUser, {
-      roles: [UserRole.AP, UserRole.PC],
-    });
-
     if (!files || files.length === 0) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_FILES_REQUIRED);
     }
@@ -2024,10 +2007,6 @@ export class ActivitiesService {
    * Delete a file directly from Drive or from activity report if attached
    */
   async deleteDriveFile(fileId: string, currentUser: IAuthUser) {
-    this.verify.authorize(currentUser, {
-      roles: [UserRole.AP, UserRole.PC],
-    });
-
     // 1. Check if linked to any activity
     const activity = await this.activityModel.findOne({
       isDeleted: false,

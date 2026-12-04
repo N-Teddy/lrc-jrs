@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
+import { AccessControlModule } from './core/access/access-control.module';
 import { AppConfigModule } from './core/config/config.module';
 import { AllExceptionsFilter } from './core/filters/all-exceptions.filter';
 import { HttpExceptionFilter } from './core/filters/http-exception.filter';
 import { JwtAuthGuard } from './core/guards/jwt-auth.guard';
 import { RolesGuard } from './core/guards/roles.guard';
-import { TownScopeGuard } from './core/guards/town-scope.guard';
 import { LoggingInterceptor } from './core/interceptors/logging.interceptor';
 import { TransformResponseInterceptor } from './core/interceptors/transform-response.interceptor';
 import { DatabaseModule } from './database/database.module';
@@ -27,6 +27,7 @@ import { SharedModule } from './shared/shared.module';
 @Module({
   imports: [
     AppConfigModule,
+    AccessControlModule,
     ScheduleModule.forRoot(),
     DatabaseModule,
     ServicesModule,
@@ -71,10 +72,6 @@ import { SharedModule } from './shared/shared.module';
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
-    },
-    {
-      provide: APP_GUARD,
-      useClass: TownScopeGuard,
     },
   ],
 })
