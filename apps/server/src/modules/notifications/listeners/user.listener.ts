@@ -1,11 +1,11 @@
 import { UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
-import { OnEvent } from '@nestjs/event-emitter';
 import { InAppGateway } from '../channels/in-app/in-app.gateway';
 import { AppEvent } from '../events/app.events';
 import type {
   UserAccessGrantedEvent,
   UserAccessRevokedEvent,
+  UserCredentialsIssuedEvent,
   UserMemberDeletedEvent,
   UserMemberRegisteredEvent,
   UserMemberTransferredEvent,
@@ -15,6 +15,7 @@ import type {
   UserTownScopeUpdatedEvent,
 } from '../events/user.events';
 import { NotificationDispatchService } from '../notification-dispatch.service';
+import { OnAppEvent } from '../on-app-event.decorator';
 
 @Injectable()
 export class UserNotificationListener {
@@ -23,7 +24,37 @@ export class UserNotificationListener {
     private readonly gateway: InAppGateway,
   ) {}
 
-  @OnEvent(AppEvent.USER_MEMBER_REGISTERED)
+  @OnAppEvent(AppEvent.USER_CREDENTIALS_ISSUED)
+  async onCredentialsIssued(event: UserCredentialsIssuedEvent): Promise<void> {
+    await this.dispatch.send({
+      channels: [
+        ...(event.phoneNumber ? (['whatsapp'] as const) : []),
+        ...(event.email ? (['email'] as const) : []),
+      ],
+      directRecipients: [
+        {
+          recipientId: event.userId,
+          phone: event.phoneNumber,
+          email: event.email,
+          locale: event.locale,
+        },
+      ],
+      level: 'INFO',
+      action: 'SYSTEM_ANNOUNCEMENT',
+      titleKey: 'notifications:auth.temporaryPasswordTitle',
+      bodyKey: 'notifications:auth.temporaryPasswordBody',
+      deliveryTemplate: {
+        type: 'temporary-password',
+        data: {
+          fullName: event.fullName,
+          tempPassword: event.temporaryPassword,
+          expiresInHours: event.expiresInHours,
+        },
+      },
+    });
+  }
+
+  @OnAppEvent(AppEvent.USER_MEMBER_REGISTERED)
   async onMemberRegistered(event: UserMemberRegisteredEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
@@ -47,7 +78,7 @@ export class UserNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.USER_MEMBER_UPDATED)
+  @OnAppEvent(AppEvent.USER_MEMBER_UPDATED)
   async onMemberUpdated(event: UserMemberUpdatedEvent): Promise<void> {
     // Map changed fields to a specific, readable body key where possible
     const bodyKey =
@@ -77,7 +108,7 @@ export class UserNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.USER_MEMBER_DELETED)
+  @OnAppEvent(AppEvent.USER_MEMBER_DELETED)
   async onMemberDeleted(event: UserMemberDeletedEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
@@ -101,7 +132,7 @@ export class UserNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.USER_MEMBER_TRANSFERRED)
+  @OnAppEvent(AppEvent.USER_MEMBER_TRANSFERRED)
   async onMemberTransferred(event: UserMemberTransferredEvent): Promise<void> {
     // 1. Notify the transferred member themselves
     await this.dispatch.send({
@@ -148,7 +179,7 @@ export class UserNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.USER_ACCESS_GRANTED)
+  @OnAppEvent(AppEvent.USER_ACCESS_GRANTED)
   async onAccessGranted(event: UserAccessGrantedEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
@@ -166,7 +197,7 @@ export class UserNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.USER_ACCESS_REVOKED)
+  @OnAppEvent(AppEvent.USER_ACCESS_REVOKED)
   async onAccessRevoked(event: UserAccessRevokedEvent): Promise<void> {
     // Terminate the revoked user's WebSocket session immediately
     this.gateway.terminateSession(event.userId, 'ACCESS_REVOKED');
@@ -206,7 +237,7 @@ export class UserNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.USER_ROLE_CHANGED)
+  @OnAppEvent(AppEvent.USER_ROLE_CHANGED)
   async onRoleChanged(event: UserRoleChangedEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
@@ -225,7 +256,7 @@ export class UserNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.USER_PC_APPOINTED)
+  @OnAppEvent(AppEvent.USER_PC_APPOINTED)
   async onPcAppointed(event: UserPcAppointedEvent): Promise<void> {
     // 1. Notify the newly appointed PC
     await this.dispatch.send({
@@ -292,7 +323,7 @@ export class UserNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.USER_TOWN_SCOPE_UPDATED)
+  @OnAppEvent(AppEvent.USER_TOWN_SCOPE_UPDATED)
   async onTownScopeUpdated(event: UserTownScopeUpdatedEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],

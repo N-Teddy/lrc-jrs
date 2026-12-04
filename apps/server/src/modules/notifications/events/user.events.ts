@@ -84,3 +84,13 @@ export interface UserTownScopeUpdatedEvent {
   townId: string;
   actorId: string;
 }
+
+export interface UserCredentialsIssuedEvent {
+  userId: string;
+  fullName: string;
+  temporaryPassword: string;
+  expiresInHours: number;
+  phoneNumber?: string;
+  email?: string;
+  locale: 'fr' | 'en';
+}

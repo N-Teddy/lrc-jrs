@@ -40,6 +40,7 @@ export class InAppChannel implements INotificationChannel, OnModuleInit {
    * Called once per recipient by NotificationDispatchService.
    */
   async deliver(payload: ChannelPayload): Promise<boolean> {
+    if (!payload.recipientId) return false;
     try {
       const doc = await this.notificationModel.create({
         recipientId: payload.recipientId,

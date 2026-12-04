@@ -106,3 +106,10 @@ export interface SystemAnnouncementEvent {
   bodyParams?: Record<string, string | number>;
   targetRoles?: string[];
 }
+
+export interface ReminderWhatsAppRequestedEvent {
+  phoneNumber: string;
+  locale: 'fr' | 'en';
+  templatePath: string;
+  templateData: Record<string, unknown>;
+}

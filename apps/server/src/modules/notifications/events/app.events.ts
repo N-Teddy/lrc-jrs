@@ -2,6 +2,7 @@ export const AppEvent = {
   // Auth
   AUTH_PASSWORD_CHANGED: 'auth.password_changed',
   AUTH_ACCOUNT_SETUP_COMPLETE: 'auth.account_setup_complete',
+  AUTH_PASSWORD_RESET_REQUESTED: 'auth.password_reset_requested',
 
   // Users / Members
   USER_MEMBER_REGISTERED: 'user.member_registered',
@@ -16,6 +17,7 @@ export const AppEvent = {
   USER_PC_APPOINTED: 'user.pc_appointed',
   USER_PC_STEPPED_DOWN: 'user.pc_stepped_down',
   USER_TOWN_SCOPE_UPDATED: 'user.town_scope_updated',
+  USER_CREDENTIALS_ISSUED: 'user.credentials_issued',
 
   // Activities
   ACTIVITY_CREATED: 'activity.created',
@@ -54,6 +56,7 @@ export const AppEvent = {
   REMINDER_MONTHLY_DIGEST: 'reminder.monthly_digest',
   REMINDER_BIRTHDAY_TODAY: 'reminder.birthday_today',
   REMINDER_BIRTHDAY_UPCOMING: 'reminder.birthday_upcoming',
+  REMINDER_WHATSAPP_REQUESTED: 'reminder.whatsapp_requested',
 
   // System
   SYSTEM_ANNOUNCEMENT: 'system.announcement',

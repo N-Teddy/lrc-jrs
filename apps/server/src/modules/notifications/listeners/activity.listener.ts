@@ -1,6 +1,5 @@
 import { UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
-import { OnEvent } from '@nestjs/event-emitter';
 import type {
   ActivityCancelledEvent,
   ActivityCompletedEvent,
@@ -13,12 +12,13 @@ import type {
 } from '../events/activity.events';
 import { AppEvent } from '../events/app.events';
 import { NotificationDispatchService } from '../notification-dispatch.service';
+import { OnAppEvent } from '../on-app-event.decorator';
 
 @Injectable()
 export class ActivityNotificationListener {
   constructor(private readonly dispatch: NotificationDispatchService) {}
 
-  @OnEvent(AppEvent.ACTIVITY_CREATED)
+  @OnAppEvent(AppEvent.ACTIVITY_CREATED)
   async onActivityCreated(event: ActivityCreatedEvent): Promise<void> {
     const allTownIds = [event.hostTownId, ...event.includedTownIds];
 
@@ -43,7 +43,7 @@ export class ActivityNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.ACTIVITY_UPDATED)
+  @OnAppEvent(AppEvent.ACTIVITY_UPDATED)
   async onActivityUpdated(event: ActivityUpdatedEvent): Promise<void> {
     // Rescheduled and location-changed are specific enough to get their own action codes
     const isRescheduled =
@@ -91,7 +91,7 @@ export class ActivityNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.ACTIVITY_CANCELLED)
+  @OnAppEvent(AppEvent.ACTIVITY_CANCELLED)
   async onActivityCancelled(event: ActivityCancelledEvent): Promise<void> {
     const allTownIds = [event.hostTownId, ...event.includedTownIds];
 
@@ -112,7 +112,7 @@ export class ActivityNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.ACTIVITY_REOPENED)
+  @OnAppEvent(AppEvent.ACTIVITY_REOPENED)
   async onActivityReopened(event: ActivityReopenedEvent): Promise<void> {
     const allTownIds = [event.hostTownId, ...event.includedTownIds];
 
@@ -133,7 +133,7 @@ export class ActivityNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.ACTIVITY_COMPLETED)
+  @OnAppEvent(AppEvent.ACTIVITY_COMPLETED)
   async onActivityCompleted(event: ActivityCompletedEvent): Promise<void> {
     const allTownIds = [event.hostTownId, ...event.includedTownIds];
 
@@ -154,7 +154,7 @@ export class ActivityNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.ACTIVITY_DELETED)
+  @OnAppEvent(AppEvent.ACTIVITY_DELETED)
   async onActivityDeleted(event: ActivityDeletedEvent): Promise<void> {
     const allTownIds = [event.hostTownId, ...event.includedTownIds];
 
@@ -175,7 +175,7 @@ export class ActivityNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.SYSTEM_ANNOUNCEMENT)
+  @OnAppEvent(AppEvent.SYSTEM_ANNOUNCEMENT)
   async onSystemAnnouncement(event: SystemAnnouncementEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
@@ -192,7 +192,7 @@ export class ActivityNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.REMINDER_MONTHLY_DIGEST)
+  @OnAppEvent(AppEvent.REMINDER_MONTHLY_DIGEST)
   async onMonthlyDigest(event: MonthlyDigestEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app'],

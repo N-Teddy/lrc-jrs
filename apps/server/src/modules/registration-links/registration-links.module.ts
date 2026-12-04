@@ -8,9 +8,10 @@ import {
   User,
   UserSchema,
 } from '../../database/schemas';
-import { PublicRegistrationController } from './public-registration.controller';
-import { RegistrationLinksController } from './registration-links.controller';
-import { RegistrationLinksService } from './registration-links.service';
+import { PublicRegistrationController } from './controllers/public-registration.controller';
+import { RegistrationLinksController } from './controllers/registration-links.controller';
+import { PublicRegistrationService } from './services/public-registration.service';
+import { RegistrationLinksService } from './services/registration-links.service';
 
 @Module({
   imports: [
@@ -21,7 +22,7 @@ import { RegistrationLinksService } from './registration-links.service';
     ]),
   ],
   controllers: [RegistrationLinksController, PublicRegistrationController],
-  providers: [RegistrationLinksService],
+  providers: [RegistrationLinksService, PublicRegistrationService],
   exports: [RegistrationLinksService],
 })
 export class RegistrationLinksModule {}

@@ -1,12 +1,13 @@
 import { UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
-import { OnEvent } from '@nestjs/event-emitter';
 import { AppEvent } from '../events/app.events';
 import type {
   AuthAccountSetupCompleteEvent,
   AuthPasswordChangedEvent,
+  AuthPasswordResetRequestedEvent,
 } from '../events/auth.events';
 import { NotificationDispatchService } from '../notification-dispatch.service';
+import { OnAppEvent } from '../on-app-event.decorator';
 
 @Injectable()
 export class AuthNotificationListener {
@@ -17,7 +18,7 @@ export class AuthNotificationListener {
    * The actor IS the recipient — actorId is intentionally omitted so the user
    * receives the confirmation notification.
    */
-  @OnEvent(AppEvent.AUTH_PASSWORD_CHANGED)
+  @OnAppEvent(AppEvent.AUTH_PASSWORD_CHANGED)
   async onPasswordChanged(event: AuthPasswordChangedEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
@@ -35,7 +36,7 @@ export class AuthNotificationListener {
    * Notifies town AP and PC that the new account is now active.
    * actorId = userId so the new member is not also notified here.
    */
-  @OnEvent(AppEvent.AUTH_ACCOUNT_SETUP_COMPLETE)
+  @OnAppEvent(AppEvent.AUTH_ACCOUNT_SETUP_COMPLETE)
   async onAccountSetupComplete(
     event: AuthAccountSetupCompleteEvent,
   ): Promise<void> {
@@ -53,6 +54,38 @@ export class AuthNotificationListener {
         entityId: event.userId,
         townId: event.townId,
         subTab: 'directory',
+      },
+    });
+  }
+
+  @OnAppEvent(AppEvent.AUTH_PASSWORD_RESET_REQUESTED)
+  async onPasswordResetRequested(
+    event: AuthPasswordResetRequestedEvent,
+  ): Promise<void> {
+    await this.dispatch.send({
+      channels: [
+        ...(event.phoneNumber ? (['whatsapp'] as const) : []),
+        ...(event.email ? (['email'] as const) : []),
+      ],
+      directRecipients: [
+        {
+          recipientId: event.userId,
+          phone: event.phoneNumber,
+          email: event.email,
+          locale: event.locale,
+        },
+      ],
+      level: 'INFO',
+      action: 'SYSTEM_ANNOUNCEMENT',
+      titleKey: 'notifications:auth.passwordResetTitle',
+      bodyKey: 'notifications:auth.passwordResetBody',
+      deliveryTemplate: {
+        type: 'password-reset-otp',
+        data: {
+          fullName: event.fullName,
+          code: event.code,
+          expiresInMinutes: event.expiresInMinutes,
+        },
       },
     });
   }

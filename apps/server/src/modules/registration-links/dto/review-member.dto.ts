@@ -9,10 +9,9 @@ import {
   IsString,
 } from 'class-validator';
 
-export enum IntakeReviewAction {
-  APPROVE = 'APPROVE',
-  REJECT = 'REJECT',
-}
+import { IntakeReviewAction } from '../../../shared/enums';
+
+export { IntakeReviewAction } from '../../../shared/enums';
 
 export class ReviewMemberDto {
   @ApiProperty({

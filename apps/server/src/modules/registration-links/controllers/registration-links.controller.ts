@@ -18,13 +18,12 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { Authorize } from '../../core/decorators/authorize.decorator';
-import { CurrentUser } from '../../core/decorators/current-user.decorator';
-import { Roles } from '../../core/decorators/roles.decorator';
-import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
-import { RolesGuard } from '../../core/guards/roles.guard';
-import { CreateRegistrationLinkDto, ReviewMemberDto } from './dto';
-import { RegistrationLinksService } from './registration-links.service';
+import { Authorize } from '../../../core/decorators/authorize.decorator';
+import { CurrentUser } from '../../../core/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../../../core/guards/jwt-auth.guard';
+import { RolesGuard } from '../../../core/guards/roles.guard';
+import { CreateRegistrationLinkDto, ReviewMemberDto } from '../dto';
+import { RegistrationLinksService } from '../services/registration-links.service';
 
 @ApiTags('Registration Links & Intake')
 @ApiBearerAuth()

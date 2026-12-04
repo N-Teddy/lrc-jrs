@@ -5,7 +5,7 @@ import {
   operationResult,
   SuccessCode,
 } from '@jrs/shared';
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model, QueryFilter, Types } from 'mongoose';
@@ -23,14 +23,11 @@ import {
   TokenType,
 } from '../../shared/token';
 import { VerificationService } from '../../shared/verification.service';
-import type { IEmailChannel } from '../notifications/channels/email/email.channel.interface';
-import { EMAIL_CHANNEL } from '../notifications/channels/email/email.channel.interface';
-import type { IWhatsAppChannel } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
-import { WHATSAPP_CHANNEL } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
 import { AppEvent } from '../notifications/events/app.events';
 import type {
   AuthAccountSetupCompleteEvent,
   AuthPasswordChangedEvent,
+  AuthPasswordResetRequestedEvent,
 } from '../notifications/events/auth.events';
 import { UsersService } from '../users/users.service';
 import type { ChangePasswordDto } from './dto/change-password.dto';
@@ -47,8 +44,6 @@ export class AuthService {
     private readonly usersService: UsersService,
     private readonly tokenService: TokenService,
     private readonly eventEmitter: EventEmitter2,
-    @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
-    @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
     private readonly passwordResetTokens: PasswordResetTokenService,
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
@@ -291,26 +286,26 @@ export class AuthService {
     let maskedDestination = '';
 
     if (user.phoneNumber) {
-      await this.whatsApp.sendPasswordResetOtp(user.phoneNumber, {
-        fullName: user.fullName,
-        code,
-        expiresInMinutes: AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
-      });
       channel = 'whatsapp';
       maskedDestination = PhoneSanitizer.maskPhoneNumber(user.phoneNumber);
     }
 
     if (user.email) {
-      await this.email.sendPasswordResetOtp(user.email, {
-        fullName: user.fullName,
-        code,
-        expiresInMinutes: AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
-      });
       if (channel === 'none') {
         channel = 'email';
         maskedDestination = user.email.replace(/(.{2})(.*)(@.*)/, '$1***$3');
       }
     }
+
+    this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_RESET_REQUESTED, {
+      userId: user._id.toString(),
+      fullName: user.fullName,
+      code,
+      expiresInMinutes: AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
+      phoneNumber: user.phoneNumber,
+      email: user.email,
+      locale: user.preferredLanguage ?? 'fr',
+    } satisfies AuthPasswordResetRequestedEvent);
 
     return operationResult(
       {

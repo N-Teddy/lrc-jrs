@@ -16,16 +16,16 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { Public } from '../../core/decorators/public.decorator';
-import { PublicSubmitMemberDto } from './dto';
-import { RegistrationLinksService } from './registration-links.service';
+import { Public } from '../../../core/decorators/public.decorator';
+import { PublicSubmitMemberDto } from '../dto';
+import { PublicRegistrationService } from '../services/public-registration.service';
 
 @ApiTags('Public Member Intake')
 @Public()
 @Controller('public/registration')
 export class PublicRegistrationController {
   constructor(
-    private readonly registrationLinksService: RegistrationLinksService,
+    private readonly publicRegistrationService: PublicRegistrationService,
   ) {}
 
   @Get(':token')
@@ -37,7 +37,7 @@ export class PublicRegistrationController {
     description: 'Registration link metadata and town info',
   })
   async getLinkInfo(@Param('token') token: string) {
-    return this.registrationLinksService.getPublicLinkInfo(token);
+    return this.publicRegistrationService.getLinkInfo(token);
   }
 
   @Post(':token')
@@ -53,6 +53,6 @@ export class PublicRegistrationController {
     @Body() dto: PublicSubmitMemberDto,
     @UploadedFile() file?: Express.Multer.File,
   ) {
-    return this.registrationLinksService.publicSubmitMember(token, dto, file);
+    return this.publicRegistrationService.submitMember(token, dto, file);
   }
 }
