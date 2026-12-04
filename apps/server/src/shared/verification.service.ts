@@ -1,5 +1,6 @@
 import {
   calculateAge,
+  DateUtil,
   ErrorCode,
   type IAuthUser,
   isJrAgeEligible,
@@ -233,7 +234,7 @@ export class VerificationService {
     if (!link.isActive) {
       throw new GoneAppException(ErrorCode.INTAKE_LINK_INVALID);
     }
-    if (new Date() > link.expiresAt) {
+    if (DateUtil.isExpired(link.expiresAt)) {
       throw new GoneAppException(ErrorCode.INTAKE_LINK_EXPIRED);
     }
     if (link.maxUses && link.usageCount >= link.maxUses) {

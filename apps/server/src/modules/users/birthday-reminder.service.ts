@@ -1,4 +1,10 @@
-import { type IUpcomingBirthday, UserRole } from '@jrs/shared';
+import {
+  BIRTHDAY_RULES,
+  DateUtil,
+  type IUpcomingBirthday,
+  SCHEDULES,
+  UserRole,
+} from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
@@ -27,7 +33,7 @@ export class BirthdayReminderService {
    * 1. One week before member's birthday (7 days milestone).
    * 2. On the exact day of the member's birthday.
    */
-  @Cron('0 8 * * *')
+  @Cron(SCHEDULES.DAILY_AT_8_AM)
   async handleDailyBirthdayCheck(): Promise<{
     reminders7d: number;
     remindersToday: number;
@@ -37,7 +43,7 @@ export class BirthdayReminderService {
   }
 
   async processBirthdayReminders(
-    referenceDate = new Date(),
+    referenceDate = DateUtil.now(),
   ): Promise<{ reminders7d: number; remindersToday: number }> {
     let reminders7d = 0;
     let remindersToday = 0;
@@ -45,7 +51,10 @@ export class BirthdayReminderService {
     const todayMonth = referenceDate.getMonth() + 1; // 1-12
     const todayDay = referenceDate.getDate();
 
-    const in7Days = new Date(referenceDate.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const in7Days = DateUtil.addDays(
+      referenceDate,
+      BIRTHDAY_RULES.ADVANCE_NOTICE_DAYS,
+    );
     const in7DaysMonth = in7Days.getMonth() + 1;
     const in7DaysDay = in7Days.getDate();
 
@@ -131,7 +140,7 @@ export class BirthdayReminderService {
   async getUpcomingBirthdays(
     townObjectId?: Types.ObjectId | null,
     targetMonth?: number,
-    referenceDate = new Date(),
+    referenceDate = DateUtil.now(),
   ): Promise<{
     upcomingBirthdays: IUpcomingBirthday[];
     hasBirthdayToday: boolean;

@@ -1,5 +1,6 @@
 import * as crypto from 'node:crypto';
 import {
+  DateUtil,
   ErrorCode,
   type IAuthUser,
   type IRegistrationLink,
@@ -8,6 +9,7 @@ import {
   isJrAgeEligible,
   type OperationResult,
   operationResult,
+  REGISTRATION_LINK,
   SuccessCode,
   UserRole,
 } from '@jrs/shared';
@@ -21,6 +23,7 @@ import {
   ForbiddenAppException,
 } from '../../core/exceptions/app.exception';
 import { PhoneSanitizer } from '../../core/utils/phone-sanitizer.util';
+import { QueryFilterUtil } from '../../core/utils/query-filter.util';
 import { UserMapperUtil } from '../../core/utils/user-mapper.util';
 import {
   AccountStatus,
@@ -46,13 +49,6 @@ import {
   type PublicSubmitMemberDto,
   type ReviewMemberDto,
 } from './dto';
-
-function townFilter(identifier: string | Types.ObjectId) {
-  const value = String(identifier).trim();
-  return Types.ObjectId.isValid(value) && value.length === 24
-    ? { _id: value }
-    : { code: value.toUpperCase() };
-}
 
 @Injectable()
 export class RegistrationLinksService {
@@ -97,7 +93,7 @@ export class RegistrationLinksService {
 
     const targetTown = await this.verify.require(
       this.townModel,
-      townFilter(targetTownId),
+      QueryFilterUtil.townIdentifier(targetTownId),
       {
         notFoundCode: ErrorCode.TOWN_NOT_FOUND,
         errorFactory: () =>
@@ -109,13 +105,18 @@ export class RegistrationLinksService {
     // Determine expiration
     let expiresAt: Date;
     if (dto.expiresAt) {
-      expiresAt = new Date(dto.expiresAt);
-      if (Number.isNaN(expiresAt.getTime()) || expiresAt <= new Date()) {
+      try {
+        expiresAt = DateUtil.parse(dto.expiresAt);
+      } catch {
+        throw new BadRequestAppException(ErrorCode.INTAKE_EXPIRATION_INVALID);
+      }
+      if (DateUtil.isExpired(expiresAt)) {
         throw new BadRequestAppException(ErrorCode.INTAKE_EXPIRATION_INVALID);
       }
     } else {
-      const hours = dto.expiresInHours || 72; // default 3 days
-      expiresAt = new Date(Date.now() + hours * 60 * 60 * 1000);
+      const hours =
+        dto.expiresInHours || REGISTRATION_LINK.DEFAULT_EXPIRATION_HOURS;
+      expiresAt = DateUtil.addHours(DateUtil.now(), hours);
     }
 
     // Generate secure random alphanumeric token (12 chars url safe)
@@ -187,7 +188,7 @@ export class RegistrationLinksService {
       if (townId && !['all', 'national'].includes(townId.toLowerCase())) {
         const town = await this.verify.require(
           this.townModel,
-          townFilter(townId),
+          QueryFilterUtil.townIdentifier(townId),
           { required: false },
         );
         if (town) filter.homeTownId = town._id;
@@ -195,7 +196,7 @@ export class RegistrationLinksService {
     } else if (currentUser?.homeTownId) {
       const town = await this.verify.require(
         this.townModel,
-        townFilter(currentUser.homeTownId),
+        QueryFilterUtil.townIdentifier(currentUser.homeTownId),
         { required: false },
       );
       if (town) filter.homeTownId = town._id;
@@ -477,7 +478,7 @@ export class RegistrationLinksService {
       if (townId && !['all', 'national'].includes(townId.toLowerCase())) {
         const town = await this.verify.require(
           this.townModel,
-          townFilter(townId),
+          QueryFilterUtil.townIdentifier(townId),
           { required: false },
         );
         if (town) filter.homeTownId = town._id;
@@ -485,7 +486,7 @@ export class RegistrationLinksService {
     } else if (currentUser?.homeTownId) {
       const town = await this.verify.require(
         this.townModel,
-        townFilter(currentUser.homeTownId),
+        QueryFilterUtil.townIdentifier(currentUser.homeTownId),
         { required: false },
       );
       if (town) filter.homeTownId = town._id;
@@ -573,7 +574,7 @@ export class RegistrationLinksService {
       if (dto.homeTownId) {
         const town = await this.verify.require(
           this.townModel,
-          townFilter(dto.homeTownId),
+          QueryFilterUtil.townIdentifier(dto.homeTownId),
           { required: false },
         );
         const resolvedTown = town?._id as Types.ObjectId | undefined;

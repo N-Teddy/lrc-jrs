@@ -1,8 +1,10 @@
 import {
+  ACTIVITY_RULES,
   ActivityStatus,
   ActivityType,
   AttendanceStatus,
   AttendeeType,
+  DateUtil,
   ErrorCode,
   type IActivity,
   type IActivityChangeLog,
@@ -17,6 +19,7 @@ import {
   type MemberEngagementLevel,
   type OperationResult,
   operationResult,
+  PaginationUtil,
   SuccessCode,
   UserRole,
 } from '@jrs/shared';
@@ -28,6 +31,7 @@ import {
   BadRequestAppException,
   NotFoundAppException,
 } from '../../core/exceptions/app.exception';
+import { QueryFilterUtil } from '../../core/utils/query-filter.util';
 import {
   Activity,
   type ActivityDocument,
@@ -66,13 +70,6 @@ import type {
   RecordAttendanceDto,
   UpdateActivityDto,
 } from './dto';
-
-function townFilter(identifier: unknown) {
-  const value = String(identifier ?? '').trim();
-  return Types.ObjectId.isValid(value) && value.length === 24
-    ? { _id: value }
-    : { code: value.toUpperCase() };
-}
 
 @Injectable()
 export class ActivitiesService {
@@ -297,9 +294,7 @@ export class ActivitiesService {
     xTownId?: string,
     currentUser?: IAuthUser,
   ): Promise<IPaginatedActivitiesResponse> {
-    const page = Math.max(1, Number(query.page) || 1);
-    const limit = Math.max(1, Math.min(100, Number(query.limit) || 20));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = PaginationUtil.normalize(query);
 
     const andConditions: any[] = [{ isDeleted: false }];
 
@@ -312,7 +307,7 @@ export class ActivitiesService {
     ) {
       const town = await this.verify.require(
         this.townModel,
-        townFilter(requestedTown),
+        QueryFilterUtil.townIdentifier(requestedTown),
         { required: false },
       );
       effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
@@ -323,7 +318,7 @@ export class ActivitiesService {
     ) {
       const town = await this.verify.require(
         this.townModel,
-        townFilter(currentUser.homeTownId),
+        QueryFilterUtil.townIdentifier(currentUser.homeTownId),
         { required: false },
       );
       effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
@@ -343,7 +338,7 @@ export class ActivitiesService {
     ) {
       const town = await this.verify.require(
         this.townModel,
-        townFilter(query.townId),
+        QueryFilterUtil.townIdentifier(query.townId),
         { required: false },
       );
       const townObjId = town?._id as Types.ObjectId | undefined;
@@ -353,7 +348,7 @@ export class ActivitiesService {
     if (query.hostTownId) {
       const town = await this.verify.require(
         this.townModel,
-        townFilter(query.hostTownId),
+        QueryFilterUtil.townIdentifier(query.hostTownId),
         { required: false },
       );
       const hostTownObjId = town?._id as Types.ObjectId | undefined;
@@ -366,19 +361,18 @@ export class ActivitiesService {
       if (!Number.isNaN(targetYear) && targetYear > 2000) {
         if (query.month) {
           const targetMonth = Math.min(12, Math.max(1, Number(query.month)));
-          const startOfMonth = new Date(
-            Date.UTC(targetYear, targetMonth - 1, 1),
+          const { start, end } = DateUtil.utcMonthRange(
+            targetYear,
+            targetMonth,
           );
-          const endOfMonth = new Date(Date.UTC(targetYear, targetMonth, 1));
-          andConditions.push({
-            startDate: { $gte: startOfMonth, $lt: endOfMonth },
-          });
+          andConditions.push(
+            QueryFilterUtil.dateRange('startDate', start, end),
+          );
         } else {
-          const startOfYear = new Date(Date.UTC(targetYear, 0, 1));
-          const endOfYear = new Date(Date.UTC(targetYear + 1, 0, 1));
-          andConditions.push({
-            startDate: { $gte: startOfYear, $lt: endOfYear },
-          });
+          const { start, end } = DateUtil.utcYearRange(targetYear);
+          andConditions.push(
+            QueryFilterUtil.dateRange('startDate', start, end),
+          );
         }
       }
     }
@@ -410,15 +404,11 @@ export class ActivitiesService {
       }
     }
 
-    if (query.search?.trim()) {
-      const escaped = query.search
-        .trim()
-        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const searchRegex = new RegExp(escaped, 'i');
-      andConditions.push({
-        $or: [{ title: searchRegex }, { notes: searchRegex }],
-      });
-    }
+    const searchCondition = QueryFilterUtil.search(query.search, [
+      'title',
+      'notes',
+    ]);
+    if (searchCondition) andConditions.push(searchCondition);
 
     const filter =
       andConditions.length > 1
@@ -471,10 +461,7 @@ export class ActivitiesService {
 
     return {
       items,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit) || 1,
+      ...PaginationUtil.metadata(total, { page, limit }),
     };
   }
 
@@ -498,7 +485,7 @@ export class ActivitiesService {
     ) {
       const town = await this.verify.require(
         this.townModel,
-        townFilter(requestedTown),
+        QueryFilterUtil.townIdentifier(requestedTown),
         { required: false },
       );
       effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
@@ -509,7 +496,7 @@ export class ActivitiesService {
     ) {
       const town = await this.verify.require(
         this.townModel,
-        townFilter(currentUser.homeTownId),
+        QueryFilterUtil.townIdentifier(currentUser.homeTownId),
         { required: false },
       );
       effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
@@ -530,19 +517,18 @@ export class ActivitiesService {
       if (!Number.isNaN(targetYear) && targetYear > 2000) {
         if (month) {
           const targetMonth = Math.min(12, Math.max(1, Number(month)));
-          const startOfMonth = new Date(
-            Date.UTC(targetYear, targetMonth - 1, 1),
+          const { start, end } = DateUtil.utcMonthRange(
+            targetYear,
+            targetMonth,
           );
-          const endOfMonth = new Date(Date.UTC(targetYear, targetMonth, 1));
-          andConditions.push({
-            startDate: { $gte: startOfMonth, $lt: endOfMonth },
-          });
+          andConditions.push(
+            QueryFilterUtil.dateRange('startDate', start, end),
+          );
         } else {
-          const startOfYear = new Date(Date.UTC(targetYear, 0, 1));
-          const endOfYear = new Date(Date.UTC(targetYear + 1, 0, 1));
-          andConditions.push({
-            startDate: { $gte: startOfYear, $lt: endOfYear },
-          });
+          const { start, end } = DateUtil.utcYearRange(targetYear);
+          andConditions.push(
+            QueryFilterUtil.dateRange('startDate', start, end),
+          );
         }
       }
     }
@@ -680,7 +666,10 @@ export class ActivitiesService {
     );
 
     if (startDate < currentMonthStart) {
-      const twoWeeksAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
+      const twoWeeksAgo = DateUtil.subtractDays(
+        now,
+        ACTIVITY_RULES.ATTENDANCE_LOOKBACK_DAYS,
+      );
       const monthsDiff =
         (now.getFullYear() - startDate.getFullYear()) * 12 +
         (now.getMonth() - startDate.getMonth());
@@ -706,7 +695,7 @@ export class ActivitiesService {
 
     const endDate = dto.endDate
       ? new Date(dto.endDate)
-      : new Date(startDate.getTime() + 3 * 3600 * 1000); // default +3 hours
+      : DateUtil.addHours(startDate, ACTIVITY_RULES.DEFAULT_DURATION_HOURS);
 
     if (endDate < startDate) {
       throw new BadRequestAppException(
@@ -716,7 +705,7 @@ export class ActivitiesService {
 
     const town = await this.verify.require(
       this.townModel,
-      townFilter(dto.townId),
+      QueryFilterUtil.townIdentifier(dto.townId),
       {
         notFoundCode: ErrorCode.ACTIVITY_LOCATION_REQUIRED,
         errorFactory: () =>
@@ -729,14 +718,14 @@ export class ActivitiesService {
     if (dto.hostTownId) {
       const hostTown = await this.verify.require(
         this.townModel,
-        townFilter(dto.hostTownId),
+        QueryFilterUtil.townIdentifier(dto.hostTownId),
         { required: false },
       );
       hostTownId = (hostTown?._id as Types.ObjectId | undefined) ?? null;
     } else if (currentUser.homeTownId) {
       const hostTown = await this.verify.require(
         this.townModel,
-        townFilter(currentUser.homeTownId),
+        QueryFilterUtil.townIdentifier(currentUser.homeTownId),
         { required: false },
       );
       hostTownId = (hostTown?._id as Types.ObjectId | undefined) ?? null;
@@ -751,7 +740,7 @@ export class ActivitiesService {
       for (const rawId of dto.includedTownIds) {
         const includedTown = await this.verify.require(
           this.townModel,
-          townFilter(rawId),
+          QueryFilterUtil.townIdentifier(rawId),
           { required: false },
         );
         const resolved = includedTown?._id as Types.ObjectId | undefined;
@@ -862,7 +851,7 @@ export class ActivitiesService {
     if (dto.townId) {
       const newTown = await this.verify.require(
         this.townModel,
-        townFilter(dto.townId),
+        QueryFilterUtil.townIdentifier(dto.townId),
         {
           notFoundCode: ErrorCode.ACTIVITY_LOCATION_REQUIRED,
           errorFactory: () =>
@@ -945,7 +934,7 @@ export class ActivitiesService {
         for (const rawId of dto.includedTownIds) {
           const includedTown = await this.verify.require(
             this.townModel,
-            townFilter(rawId),
+            QueryFilterUtil.townIdentifier(rawId),
             { required: false },
           );
           const resolved = includedTown?._id as Types.ObjectId | undefined;

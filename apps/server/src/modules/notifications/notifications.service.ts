@@ -6,6 +6,7 @@ import {
   type NotificationResource,
   type OperationResult,
   operationResult,
+  PaginationUtil,
   type RegisterPushTokenDto,
   SuccessCode,
   UserRole,
@@ -241,9 +242,7 @@ export class NotificationsService {
     limit: number;
     totalPages: number;
   }> {
-    const page = Math.max(1, Number(queryDto.page) || 1);
-    const limit = Math.min(50, Math.max(1, Number(queryDto.limit) || 20));
-    const skip = (page - 1) * limit;
+    const { page, limit, skip } = PaginationUtil.normalize(queryDto);
 
     const filter: QueryFilter<NotificationDocument> = { recipientId: userId };
     if (queryDto.unreadOnly) {
@@ -283,10 +282,7 @@ export class NotificationsService {
 
     return {
       data,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit) || 1,
+      ...PaginationUtil.metadata(total, { page, limit }),
     };
   }
 

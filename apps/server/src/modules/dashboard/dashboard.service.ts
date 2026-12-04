@@ -2,6 +2,7 @@ import {
   ActivityStatus,
   ActivityType,
   calculateAge,
+  DateUtil,
   type IActivityTypeDistribution,
   type IAttendanceTrendPoint,
   type IDashboardKpis,
@@ -16,6 +17,7 @@ import {
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
+import { QueryFilterUtil } from '../../core/utils/query-filter.util';
 import {
   Activity,
   type ActivityDocument,
@@ -35,13 +37,6 @@ export interface DashboardQueryParams {
   period?: 'month' | 'quarter' | 'year';
   year?: number;
   month?: number;
-}
-
-function townFilter(identifier: string) {
-  const value = identifier.trim();
-  return Types.ObjectId.isValid(value) && value.length === 24
-    ? { _id: value }
-    : { code: value.toUpperCase() };
 }
 
 @Injectable()
@@ -67,13 +62,15 @@ export class DashboardService {
     targetYear?: number,
     targetMonth?: number,
   ): { startDate: Date; endDate: Date } {
-    const now = new Date();
+    const now = DateUtil.now();
     const year = targetYear || now.getFullYear();
 
     if (period === 'month') {
       const month = targetMonth || now.getMonth() + 1;
-      const startDate = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0));
-      const endDate = new Date(Date.UTC(year, month, 1, 0, 0, 0));
+      const { start: startDate, end: endDate } = DateUtil.utcMonthRange(
+        year,
+        month,
+      );
       return { startDate, endDate };
     }
 
@@ -86,8 +83,7 @@ export class DashboardService {
     }
 
     // Default: 'year'
-    const startDate = new Date(Date.UTC(year, 0, 1, 0, 0, 0));
-    const endDate = new Date(Date.UTC(year + 1, 0, 1, 0, 0, 0));
+    const { start: startDate, end: endDate } = DateUtil.utcYearRange(year);
     return { startDate, endDate };
   }
 
@@ -105,14 +101,16 @@ export class DashboardService {
     const normalizedTown = requestedTown?.trim().toLowerCase();
     const town =
       requestedTown && normalizedTown !== 'all' && normalizedTown !== 'national'
-        ? await this.verify.require(this.townModel, townFilter(requestedTown), {
-            required: false,
-          })
+        ? await this.verify.require(
+            this.townModel,
+            QueryFilterUtil.townIdentifier(requestedTown),
+            { required: false },
+          )
         : null;
     const effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
 
     // 2. Compute date bounds
-    const now = new Date();
+    const now = DateUtil.now();
     const period = params.period || 'month';
     const { startDate, endDate } = this.computeDateRange(
       period,
