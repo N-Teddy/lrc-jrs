@@ -33,6 +33,7 @@ import { NotificationDispatchService } from './notification-dispatch.service';
 import { NotificationsController } from './notifications.controller';
 import { NotificationsService } from './notifications.service';
 import { PushNotificationService } from './push-notification.service';
+import { WhatsAppContactVerifierService } from './whatsapp-contact-verifier.service';
 
 @Global()
 @Module({
@@ -66,6 +67,7 @@ import { PushNotificationService } from './push-notification.service';
 
     // Core
     NotificationDispatchService,
+    WhatsAppContactVerifierService,
     NotificationsService,
 
     // Listeners
@@ -79,6 +81,7 @@ import { PushNotificationService } from './push-notification.service';
   ],
   exports: [
     NotificationDispatchService,
+    WhatsAppContactVerifierService,
     NotificationsService,
     InAppGateway,
     WHATSAPP_CHANNEL,

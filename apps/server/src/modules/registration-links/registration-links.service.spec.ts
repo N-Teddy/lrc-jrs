@@ -4,16 +4,14 @@ import { ForbiddenAppException } from '../../core/exceptions/app.exception';
 import { IntakeStatus } from '../../database/schemas/user.schema';
 import { VerificationService } from '../../shared/verification.service';
 import { IntakeReviewAction } from './dto/review-member.dto';
-import { RegistrationLinksService } from './registration-links.service';
+import { RegistrationLinksService } from './services/registration-links.service';
 
 describe('RegistrationLinksService - reviewMember', () => {
   let service: RegistrationLinksService;
   let mockLinkModel: any;
   let mockUserModel: any;
   let mockTownModel: any;
-  let mockMediaService: any;
-  let mockNotificationsService: any;
-  let mockWhatsAppService: any;
+  let mockEventEmitter: any;
 
   const townObjectId = new Types.ObjectId();
   const townIdStr = townObjectId.toString();
@@ -31,14 +29,7 @@ describe('RegistrationLinksService - reviewMember', () => {
       findOne: jest.fn(),
       findById: jest.fn(),
     };
-    mockMediaService = {};
-    mockNotificationsService = {
-      createNotification: jest.fn().mockResolvedValue({}),
-      emit: jest.fn(),
-    };
-    mockWhatsAppService = {
-      sendTextMessage: jest.fn().mockResolvedValue({}),
-    };
+    mockEventEmitter = { emit: jest.fn() };
 
     const verify = new VerificationService(mockUserModel);
     verify.requireById = jest.fn(async (model: any, id: string) => {
@@ -49,9 +40,7 @@ describe('RegistrationLinksService - reviewMember', () => {
       mockLinkModel,
       mockUserModel,
       mockTownModel,
-      mockMediaService,
-      mockNotificationsService,
-      mockWhatsAppService,
+      mockEventEmitter,
       verify,
     );
   });

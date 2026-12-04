@@ -8,13 +8,12 @@ import {
   SCHEDULES,
   UserRole,
 } from '@jrs/shared';
-import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { Cron } from '@nestjs/schedule';
 import { type Model, Types } from 'mongoose';
 import { AppConfigService } from '../../core/config/config.service';
-import { TemplateLoaderUtil } from '../../core/utils/template-loader.util';
 import {
   Activity,
   type ActivityDocument,
@@ -25,12 +24,11 @@ import {
   User,
   type UserDocument,
 } from '../../database/schemas';
-import type { IWhatsAppChannel } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
-import { WHATSAPP_CHANNEL } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
 import type {
   ActivityParticipatingReminderEvent,
   ActivityReminderEvent,
   MonthlyDigestEvent,
+  ReminderWhatsAppRequestedEvent,
   ReportUploadWarningEvent,
   SystemAnnouncementEvent,
 } from '../notifications/events/activity.events';
@@ -367,7 +365,6 @@ export class ActivityReminderService implements OnModuleInit {
     private readonly userModel: Model<UserDocument>,
     private readonly configService: AppConfigService,
     private readonly eventEmitter: EventEmitter2,
-    @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -720,7 +717,7 @@ export class ActivityReminderService implements OnModuleInit {
               : ACTIVITY_LABELS_FR[act.activityType] || act.activityType,
         }));
 
-        const message = TemplateLoaderUtil.render(templatePath, {
+        this.emitWhatsAppReminder(pc.phoneNumber, lang, templatePath, {
           userName: pc.fullName,
           townName: town.name,
           monthName: lang === 'en' ? monthNameEn : monthNameFr,
@@ -728,8 +725,6 @@ export class ActivityReminderService implements OnModuleInit {
           activities: formattedActivities,
           appUrl,
         });
-
-        await this.whatsApp.sendText(pc.phoneNumber, message);
       }
 
       townsProcessed++;
@@ -822,7 +817,7 @@ export class ActivityReminderService implements OnModuleInit {
           ? ACTIVITY_LABELS_EN[activity.activityType] || activity.activityType
           : ACTIVITY_LABELS_FR[activity.activityType] || activity.activityType;
 
-      const message = TemplateLoaderUtil.render(templateFile, {
+      this.emitWhatsAppReminder(pc.phoneNumber, lang, templateFile, {
         userName: pc.fullName,
         activityName: activity.title,
         startDateFormatted: this.formatDate(activity.startDate, lang),
@@ -832,8 +827,6 @@ export class ActivityReminderService implements OnModuleInit {
         customInstructions,
         appUrl: `${appUrl}/activities/${activity._id.toString()}`,
       });
-
-      await this.whatsApp.sendText(pc.phoneNumber, message);
     }
 
     // 3. Dispatch Reminders to Participating Towns (includedTownIds)
@@ -875,7 +868,7 @@ export class ActivityReminderService implements OnModuleInit {
               : ACTIVITY_LABELS_FR[activity.activityType] ||
                 activity.activityType;
 
-          const message = TemplateLoaderUtil.render(templateFile, {
+          this.emitWhatsAppReminder(pc.phoneNumber, lang, templateFile, {
             userName: pc.fullName,
             daysAhead,
             hostTownName,
@@ -886,8 +879,6 @@ export class ActivityReminderService implements OnModuleInit {
             notes: activity.notes,
             appUrl: `${appUrl}/activities/${activity._id.toString()}`,
           });
-
-          await this.whatsApp.sendText(pc.phoneNumber, message);
         }
       }
     }
@@ -929,15 +920,13 @@ export class ActivityReminderService implements OnModuleInit {
           ? 'whatsapp/reminders/activity-report-warning.en.txt'
           : 'whatsapp/reminders/activity-report-warning.fr.txt';
 
-      const message = TemplateLoaderUtil.render(templateFile, {
+      this.emitWhatsAppReminder(pc.phoneNumber, lang, templateFile, {
         userName: pc.fullName,
         activityName: activity.title,
         endDateFormatted: this.formatDate(activity.endDate, lang),
         townName,
         appUrl: `${appUrl}/activities/${activity._id.toString()}`,
       });
-
-      await this.whatsApp.sendText(pc.phoneNumber, message);
     }
 
     return true;
@@ -952,6 +941,20 @@ export class ActivityReminderService implements OnModuleInit {
         $or: [{ role: UserRole.PC }, { isActivePC: true }],
       })
       .exec();
+  }
+
+  private emitWhatsAppReminder(
+    phoneNumber: string,
+    locale: 'fr' | 'en',
+    templatePath: string,
+    templateData: Record<string, unknown>,
+  ): void {
+    this.eventEmitter.emit(AppEvent.REMINDER_WHATSAPP_REQUESTED, {
+      phoneNumber,
+      locale,
+      templatePath,
+      templateData,
+    } satisfies ReminderWhatsAppRequestedEvent);
   }
 
   private formatDate(date: Date, lang: 'fr' | 'en'): string {

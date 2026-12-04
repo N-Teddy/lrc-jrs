@@ -87,42 +87,28 @@ export class BirthdayReminderService {
 
       if (birthMonth === todayMonth && birthDay === todayDay) {
         const ageTurning = referenceDate.getFullYear() - birthYear;
-        try {
-          this.eventEmitter.emit(AppEvent.REMINDER_BIRTHDAY_TODAY, {
-            memberId: user._id.toString(),
-            memberName: user.fullName,
-            townId: townId ?? '',
-            age: ageTurning,
-          } satisfies BirthdayTodayEvent);
-          remindersToday++;
-        } catch (err) {
-          this.logger.error(
-            `Failed to emit birthday today event for ${user.fullName}:`,
-            err,
-          );
-        }
+        this.eventEmitter.emit(AppEvent.REMINDER_BIRTHDAY_TODAY, {
+          memberId: user._id.toString(),
+          memberName: user.fullName,
+          townId: townId ?? '',
+          age: ageTurning,
+        } satisfies BirthdayTodayEvent);
+        remindersToday++;
       }
 
       // 2. 7-Days Before Milestone (1 Week Notice)
       if (birthMonth === in7DaysMonth && birthDay === in7DaysDay) {
         const ageTurning = in7Days.getFullYear() - birthYear;
         const formattedDate = `${String(birthDay).padStart(2, '0')}/${String(birthMonth).padStart(2, '0')}`;
-        try {
-          this.eventEmitter.emit(AppEvent.REMINDER_BIRTHDAY_UPCOMING, {
-            memberId: user._id.toString(),
-            memberName: user.fullName,
-            townId: townId ?? '',
-            age: ageTurning,
-            daysUntil: 7,
-            formattedDate,
-          } satisfies BirthdayUpcomingEvent);
-          reminders7d++;
-        } catch (err) {
-          this.logger.error(
-            `Failed to emit birthday upcoming event for ${user.fullName}:`,
-            err,
-          );
-        }
+        this.eventEmitter.emit(AppEvent.REMINDER_BIRTHDAY_UPCOMING, {
+          memberId: user._id.toString(),
+          memberName: user.fullName,
+          townId: townId ?? '',
+          age: ageTurning,
+          daysUntil: 7,
+          formattedDate,
+        } satisfies BirthdayUpcomingEvent);
+        reminders7d++;
       }
     }
 

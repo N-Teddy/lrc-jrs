@@ -6,12 +6,22 @@ import type {
 
 export type ChannelType = 'in-app' | 'push' | 'whatsapp' | 'email';
 
+export type DeliveryTemplate =
+  | {
+      type: 'password-reset-otp';
+      data: { fullName: string; code: string; expiresInMinutes: number };
+    }
+  | {
+      type: 'temporary-password';
+      data: { fullName: string; tempPassword: string; expiresInHours: number };
+    };
+
 /**
  * Everything a channel needs to deliver one notification to one recipient.
  * Each channel picks the fields relevant to its delivery mechanism and ignores the rest.
  */
 export interface ChannelPayload {
-  recipientId: string;
+  recipientId?: string;
   recipientPhone?: string;
   recipientEmail?: string;
   recipientPushTokens?: string[];
@@ -25,6 +35,7 @@ export interface ChannelPayload {
    * (WhatsApp, Email). The listener that uses those channels must supply this.
    */
   renderedBody?: string;
+  deliveryTemplate?: DeliveryTemplate;
   level: NotificationLevel;
   action: NotificationAction;
   resource?: NotificationResource;

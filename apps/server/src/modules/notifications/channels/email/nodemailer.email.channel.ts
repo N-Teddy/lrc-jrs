@@ -77,7 +77,21 @@ export class NodemailerEmailChannel implements IEmailChannel, OnModuleInit {
   }
 
   async deliver(payload: ChannelPayload): Promise<boolean> {
-    if (!payload.recipientEmail || !payload.renderedBody) return false;
+    if (!payload.recipientEmail) return false;
+    if (payload.deliveryTemplate?.type === 'password-reset-otp') {
+      return this.sendPasswordResetOtp(
+        payload.recipientEmail,
+        payload.deliveryTemplate.data,
+      );
+    }
+    if (payload.deliveryTemplate?.type === 'temporary-password') {
+      return this.sendTemporaryPassword(
+        payload.recipientEmail,
+        payload.deliveryTemplate.data,
+        payload.recipientLocale,
+      );
+    }
+    if (!payload.renderedBody) return false;
     return this.sendRaw({
       to: payload.recipientEmail,
       subject: payload.titleKey, // listener should set a rendered subject via renderedBody split or separate field

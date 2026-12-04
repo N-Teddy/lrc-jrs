@@ -1,8 +1,5 @@
 import { UserRole } from '@jrs/shared';
-import { Inject, Injectable } from '@nestjs/common';
-import { OnEvent } from '@nestjs/event-emitter';
-import type { IWhatsAppChannel } from '../channels/whatsapp/whatsapp.channel.interface';
-import { WHATSAPP_CHANNEL } from '../channels/whatsapp/whatsapp.channel.interface';
+import { Injectable } from '@nestjs/common';
 import { AppEvent } from '../events/app.events';
 import type {
   BirthdayTodayEvent,
@@ -13,15 +10,13 @@ import type {
   RegistrationLinkDeactivatedEvent,
 } from '../events/intake.events';
 import { NotificationDispatchService } from '../notification-dispatch.service';
+import { OnAppEvent } from '../on-app-event.decorator';
 
 @Injectable()
 export class IntakeNotificationListener {
-  constructor(
-    private readonly dispatch: NotificationDispatchService,
-    @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
-  ) {}
+  constructor(private readonly dispatch: NotificationDispatchService) {}
 
-  @OnEvent(AppEvent.INTAKE_SUBMITTED)
+  @OnAppEvent(AppEvent.INTAKE_SUBMITTED)
   async onIntakeSubmitted(event: IntakeSubmittedEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
@@ -39,7 +34,7 @@ export class IntakeNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.INTAKE_APPROVED)
+  @OnAppEvent(AppEvent.INTAKE_APPROVED)
   async onIntakeApproved(event: IntakeApprovedEvent): Promise<void> {
     // Notify the new member
     await this.dispatch.send({
@@ -75,7 +70,7 @@ export class IntakeNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.INTAKE_REJECTED)
+  @OnAppEvent(AppEvent.INTAKE_REJECTED)
   async onIntakeRejected(event: IntakeRejectedEvent): Promise<void> {
     // Notify town AP and PC
     await this.dispatch.send({
@@ -96,16 +91,19 @@ export class IntakeNotificationListener {
 
     // Send direct WhatsApp to the applicant (they have no app account)
     if (event.applicantPhone) {
-      this.whatsApp
-        .sendText(
-          event.applicantPhone,
-          `Bonjour ${event.applicantName}, votre demande d'adhésion a été examinée. Veuillez contacter votre coordinateur local pour plus d'informations.`,
-        )
-        .catch(() => undefined);
+      await this.dispatch.send({
+        channels: ['whatsapp'],
+        directRecipients: [{ phone: event.applicantPhone, locale: 'fr' }],
+        level: 'WARNING',
+        action: 'MEMBER_INTAKE_REJECTED',
+        titleKey: 'notifications:intake.rejectedApplicantTitle',
+        bodyKey: 'notifications:intake.rejectedApplicantBody',
+        renderedBody: `Bonjour ${event.applicantName}, votre demande d'adhésion a été examinée. Veuillez contacter votre coordinateur local pour plus d'informations.`,
+      });
     }
   }
 
-  @OnEvent(AppEvent.REGISTRATION_LINK_DEACTIVATED)
+  @OnAppEvent(AppEvent.REGISTRATION_LINK_DEACTIVATED)
   async onRegistrationLinkDeactivated(
     event: RegistrationLinkDeactivatedEvent,
   ): Promise<void> {
@@ -127,7 +125,7 @@ export class IntakeNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.REMINDER_BIRTHDAY_TODAY)
+  @OnAppEvent(AppEvent.REMINDER_BIRTHDAY_TODAY)
   async onBirthdayToday(event: BirthdayTodayEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
@@ -146,7 +144,7 @@ export class IntakeNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.REMINDER_BIRTHDAY_UPCOMING)
+  @OnAppEvent(AppEvent.REMINDER_BIRTHDAY_UPCOMING)
   async onBirthdayUpcoming(event: BirthdayUpcomingEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],

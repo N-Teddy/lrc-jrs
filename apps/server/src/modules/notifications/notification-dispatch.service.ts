@@ -16,7 +16,18 @@ import {
   type UserDocument,
 } from '../../database/schemas';
 import { ChannelRegistryService } from './channel-registry.service';
-import type { ChannelPayload, ChannelType } from './channels/channel.interface';
+import type {
+  ChannelPayload,
+  ChannelType,
+  DeliveryTemplate,
+} from './channels/channel.interface';
+
+export interface DirectNotificationRecipient {
+  recipientId?: string;
+  phone?: string;
+  email?: string;
+  locale?: 'fr' | 'en';
+}
 
 export interface DispatchOptions {
   /** Which channels to fan-out to for this event. */
@@ -33,6 +44,7 @@ export interface DispatchOptions {
    * Listeners using those channels must supply this.
    */
   renderedBody?: string;
+  deliveryTemplate?: DeliveryTemplate;
   /**
    * Provide when recipients are already known.
    * Mutually exclusive with `target`.
@@ -43,6 +55,8 @@ export interface DispatchOptions {
    * Mutually exclusive with `recipientIds`.
    */
   target?: NotificationTarget;
+  /** Direct destinations, including people who do not yet have an app account. */
+  directRecipients?: DirectNotificationRecipient[];
   /**
    * Always stripped from the final recipient list unconditionally.
    * Pass the id of the user who triggered the action.
@@ -63,13 +77,14 @@ export class NotificationDispatchService {
   async send(options: DispatchOptions): Promise<void> {
     try {
       const recipients = await this.resolveRecipients(options);
-      if (recipients.length === 0) return;
-
-      await Promise.allSettled(
-        recipients.map((recipient) =>
+      await Promise.allSettled([
+        ...recipients.map((recipient) =>
           this.deliverToRecipient(recipient, options),
         ),
-      );
+        ...(options.directRecipients ?? []).map((recipient) =>
+          this.deliverToDirectRecipient(recipient, options),
+        ),
+      ]);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       this.logger.warn(`Dispatch failed [${options.action}]: ${msg}`);
@@ -93,12 +108,34 @@ export class NotificationDispatchService {
       bodyKey: options.bodyKey,
       bodyParams: options.bodyParams,
       renderedBody: options.renderedBody,
+      deliveryTemplate: options.deliveryTemplate,
       level: options.level,
       action: options.action,
       resource: options.resource,
     };
 
     await this.registry.deliverTo(options.channels, payload);
+  }
+
+  private async deliverToDirectRecipient(
+    recipient: DirectNotificationRecipient,
+    options: DispatchOptions,
+  ): Promise<void> {
+    await this.registry.deliverTo(options.channels, {
+      recipientId: recipient.recipientId,
+      recipientPhone: recipient.phone,
+      recipientEmail: recipient.email,
+      recipientLocale: recipient.locale ?? 'fr',
+      titleKey: options.titleKey,
+      titleParams: options.titleParams,
+      bodyKey: options.bodyKey,
+      bodyParams: options.bodyParams,
+      renderedBody: options.renderedBody,
+      deliveryTemplate: options.deliveryTemplate,
+      level: options.level,
+      action: options.action,
+      resource: options.resource,
+    });
   }
 
   private async resolveRecipients(

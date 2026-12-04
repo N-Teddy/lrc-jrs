@@ -48,7 +48,21 @@ export class JifiHubWhatsAppChannel implements IWhatsAppChannel, OnModuleInit {
   }
 
   async deliver(payload: ChannelPayload): Promise<boolean> {
-    if (!payload.recipientPhone || !payload.renderedBody) return false;
+    if (!payload.recipientPhone) return false;
+    if (payload.deliveryTemplate?.type === 'password-reset-otp') {
+      return this.sendPasswordResetOtp(
+        payload.recipientPhone,
+        payload.deliveryTemplate.data,
+      );
+    }
+    if (payload.deliveryTemplate?.type === 'temporary-password') {
+      return this.sendTemporaryPassword(
+        payload.recipientPhone,
+        payload.deliveryTemplate.data,
+        payload.recipientLocale,
+      );
+    }
+    if (!payload.renderedBody) return false;
     return this.sendText(payload.recipientPhone, payload.renderedBody);
   }
 

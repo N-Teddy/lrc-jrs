@@ -4,7 +4,6 @@ import {
   ErrorCode,
   type IAuthUser,
   type IRegistrationLink,
-  type IRegistrationLinkPublicInfo,
   type IUser,
   isJrAgeEligible,
   type OperationResult,
@@ -13,47 +12,38 @@ import {
   SuccessCode,
   UserRole,
 } from '@jrs/shared';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import {
   BadRequestAppException,
-  ConflictAppException,
   ForbiddenAppException,
-} from '../../core/exceptions/app.exception';
-import { PhoneSanitizer } from '../../core/utils/phone-sanitizer.util';
-import { QueryFilterUtil } from '../../core/utils/query-filter.util';
-import { UserMapperUtil } from '../../core/utils/user-mapper.util';
+} from '../../../core/exceptions/app.exception';
+import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
+import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
+import { UserMapperUtil } from '../../../core/utils/user-mapper.util';
 import {
-  AccountStatus,
   IntakeStatus,
   type RegistrationLinkDocument,
   type TownDocument,
   type UserDocument,
-} from '../../database/schemas';
-import { MediaService } from '../../services/media.service';
-import { VerificationService } from '../../shared/verification.service';
-import type { IWhatsAppChannel } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
-import { WHATSAPP_CHANNEL } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
-import { AppEvent } from '../notifications/events/app.events';
+} from '../../../database/schemas';
+import { VerificationService } from '../../../shared/verification.service';
+import { AppEvent } from '../../notifications/events/app.events';
 import type {
   IntakeApprovedEvent,
   IntakeRejectedEvent,
-  IntakeSubmittedEvent,
   RegistrationLinkDeactivatedEvent,
-} from '../notifications/events/intake.events';
+} from '../../notifications/events/intake.events';
 import {
   type CreateRegistrationLinkDto,
   IntakeReviewAction,
-  type PublicSubmitMemberDto,
   type ReviewMemberDto,
-} from './dto';
+} from '../dto';
 
 @Injectable()
 export class RegistrationLinksService {
-  private readonly logger = new Logger(RegistrationLinksService.name);
-
   constructor(
     @InjectModel('RegistrationLink')
     private readonly linkModel: Model<RegistrationLinkDocument>,
@@ -61,9 +51,7 @@ export class RegistrationLinksService {
     private readonly userModel: Model<UserDocument>,
     @InjectModel('Town')
     private readonly townModel: Model<TownDocument>,
-    private readonly mediaService: MediaService,
     private readonly eventEmitter: EventEmitter2,
-    @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
     private readonly verify: VerificationService,
   ) {}
 
@@ -274,188 +262,9 @@ export class RegistrationLinksService {
   /**
    * Public info query to validate token and return presentation metadata
    */
-  async getPublicLinkInfo(token: string): Promise<IRegistrationLinkPublicInfo> {
-    const link = await this.verify.require(
-      this.linkModel,
-      { token },
-      { notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND },
-    );
-    await link.populate('homeTownId');
-
-    const now = new Date();
-    const isExpired =
-      now > link.expiresAt ||
-      !link.isActive ||
-      Boolean(link.maxUses && link.usageCount >= link.maxUses);
-
-    const town = link.homeTownId as unknown as TownDocument;
-    const towns = await this.townModel.find().sort({ name: 1 }).exec();
-    const availableTowns = towns.map((t) => ({
-      id: t._id.toString(),
-      name: t.name,
-      code: t.code,
-    }));
-
-    return {
-      token: link.token,
-      title: link.title,
-      town: {
-        id: town?._id?.toString() || link.homeTownId.toString(),
-        name: town?.name || 'Local Community Town',
-        code: town?.code || 'JRS',
-      },
-      availableTowns,
-      expiresAt: link.expiresAt.toISOString(),
-      isExpired,
-      isActive: link.isActive,
-      customMessage: link.customMessage,
-    };
-  }
-
   /**
    * Public submission of member registration through the link
    */
-  async publicSubmitMember(
-    token: string,
-    dto: PublicSubmitMemberDto,
-    file?: Express.Multer.File,
-  ): Promise<
-    OperationResult<{
-      success: boolean;
-      referenceCode: string;
-      fullName: string;
-      memberId: string;
-    }>
-  > {
-    const link = await this.verify.require(
-      this.linkModel,
-      { token },
-      { notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND },
-    );
-
-    // Check validity
-    this.verify.assertLinkUsable(link);
-
-    // Sanitize phone
-    const sanitizedPhone = this.verify.sanitizePhone(dto.phoneNumber);
-
-    // Check phone uniqueness
-    const existingPhone = await this.userModel
-      .findOne({ phoneNumber: sanitizedPhone })
-      .exec();
-    if (existingPhone) {
-      if (existingPhone.intakeStatus === IntakeStatus.PENDING_REVIEW) {
-        throw new ConflictAppException(ErrorCode.INTAKE_ALREADY_REVIEWED);
-      }
-      throw new ConflictAppException(ErrorCode.MEMBER_ALREADY_EXISTS);
-    }
-
-    // Email check if provided
-    const normalizedEmail = dto.email?.trim().toLowerCase();
-    if (normalizedEmail) {
-      const existingEmail = await this.userModel
-        .findOne({ email: normalizedEmail })
-        .exec();
-      if (existingEmail) {
-        if (existingEmail.intakeStatus === IntakeStatus.PENDING_REVIEW) {
-          throw new ConflictAppException(ErrorCode.INTAKE_ALREADY_REVIEWED);
-        }
-        throw new ConflictAppException(ErrorCode.MEMBER_ALREADY_EXISTS);
-      }
-    }
-
-    // Age validation
-    this.verify.assertJrEligible(dto.dateOfBirth, UserRole.MEMBER);
-
-    // Avatar resolution
-    let avatarUrl = dto.avatarUrl;
-    if (file) {
-      try {
-        avatarUrl = await this.mediaService.uploadAvatar(file);
-      } catch (err) {
-        this.logger.warn(
-          `Failed uploading uploaded avatar file, generating default: ${(err as Error)?.message}`,
-        );
-        avatarUrl = await this.mediaService.generateAndSaveDefaultAvatar(
-          dto.fullName,
-          sanitizedPhone,
-          dto.gender,
-        );
-      }
-    } else if (!avatarUrl) {
-      avatarUrl = await this.mediaService.generateAndSaveDefaultAvatar(
-        dto.fullName,
-        sanitizedPhone,
-        dto.gender,
-      );
-    }
-
-    // Resolve homeTownId (user selection overrides link default)
-    let effectiveTownId = link.homeTownId;
-    if (dto.homeTownId) {
-      const resolvedTown = Types.ObjectId.isValid(dto.homeTownId)
-        ? await this.townModel.findById(dto.homeTownId).exec()
-        : await this.townModel
-            .findOne({ code: dto.homeTownId.toUpperCase() })
-            .exec();
-      if (resolvedTown) {
-        effectiveTownId = resolvedTown._id as Types.ObjectId;
-      }
-    }
-
-    // Create user with intakeStatus: PENDING_REVIEW & hasAppAccess: FALSE
-    const newMember = new this.userModel({
-      fullName: dto.fullName.trim(),
-      phoneNumber: sanitizedPhone,
-      email: normalizedEmail || undefined,
-      avatarUrl,
-      gender: dto.gender,
-      dateOfBirth: dto.dateOfBirth,
-      isJr: true,
-      homeTownId: effectiveTownId,
-      role: UserRole.MEMBER,
-      isActivePC: false,
-      intakeStatus: IntakeStatus.PENDING_REVIEW,
-      registrationLinkId: link._id,
-      intakeNote: dto.intakeNote?.trim() || undefined,
-      integrationDate: dto.integrationDate?.trim() || undefined,
-      account: {
-        status: AccountStatus.PENDING_ACTIVATION,
-        hasAppAccess: false, // CRUCIAL CONSTRAINT: members created through this method will not have access to the app
-        isAccessRevoked: false,
-        allowedReadTownIds: [],
-      },
-    });
-
-    await newMember.save();
-
-    // Increment link usage
-    link.usageCount += 1;
-    await link.save();
-
-    const shortId = newMember._id.toString().slice(-6).toUpperCase();
-    const referenceCode = `JRS-${shortId}`;
-
-    const town = await this.townModel.findById(effectiveTownId).exec();
-    const townName = town?.name || 'Town';
-
-    this.eventEmitter.emit(AppEvent.INTAKE_SUBMITTED, {
-      intakeId: newMember._id.toString(),
-      applicantName: newMember.fullName,
-      townId: effectiveTownId.toString(),
-    } satisfies IntakeSubmittedEvent);
-
-    return operationResult(
-      {
-        success: true,
-        referenceCode,
-        fullName: newMember.fullName,
-        memberId: newMember._id.toString(),
-      },
-      SuccessCode.INTAKE_SUBMITTED,
-    );
-  }
-
   /**
    * Retrieves all members awaiting review for a given town or leader
    */

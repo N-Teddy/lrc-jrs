@@ -1,6 +1,5 @@
 import { UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
-import { OnEvent } from '@nestjs/event-emitter';
 import { AppEvent } from '../events/app.events';
 import type {
   AttendanceLockedEvent,
@@ -8,12 +7,13 @@ import type {
   AttendanceUnlockedEvent,
 } from '../events/attendance.events';
 import { NotificationDispatchService } from '../notification-dispatch.service';
+import { OnAppEvent } from '../on-app-event.decorator';
 
 @Injectable()
 export class AttendanceNotificationListener {
   constructor(private readonly dispatch: NotificationDispatchService) {}
 
-  @OnEvent(AppEvent.ATTENDANCE_RECORDED)
+  @OnAppEvent(AppEvent.ATTENDANCE_RECORDED)
   async onAttendanceRecorded(event: AttendanceRecordedEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
@@ -36,7 +36,7 @@ export class AttendanceNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.ATTENDANCE_LOCKED)
+  @OnAppEvent(AppEvent.ATTENDANCE_LOCKED)
   async onAttendanceLocked(event: AttendanceLockedEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app'],
@@ -55,7 +55,7 @@ export class AttendanceNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.ATTENDANCE_UNLOCKED)
+  @OnAppEvent(AppEvent.ATTENDANCE_UNLOCKED)
   async onAttendanceUnlocked(event: AttendanceUnlockedEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app'],

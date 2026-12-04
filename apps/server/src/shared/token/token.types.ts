@@ -3,16 +3,9 @@ import type { Types } from 'mongoose';
 
 export type JwtPurpose = 'access' | 'setup';
 
-export enum TokenType {
-  ACCESS = 'access',
-  SETUP = 'setup',
-  REFRESH = 'refresh',
-}
+import { SecretType, TokenType } from '../enums';
 
-export enum SecretType {
-  PASSWORD = 'password',
-  OTP = 'otp',
-}
+export { SecretType, TokenType } from '../enums';
 
 export interface JwtPayload {
   sub: string;

@@ -1,6 +1,5 @@
 import { UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
-import { OnEvent } from '@nestjs/event-emitter';
 import { AppEvent } from '../events/app.events';
 import type {
   DriveFileDeletedEvent,
@@ -9,12 +8,13 @@ import type {
   ReportUploadedEvent,
 } from '../events/report.events';
 import { NotificationDispatchService } from '../notification-dispatch.service';
+import { OnAppEvent } from '../on-app-event.decorator';
 
 @Injectable()
 export class ReportNotificationListener {
   constructor(private readonly dispatch: NotificationDispatchService) {}
 
-  @OnEvent(AppEvent.REPORT_UPLOADED)
+  @OnAppEvent(AppEvent.REPORT_UPLOADED)
   async onReportUploaded(event: ReportUploadedEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
@@ -33,7 +33,7 @@ export class ReportNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.REPORT_DELETED)
+  @OnAppEvent(AppEvent.REPORT_DELETED)
   async onReportDeleted(event: ReportDeletedEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app'],
@@ -52,7 +52,7 @@ export class ReportNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.DRIVE_FILE_UPLOADED)
+  @OnAppEvent(AppEvent.DRIVE_FILE_UPLOADED)
   async onDriveFileUploaded(event: DriveFileUploadedEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app'],
@@ -75,7 +75,7 @@ export class ReportNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.DRIVE_FILE_DELETED)
+  @OnAppEvent(AppEvent.DRIVE_FILE_DELETED)
   async onDriveFileDeleted(event: DriveFileDeletedEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app'],

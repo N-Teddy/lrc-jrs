@@ -9,3 +9,13 @@ export interface AuthAccountSetupCompleteEvent {
   memberName: string;
   townId: string;
 }
+
+export interface AuthPasswordResetRequestedEvent {
+  userId: string;
+  fullName: string;
+  code: string;
+  expiresInMinutes: number;
+  phoneNumber?: string;
+  email?: string;
+  locale: 'fr' | 'en';
+}

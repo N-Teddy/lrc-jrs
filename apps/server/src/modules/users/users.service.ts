@@ -12,7 +12,7 @@ import {
   SuccessCode,
   UserRole,
 } from '@jrs/shared';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
@@ -31,15 +31,11 @@ import {
 } from '../../database/schemas';
 import { MediaService } from '../../services/media.service';
 import { VerificationService } from '../../shared/verification.service';
-import type { IEmailChannel } from '../notifications/channels/email/email.channel.interface';
-import { EMAIL_CHANNEL } from '../notifications/channels/email/email.channel.interface';
-import { InAppGateway } from '../notifications/channels/in-app/in-app.gateway';
-import type { IWhatsAppChannel } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
-import { WHATSAPP_CHANNEL } from '../notifications/channels/whatsapp/whatsapp.channel.interface';
 import { AppEvent } from '../notifications/events/app.events';
 import type {
   UserAccessGrantedEvent,
   UserAccessRevokedEvent,
+  UserCredentialsIssuedEvent,
   UserMemberDeletedEvent,
   UserMemberRegisteredEvent,
   UserMemberTransferredEvent,
@@ -48,6 +44,7 @@ import type {
   UserRoleChangedEvent,
   UserTownScopeUpdatedEvent,
 } from '../notifications/events/user.events';
+import { WhatsAppContactVerifierService } from '../notifications/whatsapp-contact-verifier.service';
 import type {
   ChangeTownPcDto,
   CreateMemberDto,
@@ -66,9 +63,7 @@ export class UsersService {
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly mediaService: MediaService,
     private readonly eventEmitter: EventEmitter2,
-    private readonly gateway: InAppGateway,
-    @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
-    @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
+    private readonly whatsAppContacts: WhatsAppContactVerifierService,
     private readonly verify: VerificationService,
   ) {
     void InjectModel;
@@ -380,7 +375,8 @@ export class UsersService {
     }
 
     // Check WhatsApp existence
-    const isWhatsappVerified = await this.whatsApp.checkContact(sanitizedPhone);
+    const isWhatsappVerified =
+      await this.whatsAppContacts.isReachable(sanitizedPhone);
 
     // 6.5 Resolve avatar: uploaded file or generated DiceBear avatar based on gender
     let avatarUrl = dto.avatarUrl;
@@ -437,6 +433,7 @@ export class UsersService {
     // 8. Fire-and-forget delivery of credentials
     if (hasAppAccess && generatedTempPassword) {
       this.dispatchCredentials(
+        savedUser._id.toString(),
         savedUser.fullName,
         sanitizedPhone,
         normalizedEmail,
@@ -636,6 +633,7 @@ export class UsersService {
         user.account.status = AccountStatus.MUST_CHANGE_PASSWORD;
 
         this.dispatchCredentials(
+          user._id.toString(),
           user.fullName,
           user.phoneNumber,
           user.email,
@@ -674,6 +672,7 @@ export class UsersService {
       user.account.status = AccountStatus.MUST_CHANGE_PASSWORD;
 
       this.dispatchCredentials(
+        user._id.toString(),
         user.fullName,
         user.phoneNumber,
         user.email,
@@ -842,6 +841,7 @@ export class UsersService {
   }
 
   private dispatchCredentials(
+    userId: string,
     name: string,
     phone: string,
     email?: string,
@@ -850,35 +850,15 @@ export class UsersService {
   ): void {
     if (!tempPassword) return;
 
-    this.whatsApp
-      .sendTemporaryPassword(
-        phone,
-        {
-          fullName: name,
-          tempPassword,
-          expiresInHours: AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
-        },
-        language,
-      )
-      .catch((err) =>
-        this.logger.warn(`Failed sending WhatsApp invite: ${err.message}`),
-      );
-
-    if (email) {
-      this.email
-        .sendTemporaryPassword(
-          email,
-          {
-            fullName: name,
-            tempPassword,
-            expiresInHours: AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
-          },
-          language,
-        )
-        .catch((err) =>
-          this.logger.warn(`Failed sending Email invite: ${err.message}`),
-        );
-    }
+    this.eventEmitter.emit(AppEvent.USER_CREDENTIALS_ISSUED, {
+      userId,
+      fullName: name,
+      temporaryPassword: tempPassword,
+      expiresInHours: AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+      phoneNumber: phone,
+      email,
+      locale: language,
+    } satisfies UserCredentialsIssuedEvent);
   }
 
   /**
@@ -966,6 +946,7 @@ export class UsersService {
 
     if (generatedPassword) {
       this.dispatchCredentials(
+        newPc._id.toString(),
         newPc.fullName,
         newPc.phoneNumber,
         newPc.email,

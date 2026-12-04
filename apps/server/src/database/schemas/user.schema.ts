@@ -5,18 +5,9 @@ import { BaseDocument, baseSchemaOptions } from '../base.schema';
 
 export type UserDocument = User & Document;
 
-export enum AccountStatus {
-  PENDING_ACTIVATION = 'PENDING_ACTIVATION',
-  MUST_CHANGE_PASSWORD = `MUST_CHANGE_PASSWORD`,
-  ACTIVE = 'ACTIVE',
-  REVOKED = 'REVOKED',
-}
+import { AccountStatus, IntakeStatus } from '../../shared/enums';
 
-export enum IntakeStatus {
-  PENDING_REVIEW = 'PENDING_REVIEW',
-  APPROVED = 'APPROVED',
-  REJECTED = 'REJECTED',
-}
+export { AccountStatus, IntakeStatus } from '../../shared/enums';
 
 @Schema({ _id: false })
 class UserAccountInfo {

@@ -1,17 +1,42 @@
 import { Injectable } from '@nestjs/common';
-import { OnEvent } from '@nestjs/event-emitter';
+import { TemplateLoaderUtil } from '../../../core/utils/template-loader.util';
 import type {
   ActivityReminderEvent,
+  ReminderWhatsAppRequestedEvent,
   ReportUploadWarningEvent,
 } from '../events/activity.events';
 import { AppEvent } from '../events/app.events';
 import { NotificationDispatchService } from '../notification-dispatch.service';
+import { OnAppEvent } from '../on-app-event.decorator';
 
 @Injectable()
 export class ReminderNotificationListener {
   constructor(private readonly dispatch: NotificationDispatchService) {}
 
-  @OnEvent(AppEvent.REMINDER_ACTIVITY_2_WEEKS)
+  @OnAppEvent(AppEvent.REMINDER_WHATSAPP_REQUESTED)
+  async onWhatsAppRequested(
+    event: ReminderWhatsAppRequestedEvent,
+  ): Promise<void> {
+    await this.dispatch.send({
+      channels: ['whatsapp'],
+      directRecipients: [
+        {
+          phone: event.phoneNumber,
+          locale: event.locale,
+        },
+      ],
+      level: 'INFO',
+      action: 'SYSTEM_ANNOUNCEMENT',
+      titleKey: 'notifications:reminder.whatsappTitle',
+      bodyKey: 'notifications:reminder.whatsappBody',
+      renderedBody: TemplateLoaderUtil.render(
+        event.templatePath,
+        event.templateData,
+      ),
+    });
+  }
+
+  @OnAppEvent(AppEvent.REMINDER_ACTIVITY_2_WEEKS)
   async onActivityReminder2Weeks(event: ActivityReminderEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
@@ -33,7 +58,7 @@ export class ReminderNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.REMINDER_ACTIVITY_1_WEEK)
+  @OnAppEvent(AppEvent.REMINDER_ACTIVITY_1_WEEK)
   async onActivityReminder1Week(event: ActivityReminderEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
@@ -55,7 +80,7 @@ export class ReminderNotificationListener {
     });
   }
 
-  @OnEvent(AppEvent.REMINDER_REPORT_MISSING)
+  @OnAppEvent(AppEvent.REMINDER_REPORT_MISSING)
   async onReportMissing(event: ReportUploadWarningEvent): Promise<void> {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
