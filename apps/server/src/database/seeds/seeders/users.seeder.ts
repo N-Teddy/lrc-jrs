@@ -8,7 +8,7 @@ import type { IEmailChannel } from '../../../modules/notifications/channels/emai
 import { EMAIL_CHANNEL } from '../../../modules/notifications/channels/email/email.channel.interface';
 import type { IWhatsAppChannel } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
 import { WHATSAPP_CHANNEL } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
-import { UsersService } from '../../../modules/users/users.service';
+import { AccountPersistenceService } from '../../../modules/users/services/account-persistence.service';
 import { MediaService } from '../../../services/media.service';
 import { VerificationService } from '../../../shared/verification.service';
 import {
@@ -45,7 +45,7 @@ export class UsersSeeder {
   private readonly logger = new Logger(UsersSeeder.name);
 
   constructor(
-    private readonly usersService: UsersService,
+    private readonly usersService: AccountPersistenceService,
     @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
     @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
     private readonly mediaService: MediaService,

@@ -4,8 +4,12 @@ import { PassportModule } from '@nestjs/passport';
 import { User, UserSchema } from '../../database/schemas';
 import { TokenModule } from '../../shared/token';
 import { UsersModule } from '../users/users.module';
-import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
+import { AuthSessionController } from './controllers/auth-session.controller';
+import { PasswordManagementController } from './controllers/password-management.controller';
+import { PasswordRecoveryController } from './controllers/password-recovery.controller';
+import { PasswordManagementService } from './services/password-management.service';
+import { PasswordRecoveryService } from './services/password-recovery.service';
+import { SessionService } from './services/session.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { SetupJwtStrategy } from './strategies/setup-jwt.strategy';
 
@@ -16,8 +20,18 @@ import { SetupJwtStrategy } from './strategies/setup-jwt.strategy';
     MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
     PassportModule.register({ defaultStrategy: 'jwt' }),
   ],
-  controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, SetupJwtStrategy],
-  exports: [AuthService, JwtStrategy, SetupJwtStrategy, PassportModule],
+  controllers: [
+    AuthSessionController,
+    PasswordRecoveryController,
+    PasswordManagementController,
+  ],
+  providers: [
+    SessionService,
+    PasswordRecoveryService,
+    PasswordManagementService,
+    JwtStrategy,
+    SetupJwtStrategy,
+  ],
+  exports: [JwtStrategy, SetupJwtStrategy, PassportModule],
 })
 export class AuthModule {}

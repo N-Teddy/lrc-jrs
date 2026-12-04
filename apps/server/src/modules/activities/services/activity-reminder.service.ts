@@ -13,7 +13,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { Cron } from '@nestjs/schedule';
 import { type Model, Types } from 'mongoose';
-import { AppConfigService } from '../../core/config/config.service';
+import { AppConfigService } from '../../../core/config/config.service';
 import {
   Activity,
   type ActivityDocument,
@@ -23,7 +23,7 @@ import {
   type TownDocument,
   User,
   type UserDocument,
-} from '../../database/schemas';
+} from '../../../database/schemas';
 import type {
   ActivityParticipatingReminderEvent,
   ActivityReminderEvent,
@@ -31,8 +31,8 @@ import type {
   ReminderWhatsAppRequestedEvent,
   ReportUploadWarningEvent,
   SystemAnnouncementEvent,
-} from '../notifications/events/activity.events';
-import { AppEvent } from '../notifications/events/app.events';
+} from '../../notifications/events/activity.events';
+import { AppEvent } from '../../notifications/events/app.events';
 
 const DEFAULT_TEMPLATES: Array<{
   activityType: ActivityType;

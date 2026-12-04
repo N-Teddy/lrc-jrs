@@ -12,9 +12,17 @@ import {
   User,
   UserSchema,
 } from '../../database/schemas';
-import { ActivitiesController } from './activities.controller';
-import { ActivitiesService } from './activities.service';
-import { ActivityReminderService } from './activity-reminder.service';
+import { ActivityCommandController } from './controllers/activity-command.controller';
+import { ActivityQueryController } from './controllers/activity-query.controller';
+import { ActivityReportsController } from './controllers/activity-reports.controller';
+import { AttendanceController } from './controllers/attendance.controller';
+import { DriveAdministrationController } from './controllers/drive-administration.controller';
+import { ActivityCommandService } from './services/activity-command.service';
+import { ActivityQueryService } from './services/activity-query.service';
+import { ActivityReminderService } from './services/activity-reminder.service';
+import { ActivityReportService } from './services/activity-report.service';
+import { AttendanceService } from './services/attendance.service';
+import { DriveAdministrationService } from './services/drive-administration.service';
 
 @Module({
   imports: [
@@ -29,8 +37,28 @@ import { ActivityReminderService } from './activity-reminder.service';
       { name: User.name, schema: UserSchema },
     ]),
   ],
-  controllers: [ActivitiesController],
-  providers: [ActivitiesService, ActivityReminderService],
-  exports: [ActivitiesService, ActivityReminderService],
+  controllers: [
+    DriveAdministrationController,
+    ActivityCommandController,
+    ActivityQueryController,
+    AttendanceController,
+    ActivityReportsController,
+  ],
+  providers: [
+    ActivityQueryService,
+    ActivityCommandService,
+    AttendanceService,
+    ActivityReportService,
+    ActivityReminderService,
+    DriveAdministrationService,
+  ],
+  exports: [
+    ActivityQueryService,
+    ActivityCommandService,
+    AttendanceService,
+    ActivityReportService,
+    ActivityReminderService,
+    DriveAdministrationService,
+  ],
 })
 export class ActivitiesModule {}
