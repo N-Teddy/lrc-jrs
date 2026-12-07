@@ -25,8 +25,8 @@ import {
 import {
   formatCameroonPhone,
   getCleanDigitsForWhatsApp,
-  getRoleDisplayInfo,
-} from '../../members/utils/member-ui.utils';
+} from '../../../shared/formatting';
+import { getRoleDisplayInfo } from '../../members/utils/member-ui.utils';
 
 interface AccountsDirectoryTableProps {
   members: IUser[];
@@ -151,11 +151,11 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
   }
 
   return (
-    <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs flex flex-col overflow-hidden">
+    <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs flex flex-col overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#faf2ee] border-b border-[#e8e1dd] text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <tr className="bg-surface-container-low border-b border-surface-container-highest text-[11px] font-bold text-outline uppercase tracking-wider">
               <th className="py-3.5 px-6">
                 {t('access:table.member') || 'Member'}
               </th>
@@ -176,7 +176,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#f4ece9] text-xs text-[#1e1b19]">
+          <tbody className="divide-y divide-surface-container text-xs text-on-surface">
             {members.map((m, index) => {
               const roleInfo = getRoleDisplayInfo(m.role);
               const formattedPhone = formatCameroonPhone(m.phoneNumber);
@@ -214,7 +214,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                       <div className="flex flex-col min-w-0">
                         <span
                           onClick={() => onViewMemberDetail(m.id)}
-                          className="font-bold text-[#1e1b19] truncate group-hover:text-[#b85028] transition-colors cursor-pointer"
+                          className="font-bold text-on-surface truncate group-hover:text-primary-container transition-colors cursor-pointer"
                         >
                           {m.fullName}
                         </span>
@@ -225,8 +225,8 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                   {/* 2. Login Credentials */}
                   <td className="py-3.5 px-6">
                     <div className="flex flex-col gap-0.5 font-mono">
-                      <div className="flex items-center gap-1.5 text-[#1e1b19]">
-                        <Phone size={13} className="text-[#8a726a] shrink-0" />
+                      <div className="flex items-center gap-1.5 text-on-surface">
+                        <Phone size={13} className="text-outline shrink-0" />
                         <span className="font-bold">{formattedPhone}</span>
                         {m.isWhatsappVerified && (
                           <a
@@ -234,14 +234,14 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                             target="_blank"
                             rel="noreferrer"
                             title="Verified WhatsApp Contact"
-                            className="p-0.5 rounded text-[#2c4e37] hover:opacity-85"
+                            className="p-0.5 rounded text-success-text hover:opacity-85"
                           >
                             <ChatCircleText size={14} weight="fill" />
                           </a>
                         )}
                       </div>
                       {m.email && (
-                        <div className="flex items-center gap-1.5 text-[11px] text-[#8a726a] font-sans">
+                        <div className="flex items-center gap-1.5 text-[11px] text-outline font-sans">
                           <EnvelopeSimple size={13} className="shrink-0" />
                           <span className="truncate">{m.email}</span>
                         </div>
@@ -261,14 +261,14 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                   {/* 4. Portal Status */}
                   <td className="py-3.5 px-6">
                     {isRevoked ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-bold bg-[#ffdad6] text-[#ba1a1a]">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#ba1a1a]" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-bold bg-error-container text-error">
+                        <span className="w-1.5 h-1.5 rounded-full bg-error" />
                         <span>
                           {t('access:table.suspended') || 'Suspended'}
                         </span>
                       </span>
                     ) : isTempPassword ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-bold bg-[#fff8e1] text-[#b78103] border border-[#ffe082]">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-bold bg-warning-subtle text-[#b78103] border border-warning-border">
                         <ClockCountdown size={13} weight="bold" />
                         <span>
                           {t('access:table.mustChangePassword') ||
@@ -276,8 +276,8 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                         </span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-bold bg-[#c2e9ca] text-[#2c4e37]">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#486b52]" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-bold bg-secondary-container text-success-text">
+                        <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary" />
                         <span>{t('access:table.active') || 'Active'}</span>
                       </span>
                     )}
@@ -291,7 +291,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                           <span
                             key={tw.id}
                             title={tw.name}
-                            className="px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-bold bg-[#eef7f0] text-[#2c4e37] border border-[#c2e9ca] cursor-help"
+                            className="px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-bold bg-success-subtle text-success-text border border-secondary-container cursor-help"
                           >
                             {tw.code}
                           </span>
@@ -300,7 +300,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                     ) : (
                       <span
                         title={homeTown?.name || 'Home Hub'}
-                        className="px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-bold bg-[#faf2ee] text-[#57423b] border border-[#e8e1dd] cursor-help inline-block"
+                        className="px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-bold bg-surface-container-low text-on-surface-variant border border-surface-container-highest cursor-help inline-block"
                       >
                         {homeTown?.code || 'HUB'}
                       </span>
@@ -320,7 +320,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                           onClick={() =>
                             setOpenMenuId(openMenuId === m.id ? null : m.id)
                           }
-                          className="w-7 h-7 rounded-md text-[#8a726a] hover:text-[#b85028] hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <DotsThreeVertical size={16} weight="bold" />
                         </button>
@@ -331,7 +331,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                               openUpwards
                                 ? 'bottom-full mb-1.5 origin-bottom-right'
                                 : 'top-full mt-1 origin-top-right'
-                            } w-48 bg-white rounded-xl border border-[#e8e1dd] shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
+                            } w-48 bg-white rounded-xl border border-surface-container-highest shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
                           >
                             <button
                               type="button"
@@ -339,9 +339,9 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                 setOpenMenuId(null);
                                 onOpenManageAccess(m);
                               }}
-                              className="w-full px-3 py-2 text-left text-xs text-[#1e1b19] hover:bg-[#faf2ee] flex items-center gap-2 font-medium cursor-pointer"
+                              className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                             >
-                              <Key size={14} className="text-[#8a726a]" />
+                              <Key size={14} className="text-outline" />
                               <span>
                                 {isTempPassword
                                   ? t(
@@ -361,9 +361,9 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                 setOpenMenuId(null);
                                 onOpenScopeModal(m);
                               }}
-                              className="w-full px-3 py-2 text-left text-xs text-[#1e1b19] hover:bg-[#faf2ee] flex items-center gap-2 font-medium cursor-pointer"
+                              className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                             >
-                              <Globe size={14} className="text-[#8a726a]" />
+                              <Globe size={14} className="text-outline" />
                               <span>
                                 {t(
                                   'access:table.manageScopes',
@@ -379,7 +379,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                   setOpenMenuId(null);
                                   onOpenChangePc(m);
                                 }}
-                                className="w-full px-3 py-2 text-left text-xs text-[#b85028] hover:bg-[#fff2ee] flex items-center gap-2 font-medium cursor-pointer"
+                                className="w-full px-3 py-2 text-left text-xs text-primary-container hover:bg-on-primary-container flex items-center gap-2 font-medium cursor-pointer"
                               >
                                 <Crown size={14} weight="bold" />
                                 <span>Change Town PC</span>
@@ -392,9 +392,9 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                 setOpenMenuId(null);
                                 onViewMemberDetail(m.id);
                               }}
-                              className="w-full px-3 py-2 text-left text-xs text-[#1e1b19] hover:bg-[#faf2ee] flex items-center gap-2 font-medium cursor-pointer"
+                              className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                             >
-                              <User size={14} className="text-[#8a726a]" />
+                              <User size={14} className="text-outline" />
                               <span>
                                 {t('members:table.viewProfile', 'View Profile')}
                               </span>
@@ -402,7 +402,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
 
                             {isCurrentUserAp && (
                               <>
-                                <div className="my-1 border-t border-[#f4ece9]" />
+                                <div className="my-1 border-t border-surface-container" />
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -411,8 +411,8 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                   }}
                                   className={`w-full px-3 py-2 text-left text-xs flex items-center gap-2 font-medium cursor-pointer ${
                                     !isRevoked
-                                      ? 'text-[#ba1a1a] hover:bg-[#ffdad6]/40'
-                                      : 'text-[#2c4e37] hover:bg-[#c2e9ca]/40'
+                                      ? 'text-error hover:bg-error-container/40'
+                                      : 'text-success-text hover:bg-secondary-container/40'
                                   }`}
                                 >
                                   <Prohibit size={14} weight="bold" />
@@ -444,7 +444,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
 
       {/* Pagination Footer */}
       {totalPages > 1 && (
-        <div className="p-4 bg-white border-t border-[#e8e1dd] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8a726a]">
+        <div className="p-4 bg-white border-t border-surface-container-highest flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-outline">
           <div>
             {t('common:showingAccounts', { count: members.length, total }) ||
               `Showing ${members.length} of ${total} registered members`}

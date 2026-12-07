@@ -7,6 +7,7 @@ import {
   ShieldCheck,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { chartColors, colors } from '../../../constants/colors';
 
 interface OperationalAlertsFeedCardProps {
   alerts: IOperationalAlerts;
@@ -30,7 +31,11 @@ export const OperationalAlertsFeedCard: React.FC<
   );
 
   const gaugeColor =
-    healthScore >= 80 ? '#486b52' : healthScore >= 50 ? '#e65100' : '#b85028';
+    healthScore >= 80
+      ? colors.secondary
+      : healthScore >= 50
+        ? chartColors.deepOrange
+        : colors.primary;
 
   // Semi-circle arc geometry (radius = 36 => arc length = PI * 36 ~ 113.1)
   const arcRadius = 36;
@@ -38,29 +43,29 @@ export const OperationalAlertsFeedCard: React.FC<
   const arcOffset = arcLength - (healthScore / 100) * arcLength;
 
   return (
-    <div className="bg-white rounded-2xl border border-[#e8e1dd] shadow-xs p-5 flex flex-col justify-between transition-all hover:border-[#cfc4be]">
+    <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#f4ece9]">
+      <div className="flex items-center justify-between pb-3 border-b border-surface-container">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#fff2ee] text-[#b85028] flex items-center justify-center border border-[#ffdbcf]">
+          <div className="w-8 h-8 rounded-lg bg-on-primary-container text-primary-container flex items-center justify-center border border-peach-container">
             <BellSimpleRinging size={18} weight="duotone" />
           </div>
           <div>
-            <h3 className="font-bold text-xs text-[#1e1b19]">
+            <h3 className="font-bold text-xs text-on-surface">
               Alertes & Santé Opérationnelle
             </h3>
-            <p className="text-[11px] text-[#8a726a]">
+            <p className="text-[11px] text-outline">
               Actions administratives & Mobilité
             </p>
           </div>
         </div>
 
         {totalAlertsCount > 0 ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ffdad4] text-[#9f2f23] text-[10px] font-bold border border-[#ffb59c]">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-tertiary text-[10px] font-bold border border-peach-border-strong">
             {totalAlertsCount} à traiter
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#edf3ee] text-[#486b52] text-[10px] font-bold border border-[#c2e9ca]">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-secondary-subtle text-brand-secondary text-[10px] font-bold border border-secondary-container">
             À jour
           </span>
         )}
@@ -68,9 +73,9 @@ export const OperationalAlertsFeedCard: React.FC<
 
       <div className="py-3 flex flex-col gap-4 flex-1">
         {/* Visual Diagram: Semi-Circular Operational Health Meter */}
-        <div className="p-3 rounded-sm bg-gradient-to-r from-[#faf2ee]/70 via-white to-[#faf2ee]/70 border border-[#e8e1dd] flex items-center justify-between gap-3">
+        <div className="p-3 rounded-sm bg-gradient-to-r from-surface-container-low/70 via-white to-surface-container-low/70 border border-surface-container-highest flex items-center justify-between gap-3">
           <div className="flex flex-col">
-            <span className="text-[10px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
               Indice de Conformité
             </span>
             <div className="flex items-baseline gap-1.5 mt-0.5">
@@ -80,7 +85,7 @@ export const OperationalAlertsFeedCard: React.FC<
               >
                 {healthScore}%
               </span>
-              <span className="text-[11px] font-semibold text-[#57423b]">
+              <span className="text-[11px] font-semibold text-on-surface-variant">
                 {healthScore >= 80
                   ? 'Excellente tenue'
                   : healthScore >= 50
@@ -88,7 +93,7 @@ export const OperationalAlertsFeedCard: React.FC<
                     : 'Vérifications requises'}
               </span>
             </div>
-            <p className="text-[10px] text-[#8a726a] mt-1">
+            <p className="text-[10px] text-outline mt-1">
               {totalAlertsCount === 0
                 ? 'Tous les registres et rapports sont archivés.'
                 : `${totalAlertsCount} formalité(s) administrative(s) en attente.`}
@@ -102,7 +107,7 @@ export const OperationalAlertsFeedCard: React.FC<
               <path
                 d="M 14 50 A 36 36 0 0 1 86 50"
                 fill="none"
-                stroke="#e8e1dd"
+                stroke={colors.containerHighest}
                 strokeWidth="7"
                 strokeLinecap="round"
               />
@@ -127,19 +132,19 @@ export const OperationalAlertsFeedCard: React.FC<
           {alerts.pendingIntakesCount > 0 && (
             <div
               onClick={onNavigateToIntake}
-              className="p-2.5 rounded-sm bg-[#fff5f2] border border-[#ffb59c] flex items-center justify-between gap-2.5 cursor-pointer hover:bg-[#fff2ee] transition-colors"
+              className="p-2.5 rounded-sm bg-[#fff5f2] border border-peach-border-strong flex items-center justify-between gap-2.5 cursor-pointer hover:bg-on-primary-container transition-colors"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <ShieldCheck
                   size={16}
                   weight="fill"
-                  className="text-[#b85028] shrink-0"
+                  className="text-primary-container shrink-0"
                 />
-                <span className="text-xs font-bold text-[#1e1b19] truncate">
+                <span className="text-xs font-bold text-on-surface truncate">
                   Admissions en attente de validation
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded-sm bg-[#b85028] text-white text-[11px] font-bold shrink-0 font-mono">
+              <span className="px-2 py-0.5 rounded-sm bg-primary-container text-white text-[11px] font-bold shrink-0 font-mono">
                 {alerts.pendingIntakesCount}
               </span>
             </div>
@@ -147,18 +152,18 @@ export const OperationalAlertsFeedCard: React.FC<
 
           {/* Unsealed Attendance */}
           {alerts.unsealedAttendanceCount > 0 && (
-            <div className="p-2.5 rounded-sm bg-[#faf2ee] border border-[#e8e1dd] flex items-center justify-between gap-2.5">
+            <div className="p-2.5 rounded-sm bg-surface-container-low border border-surface-container-highest flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2 min-w-0">
                 <LockSimple
                   size={16}
                   weight="bold"
-                  className="text-[#8a726a] shrink-0"
+                  className="text-outline shrink-0"
                 />
-                <span className="text-xs text-[#57423b] truncate">
+                <span className="text-xs text-on-surface-variant truncate">
                   Registres de présence non scellés
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded-sm bg-[#f4ece9] text-[#57423b] text-[11px] font-bold shrink-0 font-mono">
+              <span className="px-2 py-0.5 rounded-sm bg-surface-container text-on-surface-variant text-[11px] font-bold shrink-0 font-mono">
                 {alerts.unsealedAttendanceCount}
               </span>
             </div>
@@ -166,18 +171,18 @@ export const OperationalAlertsFeedCard: React.FC<
 
           {/* Missing Drive Reports */}
           {alerts.missingReportsCount > 0 && (
-            <div className="p-2.5 rounded-sm bg-[#faf2ee] border border-[#e8e1dd] flex items-center justify-between gap-2.5">
+            <div className="p-2.5 rounded-sm bg-surface-container-low border border-surface-container-highest flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2 min-w-0">
                 <FileText
                   size={16}
                   weight="bold"
-                  className="text-[#8a726a] shrink-0"
+                  className="text-outline shrink-0"
                 />
-                <span className="text-xs text-[#57423b] truncate">
+                <span className="text-xs text-on-surface-variant truncate">
                   Rapports Drive en attente de dépôt
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded-sm bg-[#f4ece9] text-[#57423b] text-[11px] font-bold shrink-0 font-mono">
+              <span className="px-2 py-0.5 rounded-sm bg-surface-container text-on-surface-variant text-[11px] font-bold shrink-0 font-mono">
                 {alerts.missingReportsCount}
               </span>
             </div>
@@ -185,14 +190,14 @@ export const OperationalAlertsFeedCard: React.FC<
         </div>
 
         {/* Recent Transfers Sub-section with Clean Town Badges */}
-        <div className="pt-2 border-t border-[#f4ece9] flex flex-col gap-2">
-          <div className="flex items-center justify-between text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+        <div className="pt-2 border-t border-surface-container flex flex-col gap-2">
+          <div className="flex items-center justify-between text-[11px] font-bold text-outline uppercase tracking-wider">
             <span>Derniers Transferts</span>
             {onNavigateToTransfers && (
               <button
                 type="button"
                 onClick={onNavigateToTransfers}
-                className="text-[#b85028] hover:underline normal-case cursor-pointer text-xs"
+                className="text-primary-container hover:underline normal-case cursor-pointer text-xs"
               >
                 Gérer
               </button>
@@ -200,7 +205,7 @@ export const OperationalAlertsFeedCard: React.FC<
           </div>
 
           {transfers.length === 0 ? (
-            <p className="text-xs text-[#8a726a] italic py-1">
+            <p className="text-xs text-outline italic py-1">
               Aucun transfert récent entre paroisses.
             </p>
           ) : (
@@ -216,27 +221,27 @@ export const OperationalAlertsFeedCard: React.FC<
               return (
                 <div
                   key={t.id}
-                  className="flex items-center justify-between gap-2 text-xs text-[#57423b] p-1.5 rounded-lg hover:bg-[#faf2ee] transition-colors"
+                  className="flex items-center justify-between gap-2 text-xs text-on-surface-variant p-1.5 rounded-lg hover:bg-surface-container-low transition-colors"
                 >
                   <div className="flex items-center gap-1.5 min-w-0 flex-1 truncate">
                     <ArrowsLeftRight
                       size={13}
-                      className="text-[#8a726a] shrink-0"
+                      className="text-outline shrink-0"
                     />
-                    <span className="font-bold text-[#1e1b19] truncate">
+                    <span className="font-bold text-on-surface truncate">
                       {t.memberName}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 text-[10px] font-semibold shrink-0">
                     <span
-                      className="bg-[#f4ece9] px-2 py-0.5 rounded-md text-[#57423b] truncate max-w-[80px]"
+                      className="bg-surface-container px-2 py-0.5 rounded-md text-on-surface-variant truncate max-w-[80px]"
                       title={cleanFrom}
                     >
                       {cleanFrom}
                     </span>
-                    <span className="text-[#8a726a]">→</span>
+                    <span className="text-outline">→</span>
                     <span
-                      className="bg-[#fff2ee] text-[#b85028] px-2 py-0.5 rounded-md font-bold truncate max-w-[80px]"
+                      className="bg-on-primary-container text-primary-container px-2 py-0.5 rounded-md font-bold truncate max-w-[80px]"
                       title={cleanTo}
                     >
                       {cleanTo}
@@ -250,9 +255,9 @@ export const OperationalAlertsFeedCard: React.FC<
       </div>
 
       {/* Footer */}
-      <div className="pt-2.5 border-t border-[#f4ece9] flex items-center justify-between text-[11px] text-[#8a726a]">
+      <div className="pt-2.5 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
         <span>Coordination paroissiale</span>
-        <span className="font-semibold text-[#b85028]">
+        <span className="font-semibold text-primary-container">
           Vérifications actives
         </span>
       </div>

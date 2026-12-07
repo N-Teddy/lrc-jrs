@@ -12,11 +12,12 @@ import type React from 'react';
 import { useEffect, useState } from 'react';
 import { AppCrashFallback } from '../../../components';
 import { desktopConfig } from '../../../config';
+import { ActivitySubTab, MemberSubTab } from '../../../constants/enums';
 import { APP_VERSION } from '../../../constants/version';
 import { ActivitiesFeature } from '../../activities';
 import { ChangePasswordModal } from '../../auth';
 import { DriveExplorerFeature } from '../../drive';
-import { type MemberSubTab, MembersFeature } from '../../members';
+import { MembersFeature } from '../../members';
 import { NotificationsFeature } from '../../notifications';
 import { TransfersFeature } from '../../transfers';
 import { useDashboardLayout } from '../hooks/use-dashboard-layout';
@@ -65,7 +66,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   } = useDashboardLayout();
 
   // Resource Navigation Deep-link States
-  const [memberSubTab, setMemberSubTab] = useState<MemberSubTab>('directory');
+  const [memberSubTab, setMemberSubTab] = useState<MemberSubTab>(
+    MemberSubTab.Directory,
+  );
   const [showDevErrorPreview, setShowDevErrorPreview] = useState(false);
   const [sessionDuration, setSessionDuration] = useState('0m');
 
@@ -83,13 +86,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   }, []);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [activitySubTab, setActivitySubTab] = useState<
-    | 'schedule'
-    | 'overview'
-    | 'attendance'
-    | 'report'
-    | 'history'
-    | 'audit-log'
-    | undefined
+    ActivitySubTab | undefined
   >(undefined);
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(
     null,
@@ -125,16 +122,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           resource.subTab === 'attendance' ||
           resource.entityType === 'ATTENDANCE'
         ) {
-          setActivitySubTab('attendance');
+          setActivitySubTab(ActivitySubTab.Attendance);
         } else if (
           resource.subTab === 'audit-log' ||
           resource.subTab === 'history'
         ) {
-          setActivitySubTab('history');
+          setActivitySubTab(ActivitySubTab.History);
         } else if (resource.subTab === 'report') {
-          setActivitySubTab('report');
+          setActivitySubTab(ActivitySubTab.Report);
         } else {
-          setActivitySubTab('overview');
+          setActivitySubTab(ActivitySubTab.Overview);
         }
         setActiveTab('activities');
         break;
@@ -142,16 +139,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       case 'MEMBER':
         setSelectedMemberId(resource.entityId || null);
         if (resource.subTab === 'access') {
-          setMemberSubTab('access');
+          setMemberSubTab(MemberSubTab.Access);
         } else {
-          setMemberSubTab('directory');
+          setMemberSubTab(MemberSubTab.Directory);
         }
         setActiveTab('members');
         break;
 
       case 'INTAKE':
         setSelectedMemberId(null);
-        setMemberSubTab('reviews');
+        setMemberSubTab(MemberSubTab.Reviews);
         setActiveTab('members');
         queryClient.invalidateQueries({
           queryKey: queryKeys.registrationLinks.all,
@@ -163,14 +160,14 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         break;
 
       case 'ACCESS':
-        setMemberSubTab('access');
+        setMemberSubTab(MemberSubTab.Access);
         setActiveTab('access');
         break;
 
       case 'REPORT':
         if (resource.entityId) {
           setSelectedActivityId(resource.entityId);
-          setActivitySubTab('report');
+          setActivitySubTab(ActivitySubTab.Report);
           setActiveTab('activities');
         } else {
           setActiveTab('reports');
@@ -187,7 +184,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#fff8f5] text-[#1e1b19]">
+    <div className="min-h-screen w-full bg-surface text-on-surface">
       {/* 1. Left Sidebar */}
       <Sidebar
         isCollapsed={isSidebarCollapsed}
@@ -218,7 +215,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         <div className="max-w-[1536px] mx-auto w-full p-4 sm:p-6 lg:p-8">
           {/* External Town Ambient Notification */}
           {!isViewingHomeTown && activeTown && (
-            <div className="mb-4 px-5 py-3 rounded-sm bg-[#fff8e1] border-2 border-[#ffe082] shadow-xs flex flex-wrap items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200 shrink-0">
+            <div className="mb-4 px-5 py-3 rounded-sm bg-warning-subtle border-2 border-warning-border shadow-xs flex flex-wrap items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200 shrink-0">
               <div className="flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-lg bg-[#ffecb3] border border-[#ffd54f] flex items-center justify-center text-[#b78103] shrink-0">
                   <Buildings size={22} weight="duotone" />
@@ -232,11 +229,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                       })}
                     </span>
                     {!canWrite ? (
-                      <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-[#ffe082] text-[#6d4c00]">
+                      <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-warning-border text-[#6d4c00]">
                         {t('dashboard:readOnlyView')}
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-[#c2e9ca] text-[#2c4e37]">
+                      <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-secondary-container text-success-text">
                         {t('dashboard:writeAccessBadge')}
                       </span>
                     )}
@@ -285,7 +282,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               />
             ) : activeTab === 'access' ? (
               <MembersFeature
-                initialSubTab="access"
+                initialSubTab={MemberSubTab.Access}
                 initialMemberId={selectedMemberId}
               />
             ) : activeTab === 'reports' ? (
@@ -305,20 +302,20 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
       {/* 4. Global Stationary Operations Footer (Style 1 - Tech & System Status) */}
       <footer
-        className={`fixed bottom-0 right-0 h-11 z-20 border-t border-[#e8e1dd] bg-white/80 backdrop-blur-md px-6 sm:px-8 transition-all duration-200 select-none flex items-center ${
+        className={`fixed bottom-0 right-0 h-11 z-20 border-t border-surface-container-highest bg-white/80 backdrop-blur-md px-6 sm:px-8 transition-all duration-200 select-none flex items-center ${
           isSidebarCollapsed ? 'left-[72px]' : 'left-[260px]'
         }`}
       >
-        <div className="w-full max-w-[1536px] mx-auto flex items-center justify-between gap-4 text-xs text-[#8a726a]">
+        <div className="w-full max-w-[1536px] mx-auto flex items-center justify-between gap-4 text-xs text-outline">
           {/* Left: Operational status with pulsing beacon connected to WebSocket */}
           <div className="flex items-center gap-2.5 shrink-0">
             {socketStatus === 'connected' ? (
               <>
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#486b52] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#486b52]" />
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-secondary opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-secondary" />
                 </span>
-                <span className="font-semibold text-[#1e1b19]">
+                <span className="font-semibold text-on-surface">
                   {t('dashboard:footer.operational', 'All Systems Operational')}
                 </span>
               </>
@@ -335,9 +332,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             ) : (
               <>
                 <span className="relative flex h-2 w-2">
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#8a726a]" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-outline" />
                 </span>
-                <span className="font-semibold text-[#8a726a]">
+                <span className="font-semibold text-outline">
                   {t('dashboard:footer.offline', 'Systems Offline')}
                 </span>
               </>
@@ -345,7 +342,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           </div>
 
           {/* Right: Build Metadata + Connected Session Duration */}
-          <div className="flex items-center gap-3 font-mono text-[11px] text-[#8a726a] shrink-0">
+          <div className="flex items-center gap-3 font-mono text-[11px] text-outline shrink-0">
             {desktopConfig.isDev && (
               <button
                 type="button"
@@ -357,13 +354,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 <span>DEV: Review Error Page</span>
               </button>
             )}
-            <span className="font-sans font-medium text-[#57423b]">
+            <span className="font-sans font-medium text-on-surface-variant">
               {t('dashboard:footer.connectedDuration', {
                 time: sessionDuration,
               })}
             </span>
-            <span className="text-[#8a726a]/60">•</span>
-            <span className="px-2 py-0.5 rounded-sm bg-[#faf2ee] border border-[#e8e1dd] text-[#57423b] font-bold">
+            <span className="text-outline/60">•</span>
+            <span className="px-2 py-0.5 rounded-sm bg-surface-container-low border border-surface-container-highest text-on-surface-variant font-bold">
               v{APP_VERSION}
             </span>
           </div>
@@ -386,7 +383,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
       {/* 6. Dev-Only Error Page Preview Overlay */}
       {showDevErrorPreview && (
-        <div className="fixed inset-0 z-50 bg-[#fff8f5] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-surface overflow-y-auto">
           <AppCrashFallback
             error={
               new Error(

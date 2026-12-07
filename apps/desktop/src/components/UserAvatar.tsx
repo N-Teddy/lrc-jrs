@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { UserAvatarSize } from '../constants/enums';
+import { getInitials } from '../shared/formatting';
 
-export type UserAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+export type { UserAvatarSize };
 
 export interface UserAvatarProps {
   avatarUrl?: string | null;
@@ -34,25 +36,14 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   const [imgError, setImgError] = useState(false);
 
   // Compute 2-letter initials
-  const initials =
-    fallbackText ||
-    (name
-      ? name
-          .trim()
-          .split(/\s+/)
-          .map((part) => part[0])
-          .filter(Boolean)
-          .slice(0, 2)
-          .join('')
-          .toUpperCase()
-      : '?');
+  const initials = fallbackText || getInitials(name);
 
   const sizeConfig = SIZE_CLASSES[size] || SIZE_CLASSES.md;
   const showImage = Boolean(avatarUrl) && !imgError;
 
   return (
     <div
-      className={`relative shrink-0 flex items-center justify-center overflow-hidden border border-[#e8e1dd] bg-[#faf2ee] text-[#b85028] font-bold select-none ${sizeConfig.container} ${className}`}
+      className={`relative shrink-0 flex items-center justify-center overflow-hidden border border-surface-container-highest bg-surface-container-low text-primary-container font-bold select-none ${sizeConfig.container} ${className}`}
     >
       {showImage ? (
         <img

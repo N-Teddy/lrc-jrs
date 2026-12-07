@@ -158,24 +158,24 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#23201e]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-text-primary/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[680px] my-auto bg-white rounded-xl border border-[#e8e1dd] shadow-2xl flex flex-col overflow-hidden"
+        className="relative w-full max-w-[680px] my-auto bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-6 pb-4 flex items-start justify-between border-b border-[#f4ece9]">
+        <div className="p-6 pb-4 flex items-start justify-between border-b border-surface-container">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-lg bg-[#fff2ee] border border-[#ffdbcf] flex items-center justify-center text-[#b85028] shrink-0">
+            <div className="w-11 h-11 rounded-lg bg-on-primary-container border border-peach-container flex items-center justify-center text-primary-container shrink-0">
               <IdentificationBadge size={24} weight="duotone" />
             </div>
             <div className="flex flex-col">
-              <h2 className="text-lg font-bold text-[#1e1b19]">
+              <h2 className="text-lg font-bold text-on-surface">
                 {t('members:modal.registerTitle')}
               </h2>
-              <p className="text-xs text-[#8a726a]">
+              <p className="text-xs text-outline">
                 {t('members:modal.registerSubtitle', { hub: activeTownName })}
               </p>
             </div>
@@ -183,7 +183,7 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-[#faf2ee] hover:bg-[#f4ece9] border border-[#e8e1dd] flex items-center justify-center text-[#8a726a] hover:text-[#1e1b19] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -195,7 +195,7 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
           className="p-6 flex flex-col gap-4 max-h-[calc(88vh-110px)] overflow-y-auto"
         >
           {errorMsg && (
-            <div className="p-3.5 rounded-lg bg-[#ffdad6] border border-[#ffb4a8] text-[#ba1a1a] text-xs font-semibold flex items-center gap-2">
+            <div className="p-3.5 rounded-lg bg-error-container border border-peach-border text-error text-xs font-semibold flex items-center gap-2">
               <Warning size={18} className="shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -215,13 +215,13 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#b85028]" />
-                <span className="text-xs font-bold text-[#8a726a] uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-primary-container" />
+                <span className="text-xs font-bold text-outline uppercase tracking-wider">
                   {t('members:modal.sectionRole')}
                 </span>
               </div>
-              <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-sm bg-[#faf2ee] border border-[#e8e1dd] text-[11px] font-bold text-[#57423b]">
-                <MapPin size={12} className="text-[#b85028]" />
+              <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-sm bg-surface-container-low border border-surface-container-highest text-[11px] font-bold text-on-surface-variant">
+                <MapPin size={12} className="text-primary-container" />
                 <span>
                   {activeTownName} ({activeTownCode})
                 </span>
@@ -233,12 +233,12 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
               <label
                 className={`p-3.5 rounded-lg border cursor-pointer transition-all flex flex-col justify-between ${
                   formData.role === UserRole.MEMBER
-                    ? 'bg-[#fff2ee] border-[#b85028] shadow-xs'
-                    : 'bg-[#faf2ee] border-[#e8e1dd] hover:bg-[#f4ece9]'
+                    ? 'bg-on-primary-container border-primary-container shadow-xs'
+                    : 'bg-surface-container-low border-surface-container-highest hover:bg-surface-container'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-[#1e1b19]">
+                  <span className="text-xs font-bold text-on-surface">
                     JR Member
                   </span>
                   <input
@@ -247,10 +247,10 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
                     value={UserRole.MEMBER}
                     checked={formData.role === UserRole.MEMBER}
                     onChange={() => handleFieldChange('role', UserRole.MEMBER)}
-                    className="accent-[#b85028]"
+                    className="accent-primary-container"
                   />
                 </div>
-                <p className="text-[11px] text-[#57423b] leading-tight">
+                <p className="text-[11px] text-on-surface-variant leading-tight">
                   {t('members:modal.jrMemberDesc')}
                 </p>
               </label>
@@ -259,17 +259,19 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
               <label
                 className={`p-3.5 rounded-lg border transition-all flex flex-col justify-between ${
                   isPcQuotaFull
-                    ? 'opacity-60 bg-[#faf2ee] border-[#e8e1dd] cursor-not-allowed'
+                    ? 'opacity-60 bg-surface-container-low border-surface-container-highest cursor-not-allowed'
                     : formData.role === UserRole.PC
-                      ? 'bg-[#fff2ee] border-[#b85028] shadow-xs cursor-pointer'
-                      : 'bg-[#faf2ee] border-[#e8e1dd] hover:bg-[#f4ece9] cursor-pointer'
+                      ? 'bg-on-primary-container border-primary-container shadow-xs cursor-pointer'
+                      : 'bg-surface-container-low border-surface-container-highest hover:bg-surface-container cursor-pointer'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-[#1e1b19]">PC</span>
+                    <span className="text-xs font-bold text-on-surface">
+                      PC
+                    </span>
                     {isPcQuotaFull && (
-                      <span className="px-1.5 py-0.2 rounded bg-[#ffdbcf] text-[#812901] text-[9px] font-bold">
+                      <span className="px-1.5 py-0.2 rounded bg-peach-container text-on-peach-container text-[9px] font-bold">
                         Full
                       </span>
                     )}
@@ -281,10 +283,10 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
                     disabled={isPcQuotaFull}
                     checked={formData.role === UserRole.PC}
                     onChange={() => handleFieldChange('role', UserRole.PC)}
-                    className="accent-[#b85028]"
+                    className="accent-primary-container"
                   />
                 </div>
-                <p className="text-[11px] text-[#57423b] leading-tight">
+                <p className="text-[11px] text-on-surface-variant leading-tight">
                   {isPcQuotaFull
                     ? t('members:modal.quotaAlert')
                     : t('members:modal.pcDesc')}
@@ -294,20 +296,20 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
           </div>
 
           {/* SECTION 3: PORTAL ACCESS & CREDENTIALS */}
-          <div className="p-3.5 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] flex flex-col gap-2">
+          <div className="p-3.5 rounded-lg bg-surface-container-low border border-surface-container-highest flex flex-col gap-2">
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={hasAppAccess}
                 onChange={(e) => setHasAppAccess(e.target.checked)}
-                className="mt-0.5 accent-[#b85028] w-4 h-4 rounded"
+                className="mt-0.5 accent-primary-container w-4 h-4 rounded"
               />
               <div className="flex flex-col">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#1e1b19]">
-                  <Key size={14} className="text-[#b85028]" />
+                <div className="flex items-center gap-1.5 text-xs font-bold text-on-surface">
+                  <Key size={14} className="text-primary-container" />
                   <span>{t('members:modal.sectionAccess')}</span>
                 </div>
-                <p className="text-[11px] text-[#57423b] mt-0.5 leading-relaxed">
+                <p className="text-[11px] text-on-surface-variant mt-0.5 leading-relaxed">
                   {t('members:modal.accessHelper')}
                 </p>
               </div>
@@ -315,19 +317,19 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
           </div>
 
           {/* Submit / Cancel Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#f4ece9]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-surface-container">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-md border border-[#e8e1dd] text-xs font-bold text-[#57423b] hover:bg-[#faf2ee] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-md border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"
             >
               {t('common:cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 bg-[#b85028] hover:bg-[#a44520] text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer flex items-center gap-2"
+              className="px-5 py-2 bg-primary-container hover:bg-brand-primary-hover text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer flex items-center gap-2"
             >
               {isSubmitting ? (
                 <span>{t('members:modal.submitting')}</span>

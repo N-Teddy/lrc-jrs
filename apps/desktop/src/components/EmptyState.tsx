@@ -50,9 +50,10 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     resolvedSize === 'sm' ? 'py-8 px-4' : 'py-12 sm:py-16 px-4';
 
   const badgeStyles = {
-    sage: 'bg-[#c2e9ca]/50 text-[#2c4e37] border-[#a9d0b2]',
-    terracotta: 'bg-[#ffdacf]/60 text-[#983912] border-[#f4c6b8]',
-    neutral: 'bg-white/80 text-[#57423b] border-[#e8e1dd]',
+    sage: 'bg-secondary-container/50 text-success-text border-success-border',
+    terracotta: 'bg-[#ffdacf]/60 text-primary border-[#f4c6b8]',
+    neutral:
+      'bg-white/80 text-on-surface-variant border-surface-container-highest',
   };
 
   return (
@@ -79,12 +80,12 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           />
         </div>
       ) : icon ? (
-        <div className="w-16 h-16 rounded-sm bg-white border border-[#e8e1dd] flex items-center justify-center text-[#b85028] mb-5 shadow-xs">
+        <div className="w-16 h-16 rounded-sm bg-white border border-surface-container-highest flex items-center justify-center text-primary-container mb-5 shadow-xs">
           {icon}
         </div>
       ) : null}
 
-      <h3 className="text-base sm:text-xl font-bold text-[#1e1b19] tracking-tight mb-1.5 max-w-lg text-balance">
+      <h3 className="text-base sm:text-xl font-bold text-on-surface tracking-tight mb-1.5 max-w-lg text-balance">
         {title}
       </h3>
 
@@ -100,7 +101,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             <button
               type="button"
               onClick={primaryAction.onClick}
-              className="px-5 py-2.5 rounded-sm bg-[#b85028] hover:bg-[#a44520] active:scale-[0.98] text-white text-xs sm:text-sm font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 rounded-sm bg-primary-container hover:bg-brand-primary-hover active:scale-[0.98] text-white text-xs sm:text-sm font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer"
             >
               {primaryAction.icon}
               <span>{primaryAction.label}</span>
@@ -111,7 +112,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             <button
               type="button"
               onClick={secondaryAction.onClick}
-              className="px-5 py-2.5 rounded-sm bg-white hover:bg-[#faf2ee] active:scale-[0.98] text-[#57423b] hover:text-[#1e1b19] text-xs sm:text-sm font-bold transition-all border border-[#e8e1dd] shadow-2xs flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 rounded-sm bg-white hover:bg-surface-container-low active:scale-[0.98] text-on-surface-variant hover:text-on-surface text-xs sm:text-sm font-bold transition-all border border-surface-container-highest shadow-2xs flex items-center gap-2 cursor-pointer"
             >
               {secondaryAction.icon}
               <span>{secondaryAction.label}</span>

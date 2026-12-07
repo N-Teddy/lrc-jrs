@@ -25,10 +25,8 @@ import {
   type SelectOption,
   UserAvatar,
 } from '../../../components';
-import {
-  calculateAge,
-  formatCameroonPhone,
-} from '../../members/utils/member-ui.utils';
+import { formatCameroonPhone } from '../../../shared/formatting';
+import { calculateAge } from '../../members/utils/member-ui.utils';
 
 interface ChangeTownPcModalProps {
   isOpen: boolean;
@@ -183,24 +181,24 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#1e1b19]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white rounded-xl border border-[#e8e1dd] shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+        className="w-full max-w-2xl bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-6 border-b border-[#f4ece9] flex items-start justify-between shrink-0">
+        <div className="p-6 border-b border-surface-container flex items-start justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-lg bg-[#fff2ee] border border-[#ffdbcf] text-[#b85028] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-lg bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center shrink-0">
               <Crown size={24} weight="duotone" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#1e1b19]">
+              <h2 className="text-base font-bold text-on-surface">
                 Transition Town PC Leadership
               </h2>
-              <p className="text-xs text-[#8a726a] mt-0.5">
+              <p className="text-xs text-outline mt-0.5">
                 Appoint a new Program Coordinator and adjust the outgoing
                 coordinator's permissions.
               </p>
@@ -209,7 +207,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] border border-[#e8e1dd] flex items-center justify-center text-[#8a726a] hover:text-[#1e1b19] cursor-pointer"
+            className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -224,7 +222,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="target-town-select"
-              className="text-xs font-bold text-[#57423b]"
+              className="text-xs font-bold text-on-surface-variant"
             >
               Community Hub / Town
             </label>
@@ -244,9 +242,9 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                 className="w-full"
               />
             ) : (
-              <div className="p-2.5 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] text-xs font-bold text-[#1e1b19] flex items-center justify-between">
+              <div className="p-2.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface flex items-center justify-between">
                 <span>{currentTown?.name || 'Current Town'}</span>
-                <span className="font-mono text-[10px] text-[#8a726a]">
+                <span className="font-mono text-[10px] text-outline">
                   {currentTown?.code}
                 </span>
               </div>
@@ -254,19 +252,19 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
           </div>
 
           {/* 1. Outgoing PC Selection */}
-          <div className="p-4 rounded-xl bg-[#faf2ee] border border-[#e8e1dd] flex flex-col gap-3">
+          <div className="p-4 rounded-xl bg-surface-container-low border border-surface-container-highest flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider flex items-center gap-1.5">
-                <ArrowsLeftRight size={14} className="text-[#b85028]" />
+              <span className="text-[11px] font-bold text-outline uppercase tracking-wider flex items-center gap-1.5">
+                <ArrowsLeftRight size={14} className="text-primary-container" />
                 Outgoing Coordinator (Stepping Down)
               </span>
-              <span className="text-[11px] text-[#8a726a]">
+              <span className="text-[11px] text-outline">
                 Active PCs: {activePcs.length} / 2
               </span>
             </div>
 
             {activePcs.length === 0 ? (
-              <p className="text-xs text-[#8a726a] italic py-1">
+              <p className="text-xs text-outline italic py-1">
                 This town currently has no active Contact Persons. You can
                 appoint one directly.
               </p>
@@ -285,45 +283,45 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
 
                 {/* Disposition Radio Options */}
                 {outgoingPcId && (
-                  <div className="flex flex-col gap-2 mt-2 pt-2 border-t border-[#e8e1dd]">
-                    <span className="text-xs font-bold text-[#57423b]">
+                  <div className="flex flex-col gap-2 mt-2 pt-2 border-t border-surface-container-highest">
+                    <span className="text-xs font-bold text-on-surface-variant">
                       Action for Outgoing PC ({outgoingMember?.fullName}):
                     </span>
 
-                    <label className="flex items-start gap-2.5 p-2.5 rounded-lg border border-[#e8e1dd] bg-white hover:bg-[#fff8f5] transition-colors cursor-pointer">
+                    <label className="flex items-start gap-2.5 p-2.5 rounded-lg border border-surface-container-highest bg-white hover:bg-surface transition-colors cursor-pointer">
                       <input
                         type="radio"
                         name="outgoing-disposition"
                         checked={disposition === 'demote_to_member'}
                         onChange={() => setDisposition('demote_to_member')}
-                        className="mt-0.5 text-[#b85028] focus:ring-[#b85028]"
+                        className="mt-0.5 text-primary-container focus:ring-primary-container"
                       />
                       <div className="flex flex-col">
-                        <span className="text-xs font-bold text-[#1e1b19] flex items-center gap-1.5">
-                          <Users size={14} className="text-[#486b52]" />
+                        <span className="text-xs font-bold text-on-surface flex items-center gap-1.5">
+                          <Users size={14} className="text-brand-secondary" />
                           Demote to Regular Member (Keep App Access)
                         </span>
-                        <span className="text-[11px] text-[#8a726a] mt-0.5">
+                        <span className="text-[11px] text-outline mt-0.5">
                           Remains an active member of this town and keeps login
                           credentials to browse activities.
                         </span>
                       </div>
                     </label>
 
-                    <label className="flex items-start gap-2.5 p-2.5 rounded-lg border border-[#e8e1dd] bg-white hover:bg-[#fff8f5] transition-colors cursor-pointer">
+                    <label className="flex items-start gap-2.5 p-2.5 rounded-lg border border-surface-container-highest bg-white hover:bg-surface transition-colors cursor-pointer">
                       <input
                         type="radio"
                         name="outgoing-disposition"
                         checked={disposition === 'revoke_access'}
                         onChange={() => setDisposition('revoke_access')}
-                        className="mt-0.5 text-[#ba1a1a] focus:ring-[#ba1a1a]"
+                        className="mt-0.5 text-error focus:ring-error"
                       />
                       <div className="flex flex-col">
-                        <span className="text-xs font-bold text-[#ba1a1a] flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-error flex items-center gap-1.5">
                           <Prohibit size={14} />
                           Revoke App Access Completely
                         </span>
-                        <span className="text-[11px] text-[#8a726a] mt-0.5">
+                        <span className="text-[11px] text-outline mt-0.5">
                           Demotes to member and immediately suspends portal
                           login access and invalidates tokens.
                         </span>
@@ -336,13 +334,13 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
           </div>
 
           {/* 2. New PC Promotion (Redesigned with searchable candidate picker) */}
-          <div className="p-4 rounded-xl bg-white border border-[#e8e1dd] shadow-2xs flex flex-col gap-3">
+          <div className="p-4 rounded-xl bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider flex items-center gap-1.5">
-                <Crown size={14} className="text-[#b85028]" />
+              <span className="text-[11px] font-bold text-outline uppercase tracking-wider flex items-center gap-1.5">
+                <Crown size={14} className="text-primary-container" />
                 New Program Coordinator (To Appoint)
               </span>
-              <span className="text-[10px] font-bold text-[#486b52] bg-[#edf3ee] px-2 py-0.5 rounded-sm border border-[#c2e9ca]">
+              <span className="text-[10px] font-bold text-brand-secondary bg-brand-secondary-subtle px-2 py-0.5 rounded-sm border border-secondary-container">
                 Eligible Age: 18 - 30 yrs
               </span>
             </div>
@@ -351,20 +349,20 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
             <div className="relative flex items-center">
               <MagnifyingGlass
                 size={15}
-                className="absolute left-3 text-[#8a726a] pointer-events-none"
+                className="absolute left-3 text-outline pointer-events-none"
               />
               <input
                 type="text"
                 value={candidateSearch}
                 onChange={(e) => setCandidateSearch(e.target.value)}
                 placeholder="Search eligible members by name or phone..."
-                className="w-full pl-8.5 pr-8 py-1.5 rounded-lg bg-[#faf2ee] focus:bg-white border border-[#e8e1dd] focus:border-[#b85028] focus:ring-2 focus:ring-[#b85028]/20 text-xs text-[#1e1b19] placeholder:text-[#8a726a] transition-all"
+                className="w-full pl-8.5 pr-8 py-1.5 rounded-lg bg-surface-container-low focus:bg-white border border-surface-container-highest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 text-xs text-on-surface placeholder:text-outline transition-all"
               />
               {candidateSearch && (
                 <button
                   type="button"
                   onClick={() => setCandidateSearch('')}
-                  className="absolute right-2.5 text-[#8a726a] hover:text-[#1e1b19] p-0.5 rounded cursor-pointer"
+                  className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 rounded cursor-pointer"
                 >
                   <X size={13} />
                 </button>
@@ -374,12 +372,12 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
             {/* Candidate Selection List (inline, prevents dropdown overflow) */}
             <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-1">
               {candidateMembers.length === 0 ? (
-                <div className="py-6 text-center text-xs text-[#8a726a]">
+                <div className="py-6 text-center text-xs text-outline">
                   No members aged 18-30 found in this hub eligible for
                   promotion.
                 </div>
               ) : filteredCandidates.length === 0 ? (
-                <div className="py-6 text-center text-xs text-[#8a726a]">
+                <div className="py-6 text-center text-xs text-outline">
                   No eligible candidates match "{candidateSearch}".
                 </div>
               ) : (
@@ -392,16 +390,16 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                       onClick={() => setNewPcId(member.id)}
                       className={`p-2.5 rounded-lg border flex items-center justify-between transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-[#fff8f5] border-[#b85028] shadow-2xs'
-                          : 'bg-white border-[#e8e1dd] hover:bg-[#faf2ee]'
+                          ? 'bg-surface border-primary-container shadow-2xs'
+                          : 'bg-white border-surface-container-highest hover:bg-surface-container-low'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
                           className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
                             isSelected
-                              ? 'bg-[#b85028] border-[#b85028] text-white'
-                              : 'border-[#cfc4be] bg-white'
+                              ? 'bg-primary-container border-primary-container text-white'
+                              : 'border-border-strong bg-white'
                           }`}
                         >
                           {isSelected && <Check size={10} weight="bold" />}
@@ -412,20 +410,20 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                           size="sm"
                         />
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-[#1e1b19] truncate">
+                          <div className="text-xs font-bold text-on-surface truncate">
                             {member.fullName}
                           </div>
-                          <div className="text-[11px] text-[#8a726a] font-mono">
+                          <div className="text-[11px] text-outline font-mono">
                             {formatCameroonPhone(member.phoneNumber)}
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-[#edf3ee] text-[#2c4e37] border border-[#c2e9ca]">
+                        <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-brand-secondary-subtle text-success-text border border-secondary-container">
                           {age ? `${age} yrs` : '18-30'}
                         </span>
                         {member.account?.hasAppAccess && (
-                          <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-semibold bg-[#faf2ee] text-[#57423b] border border-[#e8e1dd]">
+                          <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-semibold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
                             App Access
                           </span>
                         )}
@@ -438,7 +436,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
 
             {/* Selected Candidate Summary Preview */}
             {newPcMember && (
-              <div className="p-3 rounded-lg bg-[#fff8f5] border border-[#ffdbcf] flex items-center justify-between text-xs mt-1">
+              <div className="p-3 rounded-lg bg-surface border border-peach-container flex items-center justify-between text-xs mt-1">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <UserAvatar
                     avatarUrl={newPcMember.avatarUrl}
@@ -446,17 +444,17 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                     size="sm"
                   />
                   <div className="min-w-0">
-                    <span className="font-bold text-[#1e1b19] block truncate">
+                    <span className="font-bold text-on-surface block truncate">
                       {newPcMember.fullName}
                     </span>
-                    <span className="text-[11px] text-[#8a726a]">
+                    <span className="text-[11px] text-outline">
                       Age: {calculateAge(newPcMember.dateOfBirth) ?? '—'} •
                       Phone: {formatCameroonPhone(newPcMember.phoneNumber)}
                     </span>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-[#c2e9ca] text-[#2c4e37]">
+                  <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-secondary-container text-success-text">
                     Selected Candidate
                   </span>
                   <button
@@ -465,7 +463,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                       e.stopPropagation();
                       setNewPcId('');
                     }}
-                    className="p-1 rounded text-[#8a726a] hover:text-[#ba1a1a] cursor-pointer"
+                    className="p-1 rounded text-outline hover:text-error cursor-pointer"
                     title="Clear selection"
                   >
                     <X size={14} />
@@ -477,17 +475,20 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
 
           {/* Transition Summary Preview */}
           {newPcMember && (
-            <div className="p-3.5 rounded-lg bg-[#fff8f5] border border-[#ffdbcf] text-xs flex items-center justify-between gap-3 shrink-0">
+            <div className="p-3.5 rounded-lg bg-surface border border-peach-container text-xs flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="font-bold text-[#57423b] truncate">
+                <span className="font-bold text-on-surface-variant truncate">
                   {outgoingMember ? outgoingMember.fullName : 'Additional PC'}
                 </span>
-                <ArrowRight size={14} className="text-[#b85028] shrink-0" />
-                <span className="font-bold text-[#b85028] truncate">
+                <ArrowRight
+                  size={14}
+                  className="text-primary-container shrink-0"
+                />
+                <span className="font-bold text-primary-container truncate">
                   {newPcMember.fullName}
                 </span>
               </div>
-              <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-[#ffdbcf] text-[#812901] shrink-0">
+              <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-peach-container text-on-peach-container shrink-0">
                 {disposition === 'revoke_access' && outgoingMember
                   ? 'Access Revoked'
                   : 'Member Kept'}
@@ -496,18 +497,18 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
           )}
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#f4ece9] shrink-0">
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] border border-[#e8e1dd] text-xs font-bold text-[#57423b] cursor-pointer"
+              className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-xs font-bold text-on-surface-variant cursor-pointer"
             >
               {t('common:cancel')}
             </button>
             <button
               type="submit"
               disabled={changeTownPcMutation.isPending || !newPcId}
-              className="px-5 py-2 rounded-md bg-[#b85028] hover:bg-[#a44520] text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-2"
+              className="px-5 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-2"
             >
               {changeTownPcMutation.isPending ? (
                 <span>{t('common:loading')}</span>

@@ -2,6 +2,7 @@ import type { IAttendanceTrendPoint } from '@jrs/shared';
 import { ChartLineUp, Users } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
+import { colors } from '../../../constants/colors';
 
 interface AttendanceTrendCardProps {
   trend: IAttendanceTrendPoint[];
@@ -84,18 +85,18 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
   const hoveredPoint = hoveredIndex !== null ? trend[hoveredIndex] : null;
 
   return (
-    <div className="bg-white rounded-2xl border border-[#e8e1dd] shadow-xs p-5 flex flex-col justify-between transition-all hover:border-[#cfc4be]">
+    <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#f4ece9] gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-surface-container gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#edf3ee] text-[#486b52] flex items-center justify-center border border-[#c2e9ca]">
+          <div className="w-8 h-8 rounded-lg bg-brand-secondary-subtle text-brand-secondary flex items-center justify-center border border-secondary-container">
             <ChartLineUp size={18} weight="duotone" />
           </div>
           <div>
-            <h3 className="font-bold text-xs text-[#1e1b19]">
+            <h3 className="font-bold text-xs text-on-surface">
               Diagramme d'Évolution de la Fréquentation
             </h3>
-            <p className="text-[11px] text-[#8a726a]">
+            <p className="text-[11px] text-outline">
               Courbe d'assiduité continue • Membres & Invités
             </p>
           </div>
@@ -104,15 +105,19 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
         {/* Legend with Interactive indicators */}
         <div className="flex items-center gap-3 text-[11px]">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#486b52]" />
-            <span className="text-[#57423b] font-semibold">Membres</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-brand-secondary" />
+            <span className="text-on-surface-variant font-semibold">
+              Membres
+            </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-1.5 rounded-sm bg-[#b85028]" />
-            <span className="text-[#57423b] font-semibold">Invités</span>
+            <span className="w-2.5 h-1.5 rounded-sm bg-primary-container" />
+            <span className="text-on-surface-variant font-semibold">
+              Invités
+            </span>
           </div>
-          <span className="text-[#8a726a] hidden md:inline">•</span>
-          <span className="font-mono font-bold text-[#1e1b19] bg-[#faf2ee] px-2 py-0.5 rounded border border-[#e8e1dd] text-[10px] hidden md:inline">
+          <span className="text-outline hidden md:inline">•</span>
+          <span className="font-mono font-bold text-on-surface bg-surface-container-low px-2 py-0.5 rounded border border-surface-container-highest text-[10px] hidden md:inline">
             {totalRecorded} présences • {avgTurnout}% moy.
           </span>
         </div>
@@ -121,8 +126,8 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
       {/* SVG Interactive Spline Curve Chart Canvas */}
       <div className="relative py-2 flex-1 flex flex-col justify-center">
         {trend.length === 0 ? (
-          <div className="my-auto py-8 text-center text-xs text-[#8a726a] flex flex-col items-center justify-center gap-1.5">
-            <Users size={28} className="text-[#8a726a]/40" />
+          <div className="my-auto py-8 text-center text-xs text-outline flex flex-col items-center justify-center gap-1.5">
+            <Users size={28} className="text-outline/40" />
             <span>Aucune donnée d'assiduité sur cette période.</span>
           </div>
         ) : (
@@ -140,8 +145,16 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                   x2="0"
                   y2="1"
                 >
-                  <stop offset="0%" stopColor="#486b52" stopOpacity="0.25" />
-                  <stop offset="100%" stopColor="#486b52" stopOpacity="0.0" />
+                  <stop
+                    offset="0%"
+                    stopColor={colors.secondary}
+                    stopOpacity="0.25"
+                  />
+                  <stop
+                    offset="100%"
+                    stopColor={colors.secondary}
+                    stopOpacity="0.0"
+                  />
                 </linearGradient>
 
                 {/* Terracotta Guest Area Gradient */}
@@ -152,8 +165,16 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                   x2="0"
                   y2="1"
                 >
-                  <stop offset="0%" stopColor="#b85028" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#b85028" stopOpacity="0.0" />
+                  <stop
+                    offset="0%"
+                    stopColor={colors.primary}
+                    stopOpacity="0.18"
+                  />
+                  <stop
+                    offset="100%"
+                    stopColor={colors.primary}
+                    stopOpacity="0.0"
+                  />
                 </linearGradient>
               </defs>
 
@@ -163,7 +184,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                 y1={padTop}
                 x2={svgWidth - padRight}
                 y2={padTop}
-                stroke="#f4ece9"
+                stroke={colors.container}
                 strokeWidth="1"
                 strokeDasharray="4 4"
               />
@@ -172,7 +193,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                 y1={padTop + plotHeight / 2}
                 x2={svgWidth - padRight}
                 y2={padTop + plotHeight / 2}
-                stroke="#f4ece9"
+                stroke={colors.container}
                 strokeWidth="1"
                 strokeDasharray="4 4"
               />
@@ -181,7 +202,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                 y1={baselineY}
                 x2={svgWidth - padRight}
                 y2={baselineY}
-                stroke="#e8e1dd"
+                stroke={colors.containerHighest}
                 strokeWidth="1.2"
               />
 
@@ -190,7 +211,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                 x={padLeft - 8}
                 y={padTop + 4}
                 textAnchor="end"
-                className="text-[9px] font-mono fill-[#8a726a]"
+                className="text-[9px] font-mono fill-outline"
               >
                 {maxVal}
               </text>
@@ -198,7 +219,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                 x={padLeft - 8}
                 y={padTop + plotHeight / 2 + 3}
                 textAnchor="end"
-                className="text-[9px] font-mono fill-[#8a726a]"
+                className="text-[9px] font-mono fill-outline"
               >
                 {Math.round(maxVal / 2)}
               </text>
@@ -206,7 +227,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                 x={padLeft - 8}
                 y={baselineY + 3}
                 textAnchor="end"
-                className="text-[9px] font-mono fill-[#8a726a]"
+                className="text-[9px] font-mono fill-outline"
               >
                 0
               </text>
@@ -218,7 +239,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
               <path
                 d={memberCurvePath}
                 fill="none"
-                stroke="#486b52"
+                stroke={colors.secondary}
                 strokeWidth="2.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -228,7 +249,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
               <path
                 d={guestCurvePath}
                 fill="none"
-                stroke="#b85028"
+                stroke={colors.primary}
                 strokeWidth="2"
                 strokeDasharray="5 4"
                 strokeLinecap="round"
@@ -261,7 +282,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                         y1={padTop}
                         x2={pt.x}
                         y2={baselineY}
-                        stroke="#b85028"
+                        stroke={colors.primary}
                         strokeWidth="1.2"
                         strokeDasharray="3 3"
                         opacity="0.6"
@@ -273,8 +294,8 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                       cx={gPt.x}
                       cy={gPt.y}
                       r={isHovered ? 5.5 : 3.5}
-                      fill="#ffffff"
-                      stroke="#b85028"
+                      fill={colors.card}
+                      stroke={colors.primary}
                       strokeWidth={isHovered ? 2.5 : 2}
                       className="transition-all duration-150"
                     />
@@ -284,8 +305,8 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                       cx={pt.x}
                       cy={pt.y}
                       r={isHovered ? 6.5 : 4}
-                      fill="#ffffff"
-                      stroke="#486b52"
+                      fill={colors.card}
+                      stroke={colors.secondary}
                       strokeWidth={isHovered ? 3 : 2.5}
                       className="transition-all duration-150"
                     />
@@ -296,7 +317,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                       y={baselineY + 16}
                       textAnchor="middle"
                       className={`text-[10px] font-bold tracking-tight transition-colors ${
-                        isHovered ? 'fill-[#b85028]' : 'fill-[#8a726a]'
+                        isHovered ? 'fill-primary-container' : 'fill-outline'
                       }`}
                     >
                       {dateStr}
@@ -307,7 +328,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                       x={pt.x}
                       y={baselineY + 28}
                       textAnchor="middle"
-                      className="text-[9px] font-mono font-semibold fill-[#486b52]"
+                      className="text-[9px] font-mono font-semibold fill-brand-secondary"
                     >
                       {pt.point.turnoutRate}%
                     </text>
@@ -328,7 +349,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
             {/* Floating Interactive Tooltip */}
             {hoveredPoint && hoveredIndex !== null && (
               <div
-                className="absolute z-20 pointer-events-none bg-[#1e1b19] text-white p-2.5 rounded-sm shadow-xl text-xs w-48 animate-in fade-in zoom-in-95 duration-150 -translate-x-1/2 -top-6"
+                className="absolute z-20 pointer-events-none bg-on-surface text-white p-2.5 rounded-sm shadow-xl text-xs w-48 animate-in fade-in zoom-in-95 duration-150 -translate-x-1/2 -top-6"
                 style={{
                   left: `${(memberPoints[hoveredIndex].x / svgWidth) * 100}%`,
                 }}
@@ -338,8 +359,8 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                 </p>
                 <div className="mt-1.5 pt-1.5 border-t border-white/20 flex flex-col gap-0.5 text-[10px]">
                   <div className="flex justify-between items-center">
-                    <span className="flex items-center gap-1.5 text-[#a9d0b2]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#a9d0b2]" />
+                    <span className="flex items-center gap-1.5 text-success-border">
+                      <span className="w-1.5 h-1.5 rounded-full bg-success-border" />
                       <span>Membres :</span>
                     </span>
                     <span className="font-mono font-bold">
@@ -347,8 +368,8 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="flex items-center gap-1.5 text-[#ffb59c]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#ffb59c]" />
+                    <span className="flex items-center gap-1.5 text-peach-border-strong">
+                      <span className="w-1.5 h-1.5 rounded-full bg-peach-border-strong" />
                       <span>Invités :</span>
                     </span>
                     <span className="font-mono font-bold">
@@ -369,9 +390,9 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
       </div>
 
       {/* Footer */}
-      <div className="pt-2 border-t border-[#f4ece9] flex items-center justify-between text-[11px] text-[#8a726a]">
+      <div className="pt-2 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
         <span>Évolution sur les 5 dernières activités</span>
-        <span className="font-semibold text-[#486b52]">
+        <span className="font-semibold text-brand-secondary">
           Ligne pleine = Membres • Ligne pointillée = Invités
         </span>
       </div>

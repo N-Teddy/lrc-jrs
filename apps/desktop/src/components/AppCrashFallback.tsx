@@ -73,7 +73,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#fff8f5] flex flex-col items-center justify-center p-6 sm:p-10 select-none animate-in fade-in duration-300">
+    <div className="min-h-screen w-full bg-surface flex flex-col items-center justify-center p-6 sm:p-10 select-none animate-in fade-in duration-300">
       {/* Large Friendly Secular Crash Illustration */}
       <div className="relative flex items-center justify-center mb-2">
         <img
@@ -90,12 +90,12 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
       </div>
 
       {/* Main Heading */}
-      <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1e1b19] tracking-tight mb-2 text-center">
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight mb-2 text-center">
         {t('crash:title', 'Something went wrong')}
       </h1>
 
       {/* Short 1-Sentence Reassurance */}
-      <p className="text-xs sm:text-sm text-[#57423b] text-center max-w-md leading-relaxed mb-6 px-4">
+      <p className="text-xs sm:text-sm text-on-surface-variant text-center max-w-md leading-relaxed mb-6 px-4">
         {t(
           'crash:description',
           'The application encountered an unexpected runtime error. Your recorded data remains safe.',
@@ -107,7 +107,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
         <button
           type="button"
           onClick={handleReload}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#b85028] hover:bg-[#983912] text-white text-xs font-bold transition-all shadow-xs hover:shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-primary-container hover:bg-primary text-white text-xs font-bold transition-all shadow-xs hover:shadow-sm cursor-pointer"
         >
           <ArrowClockwise size={16} weight="bold" />
           <span>{t('crash:reload', 'Reload Application')}</span>
@@ -116,7 +116,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
         <button
           type="button"
           onClick={handleReturnHome}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-white hover:bg-[#faf2ee] text-[#1e1b19] border border-[#e8e1dd] text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-white hover:bg-surface-container-low text-on-surface border border-surface-container-highest text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer"
         >
           <House size={16} weight="bold" />
           <span>{t('crash:returnHome', 'Return to Sign-In')}</span>
@@ -128,7 +128,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
         <button
           type="button"
           onClick={() => setShowDetails((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 text-xs text-[#8a726a] hover:text-[#1e1b19] font-medium transition-colors cursor-pointer mb-2"
+          className="inline-flex items-center gap-1.5 text-xs text-outline hover:text-on-surface font-medium transition-colors cursor-pointer mb-2"
         >
           <span>
             {showDetails
@@ -143,15 +143,15 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
         </button>
 
         {showDetails && (
-          <div className="w-full bg-[#2a211d] text-[#faf2ee] rounded-sm p-4 border border-[#433027] shadow-md animate-in fade-in slide-in-from-top-2 duration-150">
-            <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#433027] text-[11px] text-[#ffdbcf]">
+          <div className="w-full bg-[#2a211d] text-surface-container-low rounded-sm p-4 border border-[#433027] shadow-md animate-in fade-in slide-in-from-top-2 duration-150">
+            <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#433027] text-[11px] text-peach-container">
               <span className="font-mono font-bold">
                 {error?.name || 'Error'}
               </span>
               <button
                 type="button"
                 onClick={handleCopyDiagnostics}
-                className="inline-flex items-center gap-1 text-[11px] text-[#ffb59c] hover:text-white transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] text-peach-border-strong hover:text-white transition-colors cursor-pointer"
               >
                 {copied ? (
                   <>
@@ -172,7 +172,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
                 )}
               </button>
             </div>
-            <pre className="text-[11px] font-mono text-[#e8e1dd] overflow-x-auto max-h-48 whitespace-pre-wrap select-text leading-relaxed">
+            <pre className="text-[11px] font-mono text-surface-container-highest overflow-x-auto max-h-48 whitespace-pre-wrap select-text leading-relaxed">
               {diagnosticText}
             </pre>
           </div>

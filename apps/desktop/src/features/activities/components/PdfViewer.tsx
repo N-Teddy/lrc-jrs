@@ -115,14 +115,14 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
 
   if (loadError) {
     return (
-      <div className="flex flex-col items-center justify-center p-8 text-center gap-3 bg-white rounded-xl border border-[#e8e1dd] max-w-md mx-auto my-12">
-        <div className="w-12 h-12 rounded-lg bg-[#ffdad6] text-[#ba1a1a] flex items-center justify-center">
+      <div className="flex flex-col items-center justify-center p-8 text-center gap-3 bg-white rounded-xl border border-surface-container-highest max-w-md mx-auto my-12">
+        <div className="w-12 h-12 rounded-lg bg-error-container text-error flex items-center justify-center">
           <WarningCircle size={24} weight="fill" />
         </div>
-        <h4 className="text-sm font-bold text-[#1e1b19]">
+        <h4 className="text-sm font-bold text-on-surface">
           Unable to render PDF document
         </h4>
-        <p className="text-xs text-[#8a726a]">{loadError}</p>
+        <p className="text-xs text-outline">{loadError}</p>
       </div>
     );
   }
@@ -133,7 +133,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
       className="relative w-full h-full flex flex-col bg-[#2a2624] overflow-hidden"
     >
       {/* Top Floating Control Bar */}
-      <div className="sticky top-0 z-20 px-4 py-2 bg-[#1e1b19]/90 backdrop-blur-md border-b border-white/10 flex items-center justify-between gap-3 text-white">
+      <div className="sticky top-0 z-20 px-4 py-2 bg-on-surface/90 backdrop-blur-md border-b border-white/10 flex items-center justify-between gap-3 text-white">
         {/* Page Navigation */}
         <div className="flex items-center gap-1.5">
           <button

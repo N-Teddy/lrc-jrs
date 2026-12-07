@@ -7,6 +7,7 @@ import {
   Users,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { chartColors } from '../../../constants/colors';
 
 interface GoalsTrackerCardProps {
   onAddGoal?: () => void;
@@ -24,7 +25,7 @@ export const GoalsTrackerCard: React.FC<GoalsTrackerCardProps> = ({
       unit: 'membres',
       category: 'Trimestre',
       icon: Users,
-      color: '#70C044',
+      color: chartColors.green,
     },
     {
       id: 'g2',
@@ -34,7 +35,7 @@ export const GoalsTrackerCard: React.FC<GoalsTrackerCardProps> = ({
       unit: 'présences',
       category: 'Trimestre',
       icon: ChatCenteredText,
-      color: '#3b82f6',
+      color: chartColors.blue,
     },
     {
       id: 'g3',
@@ -44,7 +45,7 @@ export const GoalsTrackerCard: React.FC<GoalsTrackerCardProps> = ({
       unit: 'actions',
       category: 'Annuel',
       icon: HandHeart,
-      color: '#f59e0b',
+      color: chartColors.amber,
     },
     {
       id: 'g4',
@@ -54,7 +55,7 @@ export const GoalsTrackerCard: React.FC<GoalsTrackerCardProps> = ({
       unit: 'validés',
       category: 'Annuel',
       icon: GraduationCap,
-      color: '#8b5cf6',
+      color: chartColors.violet,
     },
   ];
 

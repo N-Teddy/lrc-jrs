@@ -61,7 +61,7 @@ export const ActivityHistoryTimeline: React.FC<
   const renderTownList = (townIds?: string[]) => {
     if (!townIds || townIds.length === 0) {
       return (
-        <span className="text-[#8a726a] italic">
+        <span className="text-outline italic">
           {t('activities:audit.fields.none', 'None')}
         </span>
       );
@@ -74,7 +74,7 @@ export const ActivityHistoryTimeline: React.FC<
           return (
             <span
               key={id}
-              className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#faf2ee] border border-[#e8e1dd] text-[#57423b]"
+              className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container-low border border-surface-container-highest text-on-surface-variant"
             >
               {name}
             </span>
@@ -217,14 +217,14 @@ export const ActivityHistoryTimeline: React.FC<
         prev: prev.notes ? (
           <span className="italic">{prev.notes}</span>
         ) : (
-          <span className="text-[#8a726a] italic">
+          <span className="text-outline italic">
             {t('activities:audit.fields.none', 'None')}
           </span>
         ),
         current: next.notes ? (
           <span className="italic">{next.notes}</span>
         ) : (
-          <span className="text-[#8a726a] italic">
+          <span className="text-outline italic">
             {t('activities:audit.fields.none', 'None')}
           </span>
         ),
@@ -261,51 +261,51 @@ export const ActivityHistoryTimeline: React.FC<
   const getChangeTypeBadgeStyle = (changeType: string) => {
     switch (changeType) {
       case 'CANCELLED':
-        return 'bg-[#ffdad6] text-[#ba1a1a]';
+        return 'bg-error-container text-error';
       case 'REOPENED':
         return 'bg-[#d1e7d8] text-[#1c6536]';
       case 'RESCHEDULED':
-        return 'bg-[#ffdbcf] text-[#812901]';
+        return 'bg-peach-container text-on-peach-container';
       case 'LOCATION_CHANGED':
-        return 'bg-[#edf3ee] text-[#486b52]';
+        return 'bg-brand-secondary-subtle text-brand-secondary';
       case 'TYPE_CHANGED':
         return 'bg-[#e0eafc] text-[#2452a8]';
       case 'PARTICIPANTS_CHANGED':
         return 'bg-[#f6e8ff] text-[#6d259e]';
       default:
-        return 'bg-[#faf2ee] text-[#1e1b19]';
+        return 'bg-surface-container-low text-on-surface';
     }
   };
 
   const getTimelineIconColor = (changeType: string) => {
     switch (changeType) {
       case 'CANCELLED':
-        return 'bg-[#ba1a1a] text-white';
+        return 'bg-error text-white';
       case 'REOPENED':
         return 'bg-[#1c6536] text-white';
       case 'RESCHEDULED':
-        return 'bg-[#b85028] text-white';
+        return 'bg-primary-container text-white';
       case 'LOCATION_CHANGED':
-        return 'bg-[#486b52] text-white';
+        return 'bg-brand-secondary text-white';
       case 'TYPE_CHANGED':
         return 'bg-[#2452a8] text-white';
       case 'PARTICIPANTS_CHANGED':
         return 'bg-[#6d259e] text-white';
       default:
-        return 'bg-[#1e1b19] text-white';
+        return 'bg-on-surface text-white';
     }
   };
 
   return (
     <div className="flex flex-col gap-5 animate-in fade-in duration-150">
       {/* 1. Header Toolbar */}
-      <div className="bg-white rounded-lg border border-[#e8e1dd] shadow-2xs p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white rounded-lg border border-surface-container-highest shadow-2xs p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <h3 className="text-sm font-bold text-[#1e1b19] flex items-center gap-2">
+          <h3 className="text-sm font-bold text-on-surface flex items-center gap-2">
             <ClockCounterClockwise
               size={17}
               weight="bold"
-              className="text-[#b85028]"
+              className="text-primary-container"
             />
             <span>
               {t(
@@ -314,7 +314,7 @@ export const ActivityHistoryTimeline: React.FC<
               )}
             </span>
           </h3>
-          <p className="text-xs text-[#8a726a]">
+          <p className="text-xs text-outline">
             {t(
               'activities:audit.subtitle',
               'Trace complete modification baselines, reschedules, and hub roster changes.',
@@ -325,7 +325,7 @@ export const ActivityHistoryTimeline: React.FC<
 
       {/* 2. Timeline List View */}
       {history.length === 0 ? (
-        <div className="bg-white rounded-lg border border-[#e8e1dd] shadow-2xs p-8">
+        <div className="bg-white rounded-lg border border-surface-container-highest shadow-2xs p-8">
           <EmptyState
             size="md"
             imageSrc={emptyTimelineSvg}
@@ -355,22 +355,22 @@ export const ActivityHistoryTimeline: React.FC<
                     <ClockCounterClockwise size={14} weight="bold" />
                   </div>
                   {!isLast && (
-                    <div className="w-0.5 flex-1 bg-[#e8e1dd] my-1" />
+                    <div className="w-0.5 flex-1 bg-surface-container-highest my-1" />
                   )}
                 </div>
 
                 {/* Card Container */}
                 <div className="flex-1 pb-5">
-                  <div className="bg-white rounded-lg border border-[#e8e1dd] shadow-2xs p-4 sm:p-5 flex flex-col gap-3 hover:border-[#b85028]/40 transition-colors">
+                  <div className="bg-white rounded-lg border border-surface-container-highest shadow-2xs p-4 sm:p-5 flex flex-col gap-3 hover:border-primary-container/40 transition-colors">
                     {/* Entry Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-[#e8e1dd]/70">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-surface-container-highest/70">
                       <div className="flex items-center gap-2">
                         <span
                           className={`px-2 py-0.5 rounded-sm text-[11px] font-bold ${badgeStyle}`}
                         >
                           {log.changeType.replace(/_/g, ' ')}
                         </span>
-                        <span className="text-[11px] font-mono text-[#8a726a]">
+                        <span className="text-[11px] font-mono text-outline">
                           {t('activities:audit.revisionNumber', {
                             number: history.indexOf(log) + 1,
                             defaultValue: `Revision #${history.indexOf(log) + 1}`,
@@ -378,15 +378,15 @@ export const ActivityHistoryTimeline: React.FC<
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-xs text-[#8a726a]">
+                      <div className="flex items-center gap-1.5 text-xs text-outline">
                         <Clock size={14} weight="bold" />
                         <span>{new Date(log.changedAt).toLocaleString()}</span>
                       </div>
                     </div>
 
                     {/* Actor Banner */}
-                    <div className="flex items-center gap-2 bg-[#faf2ee] px-3 py-1.5 rounded-sm border border-[#e8e1dd]/60 text-xs">
-                      <div className="w-5 h-5 rounded-sm overflow-hidden bg-white border border-[#e8e1dd] shrink-0 flex items-center justify-center">
+                    <div className="flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-sm border border-surface-container-highest/60 text-xs">
+                      <div className="w-5 h-5 rounded-sm overflow-hidden bg-white border border-surface-container-highest shrink-0 flex items-center justify-center">
                         {log.changedByName ? (
                           <img
                             src={`https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(log.changedByName)}`}
@@ -397,11 +397,11 @@ export const ActivityHistoryTimeline: React.FC<
                           <User
                             size={13}
                             weight="bold"
-                            className="text-[#b85028]"
+                            className="text-primary-container"
                           />
                         )}
                       </div>
-                      <span className="font-semibold text-[#1e1b19]">
+                      <span className="font-semibold text-on-surface">
                         {t('activities:audit.modifiedBy', {
                           name: log.changedByName,
                           defaultValue: `Modified by: ${log.changedByName || 'Administrator'}`,
@@ -411,8 +411,8 @@ export const ActivityHistoryTimeline: React.FC<
 
                     {/* Documented Reason */}
                     {log.reason && (
-                      <div className="text-xs text-[#57423b] bg-white p-3 rounded-sm border border-[#e8e1dd] flex flex-col gap-1">
-                        <span className="font-bold text-[10px] uppercase tracking-wider text-[#8a726a]">
+                      <div className="text-xs text-on-surface-variant bg-white p-3 rounded-sm border border-surface-container-highest flex flex-col gap-1">
+                        <span className="font-bold text-[10px] uppercase tracking-wider text-outline">
                           {t(
                             'activities:audit.documentedReason',
                             'Documented Reason:',
@@ -427,8 +427,8 @@ export const ActivityHistoryTimeline: React.FC<
                       <div className="flex flex-col gap-2 pt-1">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                           {/* Previous State */}
-                          <div className="bg-[#faf2ee]/70 rounded-sm p-3 border border-[#e8e1dd] flex flex-col gap-2">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8a726a]">
+                          <div className="bg-surface-container-low/70 rounded-sm p-3 border border-surface-container-highest flex flex-col gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-outline">
                               {t(
                                 'activities:audit.previousState',
                                 'Previous State',
@@ -439,16 +439,16 @@ export const ActivityHistoryTimeline: React.FC<
                               return (
                                 <div
                                   key={`prev-${field.id}`}
-                                  className="flex flex-col gap-1 pb-1.5 border-b border-[#e8e1dd]/50 last:border-0 last:pb-0"
+                                  className="flex flex-col gap-1 pb-1.5 border-b border-surface-container-highest/50 last:border-0 last:pb-0"
                                 >
-                                  <span className="text-[10px] font-bold text-[#8a726a]">
+                                  <span className="text-[10px] font-bold text-outline">
                                     {field.label}
                                   </span>
-                                  <div className="flex items-center gap-1.5 text-[#57423b]">
+                                  <div className="flex items-center gap-1.5 text-on-surface-variant">
                                     <Icon
                                       size={13}
                                       weight="bold"
-                                      className="shrink-0 text-[#8a726a]"
+                                      className="shrink-0 text-outline"
                                     />
                                     <div className="line-through truncate">
                                       {field.prev}
@@ -460,8 +460,8 @@ export const ActivityHistoryTimeline: React.FC<
                           </div>
 
                           {/* New State */}
-                          <div className="bg-[#edf3ee]/60 rounded-sm p-3 border border-[#c2e9ca] flex flex-col gap-2">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#486b52]">
+                          <div className="bg-brand-secondary-subtle/60 rounded-sm p-3 border border-secondary-container flex flex-col gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-brand-secondary">
                               {t('activities:audit.newState', 'New State')}
                             </span>
                             {changedFields.map((field) => {
@@ -469,16 +469,16 @@ export const ActivityHistoryTimeline: React.FC<
                               return (
                                 <div
                                   key={`next-${field.id}`}
-                                  className="flex flex-col gap-1 pb-1.5 border-b border-[#c2e9ca]/50 last:border-0 last:pb-0"
+                                  className="flex flex-col gap-1 pb-1.5 border-b border-secondary-container/50 last:border-0 last:pb-0"
                                 >
-                                  <span className="text-[10px] font-bold text-[#486b52]">
+                                  <span className="text-[10px] font-bold text-brand-secondary">
                                     {field.label}
                                   </span>
-                                  <div className="flex items-center gap-1.5 text-[#2c4e37] font-semibold">
+                                  <div className="flex items-center gap-1.5 text-success-text font-semibold">
                                     <Icon
                                       size={13}
                                       weight="bold"
-                                      className="shrink-0 text-[#486b52]"
+                                      className="shrink-0 text-brand-secondary"
                                     />
                                     <div className="truncate">
                                       {field.current}

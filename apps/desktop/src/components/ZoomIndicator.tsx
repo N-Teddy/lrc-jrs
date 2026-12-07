@@ -30,9 +30,9 @@ export function ZoomIndicator({ zoom, visible }: ZoomIndicatorProps) {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed bottom-6 right-6 z-[9999] flex items-center gap-2 rounded-full border border-white/10 bg-[#1e1b19]/90 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xl backdrop-blur-md transition-all duration-200"
+      className="pointer-events-none fixed bottom-6 right-6 z-[9999] flex items-center gap-2 rounded-full border border-white/10 bg-on-surface/90 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xl backdrop-blur-md transition-all duration-200"
     >
-      <Icon size={16} weight="bold" className="text-[#ffdad4]" />
+      <Icon size={16} weight="bold" className="text-tertiary-fixed" />
       <span>{percentage}%</span>
       {isDefault && (
         <span className="text-[10px] text-white/70">(Default)</span>

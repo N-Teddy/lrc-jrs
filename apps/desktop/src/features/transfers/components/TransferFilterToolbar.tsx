@@ -8,9 +8,11 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { CustomSelect, type SelectOption } from '../../../components';
-
-export type TransferViewMode = 'table' | 'grid';
-export type DirectionFilter = 'ALL' | 'INBOUND' | 'OUTBOUND';
+import {
+  DirectionFilter,
+  TableGridViewMode,
+  ViewMode,
+} from '../../../constants/enums';
 
 interface TransferFilterToolbarProps {
   search: string;
@@ -20,8 +22,8 @@ interface TransferFilterToolbarProps {
   directionFilter: DirectionFilter;
   onDirectionFilterChange: (direction: DirectionFilter) => void;
   townOptions: SelectOption[];
-  viewMode: TransferViewMode;
-  onViewModeChange: (mode: TransferViewMode) => void;
+  viewMode: TableGridViewMode;
+  onViewModeChange: (mode: TableGridViewMode) => void;
   onOpenTransferModal: () => void;
   canWrite: boolean;
   hubName?: string;
@@ -45,17 +47,17 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
 
   const directionOptions: SelectOption[] = [
     {
-      value: 'ALL',
+      value: DirectionFilter.All,
       label: t('transfers:filters.allDirections', 'All Directions'),
     },
     {
-      value: 'INBOUND',
+      value: DirectionFilter.Inbound,
       label: t('transfers:filters.inbound', `Inbound (${hubName})`, {
         hub: hubName,
       }),
     },
     {
-      value: 'OUTBOUND',
+      value: DirectionFilter.Outbound,
       label: t('transfers:filters.outbound', `Outbound (${hubName})`, {
         hub: hubName,
       }),
@@ -63,14 +65,14 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
   ];
 
   return (
-    <div className="bg-white rounded-sm border border-[#e8e1dd] shadow-xs p-4 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
+    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-4 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
       {/* Left Filter Controls */}
       <div className="flex flex-wrap items-center gap-2.5 flex-1">
         {/* Search Input */}
-        <div className="relative flex items-center gap-2.5 px-3.5 h-10 rounded-md bg-[#faf2ee] border border-[#e8e1dd] focus-within:ring-2 focus-within:ring-[#b85028]/20 focus-within:border-[#b85028] focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial">
+        <div className="relative flex items-center gap-2.5 px-3.5 h-10 rounded-md bg-surface-container-low border border-surface-container-highest focus-within:ring-2 focus-within:ring-primary-container/20 focus-within:border-primary-container focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial">
           <MagnifyingGlass
             size={16}
-            className="text-[#8a726a] shrink-0"
+            className="text-outline shrink-0"
             weight="bold"
           />
           <input
@@ -81,13 +83,13 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
               'transfers:filters.searchPlaceholder',
               'Search by member, coordinator, city, or note...',
             )}
-            className="bg-transparent text-xs text-[#1e1b19] placeholder:text-[#8a726a] outline-none w-full pr-6"
+            className="bg-transparent text-xs text-on-surface placeholder:text-outline outline-none w-full pr-6"
           />
           {search && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 text-[#8a726a] hover:text-[#1e1b19] p-0.5 cursor-pointer"
+              className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 cursor-pointer"
               title="Clear search"
             >
               <X size={14} weight="bold" />
@@ -121,15 +123,15 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
       {/* Right Controls: View Switcher & Primary Action */}
       <div className="flex items-center gap-2.5 self-end xl:self-auto shrink-0">
         {/* View Switcher */}
-        <div className="h-10 flex items-center gap-1 p-1 bg-[#faf2ee] rounded-md border border-[#e8e1dd]">
+        <div className="h-10 flex items-center gap-1 p-1 bg-surface-container-low rounded-md border border-surface-container-highest">
           <button
             type="button"
-            onClick={() => onViewModeChange('table')}
+            onClick={() => onViewModeChange(ViewMode.Table)}
             title={t('common:tableView', 'Table View')}
             className={`w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer ${
-              viewMode === 'table'
-                ? 'bg-white text-[#b85028] shadow-xs font-bold'
-                : 'text-[#8a726a] hover:text-[#1e1b19]'
+              viewMode === ViewMode.Table
+                ? 'bg-white text-primary-container shadow-xs font-bold'
+                : 'text-outline hover:text-on-surface'
             }`}
           >
             <Table
@@ -139,12 +141,12 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => onViewModeChange('grid')}
+            onClick={() => onViewModeChange(ViewMode.Grid)}
             title={t('common:gridView', 'Grid View')}
             className={`w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer ${
-              viewMode === 'grid'
-                ? 'bg-white text-[#b85028] shadow-xs font-bold'
-                : 'text-[#8a726a] hover:text-[#1e1b19]'
+              viewMode === ViewMode.Grid
+                ? 'bg-white text-primary-container shadow-xs font-bold'
+                : 'text-outline hover:text-on-surface'
             }`}
           >
             <GridFour
@@ -159,7 +161,7 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
           <button
             type="button"
             onClick={onOpenTransferModal}
-            className="h-10 flex items-center gap-2 px-4 bg-[#b85028] hover:bg-[#a44520] text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+            className="h-10 flex items-center gap-2 px-4 bg-primary-container hover:bg-brand-primary-hover text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer"
           >
             <ArrowsLeftRight size={18} weight="bold" />
             <span>{t('transfers:initiateTransfer', 'Initiate Transfer')}</span>

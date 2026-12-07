@@ -15,8 +15,7 @@ import {
   DatePeriodFilter,
   type SelectOption,
 } from '../../../components';
-
-export type ActivityViewMode = 'table' | 'grid' | 'calendar';
+import { ViewMode } from '../../../constants/enums/view-mode';
 
 interface ActivityFilterToolbarProps {
   search: string;
@@ -29,8 +28,8 @@ interface ActivityFilterToolbarProps {
   onActivityTypeChange: (type: ActivityType | 'all') => void;
   status: ActivityStatus | 'all';
   onStatusChange: (status: ActivityStatus | 'all') => void;
-  viewMode: ActivityViewMode;
-  onViewModeChange: (mode: ActivityViewMode) => void;
+  viewMode: ViewMode;
+  onViewModeChange: (mode: ViewMode) => void;
   onOpenCreateModal: () => void;
   onClearFilters: () => void;
 }
@@ -108,28 +107,28 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
     status !== 'all';
 
   return (
-    <div className="bg-white rounded-sm border border-[#e8e1dd] shadow-xs p-4 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
+    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-4 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
       {/* Left Filter Controls */}
       <div className="flex flex-wrap items-center gap-2.5 flex-1">
         {/* Search Input */}
-        <div className="relative flex items-center gap-2.5 px-3.5 h-10 rounded-md bg-[#faf2ee] border border-[#e8e1dd] focus-within:ring-2 focus-within:ring-[#b85028]/20 focus-within:border-[#b85028] focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial">
+        <div className="relative flex items-center gap-2.5 px-3.5 h-10 rounded-md bg-surface-container-low border border-surface-container-highest focus-within:ring-2 focus-within:ring-primary-container/20 focus-within:border-primary-container focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial">
           <MagnifyingGlass
             size={16}
             weight="bold"
-            className="text-[#8a726a] shrink-0"
+            className="text-outline shrink-0"
           />
           <input
             type="text"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('activities:filters.searchPlaceholder')}
-            className="bg-transparent text-xs text-[#1e1b19] placeholder:text-[#8a726a] outline-none w-full pr-6"
+            className="bg-transparent text-xs text-on-surface placeholder:text-outline outline-none w-full pr-6"
           />
           {search && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 text-[#8a726a] hover:text-[#1e1b19] p-0.5 cursor-pointer"
+              className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 cursor-pointer"
               title="Clear search"
             >
               <X size={14} weight="bold" />
@@ -170,7 +169,7 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
           <button
             type="button"
             onClick={onClearFilters}
-            className="h-10 px-3.5 bg-[#faf2ee] hover:bg-[#f4ece9] rounded-md border border-[#e8e1dd] text-[#8a726a] hover:text-[#b85028] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container rounded-md border border-surface-container-highest text-outline hover:text-primary-container text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <ArrowCounterClockwise size={14} weight="bold" />
             <span>{t('activities:filters.clear')}</span>
@@ -181,49 +180,52 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
       {/* Right Controls: View Switcher (Icon Only) & Primary Action Button */}
       <div className="flex items-center gap-2.5 self-end xl:self-auto shrink-0">
         {/* View Mode Segmented Controls - Icon Only */}
-        <div className="h-10 flex items-center gap-1 p-1 bg-[#faf2ee] rounded-md border border-[#e8e1dd]">
+        <div className="h-10 flex items-center gap-1 p-1 bg-surface-container-low rounded-md border border-surface-container-highest">
           <button
             type="button"
-            onClick={() => onViewModeChange('table')}
+            onClick={() => onViewModeChange(ViewMode.Table)}
             title={t('activities:views.table')}
             className={`w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer ${
-              viewMode === 'table'
-                ? 'bg-white text-[#b85028] shadow-xs'
-                : 'text-[#57423b] hover:text-[#1e1b19]'
+              viewMode === ViewMode.Table
+                ? 'bg-white text-primary-container shadow-xs'
+                : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            <Table size={18} weight={viewMode === 'table' ? 'fill' : 'bold'} />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onViewModeChange('grid')}
-            title={t('activities:views.grid')}
-            className={`w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer ${
-              viewMode === 'grid'
-                ? 'bg-white text-[#b85028] shadow-xs'
-                : 'text-[#57423b] hover:text-[#1e1b19]'
-            }`}
-          >
-            <GridFour
+            <Table
               size={18}
-              weight={viewMode === 'grid' ? 'fill' : 'bold'}
+              weight={viewMode === ViewMode.Table ? 'fill' : 'bold'}
             />
           </button>
 
           <button
             type="button"
-            onClick={() => onViewModeChange('calendar')}
+            onClick={() => onViewModeChange(ViewMode.Grid)}
+            title={t('activities:views.grid')}
+            className={`w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer ${
+              viewMode === ViewMode.Grid
+                ? 'bg-white text-primary-container shadow-xs'
+                : 'text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            <GridFour
+              size={18}
+              weight={viewMode === ViewMode.Grid ? 'fill' : 'bold'}
+            />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onViewModeChange(ViewMode.Calendar)}
             title={t('activities:views.calendar')}
             className={`w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer ${
-              viewMode === 'calendar'
-                ? 'bg-white text-[#b85028] shadow-xs'
-                : 'text-[#57423b] hover:text-[#1e1b19]'
+              viewMode === ViewMode.Calendar
+                ? 'bg-white text-primary-container shadow-xs'
+                : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
             <Calendar
               size={18}
-              weight={viewMode === 'calendar' ? 'fill' : 'bold'}
+              weight={viewMode === ViewMode.Calendar ? 'fill' : 'bold'}
             />
           </button>
         </div>
@@ -233,7 +235,7 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
           <button
             type="button"
             onClick={onOpenCreateModal}
-            className="h-10 flex items-center gap-2 px-4 bg-[#b85028] hover:bg-[#a44520] text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+            className="h-10 flex items-center gap-2 px-4 bg-primary-container hover:bg-brand-primary-hover text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer"
           >
             <Calendar size={18} weight="bold" />
             <span>{t('activities:createActivity')}</span>

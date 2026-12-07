@@ -57,8 +57,8 @@ export const SecurityAuditFeedView: React.FC<SecurityAuditFeedViewProps> = ({
               defaultValue: `Security access temporarily revoked for ${m.fullName}. Account cannot authenticate on mobile or desktop clients.`,
             }),
             icon: Prohibit,
-            iconColor: 'text-[#ba1a1a]',
-            badgeBg: 'bg-[#ffdad6] border-[#ffb4a8]',
+            iconColor: 'text-error',
+            badgeBg: 'bg-error-container border-peach-border',
           });
         } else if (m.isTemporaryPassword) {
           list.push({
@@ -76,7 +76,7 @@ export const SecurityAuditFeedView: React.FC<SecurityAuditFeedViewProps> = ({
             }),
             icon: LockKey,
             iconColor: 'text-[#b78103]',
-            badgeBg: 'bg-[#fff8e1] border-[#ffe082]',
+            badgeBg: 'bg-warning-subtle border-warning-border',
           });
         } else {
           list.push({
@@ -93,8 +93,8 @@ export const SecurityAuditFeedView: React.FC<SecurityAuditFeedViewProps> = ({
               defaultValue: `${m.fullName} completed the first-time setup phase and initialized a permanent password. Account is active in good standing.`,
             }),
             icon: CheckCircle,
-            iconColor: 'text-[#2c4e37]',
-            badgeBg: 'bg-[#c2e9ca] border-[#a9d0b2]',
+            iconColor: 'text-success-text',
+            badgeBg: 'bg-secondary-container border-success-border',
           });
         }
 
@@ -117,8 +117,8 @@ export const SecurityAuditFeedView: React.FC<SecurityAuditFeedViewProps> = ({
               defaultValue: `${m.account.allowedReadTownIds.length} external community hubs granted to ${m.fullName} for read-only roster auditing.`,
             }),
             icon: Globe,
-            iconColor: 'text-[#b85028]',
-            badgeBg: 'bg-[#fff2ee] border-[#ffdbcf]',
+            iconColor: 'text-primary-container',
+            badgeBg: 'bg-on-primary-container border-peach-container',
           });
         }
       }
@@ -128,11 +128,14 @@ export const SecurityAuditFeedView: React.FC<SecurityAuditFeedViewProps> = ({
   }, [members, t]);
 
   return (
-    <div className="bg-white rounded-xl border border-[#e8e1dd] p-6 shadow-xs flex flex-col gap-6">
-      <div className="flex items-center justify-between pb-4 border-b border-[#e8e1dd]">
+    <div className="bg-white rounded-xl border border-surface-container-highest p-6 shadow-xs flex flex-col gap-6">
+      <div className="flex items-center justify-between pb-4 border-b border-surface-container-highest">
         <div>
-          <h3 className="text-sm font-bold text-[#1e1b19] flex items-center gap-2">
-            <ClockCounterClockwise size={18} className="text-[#b85028]" />
+          <h3 className="text-sm font-bold text-on-surface flex items-center gap-2">
+            <ClockCounterClockwise
+              size={18}
+              className="text-primary-container"
+            />
             <span>
               {t(
                 'access:auditFeed.title',
@@ -140,14 +143,14 @@ export const SecurityAuditFeedView: React.FC<SecurityAuditFeedViewProps> = ({
               )}
             </span>
           </h3>
-          <p className="text-xs text-[#8a726a] mt-0.5">
+          <p className="text-xs text-outline mt-0.5">
             {t(
               'access:auditFeed.subtitle',
               'Audit feed of portal onboarding, password lifecycle, and access status events',
             )}
           </p>
         </div>
-        <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#faf2ee] text-[#57423b] border border-[#e8e1dd]">
+        <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
           {t('access:auditFeed.entriesCount', { count: events.length })}
         </span>
       </div>
@@ -166,7 +169,7 @@ export const SecurityAuditFeedView: React.FC<SecurityAuditFeedViewProps> = ({
           )}
         />
       ) : (
-        <div className="relative pl-6 space-y-6 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#f4ece9]">
+        <div className="relative pl-6 space-y-6 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-surface-container">
           {events.map((ev) => {
             const Icon = ev.icon;
             return (
@@ -177,7 +180,7 @@ export const SecurityAuditFeedView: React.FC<SecurityAuditFeedViewProps> = ({
                   <Icon size={14} weight="bold" />
                 </div>
 
-                <div className="flex-1 bg-[#faf2ee] rounded-md p-4 border border-[#e8e1dd] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex-1 bg-surface-container-low rounded-md p-4 border border-surface-container-highest shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-start gap-3">
                     <UserAvatar
                       avatarUrl={ev.member.avatarUrl}
@@ -186,22 +189,22 @@ export const SecurityAuditFeedView: React.FC<SecurityAuditFeedViewProps> = ({
                     />
                     <div>
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-bold text-[#1e1b19]">
+                        <span className="text-xs font-bold text-on-surface">
                           {ev.title}
                         </span>
-                        <span className="text-[11px] text-[#8a726a]">
+                        <span className="text-[11px] text-outline">
                           • {ev.member.fullName} (
                           {ev.member.homeTown?.code ?? 'HUB'})
                         </span>
                       </div>
-                      <p className="text-xs text-[#57423b] mt-0.5 leading-relaxed">
+                      <p className="text-xs text-on-surface-variant mt-0.5 leading-relaxed">
                         {ev.description}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
-                    <span className="text-[11px] font-mono text-[#8a726a]">
+                    <span className="text-[11px] font-mono text-outline">
                       {ev.timestamp.includes('T')
                         ? new Date(ev.timestamp).toLocaleDateString()
                         : ev.timestamp}
@@ -209,7 +212,7 @@ export const SecurityAuditFeedView: React.FC<SecurityAuditFeedViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenManageAccess(ev.member)}
-                      className="px-2.5 py-1 rounded-md bg-white border border-[#e8e1dd] text-[11px] font-bold text-[#57423b] hover:bg-[#f4ece9] cursor-pointer"
+                      className="px-2.5 py-1 rounded-md bg-white border border-surface-container-highest text-[11px] font-bold text-on-surface-variant hover:bg-surface-container cursor-pointer"
                     >
                       {t('access:auditFeed.manage', 'Manage')}
                     </button>

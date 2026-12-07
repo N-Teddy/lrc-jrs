@@ -34,8 +34,9 @@ import {
   PaginationControl,
   type SelectOption,
 } from '../../../components';
+import { AttendanceScopeFilter } from '../../../constants/enums';
+import { getCleanDigitsForWhatsApp } from '../../../shared/formatting';
 import { getActivityTypeConfig } from '../../activities/utils/activity-ui.utils';
-import { getCleanDigitsForWhatsApp } from '../utils/member-ui.utils';
 
 interface MemberAttendanceHistoryTabProps {
   member: IUser;
@@ -48,52 +49,52 @@ function getEngagementConfig(level: MemberEngagementLevel) {
     case 'COMMITTED':
       return {
         label: 'Committed Fellow',
-        badgeBg: 'bg-[#c2e9ca]',
-        badgeText: 'text-[#2c4e37]',
-        borderColor: 'border-[#a9d0b2]',
+        badgeBg: 'bg-secondary-container',
+        badgeText: 'text-success-text',
+        borderColor: 'border-success-border',
         description: 'Consistent participant attending ≥70% of gatherings.',
       };
     case 'OCCASIONAL':
       return {
         label: 'Occasional Attendee',
-        badgeBg: 'bg-[#ffdbcf]',
-        badgeText: 'text-[#812901]',
-        borderColor: 'border-[#ffb59c]',
+        badgeBg: 'bg-peach-container',
+        badgeText: 'text-on-peach-container',
+        borderColor: 'border-peach-border-strong',
         description: 'Active participant attending between 40% and 70%.',
       };
     case 'IRREGULAR':
       return {
         label: 'Irregular Attendance',
-        badgeBg: 'bg-[#faf2ee]',
-        badgeText: 'text-[#57423b]',
-        borderColor: 'border-[#e8e1dd]',
+        badgeBg: 'bg-surface-container-low',
+        badgeText: 'text-on-surface-variant',
+        borderColor: 'border-surface-container-highest',
         description:
           'Turnout below 40%. May benefit from community re-engagement.',
       };
     case 'NEEDS_FOLLOW_UP':
       return {
         label: 'Needs Follow-Up',
-        badgeBg: 'bg-[#ffdad6]',
-        badgeText: 'text-[#ba1a1a]',
-        borderColor: 'border-[#ffb4a8]',
+        badgeBg: 'bg-error-container',
+        badgeText: 'text-error',
+        borderColor: 'border-peach-border',
         description:
           'Missed 2 or more consecutive gatherings. Immediate follow-up advised.',
       };
     case 'NEW':
       return {
         label: 'New Participant',
-        badgeBg: 'bg-[#faf2ee]',
-        badgeText: 'text-[#8a726a]',
-        borderColor: 'border-[#e8e1dd]',
+        badgeBg: 'bg-surface-container-low',
+        badgeText: 'text-outline',
+        borderColor: 'border-surface-container-highest',
         description:
           'Recently enrolled in registry with initial gathering records.',
       };
     default:
       return {
         label: 'New Participant',
-        badgeBg: 'bg-[#faf2ee]',
-        badgeText: 'text-[#8a726a]',
-        borderColor: 'border-[#e8e1dd]',
+        badgeBg: 'bg-surface-container-low',
+        badgeText: 'text-outline',
+        borderColor: 'border-surface-container-highest',
         description:
           'Recently enrolled in registry with initial gathering records.',
       };
@@ -105,25 +106,25 @@ function getAttendanceStatusBadge(status: AttendanceStatus) {
     case AttendanceStatus.PRESENT:
       return {
         label: 'Present',
-        bg: 'bg-[#c2e9ca]',
-        text: 'text-[#2c4e37]',
-        border: 'border-[#a9d0b2]',
+        bg: 'bg-secondary-container',
+        text: 'text-success-text',
+        border: 'border-success-border',
         icon: CheckCircle,
       };
     case AttendanceStatus.ABSENT:
       return {
         label: 'Absent',
-        bg: 'bg-[#ffdad6]',
-        text: 'text-[#ba1a1a]',
-        border: 'border-[#ffb4a8]',
+        bg: 'bg-error-container',
+        text: 'text-error',
+        border: 'border-peach-border',
         icon: XCircle,
       };
     default:
       return {
         label: 'Absent',
-        bg: 'bg-[#ffdad6]',
-        text: 'text-[#ba1a1a]',
-        border: 'border-[#ffb4a8]',
+        bg: 'bg-error-container',
+        text: 'text-error',
+        border: 'border-peach-border',
         icon: XCircle,
       };
   }
@@ -163,8 +164,8 @@ export const MemberAttendanceHistoryTab: React.FC<
   const [statusFilter, setStatusFilter] = useState<'ALL' | AttendanceStatus>(
     'ALL',
   );
-  const [scopeFilter, setScopeFilter] = useState<'ALL' | 'HOME' | 'EXTERNAL'>(
-    'ALL',
+  const [scopeFilter, setScopeFilter] = useState<AttendanceScopeFilter>(
+    AttendanceScopeFilter.All,
   );
   const [selectedHubFilter, setSelectedHubFilter] = useState<string | null>(
     null,
@@ -212,15 +213,15 @@ export const MemberAttendanceHistoryTab: React.FC<
   const scopeOptions: SelectOption<string>[] = useMemo(
     () => [
       {
-        value: 'ALL',
+        value: AttendanceScopeFilter.All,
         label: getFilterLabel(t, 'members:filters.allHubs', 'All Hubs'),
       },
       {
-        value: 'HOME',
+        value: AttendanceScopeFilter.Home,
         label: getFilterLabel(t, 'members:filters.homeHub', 'Home Hub'),
       },
       {
-        value: 'EXTERNAL',
+        value: AttendanceScopeFilter.External,
         label: getFilterLabel(
           t,
           'members:filters.externalVisits',
@@ -255,10 +256,10 @@ export const MemberAttendanceHistoryTab: React.FC<
       }
 
       // 3. Scope filter
-      if (scopeFilter === 'HOME' && item.isExternal) {
+      if (scopeFilter === AttendanceScopeFilter.Home && item.isExternal) {
         return false;
       }
-      if (scopeFilter === 'EXTERNAL' && !item.isExternal) {
+      if (scopeFilter === AttendanceScopeFilter.External && !item.isExternal) {
         return false;
       }
 
@@ -312,7 +313,7 @@ export const MemberAttendanceHistoryTab: React.FC<
   const hasActiveFilters =
     Boolean(searchQuery.trim()) ||
     statusFilter !== 'ALL' ||
-    scopeFilter !== 'ALL' ||
+    scopeFilter !== AttendanceScopeFilter.All ||
     Boolean(selectedHubFilter) ||
     filterYear !== undefined ||
     filterMonth !== undefined;
@@ -320,7 +321,7 @@ export const MemberAttendanceHistoryTab: React.FC<
   const handleClearFilters = () => {
     setSearchQuery('');
     setStatusFilter('ALL');
-    setScopeFilter('ALL');
+    setScopeFilter(AttendanceScopeFilter.All);
     setSelectedHubFilter(null);
     setFilterYear(undefined);
     setFilterMonth(undefined);
@@ -345,36 +346,36 @@ export const MemberAttendanceHistoryTab: React.FC<
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="h-28 rounded-xl bg-white border border-[#e8e1dd] p-5 flex flex-col justify-between"
+              className="h-28 rounded-xl bg-white border border-surface-container-highest p-5 flex flex-col justify-between"
             >
-              <div className="h-4 w-24 bg-[#f4ece9] rounded" />
-              <div className="h-8 w-16 bg-[#f4ece9] rounded" />
+              <div className="h-4 w-24 bg-surface-container rounded" />
+              <div className="h-8 w-16 bg-surface-container rounded" />
             </div>
           ))}
         </div>
         {/* Table Skeleton */}
-        <div className="h-72 rounded-xl bg-white border border-[#e8e1dd]" />
+        <div className="h-72 rounded-xl bg-white border border-surface-container-highest" />
       </div>
     );
   }
 
   if (error || !history) {
     return (
-      <div className="bg-white rounded-xl border border-[#e8e1dd] p-10 text-center flex flex-col items-center">
-        <div className="w-12 h-12 rounded-xl bg-[#ffdad6] text-[#ba1a1a] flex items-center justify-center mb-3">
+      <div className="bg-white rounded-xl border border-surface-container-highest p-10 text-center flex flex-col items-center">
+        <div className="w-12 h-12 rounded-xl bg-error-container text-error flex items-center justify-center mb-3">
           <WarningCircle size={24} weight="bold" />
         </div>
-        <h4 className="text-sm font-bold text-[#1e1b19] mb-1">
+        <h4 className="text-sm font-bold text-on-surface mb-1">
           Unable to Load Attendance History
         </h4>
-        <p className="text-xs text-[#8a726a] mb-4 max-w-md">
+        <p className="text-xs text-outline mb-4 max-w-md">
           Could not retrieve gathering attendance records for this member from
           the community registry.
         </p>
         <button
           type="button"
           onClick={() => refetch()}
-          className="px-4 py-2 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] text-xs font-bold text-[#1e1b19] border border-[#e8e1dd] transition-colors cursor-pointer"
+          className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface border border-surface-container-highest transition-colors cursor-pointer"
         >
           Try Again
         </button>
@@ -391,21 +392,21 @@ export const MemberAttendanceHistoryTab: React.FC<
       {/* 1. Top KPI Summary Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Hub Attendance Rate & Engagement */}
-        <div className="bg-white rounded-xl border border-[#e8e1dd] p-5 shadow-xs flex flex-col justify-between gap-3 relative overflow-hidden">
+        <div className="bg-white rounded-xl border border-surface-container-highest p-5 shadow-xs flex flex-col justify-between gap-3 relative overflow-hidden">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
               Hub Attendance Rate
             </span>
-            <span className="p-1.5 rounded-md bg-[#faf2ee] text-[#b85028]">
+            <span className="p-1.5 rounded-md bg-surface-container-low text-primary-container">
               <CalendarCheck size={16} weight="bold" />
             </span>
           </div>
 
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-[#1e1b19] tracking-tight">
+            <span className="text-3xl font-extrabold text-on-surface tracking-tight">
               {history.hubAttendanceRate}%
             </span>
-            <span className="text-xs text-[#8a726a]">
+            <span className="text-xs text-outline">
               ({history.totalAttended} /{' '}
               {history.hubActivitiesCount || history.totalAttended} held)
             </span>
@@ -423,25 +424,25 @@ export const MemberAttendanceHistoryTab: React.FC<
         </div>
 
         {/* Card 2: Attendance Breakdown */}
-        <div className="bg-white rounded-xl border border-[#e8e1dd] p-5 shadow-xs flex flex-col justify-between gap-3">
+        <div className="bg-white rounded-xl border border-surface-container-highest p-5 shadow-xs flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
               Gatherings Turnout
             </span>
-            <span className="p-1.5 rounded-md bg-[#faf2ee] text-[#486b52]">
+            <span className="p-1.5 rounded-md bg-surface-container-low text-brand-secondary">
               <CheckCircle size={16} weight="bold" />
             </span>
           </div>
 
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-[#486b52] tracking-tight">
+            <span className="text-3xl font-extrabold text-brand-secondary tracking-tight">
               {history.totalAttended}
             </span>
-            <span className="text-xs text-[#8a726a]">Gatherings Present</span>
+            <span className="text-xs text-outline">Gatherings Present</span>
           </div>
 
           <div className="flex items-center gap-2 text-[11px] font-medium">
-            <span className="inline-flex items-center gap-1 text-[#ba1a1a] bg-[#ffdad6]/60 px-1.5 py-0.5 rounded-sm">
+            <span className="inline-flex items-center gap-1 text-error bg-error-container/60 px-1.5 py-0.5 rounded-sm">
               <XCircle size={12} weight="bold" />
               <span>{history.totalAbsent} Absent</span>
             </span>
@@ -449,12 +450,12 @@ export const MemberAttendanceHistoryTab: React.FC<
         </div>
 
         {/* Card 3: Momentum & Consecutive Streak */}
-        <div className="bg-white rounded-xl border border-[#e8e1dd] p-5 shadow-xs flex flex-col justify-between gap-3">
+        <div className="bg-white rounded-xl border border-surface-container-highest p-5 shadow-xs flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
               Current Streak
             </span>
-            <span className="p-1.5 rounded-md bg-[#faf2ee] text-[#b85028]">
+            <span className="p-1.5 rounded-md bg-surface-container-low text-primary-container">
               <Fire size={16} weight="fill" />
             </span>
           </div>
@@ -462,53 +463,51 @@ export const MemberAttendanceHistoryTab: React.FC<
           <div className="flex items-baseline gap-2">
             {history.consecutiveAttended > 0 ? (
               <>
-                <span className="text-3xl font-extrabold text-[#b85028] tracking-tight">
+                <span className="text-3xl font-extrabold text-primary-container tracking-tight">
                   {history.consecutiveAttended}
                 </span>
-                <span className="text-xs text-[#57423b] font-medium">
+                <span className="text-xs text-on-surface-variant font-medium">
                   Gatherings in a row 🔥
                 </span>
               </>
             ) : history.consecutiveMissed > 0 ? (
               <>
-                <span className="text-3xl font-extrabold text-[#ba1a1a] tracking-tight">
+                <span className="text-3xl font-extrabold text-error tracking-tight">
                   {history.consecutiveMissed}
                 </span>
-                <span className="text-xs text-[#ba1a1a] font-medium">
+                <span className="text-xs text-error font-medium">
                   Missed in a row ⚠️
                 </span>
               </>
             ) : (
-              <span className="text-lg font-bold text-[#8a726a]">
-                No streak
-              </span>
+              <span className="text-lg font-bold text-outline">No streak</span>
             )}
           </div>
 
-          <div className="text-[11px] text-[#8a726a]">
+          <div className="text-[11px] text-outline">
             Recent 5 turnout:{' '}
-            <span className="font-mono font-bold text-[#1e1b19]">
+            <span className="font-mono font-bold text-on-surface">
               {history.recentTurnoutRatio}
             </span>
           </div>
         </div>
 
         {/* Card 4: Cross-Hub Mobility */}
-        <div className="bg-white rounded-xl border border-[#e8e1dd] p-5 shadow-xs flex flex-col justify-between gap-3">
+        <div className="bg-white rounded-xl border border-surface-container-highest p-5 shadow-xs flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
               Cross-Hub Mobility
             </span>
-            <span className="p-1.5 rounded-md bg-[#faf2ee] text-[#b85028]">
+            <span className="p-1.5 rounded-md bg-surface-container-low text-primary-container">
               <GlobeHemisphereWest size={16} weight="bold" />
             </span>
           </div>
 
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-[#1e1b19] tracking-tight">
+            <span className="text-3xl font-extrabold text-on-surface tracking-tight">
               {history.externalVisitsCount}
             </span>
-            <span className="text-xs text-[#8a726a]">External Visits</span>
+            <span className="text-xs text-outline">External Visits</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 min-h-[22px]">
@@ -525,8 +524,8 @@ export const MemberAttendanceHistoryTab: React.FC<
                     title={`Click to filter by ${hub.townName}`}
                     className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-bold transition-colors cursor-pointer border ${
                       isSelected
-                        ? 'bg-[#b85028] text-white border-[#b85028]'
-                        : 'bg-[#faf2ee] text-[#57423b] border-[#e8e1dd] hover:bg-[#f4ece9]'
+                        ? 'bg-primary-container text-white border-primary-container'
+                        : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest hover:bg-surface-container'
                     }`}
                   >
                     <span>{hub.townCode}</span>
@@ -535,7 +534,7 @@ export const MemberAttendanceHistoryTab: React.FC<
                 );
               })
             ) : (
-              <span className="text-[11px] text-[#8a726a]">
+              <span className="text-[11px] text-outline">
                 Home hub gatherings only
               </span>
             )}
@@ -545,18 +544,18 @@ export const MemberAttendanceHistoryTab: React.FC<
 
       {/* 2. Follow-Up Alert Banner (When member needs follow-up) */}
       {isNeedsFollowUp && (
-        <div className="bg-[#fff2ee] border border-[#ffb59c] rounded-xl p-5 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="bg-on-primary-container border border-peach-border-strong rounded-xl p-5 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-lg bg-[#ffdad6] text-[#ba1a1a] flex items-center justify-center shrink-0 mt-0.5">
+            <div className="w-10 h-10 rounded-lg bg-error-container text-error flex items-center justify-center shrink-0 mt-0.5">
               <Warning size={22} weight="bold" />
             </div>
             <div className="flex flex-col gap-1">
-              <h4 className="text-xs font-bold text-[#812901] uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-on-peach-container uppercase tracking-wider">
                 Follow-Up Recommended
               </h4>
-              <p className="text-xs text-[#57423b] leading-relaxed">
+              <p className="text-xs text-on-surface-variant leading-relaxed">
                 {member.fullName} has missed{' '}
-                <strong className="text-[#ba1a1a]">
+                <strong className="text-error">
                   {history.consecutiveMissed > 0
                     ? `${history.consecutiveMissed} consecutive gatherings`
                     : 'several recent community activities'}
@@ -571,7 +570,7 @@ export const MemberAttendanceHistoryTab: React.FC<
               href={`https://wa.me/${cleanDigits}?text=${followUpMessage}`}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#c2e9ca] hover:bg-[#a9d0b2] text-[#2c4e37] text-xs font-bold transition-all shadow-2xs shrink-0 cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-md bg-secondary-container hover:bg-success-border text-success-text text-xs font-bold transition-all shadow-2xs shrink-0 cursor-pointer"
             >
               <ChatCircleText size={18} weight="fill" />
               <span>Send Follow-Up Check-in</span>
@@ -581,13 +580,13 @@ export const MemberAttendanceHistoryTab: React.FC<
       )}
 
       {/* 3. Search and Filters Toolbar */}
-      <div className="bg-white rounded-xl border border-[#e8e1dd] p-4 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+      <div className="bg-white rounded-xl border border-surface-container-highest p-4 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         {/* Search input */}
-        <div className="relative flex items-center gap-2.5 px-3.5 h-10 rounded-md bg-[#faf2ee] border border-[#e8e1dd] focus-within:ring-2 focus-within:ring-[#b85028]/20 focus-within:border-[#b85028] focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial">
+        <div className="relative flex items-center gap-2.5 px-3.5 h-10 rounded-md bg-surface-container-low border border-surface-container-highest focus-within:ring-2 focus-within:ring-primary-container/20 focus-within:border-primary-container focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial">
           <MagnifyingGlass
             size={16}
             weight="bold"
-            className="text-[#8a726a] shrink-0"
+            className="text-outline shrink-0"
           />
           <input
             type="text"
@@ -597,7 +596,7 @@ export const MemberAttendanceHistoryTab: React.FC<
               setPage(1);
             }}
             placeholder="Search gathering by title, venue..."
-            className="bg-transparent text-xs text-[#1e1b19] placeholder:text-[#8a726a] outline-none w-full pr-6"
+            className="bg-transparent text-xs text-on-surface placeholder:text-outline outline-none w-full pr-6"
           />
           {searchQuery && (
             <button
@@ -606,7 +605,7 @@ export const MemberAttendanceHistoryTab: React.FC<
                 setSearchQuery('');
                 setPage(1);
               }}
-              className="absolute right-2.5 text-[#8a726a] hover:text-[#1e1b19] p-0.5 cursor-pointer"
+              className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 cursor-pointer"
               title="Clear search"
             >
               <X size={14} weight="bold" />
@@ -632,7 +631,7 @@ export const MemberAttendanceHistoryTab: React.FC<
           <CustomSelect<string>
             value={scopeFilter}
             onChange={(val) => {
-              setScopeFilter(val as 'ALL' | 'HOME' | 'EXTERNAL');
+              setScopeFilter(val as AttendanceScopeFilter);
               setPage(1);
             }}
             options={scopeOptions}
@@ -659,7 +658,7 @@ export const MemberAttendanceHistoryTab: React.FC<
             <button
               type="button"
               onClick={handleClearFilters}
-              className="h-10 px-3.5 bg-[#faf2ee] hover:bg-[#f4ece9] rounded-md border border-[#e8e1dd] text-[#8a726a] hover:text-[#ba1a1a] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container rounded-md border border-surface-container-highest text-outline hover:text-error text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <ArrowCounterClockwise size={14} weight="bold" />
               <span>Clear Filters</span>
@@ -669,27 +668,27 @@ export const MemberAttendanceHistoryTab: React.FC<
       </div>
 
       {/* 4. Gatherings Chronological History Table */}
-      <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs overflow-hidden flex flex-col">
-        <div className="px-6 py-4 border-b border-[#e8e1dd] flex items-center justify-between">
+      <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs overflow-hidden flex flex-col">
+        <div className="px-6 py-4 border-b border-surface-container-highest flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-bold text-[#1e1b19]">
+            <h3 className="text-sm font-bold text-on-surface">
               Gathering Attendance Records
             </h3>
-            <span className="px-2 py-0.5 rounded-sm bg-[#faf2ee] text-[#8a726a] text-xs font-bold font-mono">
+            <span className="px-2 py-0.5 rounded-sm bg-surface-container-low text-outline text-xs font-bold font-mono">
               {filteredItems.length} of {history.items.length}
             </span>
           </div>
 
           {selectedHubFilter && (
-            <div className="flex items-center gap-1.5 text-xs text-[#8a726a]">
+            <div className="flex items-center gap-1.5 text-xs text-outline">
               <span>Filtered by visited hub:</span>
-              <span className="font-bold text-[#b85028] font-mono">
+              <span className="font-bold text-primary-container font-mono">
                 {selectedHubFilter}
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedHubFilter(null)}
-                className="text-[#ba1a1a] hover:underline cursor-pointer"
+                className="text-error hover:underline cursor-pointer"
               >
                 (Clear)
               </button>
@@ -741,7 +740,7 @@ export const MemberAttendanceHistoryTab: React.FC<
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-[#faf2ee]/70 text-[#8a726a] font-bold uppercase tracking-wider text-[11px] border-b border-[#e8e1dd]">
+                <tr className="bg-surface-container-low/70 text-outline font-bold uppercase tracking-wider text-[11px] border-b border-surface-container-highest">
                   <th className="py-3.5 px-6">Date & Schedule</th>
                   <th className="py-3.5 px-6">Gathering / Activity</th>
                   <th className="py-3.5 px-6">Location & Hub</th>
@@ -749,7 +748,7 @@ export const MemberAttendanceHistoryTab: React.FC<
                   <th className="py-3.5 px-6 text-right">Attendance Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f4ece9]">
+              <tbody className="divide-y divide-surface-container">
                 {paginatedItems.map((item: IMemberAttendanceHistoryItem) => {
                   const typeConfig = getActivityTypeConfig(
                     item.activityType as ActivityType,
@@ -791,15 +790,15 @@ export const MemberAttendanceHistoryTab: React.FC<
                   return (
                     <tr
                       key={`${item.activityId}-${item.id}`}
-                      className="hover:bg-[#faf2ee]/40 transition-colors"
+                      className="hover:bg-surface-container-low/40 transition-colors"
                     >
                       {/* Date & Schedule */}
                       <td className="py-4 px-6 whitespace-nowrap">
                         <div className="flex flex-col gap-0.5">
-                          <span className="font-bold text-[#1e1b19]">
+                          <span className="font-bold text-on-surface">
                             {formattedDate}
                           </span>
-                          <span className="text-[11px] text-[#8a726a] flex items-center gap-1 font-mono">
+                          <span className="text-[11px] text-outline flex items-center gap-1 font-mono">
                             <Clock size={12} />
                             <span>
                               {formattedStartTime} - {formattedEndTime}
@@ -811,7 +810,7 @@ export const MemberAttendanceHistoryTab: React.FC<
                       {/* Activity Title & Type */}
                       <td className="py-4 px-6">
                         <div className="flex flex-col gap-1 max-w-xs sm:max-w-md">
-                          <span className="font-bold text-[#1e1b19] line-clamp-1">
+                          <span className="font-bold text-on-surface line-clamp-1">
                             {item.activityTitle}
                           </span>
                           <div className="flex items-center gap-1.5">
@@ -829,18 +828,21 @@ export const MemberAttendanceHistoryTab: React.FC<
                       <td className="py-4 px-6">
                         <div className="flex flex-col gap-1">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-medium text-[#1e1b19]">
+                            <span className="font-medium text-on-surface">
                               {item.townName || item.townCode}
                             </span>
                             {item.isExternal && (
-                              <span className="px-1.5 py-0.5 rounded-sm bg-[#ffdbcf] text-[#812901] text-[9px] font-bold uppercase tracking-wider">
+                              <span className="px-1.5 py-0.5 rounded-sm bg-peach-container text-on-peach-container text-[9px] font-bold uppercase tracking-wider">
                                 External Hub
                               </span>
                             )}
                           </div>
                           {item.venue && (
-                            <span className="text-[11px] text-[#8a726a] flex items-center gap-1 truncate max-w-xs">
-                              <MapPin size={12} className="text-[#b85028]" />
+                            <span className="text-[11px] text-outline flex items-center gap-1 truncate max-w-xs">
+                              <MapPin
+                                size={12}
+                                className="text-primary-container"
+                              />
                               <span>{item.venue}</span>
                             </span>
                           )}
@@ -850,12 +852,12 @@ export const MemberAttendanceHistoryTab: React.FC<
                       {/* Check-In Time */}
                       <td className="py-4 px-6 whitespace-nowrap">
                         {formattedCheckIn ? (
-                          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-[#486b52] bg-[#c2e9ca]/40 px-2 py-0.5 rounded-sm">
+                          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold text-brand-secondary bg-secondary-container/40 px-2 py-0.5 rounded-sm">
                             <CheckCircle size={12} weight="fill" />
                             <span>{formattedCheckIn}</span>
                           </span>
                         ) : (
-                          <span className="text-[11px] text-[#8a726a] italic">
+                          <span className="text-[11px] text-outline italic">
                             —
                           </span>
                         )}
@@ -880,7 +882,7 @@ export const MemberAttendanceHistoryTab: React.FC<
 
         {/* Attendance Pagination Footer */}
         {filteredItems.length > 0 && (
-          <div className="p-4 bg-[#faf2ee]/70 border-t border-[#e8e1dd] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8a726a]">
+          <div className="p-4 bg-surface-container-low/70 border-t border-surface-container-highest flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-outline">
             <div>
               Showing {(page - 1) * PAGE_SIZE + 1} to{' '}
               {Math.min(page * PAGE_SIZE, filteredItems.length)} of{' '}

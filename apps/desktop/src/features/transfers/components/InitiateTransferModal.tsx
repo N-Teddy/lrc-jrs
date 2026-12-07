@@ -8,7 +8,7 @@ import {
   type SelectOption,
   UserAvatar,
 } from '../../../components';
-import { formatCameroonPhone } from '../../members/utils/member-ui.utils';
+import { formatCameroonPhone } from '../../../shared/formatting';
 
 interface InitiateTransferModalProps {
   isOpen: boolean;
@@ -137,20 +137,20 @@ export const InitiateTransferModal: React.FC<InitiateTransferModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg rounded-xl bg-white border border-[#e8e1dd] shadow-2xl p-6 sm:p-8 flex flex-col gap-6 animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-lg rounded-xl bg-white border border-surface-container-highest shadow-2xl p-6 sm:p-8 flex flex-col gap-6 animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#f4ece9]">
+        <div className="flex items-start justify-between gap-4 pb-4 border-b border-surface-container">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-lg bg-[#fff2ee] border border-[#ffdbcf] text-[#b85028] flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-11 h-11 rounded-lg bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center shrink-0 shadow-2xs">
               <ArrowsLeftRight size={22} weight="duotone" />
             </div>
             <div className="flex flex-col">
-              <h2 className="text-lg font-bold text-[#1e1b19]">
+              <h2 className="text-lg font-bold text-on-surface">
                 {t('transfers:modal.title', 'Initiate Member Transfer')}
               </h2>
-              <p className="text-xs text-[#8a726a]">
+              <p className="text-xs text-outline">
                 {t('transfers:modal.subtitle', {
                   from: currentMemberTown?.name || 'Hub',
                   defaultValue: `Relocate a member from ${currentMemberTown?.name || 'Hub'} to another town hub.`,
@@ -161,14 +161,14 @@ export const InitiateTransferModal: React.FC<InitiateTransferModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-md hover:bg-[#faf2ee] text-[#8a726a] hover:text-[#1e1b19] transition-colors cursor-pointer"
+            className="p-1.5 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface transition-colors cursor-pointer"
           >
             <X size={18} weight="bold" />
           </button>
         </div>
 
         {errorMessage && (
-          <div className="p-3.5 rounded-lg bg-[#ffdad6]/60 border border-[#ffb4ab] text-xs font-semibold text-[#ba1a1a] flex items-center gap-2.5">
+          <div className="p-3.5 rounded-lg bg-error-container/60 border border-[#ffb4ab] text-xs font-semibold text-error flex items-center gap-2.5">
             <WarningCircle size={18} weight="fill" className="shrink-0" />
             <span>{errorMessage}</span>
           </div>
@@ -177,9 +177,9 @@ export const InitiateTransferModal: React.FC<InitiateTransferModalProps> = ({
         <form onSubmit={handleExecuteTransfer} className="flex flex-col gap-5">
           {/* Member Selector */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-bold text-[#1e1b19]">
+            <span className="text-xs font-bold text-on-surface">
               {t('transfers:modal.selectMember', 'Select Community Member')}{' '}
-              <span className="text-[#ba1a1a]">*</span>
+              <span className="text-error">*</span>
             </span>
             <CustomSelect
               options={memberSelectOptions}
@@ -194,7 +194,7 @@ export const InitiateTransferModal: React.FC<InitiateTransferModalProps> = ({
 
           {/* Member Details Preview Card */}
           {selectedMember && (
-            <div className="p-3.5 rounded-lg bg-[#faf2ee]/60 border border-[#e8e1dd] flex items-center justify-between gap-3">
+            <div className="p-3.5 rounded-lg bg-surface-container-low/60 border border-surface-container-highest flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <UserAvatar
                   name={selectedMember.fullName}
@@ -202,19 +202,19 @@ export const InitiateTransferModal: React.FC<InitiateTransferModalProps> = ({
                   size="sm"
                 />
                 <div className="flex flex-col min-w-0">
-                  <span className="text-xs font-bold text-[#1e1b19] truncate">
+                  <span className="text-xs font-bold text-on-surface truncate">
                     {selectedMember.fullName}
                   </span>
-                  <span className="text-[11px] text-[#8a726a]">
+                  <span className="text-[11px] text-outline">
                     {formatCameroonPhone(selectedMember.phoneNumber)}
                   </span>
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <span className="text-[10px] uppercase font-bold text-[#8a726a] block">
+                <span className="text-[10px] uppercase font-bold text-outline block">
                   {t('transfers:modal.currentSeat', 'Current Seat')}
                 </span>
-                <span className="text-xs font-bold text-[#1e1b19]">
+                <span className="text-xs font-bold text-on-surface">
                   {currentMemberTown?.name || 'Hub'} (
                   {currentMemberTown?.code || '—'})
                 </span>
@@ -224,9 +224,9 @@ export const InitiateTransferModal: React.FC<InitiateTransferModalProps> = ({
 
           {/* Destination Hub Select */}
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-bold text-[#1e1b19]">
+            <span className="text-xs font-bold text-on-surface">
               {t('transfers:modal.destinationHub', 'Destination Town Hub')}{' '}
-              <span className="text-[#ba1a1a]">*</span>
+              <span className="text-error">*</span>
             </span>
             <CustomSelect
               options={destTownOptions}
@@ -243,13 +243,13 @@ export const InitiateTransferModal: React.FC<InitiateTransferModalProps> = ({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="initiate-transfer-reason"
-              className="text-xs font-bold text-[#1e1b19]"
+              className="text-xs font-bold text-on-surface"
             >
               {t(
                 'transfers:modal.reasonLabel',
                 'Relocation Reason / Transfer Notes',
               )}{' '}
-              <span className="text-[#8a726a] font-normal">
+              <span className="text-outline font-normal">
                 {t('transfers:modal.optional', '(Optional)')}
               </span>
             </label>
@@ -262,17 +262,17 @@ export const InitiateTransferModal: React.FC<InitiateTransferModalProps> = ({
                 'e.g. Relocated to Douala for university studies or career transition...',
               )}
               rows={3}
-              className="w-full p-3 rounded-md bg-[#faf2ee]/40 border border-[#e8e1dd] text-xs text-[#1e1b19] placeholder:text-[#8a726a] focus:outline-none focus:border-[#b85028] focus:bg-white transition-all shadow-2xs resize-none"
+              className="w-full p-3 rounded-md bg-surface-container-low/40 border border-surface-container-highest text-xs text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:bg-white transition-all shadow-2xs resize-none"
             />
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#f4ece9]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-surface-container">
             <button
               type="button"
               onClick={onClose}
               disabled={transferMutation.isPending}
-              className="px-4 py-2.5 rounded-md bg-white border border-[#e8e1dd] text-xs font-bold text-[#57423b] hover:bg-[#faf2ee] transition-all cursor-pointer disabled:opacity-50"
+              className="px-4 py-2.5 rounded-md bg-white border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-all cursor-pointer disabled:opacity-50"
             >
               {t('common:cancel', 'Cancel')}
             </button>
@@ -283,7 +283,7 @@ export const InitiateTransferModal: React.FC<InitiateTransferModalProps> = ({
                 !destinationTownId ||
                 transferMutation.isPending
               }
-              className="px-5 py-2.5 rounded-md bg-[#b85028] hover:bg-[#9c421f] text-xs font-bold text-white transition-all flex items-center gap-2 shadow-2xs cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-md bg-primary-container hover:bg-[#9c421f] text-xs font-bold text-white transition-all flex items-center gap-2 shadow-2xs cursor-pointer disabled:opacity-50"
             >
               {transferMutation.isPending ? (
                 <>

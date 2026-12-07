@@ -20,10 +20,10 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
   if (size === 'sm') {
     return (
       <div
-        className={`inline-flex items-center gap-1 rounded-sm border border-[#e8e1dd] bg-white p-0.5 shadow-2xs select-none ${className}`}
+        className={`inline-flex items-center gap-1 rounded-sm border border-surface-container-highest bg-white p-0.5 shadow-2xs select-none ${className}`}
       >
         {showIcon && (
-          <div className="pl-1.5 pr-0.5 text-[#8a726a]">
+          <div className="pl-1.5 pr-0.5 text-outline">
             <Translate size={14} weight="bold" />
           </div>
         )}
@@ -32,8 +32,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
           onClick={() => setLanguage('en')}
           className={`px-2 py-1 text-[11px] font-bold rounded-sm transition cursor-pointer ${
             !isFrench
-              ? 'bg-[#b85028] text-white shadow-xs'
-              : 'text-[#8a726a] hover:text-[#1e1b19] hover:bg-[#faf2ee]'
+              ? 'bg-primary-container text-white shadow-xs'
+              : 'text-outline hover:text-on-surface hover:bg-surface-container-low'
           }`}
           title="Switch to English"
           aria-label="Switch to English"
@@ -45,8 +45,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
           onClick={() => setLanguage('fr')}
           className={`px-2 py-1 text-[11px] font-bold rounded-sm transition cursor-pointer ${
             isFrench
-              ? 'bg-[#b85028] text-white shadow-xs'
-              : 'text-[#8a726a] hover:text-[#1e1b19] hover:bg-[#faf2ee]'
+              ? 'bg-primary-container text-white shadow-xs'
+              : 'text-outline hover:text-on-surface hover:bg-surface-container-low'
           }`}
           title="Passer en Français"
           aria-label="Passer en Français"
@@ -59,10 +59,10 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
 
   return (
     <div
-      className={`h-10 inline-flex items-center gap-1.5 rounded-sm border border-[#e8e1dd] bg-white p-1 shadow-2xs select-none ${className}`}
+      className={`h-10 inline-flex items-center gap-1.5 rounded-sm border border-surface-container-highest bg-white p-1 shadow-2xs select-none ${className}`}
     >
       {showIcon && (
-        <div className="pl-2 pr-1 text-[#8a726a]">
+        <div className="pl-2 pr-1 text-outline">
           <Translate size={16} weight="bold" />
         </div>
       )}
@@ -71,8 +71,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
         onClick={() => setLanguage('en')}
         className={`h-full min-w-[42px] px-3.5 flex items-center justify-center text-xs font-bold rounded-sm transition cursor-pointer ${
           !isFrench
-            ? 'bg-[#b85028] text-white shadow-xs'
-            : 'text-[#8a726a] hover:text-[#1e1b19] hover:bg-[#faf2ee]'
+            ? 'bg-primary-container text-white shadow-xs'
+            : 'text-outline hover:text-on-surface hover:bg-surface-container-low'
         }`}
         title="Switch to English"
         aria-label="Switch to English"
@@ -84,8 +84,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
         onClick={() => setLanguage('fr')}
         className={`h-full min-w-[42px] px-3.5 flex items-center justify-center text-xs font-bold rounded-sm transition cursor-pointer ${
           isFrench
-            ? 'bg-[#b85028] text-white shadow-xs'
-            : 'text-[#8a726a] hover:text-[#1e1b19] hover:bg-[#faf2ee]'
+            ? 'bg-primary-container text-white shadow-xs'
+            : 'text-outline hover:text-on-surface hover:bg-surface-container-low'
         }`}
         title="Passer en Français"
         aria-label="Passer en Français"

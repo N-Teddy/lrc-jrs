@@ -66,8 +66,32 @@
   --color-tertiary-fixed: #ffdad4;
   --color-error: #ba1a1a;
   --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
   --color-outline: #8a726a;
   --color-outline-variant: #ddc0b7;
+
+  /* Warm peach accent family (AP/PC badges, highlights) */
+  --color-peach-container: #ffdbcf;
+  --color-on-peach-container: #812901;
+  --color-peach-subtle: #ffd8cb;
+  --color-peach-border: #ffb4a8;
+  --color-peach-border-strong: #ffb59c;
+
+  /* Success (green) family */
+  --color-success-subtle: #eef7f0;
+  --color-success-border: #a9d0b2;
+  --color-success-text: #2c4e37;
+
+  /* Warning (amber) family */
+  --color-warning-subtle: #fff8e1;
+  --color-warning-border: #ffe082;
+
+  /* Strong warm border */
+  --color-border-strong: #cfc4be;
+
+  /* Third-party brand colors used in UI */
+  --color-whatsapp: #25d366;
+  --color-whatsapp-dark: #128c7e;
 }
 
 :root {

@@ -19,10 +19,10 @@ import {
   UserAvatar,
 } from '../../../components';
 import {
-  calculateAge,
   extractCameroonLocalDigits,
   formatCameroonPhoneInput,
-} from '../utils/member-ui.utils';
+} from '../../../shared/formatting';
+import { calculateAge } from '../utils/member-ui.utils';
 
 export interface EditApproveIntakeModalProps {
   isOpen: boolean;
@@ -151,35 +151,35 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#23201e]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-text-primary/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[680px] my-auto bg-white rounded-xl border border-[#e8e1dd] shadow-2xl flex flex-col overflow-hidden max-h-[92vh] animate-in zoom-in-95 duration-150"
+        className="relative w-full max-w-[680px] my-auto bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden max-h-[92vh] animate-in zoom-in-95 duration-150"
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-approve-intake-title"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header - App Theme */}
-        <div className="p-6 pb-4 flex items-start justify-between border-b border-[#f4ece9] shrink-0">
+        <div className="p-6 pb-4 flex items-start justify-between border-b border-surface-container shrink-0">
           <div className="flex items-center gap-3.5">
             <UserAvatar
               name={fullName || candidate.fullName}
               avatarUrl={candidate.avatarUrl}
               size="lg"
-              className="ring-2 ring-[#ffdbcf] shadow-xs shrink-0"
+              className="ring-2 ring-peach-container shadow-xs shrink-0"
             />
             <div className="flex flex-col">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#faf2ee] text-[#b85028] border border-[#ffdbcf]">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-container-low text-primary-container border border-peach-container">
                   {t(
                     'members:intake.reviewModalBadge',
                     'Intake Review & Enrollment',
                   )}
                 </span>
                 {candidate.createdAt && (
-                  <span className="text-[11px] text-[#8a726a]">
+                  <span className="text-[11px] text-outline">
                     {t('members:intake.submitted', 'Submitted:')}{' '}
                     {new Date(candidate.createdAt).toLocaleDateString()}
                   </span>
@@ -187,14 +187,14 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               </div>
               <h2
                 id="edit-approve-intake-title"
-                className="text-lg font-bold text-[#1e1b19] mt-0.5"
+                className="text-lg font-bold text-on-surface mt-0.5"
               >
                 {t('members:intake.editProfileTitle', {
                   name: candidate.fullName,
                   defaultValue: `Review & Edit: ${candidate.fullName}`,
                 })}
               </h2>
-              <p className="text-xs text-[#8a726a]">
+              <p className="text-xs text-outline">
                 {t(
                   'members:intake.editProfileSubtitle',
                   'Adjust profile details, reassign town if needed, and confirm admittance into the directory.',
@@ -206,7 +206,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-[#faf2ee] hover:bg-[#f4ece9] border border-[#e8e1dd] flex items-center justify-center text-[#8a726a] hover:text-[#1e1b19] transition-colors cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer shrink-0"
             aria-label={t('common:close', 'Close')}
           >
             <X size={18} />
@@ -219,7 +219,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
           className="overflow-y-auto flex-1 p-6 space-y-5"
         >
           {formError && (
-            <div className="p-3.5 rounded-lg bg-[#ffdad6] border border-[#ffb4a8] text-[#ba1a1a] text-xs font-semibold flex items-center gap-2.5 animate-in fade-in">
+            <div className="p-3.5 rounded-lg bg-error-container border border-peach-border text-error text-xs font-semibold flex items-center gap-2.5 animate-in fade-in">
               <Warning size={18} className="shrink-0" />
               <span>{formError}</span>
             </div>
@@ -228,8 +228,8 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
           {/* Section 1: Candidate Identity */}
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#b85028]" />
-              <span className="text-xs font-bold text-[#8a726a] uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-primary-container" />
+              <span className="text-xs font-bold text-outline uppercase tracking-wider">
                 {t('members:intake.sectionIdentity', 'Identity & Demographics')}
               </span>
             </div>
@@ -239,15 +239,15 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               <div className="sm:col-span-2 flex flex-col gap-1.5">
                 <label
                   htmlFor="intake-full-name"
-                  className="text-xs font-bold text-[#1e1b19]"
+                  className="text-xs font-bold text-on-surface"
                 >
                   {t('members:intake.editFullName', 'Full Name')}{' '}
-                  <span className="text-[#b85028]">*</span>
+                  <span className="text-primary-container">*</span>
                 </label>
                 <div className="relative">
                   <User
                     size={16}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8a726a]"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-outline"
                   />
                   <input
                     id="intake-full-name"
@@ -259,16 +259,16 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                       'Member full name',
                     )}
                     required
-                    className="w-full h-10 pl-9 pr-3.5 rounded-md border border-[#ded5d0] bg-white text-xs font-medium text-[#1e1b19] placeholder:text-[#8a726a] outline-none focus:border-[#b85028] focus:ring-1 focus:ring-[#b85028] transition-all"
+                    className="w-full h-10 pl-9 pr-3.5 rounded-md border border-[#ded5d0] bg-white text-xs font-medium text-on-surface placeholder:text-outline outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all"
                   />
                 </div>
               </div>
 
               {/* Gender */}
               <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-bold text-[#1e1b19]">
+                <span className="text-xs font-bold text-on-surface">
                   {t('members:intake.editGender', 'Gender')}{' '}
-                  <span className="text-[#b85028]">*</span>
+                  <span className="text-primary-container">*</span>
                 </span>
                 <div className="grid grid-cols-2 gap-2 h-10">
                   <button
@@ -276,8 +276,8 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                     onClick={() => setGender('MALE')}
                     className={`flex items-center justify-center gap-2 rounded-md border text-xs font-bold transition-all cursor-pointer ${
                       gender === 'MALE'
-                        ? 'bg-[#fff2ee] border-[#b85028] text-[#b85028] shadow-xs'
-                        : 'bg-[#faf2ee] border-[#e8e1dd] text-[#57423b] hover:bg-[#f4ece9]'
+                        ? 'bg-on-primary-container border-primary-container text-primary-container shadow-xs'
+                        : 'bg-surface-container-low border-surface-container-highest text-on-surface-variant hover:bg-surface-container'
                     }`}
                   >
                     <GenderMale size={16} weight="bold" />
@@ -288,8 +288,8 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                     onClick={() => setGender('FEMALE')}
                     className={`flex items-center justify-center gap-2 rounded-md border text-xs font-bold transition-all cursor-pointer ${
                       gender === 'FEMALE'
-                        ? 'bg-[#fff2ee] border-[#b85028] text-[#b85028] shadow-xs'
-                        : 'bg-[#faf2ee] border-[#e8e1dd] text-[#57423b] hover:bg-[#f4ece9]'
+                        ? 'bg-on-primary-container border-primary-container text-primary-container shadow-xs'
+                        : 'bg-surface-container-low border-surface-container-highest text-on-surface-variant hover:bg-surface-container'
                     }`}
                   >
                     <GenderFemale size={16} weight="bold" />
@@ -303,13 +303,13 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="intake-dob"
-                    className="text-xs font-bold text-[#1e1b19]"
+                    className="text-xs font-bold text-on-surface"
                   >
                     {t('members:intake.editDob', 'Date of Birth')}{' '}
-                    <span className="text-[#b85028]">*</span>
+                    <span className="text-primary-container">*</span>
                   </label>
                   {calculatedAge !== null && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#faf2ee] text-[#b85028] border border-[#ffdbcf]">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container-low text-primary-container border border-peach-container">
                       {calculatedAge} {t('members:intake.yearsOld', 'yrs old')}
                     </span>
                   )}
@@ -329,10 +329,10 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
           </div>
 
           {/* Section 2: Hub Assignment & Contact */}
-          <div className="flex flex-col gap-3 pt-3 border-t border-[#f4ece9]">
+          <div className="flex flex-col gap-3 pt-3 border-t border-surface-container">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#b85028]" />
-              <span className="text-xs font-bold text-[#8a726a] uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-primary-container" />
+              <span className="text-xs font-bold text-outline uppercase tracking-wider">
                 {t(
                   'members:intake.sectionAssignment',
                   'Town Assignment & Contact',
@@ -345,10 +345,10 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               <div className="sm:col-span-2 flex flex-col gap-1.5">
                 <label
                   htmlFor="intake-town-id"
-                  className="text-xs font-bold text-[#1e1b19]"
+                  className="text-xs font-bold text-on-surface"
                 >
                   {t('members:intake.editTown', 'Town')}{' '}
-                  <span className="text-[#b85028]">*</span>
+                  <span className="text-primary-container">*</span>
                 </label>
                 <CustomSelect
                   id="intake-town-id"
@@ -367,14 +367,14 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="intake-phone"
-                  className="text-xs font-bold text-[#1e1b19]"
+                  className="text-xs font-bold text-on-surface"
                 >
                   {t('members:intake.editPhone', 'WhatsApp Phone Number')}{' '}
-                  <span className="text-[#b85028]">*</span>
+                  <span className="text-primary-container">*</span>
                 </label>
-                <div className="flex items-center h-10 w-full bg-white rounded-md border border-[#ded5d0] focus-within:border-[#b85028] focus-within:ring-1 focus-within:ring-[#b85028] transition-all overflow-hidden">
-                  <div className="px-3 border-r border-[#e8e1dd] bg-[#faf2ee] h-full flex items-center gap-1.5 shrink-0 select-none">
-                    <span className="text-xs font-bold text-[#57423b]">
+                <div className="flex items-center h-10 w-full bg-white rounded-md border border-[#ded5d0] focus-within:border-primary-container focus-within:ring-1 focus-within:ring-primary-container transition-all overflow-hidden">
+                  <div className="px-3 border-r border-surface-container-highest bg-surface-container-low h-full flex items-center gap-1.5 shrink-0 select-none">
+                    <span className="text-xs font-bold text-on-surface-variant">
                       🇨🇲 +237
                     </span>
                   </div>
@@ -387,7 +387,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                     }
                     placeholder="6xx xx xx xx"
                     required
-                    className="flex-1 h-full px-3 text-xs font-mono font-medium text-[#1e1b19] outline-none bg-transparent placeholder:text-[#8a726a]"
+                    className="flex-1 h-full px-3 text-xs font-mono font-medium text-on-surface outline-none bg-transparent placeholder:text-outline"
                   />
                 </div>
               </div>
@@ -396,17 +396,17 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="intake-email"
-                  className="text-xs font-bold text-[#1e1b19]"
+                  className="text-xs font-bold text-on-surface"
                 >
                   {t('members:intake.editEmail', 'Email Address')}{' '}
-                  <span className="text-[#8a726a] font-normal text-[11px]">
+                  <span className="text-outline font-normal text-[11px]">
                     (Optional)
                   </span>
                 </label>
                 <div className="relative">
                   <EnvelopeSimple
                     size={16}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8a726a]"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-outline"
                   />
                   <input
                     id="intake-email"
@@ -414,7 +414,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full h-10 pl-9 pr-3.5 rounded-md border border-[#ded5d0] bg-white text-xs font-medium text-[#1e1b19] placeholder:text-[#8a726a] outline-none focus:border-[#b85028] focus:ring-1 focus:ring-[#b85028] transition-all"
+                    className="w-full h-10 pl-9 pr-3.5 rounded-md border border-[#ded5d0] bg-white text-xs font-medium text-on-surface placeholder:text-outline outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all"
                   />
                 </div>
               </div>
@@ -423,19 +423,19 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
 
           {/* Applicant Note Callout (if submitted by candidate) */}
           {candidate.intakeNote && (
-            <div className="p-3.5 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] text-xs text-[#57423b] flex items-start gap-2.5">
-              <span className="font-bold text-[#b85028] shrink-0">
+            <div className="p-3.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface-variant flex items-start gap-2.5">
+              <span className="font-bold text-primary-container shrink-0">
                 {t('members:intake.applicantNote', 'Applicant Note:')}
               </span>
-              <p className="italic text-[#1e1b19]">"{candidate.intakeNote}"</p>
+              <p className="italic text-on-surface">"{candidate.intakeNote}"</p>
             </div>
           )}
 
           {/* Section 3: Access & Verification */}
-          <div className="flex flex-col gap-3 pt-3 border-t border-[#f4ece9]">
+          <div className="flex flex-col gap-3 pt-3 border-t border-surface-container">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#b85028]" />
-              <span className="text-xs font-bold text-[#8a726a] uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-primary-container" />
+              <span className="text-xs font-bold text-outline uppercase tracking-wider">
                 {t('members:intake.sectionAccess', 'Security, Access & Notes')}
               </span>
             </div>
@@ -445,30 +445,30 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               onClick={() => setGrantAppAccess(!grantAppAccess)}
               className={`p-3.5 rounded-lg border transition-all cursor-pointer flex items-start justify-between gap-3 select-none ${
                 grantAppAccess
-                  ? 'bg-[#fff2ee] border-[#b85028]/50 ring-1 ring-[#b85028]/30'
-                  : 'bg-[#faf2ee] border-[#e8e1dd] hover:border-[#b85028]/30'
+                  ? 'bg-on-primary-container border-primary-container/50 ring-1 ring-primary-container/30'
+                  : 'bg-surface-container-low border-surface-container-highest hover:border-primary-container/30'
               }`}
             >
               <div className="flex items-start gap-3">
                 <div
                   className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                     grantAppAccess
-                      ? 'bg-[#b85028] text-white'
-                      : 'bg-[#e8e1dd] text-[#8a726a]'
+                      ? 'bg-primary-container text-white'
+                      : 'bg-surface-container-highest text-outline'
                   }`}
                 >
                   <Key size={18} weight="bold" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#1e1b19]">
+                    <span className="text-xs font-bold text-on-surface">
                       {t('members:intake.grantAccessTitle', 'Grant App Access')}
                     </span>
                     <span
                       className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
                         grantAppAccess
-                          ? 'bg-[#b85028] text-white'
-                          : 'bg-[#e8e1dd] text-[#8a726a]'
+                          ? 'bg-primary-container text-white'
+                          : 'bg-surface-container-highest text-outline'
                       }`}
                     >
                       {grantAppAccess
@@ -476,7 +476,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                         : t('common:disabled', 'OFF')}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#8a726a] mt-0.5 leading-relaxed">
+                  <p className="text-[11px] text-outline mt-0.5 leading-relaxed">
                     {t(
                       'members:intake.grantAccessDesc',
                       'By default, prospective members are enrolled into the directory only without web credentials. Check to issue login privileges.',
@@ -488,7 +488,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               {/* Toggle Switch */}
               <div
                 className={`w-11 h-6 rounded-full transition-colors flex items-center p-0.5 shrink-0 ${
-                  grantAppAccess ? 'bg-[#b85028]' : 'bg-[#ded5d0]'
+                  grantAppAccess ? 'bg-primary-container' : 'bg-[#ded5d0]'
                 }`}
               >
                 <div
@@ -503,13 +503,13 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="intake-review-notes"
-                className="text-xs font-bold text-[#1e1b19]"
+                className="text-xs font-bold text-on-surface"
               >
                 {t(
                   'members:intake.reviewNotesLabel',
                   'Verification / Audit Note',
                 )}{' '}
-                <span className="text-[#8a726a] font-normal text-[11px]">
+                <span className="text-outline font-normal text-[11px]">
                   (Optional)
                 </span>
               </label>
@@ -522,18 +522,18 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                   'members:intake.notesPlaceholder',
                   'e.g. Identity verified via WhatsApp call with member',
                 )}
-                className="w-full h-10 px-3.5 rounded-md border border-[#ded5d0] bg-white text-xs text-[#1e1b19] placeholder:text-[#8a726a] outline-none focus:border-[#b85028] focus:ring-1 focus:ring-[#b85028] transition-all"
+                className="w-full h-10 px-3.5 rounded-md border border-[#ded5d0] bg-white text-xs text-on-surface placeholder:text-outline outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all"
               />
             </div>
           </div>
 
           {/* Footer Controls */}
-          <div className="pt-4 border-t border-[#f4ece9] flex flex-col sm:flex-row items-center justify-between gap-3">
-            <span className="text-xs text-[#8a726a]">
+          <div className="pt-4 border-t border-surface-container flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span className="text-xs text-outline">
               {selectedTown
                 ? `${t('members:intake.enrollingInto', 'Assigning member to')}: `
                 : ''}
-              <strong className="text-[#b85028]">
+              <strong className="text-primary-container">
                 {selectedTown?.name || 'Selected Town'}
               </strong>
             </span>
@@ -543,7 +543,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="px-4 py-2 rounded-md bg-white border border-[#e8e1dd] text-xs font-bold text-[#57423b] hover:bg-[#f4ece9] transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-md bg-white border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer"
               >
                 {t('common:cancel', 'Cancel')}
               </button>
@@ -552,7 +552,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 disabled={
                   isSubmitting || !fullName.trim() || !phoneNumber.trim()
                 }
-                className="px-5 py-2.5 rounded-lg bg-[#b85028] hover:bg-[#983912] text-white text-xs font-bold shadow-md transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                className="px-5 py-2.5 rounded-lg bg-primary-container hover:bg-primary text-white text-xs font-bold shadow-md transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
               >
                 {isSubmitting ? (
                   <>

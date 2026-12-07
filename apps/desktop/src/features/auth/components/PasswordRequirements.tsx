@@ -18,20 +18,20 @@ export const PasswordRequirements: React.FC<PasswordRequirementsProps> = ({
         <div
           key={rule.id}
           className={`flex items-center gap-2 transition-colors duration-200 ${
-            rule.met ? 'text-[#486b52] font-medium' : 'text-[#8c847c]'
+            rule.met ? 'text-brand-secondary font-medium' : 'text-text-subtle'
           }`}
         >
           {rule.met ? (
             <CheckCircle
               size={15}
               weight="fill"
-              className="text-[#486b52] shrink-0"
+              className="text-brand-secondary shrink-0"
             />
           ) : (
             <Circle
               size={15}
               weight="regular"
-              className="text-[#dcd4c8] shrink-0"
+              className="text-border-card shrink-0"
             />
           )}
           <span>

@@ -172,11 +172,11 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
   }
 
   return (
-    <div className="bg-white rounded-sm border border-[#e8e1dd] shadow-xs overflow-hidden flex flex-col">
+    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs overflow-hidden flex flex-col">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#faf2ee] border-b border-[#e8e1dd] text-[#8a726a] text-[11px] font-bold uppercase tracking-wider">
+            <tr className="bg-surface-container-low border-b border-surface-container-highest text-outline text-[11px] font-bold uppercase tracking-wider">
               <th className="py-3 px-4 font-bold min-w-[280px]">
                 {t('activities:table.activity')}
               </th>
@@ -194,7 +194,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#e8e1dd] text-xs text-[#1e1b19]">
+          <tbody className="divide-y divide-surface-container-highest text-xs text-on-surface">
             {activities.map((activity, index) => {
               const typeConfig = getActivityTypeConfig(
                 activity.activityType,
@@ -218,27 +218,27 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
               return (
                 <tr
                   key={activity.id}
-                  className={`hover:bg-[#faf2ee]/60 transition-colors group ${
+                  className={`hover:bg-surface-container-low/60 transition-colors group ${
                     openMenuId === activity.id ? 'relative z-30' : ''
                   }`}
                 >
                   {/* Activity & Agenda */}
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-md bg-[#faf2ee] border border-[#e8e1dd] flex items-center justify-center text-[#b85028] shrink-0 shadow-2xs">
+                      <div className="w-9 h-9 rounded-md bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-primary-container shrink-0 shadow-2xs">
                         <TypeIcon size={18} weight="duotone" />
                       </div>
                       <div className="flex flex-col justify-center min-w-0 max-w-sm">
                         <button
                           type="button"
                           onClick={() => onViewDetails(activity)}
-                          className="font-bold text-sm text-[#1e1b19] group-hover:text-[#b85028] transition-colors leading-snug truncate text-left cursor-pointer"
+                          className="font-bold text-sm text-on-surface group-hover:text-primary-container transition-colors leading-snug truncate text-left cursor-pointer"
                         >
                           {activity.title}
                         </button>
                         {isParticipating && (
                           <div className="flex items-center mt-1">
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-bold border bg-[#edf3ee] text-[#486b52] border-[#c2e9ca]">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-bold border bg-brand-secondary-subtle text-brand-secondary border-secondary-container">
                               <Buildings size={11} weight="bold" />
                               <span>
                                 {t(
@@ -258,7 +258,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
                         {!isParticipating &&
                           (activity.includedTownIds?.length ?? 0) > 0 && (
                             <div className="flex items-center mt-1">
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-medium border bg-[#faf2ee] text-[#b85028] border-[#e8e1dd]">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-medium border bg-surface-container-low text-primary-container border-surface-container-highest">
                                 <Buildings size={11} weight="duotone" />
                                 <span>
                                   +{activity.includedTownIds?.length}{' '}
@@ -291,19 +291,19 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
                   {/* Date & Time */}
                   <td className="py-3.5 px-3">
                     <div className="flex flex-col gap-0.5">
-                      <div className="flex items-center gap-1.5 font-semibold text-[#1e1b19]">
+                      <div className="flex items-center gap-1.5 font-semibold text-on-surface">
                         <CalendarBlank
                           size={14}
                           weight="bold"
-                          className="text-[#b85028]"
+                          className="text-primary-container"
                         />
                         <span>{dateInfo.dateRange}</span>
                       </div>
-                      <div className="flex items-center gap-1.5 text-[11px] text-[#8a726a]">
-                        <Clock size={13} className="text-[#8a726a] shrink-0" />
+                      <div className="flex items-center gap-1.5 text-[11px] text-outline">
+                        <Clock size={13} className="text-outline shrink-0" />
                         <span>{dateInfo.timeRange}</span>
                         {dateInfo.isMultiDay && (
-                          <span className="px-1.5 py-0.2 rounded-sm bg-[#faf2ee] border border-[#e8e1dd] text-[10px] font-bold uppercase text-[#57423b]">
+                          <span className="px-1.5 py-0.2 rounded-sm bg-surface-container-low border border-surface-container-highest text-[10px] font-bold uppercase text-on-surface-variant">
                             Multi-Day
                           </span>
                         )}
@@ -331,7 +331,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
                             'activities:reminders.d7Title',
                             '7-Day Final Call (D-7)',
                           )}
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[9px] font-bold bg-[#edf3ee] text-[#486b52] border border-[#c2e9ca]"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[9px] font-bold bg-brand-secondary-subtle text-brand-secondary border border-secondary-container"
                         >
                           <Bell size={10} weight="fill" />
                           <span>
@@ -344,7 +344,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
                             'activities:reminders.d14Title',
                             '14-Day Advance Notice (D-14)',
                           )}
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[9px] font-bold bg-[#fff0eb] text-[#b85028] border border-[#ffd8cb]"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[9px] font-bold bg-[#fff0eb] text-primary-container border border-peach-subtle"
                         >
                           <Bell size={10} weight="fill" />
                           <span>
@@ -396,7 +396,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
 
       {/* Pagination Footer */}
       {totalPages > 1 && (
-        <div className="py-3 px-4 bg-[#faf2ee] border-t border-[#e8e1dd] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8a726a]">
+        <div className="py-3 px-4 bg-surface-container-low border-t border-surface-container-highest flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-outline">
           <span>
             {t('common:showingActivities', {
               start: (page - 1) * limit + 1,

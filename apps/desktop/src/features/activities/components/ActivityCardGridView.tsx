@@ -190,7 +190,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
             <div
               key={activity.id}
               onClick={() => onViewDetails(activity)}
-              className="bg-white rounded-md border border-[#e8e1dd] hover:border-[#b85028]/40 hover:shadow-md transition-all duration-200 p-4 flex flex-col justify-between gap-3 group cursor-pointer"
+              className="bg-white rounded-md border border-surface-container-highest hover:border-primary-container/40 hover:shadow-md transition-all duration-200 p-4 flex flex-col justify-between gap-3 group cursor-pointer"
             >
               {/* Header: Type, Status & Dropdown */}
               <div className="flex items-center justify-between gap-2">
@@ -220,7 +220,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                         'activities:reminders.d7Title',
                         '7-Day Final Call (D-7)',
                       )}
-                      className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#edf3ee] text-[#486b52] border border-[#c2e9ca] shrink-0"
+                      className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-brand-secondary-subtle text-brand-secondary border border-secondary-container shrink-0"
                     >
                       <Bell size={10} weight="fill" />
                       <span>
@@ -233,7 +233,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                         'activities:reminders.d14Title',
                         '14-Day Advance Notice (D-14)',
                       )}
-                      className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#fff0eb] text-[#b85028] border border-[#ffd8cb] shrink-0"
+                      className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#fff0eb] text-primary-container border border-peach-subtle shrink-0"
                     >
                       <Bell size={10} weight="fill" />
                       <span>
@@ -268,7 +268,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
               <div className="flex flex-col gap-2">
                 {isParticipating && (
                   <div className="flex items-center">
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold border bg-[#edf3ee] text-[#486b52] border-[#c2e9ca]">
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold border bg-brand-secondary-subtle text-brand-secondary border-secondary-container">
                       <Buildings size={11} weight="bold" />
                       <span>
                         {t(
@@ -288,7 +288,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                 {!isParticipating &&
                   (activity.includedTownIds?.length ?? 0) > 0 && (
                     <div className="flex items-center">
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium border bg-[#faf2ee] text-[#b85028] border-[#e8e1dd]">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium border bg-surface-container-low text-primary-container border-surface-container-highest">
                         <Buildings size={11} weight="duotone" />
                         <span>
                           +{activity.includedTownIds?.length}{' '}
@@ -306,40 +306,40 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                     </div>
                   )}
 
-                <div className="flex items-center gap-1.5 text-xs text-[#57423b]">
+                <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
                   <CalendarBlank
                     size={14}
                     weight="bold"
-                    className="text-[#b85028] shrink-0"
+                    className="text-primary-container shrink-0"
                   />
-                  <span className="font-semibold text-[#1e1b19]">
+                  <span className="font-semibold text-on-surface">
                     {dateInfo.dateRange}
                   </span>
                   <span className="text-[#d8cfca]">·</span>
-                  <Clock size={13} className="text-[#8a726a] shrink-0" />
-                  <span className="text-[#8a726a]">{dateInfo.timeRange}</span>
+                  <Clock size={13} className="text-outline shrink-0" />
+                  <span className="text-outline">{dateInfo.timeRange}</span>
                 </div>
               </div>
 
               {/* Bottom Actions Footer */}
-              <div className="flex items-center justify-between pt-2.5 border-t border-[#f4ece9] mt-auto gap-2">
+              <div className="flex items-center justify-between pt-2.5 border-t border-surface-container mt-auto gap-2">
                 <div className="flex items-center gap-1.5 text-xs min-w-0">
                   <UserCheck
                     size={15}
                     weight="bold"
                     className={
                       turnoutStats.total > 0
-                        ? 'text-[#486b52] shrink-0'
-                        : 'text-[#8a726a] shrink-0'
+                        ? 'text-brand-secondary shrink-0'
+                        : 'text-outline shrink-0'
                     }
                   />
                   {turnoutStats.total > 0 ? (
-                    <span className="text-[11px] font-medium text-[#1e1b19] truncate">
+                    <span className="text-[11px] font-medium text-on-surface truncate">
                       <span className="font-bold">{turnoutStats.total}</span>{' '}
                       {turnoutStats.total === 1
                         ? t('activities:card.attendee', 'Attendee')
                         : t('activities:card.attendees', 'Attendees')}{' '}
-                      <span className="text-[#8a726a] font-normal">
+                      <span className="text-outline font-normal">
                         {t(
                           'activities:card.attendanceBreakdown',
                           '({{members}}m · {{guests}}g)',
@@ -351,7 +351,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                       </span>
                     </span>
                   ) : (
-                    <span className="text-[11px] text-[#8a726a] truncate">
+                    <span className="text-[11px] text-outline truncate">
                       {t(
                         'activities:card.attendancePending',
                         'Attendance Pending',
@@ -370,7 +370,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                           e.stopPropagation();
                           onEditActivity(activity);
                         }}
-                        className="w-7 h-7 rounded text-[#8a726a] hover:text-[#b85028] hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-7 h-7 rounded text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
                         title={t('common:edit', 'Edit')}
                       >
                         <PencilSimple size={14} weight="bold" />
@@ -382,7 +382,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                       e.stopPropagation();
                       onViewDetails(activity);
                     }}
-                    className="h-7 px-2.5 rounded bg-[#faf2ee] hover:bg-[#b85028] text-[#b85028] hover:text-white border border-[#e8d5cc] font-semibold text-xs transition-colors flex items-center gap-1 cursor-pointer"
+                    className="h-7 px-2.5 rounded bg-surface-container-low hover:bg-primary-container text-primary-container hover:text-white border border-[#e8d5cc] font-semibold text-xs transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     <span>{t('activities:card.details', 'Details')}</span>
                     <ArrowRight size={12} weight="bold" />
@@ -396,7 +396,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
 
       {/* Pagination Footer */}
       {totalPages > 1 && (
-        <div className="bg-white rounded-md border border-[#e8e1dd] shadow-xs py-3 px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8a726a]">
+        <div className="bg-white rounded-md border border-surface-container-highest shadow-xs py-3 px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-outline">
           <span>
             {t('common:showingActivities', {
               start: (page - 1) * limit + 1,

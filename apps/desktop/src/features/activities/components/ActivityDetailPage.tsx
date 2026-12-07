@@ -44,9 +44,9 @@ import {
 import { openUrl } from '@tauri-apps/plugin-opener';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
-
 import emptyDriveJpg from '../../../assets/illustrations/empty-drive.jpg';
 import { EmptyState } from '../../../components';
+import { ActivityDetailTab } from '../../../constants/enums';
 import {
   formatActivityDateRange,
   getActivityStatusConfig,
@@ -68,8 +68,6 @@ interface ActivityDetailPageProps {
   initialTab?: ActivityDetailTab;
 }
 
-type ActivityDetailTab = 'overview' | 'attendance' | 'report' | 'history';
-
 export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   activity,
   onBack,
@@ -77,7 +75,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   onEditActivity,
   onDeleteActivity,
   isPrivileged,
-  initialTab = 'overview',
+  initialTab = ActivityDetailTab.Overview,
 }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -97,8 +95,8 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   const history = activity.changeHistory || [];
 
   useEffect(() => {
-    if (initialTab === 'history' && history.length === 0) {
-      setActiveTab('overview');
+    if (initialTab === ActivityDetailTab.History && history.length === 0) {
+      setActiveTab(ActivityDetailTab.Overview);
     } else if (initialTab) {
       setActiveTab(initialTab);
     }
@@ -167,10 +165,11 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   const canShowReportTab = canShowReportUi && reports.length > 0;
 
   const activeTab =
-    (!isDayOfActivityOrLater && activeTabState === 'attendance') ||
-    (activeTabState === 'history' && history.length === 0) ||
-    (activeTabState === 'report' && !canShowReportTab)
-      ? 'overview'
+    (!isDayOfActivityOrLater &&
+      activeTabState === ActivityDetailTab.Attendance) ||
+    (activeTabState === ActivityDetailTab.History && history.length === 0) ||
+    (activeTabState === ActivityDetailTab.Report && !canShowReportTab)
+      ? ActivityDetailTab.Overview
       : activeTabState;
 
   const handleCancelActivity = () => {
@@ -266,10 +265,12 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   const getFileIcon = (filename: string) => {
     const ext = filename.split('.').pop()?.toLowerCase();
     if (ext === 'pdf')
-      return <FilePdf size={28} className="text-[#ba1a1a]" weight="fill" />;
+      return <FilePdf size={28} className="text-error" weight="fill" />;
     if (ext === 'doc' || ext === 'docx')
       return <FileDoc size={28} className="text-[#0284c7]" weight="fill" />;
-    return <FileText size={28} className="text-[#b85028]" weight="fill" />;
+    return (
+      <FileText size={28} className="text-primary-container" weight="fill" />
+    );
   };
 
   return (
@@ -279,7 +280,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs font-bold text-[#8a726a] hover:text-[#1e1b19] transition-colors cursor-pointer self-start"
+          className="inline-flex items-center gap-2 text-xs font-bold text-outline hover:text-on-surface transition-colors cursor-pointer self-start"
         >
           <ArrowLeft size={16} weight="bold" />
           <span>
@@ -292,7 +293,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             <button
               type="button"
               onClick={() => onEditActivity(activity)}
-              className="px-3.5 py-1.5 rounded-md bg-white border border-[#e8e1dd] hover:bg-[#faf2ee] text-xs font-bold text-[#1e1b19] transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              className="px-3.5 py-1.5 rounded-md bg-white border border-surface-container-highest hover:bg-surface-container-low text-xs font-bold text-on-surface transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <PencilSimple size={14} weight="bold" />
               <span>
@@ -305,7 +306,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             <button
               type="button"
               onClick={handleCancelActivity}
-              className="px-3.5 py-1.5 rounded-md bg-white border border-[#ffdad6] hover:bg-[#ffdad6]/40 text-xs font-bold text-[#ba1a1a] transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              className="px-3.5 py-1.5 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-xs font-bold text-error transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <XCircle size={14} weight="bold" />
               <span>
@@ -318,7 +319,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             <button
               type="button"
               onClick={handleUndoCancel}
-              className="px-3.5 py-1.5 rounded-md bg-white border border-[#c2e9ca] hover:bg-[#edf3ee] text-xs font-bold text-[#486b52] transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              className="px-3.5 py-1.5 rounded-md bg-white border border-secondary-container hover:bg-brand-secondary-subtle text-xs font-bold text-brand-secondary transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <ArrowCounterClockwise size={14} weight="bold" />
               <span>
@@ -335,7 +336,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               <button
                 type="button"
                 onClick={() => onDeleteActivity(activity)}
-                className="px-3.5 py-1.5 rounded-md bg-white border border-[#ffdad6] hover:bg-[#ffdad6]/40 text-xs font-bold text-[#ba1a1a] transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="px-3.5 py-1.5 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-xs font-bold text-error transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
                 <Trash size={14} weight="bold" />
                 <span>{t('common:delete', 'Delete')}</span>
@@ -346,8 +347,8 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
 
       {/* Cancelled Alert Banner */}
       {isCancelled && (
-        <div className="p-4 rounded-xl bg-[#ffdad6]/60 border border-[#ffdad6] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2.5 text-[#ba1a1a]">
+        <div className="p-4 rounded-xl bg-error-container/60 border border-error-container flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5 text-error">
             <XCircle size={20} weight="fill" />
             <span className="font-bold">
               {t(
@@ -360,7 +361,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             <button
               type="button"
               onClick={handleUndoCancel}
-              className="px-3.5 py-1.5 rounded-md bg-white border border-[#ffdad6] text-[#ba1a1a] font-bold hover:bg-[#ffdad6] transition-colors cursor-pointer self-start sm:self-auto flex items-center gap-1.5"
+              className="px-3.5 py-1.5 rounded-md bg-white border border-error-container text-error font-bold hover:bg-error-container transition-colors cursor-pointer self-start sm:self-auto flex items-center gap-1.5"
             >
               <ArrowCounterClockwise size={14} weight="bold" />
               <span>
@@ -375,7 +376,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       )}
 
       {/* 2. Activity Hero Banner */}
-      <section className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <section className="bg-white rounded-xl border border-surface-container-highest shadow-xs p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex flex-col gap-3 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <span
@@ -396,13 +397,13 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               <span>{statusConfig.label}</span>
             </span>
 
-            <span className="px-2.5 py-1 rounded-sm text-xs font-mono font-bold bg-[#faf2ee] text-[#57423b] border border-[#e8e1dd]">
+            <span className="px-2.5 py-1 rounded-sm text-xs font-mono font-bold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
               {activity.town?.name || activity.town?.code}{' '}
               {t('activities:detail.hub', 'Hub')}
             </span>
 
             {isParticipating && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-xs font-bold bg-[#edf3ee] border border-[#c2e9ca] text-[#486b52]">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-xs font-bold bg-brand-secondary-subtle border border-secondary-container text-brand-secondary">
                 <Buildings size={13} weight="bold" />
                 <span>
                   {t('activities:detail.interTownHost', {
@@ -417,7 +418,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             )}
 
             {isLocked && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-xs font-bold bg-[#fff8e1] border border-[#ffe082] text-[#812901]">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-xs font-bold bg-warning-subtle border border-warning-border text-on-peach-container">
                 <Lock size={13} weight="bold" />
                 <span>
                   {t('activities:detail.attendanceSealed', 'Attendance Sealed')}
@@ -426,27 +427,31 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             )}
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-[#1e1b19] tracking-tight leading-snug">
+          <h1 className="text-2xl sm:text-3xl font-black text-on-surface tracking-tight leading-snug">
             {activity.title}
           </h1>
 
-          <div className="flex items-center gap-4 text-xs text-[#57423b] flex-wrap">
+          <div className="flex items-center gap-4 text-xs text-on-surface-variant flex-wrap">
             <div className="flex items-center gap-1.5">
               <CalendarBlank
                 size={16}
                 weight="bold"
-                className="text-[#b85028]"
+                className="text-primary-container"
               />
-              <span className="font-semibold text-[#1e1b19]">
+              <span className="font-semibold text-on-surface">
                 {dateInfo.dateRange}
               </span>
-              <span className="text-[#8a726a]">· {dateInfo.timeRange}</span>
+              <span className="text-outline">· {dateInfo.timeRange}</span>
             </div>
 
             {activity.town?.name && (
               <div className="flex items-center gap-1.5">
-                <MapPin size={16} weight="fill" className="text-[#486b52]" />
-                <span className="font-medium text-[#1e1b19]">
+                <MapPin
+                  size={16}
+                  weight="fill"
+                  className="text-brand-secondary"
+                />
+                <span className="font-medium text-on-surface">
                   {t('activities:detail.hostPrefix', {
                     host: activity.town.name,
                     defaultValue: 'Host: {{host}}',
@@ -456,11 +461,11 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             )}
 
             {activity.includedTowns && activity.includedTowns.length > 0 && (
-              <div className="flex items-center gap-1.5 text-xs text-[#57423b]">
+              <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
                 <Buildings
                   size={14}
                   weight="duotone"
-                  className="text-[#b85028]"
+                  className="text-primary-container"
                 />
                 <span>
                   {t('activities:detail.participatingPrefix', {
@@ -476,7 +481,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
         {/* Primary Action Button */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
           {isCancelled ? (
-            <div className="h-11 px-5 rounded-md bg-[#ffdad6]/60 border border-[#ffdad6] text-[#ba1a1a] font-bold text-xs flex items-center justify-center gap-2 select-none shadow-2xs">
+            <div className="h-11 px-5 rounded-md bg-error-container/60 border border-error-container text-error font-bold text-xs flex items-center justify-center gap-2 select-none shadow-2xs">
               <XCircle size={18} weight="bold" />
               <span>
                 {t('activities:detail.activityCancelled', 'Activity Cancelled')}
@@ -484,13 +489,17 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             </div>
           ) : !isDayOfActivityOrLater ? (
             <div
-              className="h-11 px-5 rounded-md bg-[#faf2ee] border border-[#e8e1dd] text-[#8a726a] font-semibold text-xs flex items-center justify-center gap-2 select-none shadow-2xs"
+              className="h-11 px-5 rounded-md bg-surface-container-low border border-surface-container-highest text-outline font-semibold text-xs flex items-center justify-center gap-2 select-none shadow-2xs"
               title={t(
                 'activities:detail.attendanceOpensOnDayTooltip',
                 'Attendance roll-call opens on the day of the activity',
               )}
             >
-              <Clock size={18} weight="bold" className="text-[#b85028]" />
+              <Clock
+                size={18}
+                weight="bold"
+                className="text-primary-container"
+              />
               <span>
                 {t(
                   'activities:detail.attendanceOpensOnDay',
@@ -500,7 +509,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             </div>
           ) : !canManageActivity ? (
             <div
-              className="h-11 px-5 rounded-md bg-[#faf2ee] border border-[#e8e1dd] text-[#8a726a] font-semibold text-xs flex items-center justify-center gap-2 select-none shadow-2xs"
+              className="h-11 px-5 rounded-md bg-surface-container-low border border-surface-container-highest text-outline font-semibold text-xs flex items-center justify-center gap-2 select-none shadow-2xs"
               title={t(
                 'activities:detail.hostTownEventTooltip',
                 'Attendance is managed exclusively by the host town Contact Person',
@@ -509,7 +518,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               <Buildings
                 size={18}
                 weight="duotone"
-                className="text-[#b85028]"
+                className="text-primary-container"
               />
               <span>
                 {t('activities:detail.hostTownEvent', {
@@ -524,12 +533,12 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           ) : (
             <button
               type="button"
-              onClick={() => setActiveTab('attendance')}
+              onClick={() => setActiveTab(ActivityDetailTab.Attendance)}
               disabled={isLocked && !isCurrentUserAp}
               className={`h-11 px-5 rounded-md font-bold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs ${
                 isLocked && !isCurrentUserAp
-                  ? 'bg-[#8a726a]/30 text-[#8a726a] cursor-not-allowed'
-                  : 'bg-[#b85028] hover:bg-[#a44520] text-white'
+                  ? 'bg-outline/30 text-outline cursor-not-allowed'
+                  : 'bg-primary-container hover:bg-brand-primary-hover text-white'
               }`}
               title={
                 isLocked && !isCurrentUserAp
@@ -564,12 +573,12 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             <button
               type="button"
               onClick={() => setIsReportModalOpen(true)}
-              className="h-11 px-4 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] border border-[#e8e1dd] text-[#1e1b19] font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+              className="h-11 px-4 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
             >
               <CloudArrowUp
                 size={18}
                 weight="bold"
-                className="text-[#b85028]"
+                className="text-primary-container"
               />
               <span>
                 {reports.length > 0
@@ -586,14 +595,14 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
 
       {/* 3. Centralized Segmented Pill Tab Bar */}
       <div className="flex justify-center w-full">
-        <div className="inline-flex p-1 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] shadow-2xs gap-1">
+        <div className="inline-flex p-1 rounded-lg bg-surface-container-low border border-surface-container-highest shadow-2xs gap-1">
           <button
             type="button"
-            onClick={() => setActiveTab('overview')}
+            onClick={() => setActiveTab(ActivityDetailTab.Overview)}
             className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-              activeTab === 'overview'
-                ? 'bg-white text-[#1e1b19] shadow-2xs border border-[#e8e1dd]/60'
-                : 'text-[#8a726a] hover:text-[#1e1b19]'
+              activeTab === ActivityDetailTab.Overview
+                ? 'bg-white text-on-surface shadow-2xs border border-surface-container-highest/60'
+                : 'text-outline hover:text-on-surface'
             }`}
           >
             <Info size={15} weight="bold" />
@@ -604,11 +613,11 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           {isDayOfActivityOrLater && (
             <button
               type="button"
-              onClick={() => setActiveTab('attendance')}
+              onClick={() => setActiveTab(ActivityDetailTab.Attendance)}
               className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                activeTab === 'attendance'
-                  ? 'bg-white text-[#1e1b19] shadow-2xs border border-[#e8e1dd]/60'
-                  : 'text-[#8a726a] hover:text-[#1e1b19]'
+                activeTab === ActivityDetailTab.Attendance
+                  ? 'bg-white text-on-surface shadow-2xs border border-surface-container-highest/60'
+                  : 'text-outline hover:text-on-surface'
               }`}
             >
               <UserCheck size={15} weight="bold" />
@@ -625,11 +634,11 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           {canShowReportTab && (
             <button
               type="button"
-              onClick={() => setActiveTab('report')}
+              onClick={() => setActiveTab(ActivityDetailTab.Report)}
               className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                activeTab === 'report'
-                  ? 'bg-white text-[#1e1b19] shadow-2xs border border-[#e8e1dd]/60'
-                  : 'text-[#8a726a] hover:text-[#1e1b19]'
+                activeTab === ActivityDetailTab.Report
+                  ? 'bg-white text-on-surface shadow-2xs border border-surface-container-highest/60'
+                  : 'text-outline hover:text-on-surface'
               }`}
             >
               <HardDrives size={15} weight="bold" />
@@ -645,11 +654,11 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           {history.length > 0 && (
             <button
               type="button"
-              onClick={() => setActiveTab('history')}
+              onClick={() => setActiveTab(ActivityDetailTab.History)}
               className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                activeTab === 'history'
-                  ? 'bg-white text-[#1e1b19] shadow-2xs border border-[#e8e1dd]/60'
-                  : 'text-[#8a726a] hover:text-[#1e1b19]'
+                activeTab === ActivityDetailTab.History
+                  ? 'bg-white text-on-surface shadow-2xs border border-surface-container-highest/60'
+                  : 'text-outline hover:text-on-surface'
               }`}
             >
               <ClockCounterClockwise size={15} weight="bold" />
@@ -667,18 +676,18 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       {/* 4. Tab Content Area */}
 
       {/* TAB 1: OVERVIEW */}
-      {activeTab === 'overview' && (
+      {activeTab === ActivityDetailTab.Overview && (
         <div className="flex flex-col gap-6 animate-in fade-in duration-150">
           {/* Turnout KPI Summary Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-white rounded-xl p-5 border border-[#e8e1dd] shadow-2xs flex flex-col justify-between">
-              <span className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <div className="bg-white rounded-xl p-5 border border-surface-container-highest shadow-2xs flex flex-col justify-between">
+              <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
                 {t('activities:detail.kpis.turnoutRate', 'Turnout Rate')}
               </span>
-              <div className="text-3xl font-black text-[#1e1b19] mt-2">
+              <div className="text-3xl font-black text-on-surface mt-2">
                 {turnoutPercent}%
               </div>
-              <span className="text-[11px] text-[#8a726a] mt-1">
+              <span className="text-[11px] text-outline mt-1">
                 {t(
                   'activities:detail.kpis.registeredYouth',
                   'of registered hub youth',
@@ -686,14 +695,14 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               </span>
             </div>
 
-            <div className="bg-white rounded-xl p-5 border border-[#e8e1dd] shadow-2xs flex flex-col justify-between">
-              <span className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <div className="bg-white rounded-xl p-5 border border-surface-container-highest shadow-2xs flex flex-col justify-between">
+              <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
                 {t('activities:detail.kpis.totalPresent', 'Total Present')}
               </span>
-              <div className="text-3xl font-black text-[#2c4e37] mt-2">
+              <div className="text-3xl font-black text-success-text mt-2">
                 {summary.totalPresent}
               </div>
-              <span className="text-[11px] text-[#57423b] mt-1">
+              <span className="text-[11px] text-on-surface-variant mt-1">
                 {t('activities:detail.kpis.presentBreakdown', {
                   members: summary.membersPresent,
                   guests: summary.guestsPresent,
@@ -702,26 +711,26 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               </span>
             </div>
 
-            <div className="bg-white rounded-xl p-5 border border-[#e8e1dd] shadow-2xs flex flex-col justify-between">
-              <span className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <div className="bg-white rounded-xl p-5 border border-surface-container-highest shadow-2xs flex flex-col justify-between">
+              <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
                 {t('activities:detail.kpis.membersAbsent', 'Members Absent')}
               </span>
-              <div className="text-3xl font-black text-[#ba1a1a] mt-2">
+              <div className="text-3xl font-black text-error mt-2">
                 {absentCount}
               </div>
-              <span className="text-[11px] text-[#8a726a] mt-1">
+              <span className="text-[11px] text-outline mt-1">
                 {t('activities:detail.kpis.homeMembers', 'home hub members')}
               </span>
             </div>
 
-            <div className="bg-white rounded-xl p-5 border border-[#e8e1dd] shadow-2xs flex flex-col justify-between">
-              <span className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <div className="bg-white rounded-xl p-5 border border-surface-container-highest shadow-2xs flex flex-col justify-between">
+              <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
                 {t('activities:detail.kpis.externalGuests', 'External Guests')}
               </span>
-              <div className="text-3xl font-black text-[#b85028] mt-2">
+              <div className="text-3xl font-black text-primary-container mt-2">
                 {summary.guestsPresent}
               </div>
-              <span className="text-[11px] text-[#8a726a] mt-1">
+              <span className="text-[11px] text-outline mt-1">
                 {t(
                   'activities:detail.kpis.visitorsWelcomed',
                   'visitors welcomed',
@@ -735,16 +744,16 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             <div
               className={`p-4 sm:p-5 rounded-xl border flex items-center justify-between gap-4 flex-wrap shadow-2xs max-w-2xl ${
                 isLocked
-                  ? 'bg-[#fffbf2] border-[#fde8bb] text-[#812901]'
-                  : 'bg-[#eef7f0] border-[#c2e9ca] text-[#2c4e37]'
+                  ? 'bg-[#fffbf2] border-[#fde8bb] text-on-peach-container'
+                  : 'bg-success-subtle border-secondary-container text-success-text'
               }`}
             >
               <div className="flex items-center gap-3.5">
                 <div
                   className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 ${
                     isLocked
-                      ? 'bg-[#ffe082] text-[#812901]'
-                      : 'bg-[#c2e9ca] text-[#2c4e37]'
+                      ? 'bg-warning-border text-on-peach-container'
+                      : 'bg-secondary-container text-success-text'
                   }`}
                 >
                   {isLocked ? (
@@ -787,7 +796,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                       <button
                         type="button"
                         onClick={() => setLockPromptOpen(true)}
-                        className="px-3.5 py-1.5 rounded-md bg-white border border-[#ffe082] text-xs font-bold text-[#812901] hover:bg-[#fffbf0] transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                        className="px-3.5 py-1.5 rounded-md bg-white border border-warning-border text-xs font-bold text-on-peach-container hover:bg-[#fffbf0] transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
                       >
                         <LockOpen size={14} weight="bold" />
                         <span>
@@ -802,7 +811,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                       <button
                         type="button"
                         onClick={() => setLockPromptOpen(true)}
-                        className="px-4 py-2 rounded-md bg-[#2c4e37] hover:bg-[#233f2c] text-xs font-bold text-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
+                        className="px-4 py-2 rounded-md bg-success-text hover:bg-[#233f2c] text-xs font-bold text-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
                       >
                         <Lock size={15} weight="bold" />
                         <span>
@@ -819,13 +828,13 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
 
           {/* Lock / Unlock Confirmation Prompt */}
           {canShowCheckInBanner && lockPromptOpen && (
-            <div className="p-5 rounded-xl bg-white border-2 border-[#b85028] shadow-md flex flex-col gap-3 animate-in fade-in duration-150">
+            <div className="p-5 rounded-xl bg-white border-2 border-primary-container shadow-md flex flex-col gap-3 animate-in fade-in duration-150">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-[#1e1b19] flex items-center gap-2">
+                <h4 className="text-xs font-bold text-on-surface flex items-center gap-2">
                   <WarningCircle
                     size={16}
                     weight="bold"
-                    className="text-[#b85028]"
+                    className="text-primary-container"
                   />
                   <span>
                     {isLocked
@@ -842,12 +851,12 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setLockPromptOpen(false)}
-                  className="text-[#8a726a] hover:text-[#1e1b19] text-xs cursor-pointer"
+                  className="text-outline hover:text-on-surface text-xs cursor-pointer"
                 >
                   {t('common:cancel', 'Cancel')}
                 </button>
               </div>
-              <p className="text-xs text-[#57423b]">
+              <p className="text-xs text-on-surface-variant">
                 {isLocked
                   ? t(
                       'activities:detail.lockPrompt.unlockWarning',
@@ -874,7 +883,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                           'Notes (Optional)...',
                         )
                   }
-                  className="flex-1 px-3.5 py-2 text-xs rounded-md bg-[#faf2ee] border border-[#e8e1dd] focus:outline-none focus:border-[#b85028]"
+                  className="flex-1 px-3.5 py-2 text-xs rounded-md bg-surface-container-low border border-surface-container-highest focus:outline-none focus:border-primary-container"
                 />
                 <button
                   type="button"
@@ -882,8 +891,8 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                   disabled={lockMutation.isPending || unlockMutation.isPending}
                   className={`px-4 py-2 rounded-md text-xs font-bold text-white transition-colors cursor-pointer shrink-0 ${
                     isLocked
-                      ? 'bg-[#b85028] hover:bg-[#a44520]'
-                      : 'bg-[#2c4e37] hover:bg-[#233f2c]'
+                      ? 'bg-primary-container hover:bg-brand-primary-hover'
+                      : 'bg-success-text hover:bg-[#233f2c]'
                   }`}
                 >
                   {isLocked
@@ -901,19 +910,23 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           )}
 
           {/* Agenda & Notes Card */}
-          <div className="bg-white rounded-xl border border-[#e8e1dd] p-6 shadow-xs flex flex-col gap-3">
-            <h3 className="text-sm font-bold text-[#1e1b19] flex items-center gap-2">
-              <Info size={16} weight="bold" className="text-[#b85028]" />
+          <div className="bg-white rounded-xl border border-surface-container-highest p-6 shadow-xs flex flex-col gap-3">
+            <h3 className="text-sm font-bold text-on-surface flex items-center gap-2">
+              <Info
+                size={16}
+                weight="bold"
+                className="text-primary-container"
+              />
               <span>
                 {t('activities:detail.notes.title', 'Activity Agenda & Notes')}
               </span>
             </h3>
             {activity.notes ? (
-              <p className="text-xs text-[#57423b] leading-relaxed whitespace-pre-wrap bg-[#faf2ee]/40 p-4 rounded-lg border border-[#f4ece9]">
+              <p className="text-xs text-on-surface-variant leading-relaxed whitespace-pre-wrap bg-surface-container-low/40 p-4 rounded-lg border border-surface-container">
                 {activity.notes}
               </p>
             ) : (
-              <p className="text-xs text-[#8a726a] italic">
+              <p className="text-xs text-outline italic">
                 {t(
                   'activities:detail.notes.empty',
                   'No supplementary notes or agenda items recorded for this activity.',
@@ -925,7 +938,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       )}
 
       {/* TAB 2: ATTENDANCE (Inline interactive roster) */}
-      {activeTab === 'attendance' && (
+      {activeTab === ActivityDetailTab.Attendance && (
         <ActivityAttendanceRoster
           activity={activity}
           isPrivileged={isPrivileged}
@@ -934,21 +947,21 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       )}
 
       {/* TAB 3: ACTIVITY REPORTS (STRICTLY IF COMPLETED & PAST) */}
-      {canShowReportUi && activeTab === 'report' && (
-        <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs p-6 sm:p-8 flex flex-col gap-6 animate-in fade-in duration-150">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#f4ece9] pb-5">
+      {canShowReportUi && activeTab === ActivityDetailTab.Report && (
+        <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs p-6 sm:p-8 flex flex-col gap-6 animate-in fade-in duration-150">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-surface-container pb-5">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-lg bg-[#fff2ee] border border-[#ffdbcf] text-[#b85028] flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-lg bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center shrink-0">
                 <HardDrives size={24} weight="duotone" />
               </div>
               <div className="flex flex-col">
-                <h3 className="text-base font-bold text-[#1e1b19]">
+                <h3 className="text-base font-bold text-on-surface">
                   {t('activities:detail.reportsTab.title', {
                     count: reports.length,
                     defaultValue: `Google Drive Activity Reports (${reports.length})`,
                   })}
                 </h3>
-                <p className="text-xs text-[#8a726a]">
+                <p className="text-xs text-outline">
                   {t(
                     'activities:detail.reportsTab.subtitle',
                     'Archived activity minutes, attendance summaries, photos, and documents.',
@@ -961,7 +974,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               <button
                 type="button"
                 onClick={() => setIsReportModalOpen(true)}
-                className="px-4 py-2.5 rounded-md bg-[#b85028] hover:bg-[#a44520] text-xs font-bold text-white transition-all flex items-center gap-2 shadow-2xs cursor-pointer self-start sm:self-auto"
+                className="px-4 py-2.5 rounded-md bg-primary-container hover:bg-brand-primary-hover text-xs font-bold text-white transition-all flex items-center gap-2 shadow-2xs cursor-pointer self-start sm:self-auto"
               >
                 <Plus size={15} weight="bold" />
                 <span>
@@ -981,18 +994,18 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
 
           {reports.length > 0 && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3.5 rounded-lg bg-[#faf2ee]/60 border border-[#e8e1dd] flex items-center gap-3">
-                <div className="w-9 h-9 rounded-md bg-white border border-[#e8e1dd] text-[#b85028] flex items-center justify-center font-bold text-xs">
+              <div className="p-3.5 rounded-lg bg-surface-container-low/60 border border-surface-container-highest flex items-center gap-3">
+                <div className="w-9 h-9 rounded-md bg-white border border-surface-container-highest text-primary-container flex items-center justify-center font-bold text-xs">
                   {reports.length}
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-[10px] font-bold text-[#8a726a] uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
                     {t(
                       'activities:detail.reportsTab.totalDocuments',
                       'Total Documents',
                     )}
                   </span>
-                  <span className="text-xs font-semibold text-[#1e1b19]">
+                  <span className="text-xs font-semibold text-on-surface">
                     {t('activities:detail.reportsTab.filesArchived', {
                       count: reports.length,
                       defaultValue: `${reports.length} files archived`,
@@ -1000,15 +1013,15 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                   </span>
                 </div>
               </div>
-              <div className="p-3.5 rounded-lg bg-[#faf2ee]/60 border border-[#e8e1dd] flex items-center gap-3">
-                <div className="w-9 h-9 rounded-md bg-white border border-[#e8e1dd] text-[#b85028] flex items-center justify-center font-bold text-xs">
+              <div className="p-3.5 rounded-lg bg-surface-container-low/60 border border-surface-container-highest flex items-center gap-3">
+                <div className="w-9 h-9 rounded-md bg-white border border-surface-container-highest text-primary-container flex items-center justify-center font-bold text-xs">
                   MB
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-[10px] font-bold text-[#8a726a] uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
                     {t('activities:detail.reportsTab.totalSize', 'Total Size')}
                   </span>
-                  <span className="text-xs font-semibold text-[#1e1b19]">
+                  <span className="text-xs font-semibold text-on-surface">
                     {t('activities:detail.reportsTab.mbStored', {
                       size: (
                         reports.reduce((acc, r) => acc + (r.fileSize || 0), 0) /
@@ -1019,18 +1032,18 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                   </span>
                 </div>
               </div>
-              <div className="p-3.5 rounded-lg bg-[#faf2ee]/60 border border-[#e8e1dd] flex items-center gap-3">
-                <div className="w-9 h-9 rounded-md bg-white border border-[#e8e1dd] text-[#b85028] flex items-center justify-center">
+              <div className="p-3.5 rounded-lg bg-surface-container-low/60 border border-surface-container-highest flex items-center gap-3">
+                <div className="w-9 h-9 rounded-md bg-white border border-surface-container-highest text-primary-container flex items-center justify-center">
                   <Clock size={16} weight="bold" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-[10px] font-bold text-[#8a726a] uppercase tracking-wider">
+                  <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
                     {t(
                       'activities:detail.reportsTab.latestUpload',
                       'Latest Upload',
                     )}
                   </span>
-                  <span className="text-xs font-semibold text-[#1e1b19]">
+                  <span className="text-xs font-semibold text-on-surface">
                     {reports[reports.length - 1]?.uploadedAt
                       ? new Date(
                           reports[reports.length - 1].uploadedAt,
@@ -1047,11 +1060,11 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               {reports.map((rep) => (
                 <div
                   key={rep.fileId}
-                  className="p-5 rounded-lg bg-white border border-[#e8e1dd] hover:border-[#b85028]/40 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between gap-3 group"
+                  className="p-5 rounded-lg bg-white border border-surface-container-highest hover:border-primary-container/40 shadow-2xs hover:shadow-xs transition-all flex flex-col justify-between gap-3 group"
                 >
                   <div className="flex flex-col gap-3">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-[#faf2ee] flex items-center justify-center shrink-0 border border-[#e8e1dd] text-[#b85028]">
+                      <div className="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center shrink-0 border border-surface-container-highest text-primary-container">
                         {getFileIcon(rep.filename)}
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
@@ -1059,7 +1072,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                           <button
                             type="button"
                             onClick={() => setReportToDelete(rep)}
-                            className="p-1.5 rounded-md text-[#ba1a1a]/70 hover:text-[#ba1a1a] hover:bg-[#ffdad6]/40 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-md text-error/70 hover:text-error hover:bg-error-container/40 transition-colors cursor-pointer"
                             title={t(
                               'activities:detail.reportsTab.deleteTooltip',
                               'Delete this report from Google Drive',
@@ -1073,12 +1086,12 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
 
                     <div>
                       <h4
-                        className="font-bold text-sm text-[#1e1b19] line-clamp-1 group-hover:text-[#b85028] transition-colors"
+                        className="font-bold text-sm text-on-surface line-clamp-1 group-hover:text-primary-container transition-colors"
                         title={rep.filename}
                       >
                         {rep.filename}
                       </h4>
-                      <div className="flex items-center gap-1.5 text-[11px] text-[#8a726a] flex-wrap mt-1">
+                      <div className="flex items-center gap-1.5 text-[11px] text-outline flex-wrap mt-1">
                         <span>
                           {rep.uploadedByName ||
                             t(
@@ -1107,17 +1120,17 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                     </div>
 
                     {rep.summary && (
-                      <div className="p-3 rounded-md bg-[#faf2ee]/40 border border-[#f4ece9] text-xs text-[#57423b] leading-relaxed line-clamp-2">
+                      <div className="p-3 rounded-md bg-surface-container-low/40 border border-surface-container text-xs text-on-surface-variant leading-relaxed line-clamp-2">
                         {rep.summary}
                       </div>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2 pt-3 border-t border-[#f4ece9]">
+                  <div className="flex items-center gap-2 pt-3 border-t border-surface-container">
                     <button
                       type="button"
                       onClick={() => setPreviewFile(rep)}
-                      className="flex-1 py-2 px-3.5 rounded-md bg-[#b85028] hover:bg-[#9c421f] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
+                      className="flex-1 py-2 px-3.5 rounded-md bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
                     >
                       <Eye size={15} weight="bold" />
                       <span>
@@ -1141,7 +1154,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                             );
                           });
                         }}
-                        className="p-2 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] border border-[#e8e1dd] text-[#1e1b19] transition-all flex items-center justify-center shadow-2xs cursor-pointer"
+                        className="p-2 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface transition-all flex items-center justify-center shadow-2xs cursor-pointer"
                         title={t(
                           'activities:detail.reportsTab.openInDriveTooltip',
                           'Open in Google Drive (External Browser)',
@@ -1184,7 +1197,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       )}
 
       {/* TAB 4: AUDIT HISTORY */}
-      {activeTab === 'history' && (
+      {activeTab === ActivityDetailTab.History && (
         <ActivityHistoryTimeline activity={activity} />
       )}
 
@@ -1200,21 +1213,21 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
 
       {/* Direct Report Delete Confirmation Modal */}
       {reportToDelete && (
-        <div className="fixed inset-0 z-50 bg-[#1e1b19]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-white rounded-xl border border-[#e8e1dd] shadow-2xl overflow-hidden flex flex-col">
-            <div className="p-6 border-b border-[#f4ece9] flex items-start justify-between bg-[#fffbf9]">
+        <div className="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-white rounded-xl border border-surface-container-highest shadow-2xl overflow-hidden flex flex-col">
+            <div className="p-6 border-b border-surface-container flex items-start justify-between bg-[#fffbf9]">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-lg bg-[#ffdad6] border border-[#ffb4ab] text-[#ba1a1a] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-lg bg-error-container border border-[#ffb4ab] text-error flex items-center justify-center shrink-0">
                   <Trash size={22} weight="bold" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-[#1e1b19]">
+                  <h3 className="text-base font-bold text-on-surface">
                     {t(
                       'activities:detail.deleteReportModal.title',
                       'Delete Report File',
                     )}
                   </h3>
-                  <p className="text-xs text-[#8a726a] truncate max-w-xs">
+                  <p className="text-xs text-outline truncate max-w-xs">
                     {reportToDelete.filename}
                   </p>
                 </div>
@@ -1222,25 +1235,25 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               <button
                 type="button"
                 onClick={() => setReportToDelete(null)}
-                className="w-8 h-8 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] border border-[#e8e1dd] flex items-center justify-center text-[#8a726a] hover:text-[#1e1b19] cursor-pointer"
+                className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
 
             <div className="p-6 flex flex-col gap-4">
-              <p className="text-xs text-[#57423b] leading-relaxed">
+              <p className="text-xs text-on-surface-variant leading-relaxed">
                 {t(
                   'activities:detail.deleteReportModal.desc',
                   'Are you sure you want to permanently delete this report file from Google Drive and remove it from this activity record?',
                 )}
               </p>
 
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#f4ece9]">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-surface-container">
                 <button
                   type="button"
                   onClick={() => setReportToDelete(null)}
-                  className="px-4 py-2 rounded-md bg-white border border-[#e8e1dd] text-[#57423b] font-bold text-xs hover:bg-[#faf2ee] cursor-pointer"
+                  className="px-4 py-2 rounded-md bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
                 >
                   {t('common:cancel', 'Cancel')}
                 </button>
@@ -1258,7 +1271,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                     }
                   }}
                   disabled={deleteReportMutation.isPending}
-                  className="px-5 py-2 rounded-md bg-[#ba1a1a] hover:bg-[#93000a] text-white font-bold text-xs shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-md bg-error hover:bg-on-error-container text-white font-bold text-xs shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                 >
                   <Trash size={14} weight="bold" />
                   <span>

@@ -15,11 +15,11 @@ export const TableSkeleton: React.FC<TableSkeletonProps> = ({
 }) => {
   return (
     <AppSkeletonTheme>
-      <div className="bg-white rounded-sm border border-[#e8e1dd] shadow-xs overflow-hidden flex flex-col">
+      <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs overflow-hidden flex flex-col">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#faf2ee] border-b border-[#e8e1dd] text-[#8a726a] text-[11px] font-bold uppercase tracking-wider">
+              <tr className="bg-surface-container-low border-b border-surface-container-highest text-outline text-[11px] font-bold uppercase tracking-wider">
                 {columns.map((col, idx) => (
                   <th
                     key={idx}
@@ -32,9 +32,12 @@ export const TableSkeleton: React.FC<TableSkeletonProps> = ({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f4ece9] text-xs">
+            <tbody className="divide-y divide-surface-container text-xs">
               {Array.from({ length: rowCount }, (_, i) => (
-                <tr key={i} className="hover:bg-[#faf7f2]/50 transition-colors">
+                <tr
+                  key={i}
+                  className="hover:bg-surface-canvas/50 transition-colors"
+                >
                   {/* Column 1: Identity with Avatar */}
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-3">
@@ -81,7 +84,7 @@ export const TableSkeleton: React.FC<TableSkeletonProps> = ({
 
         {/* Bottom Pagination Control Skeleton */}
         {showPagination && (
-          <div className="bg-white border-t border-[#e8e1dd] px-4 py-3 flex items-center justify-between">
+          <div className="bg-white border-t border-surface-container-highest px-4 py-3 flex items-center justify-between">
             <Skeleton width={160} height={14} />
             <div className="flex items-center gap-1.5">
               <Skeleton width={32} height={32} borderRadius={6} />

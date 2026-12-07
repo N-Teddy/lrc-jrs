@@ -32,18 +32,11 @@ import type React from 'react';
 import { useMemo, useState } from 'react';
 import emptyNotificationsImg from '../../assets/illustrations/empty-notifications.jpg';
 import { CustomSelect, EmptyState, type SelectOption } from '../../components';
+import { NotificationCategoryFilter } from '../../constants/enums';
 
 interface NotificationsFeatureProps {
   onNavigateToResource?: (resource: NotificationResource) => void;
 }
-
-type CategoryFilter =
-  | 'ALL'
-  | 'ACTIVITY'
-  | 'ATTENDANCE'
-  | 'MEMBER'
-  | 'TRANSFER'
-  | 'SECURITY';
 
 export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
   onNavigateToResource,
@@ -53,7 +46,7 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
 
   const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
   const [selectedCategory, setSelectedCategory] =
-    useState<CategoryFilter>('ALL');
+    useState<NotificationCategoryFilter>(NotificationCategoryFilter.All);
   const [selectedTownFilter, setSelectedTownFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -94,33 +87,33 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
   const filteredNotifications = useMemo(() => {
     return allNotifications.filter((item) => {
       // 1. Category Filter
-      if (selectedCategory !== 'ALL') {
+      if (selectedCategory !== NotificationCategoryFilter.All) {
         const entityType =
           item.resource?.entityType?.toUpperCase() ||
           item.action?.toUpperCase() ||
           '';
         switch (selectedCategory) {
-          case 'ACTIVITY':
+          case NotificationCategoryFilter.Activity:
             if (
               !entityType.includes('ACTIVITY') ||
               entityType.includes('ATTENDANCE')
             )
               return false;
             break;
-          case 'ATTENDANCE':
+          case NotificationCategoryFilter.Attendance:
             if (!entityType.includes('ATTENDANCE')) return false;
             break;
-          case 'MEMBER':
+          case NotificationCategoryFilter.Member:
             if (
               !entityType.includes('MEMBER') &&
               !entityType.includes('INTAKE')
             )
               return false;
             break;
-          case 'TRANSFER':
+          case NotificationCategoryFilter.Transfer:
             if (!entityType.includes('TRANSFER')) return false;
             break;
-          case 'SECURITY':
+          case NotificationCategoryFilter.Security:
             if (
               !entityType.includes('ACCESS') &&
               !entityType.includes('PASSWORD') &&
@@ -227,8 +220,8 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
       return {
         icon: <CalendarCheck size={18} weight="fill" />,
         badgeBg: 'bg-[#fff5f0]',
-        badgeText: 'text-[#b85028]',
-        badgeBorder: 'border-[#ffd8cb]',
+        badgeText: 'text-primary-container',
+        badgeBorder: 'border-peach-subtle',
         categoryLabel: t('notifications:categories.activity', 'Activity'),
       };
     }
@@ -236,9 +229,9 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
     if (entityType === 'ATTENDANCE' || action?.includes('ATTENDANCE')) {
       return {
         icon: <CheckCircle size={18} weight="fill" />,
-        badgeBg: 'bg-[#edf3ee]',
-        badgeText: 'text-[#2c4e37]',
-        badgeBorder: 'border-[#c2e9ca]',
+        badgeBg: 'bg-brand-secondary-subtle',
+        badgeText: 'text-success-text',
+        badgeBorder: 'border-secondary-container',
         categoryLabel: t('notifications:categories.attendance', 'Attendance'),
       };
     }
@@ -294,17 +287,17 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
       case 'ERROR':
         return {
           icon: <WarningCircle size={18} weight="fill" />,
-          badgeBg: 'bg-[#fff2ee]',
-          badgeText: 'text-[#ba1a1a]',
-          badgeBorder: 'border-[#ffdad6]',
+          badgeBg: 'bg-on-primary-container',
+          badgeText: 'text-error',
+          badgeBorder: 'border-error-container',
           categoryLabel: t('notifications:categories.alert', 'Alert'),
         };
       default:
         return {
           icon: <Sparkle size={18} weight="fill" />,
-          badgeBg: 'bg-[#faf2ee]',
-          badgeText: 'text-[#57423b]',
-          badgeBorder: 'border-[#e8e1dd]',
+          badgeBg: 'bg-surface-container-low',
+          badgeText: 'text-on-surface-variant',
+          badgeBorder: 'border-surface-container-highest',
           categoryLabel: t('notifications:categories.system', 'System'),
         };
     }
@@ -338,23 +331,32 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
     });
   };
 
-  const categoryChips: { id: CategoryFilter; label: string }[] = [
-    { id: 'ALL', label: t('notifications:all', 'All') },
+  const categoryChips: {
+    id: NotificationCategoryFilter;
+    label: string;
+  }[] = [
     {
-      id: 'ACTIVITY',
+      id: NotificationCategoryFilter.All,
+      label: t('notifications:all', 'All'),
+    },
+    {
+      id: NotificationCategoryFilter.Activity,
       label: t('notifications:categories.activity', 'Activities'),
     },
     {
-      id: 'ATTENDANCE',
+      id: NotificationCategoryFilter.Attendance,
       label: t('notifications:categories.attendance', 'Attendance'),
     },
-    { id: 'MEMBER', label: t('notifications:categories.member', 'Members') },
     {
-      id: 'TRANSFER',
+      id: NotificationCategoryFilter.Member,
+      label: t('notifications:categories.member', 'Members'),
+    },
+    {
+      id: NotificationCategoryFilter.Transfer,
       label: t('notifications:categories.transfer', 'Transfers'),
     },
     {
-      id: 'SECURITY',
+      id: NotificationCategoryFilter.Security,
       label: t('notifications:categories.security', 'Security'),
     },
   ];
@@ -362,28 +364,28 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
   return (
     <div className="w-full space-y-6">
       {/* 1. Header Overview Banner */}
-      <div className="relative rounded-sm bg-white border border-[#e8e1dd] p-6 shadow-xs overflow-hidden flex flex-wrap items-center justify-between gap-4">
+      <div className="relative rounded-sm bg-white border border-surface-container-highest p-6 shadow-xs overflow-hidden flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-lg bg-[#fff5f0] border border-[#ffd8cb] text-[#b85028] flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="w-12 h-12 rounded-lg bg-[#fff5f0] border border-peach-subtle text-primary-container flex items-center justify-center shrink-0 shadow-2xs">
             <Bell size={24} weight="duotone" />
           </div>
           <div>
             <div className="flex items-center gap-2.5">
-              <h2 className="text-xl font-bold text-[#1e1b19] tracking-tight">
+              <h2 className="text-xl font-bold text-on-surface tracking-tight">
                 {t('notifications:pageTitle', 'Notifications & Alerts')}
               </h2>
               {unreadCount > 0 ? (
-                <span className="px-2.5 py-0.5 rounded-sm bg-[#fff2ee] text-[#b85028] border border-[#ffd8cb] text-xs font-bold">
+                <span className="px-2.5 py-0.5 rounded-sm bg-on-primary-container text-primary-container border border-peach-subtle text-xs font-bold">
                   {unreadCount} {t('notifications:unread', 'unread')}
                 </span>
               ) : (
-                <span className="px-2.5 py-0.5 rounded-sm bg-[#edf3ee] text-[#2c4e37] border border-[#c2e9ca] text-xs font-bold flex items-center gap-1">
+                <span className="px-2.5 py-0.5 rounded-sm bg-brand-secondary-subtle text-success-text border border-secondary-container text-xs font-bold flex items-center gap-1">
                   <Check size={12} weight="bold" />
                   <span>{t('notifications:allCaughtUp', 'All caught up')}</span>
                 </span>
               )}
             </div>
-            <p className="text-xs text-[#8a726a] mt-0.5 font-medium">
+            <p className="text-xs text-outline mt-0.5 font-medium">
               {t(
                 'notifications:pageSubtitle',
                 'Live archive and activity alerts across all fellowship towns',
@@ -398,7 +400,7 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
             type="button"
             onClick={() => refetch()}
             disabled={isRefetching}
-            className="h-9 px-3 rounded-lg border border-[#e8e1dd] bg-white hover:bg-[#faf2ee] text-[#57423b] text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
+            className="h-9 px-3 rounded-lg border border-surface-container-highest bg-white hover:bg-surface-container-low text-on-surface-variant text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
             title="Refresh notifications"
           >
             <ArrowsClockwise
@@ -416,7 +418,7 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
               type="button"
               onClick={() => markAllReadMutation.mutate()}
               disabled={markAllReadMutation.isPending}
-              className="h-9 px-3.5 rounded-lg bg-[#b85028] hover:bg-[#9e3f1c] text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
+              className="h-9 px-3.5 rounded-lg bg-primary-container hover:bg-[#9e3f1c] text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
             >
               <Checks size={16} weight="bold" />
               <span>{t('notifications:markAllRead', 'Mark all as read')}</span>
@@ -426,13 +428,13 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
       </div>
 
       {/* 2. Search, Status Tabs, and Filtering Toolbar */}
-      <div className="rounded-lg bg-white border border-[#e8e1dd] p-4 shadow-xs space-y-3.5">
+      <div className="rounded-lg bg-white border border-surface-container-highest p-4 shadow-xs space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Search Box */}
           <div className="relative flex-1 min-w-[240px] max-w-md">
             <MagnifyingGlass
               size={16}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8a726a]"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline"
               weight="bold"
             />
             <input
@@ -443,13 +445,13 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
                 'notifications:searchPlaceholder',
                 'Search notifications by title or details...',
               )}
-              className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] text-xs text-[#1e1b19] placeholder:text-[#8a726a] outline-none transition focus:bg-white focus:border-[#b85028]"
+              className="w-full h-9 pl-9 pr-8 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface placeholder:text-outline outline-none transition focus:bg-white focus:border-primary-container"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#8a726a] hover:text-[#1e1b19] rounded cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-outline hover:text-on-surface rounded cursor-pointer"
               >
                 <X size={12} weight="bold" />
               </button>
@@ -458,14 +460,14 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Unread / All Segmented Switch */}
-            <div className="flex items-center p-0.5 rounded-lg bg-[#faf2ee] border border-[#e8e1dd]">
+            <div className="flex items-center p-0.5 rounded-lg bg-surface-container-low border border-surface-container-highest">
               <button
                 type="button"
                 onClick={() => setActiveTab('all')}
                 className={`py-1.5 px-3 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'all'
-                    ? 'bg-white text-[#1e1b19] shadow-2xs'
-                    : 'text-[#8a726a] hover:text-[#1e1b19]'
+                    ? 'bg-white text-on-surface shadow-2xs'
+                    : 'text-outline hover:text-on-surface'
                 }`}
               >
                 <span>{t('notifications:all', 'All')}</span>
@@ -478,13 +480,13 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
                 onClick={() => setActiveTab('unread')}
                 className={`py-1.5 px-3 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'unread'
-                    ? 'bg-white text-[#b85028] shadow-2xs'
-                    : 'text-[#8a726a] hover:text-[#1e1b19]'
+                    ? 'bg-white text-primary-container shadow-2xs'
+                    : 'text-outline hover:text-on-surface'
                 }`}
               >
                 <span>{t('notifications:unread', 'Unread')}</span>
                 {unreadCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-md bg-[#b85028] text-white text-[10px] font-bold">
+                  <span className="px-1.5 py-0.2 rounded-md bg-primary-container text-white text-[10px] font-bold">
                     {unreadCount}
                   </span>
                 )}
@@ -506,8 +508,8 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
         </div>
 
         {/* Category Filter Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 border-t border-[#f4ece9]">
-          <span className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider mr-1 flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 border-t border-surface-container">
+          <span className="text-[11px] font-bold text-outline uppercase tracking-wider mr-1 flex items-center gap-1 shrink-0">
             <Funnel size={12} weight="bold" />
             <span>Category:</span>
           </span>
@@ -520,8 +522,8 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
                 onClick={() => setSelectedCategory(chip.id)}
                 className={`px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer shrink-0 ${
                   isSelected
-                    ? 'bg-[#b85028] text-white shadow-2xs'
-                    : 'bg-[#faf2ee] hover:bg-[#f2e6e0] text-[#57423b] border border-[#e8e1dd]'
+                    ? 'bg-primary-container text-white shadow-2xs'
+                    : 'bg-surface-container-low hover:bg-[#f2e6e0] text-on-surface-variant border border-surface-container-highest'
                 }`}
               >
                 {chip.label}
@@ -539,7 +541,7 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="p-4 rounded-lg bg-white border border-[#e8e1dd] flex items-start gap-3.5 animate-pulse"
+                className="p-4 rounded-lg bg-white border border-surface-container-highest flex items-start gap-3.5 animate-pulse"
               >
                 <div className="w-10 h-10 rounded-lg bg-[#f2ede9] shrink-0" />
                 <div className="flex-1 space-y-2.5">
@@ -557,7 +559,7 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
             imageAlt="No notifications"
             title={
               searchQuery ||
-              selectedCategory !== 'ALL' ||
+              selectedCategory !== NotificationCategoryFilter.All ||
               selectedTownFilter !== 'ALL'
                 ? t('notifications:noResultsTitle', 'No notifications found')
                 : activeTab === 'unread'
@@ -566,7 +568,7 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
             }
             description={
               searchQuery ||
-              selectedCategory !== 'ALL' ||
+              selectedCategory !== NotificationCategoryFilter.All ||
               selectedTownFilter !== 'ALL'
                 ? t(
                     'notifications:noResultsSubtitle',
@@ -584,13 +586,13 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
             }
             primaryAction={
               searchQuery ||
-              selectedCategory !== 'ALL' ||
+              selectedCategory !== NotificationCategoryFilter.All ||
               selectedTownFilter !== 'ALL'
                 ? {
                     label: t('notifications:clearFilters', 'Clear filters'),
                     onClick: () => {
                       setSearchQuery('');
-                      setSelectedCategory('ALL');
+                      setSelectedCategory(NotificationCategoryFilter.All);
                       setSelectedTownFilter('ALL');
                     },
                   }
@@ -602,10 +604,10 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
           groupedNotifications.map((group) => (
             <div key={group.label} className="space-y-2.5">
               <div className="flex items-center gap-2 px-1">
-                <span className="text-xs font-black text-[#57423b] uppercase tracking-wider">
+                <span className="text-xs font-black text-on-surface-variant uppercase tracking-wider">
                   {group.label}
                 </span>
-                <span className="text-[10px] font-bold text-[#8a726a] bg-[#faf2ee] px-2 py-0.5 rounded-md border border-[#e8e1dd]">
+                <span className="text-[10px] font-bold text-outline bg-surface-container-low px-2 py-0.5 rounded-md border border-surface-container-highest">
                   {group.items.length}
                 </span>
                 <div className="flex-1 h-px bg-[#f0eae6]" />
@@ -636,13 +638,13 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
                       onClick={() => handleNotificationClick(item)}
                       className={`group relative p-4 rounded-lg border transition-all cursor-pointer ${
                         item.read
-                          ? 'bg-white hover:bg-[#fffcf9] border-[#e8e1dd] hover:border-[#dbcac2] shadow-2xs hover:shadow-xs'
-                          : 'bg-[#fffcf9] hover:bg-white border-[#f8c4b2] shadow-xs hover:border-[#b85028]/60 hover:shadow-sm'
+                          ? 'bg-white hover:bg-[#fffcf9] border-surface-container-highest hover:border-[#dbcac2] shadow-2xs hover:shadow-xs'
+                          : 'bg-[#fffcf9] hover:bg-white border-[#f8c4b2] shadow-xs hover:border-primary-container/60 hover:shadow-sm'
                       }`}
                     >
                       {/* Left vertical terracotta highlight indicator for unread notifications */}
                       {!item.read && (
-                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#b85028] rounded-l-lg" />
+                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary-container rounded-l-lg" />
                       )}
 
                       <div className="flex items-start gap-3.5">
@@ -665,7 +667,7 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
                               </span>
 
                               {itemTown && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#faf2ee] text-[#57423b] text-[10px] font-semibold border border-[#e8e1dd]">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container-low text-on-surface-variant text-[10px] font-semibold border border-surface-container-highest">
                                   <Buildings size={12} weight="bold" />
                                   <span>{itemTown.name}</span>
                                 </span>
@@ -673,13 +675,13 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
                             </div>
 
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="text-[11px] font-medium text-[#8a726a] flex items-center gap-1">
+                              <span className="text-[11px] font-medium text-outline flex items-center gap-1">
                                 <Clock size={12} weight="bold" />
                                 {formatRelativeTime(item.createdAt)}
                               </span>
 
                               {!item.read && (
-                                <span className="w-2 h-2 rounded-full bg-[#b85028] ring-3 ring-[#b85028]/20" />
+                                <span className="w-2 h-2 rounded-full bg-primary-container ring-3 ring-primary-container/20" />
                               )}
                             </div>
                           </div>
@@ -688,22 +690,22 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
                           <h4
                             className={`text-sm leading-snug ${
                               item.read
-                                ? 'font-semibold text-[#1e1b19]'
-                                : 'font-bold text-[#1e1b19]'
+                                ? 'font-semibold text-on-surface'
+                                : 'font-bold text-on-surface'
                             }`}
                           >
                             {title}
                           </h4>
 
                           {/* Body */}
-                          <p className="text-xs text-[#57423b] mt-1 leading-relaxed">
+                          <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
                             {body}
                           </p>
 
                           {/* Footer Action Strip */}
-                          <div className="mt-3 pt-2.5 border-t border-[#f4ece9] flex items-center justify-between gap-3 flex-wrap">
+                          <div className="mt-3 pt-2.5 border-t border-surface-container flex items-center justify-between gap-3 flex-wrap">
                             {item.resource ? (
-                              <span className="text-xs font-bold text-[#b85028] flex items-center gap-1 group-hover:underline">
+                              <span className="text-xs font-bold text-primary-container flex items-center gap-1 group-hover:underline">
                                 <span>
                                   {t(
                                     'notifications:viewDetails',
@@ -727,7 +729,7 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
                                   e.stopPropagation();
                                   markReadMutation.mutate(item._id);
                                 }}
-                                className="h-7 px-2.5 rounded-md bg-[#faf2ee] hover:bg-[#f2e6e0] text-[#57423b] hover:text-[#1e1b19] border border-[#e8e1dd] text-xs font-semibold transition flex items-center gap-1 cursor-pointer"
+                                className="h-7 px-2.5 rounded-md bg-surface-container-low hover:bg-[#f2e6e0] text-on-surface-variant hover:text-on-surface border border-surface-container-highest text-xs font-semibold transition flex items-center gap-1 cursor-pointer"
                               >
                                 <Check size={12} weight="bold" />
                                 <span>

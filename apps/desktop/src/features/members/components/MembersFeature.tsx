@@ -19,6 +19,12 @@ import type {
 import { ShieldCheck, UserCheck, Users } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useState } from 'react';
+import {
+  MemberDetailTab,
+  MemberSubTab,
+  TableGridViewMode,
+  ViewMode,
+} from '../../../constants/enums';
 import { AccessFeature } from '../../access';
 import { DeleteMemberDialog } from './DeleteMemberDialog';
 import { EditMemberModal } from './EditMemberModal';
@@ -27,13 +33,11 @@ import { IntakeReviewsTab } from './IntakeReviewsTab';
 import { ManageAccessModal } from './ManageAccessModal';
 import { MemberCardGridView } from './MemberCardGridView';
 import { MemberDetailPage } from './MemberDetailPage';
-import { MemberFilterToolbar, type ViewMode } from './MemberFilterToolbar';
+import { MemberFilterToolbar } from './MemberFilterToolbar';
 import { MemberStatsOverview } from './MemberStatsOverview';
 import { MemberTableView } from './MemberTableView';
 import { PendingIntakeReviewsModal } from './PendingIntakeReviewsModal';
 import { RegisterMemberModal } from './RegisterMemberModal';
-
-export type MemberSubTab = 'directory' | 'access' | 'reviews';
 
 export interface MembersFeatureProps {
   initialSubTab?: MemberSubTab;
@@ -41,7 +45,7 @@ export interface MembersFeatureProps {
 }
 
 export const MembersFeature: React.FC<MembersFeatureProps> = ({
-  initialSubTab = 'directory',
+  initialSubTab = MemberSubTab.Directory,
   initialMemberId,
 }) => {
   const { t } = useTranslation(['members', 'access', 'common']);
@@ -59,7 +63,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
   // Navigation State
   const [selectedMember, setSelectedMember] = useState<{
     id: string;
-    initialTab?: 'identity' | 'transfers' | 'attendance' | 'access';
+    initialTab?: MemberDetailTab;
   } | null>(initialMemberId ? { id: initialMemberId } : null);
 
   useEffect(() => {
@@ -73,9 +77,9 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
   const [roleFilter, setRoleFilter] = useState('all');
 
   const [isJrOnly, setIsJrOnly] = useState(false);
-  const [viewMode, setViewMode] = useState<ViewMode>('table');
+  const [viewMode, setViewMode] = useState<TableGridViewMode>(ViewMode.Table);
   const [page, setPage] = useState(1);
-  const limit = viewMode === 'grid' ? 12 : 10;
+  const limit = viewMode === ViewMode.Grid ? 12 : 10;
 
   // Modals State
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
@@ -173,25 +177,25 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
       ) : (
         <>
           {/* 1. Header & Subtab Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#f4ece9]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-surface-container">
             <div className="flex flex-col gap-0.5">
-              <h1 className="text-xl sm:text-2xl font-bold text-[#1e1b19] tracking-tight">
-                {activeSubTab === 'directory'
+              <h1 className="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">
+                {activeSubTab === MemberSubTab.Directory
                   ? t('members:title')
-                  : activeSubTab === 'access'
+                  : activeSubTab === MemberSubTab.Access
                     ? t('access:title', 'Access & Accounts Command Center')
                     : t(
                         'members:intakeReviewsTitle',
                         'Member Self-Entry Reviews',
                       )}
               </h1>
-              <p className="text-xs text-[#8a726a]">
-                {activeSubTab === 'directory'
+              <p className="text-xs text-outline">
+                {activeSubTab === MemberSubTab.Directory
                   ? t(
                       'members:directorySubtitle',
                       'Directory roster, demographic profiles, and status records',
                     )
-                  : activeSubTab === 'access'
+                  : activeSubTab === MemberSubTab.Access
                     ? t(
                         'access:subtitle',
                         'Manage member platform onboarding, temporary passwords, security freezes, and hub jurisdictions',
@@ -205,35 +209,39 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
             </div>
 
             {/* Subtab Switcher */}
-            <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] self-start sm:self-auto shadow-2xs flex-wrap">
+            <div className="flex items-center gap-1.5 p-1 rounded-lg bg-surface-container-low border border-surface-container-highest self-start sm:self-auto shadow-2xs flex-wrap">
               <button
                 type="button"
-                onClick={() => setActiveSubTab('directory')}
+                onClick={() => setActiveSubTab(MemberSubTab.Directory)}
                 className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                  activeSubTab === 'directory'
-                    ? 'bg-white text-[#b85028] shadow-xs border border-[#e8e1dd]'
-                    : 'text-[#8a726a] hover:text-[#57423b] hover:bg-[#f4ece9] border border-transparent'
+                  activeSubTab === MemberSubTab.Directory
+                    ? 'bg-white text-primary-container shadow-xs border border-surface-container-highest'
+                    : 'text-outline hover:text-on-surface-variant hover:bg-surface-container border border-transparent'
                 }`}
               >
                 <Users
                   size={16}
-                  weight={activeSubTab === 'directory' ? 'fill' : 'regular'}
+                  weight={
+                    activeSubTab === MemberSubTab.Directory ? 'fill' : 'regular'
+                  }
                 />
                 <span>{t('members:directory', 'Community Directory')}</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => setActiveSubTab('access')}
+                onClick={() => setActiveSubTab(MemberSubTab.Access)}
                 className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                  activeSubTab === 'access'
-                    ? 'bg-white text-[#b85028] shadow-xs border border-[#e8e1dd]'
-                    : 'text-[#8a726a] hover:text-[#57423b] hover:bg-[#f4ece9] border border-transparent'
+                  activeSubTab === MemberSubTab.Access
+                    ? 'bg-white text-primary-container shadow-xs border border-surface-container-highest'
+                    : 'text-outline hover:text-on-surface-variant hover:bg-surface-container border border-transparent'
                 }`}
               >
                 <ShieldCheck
                   size={16}
-                  weight={activeSubTab === 'access' ? 'fill' : 'regular'}
+                  weight={
+                    activeSubTab === MemberSubTab.Access ? 'fill' : 'regular'
+                  }
                 />
                 <span>
                   {t('members:accessAndAccounts', 'Access & Accounts')}
@@ -242,16 +250,18 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
 
               <button
                 type="button"
-                onClick={() => setActiveSubTab('reviews')}
+                onClick={() => setActiveSubTab(MemberSubTab.Reviews)}
                 className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                  activeSubTab === 'reviews'
-                    ? 'bg-white text-[#b85028] shadow-xs border border-[#e8e1dd]'
-                    : 'text-[#8a726a] hover:text-[#57423b] hover:bg-[#f4ece9] border border-transparent'
+                  activeSubTab === MemberSubTab.Reviews
+                    ? 'bg-white text-primary-container shadow-xs border border-surface-container-highest'
+                    : 'text-outline hover:text-on-surface-variant hover:bg-surface-container border border-transparent'
                 }`}
               >
                 <UserCheck
                   size={16}
-                  weight={activeSubTab === 'reviews' ? 'fill' : 'regular'}
+                  weight={
+                    activeSubTab === MemberSubTab.Reviews ? 'fill' : 'regular'
+                  }
                 />
                 <span>
                   {t('members:intakeRegistrationReview', 'Member Self-Entries')}
@@ -259,9 +269,9 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                 {pendingReviews.length > 0 && (
                   <span
                     className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                      activeSubTab === 'reviews'
-                        ? 'bg-[#b85028] text-white'
-                        : 'bg-[#ffdad6] text-[#ba1a1a]'
+                      activeSubTab === MemberSubTab.Reviews
+                        ? 'bg-primary-container text-white'
+                        : 'bg-error-container text-error'
                     }`}
                   >
                     {pendingReviews.length}
@@ -271,7 +281,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
             </div>
           </div>
 
-          {activeSubTab === 'directory' ? (
+          {activeSubTab === MemberSubTab.Directory ? (
             <>
               {/* 2. Top Metric Cards */}
               <MemberStatsOverview
@@ -304,11 +314,13 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                 }}
                 onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
                 pendingReviewsCount={pendingReviews.length}
-                onOpenPendingReviewsModal={() => setActiveSubTab('reviews')}
+                onOpenPendingReviewsModal={() =>
+                  setActiveSubTab(MemberSubTab.Reviews)
+                }
               />
 
               {/* 4. Directory View (Table or Grid) */}
-              {viewMode === 'table' ? (
+              {viewMode === ViewMode.Table ? (
                 <MemberTableView
                   members={members}
                   isLoading={isMembersLoading}
@@ -317,7 +329,10 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                   limit={limit}
                   onPageChange={setPage}
                   onViewMember={(id, tab) =>
-                    setSelectedMember({ id, initialTab: tab || 'identity' })
+                    setSelectedMember({
+                      id,
+                      initialTab: tab || MemberDetailTab.Identity,
+                    })
                   }
                   onEditMember={(m) => setEditingMember(m)}
                   onManageAccess={(m) => setAccessMember(m)}
@@ -338,7 +353,10 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                   limit={limit}
                   onPageChange={setPage}
                   onViewMember={(id, tab) =>
-                    setSelectedMember({ id, initialTab: tab || 'identity' })
+                    setSelectedMember({
+                      id,
+                      initialTab: tab || MemberDetailTab.Identity,
+                    })
                   }
                   onEditMember={(m) => setEditingMember(m)}
                   onManageAccess={(m) => setAccessMember(m)}
@@ -363,7 +381,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                 isSubmitting={createMemberMutation.isPending}
               />
             </>
-          ) : activeSubTab === 'access' ? (
+          ) : activeSubTab === MemberSubTab.Access ? (
             <AccessFeature showHeader={false} />
           ) : (
             <IntakeReviewsTab

@@ -1,6 +1,7 @@
 import { type ErrorReportContext, ErrorService } from '@jrs/client-core';
 import * as Sentry from '@sentry/react';
 import { desktopConfig } from '../config';
+import { colors } from '../constants/colors';
 
 let isInitialized = false;
 
@@ -105,7 +106,7 @@ export function initSentry(): void {
       );
       console.log(
         `%c[Sentry Desktop]%c Dispatched test alert to Sentry! Event ID: ${eventId}`,
-        'background: #b85028; color: white; padding: 2px 4px; border-radius: 4px; font-weight: bold;',
+        `background: ${colors.primary}; color: white; padding: 2px 4px; border-radius: 4px; font-weight: bold;`,
         'color: inherit; font-weight: bold;',
       );
       return eventId;

@@ -44,26 +44,26 @@ export const MemberStatsOverview: React.FC<MemberStatsOverviewProps> = ({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       {/* 1. Total Registered */}
-      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-surface-container-highest shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <span className="text-[12px] font-bold text-outline uppercase tracking-wider">
               {t('members:stats.totalRegistered')}
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-[#1e1b19] tracking-tight">
+              <span className="text-3xl font-extrabold text-on-surface tracking-tight">
                 {totalMembers}
               </span>
-              <span className="text-xs font-semibold text-[#8a726a]">
+              <span className="text-xs font-semibold text-outline">
                 {hubName}
               </span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-[#fff2ee] border border-[#ffdbcf] flex items-center justify-center text-[#b85028]">
+          <div className="w-10 h-10 rounded-lg bg-on-primary-container border border-peach-container flex items-center justify-center text-primary-container">
             <Users size={22} weight="duotone" />
           </div>
         </div>
-        <div className="flex items-center gap-1.5 pt-1 bg-[#faf2ee] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#486b52]">
+        <div className="flex items-center gap-1.5 pt-1 bg-surface-container-low px-2.5 py-1.5 rounded-lg text-xs font-semibold text-brand-secondary">
           <Sparkle size={14} weight="fill" />
           <span>
             {t('members:stats.joinedThisQuarter', { count: totalMembers })}
@@ -72,62 +72,62 @@ export const MemberStatsOverview: React.FC<MemberStatsOverviewProps> = ({
       </div>
 
       {/* 2. Youth Age Range (18–30) */}
-      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-surface-container-highest shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <span className="text-[12px] font-bold text-outline uppercase tracking-wider">
               {t('members:stats.canonicalJrAge')}
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-[#486b52] tracking-tight">
+              <span className="text-3xl font-extrabold text-brand-secondary tracking-tight">
                 {activeJrCount}
               </span>
-              <span className="text-xs font-bold text-[#486b52]">
+              <span className="text-xs font-bold text-brand-secondary">
                 ({jrPercentage}%)
               </span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-[#c2e9ca]/40 border border-[#a9d0b2] flex items-center justify-center text-[#486b52]">
+          <div className="w-10 h-10 rounded-lg bg-secondary-container/40 border border-success-border flex items-center justify-center text-brand-secondary">
             <UserCheck size={22} weight="duotone" />
           </div>
         </div>
-        <div className="flex items-center justify-between text-xs text-[#8a726a]">
+        <div className="flex items-center justify-between text-xs text-outline">
           <span className="truncate">{t('members:stats.ageBracket')}</span>
-          <span className="w-2 h-2 rounded-full bg-[#486b52] shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-brand-secondary shrink-0" />
         </div>
       </div>
 
       {/* 3. Leadership Contacts */}
-      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-surface-container-highest shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <span className="text-[12px] font-bold text-outline uppercase tracking-wider">
               {t('members:stats.leadershipContacts')}
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-[#b85028] tracking-tight">
+              <span className="text-3xl font-extrabold text-primary-container tracking-tight">
                 {activePcCount} / 2
               </span>
-              <span className="text-xs font-semibold text-[#8a726a]">
+              <span className="text-xs font-semibold text-outline">
                 {t('members:stats.activePcs')}
               </span>
             </div>
           </div>
           {isPcQuotaFull ? (
-            <span className="inline-flex items-center px-2 py-0.5 rounded-sm bg-[#ffdbcf] text-[#812901] text-[11px] font-bold border border-[#ffb59c]">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-sm bg-peach-container text-on-peach-container text-[11px] font-bold border border-peach-border-strong">
               {t('members:stats.fullQuota')}
             </span>
           ) : (
-            <div className="w-10 h-10 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] flex items-center justify-center text-[#b85028]">
+            <div className="w-10 h-10 rounded-lg bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-primary-container">
               <TreeStructure size={22} weight="duotone" />
             </div>
           )}
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-[#57423b] truncate">
+        <div className="flex items-center gap-1.5 text-xs text-on-surface-variant truncate">
           <CheckCircle
             size={14}
             weight="fill"
-            className="text-[#486b52] shrink-0"
+            className="text-brand-secondary shrink-0"
           />
           <span className="truncate font-medium">
             {`${activePcCount} active in ${hubName}`}
@@ -136,33 +136,33 @@ export const MemberStatsOverview: React.FC<MemberStatsOverviewProps> = ({
       </div>
 
       {/* 4. Portal Accounts */}
-      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-surface-container-highest shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <span className="text-[12px] font-bold text-outline uppercase tracking-wider">
               {t('members:stats.portalAccounts')}
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-[#1e1b19] tracking-tight">
+              <span className="text-3xl font-extrabold text-on-surface tracking-tight">
                 {appAccessCount}
               </span>
-              <span className="text-xs font-medium text-[#8a726a]">
+              <span className="text-xs font-medium text-outline">
                 {t('members:stats.active')} · {offlineCount}{' '}
                 {t('members:stats.offline')}
               </span>
             </div>
           </div>
-          <span className="text-sm font-bold text-[#b85028]">
+          <span className="text-sm font-bold text-primary-container">
             {accessPercentage}%
           </span>
         </div>
-        <div className="w-full bg-[#f4ece9] rounded-full h-2 overflow-hidden flex">
+        <div className="w-full bg-surface-container rounded-full h-2 overflow-hidden flex">
           <div
-            className="bg-[#b85028] h-full transition-all duration-500"
+            className="bg-primary-container h-full transition-all duration-500"
             style={{ width: `${accessPercentage}%` }}
           />
           <div
-            className="bg-[#ddc0b7] h-full transition-all duration-500"
+            className="bg-outline-variant h-full transition-all duration-500"
             style={{ width: `${100 - accessPercentage}%` }}
           />
         </div>

@@ -176,32 +176,32 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1e1b19]/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/60 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl my-auto bg-white rounded-xl border border-[#e8e1dd] shadow-2xl flex flex-col overflow-hidden max-h-[90vh]"
+        className="relative w-full max-w-2xl my-auto bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-6 pb-4 flex items-start justify-between border-b border-[#f4ece9] bg-gradient-to-r from-white via-white to-[#faf2ee] shrink-0">
+        <div className="p-6 pb-4 flex items-start justify-between border-b border-surface-container bg-gradient-to-r from-white via-white to-surface-container-low shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-lg bg-[#fff2ee] border border-[#ffdbcf] flex items-center justify-center text-[#b85028] shrink-0 shadow-2xs">
+            <div className="w-11 h-11 rounded-lg bg-on-primary-container border border-peach-container flex items-center justify-center text-primary-container shrink-0 shadow-2xs">
               <Link size={24} weight="duotone" />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base font-bold text-[#1e1b19]">
+                <h2 className="text-base font-bold text-on-surface">
                   {t(
                     'members:intakeLinks.modalTitle',
                     'Member Self-Entry Links',
                   )}
                 </h2>
-                <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold bg-[#faf2ee] text-[#b85028] border border-[#e8e1dd]">
+                <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold bg-surface-container-low text-primary-container border border-surface-container-highest">
                   {activeTownName} ({activeTownCode})
                 </span>
               </div>
-              <p className="text-xs text-[#8a726a] mt-0.5">
+              <p className="text-xs text-outline mt-0.5">
                 {t('members:intakeLinks.modalSubtitle', {
                   town: activeTownName,
                   code: activeTownCode,
@@ -213,15 +213,15 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] border border-[#e8e1dd] flex items-center justify-center text-[#8a726a] hover:text-[#1e1b19] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
         </div>
 
         {/* Centralized & Redesigned Tab Switcher */}
-        <div className="px-6 py-2.5 flex items-center justify-center border-b border-[#f4ece9] bg-[#fdfbf9] shrink-0">
-          <div className="inline-flex items-center p-1 bg-[#faf2ee] rounded-lg border border-[#e8e1dd]/80">
+        <div className="px-6 py-2.5 flex items-center justify-center border-b border-surface-container bg-[#fdfbf9] shrink-0">
+          <div className="inline-flex items-center p-1 bg-surface-container-low rounded-lg border border-surface-container-highest/80">
             <button
               type="button"
               onClick={() => {
@@ -230,8 +230,8 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
               }}
               className={`flex items-center gap-2 px-4 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'create'
-                  ? 'bg-white text-[#b85028] shadow-xs'
-                  : 'text-[#8a726a] hover:text-[#57423b]'
+                  ? 'bg-white text-primary-container shadow-xs'
+                  : 'text-outline hover:text-on-surface-variant'
               }`}
             >
               <Plus size={14} weight="bold" />
@@ -245,8 +245,8 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
               onClick={() => setActiveTab('list')}
               className={`flex items-center gap-2 px-4 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
                 activeTab === 'list'
-                  ? 'bg-white text-[#b85028] shadow-xs'
-                  : 'text-[#8a726a] hover:text-[#57423b]'
+                  ? 'bg-white text-primary-container shadow-xs'
+                  : 'text-outline hover:text-on-surface-variant'
               }`}
             >
               <ShareNetwork size={14} weight="bold" />
@@ -265,11 +265,11 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
           {activeTab === 'create' ? (
             <form onSubmit={handleCreate} className="flex flex-col gap-5 py-1">
               {/* Compact Information Note */}
-              <div className="px-3.5 py-2.5 rounded-lg bg-[#fff8f5] border border-[#ffdbcf] text-xs flex items-center gap-2.5 text-[#57423b]">
+              <div className="px-3.5 py-2.5 rounded-lg bg-surface border border-peach-container text-xs flex items-center gap-2.5 text-on-surface-variant">
                 <ShieldCheck
                   size={18}
                   weight="duotone"
-                  className="text-[#b85028] shrink-0"
+                  className="text-primary-container shrink-0"
                 />
                 <span className="text-[11px] leading-relaxed">
                   {t(
@@ -282,13 +282,13 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
               {/* Expiration Hours Preset Cards */}
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#57423b]">
+                  <span className="text-xs font-bold text-on-surface-variant">
                     {t(
                       'members:intakeLinks.linkLifespanLabel',
                       'Link Lifespan & Expiration',
                     )}
                   </span>
-                  <span className="text-[10px] text-[#8a726a]">
+                  <span className="text-[10px] text-outline">
                     Automatically deactivates after expiration
                   </span>
                 </div>
@@ -325,14 +325,16 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
                         onClick={() => setExpiresInHours(preset.hours)}
                         className={`p-3 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 relative ${
                           isSelected
-                            ? 'bg-[#fff8f5] border-[#b85028] shadow-2xs ring-1 ring-[#b85028]/20'
-                            : 'bg-white border-[#e8e1dd] hover:bg-[#faf2ee]'
+                            ? 'bg-surface border-primary-container shadow-2xs ring-1 ring-primary-container/20'
+                            : 'bg-white border-surface-container-highest hover:bg-surface-container-low'
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <span
                             className={`text-xs font-bold ${
-                              isSelected ? 'text-[#b85028]' : 'text-[#1e1b19]'
+                              isSelected
+                                ? 'text-primary-container'
+                                : 'text-on-surface'
                             }`}
                           >
                             {preset.label}
@@ -341,15 +343,17 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
                             size={14}
                             weight={isSelected ? 'fill' : 'regular'}
                             className={
-                              isSelected ? 'text-[#b85028]' : 'text-[#8a726a]'
+                              isSelected
+                                ? 'text-primary-container'
+                                : 'text-outline'
                             }
                           />
                         </div>
-                        <span className="text-[10px] text-[#8a726a]">
+                        <span className="text-[10px] text-outline">
                           {preset.desc}
                         </span>
                         {preset.recommended && (
-                          <span className="absolute -top-2 -right-1 px-1.5 py-0.2 rounded-sm text-[9px] font-bold bg-[#b85028] text-white shadow-2xs">
+                          <span className="absolute -top-2 -right-1 px-1.5 py-0.2 rounded-sm text-[9px] font-bold bg-primary-container text-white shadow-2xs">
                             Rec
                           </span>
                         )}
@@ -360,18 +364,18 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
               </div>
 
               {/* Submit Button */}
-              <div className="pt-3 flex items-center justify-end gap-3 border-t border-[#f4ece9]">
+              <div className="pt-3 flex items-center justify-end gap-3 border-t border-surface-container">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-md border border-[#e8e1dd] text-xs font-bold text-[#8a726a] hover:text-[#57423b] hover:bg-[#faf2ee] transition-all cursor-pointer"
+                  className="px-4 py-2 rounded-md border border-surface-container-highest text-xs font-bold text-outline hover:text-on-surface-variant hover:bg-surface-container-low transition-all cursor-pointer"
                 >
                   {t('common:cancel', 'Cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={createLinkMutation.isPending}
-                  className="px-5 py-2 rounded-md bg-[#b85028] hover:bg-[#a44520] text-white text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                  className="px-5 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
                 >
                   <Plus size={16} weight="bold" />
                   <span>
@@ -392,8 +396,8 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
             <div className="flex flex-col gap-4">
               {/* If newly created link */}
               {createdSuccessLink && (
-                <div className="p-4 rounded-xl bg-[#c2e9ca]/40 border border-[#a9d0b2] flex flex-col gap-2.5">
-                  <div className="flex items-center gap-2 text-[#2c4e37] font-bold text-xs">
+                <div className="p-4 rounded-xl bg-secondary-container/40 border border-success-border flex flex-col gap-2.5">
+                  <div className="flex items-center gap-2 text-success-text font-bold text-xs">
                     <Check size={18} weight="bold" />
                     <span>
                       {t(
@@ -402,10 +406,10 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
                       )}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 p-2 bg-white rounded-lg border border-[#a9d0b2]">
+                  <div className="flex flex-wrap items-center gap-2 p-2 bg-white rounded-lg border border-success-border">
                     <div className="flex items-center gap-2 flex-1 min-w-[180px] px-1 font-mono text-xs">
-                      <span className="text-[#8a726a]">Code:</span>
-                      <span className="font-bold text-[#1e1b19] select-all">
+                      <span className="text-outline">Code:</span>
+                      <span className="font-bold text-on-surface select-all">
                         {createdSuccessLink.token}
                       </span>
                     </div>
@@ -414,7 +418,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
                       onClick={() =>
                         handleCopyLink(createdSuccessLink.token, 'new-link')
                       }
-                      className="px-3 py-1.5 rounded-md bg-[#b85028] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-[#a44520] transition-colors"
+                      className="px-3 py-1.5 rounded-md bg-primary-container text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-brand-primary-hover transition-colors"
                     >
                       {copiedItem?.id === 'new-link' &&
                       copiedItem?.type === 'link' ? (
@@ -438,7 +442,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
                       onClick={() =>
                         handleCopyCode(createdSuccessLink.token, 'new-code')
                       }
-                      className="px-3 py-1.5 rounded-md bg-white border border-[#e8e1dd] text-[#57423b] text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-[#faf2ee] transition-colors"
+                      className="px-3 py-1.5 rounded-md bg-white border border-surface-container-highest text-on-surface-variant text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-surface-container-low transition-colors"
                     >
                       {copiedItem?.id === 'new-code' &&
                       copiedItem?.type === 'code' ? (
@@ -446,7 +450,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
                           <Check
                             size={14}
                             weight="bold"
-                            className="text-[#2c4e37]"
+                            className="text-success-text"
                           />
                           <span>
                             {t('members:intakeLinks.copiedCode', 'Copied Code')}
@@ -464,7 +468,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleShareWhatsApp(createdSuccessLink)}
-                      className="px-3 py-1.5 rounded-md bg-[#25D366] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-[#20ba5a] transition-colors"
+                      className="px-3 py-1.5 rounded-md bg-whatsapp text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-[#20ba5a] transition-colors"
                     >
                       <WhatsappLogo size={15} weight="fill" />
                       <span>WhatsApp</span>
@@ -476,7 +480,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
                           getPublicLinkUrl(createdSuccessLink.token),
                         )
                       }
-                      className="px-2.5 py-1.5 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] border border-[#e8e1dd] text-[#8a726a] hover:text-[#1e1b19] text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                      className="px-2.5 py-1.5 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-outline hover:text-on-surface text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
                       title={t(
                         'members:intakeLinks.previewTitle',
                         'Preview Intake Form in Browser',
@@ -491,7 +495,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
 
               {/* Links Table / List */}
               {isLinksLoading ? (
-                <div className="py-12 flex items-center justify-center text-xs text-[#8a726a]">
+                <div className="py-12 flex items-center justify-center text-xs text-outline">
                   Loading links...
                 </div>
               ) : links.length === 0 ? (
@@ -515,26 +519,26 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
                         key={link.id}
                         className={`p-3.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${
                           isExpired
-                            ? 'bg-[#faf2ee]/50 border-[#e8e1dd] opacity-75'
-                            : 'bg-white border-[#e8e1dd] hover:border-[#b85028]/40 shadow-2xs'
+                            ? 'bg-surface-container-low/50 border-surface-container-highest opacity-75'
+                            : 'bg-white border-surface-container-highest hover:border-primary-container/40 shadow-2xs'
                         }`}
                       >
                         <div className="flex flex-col gap-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-mono font-bold text-xs px-2 py-0.5 rounded-md bg-[#faf2ee] text-[#1e1b19] border border-[#e8e1dd] select-all">
+                            <span className="font-mono font-bold text-xs px-2 py-0.5 rounded-md bg-surface-container-low text-on-surface border border-surface-container-highest select-all">
                               {link.token}
                             </span>
                             <span
                               className={`px-2 py-0.5 rounded-sm text-[10px] font-bold ${
                                 isExpired
-                                  ? 'bg-[#ffdad6] text-[#ba1a1a] border border-[#ffb4a8]'
-                                  : 'bg-[#c2e9ca] text-[#2c4e37] border border-[#a9d0b2]'
+                                  ? 'bg-error-container text-error border border-peach-border'
+                                  : 'bg-secondary-container text-success-text border border-success-border'
                               }`}
                             >
                               {isExpired ? 'Expired' : 'Active'}
                             </span>
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] text-[#8a726a] flex-wrap mt-0.5">
+                          <div className="flex items-center gap-2 text-[11px] text-outline flex-wrap mt-0.5">
                             <span>
                               Expires:{' '}
                               {new Date(link.expiresAt).toLocaleDateString()}
@@ -552,12 +556,15 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
                                 onClick={() =>
                                   handleCopyLink(link.token, link.id)
                                 }
-                                className="px-2.5 py-1.5 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] border border-[#e8e1dd] text-xs font-bold text-[#57423b] flex items-center gap-1 cursor-pointer transition-colors"
+                                className="px-2.5 py-1.5 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-xs font-bold text-on-surface-variant flex items-center gap-1 cursor-pointer transition-colors"
                                 title="Copy invitation link"
                               >
                                 {copiedItem?.id === link.id &&
                                 copiedItem?.type === 'link' ? (
-                                  <Check size={13} className="text-[#2c4e37]" />
+                                  <Check
+                                    size={13}
+                                    className="text-success-text"
+                                  />
                                 ) : (
                                   <Copy size={13} />
                                 )}
@@ -574,12 +581,15 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
                                 onClick={() =>
                                   handleCopyCode(link.token, link.id)
                                 }
-                                className="px-2.5 py-1.5 rounded-md bg-white hover:bg-[#faf2ee] border border-[#e8e1dd] text-xs font-bold text-[#57423b] flex items-center gap-1 cursor-pointer transition-colors"
+                                className="px-2.5 py-1.5 rounded-md bg-white hover:bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface-variant flex items-center gap-1 cursor-pointer transition-colors"
                                 title="Copy invitation code"
                               >
                                 {copiedItem?.id === link.id &&
                                 copiedItem?.type === 'code' ? (
-                                  <Check size={13} className="text-[#2c4e37]" />
+                                  <Check
+                                    size={13}
+                                    className="text-success-text"
+                                  />
                                 ) : (
                                   <Hash size={13} />
                                 )}
@@ -594,7 +604,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleShareWhatsApp(link)}
-                                className="px-2.5 py-1.5 rounded-md bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 text-[#128C7E] text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                                className="px-2.5 py-1.5 rounded-md bg-whatsapp/10 hover:bg-whatsapp/20 border border-whatsapp/30 text-whatsapp-dark text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
                                 title="Share via WhatsApp"
                               >
                                 <WhatsappLogo size={14} weight="fill" />
@@ -606,7 +616,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
                             <button
                               type="button"
                               onClick={() => handleDeactivate(link.id)}
-                              className="p-1.5 rounded-md hover:bg-[#ffdad6] text-[#8a726a] hover:text-[#ba1a1a] cursor-pointer transition-colors"
+                              className="p-1.5 rounded-md hover:bg-error-container text-outline hover:text-error cursor-pointer transition-colors"
                               title="Deactivate link"
                             >
                               <Trash size={15} />

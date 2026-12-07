@@ -56,6 +56,12 @@ import {
   type SelectOption,
 } from '../../components';
 import {
+  DriveSortBy,
+  FileTypeFilter,
+  TableGridViewMode,
+  ViewMode,
+} from '../../constants/enums';
+import {
   DriveFilePreviewModal,
   type IDriveFilePreview,
 } from '../activities/components/DriveFilePreviewModal';
@@ -86,13 +92,11 @@ export const DriveExplorerFeature: React.FC = () => {
   // Selected folder ('ALL' = entire vault, or folder ID)
   const [selectedFolderId, setSelectedFolderId] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
-  const [fileTypeFilter, setFileTypeFilter] = useState<
-    'ALL' | 'PDF' | 'DOC' | 'SHEET' | 'IMAGE'
-  >('ALL');
-  const [sortBy, setSortBy] = useState<
-    'date_desc' | 'date_asc' | 'name_asc' | 'size_desc'
-  >('date_desc');
-  const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  const [fileTypeFilter, setFileTypeFilter] = useState<FileTypeFilter>(
+    FileTypeFilter.All,
+  );
+  const [sortBy, setSortBy] = useState<DriveSortBy>(DriveSortBy.DateDesc);
+  const [viewMode, setViewMode] = useState<TableGridViewMode>(ViewMode.Grid);
   const [includeSubfolders, setIncludeSubfolders] = useState<boolean>(false);
 
   const [previewFile, setPreviewFile] = useState<IDriveFilePreview | null>(
@@ -485,24 +489,25 @@ export const DriveExplorerFeature: React.FC = () => {
       }
 
       // 3. File Type Filter
-      if (fileTypeFilter !== 'ALL') {
+      if (fileTypeFilter !== FileTypeFilter.All) {
         const lower = rep.filename.toLowerCase();
-        if (fileTypeFilter === 'PDF' && !lower.endsWith('.pdf')) return false;
+        if (fileTypeFilter === FileTypeFilter.Pdf && !lower.endsWith('.pdf'))
+          return false;
         if (
-          fileTypeFilter === 'DOC' &&
+          fileTypeFilter === FileTypeFilter.Doc &&
           !lower.endsWith('.doc') &&
           !lower.endsWith('.docx')
         )
           return false;
         if (
-          fileTypeFilter === 'SHEET' &&
+          fileTypeFilter === FileTypeFilter.Sheet &&
           !lower.endsWith('.xls') &&
           !lower.endsWith('.xlsx') &&
           !lower.endsWith('.csv')
         )
           return false;
         if (
-          fileTypeFilter === 'IMAGE' &&
+          fileTypeFilter === FileTypeFilter.Image &&
           !lower.endsWith('.jpg') &&
           !lower.endsWith('.jpeg') &&
           !lower.endsWith('.png') &&
@@ -516,20 +521,20 @@ export const DriveExplorerFeature: React.FC = () => {
 
     // 4. Sort
     result = [...result].sort((a, b) => {
-      if (sortBy === 'date_desc') {
+      if (sortBy === DriveSortBy.DateDesc) {
         const bTime = b.uploadedAt ? new Date(b.uploadedAt).getTime() : 0;
         const aTime = a.uploadedAt ? new Date(a.uploadedAt).getTime() : 0;
         return bTime - aTime;
       }
-      if (sortBy === 'date_asc') {
+      if (sortBy === DriveSortBy.DateAsc) {
         const aTime = a.uploadedAt ? new Date(a.uploadedAt).getTime() : 0;
         const bTime = b.uploadedAt ? new Date(b.uploadedAt).getTime() : 0;
         return aTime - bTime;
       }
-      if (sortBy === 'name_asc') {
+      if (sortBy === DriveSortBy.NameAsc) {
         return a.filename.localeCompare(b.filename);
       }
-      if (sortBy === 'size_desc') {
+      if (sortBy === DriveSortBy.SizeDesc) {
         return (b.fileSize || 0) - (a.fileSize || 0);
       }
       return 0;
@@ -581,9 +586,9 @@ export const DriveExplorerFeature: React.FC = () => {
     if (lower.endsWith('.pdf')) {
       return {
         icon: FilePdf,
-        color: 'text-[#ba1a1a]',
-        bg: 'bg-[#ffdad6]/60',
-        border: 'border-[#ffb4a8]',
+        color: 'text-error',
+        bg: 'bg-error-container/60',
+        border: 'border-peach-border',
         badge: 'PDF',
       };
     }
@@ -603,9 +608,9 @@ export const DriveExplorerFeature: React.FC = () => {
     ) {
       return {
         icon: FileXls,
-        color: 'text-[#2c4e37]',
-        bg: 'bg-[#c2e9ca]/60',
-        border: 'border-[#a9d0b2]',
+        color: 'text-success-text',
+        bg: 'bg-secondary-container/60',
+        border: 'border-success-border',
         badge: 'SHEET',
       };
     }
@@ -626,17 +631,17 @@ export const DriveExplorerFeature: React.FC = () => {
     if (lower.endsWith('.zip') || lower.endsWith('.rar')) {
       return {
         icon: FileZip,
-        color: 'text-[#812901]',
-        bg: 'bg-[#ffdbcf]',
-        border: 'border-[#ffb59c]',
+        color: 'text-on-peach-container',
+        bg: 'bg-peach-container',
+        border: 'border-peach-border-strong',
         badge: 'ZIP',
       };
     }
     return {
       icon: FileText,
-      color: 'text-[#8a726a]',
-      bg: 'bg-[#faf2ee]',
-      border: 'border-[#e8e1dd]',
+      color: 'text-outline',
+      bg: 'bg-surface-container-low',
+      border: 'border-surface-container-highest',
       badge: 'DOC',
     };
   };
@@ -806,22 +811,22 @@ export const DriveExplorerFeature: React.FC = () => {
   return (
     <div className="flex flex-col gap-6 animate-in fade-in duration-200">
       {/* 1. Hero Header & Quota Dashboard */}
-      <div className="bg-gradient-to-br from-[#fff8f5] via-white to-[#fffaf7] rounded-xl border border-[#ffdbcf] shadow-sm p-6 flex flex-col gap-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-[#f4ece9]">
+      <div className="bg-gradient-to-br from-surface via-white to-[#fffaf7] rounded-xl border border-peach-container shadow-sm p-6 flex flex-col gap-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-5 border-b border-surface-container">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-[#fff2ee] border border-[#ffdbcf] text-[#b85028] flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-12 h-12 rounded-xl bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center shrink-0 shadow-2xs">
               <HardDrives size={28} weight="duotone" />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black text-[#1e1b19] tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-black text-on-surface tracking-tight">
                   {t('drive:title', 'Google Drive Document Vault')}
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#ffdbcf] text-[#812901] border border-[#ffb59c]">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-peach-container text-on-peach-container border border-peach-border-strong">
                   Live Synchronized
                 </span>
               </div>
-              <p className="text-xs text-[#8a726a] mt-0.5">
+              <p className="text-xs text-outline mt-0.5">
                 Browse Google Drive folder hierarchies, inspect activity
                 reports, and manage community documents across all hubs.
               </p>
@@ -834,12 +839,12 @@ export const DriveExplorerFeature: React.FC = () => {
               type="button"
               onClick={handleRefreshSync}
               disabled={isRefreshing}
-              className="h-10 px-3.5 rounded-lg bg-white hover:bg-[#faf2ee] border border-[#e8e1dd] text-[#57423b] text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer disabled:opacity-60"
+              className="h-10 px-3.5 rounded-lg bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface-variant text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer disabled:opacity-60"
               title="Refresh Google Drive catalog"
             >
               <ArrowsClockwise
                 size={16}
-                className={`${isRefreshing ? 'animate-spin text-[#b85028]' : ''}`}
+                className={`${isRefreshing ? 'animate-spin text-primary-container' : ''}`}
               />
               <span>Refresh</span>
             </button>
@@ -849,7 +854,7 @@ export const DriveExplorerFeature: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOpenCreateFolderModal()}
-                  className="h-10 px-3.5 rounded-lg bg-white hover:bg-[#faf2ee] border border-[#e8e1dd] text-[#57423b] text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer"
+                  className="h-10 px-3.5 rounded-lg bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface-variant text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer"
                 >
                   <FolderSimplePlus size={16} weight="bold" />
                   <span>New Folder</span>
@@ -858,7 +863,7 @@ export const DriveExplorerFeature: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOpenUploadModal()}
-                  className="h-10 px-4 rounded-lg bg-[#b85028] hover:bg-[#a44520] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
+                  className="h-10 px-4 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
                 >
                   <CloudArrowUp size={18} weight="bold" />
                   <span>Upload Documents</span>
@@ -870,51 +875,51 @@ export const DriveExplorerFeature: React.FC = () => {
 
         {/* Storage & Indexing KPI Bar */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-          <div className="p-3 rounded-lg bg-white border border-[#e8e1dd] shadow-2xs flex flex-col gap-1">
-            <span className="text-[10px] font-bold text-[#8a726a] uppercase tracking-wider">
+          <div className="p-3 rounded-lg bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-1">
+            <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
               Documents Indexed
             </span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-base font-black text-[#1e1b19]">
+              <span className="text-base font-black text-on-surface">
                 {allReports.length}
               </span>
-              <span className="text-[11px] text-[#8a726a]">files</span>
+              <span className="text-[11px] text-outline">files</span>
             </div>
           </div>
 
-          <div className="p-3 rounded-lg bg-white border border-[#e8e1dd] shadow-2xs flex flex-col gap-1">
-            <span className="text-[10px] font-bold text-[#8a726a] uppercase tracking-wider">
+          <div className="p-3 rounded-lg bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-1">
+            <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
               Total Storage Used
             </span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-base font-black text-[#b85028]">
+              <span className="text-base font-black text-primary-container">
                 {(totalSizeBytes / (1024 * 1024)).toFixed(2)}
               </span>
-              <span className="text-[11px] text-[#8a726a]">MB</span>
+              <span className="text-[11px] text-outline">MB</span>
             </div>
           </div>
 
-          <div className="p-3 rounded-lg bg-white border border-[#e8e1dd] shadow-2xs flex flex-col gap-1">
-            <span className="text-[10px] font-bold text-[#8a726a] uppercase tracking-wider">
+          <div className="p-3 rounded-lg bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-1">
+            <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
               Active Folders
             </span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-base font-black text-[#1e1b19]">
+              <span className="text-base font-black text-on-surface">
                 {folders.length}
               </span>
-              <span className="text-[11px] text-[#8a726a]">folders</span>
+              <span className="text-[11px] text-outline">folders</span>
             </div>
           </div>
 
-          <div className="p-3 rounded-lg bg-white border border-[#e8e1dd] shadow-2xs flex flex-col gap-1">
-            <span className="text-[10px] font-bold text-[#8a726a] uppercase tracking-wider">
+          <div className="p-3 rounded-lg bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-1">
+            <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
               Current View
             </span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-base font-black text-[#2c4e37]">
+              <span className="text-base font-black text-success-text">
                 {filteredReports.length}
               </span>
-              <span className="text-[11px] text-[#8a726a]">
+              <span className="text-[11px] text-outline">
                 ({(currentFolderSizeBytes / (1024 * 1024)).toFixed(1)} MB)
               </span>
             </div>
@@ -938,12 +943,12 @@ export const DriveExplorerFeature: React.FC = () => {
         }}
         className={`w-full flex flex-col gap-5 relative rounded-xl transition-all ${
           isDraggingOver
-            ? 'ring-2 ring-[#b85028] ring-dashed bg-[#fff8f5]/60 p-2'
+            ? 'ring-2 ring-primary-container ring-dashed bg-surface/60 p-2'
             : ''
         }`}
       >
         {/* Navigation & Breadcrumb Header Bar */}
-        <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Left: Up button + Breadcrumb Trail */}
           <div className="flex items-center gap-2 flex-wrap min-w-0">
             {selectedFolderId !== 'ALL' && (
@@ -962,7 +967,7 @@ export const DriveExplorerFeature: React.FC = () => {
                     setSelectedFolderId('ALL');
                   }
                 }}
-                className="h-8 px-2.5 rounded-lg bg-[#faf2ee] hover:bg-[#b85028] text-[#57423b] hover:text-white border border-[#e8e1dd] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-2xs"
+                className="h-8 px-2.5 rounded-lg bg-surface-container-low hover:bg-primary-container text-on-surface-variant hover:text-white border border-surface-container-highest text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-2xs"
                 title={t('drive:upOneLevel', 'Up')}
               >
                 <ArrowLeft size={13} weight="bold" />
@@ -982,7 +987,7 @@ export const DriveExplorerFeature: React.FC = () => {
                       <CaretRight
                         size={12}
                         weight="bold"
-                        className="text-[#cfc4be] shrink-0"
+                        className="text-border-strong shrink-0"
                       />
                     )}
                     <button
@@ -990,8 +995,8 @@ export const DriveExplorerFeature: React.FC = () => {
                       onClick={() => setSelectedFolderId(crumb.id)}
                       className={`px-2 py-1 rounded-md transition-all flex items-center gap-1.5 cursor-pointer ${
                         isLast
-                          ? 'bg-[#fff2ee] text-[#b85028] font-black border border-[#ffdbcf]'
-                          : 'text-[#57423b] hover:text-[#b85028] hover:bg-[#faf2ee]'
+                          ? 'bg-on-primary-container text-primary-container font-black border border-peach-container'
+                          : 'text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low'
                       }`}
                     >
                       {isRootCrumb ? (
@@ -1024,13 +1029,13 @@ export const DriveExplorerFeature: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOpenCreateFolderModal()}
-                  className="h-8 px-2.5 rounded-lg bg-white hover:bg-[#faf2ee] border border-[#e8e1dd] text-[#57423b] text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                  className="h-8 px-2.5 rounded-lg bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface-variant text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
                   title={t('drive:newFolder', 'New Folder')}
                 >
                   <FolderSimplePlus
                     size={14}
                     weight="bold"
-                    className="text-[#b85028]"
+                    className="text-primary-container"
                   />
                   <span>{t('drive:newFolder', 'New Folder')}</span>
                 </button>
@@ -1038,7 +1043,7 @@ export const DriveExplorerFeature: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleOpenUploadModal()}
-                  className="h-8 px-3 rounded-lg bg-[#b85028] hover:bg-[#a44520] text-white text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                  className="h-8 px-3 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
                   title={t('drive:uploadDocuments', 'Upload Documents')}
                 >
                   <CloudArrowUp size={15} weight="bold" />
@@ -1053,8 +1058,12 @@ export const DriveExplorerFeature: React.FC = () => {
         {isFoldersLoading ? (
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <Folder size={16} weight="fill" className="text-[#b85028]" />
-              <h3 className="text-xs font-bold text-[#1e1b19] uppercase tracking-wider">
+              <Folder
+                size={16}
+                weight="fill"
+                className="text-primary-container"
+              />
+              <h3 className="text-xs font-bold text-on-surface uppercase tracking-wider">
                 {t('drive:folders', 'Folders')}
               </h3>
             </div>
@@ -1070,11 +1079,15 @@ export const DriveExplorerFeature: React.FC = () => {
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Folder size={16} weight="fill" className="text-[#b85028]" />
-                <h3 className="text-xs font-bold text-[#1e1b19] uppercase tracking-wider">
+                <Folder
+                  size={16}
+                  weight="fill"
+                  className="text-primary-container"
+                />
+                <h3 className="text-xs font-bold text-on-surface uppercase tracking-wider">
                   {t('drive:folders', 'Folders')}
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#faf2ee] text-[#57423b] border border-[#e8e1dd]">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
                   {directSubfolders.length}
                 </span>
               </div>
@@ -1087,17 +1100,17 @@ export const DriveExplorerFeature: React.FC = () => {
                   <div
                     key={sub.id}
                     onClick={() => setSelectedFolderId(sub.id)}
-                    className="group relative flex items-center justify-between p-3.5 rounded-xl border border-[#e8e1dd] bg-white hover:border-[#b85028]/40 hover:shadow-md transition-all cursor-pointer select-none"
+                    className="group relative flex items-center justify-between p-3.5 rounded-xl border border-surface-container-highest bg-white hover:border-primary-container/40 hover:shadow-md transition-all cursor-pointer select-none"
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-10 h-10 rounded-lg bg-[#fff2ee] border border-[#ffdbcf] text-[#b85028] flex items-center justify-center shrink-0 group-hover:bg-[#b85028] group-hover:text-white transition-colors shadow-2xs">
+                      <div className="w-10 h-10 rounded-lg bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center shrink-0 group-hover:bg-primary-container group-hover:text-white transition-colors shadow-2xs">
                         <FolderOpen size={20} weight="fill" />
                       </div>
                       <div className="flex flex-col min-w-0">
-                        <span className="text-xs font-bold text-[#1e1b19] group-hover:text-[#b85028] transition-colors truncate">
+                        <span className="text-xs font-bold text-on-surface group-hover:text-primary-container transition-colors truncate">
                           {sub.name}
                         </span>
-                        <span className="text-[11px] text-[#8a726a]">
+                        <span className="text-[11px] text-outline">
                           {count > 0
                             ? count === 1
                               ? t('drive:itemCount_one', '1 file')
@@ -1117,7 +1130,7 @@ export const DriveExplorerFeature: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleOpenCreateFolderModal(sub.id)}
-                          className="p-1 rounded text-[#8a726a] hover:text-[#b85028] hover:bg-[#faf2ee] transition-colors cursor-pointer"
+                          className="p-1 rounded text-outline hover:text-primary-container hover:bg-surface-container-low transition-colors cursor-pointer"
                           title="Add subfolder"
                         >
                           <FolderPlus size={13} weight="bold" />
@@ -1125,7 +1138,7 @@ export const DriveExplorerFeature: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleOpenRenameFolderModal(sub)}
-                          className="p-1 rounded text-[#8a726a] hover:text-[#1e1b19] hover:bg-[#faf2ee] transition-colors cursor-pointer"
+                          className="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
                           title="Rename folder"
                         >
                           <PencilSimple size={13} weight="bold" />
@@ -1133,7 +1146,7 @@ export const DriveExplorerFeature: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setDeleteFolderTarget(sub)}
-                          className="p-1 rounded text-[#8a726a] hover:text-[#ba1a1a] hover:bg-[#fff0ed] transition-colors cursor-pointer"
+                          className="p-1 rounded text-outline hover:text-error hover:bg-[#fff0ed] transition-colors cursor-pointer"
                           title="Delete folder"
                         >
                           <Trash size={13} weight="bold" />
@@ -1150,12 +1163,12 @@ export const DriveExplorerFeature: React.FC = () => {
         {/* Files Section */}
         <div className="flex flex-col gap-3">
           {/* Section Toolbar */}
-          <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
             {/* Search Input */}
             <div className="relative flex-1">
               <MagnifyingGlass
                 size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8a726a]"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-outline"
               />
               <input
                 type="text"
@@ -1165,13 +1178,13 @@ export const DriveExplorerFeature: React.FC = () => {
                   'drive:filters.searchPlaceholder',
                   'Search documents by name, author, activity...',
                 )}
-                className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] text-xs text-[#1e1b19] placeholder:text-[#8a726a] outline-none focus:border-[#b85028]"
+                className="w-full h-9 pl-9 pr-8 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface placeholder:text-outline outline-none focus:border-primary-container"
               />
               {searchTerm && (
                 <button
                   type="button"
                   onClick={() => setSearchTerm('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8a726a] hover:text-[#1e1b19]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface"
                 >
                   <X size={14} />
                 </button>
@@ -1181,33 +1194,37 @@ export const DriveExplorerFeature: React.FC = () => {
             {/* Type Filter Pills & Mode Switcher */}
             <div className="flex items-center gap-2 flex-wrap">
               {/* Type Pills */}
-              <div className="flex items-center gap-1 p-1 rounded-lg bg-[#faf2ee] border border-[#e8e1dd]">
-                {(['ALL', 'PDF', 'DOC', 'SHEET', 'IMAGE'] as const).map(
-                  (type) => (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => setFileTypeFilter(type)}
-                      className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all cursor-pointer ${
-                        fileTypeFilter === type
-                          ? 'bg-white text-[#b85028] shadow-2xs'
-                          : 'text-[#8a726a] hover:text-[#1e1b19]'
-                      }`}
-                    >
-                      {type}
-                    </button>
-                  ),
-                )}
+              <div className="flex items-center gap-1 p-1 rounded-lg bg-surface-container-low border border-surface-container-highest">
+                {[
+                  FileTypeFilter.All,
+                  FileTypeFilter.Pdf,
+                  FileTypeFilter.Doc,
+                  FileTypeFilter.Sheet,
+                  FileTypeFilter.Image,
+                ].map((type) => (
+                  <button
+                    key={type}
+                    type="button"
+                    onClick={() => setFileTypeFilter(type)}
+                    className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all cursor-pointer ${
+                      fileTypeFilter === type
+                        ? 'bg-white text-primary-container shadow-2xs'
+                        : 'text-outline hover:text-on-surface'
+                    }`}
+                  >
+                    {type}
+                  </button>
+                ))}
               </div>
 
               {/* Include Subfolders Checkbox (when inside a folder that has subfolders) */}
               {selectedFolderId !== 'ALL' && directSubfolders.length > 0 && (
-                <label className="flex items-center gap-1.5 text-xs text-[#57423b] font-semibold cursor-pointer select-none px-2 py-1 rounded-lg bg-[#faf2ee] border border-[#e8e1dd]">
+                <label className="flex items-center gap-1.5 text-xs text-on-surface-variant font-semibold cursor-pointer select-none px-2 py-1 rounded-lg bg-surface-container-low border border-surface-container-highest">
                   <input
                     type="checkbox"
                     checked={includeSubfolders}
                     onChange={(e) => setIncludeSubfolders(e.target.checked)}
-                    className="rounded border-[#e8e1dd] text-[#b85028] focus:ring-[#b85028]"
+                    className="rounded border-surface-container-highest text-primary-container focus:ring-primary-container"
                   />
                   <span className="text-[11px]">
                     {t('drive:includeSubfolders', 'Include subfolder files')}
@@ -1218,24 +1235,24 @@ export const DriveExplorerFeature: React.FC = () => {
               {/* Sort By */}
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as any)}
-                className="h-8 px-2.5 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] text-xs font-bold text-[#57423b] outline-none cursor-pointer"
+                onChange={(e) => setSortBy(e.target.value as DriveSortBy)}
+                className="h-8 px-2.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface-variant outline-none cursor-pointer"
               >
-                <option value="date_desc">Newest First</option>
-                <option value="date_asc">Oldest First</option>
-                <option value="name_asc">Name (A-Z)</option>
-                <option value="size_desc">Largest First</option>
+                <option value={DriveSortBy.DateDesc}>Newest First</option>
+                <option value={DriveSortBy.DateAsc}>Oldest First</option>
+                <option value={DriveSortBy.NameAsc}>Name (A-Z)</option>
+                <option value={DriveSortBy.SizeDesc}>Largest First</option>
               </select>
 
               {/* View Switcher */}
-              <div className="flex items-center gap-1 p-1 rounded-lg bg-[#faf2ee] border border-[#e8e1dd]">
+              <div className="flex items-center gap-1 p-1 rounded-lg bg-surface-container-low border border-surface-container-highest">
                 <button
                   type="button"
-                  onClick={() => setViewMode('grid')}
+                  onClick={() => setViewMode(ViewMode.Grid)}
                   className={`p-1.5 rounded transition-colors cursor-pointer ${
-                    viewMode === 'grid'
-                      ? 'bg-white text-[#b85028] shadow-2xs'
-                      : 'text-[#8a726a] hover:text-[#1e1b19]'
+                    viewMode === ViewMode.Grid
+                      ? 'bg-white text-primary-container shadow-2xs'
+                      : 'text-outline hover:text-on-surface'
                   }`}
                   title="Grid View"
                 >
@@ -1243,11 +1260,11 @@ export const DriveExplorerFeature: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setViewMode('table')}
+                  onClick={() => setViewMode(ViewMode.Table)}
                   className={`p-1.5 rounded transition-colors cursor-pointer ${
-                    viewMode === 'table'
-                      ? 'bg-white text-[#b85028] shadow-2xs'
-                      : 'text-[#8a726a] hover:text-[#1e1b19]'
+                    viewMode === ViewMode.Table
+                      ? 'bg-white text-primary-container shadow-2xs'
+                      : 'text-outline hover:text-on-surface'
                   }`}
                   title="Table View"
                 >
@@ -1267,7 +1284,7 @@ export const DriveExplorerFeature: React.FC = () => {
               </div>
             </AppSkeletonTheme>
           ) : filteredReports.length === 0 ? (
-            searchTerm || fileTypeFilter !== 'ALL' ? (
+            searchTerm || fileTypeFilter !== FileTypeFilter.All ? (
               <EmptyState
                 size="lg"
                 imageSrc={emptyDriveImg}
@@ -1279,23 +1296,23 @@ export const DriveExplorerFeature: React.FC = () => {
                   icon: <ArrowCounterClockwise size={15} weight="bold" />,
                   onClick: () => {
                     setSearchTerm('');
-                    setFileTypeFilter('ALL');
+                    setFileTypeFilter(FileTypeFilter.All);
                   },
                 }}
               />
             ) : directSubfolders.length > 0 ? (
               /* Inline friendly empty note when subfolders are present */
-              <div className="bg-white rounded-xl border border-[#e8e1dd] p-8 text-center flex flex-col items-center justify-center gap-2">
-                <div className="w-10 h-10 rounded-full bg-[#faf2ee] text-[#8a726a] flex items-center justify-center">
+              <div className="bg-white rounded-xl border border-surface-container-highest p-8 text-center flex flex-col items-center justify-center gap-2">
+                <div className="w-10 h-10 rounded-full bg-surface-container-low text-outline flex items-center justify-center">
                   <FolderOpen size={22} weight="duotone" />
                 </div>
-                <h4 className="text-xs font-bold text-[#1e1b19]">
+                <h4 className="text-xs font-bold text-on-surface">
                   {t(
                     'drive:noDirectFiles',
                     'No documents directly in this folder',
                   )}
                 </h4>
-                <p className="text-[11px] text-[#8a726a] max-w-sm">
+                <p className="text-[11px] text-outline max-w-sm">
                   {t(
                     'drive:noDirectFilesDesc',
                     'Navigate into one of the subfolders above to view its files, or upload a document here.',
@@ -1305,7 +1322,7 @@ export const DriveExplorerFeature: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleOpenUploadModal()}
-                    className="mt-2 h-8 px-3.5 rounded-lg bg-[#b85028] hover:bg-[#a44520] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+                    className="mt-2 h-8 px-3.5 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <UploadSimple size={14} weight="bold" />
                     <span>{t('drive:uploadHere', 'Upload Document Here')}</span>
@@ -1334,7 +1351,7 @@ export const DriveExplorerFeature: React.FC = () => {
                 }
               />
             )
-          ) : viewMode === 'grid' ? (
+          ) : viewMode === ViewMode.Grid ? (
             /* Mode 1: Grid Cards View */
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredReports.map((report) => {
@@ -1347,7 +1364,7 @@ export const DriveExplorerFeature: React.FC = () => {
                 return (
                   <div
                     key={report.fileId}
-                    className="bg-white rounded-xl border border-[#e8e1dd] hover:border-[#ffb59c] hover:shadow-md transition-all p-4 flex flex-col justify-between gap-3 group"
+                    className="bg-white rounded-xl border border-surface-container-highest hover:border-peach-border-strong hover:shadow-md transition-all p-4 flex flex-col justify-between gap-3 group"
                   >
                     {/* Top Row: File Icon Badge + Size + Extension */}
                     <div className="flex items-start justify-between gap-2">
@@ -1360,12 +1377,12 @@ export const DriveExplorerFeature: React.FC = () => {
                         <div className="flex flex-col min-w-0">
                           <span
                             onClick={() => handlePreview(report)}
-                            className="text-xs font-bold text-[#1e1b19] group-hover:text-[#b85028] transition-colors truncate cursor-pointer"
+                            className="text-xs font-bold text-on-surface group-hover:text-primary-container transition-colors truncate cursor-pointer"
                             title={report.filename}
                           >
                             {report.filename}
                           </span>
-                          <span className="text-[11px] text-[#8a726a]">
+                          <span className="text-[11px] text-outline">
                             {formatFileSize(report.fileSize)}
                           </span>
                         </div>
@@ -1381,17 +1398,17 @@ export const DriveExplorerFeature: React.FC = () => {
                     {/* Middle: Folder & Activity Tags */}
                     <div className="flex flex-col gap-1.5 text-[11px]">
                       {folderName && (
-                        <div className="flex items-center gap-1.5 text-[#57423b] bg-[#faf2ee] px-2 py-1 rounded-md w-fit max-w-full">
+                        <div className="flex items-center gap-1.5 text-on-surface-variant bg-surface-container-low px-2 py-1 rounded-md w-fit max-w-full">
                           <Folder
                             size={12}
-                            className="text-[#b85028] shrink-0"
+                            className="text-primary-container shrink-0"
                           />
                           <span className="truncate">{folderName}</span>
                         </div>
                       )}
 
                       {report.activityTitle && (
-                        <div className="flex items-center gap-1 text-[#8a726a] truncate">
+                        <div className="flex items-center gap-1 text-outline truncate">
                           <CalendarBlank size={12} className="shrink-0" />
                           <span className="truncate">
                             {report.activityTitle}
@@ -1400,15 +1417,15 @@ export const DriveExplorerFeature: React.FC = () => {
                       )}
 
                       {report.summary && (
-                        <p className="text-[#8a726a] line-clamp-2 italic text-[11px] mt-0.5">
+                        <p className="text-outline line-clamp-2 italic text-[11px] mt-0.5">
                           "{report.summary}"
                         </p>
                       )}
                     </div>
 
                     {/* Bottom Row: Date & Actions */}
-                    <div className="pt-2.5 border-t border-[#f4ece9] flex items-center justify-between text-xs">
-                      <span className="text-[11px] text-[#8a726a]">
+                    <div className="pt-2.5 border-t border-surface-container flex items-center justify-between text-xs">
+                      <span className="text-[11px] text-outline">
                         {report.uploadedAt
                           ? new Date(report.uploadedAt).toLocaleDateString(
                               'en-GB',
@@ -1420,7 +1437,7 @@ export const DriveExplorerFeature: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handlePreview(report)}
-                          className="p-1.5 rounded-md hover:bg-[#faf2ee] text-[#8a726a] hover:text-[#b85028] transition-colors cursor-pointer"
+                          className="p-1.5 rounded-md hover:bg-surface-container-low text-outline hover:text-primary-container transition-colors cursor-pointer"
                           title="Preview document"
                         >
                           <Eye size={16} weight="bold" />
@@ -1434,7 +1451,7 @@ export const DriveExplorerFeature: React.FC = () => {
                                 handleOpenLink(report.webViewLink);
                               }
                             }}
-                            className="p-1.5 rounded-md hover:bg-[#faf2ee] text-[#8a726a] hover:text-[#b85028] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-md hover:bg-surface-container-low text-outline hover:text-primary-container transition-colors cursor-pointer"
                             title="Open in Google Drive"
                           >
                             <ArrowSquareOut size={16} weight="bold" />
@@ -1445,7 +1462,7 @@ export const DriveExplorerFeature: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setDeleteFileTarget(report)}
-                            className="p-1.5 rounded-md hover:bg-[#ffdad6]/50 text-[#8a726a] hover:text-[#ba1a1a] transition-colors cursor-pointer"
+                            className="p-1.5 rounded-md hover:bg-error-container/50 text-outline hover:text-error transition-colors cursor-pointer"
                             title="Delete document"
                           >
                             <Trash size={16} weight="bold" />
@@ -1459,10 +1476,10 @@ export const DriveExplorerFeature: React.FC = () => {
             </div>
           ) : (
             /* Mode 2: Table List View */
-            <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs overflow-hidden">
+            <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs overflow-hidden">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#faf2ee] border-b border-[#e8e1dd] text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+                  <tr className="bg-surface-container-low border-b border-surface-container-highest text-[11px] font-bold text-outline uppercase tracking-wider">
                     <th className="py-3 px-4">Document</th>
                     <th className="py-3 px-3">Location</th>
                     <th className="py-3 px-3">Size</th>
@@ -1470,7 +1487,7 @@ export const DriveExplorerFeature: React.FC = () => {
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f4ece9] text-xs">
+                <tbody className="divide-y divide-surface-container text-xs">
                   {filteredReports.map((report) => {
                     const config = getFileIconConfig(report.filename);
                     const IconComponent = config.icon;
@@ -1493,13 +1510,13 @@ export const DriveExplorerFeature: React.FC = () => {
                             <div className="flex flex-col min-w-0">
                               <span
                                 onClick={() => handlePreview(report)}
-                                className="font-bold text-[#1e1b19] hover:text-[#b85028] transition-colors truncate cursor-pointer"
+                                className="font-bold text-on-surface hover:text-primary-container transition-colors truncate cursor-pointer"
                                 title={report.filename}
                               >
                                 {report.filename}
                               </span>
                               {report.activityTitle && (
-                                <span className="text-[10px] text-[#8a726a] truncate">
+                                <span className="text-[10px] text-outline truncate">
                                   {report.activityTitle}
                                 </span>
                               )}
@@ -1508,16 +1525,16 @@ export const DriveExplorerFeature: React.FC = () => {
                         </td>
 
                         <td className="py-3 px-3">
-                          <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#faf2ee] text-[#57423b] border border-[#e8e1dd] truncate inline-block max-w-[140px]">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-container-low text-on-surface-variant border border-surface-container-highest truncate inline-block max-w-[140px]">
                             {folderName || 'Root Vault'}
                           </span>
                         </td>
 
-                        <td className="py-3 px-3 text-[#8a726a] font-mono text-[11px]">
+                        <td className="py-3 px-3 text-outline font-mono text-[11px]">
                           {formatFileSize(report.fileSize)}
                         </td>
 
-                        <td className="py-3 px-3 text-[#8a726a]">
+                        <td className="py-3 px-3 text-outline">
                           {report.uploadedAt
                             ? new Date(report.uploadedAt).toLocaleDateString(
                                 'en-GB',
@@ -1530,7 +1547,7 @@ export const DriveExplorerFeature: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handlePreview(report)}
-                              className="p-1 rounded text-[#8a726a] hover:text-[#b85028]"
+                              className="p-1 rounded text-outline hover:text-primary-container"
                               title="Preview"
                             >
                               <Eye size={15} />
@@ -1543,7 +1560,7 @@ export const DriveExplorerFeature: React.FC = () => {
                                     handleOpenLink(report.webViewLink);
                                   }
                                 }}
-                                className="p-1 rounded text-[#8a726a] hover:text-[#b85028]"
+                                className="p-1 rounded text-outline hover:text-primary-container"
                                 title="Open Link"
                               >
                                 <ArrowSquareOut size={15} />
@@ -1553,7 +1570,7 @@ export const DriveExplorerFeature: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setDeleteFileTarget(report)}
-                                className="p-1 rounded text-[#8a726a] hover:text-[#ba1a1a]"
+                                className="p-1 rounded text-outline hover:text-error"
                                 title="Delete"
                               >
                                 <Trash size={15} />
@@ -1575,18 +1592,18 @@ export const DriveExplorerFeature: React.FC = () => {
 
       {/* Standalone Upload Modal */}
       {isUploadModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#1e1b19]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-[500px] bg-white rounded-xl border border-[#e8e1dd] shadow-2xl overflow-hidden flex flex-col">
-            <div className="p-5 border-b border-[#f4ece9] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-[500px] bg-white rounded-xl border border-surface-container-highest shadow-2xl overflow-hidden flex flex-col">
+            <div className="p-5 border-b border-surface-container flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-[#fff2ee] border border-[#ffdbcf] text-[#b85028] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center">
                   <CloudArrowUp size={20} weight="bold" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#1e1b19]">
+                  <h3 className="text-sm font-bold text-on-surface">
                     Upload Files to Google Drive
                   </h3>
-                  <p className="text-[11px] text-[#8a726a]">
+                  <p className="text-[11px] text-outline">
                     Select destination folder and files to archive into the
                     community vault.
                   </p>
@@ -1595,7 +1612,7 @@ export const DriveExplorerFeature: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsUploadModalOpen(false)}
-                className="w-7 h-7 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] flex items-center justify-center text-[#8a726a] hover:text-[#1e1b19] cursor-pointer"
+                className="w-7 h-7 rounded-md bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
               >
                 <X size={14} />
               </button>
@@ -1609,7 +1626,7 @@ export const DriveExplorerFeature: React.FC = () => {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="upload-folder-destination"
-                  className="text-xs font-bold text-[#57423b]"
+                  className="text-xs font-bold text-on-surface-variant"
                 >
                   Destination Google Drive Folder
                 </label>
@@ -1629,7 +1646,7 @@ export const DriveExplorerFeature: React.FC = () => {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="upload-file-picker-input"
-                  className="text-xs font-bold text-[#57423b]"
+                  className="text-xs font-bold text-on-surface-variant"
                 >
                   Files to Upload
                 </label>
@@ -1648,14 +1665,14 @@ export const DriveExplorerFeature: React.FC = () => {
 
                 <div
                   onClick={() => uploadFileInputRef.current?.click()}
-                  className="border-2 border-dashed border-[#e8e1dd] hover:border-[#b85028] rounded-xl p-5 flex flex-col items-center justify-center gap-2 text-center bg-[#faf2ee]/50 hover:bg-[#fff8f5] transition-colors cursor-pointer"
+                  className="border-2 border-dashed border-surface-container-highest hover:border-primary-container rounded-xl p-5 flex flex-col items-center justify-center gap-2 text-center bg-surface-container-low/50 hover:bg-surface transition-colors cursor-pointer"
                 >
-                  <CloudArrowUp size={28} className="text-[#b85028]" />
+                  <CloudArrowUp size={28} className="text-primary-container" />
                   <div className="flex flex-col">
-                    <span className="text-xs font-bold text-[#1e1b19]">
+                    <span className="text-xs font-bold text-on-surface">
                       Click to choose files or drag and drop
                     </span>
-                    <span className="text-[11px] text-[#8a726a] mt-0.5">
+                    <span className="text-[11px] text-outline mt-0.5">
                       PDF, DOCX, XLSX, Images up to 25MB each
                     </span>
                   </div>
@@ -1666,9 +1683,9 @@ export const DriveExplorerFeature: React.FC = () => {
                     {uploadFiles.map((file, idx) => (
                       <div
                         key={`${file.name}-${idx}`}
-                        className="px-3 py-1.5 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] flex items-center justify-between text-xs"
+                        className="px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container-highest flex items-center justify-between text-xs"
                       >
-                        <span className="truncate font-medium text-[#1e1b19]">
+                        <span className="truncate font-medium text-on-surface">
                           {file.name}
                         </span>
                         <button
@@ -1678,7 +1695,7 @@ export const DriveExplorerFeature: React.FC = () => {
                               prev.filter((_, i) => i !== idx),
                             )
                           }
-                          className="text-[#8a726a] hover:text-[#ba1a1a] ml-2"
+                          className="text-outline hover:text-error ml-2"
                         >
                           <X size={13} />
                         </button>
@@ -1692,7 +1709,7 @@ export const DriveExplorerFeature: React.FC = () => {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="upload-summary-input"
-                  className="text-xs font-bold text-[#57423b]"
+                  className="text-xs font-bold text-on-surface-variant"
                 >
                   Summary / Archival Notes (Optional)
                 </label>
@@ -1702,22 +1719,22 @@ export const DriveExplorerFeature: React.FC = () => {
                   onChange={(e) => setUploadSummary(e.target.value)}
                   placeholder="e.g. Minutes and resolutions from the national leadership retreat..."
                   rows={2}
-                  className="p-2.5 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] text-xs text-[#1e1b19] placeholder:text-[#8a726a] outline-none focus:border-[#b85028]"
+                  className="p-2.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface placeholder:text-outline outline-none focus:border-primary-container"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#f4ece9]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container">
                 <button
                   type="button"
                   onClick={() => setIsUploadModalOpen(false)}
-                  className="px-4 py-2 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] text-xs font-bold text-[#57423b] cursor-pointer"
+                  className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isUploading || uploadFiles.length === 0}
-                  className="px-5 py-2 rounded-md bg-[#b85028] hover:bg-[#a44520] text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                 >
                   {isUploading ? (
                     <CircleNotch size={14} className="animate-spin" />
@@ -1734,14 +1751,14 @@ export const DriveExplorerFeature: React.FC = () => {
 
       {/* Create / Rename Folder Modal */}
       {folderModalState && (
-        <div className="fixed inset-0 z-50 bg-[#1e1b19]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-[440px] bg-white rounded-xl border border-[#e8e1dd] shadow-2xl overflow-hidden flex flex-col">
-            <div className="p-5 border-b border-[#f4ece9] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-[440px] bg-white rounded-xl border border-surface-container-highest shadow-2xl overflow-hidden flex flex-col">
+            <div className="p-5 border-b border-surface-container flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-[#fff2ee] border border-[#ffdbcf] text-[#b85028] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-lg bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center">
                   <FolderPlus size={20} weight="bold" />
                 </div>
-                <h3 className="text-sm font-bold text-[#1e1b19]">
+                <h3 className="text-sm font-bold text-on-surface">
                   {folderModalState.mode === 'create'
                     ? 'Create New Google Drive Folder'
                     : 'Rename Folder'}
@@ -1750,7 +1767,7 @@ export const DriveExplorerFeature: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setFolderModalState(null)}
-                className="w-7 h-7 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] flex items-center justify-center text-[#8a726a] hover:text-[#1e1b19] cursor-pointer"
+                className="w-7 h-7 rounded-md bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
               >
                 <X size={14} />
               </button>
@@ -1764,7 +1781,7 @@ export const DriveExplorerFeature: React.FC = () => {
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="folder-parent-select"
-                    className="text-xs font-bold text-[#57423b]"
+                    className="text-xs font-bold text-on-surface-variant"
                   >
                     Parent Folder
                   </label>
@@ -1784,7 +1801,7 @@ export const DriveExplorerFeature: React.FC = () => {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="folder-name-input"
-                  className="text-xs font-bold text-[#57423b]"
+                  className="text-xs font-bold text-on-surface-variant"
                 >
                   Folder Name
                 </label>
@@ -1794,22 +1811,22 @@ export const DriveExplorerFeature: React.FC = () => {
                   value={folderNameInput}
                   onChange={(e) => setFolderNameInput(e.target.value)}
                   placeholder="e.g. 2026 Retreats"
-                  className="h-9 px-3 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] text-xs text-[#1e1b19] outline-none focus:border-[#b85028]"
+                  className="h-9 px-3 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface outline-none focus:border-primary-container"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#f4ece9]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container">
                 <button
                   type="button"
                   onClick={() => setFolderModalState(null)}
-                  className="px-4 py-2 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] text-xs font-bold text-[#57423b] cursor-pointer"
+                  className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isFolderSubmitting || !folderNameInput.trim()}
-                  className="px-5 py-2 rounded-md bg-[#b85028] hover:bg-[#a44520] text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                 >
                   {isFolderSubmitting && (
                     <CircleNotch size={14} className="animate-spin" />
@@ -1824,19 +1841,19 @@ export const DriveExplorerFeature: React.FC = () => {
 
       {/* Delete Folder Dialog */}
       {deleteFolderTarget && (
-        <div className="fixed inset-0 z-50 bg-[#1e1b19]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-[420px] bg-white rounded-xl border border-[#e8e1dd] shadow-2xl p-6 flex flex-col gap-4">
+        <div className="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-[420px] bg-white rounded-xl border border-surface-container-highest shadow-2xl p-6 flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#ffdad6] text-[#ba1a1a] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-error-container text-error flex items-center justify-center shrink-0">
                 <Trash size={20} weight="bold" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#1e1b19]">
+                <h3 className="text-sm font-bold text-on-surface">
                   Delete Google Drive Folder?
                 </h3>
-                <p className="text-xs text-[#8a726a] mt-0.5">
+                <p className="text-xs text-outline mt-0.5">
                   Are you sure you want to delete{' '}
-                  <strong className="text-[#1e1b19]">
+                  <strong className="text-on-surface">
                     {deleteFolderTarget.name}
                   </strong>
                   ?
@@ -1844,11 +1861,11 @@ export const DriveExplorerFeature: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#f4ece9]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container">
               <button
                 type="button"
                 onClick={() => setDeleteFolderTarget(null)}
-                className="px-4 py-2 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] text-xs font-bold text-[#57423b] cursor-pointer"
+                className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
               >
                 Cancel
               </button>
@@ -1856,7 +1873,7 @@ export const DriveExplorerFeature: React.FC = () => {
                 type="button"
                 disabled={isDeletingFolder}
                 onClick={handleConfirmDeleteFolder}
-                className="px-5 py-2 rounded-md bg-[#ba1a1a] hover:bg-[#93000a] text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+                className="px-5 py-2 rounded-md bg-error hover:bg-on-error-container text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer"
               >
                 {isDeletingFolder ? 'Deleting...' : 'Delete Folder'}
               </button>
@@ -1867,19 +1884,19 @@ export const DriveExplorerFeature: React.FC = () => {
 
       {/* Delete File Dialog */}
       {deleteFileTarget && (
-        <div className="fixed inset-0 z-50 bg-[#1e1b19]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-[420px] bg-white rounded-xl border border-[#e8e1dd] shadow-2xl p-6 flex flex-col gap-4">
+        <div className="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-[420px] bg-white rounded-xl border border-surface-container-highest shadow-2xl p-6 flex flex-col gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#ffdad6] text-[#ba1a1a] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-error-container text-error flex items-center justify-center shrink-0">
                 <Trash size={20} weight="bold" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#1e1b19]">
+                <h3 className="text-sm font-bold text-on-surface">
                   Delete Document?
                 </h3>
-                <p className="text-xs text-[#8a726a] mt-0.5">
+                <p className="text-xs text-outline mt-0.5">
                   Are you sure you want to permanently delete{' '}
-                  <strong className="text-[#1e1b19]">
+                  <strong className="text-on-surface">
                     {deleteFileTarget.filename}
                   </strong>{' '}
                   from Google Drive?
@@ -1887,11 +1904,11 @@ export const DriveExplorerFeature: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#f4ece9]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container">
               <button
                 type="button"
                 onClick={() => setDeleteFileTarget(null)}
-                className="px-4 py-2 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] text-xs font-bold text-[#57423b] cursor-pointer"
+                className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
               >
                 Cancel
               </button>
@@ -1899,7 +1916,7 @@ export const DriveExplorerFeature: React.FC = () => {
                 type="button"
                 disabled={isDeletingFile}
                 onClick={handleConfirmDeleteFile}
-                className="px-5 py-2 rounded-md bg-[#ba1a1a] hover:bg-[#93000a] text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+                className="px-5 py-2 rounded-md bg-error hover:bg-on-error-container text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer"
               >
                 {isDeletingFile ? 'Deleting...' : 'Delete Document'}
               </button>

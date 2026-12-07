@@ -4,7 +4,7 @@ import { PencilSimple, Warning, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SelectOption } from '../../../components';
-import { formatCameroonPhoneInput } from '../utils/member-ui.utils';
+import { formatCameroonPhoneInput } from '../../../shared/formatting';
 import {
   type MemberModalFormData,
   MemberModalFormFields,
@@ -216,24 +216,24 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#23201e]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 bg-text-primary/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[680px] my-auto bg-white rounded-xl border border-[#e8e1dd] shadow-2xl flex flex-col overflow-hidden"
+        className="relative w-full max-w-[680px] my-auto bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-6 pb-4 flex items-start justify-between border-b border-[#f4ece9]">
+        <div className="p-6 pb-4 flex items-start justify-between border-b border-surface-container">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-lg bg-[#fff2ee] border border-[#ffdbcf] flex items-center justify-center text-[#b85028] shrink-0">
+            <div className="w-11 h-11 rounded-lg bg-on-primary-container border border-peach-container flex items-center justify-center text-primary-container shrink-0">
               <PencilSimple size={24} weight="duotone" />
             </div>
             <div className="flex flex-col">
-              <h2 className="text-lg font-bold text-[#1e1b19]">
+              <h2 className="text-lg font-bold text-on-surface">
                 {t('members:modal.editTitle')}
               </h2>
-              <p className="text-xs text-[#8a726a]">
+              <p className="text-xs text-outline">
                 {t('members:modal.editSubtitle')}
               </p>
             </div>
@@ -241,7 +241,7 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg bg-[#faf2ee] hover:bg-[#f4ece9] border border-[#e8e1dd] flex items-center justify-center text-[#8a726a] hover:text-[#1e1b19] transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -253,7 +253,7 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
           className="p-6 flex flex-col gap-4 max-h-[calc(88vh-110px)] overflow-y-auto"
         >
           {errorMsg && (
-            <div className="p-3.5 rounded-lg bg-[#ffdad6] border border-[#ffb4a8] text-[#ba1a1a] text-xs font-semibold flex items-center gap-2">
+            <div className="p-3.5 rounded-lg bg-error-container border border-peach-border text-error text-xs font-semibold flex items-center gap-2">
               <Warning size={18} className="shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -271,19 +271,19 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
           />
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#f4ece9]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-surface-container">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-md border border-[#e8e1dd] text-xs font-bold text-[#57423b] hover:bg-[#faf2ee] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-md border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"
             >
               {t('common:cancel')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting || !isDirty}
-              className="px-5 py-2 bg-[#b85028] hover:bg-[#a44520] text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="px-5 py-2 bg-primary-container hover:bg-brand-primary-hover text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {isSubmitting ? (
                 <span>{t('members:modal.saving')}</span>

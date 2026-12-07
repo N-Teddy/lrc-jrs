@@ -159,8 +159,8 @@ export function CustomSelect<T extends string = string>({
   // Variant styling
   const variantStyles =
     variant === 'form'
-      ? 'bg-[#faf2ee] focus-within:bg-white border-[#e8e1dd] hover:border-[#ddc0b7] focus-within:border-[#b85028] focus-within:ring-2 focus-within:ring-[#b85028]/20'
-      : 'bg-[#faf2ee] hover:bg-[#f4ece9] border-[#e8e1dd] hover:border-[#ddc0b7]';
+      ? 'bg-surface-container-low focus-within:bg-white border-surface-container-highest hover:border-outline-variant focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-container/20'
+      : 'bg-surface-container-low hover:bg-surface-container border-surface-container-highest hover:border-outline-variant';
 
   const sizeStyles = {
     sm: 'h-8 px-2.5 text-xs rounded-sm',
@@ -194,7 +194,7 @@ export function CustomSelect<T extends string = string>({
                 : 'top-[calc(100%+4px)]'
             } min-w-[210px] w-full`
           : ''
-      } max-h-64 overflow-y-auto bg-white rounded-sm border border-[#e8e1dd] shadow-2xl p-1 animate-in fade-in zoom-in-95 duration-100 focus:outline-none ${menuClassName}`}
+      } max-h-64 overflow-y-auto bg-white rounded-sm border border-surface-container-highest shadow-2xl p-1 animate-in fade-in zoom-in-95 duration-100 focus:outline-none ${menuClassName}`}
     >
       {options.map((option) => {
         const isSelected = option.value === value;
@@ -212,10 +212,10 @@ export function CustomSelect<T extends string = string>({
             }}
             className={`w-full text-left flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-sm text-xs font-semibold cursor-pointer transition-all ${
               option.disabled
-                ? 'opacity-40 cursor-not-allowed text-[#8a726a]'
+                ? 'opacity-40 cursor-not-allowed text-outline'
                 : isSelected
-                  ? 'bg-[#fff2ee] text-[#b85028] font-bold'
-                  : 'text-[#1e1b19] hover:bg-[#faf2ee] hover:text-[#b85028]'
+                  ? 'bg-on-primary-container text-primary-container font-bold'
+                  : 'text-on-surface hover:bg-surface-container-low hover:text-primary-container'
             }`}
           >
             <div className="flex flex-col min-w-0 flex-1">
@@ -232,7 +232,7 @@ export function CustomSelect<T extends string = string>({
                     size={15}
                     weight={isSelected ? 'fill' : 'regular'}
                     className={`shrink-0 ${
-                      isSelected ? 'text-[#b85028]' : 'text-[#8a726a]'
+                      isSelected ? 'text-primary-container' : 'text-outline'
                     }`}
                   />
                 )}
@@ -242,7 +242,7 @@ export function CustomSelect<T extends string = string>({
                 )}
               </div>
               {option.description && level === 0 && (
-                <span className="text-[10px] font-normal text-[#8a726a] mt-0.5 truncate">
+                <span className="text-[10px] font-normal text-outline mt-0.5 truncate">
                   {option.description}
                 </span>
               )}
@@ -251,7 +251,7 @@ export function CustomSelect<T extends string = string>({
               <Check
                 size={14}
                 weight="bold"
-                className="text-[#b85028] shrink-0"
+                className="text-primary-container shrink-0"
               />
             )}
           </button>
@@ -274,16 +274,15 @@ export function CustomSelect<T extends string = string>({
         aria-expanded={isOpen}
         aria-label={ariaLabel || selectedOption?.label || placeholder}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
-        className={`w-full flex items-center justify-between gap-2.5 border font-semibold text-[#1e1b19] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs ${variantStyles} ${sizeStyles} ${
-          isOpen ? 'ring-2 ring-[#b85028]/20 border-[#b85028]' : ''
+        className={`w-full flex items-center justify-between gap-2.5 border font-semibold text-on-surface transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs ${variantStyles} ${sizeStyles} ${
+          isOpen
+            ? 'ring-2 ring-primary-container/20 border-primary-container'
+            : ''
         }`}
       >
         <div className="flex items-center gap-2 truncate">
           {selectedOption?.icon && (
-            <selectedOption.icon
-              size={16}
-              className="text-[#8a726a] shrink-0"
-            />
+            <selectedOption.icon size={16} className="text-outline shrink-0" />
           )}
           <span className="truncate">
             {selectedOption
@@ -297,8 +296,8 @@ export function CustomSelect<T extends string = string>({
         <CaretDown
           size={14}
           weight="bold"
-          className={`text-[#8a726a] shrink-0 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-[#b85028]' : ''
+          className={`text-outline shrink-0 transition-transform duration-200 ${
+            isOpen ? 'rotate-180 text-primary-container' : ''
           }`}
         />
       </button>

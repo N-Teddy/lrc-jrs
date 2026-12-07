@@ -19,7 +19,7 @@ import {
   TableSkeleton,
   UserAvatar,
 } from '../../../components';
-import { formatCameroonPhone } from '../../members/utils/member-ui.utils';
+import { formatCameroonPhone } from '../../../shared/formatting';
 import {
   formatTransferDate,
   getDirectionDisplayInfo,
@@ -144,11 +144,11 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
   }
 
   return (
-    <div className="bg-white rounded-sm border border-[#e8e1dd] shadow-xs overflow-hidden flex flex-col">
+    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs overflow-hidden flex flex-col">
       <div className="overflow-x-auto min-h-[220px]">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#faf2ee] border-b border-[#e8e1dd] text-[#8a726a] text-[11px] font-bold uppercase tracking-wider">
+            <tr className="bg-surface-container-low border-b border-surface-container-highest text-outline text-[11px] font-bold uppercase tracking-wider">
               <th className="py-3 px-4 font-bold">
                 {t('transfers:table.member', 'Community Member')}
               </th>
@@ -169,7 +169,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
               </th>
             </tr>
           </thead>
-          <tbody className="text-xs text-[#1e1b19] divide-y divide-[#f4ece9]">
+          <tbody className="text-xs text-on-surface divide-y divide-surface-container">
             {transfers.map((item, index) => {
               const fromTown = townsMap.get(item.fromTownId);
               const toTown = townsMap.get(item.toTownId);
@@ -194,7 +194,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                 <tr
                   key={item.id}
                   onClick={() => onViewMember(item.memberId)}
-                  className={`hover:bg-[#faf2ee]/70 transition-colors cursor-pointer group ${
+                  className={`hover:bg-surface-container-low/70 transition-colors cursor-pointer group ${
                     openMenuId === item.id ? 'relative z-30' : ''
                   }`}
                 >
@@ -207,14 +207,11 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                         size="md"
                       />
                       <div className="flex flex-col min-w-0">
-                        <span className="font-bold text-[#1e1b19] truncate group-hover:text-[#b85028] transition-colors">
+                        <span className="font-bold text-on-surface truncate group-hover:text-primary-container transition-colors">
                           {item.memberName}
                         </span>
-                        <div className="flex items-center gap-1 mt-0.5 text-[11px] text-[#8a726a]">
-                          <Phone
-                            size={11}
-                            className="shrink-0 text-[#8a726a]"
-                          />
+                        <div className="flex items-center gap-1 mt-0.5 text-[11px] text-outline">
+                          <Phone size={11} className="shrink-0 text-outline" />
                           <span>{formatCameroonPhone(item.memberPhone)}</span>
                         </div>
                       </div>
@@ -224,12 +221,12 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                   {/* 2. Relocation Route */}
                   <td className="py-3.5 px-4">
                     <div className="flex flex-col gap-1.5">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1e1b19]">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-on-surface">
                         <span>{fromTown?.name || 'Origin'}</span>
                         <ArrowRight
                           size={11}
                           weight="bold"
-                          className="text-[#b85028] shrink-0"
+                          className="text-primary-container shrink-0"
                         />
                         <span>{toTown?.name || 'Destination'}</span>
                       </div>
@@ -246,10 +243,10 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                   {/* 3. Authority */}
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-md bg-[#fff2ee] text-[#b85028] flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-md bg-on-primary-container text-primary-container flex items-center justify-center shrink-0">
                         <ShieldCheck size={14} weight="bold" />
                       </div>
-                      <span className="font-semibold text-xs text-[#1e1b19]">
+                      <span className="font-semibold text-xs text-on-surface">
                         {item.transferredBy}
                       </span>
                     </div>
@@ -257,7 +254,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
 
                   {/* 4. Effective Date */}
                   <td className="py-3.5 px-4 whitespace-nowrap text-xs">
-                    <span className="font-semibold text-[#1e1b19]">
+                    <span className="font-semibold text-on-surface">
                       {formattedDate}
                     </span>
                   </td>
@@ -265,11 +262,11 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                   {/* 5. Relocation Reason */}
                   <td className="py-3.5 px-4 max-w-xs">
                     {item.reason ? (
-                      <p className="text-xs text-[#57423b] line-clamp-2 italic">
+                      <p className="text-xs text-on-surface-variant line-clamp-2 italic">
                         &ldquo;{item.reason}&rdquo;
                       </p>
                     ) : (
-                      <span className="text-xs text-[#8a726a]">—</span>
+                      <span className="text-xs text-outline">—</span>
                     )}
                   </td>
 
@@ -289,7 +286,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                         onClick={() =>
                           setOpenMenuId(openMenuId === item.id ? null : item.id)
                         }
-                        className="w-7 h-7 rounded-md text-[#8a726a] hover:text-[#b85028] hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
                         title={t('common:actions', 'Actions')}
                       >
                         <DotsThreeVertical size={16} weight="bold" />
@@ -301,7 +298,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                             openUpwards
                               ? 'bottom-full mb-1.5 origin-bottom-right'
                               : 'top-full mt-1 origin-top-right'
-                          } w-44 bg-white rounded-xl border border-[#e8e1dd] shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
+                          } w-44 bg-white rounded-xl border border-surface-container-highest shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
                         >
                           <button
                             type="button"
@@ -309,9 +306,9 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                               setOpenMenuId(null);
                               onViewMember(item.memberId);
                             }}
-                            className="w-full px-3 py-2 text-left text-xs text-[#1e1b19] hover:bg-[#faf2ee] flex items-center gap-2 font-medium cursor-pointer"
+                            className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                           >
-                            <Eye size={15} className="text-[#8a726a]" />
+                            <Eye size={15} className="text-outline" />
                             <span>
                               {t('transfers:card.viewMember', 'View Profile')}
                             </span>
@@ -322,18 +319,21 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                               handleCopyPhone(item.id, item.memberPhone, e);
                               setOpenMenuId(null);
                             }}
-                            className="w-full px-3 py-2 text-left text-xs text-[#1e1b19] hover:bg-[#faf2ee] flex items-center gap-2 font-medium cursor-pointer"
+                            className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                           >
                             {copiedId === item.id ? (
                               <>
-                                <Check size={15} className="text-[#486b52]" />
-                                <span className="text-[#486b52]">
+                                <Check
+                                  size={15}
+                                  className="text-brand-secondary"
+                                />
+                                <span className="text-brand-secondary">
                                   {t('common:copied', 'Copied!')}
                                 </span>
                               </>
                             ) : (
                               <>
-                                <Copy size={15} className="text-[#8a726a]" />
+                                <Copy size={15} className="text-outline" />
                                 <span>
                                   {t('transfers:table.copyPhone', 'Copy Phone')}
                                 </span>
@@ -353,7 +353,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
 
       {/* Pagination Footer */}
       {totalPages > 1 && (
-        <div className="p-4 bg-[#faf2ee] border-t border-[#e8e1dd] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8a726a]">
+        <div className="p-4 bg-surface-container-low border-t border-surface-container-highest flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-outline">
           <div>
             {t('common:showingTransfers', { count: transfers.length, total }) ||
               `Showing ${transfers.length} of ${total} recorded relocations`}

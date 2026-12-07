@@ -248,7 +248,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                       href={whatsappUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="w-8 h-8 rounded-sm bg-emerald-500/10 hover:bg-[#25D366] text-[#128C7E] hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+                      className="w-8 h-8 rounded-sm bg-emerald-500/10 hover:bg-whatsapp text-whatsapp-dark hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs"
                       title={`Souhaiter joyeux anniversaire sur WhatsApp à ${b.fullName}`}
                     >
                       <WhatsappLogo size={16} weight="fill" />

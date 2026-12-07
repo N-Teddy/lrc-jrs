@@ -14,30 +14,25 @@ import { ActivityStatus, ActivityType, type IActivity } from '@jrs/shared';
 import { CircleNotch } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
+import {
+  ActivityDetailTab,
+  ActivitySubTab,
+  ActivitySubView,
+  ViewMode,
+} from '../../../constants/enums';
 import { ActivityAttendanceRoster } from './ActivityAttendanceRoster';
 import { ActivityCalendarView } from './ActivityCalendarView';
 import { ActivityCardGridView } from './ActivityCardGridView';
 import { ActivityDetailPage } from './ActivityDetailPage';
-import {
-  ActivityFilterToolbar,
-  type ActivityViewMode,
-} from './ActivityFilterToolbar';
+import { ActivityFilterToolbar } from './ActivityFilterToolbar';
 import { ActivityFormModal } from './ActivityFormModal';
 import { ActivityStatsOverview } from './ActivityStatsOverview';
 import { ActivityTableView } from './ActivityTableView';
 import { DeleteActivityDialog } from './DeleteActivityDialog';
 
-type ActivitySubView = 'list' | 'details' | 'attendance';
-
 export interface ActivitiesFeatureProps {
   initialActivityId?: string | null;
-  initialSubTab?:
-    | 'schedule'
-    | 'overview'
-    | 'attendance'
-    | 'report'
-    | 'history'
-    | 'audit-log';
+  initialSubTab?: ActivitySubTab;
 }
 
 export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
@@ -49,20 +44,19 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   const { activeTown, activeTownId } = useTownContext();
 
   // Navigation State
-  const [subView, setSubView] = useState<ActivitySubView>('list');
+  const [subView, setSubView] = useState<ActivitySubView>(ActivitySubView.List);
   const [selectedActivity, setSelectedActivity] = useState<IActivity | null>(
     null,
   );
-  const [detailTab, setDetailTab] = useState<
-    'overview' | 'attendance' | 'report' | 'history'
-  >(
-    initialSubTab === 'history' || initialSubTab === 'audit-log'
-      ? 'history'
-      : initialSubTab === 'attendance'
-        ? 'attendance'
-        : initialSubTab === 'report'
-          ? 'report'
-          : 'overview',
+  const [detailTab, setDetailTab] = useState<ActivityDetailTab>(
+    initialSubTab === ActivitySubTab.History ||
+      initialSubTab === ActivitySubTab.AuditLog
+      ? ActivityDetailTab.History
+      : initialSubTab === ActivitySubTab.Attendance
+        ? ActivityDetailTab.Attendance
+        : initialSubTab === ActivitySubTab.Report
+          ? ActivityDetailTab.Report
+          : ActivityDetailTab.Overview,
   );
 
   // Filter & View State
@@ -75,9 +69,9 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   const [statusFilter, setStatusFilter] = useState<ActivityStatus | 'all'>(
     'all',
   );
-  const [viewMode, setViewMode] = useState<ActivityViewMode>('table');
+  const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.Table);
   const [page, setPage] = useState(1);
-  const limit = viewMode === 'grid' ? 12 : 10;
+  const limit = viewMode === ViewMode.Grid ? 12 : 10;
 
   // Modals State
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
@@ -104,13 +98,13 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
 
   const queryParams = {
     townId: effectiveTownId,
-    year: viewMode === 'calendar' ? calendarActiveYear : year,
-    month: viewMode === 'calendar' ? calendarActiveMonth : month,
+    year: viewMode === ViewMode.Calendar ? calendarActiveYear : year,
+    month: viewMode === ViewMode.Calendar ? calendarActiveMonth : month,
     activityType: activityTypeFilter !== 'all' ? activityTypeFilter : undefined,
     status: statusFilter !== 'all' ? statusFilter : undefined,
     search: search.trim() ? search.trim() : undefined,
-    page: viewMode === 'calendar' ? 1 : page,
-    limit: viewMode === 'calendar' ? 100 : limit,
+    page: viewMode === ViewMode.Calendar ? 1 : page,
+    limit: viewMode === ViewMode.Calendar ? 100 : limit,
   };
 
   const { data: activitiesData, isLoading: isActivitiesLoading } =
@@ -122,7 +116,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
 
   useEffect(() => {
     if (!initialActivityId) {
-      setSubView('list');
+      setSubView(ActivitySubView.List);
       setSelectedActivity(null);
     }
   }, [initialActivityId]);
@@ -136,16 +130,19 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
 
     if (targetActivity) {
       setSelectedActivity(targetActivity);
-      if (initialSubTab === 'attendance') {
-        setSubView('attendance');
+      if (initialSubTab === ActivitySubTab.Attendance) {
+        setSubView(ActivitySubView.Attendance);
       } else {
-        setSubView('details');
-        if (initialSubTab === 'audit-log' || initialSubTab === 'history') {
-          setDetailTab('history');
-        } else if (initialSubTab === 'report') {
-          setDetailTab('report');
+        setSubView(ActivitySubView.Details);
+        if (
+          initialSubTab === ActivitySubTab.AuditLog ||
+          initialSubTab === ActivitySubTab.History
+        ) {
+          setDetailTab(ActivityDetailTab.History);
+        } else if (initialSubTab === ActivitySubTab.Report) {
+          setDetailTab(ActivityDetailTab.Report);
         } else {
-          setDetailTab('overview');
+          setDetailTab(ActivityDetailTab.Overview);
         }
       }
     }
@@ -161,19 +158,19 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   // Navigation Handlers
   const handleViewDetails = (activity: IActivity) => {
     setSelectedActivity(activity);
-    setDetailTab('overview');
-    setSubView('details');
+    setDetailTab(ActivityDetailTab.Overview);
+    setSubView(ActivitySubView.Details);
   };
 
   const handleTrackAttendance = (activity: IActivity) => {
     setSelectedActivity(activity);
-    setSubView('attendance');
+    setSubView(ActivitySubView.Attendance);
   };
 
   const handleViewHistory = (activity: IActivity) => {
     setSelectedActivity(activity);
-    setDetailTab('history');
-    setSubView('details');
+    setDetailTab(ActivityDetailTab.History);
+    setSubView(ActivitySubView.Details);
   };
 
   const handleEditActivity = (activity: IActivity) => {
@@ -212,7 +209,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
     await deleteActivityMutation.mutateAsync(id);
     if (selectedActivity?.id === id) {
       setSelectedActivity(null);
-      setSubView('list');
+      setSubView(ActivitySubView.List);
     }
   };
 
@@ -249,19 +246,22 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
     <div className="w-full flex flex-col gap-6 animate-in fade-in duration-200">
       {/* 0. Direct Activity Loading State (when opening from notification) */}
       {initialActivityId && isDirectActivityLoading && !currentActivity ? (
-        <div className="w-full min-h-[420px] rounded-2xl bg-white border border-[#e8e1dd] p-12 flex flex-col items-center justify-center gap-3 shadow-xs">
-          <CircleNotch size={32} className="animate-spin text-[#b85028]" />
-          <p className="text-xs font-bold text-[#57423b]">
+        <div className="w-full min-h-[420px] rounded-2xl bg-white border border-surface-container-highest p-12 flex flex-col items-center justify-center gap-3 shadow-xs">
+          <CircleNotch
+            size={32}
+            className="animate-spin text-primary-container"
+          />
+          <p className="text-xs font-bold text-on-surface-variant">
             {t('common:loading') || 'Loading activity details...'}
           </p>
         </div>
-      ) : subView === 'details' && currentActivity ? (
+      ) : subView === ActivitySubView.Details && currentActivity ? (
         /* 1. Activity Detail Screen View (with tabs) */
         <ActivityDetailPage
           activity={currentActivity}
           onBack={() => {
             setSelectedActivity(null);
-            setSubView('list');
+            setSubView(ActivitySubView.List);
           }}
           onTrackAttendance={handleTrackAttendance}
           onEditActivity={handleEditActivity}
@@ -269,22 +269,22 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
           isPrivileged={isPrivileged}
           initialTab={detailTab}
         />
-      ) : subView === 'attendance' && selectedActivity ? (
+      ) : subView === ActivitySubView.Attendance && selectedActivity ? (
         /* 2. Attendance Roster View */
         <ActivityAttendanceRoster
           activity={selectedActivity}
-          onBack={() => setSubView('details')}
+          onBack={() => setSubView(ActivitySubView.Details)}
         />
       ) : (
         /* 3. Main Activities Hub View */
         <>
           {/* 1. Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[#f4ece9]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-surface-container">
             <div className="flex flex-col gap-0.5">
-              <h1 className="text-xl sm:text-2xl font-bold text-[#1e1b19] tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">
                 {t('activities:title', 'Activities Management')}
               </h1>
-              <p className="text-xs text-[#8a726a]">
+              <p className="text-xs text-outline">
                 {t(
                   'activities:subtitle',
                   'Schedule, track, and monitor church gatherings and reports',
@@ -337,7 +337,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
           />
 
           {/* Multi-View Content */}
-          {viewMode === 'table' ? (
+          {viewMode === ViewMode.Table ? (
             <ActivityTableView
               activities={activities}
               isLoading={isActivitiesLoading}
@@ -354,7 +354,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
               onClearFilters={handleClearFilters}
               onPlanActivity={handleOpenCreateModal}
             />
-          ) : viewMode === 'grid' ? (
+          ) : viewMode === ViewMode.Grid ? (
             <ActivityCardGridView
               activities={activities}
               isLoading={isActivitiesLoading}

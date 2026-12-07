@@ -22,6 +22,7 @@ import {
 } from 'react';
 import appIcon from '../../../assets/app-icon.jpg';
 import { desktopConfig } from '../../../config';
+import { colors } from '../../../constants/colors';
 import type { DashboardTabId } from '../hooks/use-dashboard-layout';
 
 interface SidebarProps {
@@ -133,7 +134,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <>
       <aside
-        className={`fixed left-0 top-0 bottom-0 z-30 flex flex-col justify-between border-r border-[#e8e1dd] bg-white transition-all duration-200 select-none ${
+        className={`fixed left-0 top-0 bottom-0 z-30 flex flex-col justify-between border-r border-surface-container-highest bg-white transition-all duration-200 select-none ${
           isCollapsed ? 'w-[72px]' : 'w-[260px]'
         }`}
       >
@@ -141,7 +142,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="flex flex-col">
           {/* Brand Header */}
           <div
-            className={`h-16 flex items-center border-b border-[#e8e1dd] ${
+            className={`h-16 flex items-center border-b border-surface-container-highest ${
               isCollapsed ? 'justify-center px-2' : 'justify-between px-5'
             }`}
           >
@@ -150,7 +151,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <img
                   src={appIcon}
                   alt="JRS"
-                  className="w-8 h-8 rounded-lg object-cover shadow-2xs shrink-0 border border-[#e8e1dd]"
+                  className="w-8 h-8 rounded-lg object-cover shadow-2xs shrink-0 border border-surface-container-highest"
                 />
                 {desktopConfig.isDev && (
                   <span
@@ -162,7 +163,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {!isCollapsed && (
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="font-bold text-sm text-[#1e1b19] leading-tight truncate">
+                    <span className="font-bold text-sm text-on-surface leading-tight truncate">
                       {desktopConfig.isDev
                         ? `${t('common:appName')} (Dev)`
                         : t('common:appName')}
@@ -173,7 +174,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       </span>
                     )}
                   </div>
-                  <span className="text-[11px] text-[#8a726a] font-medium leading-tight">
+                  <span className="text-[11px] text-outline font-medium leading-tight">
                     {t('common:fellowshipName')}
                   </span>
                 </div>
@@ -184,7 +185,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                className="p-1.5 rounded-md text-[#8a726a] hover:bg-[#faf2ee] hover:text-[#1e1b19] transition cursor-pointer"
+                className="p-1.5 rounded-md text-outline hover:bg-surface-container-low hover:text-on-surface transition cursor-pointer"
                 title={t('navigation:collapseSidebar')}
               >
                 <SidebarSimple size={18} weight="bold" />
@@ -193,18 +194,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* Active Hub Scope Card */}
-          <div className="p-3 border-b border-[#e8e1dd]/60">
+          <div className="p-3 border-b border-surface-container-highest/60">
             {isCollapsed ? (
               <div className="relative group flex justify-center">
                 <button
                   type="button"
                   onClick={onOpenHubSwitcher}
-                  className="w-11 h-11 rounded-md bg-[#faf2ee] border border-[#e8e1dd] flex items-center justify-center text-[#b85028] hover:bg-[#ffdbcf] transition cursor-pointer"
+                  className="w-11 h-11 rounded-md bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-primary-container hover:bg-peach-container transition cursor-pointer"
                 >
                   <MapPin size={20} weight="fill" />
                 </button>
                 <div className="absolute left-[78px] top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none">
-                  <div className="bg-[#1e1b19] text-white text-xs px-3 py-1.5 rounded-md shadow-lg whitespace-nowrap">
+                  <div className="bg-on-surface text-white text-xs px-3 py-1.5 rounded-md shadow-lg whitespace-nowrap">
                     {activeTown
                       ? `${activeTown.name} ${t('towns:hub')} (${activeTown.code})`
                       : t('towns:activeHub')}
@@ -212,18 +213,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="rounded-lg border border-[#e8e1dd] bg-[#faf2ee] p-2.5 flex items-center justify-between">
+              <div className="rounded-lg border border-surface-container-highest bg-surface-container-low p-2.5 flex items-center justify-between">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-md bg-white border border-[#e8e1dd] text-[#b85028] flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-md bg-white border border-surface-container-highest text-primary-container flex items-center justify-center shrink-0">
                     <MapPin size={15} weight="fill" />
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-xs font-bold text-[#1e1b19] truncate">
+                    <span className="text-xs font-bold text-on-surface truncate">
                       {activeTown
                         ? `${activeTown.name} ${t('towns:hub')}`
                         : t('towns:regionalHub')}
                     </span>
-                    <span className="text-[10px] text-[#8a726a] font-mono">
+                    <span className="text-[10px] text-outline font-mono">
                       {activeTown
                         ? `${t('towns:code')}: ${activeTown.code}`
                         : 'Cameroon'}
@@ -234,7 +235,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   type="button"
                   onClick={onOpenHubSwitcher}
-                  className="px-2.5 py-1 rounded-md bg-white text-[#b85028] text-[11px] font-bold border border-[#e8e1dd] hover:bg-[#ffdbcf] transition cursor-pointer shrink-0"
+                  className="px-2.5 py-1 rounded-md bg-white text-primary-container text-[11px] font-bold border border-surface-container-highest hover:bg-peach-container transition cursor-pointer shrink-0"
                 >
                   {t('common:switch')} ▾
                 </button>
@@ -271,16 +272,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
             >
               {/* Active tab background fill & left rounded edge */}
-              <div className="absolute inset-0 bg-[#fff8f5] rounded-l-xl border-l border-[#e8e1dd]" />
+              <div className="absolute inset-0 bg-surface rounded-l-xl border-l border-surface-container-highest" />
 
               {/* Top horizontal border: stops 16px before the right edge where scoop curves up */}
-              <div className="absolute top-0 left-3 right-4 h-px bg-[#e8e1dd]" />
+              <div className="absolute top-0 left-3 right-4 h-px bg-surface-container-highest" />
 
               {/* Bottom horizontal border: stops 16px before the right edge where scoop curves down */}
-              <div className="absolute bottom-0 left-3 right-4 h-px bg-[#e8e1dd]" />
+              <div className="absolute bottom-0 left-3 right-4 h-px bg-surface-container-highest" />
 
               {/* Right overlap fill: guarantees 0px gap merging with #fff8f5 canvas */}
-              <div className="absolute top-0 bottom-0 right-0 w-4 bg-[#fff8f5]" />
+              <div className="absolute top-0 bottom-0 right-0 w-4 bg-surface" />
 
               {/* Top Concave Inverted Curve Scoop */}
               <div className="absolute -top-4 right-0 w-[18px] h-4 overflow-hidden pointer-events-none">
@@ -293,11 +294,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 >
                   <path
                     d="M 18 0 V 16 H 0 C 8.8366 16, 16 8.8366, 16 0 Z"
-                    fill="#fff8f5"
+                    fill={colors.surface}
                   />
                   <path
                     d="M 0 16 C 8.8366 16, 16 8.8366, 16 0"
-                    stroke="#e8e1dd"
+                    stroke={colors.containerHighest}
                     strokeWidth="1"
                     fill="none"
                   />
@@ -315,11 +316,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 >
                   <path
                     d="M 0 0 H 18 V 16 H 16 C 16 7.1634, 8.8366 0, 0 0 Z"
-                    fill="#fff8f5"
+                    fill={colors.surface}
                   />
                   <path
                     d="M 0 0 C 8.8366 0, 16 7.1634, 16 16"
-                    stroke="#e8e1dd"
+                    stroke={colors.containerHighest}
                     strokeWidth="1"
                     fill="none"
                   />
@@ -328,7 +329,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </motion.div>
 
             {!isCollapsed && (
-              <div className="px-5 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8a726a]">
+              <div className="px-5 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-outline">
                 {t('navigation:workspaceNavigation')}
               </div>
             )}
@@ -352,8 +353,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       whileTap={{ scale: 0.94 }}
                       className={`relative z-20 w-11 h-11 flex items-center justify-center transition-colors duration-200 cursor-pointer ${
                         isActive
-                          ? 'text-[#b85028]'
-                          : 'rounded-lg text-[#57423b] hover:bg-[#faf2ee] hover:text-[#1e1b19]'
+                          ? 'text-primary-container'
+                          : 'rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
                       }`}
                     >
                       <motion.span
@@ -369,17 +370,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           size={21}
                           weight={isActive ? 'fill' : 'bold'}
                           className={`transition-colors duration-200 ${
-                            isActive ? 'text-[#b85028]' : 'text-[#8a726a]'
+                            isActive ? 'text-primary-container' : 'text-outline'
                           }`}
                         />
                       </motion.span>
                     </motion.button>
 
                     <div className="absolute left-[78px] top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none">
-                      <div className="bg-[#1e1b19] text-white text-xs px-3 py-1.5 rounded-md shadow-lg whitespace-nowrap flex items-center gap-1.5">
+                      <div className="bg-on-surface text-white text-xs px-3 py-1.5 rounded-md shadow-lg whitespace-nowrap flex items-center gap-1.5">
                         <span>{item.label}</span>
                         {isActive && (
-                          <span className="text-[10px] bg-[#b85028] text-white px-1.5 py-0.5 rounded">
+                          <span className="text-[10px] bg-primary-container text-white px-1.5 py-0.5 rounded">
                             {t('common:active')}
                           </span>
                         )}
@@ -400,8 +401,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   whileTap={{ scale: 0.98 }}
                   className={`relative z-20 flex items-center gap-3.5 pl-6 pr-4 h-11 text-[13px] transition-colors duration-200 cursor-pointer ${
                     isActive
-                      ? 'w-full text-[#b85028] font-bold'
-                      : 'w-[calc(100%-12px)] rounded-lg font-medium text-[#57423b] hover:bg-[#faf2ee] hover:text-[#1e1b19]'
+                      ? 'w-full text-primary-container font-bold'
+                      : 'w-[calc(100%-12px)] rounded-lg font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
                   }`}
                 >
                   <motion.span
@@ -413,7 +414,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       size={20}
                       weight={isActive ? 'fill' : 'bold'}
                       className={`transition-colors duration-200 ${
-                        isActive ? 'text-[#b85028]' : 'text-[#8a726a]'
+                        isActive ? 'text-primary-container' : 'text-outline'
                       }`}
                     />
                   </motion.span>
@@ -425,13 +426,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Bottom Footer Section */}
-        <div className="p-3 border-t border-[#e8e1dd] flex flex-col gap-2.5">
+        <div className="p-3 border-t border-surface-container-highest flex flex-col gap-2.5">
           {isCollapsed ? (
             <div className="flex flex-col items-center gap-2">
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                className="w-11 h-9 rounded-md bg-[#faf2ee] text-[#57423b] hover:bg-white hover:text-[#1e1b19] transition flex items-center justify-center cursor-pointer"
+                className="w-11 h-9 rounded-md bg-surface-container-low text-on-surface-variant hover:bg-white hover:text-on-surface transition flex items-center justify-center cursor-pointer"
                 title={t('navigation:expandSidebar')}
               >
                 <SidebarSimple size={17} weight="bold" />
@@ -442,13 +443,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsLogoutModalOpen(true)}
-                  className="w-11 h-11 rounded-md bg-[#ffdad6] text-[#ba1a1a] hover:bg-[#ffb4a8] transition flex items-center justify-center cursor-pointer shadow-xs"
+                  className="w-11 h-11 rounded-md bg-error-container text-error hover:bg-peach-border transition flex items-center justify-center cursor-pointer shadow-xs"
                   title={t('common:logOut')}
                 >
                   <SignOut size={20} weight="bold" />
                 </button>
                 <div className="absolute left-[78px] bottom-0 hidden group-hover:flex items-center z-50 pointer-events-none">
-                  <div className="bg-[#1e1b19] text-white text-xs px-3 py-1.5 rounded-md shadow-lg whitespace-nowrap">
+                  <div className="bg-on-surface text-white text-xs px-3 py-1.5 rounded-md shadow-lg whitespace-nowrap">
                     {t('common:logOut')}
                   </div>
                 </div>
@@ -459,7 +460,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => setIsLogoutModalOpen(true)}
-              className="w-full flex items-center justify-center gap-2.5 py-2.5 px-3.5 rounded-md bg-[#ffdad6] text-[#ba1a1a] hover:bg-[#ffb4a8] font-bold text-xs transition cursor-pointer shadow-xs"
+              className="w-full flex items-center justify-center gap-2.5 py-2.5 px-3.5 rounded-md bg-error-container text-error hover:bg-peach-border font-bold text-xs transition cursor-pointer shadow-xs"
             >
               <SignOut size={17} weight="bold" />
               <span>{t('common:logOut')}</span>
@@ -470,19 +471,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Logout Confirmation Warning Modal */}
       {isLogoutModalOpen && (
-        <div className="fixed inset-0 z-50 bg-[#23201e]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md my-auto bg-white rounded-md border border-[#e8e1dd] shadow-2xl flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-text-primary/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
+          <div className="relative w-full max-w-md my-auto bg-white rounded-md border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden">
             {/* Header */}
-            <div className="px-6 py-5 flex items-start justify-between border-b border-[#f4ece9] bg-[#faf8f6]/50 rounded-t-md">
+            <div className="px-6 py-5 flex items-start justify-between border-b border-surface-container bg-[#faf8f6]/50 rounded-t-md">
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-lg bg-[#ffdad6] border border-[#ffb4a8] text-[#ba1a1a] flex items-center justify-center shrink-0 shadow-xs">
+                <div className="w-10 h-10 rounded-lg bg-error-container border border-peach-border text-error flex items-center justify-center shrink-0 shadow-xs">
                   <Warning size={22} weight="fill" />
                 </div>
                 <div className="flex flex-col">
-                  <h3 className="text-base font-bold text-[#1e1b19]">
+                  <h3 className="text-base font-bold text-on-surface">
                     {t('common:logOut')}
                   </h3>
-                  <p className="text-xs text-[#8a726a]">
+                  <p className="text-xs text-outline">
                     Confirm account session termination
                   </p>
                 </div>
@@ -490,7 +491,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 type="button"
                 onClick={() => setIsLogoutModalOpen(false)}
-                className="w-8 h-8 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] flex items-center justify-center text-[#8a726a] hover:text-[#1e1b19] transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -498,18 +499,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* Body */}
             <div className="p-6 flex flex-col gap-3">
-              <p className="text-xs text-[#57423b] leading-relaxed">
+              <p className="text-xs text-on-surface-variant leading-relaxed">
                 Are you sure you want to log out of your session? You will need
                 your login credentials to sign back in.
               </p>
             </div>
 
             {/* Footer Actions */}
-            <div className="px-6 py-4 bg-[#faf2ee] border-t border-[#e8e1dd] flex items-center justify-end gap-2.5 rounded-b-xl">
+            <div className="px-6 py-4 bg-surface-container-low border-t border-surface-container-highest flex items-center justify-end gap-2.5 rounded-b-xl">
               <button
                 type="button"
                 onClick={() => setIsLogoutModalOpen(false)}
-                className="px-4 py-2 rounded-md bg-white border border-[#e8e1dd] text-xs font-bold text-[#57423b] hover:bg-[#f4ece9] transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-md bg-white border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer"
               >
                 {t('common:cancel')}
               </button>
@@ -519,7 +520,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   setIsLogoutModalOpen(false);
                   signOut();
                 }}
-                className="px-4 py-2 rounded-md bg-[#ba1a1a] hover:bg-[#93000a] text-white text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer flex items-center gap-2"
+                className="px-4 py-2 rounded-md bg-error hover:bg-on-error-container text-white text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer flex items-center gap-2"
               >
                 <SignOut size={15} weight="bold" />
                 <span>{t('common:logOut')}</span>
