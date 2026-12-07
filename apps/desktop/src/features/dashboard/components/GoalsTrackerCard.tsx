@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import {
   ChatCenteredText,
   CheckCircle,
@@ -16,44 +17,45 @@ interface GoalsTrackerCardProps {
 export const GoalsTrackerCard: React.FC<GoalsTrackerCardProps> = ({
   onAddGoal,
 }) => {
+  const { t } = useTranslation();
   const goals = [
     {
       id: 'g1',
-      title: 'Accueil & Nouveaux JR',
+      title: t('dashboard:goals.g1.title', 'Accueil & Nouveaux JR'),
       current: 25,
       target: 30,
-      unit: 'membres',
-      category: 'Trimestre',
+      unit: t('dashboard:goals.unitMembers', 'membres'),
+      category: t('dashboard:goals.categoryQuarterly', 'Trimestre'),
       icon: Users,
       color: chartColors.green,
     },
     {
       id: 'g2',
-      title: 'Assiduité aux Causeries',
+      title: t('dashboard:goals.g2.title', 'Assiduité aux Causeries'),
       current: 92,
       target: 100,
-      unit: 'présences',
-      category: 'Trimestre',
+      unit: t('dashboard:goals.unitAttendances', 'présences'),
+      category: t('dashboard:goals.categoryQuarterly', 'Trimestre'),
       icon: ChatCenteredText,
       color: chartColors.blue,
     },
     {
       id: 'g3',
-      title: 'Actions Caritatives & Solidarité',
+      title: t('dashboard:goals.g3.title', 'Actions Caritatives & Solidarité'),
       current: 4,
       target: 5,
-      unit: 'actions',
-      category: 'Annuel',
+      unit: t('dashboard:goals.unitActions', 'actions'),
+      category: t('dashboard:goals.categoryAnnual', 'Annuel'),
       icon: HandHeart,
       color: chartColors.amber,
     },
     {
       id: 'g4',
-      title: 'Formation Animateurs',
+      title: t('dashboard:goals.g4.title', 'Formation Animateurs'),
       current: 12,
       target: 12,
-      unit: 'validés',
-      category: 'Annuel',
+      unit: t('dashboard:goals.unitCertified', 'validés'),
+      category: t('dashboard:goals.categoryAnnual', 'Annuel'),
       icon: GraduationCap,
       color: chartColors.violet,
     },
@@ -65,10 +67,10 @@ export const GoalsTrackerCard: React.FC<GoalsTrackerCardProps> = ({
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-extrabold text-sm text-slate-900 tracking-tight">
-            Objectifs & Jalons Paroissiaux
+            {t('dashboard:goals.title', 'Objectifs & Jalons Paroissiaux')}
           </h3>
           <p className="text-[11px] text-slate-400 font-medium">
-            Progression des initiatives clés
+            {t('dashboard:goals.subtitle', 'Progression des initiatives clés')}
           </p>
         </div>
 
@@ -79,7 +81,7 @@ export const GoalsTrackerCard: React.FC<GoalsTrackerCardProps> = ({
             className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-full transition-colors cursor-pointer border border-emerald-100/60"
           >
             <Plus size={12} weight="bold" />
-            <span>Objectif</span>
+            <span>{t('dashboard:goals.addGoal', 'Objectif')}</span>
           </button>
         )}
       </div>
@@ -131,10 +133,15 @@ export const GoalsTrackerCard: React.FC<GoalsTrackerCardProps> = ({
 
       {/* Subtext info */}
       <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-400 font-medium flex items-center justify-between">
-        <span>Taux global de réalisation : 89%</span>
+        <span>
+          {t('dashboard:goals.completionRate', {
+            pct: 89,
+            defaultValue: 'Taux global de réalisation : {{pct}}%',
+          })}
+        </span>
         <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
           <CheckCircle size={13} weight="fill" />
-          <span>Sur la bonne voie</span>
+          <span>{t('dashboard:goals.onTrack', 'Sur la bonne voie')}</span>
         </span>
       </div>
     </div>

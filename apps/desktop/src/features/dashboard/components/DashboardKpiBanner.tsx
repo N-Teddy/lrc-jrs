@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { IDashboardKpis } from '@jrs/shared';
 import {
   CalendarBlank,
@@ -15,6 +16,8 @@ interface DashboardKpiBannerProps {
 export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
   kpis,
 }) => {
+  const { t } = useTranslation();
+
   // 1. Members JR ratio
   const totalMbrs = Math.max(1, kpis.totalMembers);
   const jrSharePct = Math.round((kpis.activeJrCount / totalMbrs) * 100);
@@ -50,13 +53,15 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
-              Membres Communauté
+              {t('dashboard:kpis.communityMembers', 'Membres Communauté')}
             </p>
             <div className="flex items-baseline gap-2 mt-0.5">
               <h4 className="text-2xl font-black text-on-surface font-mono">
                 {kpis.totalMembers}
               </h4>
-              <span className="text-[11px] text-outline">inscrits</span>
+              <span className="text-[11px] text-outline">
+                {t('dashboard:kpis.registered', 'inscrits')}
+              </span>
             </div>
           </div>
           <div className="w-9 h-9 rounded-sm bg-on-primary-container text-primary-container flex items-center justify-center border border-peach-container shrink-0">
@@ -84,12 +89,18 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
             <div
               style={{ width: `${jrSharePct}%` }}
               className="bg-primary-container transition-all duration-500"
-              title={`Jeunes Relais: ${kpis.activeJrCount}`}
+              title={t('dashboard:kpis.jrTooltip', {
+                count: kpis.activeJrCount,
+                defaultValue: 'Jeunes Relais: {{count}}',
+              })}
             />
             <div
               style={{ width: `${pcSharePct}%` }}
               className="bg-on-surface-variant transition-all duration-500"
-              title={`Personnes Contact: ${kpis.activePcCount}`}
+              title={t('dashboard:kpis.pcTooltip', {
+                count: kpis.activePcCount,
+                defaultValue: 'Personnes Contact: {{count}}',
+              })}
             />
           </div>
         </div>
@@ -100,7 +111,7 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
-              Taux d'Assiduité
+              {t('dashboard:kpis.attendanceRate', 'Taux d’Assiduité')}
             </p>
             <div className="flex items-baseline gap-1.5 mt-0.5">
               <h4 className="text-2xl font-black text-brand-secondary font-mono">
@@ -109,10 +120,19 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
             </div>
             <p className="text-[11px] text-on-surface-variant mt-1 font-medium">
               {kpis.averageAttendanceRate >= 75
-                ? 'Excellente assiduité'
+                ? t(
+                    'dashboard:kpis.attendanceExcellent',
+                    'Excellente assiduité',
+                  )
                 : kpis.averageAttendanceRate >= 50
-                  ? 'Participation régulière'
-                  : 'Participation à dynamiser'}
+                  ? t(
+                      'dashboard:kpis.attendanceRegular',
+                      'Participation régulière',
+                    )
+                  : t(
+                      'dashboard:kpis.attendanceLow',
+                      'Participation à dynamiser',
+                    )}
             </p>
           </div>
 
@@ -147,9 +167,9 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         </div>
 
         <div className="mt-2.5 pt-2 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-          <span>Moyenne des séances</span>
+          <span>{t('dashboard:kpis.avgSessions', 'Moyenne des séances')}</span>
           <span className="font-semibold text-brand-secondary">
-            Régularité paroissiale
+            {t('dashboard:kpis.parishRegularity', 'Régularité paroissiale')}
           </span>
         </div>
       </div>
@@ -159,16 +179,21 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
-              Rayonnement & Invités
+              {t('dashboard:kpis.outreachGuests', 'Rayonnement & Invités')}
             </p>
             <div className="flex items-baseline gap-1.5 mt-0.5">
               <h4 className="text-2xl font-black text-primary-container font-mono">
                 {kpis.totalGuestsReached}
               </h4>
-              <span className="text-[11px] text-outline">invités</span>
+              <span className="text-[11px] text-outline">
+                {t('dashboard:kpis.guests', 'invités')}
+              </span>
             </div>
             <p className="text-[11px] text-on-surface-variant mt-1 font-medium">
-              {kpis.guestAttendanceRate}% de l'audience
+              {t('dashboard:kpis.audienceShare', {
+                rate: kpis.guestAttendanceRate,
+                defaultValue: '{{rate}}% de l’audience',
+              })}
             </p>
           </div>
 
@@ -203,9 +228,11 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         </div>
 
         <div className="mt-2.5 pt-2 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-          <span>Ouverture extérieure</span>
+          <span>
+            {t('dashboard:kpis.externalOutreach', 'Ouverture extérieure')}
+          </span>
           <span className="font-semibold text-primary-container">
-            Évangélisation active
+            {t('dashboard:kpis.activeEvangelization', 'Évangélisation active')}
           </span>
         </div>
       </div>
@@ -215,13 +242,15 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
-              Activités Planifiées
+              {t('dashboard:kpis.plannedActivities', 'Activités Planifiées')}
             </p>
             <div className="flex items-baseline gap-1.5 mt-0.5">
               <h4 className="text-2xl font-black text-on-surface font-mono">
                 {kpis.upcomingActivitiesCount}
               </h4>
-              <span className="text-[11px] text-outline">à venir</span>
+              <span className="text-[11px] text-outline">
+                {t('dashboard:kpis.upcoming', 'à venir')}
+              </span>
             </div>
           </div>
           <div className="w-9 h-9 rounded-sm bg-surface-container-low text-on-surface-variant flex items-center justify-center border border-surface-container-highest shrink-0">
@@ -232,8 +261,18 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         {/* Visual Diagram: Mini Progress Track for Session Pipeline */}
         <div className="mt-3">
           <div className="flex items-center justify-between text-[10px] text-on-surface-variant mb-1 font-semibold">
-            <span>{kpis.completedActivitiesCount} complétées</span>
-            <span>{kpis.upcomingActivitiesCount} en attente</span>
+            <span>
+              {t('dashboard:kpis.completedCount', {
+                count: kpis.completedActivitiesCount,
+                defaultValue: '{{count}} complétées',
+              })}
+            </span>
+            <span>
+              {t('dashboard:kpis.pendingCount', {
+                count: kpis.upcomingActivitiesCount,
+                defaultValue: '{{count}} en attente',
+              })}
+            </span>
           </div>
           <div className="w-full h-2 rounded-full bg-surface-container-low overflow-hidden border border-surface-container-highest">
             <div

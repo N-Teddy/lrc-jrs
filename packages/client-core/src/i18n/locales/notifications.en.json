@@ -44,7 +44,8 @@
     "security": "Security",
     "notice": "Notices",
     "alert": "Alerts",
-    "system": "System"
+    "system": "System",
+    "report": "Reports"
   },
   "activityCreatedTitle": "New Activity Added",
   "activityCreatedBody": "{{name}} scheduled for {{date}}",
@@ -133,5 +134,7 @@
     "upcoming7dBody": "{{name}} ({{town}}) will turn {{age}} on {{date}}. Remember to prepare greetings."
   },
   "accessRevokedBroadcastTitle": "Account Access Revoked",
-  "accessRevokedBroadcastBody": "Account access for {{name}} has been suspended."
+  "accessRevokedBroadcastBody": "Account access for {{name}} has been suspended.",
+  "viewNotifications": "View notifications",
+  "closeNotifications": "Close notifications"
 }

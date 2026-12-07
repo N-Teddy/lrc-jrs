@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import { MagnifyingGlass, X } from '@phosphor-icons/react';
 import type React from 'react';
 
@@ -31,6 +32,8 @@ export const SearchInput: React.FC<SearchInputProps> = ({
   inputClassName = '',
   'aria-label': ariaLabel,
 }) => {
+  const { t } = useTranslation();
+
   if (variant === 'overlay') {
     return (
       <div className={`relative flex-1 min-w-[240px] max-w-md ${className}`}>
@@ -82,7 +85,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
           type="button"
           onClick={() => onChange('')}
           className={`${BOX_CLEAR} ${size === 'sm' ? 'right-2' : 'right-2.5'}`}
-          title="Clear search"
+          title={t('common:clearSearch')}
         >
           <X size={14} weight="bold" />
         </button>

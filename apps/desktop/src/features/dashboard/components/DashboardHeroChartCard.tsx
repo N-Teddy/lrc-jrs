@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { IAttendanceTrendPoint, IDashboardKpis } from '@jrs/shared';
 import { TrendUp } from '@phosphor-icons/react';
 import type React from 'react';
@@ -17,6 +18,7 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
   period,
   onPeriodChange,
 }) => {
+  const { t } = useTranslation();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const avgAttendance = kpis.averageAttendanceRate || 0;
@@ -42,15 +44,21 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-sans">
               {avgAttendance > 0
                 ? `${avgAttendance}%`
-                : `${kpis.totalMembers} Membres`}
+                : t('dashboard:hero.membersFallback', {
+                    count: kpis.totalMembers,
+                    defaultValue: '{{count}} Membres',
+                  })}
             </h2>
             <span className="inline-flex items-center gap-0.5 text-xs font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100/60">
               <TrendUp size={12} weight="bold" />
-              <span>+5.3% ce mois</span>
+              <span>{t('dashboard:hero.deltaBadge', '+5.3% ce mois')}</span>
             </span>
           </div>
           <p className="text-xs text-slate-400 font-medium mt-1">
-            Aperçu de la fréquentation & engagement de la jeunesse paroissiale
+            {t(
+              'dashboard:hero.subtitle',
+              'Aperçu de la fréquentation & engagement de la jeunesse paroissiale',
+            )}
           </p>
         </div>
 
@@ -66,7 +74,7 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              7j / Mois
+              {t('dashboard:hero.periodWeek', '7j / Mois')}
             </button>
             <button
               type="button"
@@ -77,7 +85,7 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              Trimestre
+              {t('dashboard:hero.periodQuarter', 'Trimestre')}
             </button>
             <button
               type="button"
@@ -88,7 +96,10 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
                   : 'text-slate-500 hover:text-slate-900'
               }`}
             >
-              Année 2026
+              {t('dashboard:hero.periodYear', {
+                year: 2026,
+                defaultValue: 'Année {{year}}',
+              })}
             </button>
           </div>
 
@@ -96,15 +107,15 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
           <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#70C044]" />
-              <span>Membres JR</span>
+              <span>{t('dashboard:hero.legendMembersJr', 'Membres JR')}</span>
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-              <span>Invités</span>
+              <span>{t('dashboard:hero.legendGuests', 'Invités')}</span>
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-slate-200" />
-              <span>Capacité</span>
+              <span>{t('dashboard:hero.legendCapacity', 'Capacité')}</span>
             </span>
           </div>
         </div>
@@ -143,7 +154,9 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
                     <span className="flex items-center justify-between gap-3 text-slate-600">
                       <span className="flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#70C044]" />
-                        <span>Membres:</span>
+                        <span>
+                          {t('dashboard:hero.tooltipMembers', 'Membres:')}
+                        </span>
                       </span>
                       <strong className="font-extrabold text-slate-900">
                         {hoveredPoint.membersPresent}
@@ -152,14 +165,16 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
                     <span className="flex items-center justify-between gap-3 text-slate-600">
                       <span className="flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                        <span>Invités:</span>
+                        <span>
+                          {t('dashboard:hero.tooltipGuests', 'Invités:')}
+                        </span>
                       </span>
                       <strong className="font-extrabold text-slate-900">
                         {hoveredPoint.guestsPresent}
                       </strong>
                     </span>
                     <span className="flex items-center justify-between gap-3 text-emerald-700 font-extrabold pt-0.5">
-                      <span>Taux:</span>
+                      <span>{t('dashboard:hero.tooltipRate', 'Taux:')}</span>
                       <span>{hoveredPoint.turnoutRate}%</span>
                     </span>
                   </div>
@@ -233,24 +248,26 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
           {/* Metric 1: Total Membres */}
           <div className="flex flex-col">
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              Membres Communauté
+              {t('dashboard:kpis.communityMembers', 'Membres Communauté')}
             </span>
             <div className="flex items-baseline gap-2 mt-0.5">
               <h4 className="text-2xl font-black text-slate-900">
                 {kpis.totalMembers}
               </h4>
               <span className="text-xs text-slate-500 font-semibold">
-                inscrits
+                {t('dashboard:kpis.registered', 'inscrits')}
               </span>
             </div>
             <div className="flex items-center gap-1 mt-1 text-[11px] font-bold text-emerald-700">
               <TrendUp size={12} weight="bold" />
               <span>
-                {kpis.activeJrCount} Jeunes Relais actifs (
-                {Math.round(
-                  (kpis.activeJrCount / Math.max(1, kpis.totalMembers)) * 100,
-                )}
-                %)
+                {t('dashboard:hero.jrActive', {
+                  count: kpis.activeJrCount,
+                  pct: Math.round(
+                    (kpis.activeJrCount / Math.max(1, kpis.totalMembers)) * 100,
+                  ),
+                  defaultValue: '{{count}} Jeunes Relais actifs ({{pct}}%)',
+                })}
               </span>
             </div>
           </div>
@@ -260,39 +277,47 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
           {/* Metric 2: Taux d'Assiduité */}
           <div className="flex flex-col">
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              Taux d'Assiduité Moyen
+              {t('dashboard:hero.metricAttendance', 'Taux d’Assiduité Moyen')}
             </span>
             <div className="flex items-baseline gap-2 mt-0.5">
               <h4 className="text-2xl font-black text-slate-900">
                 {avgAttendance}%
               </h4>
               <span className="text-xs text-slate-500 font-semibold">
-                présence
+                {t('dashboard:hero.attendanceUnit', 'présence')}
               </span>
             </div>
             <span className="text-[11px] text-slate-400 font-medium mt-0.5">
-              Participation régulière paroissiale
+              {t(
+                'dashboard:hero.attendanceSub',
+                'Participation régulière paroissiale',
+              )}
             </span>
           </div>
 
           <div className="h-px bg-slate-200/80" />
 
-          {/* Metric 3: Rayonnement & Invités */}
+          {/* Metric 3: {t('dashboard:kpis.outreachGuests', 'Rayonnement & Invités')} */}
           <div className="flex flex-col">
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              Rayonnement & Invités
+              {t('dashboard:kpis.outreachGuests', 'Rayonnement & Invités')}
             </span>
             <div className="flex items-baseline gap-2 mt-0.5">
               <h4 className="text-2xl font-black text-slate-900">
                 {kpis.totalGuestsReached}
               </h4>
               <span className="text-xs text-slate-500 font-semibold">
-                accueillis
+                {t('dashboard:hero.guestsWelcomed', 'accueillis')}
               </span>
             </div>
             <div className="flex items-center gap-1 mt-1 text-[11px] font-bold text-emerald-700">
               <TrendUp size={12} weight="bold" />
-              <span>{kpis.guestAttendanceRate}% de l'audience totale</span>
+              <span>
+                {t('dashboard:hero.audienceTotal', {
+                  rate: kpis.guestAttendanceRate,
+                  defaultValue: '{{rate}}% de l’audience totale',
+                })}
+              </span>
             </div>
           </div>
         </div>

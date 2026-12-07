@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import { ActivityType, type IActivityTypeDistribution } from '@jrs/shared';
 import { SquaresFour } from '@phosphor-icons/react';
 import type React from 'react';
@@ -22,6 +23,8 @@ interface ActivityTypeBreakdownCardProps {
 export const ActivityTypeBreakdownCard: React.FC<
   ActivityTypeBreakdownCardProps
 > = ({ distribution }) => {
+  const { t } = useTranslation();
+
   const [hoveredType, setHoveredType] = useState<ActivityType | null>(null);
 
   const totalCount = distribution.reduce((sum, item) => sum + item.count, 0);
@@ -66,16 +69,25 @@ export const ActivityTypeBreakdownCard: React.FC<
           </div>
           <div>
             <h3 className="font-bold text-xs text-on-surface">
-              Diagramme de Répartition des Activités
+              {t(
+                'dashboard:activityTypes.title',
+                'Diagramme de Répartition des Activités',
+              )}
             </h3>
             <p className="text-[11px] text-outline">
-              Roue des 7 catégories de rassemblements
+              {t(
+                'dashboard:activityTypes.subtitle',
+                'Roue des 7 catégories de rassemblements',
+              )}
             </p>
           </div>
         </div>
 
         <div className="text-[11px] font-bold text-outline bg-surface-container-low px-2 py-0.5 rounded border border-surface-container-highest">
-          {totalCount} sessions
+          {t('dashboard:activityTypes.sessionsBadge', {
+            count: totalCount,
+            defaultValue: '{{count}} sessions',
+          })}
         </div>
       </div>
 
@@ -150,7 +162,9 @@ export const ActivityTypeBreakdownCard: React.FC<
                   {totalCount}
                 </span>
                 <span className="text-[10px] text-outline font-semibold mt-0.5">
-                  {totalCount <= 1 ? 'Session' : 'Sessions'}
+                  {totalCount <= 1
+                    ? t('dashboard:activityTypes.sessionOne', 'Session')
+                    : t('dashboard:activityTypes.sessionOther', 'Sessions')}
                 </span>
               </>
             )}
@@ -224,7 +238,12 @@ export const ActivityTypeBreakdownCard: React.FC<
                   key={`ribbon-${s.type}`}
                   style={{ width: `${s.pct}%`, backgroundColor: s.color }}
                   className="h-full transition-all duration-500"
-                  title={`${s.label}: ${s.count} (${s.pct}%)`}
+                  title={t('dashboard:activityTypes.sliceTitle', {
+                    label: s.label,
+                    count: s.count,
+                    pct: s.pct,
+                    defaultValue: '{{label}}: {{count}} ({{pct}}%)',
+                  })}
                 />
               ))}
           </div>
@@ -233,9 +252,14 @@ export const ActivityTypeBreakdownCard: React.FC<
 
       {/* Footer */}
       <div className="pt-2.5 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-        <span>Survoler une catégorie pour isoler sa part</span>
+        <span>
+          {t(
+            'dashboard:activityTypes.footerHint',
+            'Survoler une catégorie pour isoler sa part',
+          )}
+        </span>
         <span className="font-semibold text-primary-container">
-          Cadence communautaire
+          {t('dashboard:activityTypes.footerLabel', 'Cadence communautaire')}
         </span>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { IDemographicsStats } from '@jrs/shared';
 import { GenderIntersex } from '@phosphor-icons/react';
 import type React from 'react';
@@ -11,6 +12,8 @@ interface DemographicsDistributionCardProps {
 export const DemographicsDistributionCard: React.FC<
   DemographicsDistributionCardProps
 > = ({ demographics }) => {
+  const { t } = useTranslation();
+
   const [activeGroupIndex, setActiveGroupIndex] = useState<number | null>(null);
 
   const totalWithAge =
@@ -27,8 +30,8 @@ export const DemographicsDistributionCard: React.FC<
 
   const ageGroups = [
     {
-      label: '18–21 ans',
-      sublabel: 'Junior',
+      label: t('dashboard:demographics.age.1821', '18–21 ans'),
+      sublabel: t('dashboard:demographics.ageJunior', 'Junior'),
       count: demographics.ageBrackets.junior18to21,
       color: colors.primary,
       pct:
@@ -39,8 +42,8 @@ export const DemographicsDistributionCard: React.FC<
           : 0,
     },
     {
-      label: '22–25 ans',
-      sublabel: 'Jeune Adulte',
+      label: t('dashboard:demographics.age.2225', '22–25 ans'),
+      sublabel: t('dashboard:demographics.ageYoungAdult', 'Jeune Adulte'),
       count: demographics.ageBrackets.core22to25,
       color: colors.secondary,
       pct:
@@ -51,8 +54,8 @@ export const DemographicsDistributionCard: React.FC<
           : 0,
     },
     {
-      label: '26–30 ans',
-      sublabel: 'Aîné JR',
+      label: t('dashboard:demographics.age.2630', '26–30 ans'),
+      sublabel: t('dashboard:demographics.ageSenior', 'Aîné JR'),
       count: demographics.ageBrackets.senior26to30,
       color: chartColors.deepOrange,
       pct:
@@ -63,8 +66,8 @@ export const DemographicsDistributionCard: React.FC<
           : 0,
     },
     {
-      label: '30+ ans',
-      sublabel: 'Mentors & AP',
+      label: t('dashboard:demographics.age.30plus', '30+ ans'),
+      sublabel: t('dashboard:demographics.ageMentors', 'Mentors & AP'),
       count: demographics.ageBrackets.mentors30Plus,
       color: colors.outline,
       pct:
@@ -108,16 +111,25 @@ export const DemographicsDistributionCard: React.FC<
           </div>
           <div>
             <h3 className="font-bold text-xs text-on-surface">
-              Diagramme Démographique & Tranches d'Âge
+              {t(
+                'dashboard:demographics.title',
+                'Diagramme Démographique & Tranches d’Âge',
+              )}
             </h3>
             <p className="text-[11px] text-outline">
-              Parité des genres & Anneau des générations
+              {t(
+                'dashboard:demographics.subtitle',
+                'Parité des genres & Anneau des générations',
+              )}
             </p>
           </div>
         </div>
 
         <div className="text-[11px] font-bold text-outline bg-surface-container-low px-2 py-0.5 rounded border border-surface-container-highest">
-          {totalMembers} membres
+          {t('dashboard:demographics.membersBadge', {
+            count: totalMembers,
+            defaultValue: '{{count}} membres',
+          })}
         </div>
       </div>
 
@@ -181,7 +193,7 @@ export const DemographicsDistributionCard: React.FC<
                     {totalWithAge}
                   </span>
                   <span className="text-[10px] text-outline font-semibold mt-0.5">
-                    Jeunes Relais
+                    {t('dashboard:demographics.centerLabel', 'Jeunes Relais')}
                   </span>
                 </>
               )}
@@ -229,13 +241,23 @@ export const DemographicsDistributionCard: React.FC<
           <div className="flex items-center justify-between text-xs font-bold text-on-surface">
             <span className="flex items-center gap-1.5 text-[#0284c7]">
               <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7]" />
-              <span>Hommes ({demographics.malePercentage}%)</span>
+              <span>
+                {t('dashboard:demographics.males', {
+                  pct: demographics.malePercentage,
+                  defaultValue: 'Hommes ({{pct}}%)',
+                })}
+              </span>
             </span>
             <span className="text-[11px] text-outline font-normal">
-              Parité des genres
+              {t('dashboard:demographics.genderParity', 'Parité des genres')}
             </span>
             <span className="flex items-center gap-1.5 text-[#db2777]">
-              <span>Femmes ({demographics.femalePercentage}%)</span>
+              <span>
+                {t('dashboard:demographics.females', {
+                  pct: demographics.femalePercentage,
+                  defaultValue: 'Femmes ({{pct}}%)',
+                })}
+              </span>
               <span className="w-2.5 h-2.5 rounded-full bg-[#db2777]" />
             </span>
           </div>
@@ -245,12 +267,20 @@ export const DemographicsDistributionCard: React.FC<
             <div
               style={{ width: `${demographics.malePercentage}%` }}
               className="bg-[#0284c7] rounded-l-full transition-all duration-700"
-              title={`Hommes: ${demographics.maleCount} (${demographics.malePercentage}%)`}
+              title={t('dashboard:demographics.maleTitle', {
+                count: demographics.maleCount,
+                pct: demographics.malePercentage,
+                defaultValue: 'Hommes: {{count}} ({{pct}}%)',
+              })}
             />
             <div
               style={{ width: `${demographics.femalePercentage}%` }}
               className="bg-[#db2777] rounded-r-full transition-all duration-700"
-              title={`Femmes: ${demographics.femaleCount} (${demographics.femalePercentage}%)`}
+              title={t('dashboard:demographics.femaleTitle', {
+                count: demographics.femaleCount,
+                pct: demographics.femalePercentage,
+                defaultValue: 'Femmes: {{count}} ({{pct}}%)',
+              })}
             />
           </div>
         </div>
@@ -258,9 +288,14 @@ export const DemographicsDistributionCard: React.FC<
 
       {/* Footer */}
       <div className="pt-2.5 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-        <span>Survoler un quartier pour isoler la tranche</span>
+        <span>
+          {t(
+            'dashboard:demographics.footerHint',
+            'Survoler un quartier pour isoler la tranche',
+          )}
+        </span>
         <span className="font-semibold text-primary-container">
-          Profil démographique
+          {t('dashboard:demographics.footerLabel', 'Profil démographique')}
         </span>
       </div>
     </div>

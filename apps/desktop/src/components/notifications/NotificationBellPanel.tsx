@@ -109,7 +109,7 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
             type="button"
             onClick={onClose}
             className="h-7 w-7 rounded-md text-outline hover:text-on-surface hover:bg-surface-container-low transition flex items-center justify-center cursor-pointer"
-            aria-label="Close notifications"
+            aria-label={t('notifications:closeNotifications')}
           >
             <X size={15} weight="bold" />
           </button>
@@ -184,7 +184,7 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
             <div className="w-20 h-20 rounded-2xl bg-surface-container-low/70 p-1.5 flex items-center justify-center mb-3">
               <img
                 src={emptyNotificationsImg}
-                alt="No notifications"
+                alt={t('notifications:noNotifications')}
                 className="w-full h-full object-contain rounded-xl select-none pointer-events-none drop-shadow-2xs"
                 loading="lazy"
               />

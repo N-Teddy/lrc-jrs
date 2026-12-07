@@ -245,7 +245,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
             <button
               type="button"
               onClick={handleClear}
-              title="Clear period filter"
+              title={t('common:clearPeriodFilter')}
               className="w-4 h-4 rounded-full hover:bg-primary-container/15 flex items-center justify-center text-primary-container cursor-pointer"
             >
               <X size={11} weight="bold" />
@@ -324,7 +324,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                   type="button"
                   onClick={handlePrevYear}
                   className="w-7 h-7 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface flex items-center justify-center transition-colors cursor-pointer"
-                  title="Previous year"
+                  title={t('common:previousYear')}
                 >
                   <CaretLeft size={14} weight="bold" />
                 </button>
@@ -340,7 +340,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                   type="button"
                   onClick={handleNextYear}
                   className="w-7 h-7 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface flex items-center justify-center transition-colors cursor-pointer"
-                  title="Next year"
+                  title={t('common:nextYear')}
                 >
                   <CaretRight size={14} weight="bold" />
                 </button>

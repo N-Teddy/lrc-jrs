@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import {
   MagnifyingGlass,
   MagnifyingGlassMinus,
@@ -14,6 +15,8 @@ interface ZoomIndicatorProps {
  * when the user zooms in or out via Ctrl/Cmd shortcuts.
  */
 export function ZoomIndicator({ zoom, visible }: ZoomIndicatorProps) {
+  const { t } = useTranslation();
+
   if (!visible) return null;
 
   const percentage = Math.round(zoom * 100);
@@ -35,7 +38,9 @@ export function ZoomIndicator({ zoom, visible }: ZoomIndicatorProps) {
       <Icon size={16} weight="bold" className="text-tertiary-fixed" />
       <span>{percentage}%</span>
       {isDefault && (
-        <span className="text-[10px] text-white/70">(Default)</span>
+        <span className="text-[10px] text-white/70">
+          ({t('common:default')})
+        </span>
       )}
     </div>
   );

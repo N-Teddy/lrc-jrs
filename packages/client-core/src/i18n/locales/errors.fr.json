@@ -6,7 +6,6 @@
   "ERR_BAD_REQUEST": "Requête invalide. Veuillez vérifier vos données.",
   "ERR_VALIDATION_FAILED": "Échec de validation. Veuillez vérifier les informations saisies.",
   "ERR_NETWORK": "Erreur de connexion réseau. Veuillez vérifier votre accès à Internet.",
-
   "ERR_AUTH_INVALID_CREDENTIALS": "L'email, le numéro de téléphone ou le mot de passe est incorrect.",
   "ERR_AUTH_USER_NOT_FOUND": "Aucun compte correspondant à ces informations n'a été trouvé.",
   "ERR_AUTH_ACCOUNT_LOCKED": "Votre compte a été temporairement bloqué par mesure de sécurité.",
@@ -19,12 +18,10 @@
   "ERR_AUTH_CURRENT_PASSWORD_INCORRECT": "Votre mot de passe actuel est incorrect.",
   "ERR_AUTH_PASSWORD_REUSED": "Votre nouveau mot de passe ne peut pas être identique au mot de passe actuel.",
   "ERR_AUTH_PASSWORD_TOO_WEAK": "Le mot de passe ne respecte pas les critères de sécurité requis.",
-
   "ERR_TOWN_NOT_FOUND": "La ville sélectionnée est introuvable.",
   "ERR_TOWN_INVALID_ID": "L'identifiant de la ville est invalide.",
   "ERR_TOWN_ACCESS_DENIED": "Vous n'avez pas les droits nécessaires pour gérer cette ville.",
   "ERR_TOWN_TRANSFER_FAILED": "Impossible de transférer le membre vers la ville indiquée.",
-
   "ERR_MEMBER_NOT_FOUND": "Le membre {{id}} est introuvable.",
   "ERR_MEMBER_INVALID_ID": "L'identifiant du membre est invalide.",
   "ERR_MEMBER_ALREADY_EXISTS": "Un membre avec ce numéro de téléphone ou cet email est déjà inscrit.",
@@ -32,7 +29,6 @@
   "INTAKE_LINK_EXPIRED": "Ce lien d'inscription a expiré ou le quota maximal a été atteint.",
   "INTAKE_ALREADY_REVIEWED": "Cette demande d'inscription a déjà été examinée.",
   "ERR_ACCESS_REVOKE_FAILED": "Impossible de mettre à jour le statut d'accès du membre.",
-
   "ERR_ACTIVITY_NOT_FOUND": "L'activité {{id}} est introuvable.",
   "ERR_ACTIVITY_INVALID_ID": "L'identifiant de l'activité est invalide.",
   "ERR_ACTIVITY_MIN_YEAR": "Les activités ne peuvent être programmées que pour l'année {{minYear}} ou plus tard.",
@@ -44,7 +40,6 @@
   "ERR_ACTIVITY_HOST_TOWN_REQUIRED": "Une ville hôte est requise pour créer une activité.",
   "ERR_ATTENDANCE_ALREADY_SUBMITTED": "Les présences pour cette activité ont déjà été enregistrées.",
   "ERR_ATTENDANCE_RECORDING_FAILED": "Impossible d'enregistrer les présences pour les membres sélectionnés.",
-
   "ERR_NOTIFICATION_NOT_FOUND": "La notification est introuvable.",
   "ERR_PUSH_TOKEN_INVALID": "Le jeton de notification push de l'appareil est invalide.",
   "ERR_NOTIFICATION_DISPATCH_FAILED": "Échec de l'envoi de la notification."
