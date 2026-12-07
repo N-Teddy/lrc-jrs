@@ -65,9 +65,9 @@ const ROLE_SUMMARIES: RoleSummaryConfig[] = [
   },
   {
     badge: 'PC',
-    badgeClass: 'bg-[#2c4e37] text-white',
+    badgeClass: 'bg-success-text text-white',
     icon: UserCheck,
-    iconColor: 'text-[#2c4e37]',
+    iconColor: 'text-success-text',
     titleKey: 'access:permissions.pcRole',
     descriptionKey: 'access:permissions.pcDesc',
     footerKey: 'access:permissions.pcFooter',
@@ -96,9 +96,10 @@ const ROLE_SUMMARIES: RoleSummaryConfig[] = [
   },
   {
     badge: 'Youth Member',
-    badgeClass: 'bg-[#faf2ee] text-[#57423b] border border-[#e8e1dd]',
+    badgeClass:
+      'bg-surface-container-low text-on-surface-variant border border-surface-container-highest',
     icon: Users,
-    iconColor: 'text-[#8a726a]',
+    iconColor: 'text-outline',
     titleKey: 'access:permissions.memberRole',
     descriptionKey: 'access:permissions.memberDesc',
     footerKey: 'access:permissions.memberFooter',
@@ -147,10 +148,10 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
       {/* 1. Role Hierarchy Cards */}
       <div>
         <div className="mb-3">
-          <h3 className="text-sm font-bold text-[#1e1b19]">
+          <h3 className="text-sm font-bold text-on-surface">
             {t('access:permissions.title', 'Role & Hierarchy Governance')}
           </h3>
-          <p className="text-xs text-[#8a726a] mt-0.5">
+          <p className="text-xs text-outline mt-0.5">
             {t(
               'access:permissions.subtitle',
               'Overview of permission boundaries across diocesan ranks',
@@ -164,7 +165,7 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
             return (
               <div
                 key={role.badge}
-                className="bg-white rounded-xl border border-[#e8e1dd] p-6 shadow-xs flex flex-col justify-between"
+                className="bg-white rounded-xl border border-surface-container-highest p-6 shadow-xs flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -179,7 +180,7 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
                       weight="duotone"
                     />
                   </div>
-                  <p className="text-xs text-[#57423b] leading-relaxed mb-4">
+                  <p className="text-xs text-on-surface-variant leading-relaxed mb-4">
                     {t(role.descriptionKey)}
                   </p>
                   <div className="space-y-2 text-xs">
@@ -187,7 +188,7 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
                       <div
                         key={p.textKey}
                         className={`flex items-center gap-2 ${
-                          p.allowed ? 'text-[#2c4e37]' : 'text-[#8a726a]'
+                          p.allowed ? 'text-success-text' : 'text-outline'
                         }`}
                       >
                         {p.allowed ? (
@@ -200,7 +201,7 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
                     ))}
                   </div>
                 </div>
-                <div className="mt-5 pt-4 border-t border-[#f4ece9] text-[11px] font-bold text-[#8a726a]">
+                <div className="mt-5 pt-4 border-t border-surface-container text-[11px] font-bold text-outline">
                   {t(role.footerKey)}
                 </div>
               </div>
@@ -210,11 +211,11 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
       </div>
 
       {/* 2. Cross-Hub Scope Delegations Section */}
-      <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs overflow-hidden flex flex-col">
-        <div className="p-6 border-b border-[#e8e1dd] flex items-center justify-between">
+      <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs overflow-hidden flex flex-col">
+        <div className="p-6 border-b border-surface-container-highest flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold text-[#1e1b19] flex items-center gap-2">
-              <Globe size={18} className="text-[#b85028]" />
+            <h3 className="text-sm font-bold text-on-surface flex items-center gap-2">
+              <Globe size={18} className="text-primary-container" />
               <span>
                 {t(
                   'access:permissions.interHubDelegations',
@@ -222,14 +223,14 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
                 )}
               </span>
             </h3>
-            <p className="text-xs text-[#8a726a] mt-0.5">
+            <p className="text-xs text-outline mt-0.5">
               {t(
                 'access:permissions.interHubSubtitle',
                 'Hub coordinators and officers granted read-only visibility into other community gatherings',
               )}
             </p>
           </div>
-          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#faf2ee] text-[#57423b] border border-[#e8e1dd]">
+          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
             {t('access:permissions.activeDelegations', {
               count: delegatedMembers.length,
             })}
@@ -237,14 +238,14 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
         </div>
 
         {delegatedMembers.length === 0 ? (
-          <div className="p-12 text-center text-xs text-[#8a726a]">
+          <div className="p-12 text-center text-xs text-outline">
             {t(
               'access:permissions.noDelegations',
               'No members currently have cross-town read scopes assigned. All members are strictly restricted to their home hubs.',
             )}
           </div>
         ) : (
-          <div className="divide-y divide-[#f4ece9]">
+          <div className="divide-y divide-surface-container">
             {delegatedMembers.map((m) => {
               const allowedTowns = (m.account?.allowedReadTownIds || [])
                 .map((id) => availableTowns.find((t) => t.id === id))
@@ -262,13 +263,13 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
                       size="md"
                     />
                     <div>
-                      <div className="text-xs font-bold text-[#1e1b19] flex items-center gap-2">
+                      <div className="text-xs font-bold text-on-surface flex items-center gap-2">
                         <span>{m.fullName}</span>
-                        <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-[#2c4e37] text-white">
+                        <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-success-text text-white">
                           {m.role}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#8a726a] mt-0.5">
+                      <div className="text-[11px] text-outline mt-0.5">
                         {t('access:permissions.homeHub', {
                           hub: m.homeTown?.name ?? '—',
                         })}
@@ -278,7 +279,7 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
 
                   <div className="flex items-center gap-4">
                     <div className="flex flex-col items-end">
-                      <span className="text-[10px] uppercase font-bold text-[#8a726a]">
+                      <span className="text-[10px] uppercase font-bold text-outline">
                         {t(
                           'access:permissions.grantedExternal',
                           'Granted External Hubs',
@@ -288,7 +289,7 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
                         {allowedTowns.map((town) => (
                           <span
                             key={town.id}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-[#eef7f0] text-[#2c4e37] border border-[#c2e9ca]"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-success-subtle text-success-text border border-secondary-container"
                           >
                             <Eye size={12} weight="bold" />
                             <span>{town.code}</span>
@@ -301,7 +302,7 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenScopeModal(m)}
-                        className="px-3 py-1.5 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] border border-[#e8e1dd] text-xs font-bold text-[#57423b] flex items-center gap-1.5 cursor-pointer"
+                        className="px-3 py-1.5 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-xs font-bold text-on-surface-variant flex items-center gap-1.5 cursor-pointer"
                       >
                         <PencilSimple size={13} />
                         <span>

@@ -48,7 +48,7 @@ export function calculatePasswordStrength(
     return {
       percent: 0,
       label: 'Unchecked',
-      colorClass: 'bg-[#8a726a]',
+      colorClass: 'bg-outline',
     };
   }
 
@@ -58,7 +58,7 @@ export function calculatePasswordStrength(
     return {
       percent: 33,
       label: 'Weak',
-      colorClass: 'bg-[#ba1a1a]',
+      colorClass: 'bg-error',
     };
   }
 
@@ -66,7 +66,7 @@ export function calculatePasswordStrength(
     return {
       percent: 66,
       label: 'Fair',
-      colorClass: 'bg-[#b85028]',
+      colorClass: 'bg-primary-container',
     };
   }
 
@@ -74,13 +74,13 @@ export function calculatePasswordStrength(
     return {
       percent: 100,
       label: 'Strong',
-      colorClass: 'bg-[#43664d]',
+      colorClass: 'bg-secondary',
     };
   }
 
   return {
     percent: 0,
     label: 'Unchecked',
-    colorClass: 'bg-[#8a726a]',
+    colorClass: 'bg-outline',
   };
 }

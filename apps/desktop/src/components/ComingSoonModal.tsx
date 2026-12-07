@@ -27,15 +27,15 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-md bg-white rounded-md border border-[#e8e1dd] shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-150"
+        className="relative w-full max-w-md bg-white rounded-md border border-surface-container-highest shadow-2xl overflow-hidden flex flex-col animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Decorative Header */}
-        <div className="relative px-6 pt-7 pb-5 bg-gradient-to-b from-[#faf2ee] via-[#fff5f2] to-white border-b border-[#f4ece9] flex flex-col items-center text-center">
+        <div className="relative px-6 pt-7 pb-5 bg-gradient-to-b from-surface-container-low via-[#fff5f2] to-white border-b border-surface-container flex flex-col items-center text-center">
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/80 hover:bg-white border border-[#e8e1dd] flex items-center justify-center text-[#8a726a] hover:text-[#1e1b19] transition-all cursor-pointer shadow-2xs"
+            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/80 hover:bg-white border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-all cursor-pointer shadow-2xs"
             aria-label="Close"
           >
             <X size={15} weight="bold" />
@@ -43,7 +43,7 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
 
           {/* Glowing Icon Badge */}
           <div className="relative mb-3">
-            <div className="w-16 h-16 rounded-sm bg-gradient-to-br from-[#b85028] to-[#963c19] text-white flex items-center justify-center shadow-lg shadow-[#b85028]/25 ring-4 ring-[#ffdbcf]/50">
+            <div className="w-16 h-16 rounded-sm bg-gradient-to-br from-primary-container to-[#963c19] text-white flex items-center justify-center shadow-lg shadow-primary-container/25 ring-4 ring-peach-container/50">
               <RocketLaunch size={30} weight="fill" />
             </div>
             <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-amber-400 text-amber-950 flex items-center justify-center shadow-xs">
@@ -52,17 +52,17 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
           </div>
 
           {/* Status Pill */}
-          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#ffeedd] border border-[#ffdbcf] text-[11px] font-bold text-[#b85028] uppercase tracking-wider mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#b85028] animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#ffeedd] border border-peach-container text-[11px] font-bold text-primary-container uppercase tracking-wider mb-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse" />
             {t('common:inDevelopment', 'In Development')}
           </span>
 
-          <h3 className="text-lg font-bold text-[#1e1b19] tracking-tight">
+          <h3 className="text-lg font-bold text-on-surface tracking-tight">
             {t('common:comingSoonTitle', 'Coming Soon')}
           </h3>
 
           {featureName && (
-            <p className="text-xs font-semibold text-[#b85028] mt-0.5">
+            <p className="text-xs font-semibold text-primary-container mt-0.5">
               {featureName}
             </p>
           )}
@@ -70,7 +70,7 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
 
         {/* Modal Body */}
         <div className="p-6 text-center space-y-4">
-          <p className="text-xs text-[#57423b] leading-relaxed">
+          <p className="text-xs text-on-surface-variant leading-relaxed">
             {description ||
               t(
                 'common:comingSoonDesc',
@@ -78,11 +78,11 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
               )}
           </p>
 
-          <div className="p-3.5 rounded-sm bg-[#faf2ee] border border-[#e8e1dd] text-[11px] text-[#8a726a] text-left flex items-start gap-2.5">
+          <div className="p-3.5 rounded-sm bg-surface-container-low border border-surface-container-highest text-[11px] text-outline text-left flex items-start gap-2.5">
             <Sparkle
               size={16}
               weight="fill"
-              className="text-[#b85028] shrink-0 mt-0.5"
+              className="text-primary-container shrink-0 mt-0.5"
             />
             <span>
               {t(
@@ -96,7 +96,7 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-full h-10 rounded-sm bg-[#b85028] hover:bg-[#a44520] active:scale-[0.99] text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center"
+              className="w-full h-10 rounded-sm bg-primary-container hover:bg-brand-primary-hover active:scale-[0.99] text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center"
             >
               {t('common:close', 'Got It')}
             </button>

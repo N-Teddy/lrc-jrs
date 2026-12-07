@@ -1,4 +1,7 @@
 import type { ITownTransfer } from '@jrs/shared';
+import { TransferDirection } from '../../../constants/enums';
+
+export type { TransferDirection };
 
 export interface IFlattenedTransferRecord extends ITownTransfer {
   id: string;
@@ -10,8 +13,6 @@ export interface IFlattenedTransferRecord extends ITownTransfer {
   memberIsJr?: boolean;
   memberCurrentTownId: string;
 }
-
-export type TransferDirection = 'INBOUND' | 'OUTBOUND' | 'CROSS_HUB';
 
 export interface DirectionBadgeInfo {
   label: string;
@@ -25,10 +26,10 @@ export function getTransferDirection(
   toTownId: string,
   activeTownId?: string,
 ): TransferDirection {
-  if (!activeTownId) return 'CROSS_HUB';
-  if (toTownId === activeTownId) return 'INBOUND';
-  if (fromTownId === activeTownId) return 'OUTBOUND';
-  return 'CROSS_HUB';
+  if (!activeTownId) return TransferDirection.CrossHub;
+  if (toTownId === activeTownId) return TransferDirection.Inbound;
+  if (fromTownId === activeTownId) return TransferDirection.Outbound;
+  return TransferDirection.CrossHub;
 }
 
 export function getDirectionDisplayInfo(
@@ -36,28 +37,28 @@ export function getDirectionDisplayInfo(
   t?: any,
 ): DirectionBadgeInfo {
   switch (direction) {
-    case 'INBOUND':
+    case TransferDirection.Inbound:
       return {
         label: t ? t('transfers:directions.inbound', 'Inbound') : 'Inbound',
-        bgClass: 'bg-[#eef7f0]',
-        textClass: 'text-[#2c4e37]',
-        borderClass: 'border-[#c2e9ca]',
+        bgClass: 'bg-success-subtle',
+        textClass: 'text-success-text',
+        borderClass: 'border-secondary-container',
       };
-    case 'OUTBOUND':
+    case TransferDirection.Outbound:
       return {
         label: t ? t('transfers:directions.outbound', 'Outbound') : 'Outbound',
-        bgClass: 'bg-[#fff8e1]',
-        textClass: 'text-[#812901]',
-        borderClass: 'border-[#ffe082]',
+        bgClass: 'bg-warning-subtle',
+        textClass: 'text-on-peach-container',
+        borderClass: 'border-warning-border',
       };
     default:
       return {
         label: t
           ? t('transfers:directions.interHub', 'Inter-Hub')
           : 'Inter-Hub',
-        bgClass: 'bg-[#faf2ee]',
-        textClass: 'text-[#57423b]',
-        borderClass: 'border-[#e8e1dd]',
+        bgClass: 'bg-surface-container-low',
+        textClass: 'text-on-surface-variant',
+        borderClass: 'border-surface-container-highest',
       };
   }
 }

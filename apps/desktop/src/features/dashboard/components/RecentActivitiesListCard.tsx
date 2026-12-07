@@ -1,6 +1,7 @@
 import type { IRecentActivitySummary } from '@jrs/shared';
 import { CalendarCheck, CheckCircle, Clock } from '@phosphor-icons/react';
 import type React from 'react';
+import { chartColors } from '../../../constants/colors';
 import { getActivityTypeConfig } from '../../activities/utils/activity-ui.utils';
 import { ACTIVITY_TYPE_COLORS } from './ActivityTypeBreakdownCard';
 
@@ -51,7 +52,8 @@ export const RecentActivitiesListCard: React.FC<
         ) : (
           activities.map((act) => {
             const cfg = getActivityTypeConfig(act.activityType);
-            const color = ACTIVITY_TYPE_COLORS[act.activityType] || '#16a34a';
+            const color =
+              ACTIVITY_TYPE_COLORS[act.activityType] || chartColors.greenDark;
             const dateStr = new Date(act.startDate).toLocaleDateString(
               'fr-FR',
               {

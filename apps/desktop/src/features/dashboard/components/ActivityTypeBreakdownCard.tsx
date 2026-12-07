@@ -2,16 +2,17 @@ import { ActivityType, type IActivityTypeDistribution } from '@jrs/shared';
 import { SquaresFour } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
+import { chartColors, colors } from '../../../constants/colors';
 import { getActivityTypeConfig } from '../../activities/utils/activity-ui.utils';
 
 export const ACTIVITY_TYPE_COLORS: Record<ActivityType, string> = {
-  [ActivityType.MONTHLY_MEETING]: '#b85028',
-  [ActivityType.RECREATIONAL]: '#0284c7',
-  [ActivityType.SERVICE]: '#486b52',
-  [ActivityType.CAUSERIE]: '#e65100',
-  [ActivityType.CONFERENCE]: '#7c3aed',
-  [ActivityType.JPO]: '#db2777',
-  [ActivityType.AG]: '#57423b',
+  [ActivityType.MONTHLY_MEETING]: colors.primary,
+  [ActivityType.RECREATIONAL]: chartColors.sky,
+  [ActivityType.SERVICE]: colors.secondary,
+  [ActivityType.CAUSERIE]: chartColors.deepOrange,
+  [ActivityType.CONFERENCE]: chartColors.purple,
+  [ActivityType.JPO]: chartColors.rose,
+  [ActivityType.AG]: colors.onSurfaceVariant,
 };
 
 interface ActivityTypeBreakdownCardProps {
@@ -39,7 +40,7 @@ export const ActivityTypeBreakdownCard: React.FC<
     if (totalCount > 0) {
       accumulatedAngle += strokeDash;
     }
-    const color = ACTIVITY_TYPE_COLORS[item.type] || '#b85028';
+    const color = ACTIVITY_TYPE_COLORS[item.type] || colors.primary;
     const cfg = getActivityTypeConfig(item.type);
     return {
       type: item.type,
@@ -56,24 +57,24 @@ export const ActivityTypeBreakdownCard: React.FC<
     hoveredType !== null ? slices.find((s) => s.type === hoveredType) : null;
 
   return (
-    <div className="bg-white rounded-2xl border border-[#e8e1dd] shadow-xs p-5 flex flex-col justify-between transition-all hover:border-[#cfc4be]">
+    <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#f4ece9]">
+      <div className="flex items-center justify-between pb-3 border-b border-surface-container">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#faf2ee] text-[#b85028] flex items-center justify-center border border-[#e8e1dd]">
+          <div className="w-8 h-8 rounded-lg bg-surface-container-low text-primary-container flex items-center justify-center border border-surface-container-highest">
             <SquaresFour size={18} weight="duotone" />
           </div>
           <div>
-            <h3 className="font-bold text-xs text-[#1e1b19]">
+            <h3 className="font-bold text-xs text-on-surface">
               Diagramme de Répartition des Activités
             </h3>
-            <p className="text-[11px] text-[#8a726a]">
+            <p className="text-[11px] text-outline">
               Roue des 7 catégories de rassemblements
             </p>
           </div>
         </div>
 
-        <div className="text-[11px] font-bold text-[#8a726a] bg-[#faf2ee] px-2 py-0.5 rounded border border-[#e8e1dd]">
+        <div className="text-[11px] font-bold text-outline bg-surface-container-low px-2 py-0.5 rounded border border-surface-container-highest">
           {totalCount} sessions
         </div>
       </div>
@@ -89,7 +90,7 @@ export const ActivityTypeBreakdownCard: React.FC<
               cy="50"
               r={radius}
               fill="none"
-              stroke="#f4ece9"
+              stroke={colors.container}
               strokeWidth={strokeWidth}
             />
 
@@ -122,7 +123,7 @@ export const ActivityTypeBreakdownCard: React.FC<
                 cy="50"
                 r={radius}
                 fill="none"
-                stroke="#e8e1dd"
+                stroke={colors.containerHighest}
                 strokeWidth={strokeWidth}
                 strokeDasharray="4 6"
               />
@@ -139,16 +140,16 @@ export const ActivityTypeBreakdownCard: React.FC<
                 >
                   {activeSlice.count}
                 </span>
-                <span className="text-[10px] font-bold text-[#1e1b19] truncate max-w-[80px] mt-0.5">
+                <span className="text-[10px] font-bold text-on-surface truncate max-w-[80px] mt-0.5">
                   {activeSlice.label}
                 </span>
               </>
             ) : (
               <>
-                <span className="text-xl font-black text-[#1e1b19] font-mono leading-none">
+                <span className="text-xl font-black text-on-surface font-mono leading-none">
                   {totalCount}
                 </span>
-                <span className="text-[10px] text-[#8a726a] font-semibold mt-0.5">
+                <span className="text-[10px] text-outline font-semibold mt-0.5">
                   {totalCount <= 1 ? 'Session' : 'Sessions'}
                 </span>
               </>
@@ -169,10 +170,10 @@ export const ActivityTypeBreakdownCard: React.FC<
                 onMouseLeave={() => setHoveredType(null)}
                 className={`px-2.5 py-1 rounded-sm transition-all flex items-center justify-between text-xs cursor-pointer border ${
                   isHovered
-                    ? 'bg-[#faf2ee] border-[#b85028]/40 shadow-xs'
+                    ? 'bg-surface-container-low border-primary-container/40 shadow-xs'
                     : hasActivity
-                      ? 'bg-[#faf2ee]/40 border-[#e8e1dd] hover:bg-[#faf2ee]'
-                      : 'border-transparent text-[#8a726a] hover:bg-[#faf2ee]/30'
+                      ? 'bg-surface-container-low/40 border-surface-container-highest hover:bg-surface-container-low'
+                      : 'border-transparent text-outline hover:bg-surface-container-low/30'
                 }`}
               >
                 <div className="flex items-center gap-2 truncate">
@@ -183,8 +184,8 @@ export const ActivityTypeBreakdownCard: React.FC<
                   <span
                     className={`truncate text-[11px] ${
                       hasActivity
-                        ? 'font-bold text-[#1e1b19]'
-                        : 'font-medium text-[#8a726a]'
+                        ? 'font-bold text-on-surface'
+                        : 'font-medium text-outline'
                     }`}
                   >
                     {item.label}
@@ -203,7 +204,7 @@ export const ActivityTypeBreakdownCard: React.FC<
                       {item.count} ({item.pct}%)
                     </span>
                   ) : (
-                    <span className="text-[#8a726a]/60">0</span>
+                    <span className="text-outline/60">0</span>
                   )}
                 </div>
               </div>
@@ -215,7 +216,7 @@ export const ActivityTypeBreakdownCard: React.FC<
       {/* Visual Proportional Spectrum Ribbon */}
       {totalCount > 0 && (
         <div className="pt-2">
-          <div className="w-full h-2 rounded-full overflow-hidden flex bg-[#faf2ee] border border-[#e8e1dd]">
+          <div className="w-full h-2 rounded-full overflow-hidden flex bg-surface-container-low border border-surface-container-highest">
             {slices
               .filter((s) => s.count > 0)
               .map((s) => (
@@ -231,9 +232,9 @@ export const ActivityTypeBreakdownCard: React.FC<
       )}
 
       {/* Footer */}
-      <div className="pt-2.5 border-t border-[#f4ece9] flex items-center justify-between text-[11px] text-[#8a726a]">
+      <div className="pt-2.5 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
         <span>Survoler une catégorie pour isoler sa part</span>
-        <span className="font-semibold text-[#b85028]">
+        <span className="font-semibold text-primary-container">
           Cadence communautaire
         </span>
       </div>

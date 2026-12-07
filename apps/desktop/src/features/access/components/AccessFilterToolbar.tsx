@@ -8,8 +8,7 @@ import {
 import type React from 'react';
 import { useMemo } from 'react';
 import { CustomSelect, type SelectOption } from '../../../components';
-
-export type AccountStateFilter = 'ALL' | 'ACTIVE' | 'PENDING' | 'REVOKED';
+import { AccountStateFilter } from '../../../constants/enums';
 
 interface AccessFilterToolbarProps {
   search: string;
@@ -40,19 +39,19 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
   const stateOptions: SelectOption<AccountStateFilter>[] = useMemo(
     () => [
       {
-        value: 'ALL',
+        value: AccountStateFilter.All,
         label: t('access:filters.allStates') || 'All App Accounts',
       },
       {
-        value: 'ACTIVE',
+        value: AccountStateFilter.Active,
         label: t('access:filters.active') || 'Active Accounts',
       },
       {
-        value: 'PENDING',
+        value: AccountStateFilter.Pending,
         label: t('access:filters.pending') || 'Pending First Login',
       },
       {
-        value: 'REVOKED',
+        value: AccountStateFilter.Revoked,
         label: t('access:filters.suspended') || 'Suspended Access',
       },
     ],
@@ -83,13 +82,13 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
   );
 
   return (
-    <div className="bg-white rounded-sm border border-[#e8e1dd] p-4 shadow-xs flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
+    <div className="bg-white rounded-sm border border-surface-container-highest p-4 shadow-xs flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
       {/* Search Input */}
-      <div className="relative flex items-center gap-2.5 px-3.5 h-10 rounded-md bg-[#faf2ee] border border-[#e8e1dd] focus-within:ring-2 focus-within:ring-[#b85028]/20 focus-within:border-[#b85028] focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial">
+      <div className="relative flex items-center gap-2.5 px-3.5 h-10 rounded-md bg-surface-container-low border border-surface-container-highest focus-within:ring-2 focus-within:ring-primary-container/20 focus-within:border-primary-container focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial">
         <MagnifyingGlass
           size={16}
           weight="bold"
-          className="text-[#8a726a] shrink-0"
+          className="text-outline shrink-0"
         />
         <input
           type="text"
@@ -99,13 +98,13 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
             t('access:filters.searchPlaceholder') ||
             'Search by name, phone (+237...), email, or identifier...'
           }
-          className="bg-transparent text-xs text-[#1e1b19] placeholder:text-[#8a726a] outline-none w-full pr-6"
+          className="bg-transparent text-xs text-on-surface placeholder:text-outline outline-none w-full pr-6"
         />
         {search && (
           <button
             type="button"
             onClick={() => onSearchChange('')}
-            className="absolute right-2.5 text-[#8a726a] hover:text-[#1e1b19] p-0.5 cursor-pointer"
+            className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 cursor-pointer"
             title="Clear search"
           >
             <X size={14} weight="bold" />
@@ -137,7 +136,7 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
           <button
             type="button"
             onClick={onOpenChangePc}
-            className="h-10 px-4 rounded-md bg-[#faf2ee] hover:bg-[#fff2ee] border border-[#ffdbcf] text-[#b85028] text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
+            className="h-10 px-4 rounded-md bg-surface-container-low hover:bg-on-primary-container border border-peach-container text-primary-container text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <Crown size={16} weight="bold" />
             <span>Change Town PC</span>
@@ -149,7 +148,7 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
           <button
             type="button"
             onClick={onOpenBatchInvite}
-            className="h-10 px-4 rounded-md bg-[#b85028] hover:bg-[#a44520] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
+            className="h-10 px-4 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <PaperPlaneTilt size={16} weight="bold" />
             <span>{t('access:filters.batchInvite') || 'Batch Invite'}</span>

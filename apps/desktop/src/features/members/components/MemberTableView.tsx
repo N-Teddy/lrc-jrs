@@ -22,12 +22,12 @@ import {
   TableSkeleton,
   UserAvatar,
 } from '../../../components';
+import { MemberDetailTab } from '../../../constants/enums';
 import {
-  calculateAge,
   formatCameroonPhone,
   getCleanDigitsForWhatsApp,
-  getRoleDisplayInfo,
-} from '../utils/member-ui.utils';
+} from '../../../shared/formatting';
+import { calculateAge, getRoleDisplayInfo } from '../utils/member-ui.utils';
 
 interface MemberTableViewProps {
   members: IUser[];
@@ -36,10 +36,7 @@ interface MemberTableViewProps {
   page: number;
   limit: number;
   onPageChange: (page: number) => void;
-  onViewMember: (
-    memberId: string,
-    tab?: 'identity' | 'transfers' | 'attendance' | 'access',
-  ) => void;
+  onViewMember: (memberId: string, tab?: MemberDetailTab) => void;
   onEditMember: (member: IUser) => void;
   onManageAccess: (member: IUser) => void;
   onDeleteMember?: (member: IUser) => void;
@@ -185,11 +182,11 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
   }
 
   return (
-    <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs overflow-hidden flex flex-col">
+    <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs overflow-hidden flex flex-col">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-[#faf2ee] border-b border-[#e8e1dd] text-[#8a726a] text-[11px] font-bold uppercase tracking-wider">
+            <tr className="bg-surface-container-low border-b border-surface-container-highest text-outline text-[11px] font-bold uppercase tracking-wider">
               <th className="py-3 px-4 font-bold">
                 {t('members:table.member', 'Member')}
               </th>
@@ -204,7 +201,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
               </th>
             </tr>
           </thead>
-          <tbody className="text-xs text-[#1e1b19] divide-y divide-[#f4ece9]">
+          <tbody className="text-xs text-on-surface divide-y divide-surface-container">
             {members.map((m, index) => {
               const age = calculateAge(m.dateOfBirth);
               const roleInfo = getRoleDisplayInfo(m.role);
@@ -222,7 +219,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                 <tr
                   key={m.id}
                   onClick={() => onViewMember(m.id)}
-                  className="hover:bg-[#faf2ee]/70 transition-colors cursor-pointer group"
+                  className="hover:bg-surface-container-low/70 transition-colors cursor-pointer group"
                 >
                   {/* 1. Member Name & Age (No redundant town indicative) */}
                   <td className="py-3.5 px-4">
@@ -233,7 +230,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                         size="md"
                       />
                       <div className="flex flex-col min-w-0">
-                        <span className="font-bold text-[#1e1b19] truncate group-hover:text-[#b85028] transition-colors">
+                        <span className="font-bold text-on-surface truncate group-hover:text-primary-container transition-colors">
                           {m.fullName}
                         </span>
                         {age !== null && (
@@ -241,14 +238,14 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                             <span
                               className={`inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold ${
                                 isEligibleJr
-                                  ? 'bg-[#c2e9ca] text-[#2c4e37]'
-                                  : 'bg-[#faf2ee] text-[#8a726a]'
+                                  ? 'bg-secondary-container text-success-text'
+                                  : 'bg-surface-container-low text-outline'
                               }`}
                             >
                               {age} yrs {isEligibleJr && '· JR'}
                             </span>
                             {m.gender && (
-                              <span className="text-[11px] text-[#8a726a] capitalize">
+                              <span className="text-[11px] text-outline capitalize">
                                 {m.gender.toLowerCase()}
                               </span>
                             )}
@@ -275,11 +272,8 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                     <div className="flex flex-col gap-1">
                       {/* Phone Channel */}
                       {formattedPhone ? (
-                        <div className="flex items-center gap-1.5 text-[#1e1b19] font-mono">
-                          <Phone
-                            size={13}
-                            className="text-[#8a726a] shrink-0"
-                          />
+                        <div className="flex items-center gap-1.5 text-on-surface font-mono">
+                          <Phone size={13} className="text-outline shrink-0" />
                           <span className="font-bold">{formattedPhone}</span>
                           <div className="flex items-center gap-0.5 ml-0.5">
                             <button
@@ -294,8 +288,8 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                               }
                               className={`w-5 h-5 rounded flex items-center justify-center transition-colors cursor-pointer ${
                                 copiedId === `phone-${m.id}`
-                                  ? 'text-[#486b52]'
-                                  : 'text-[#8a726a] hover:text-[#b85028] hover:bg-[#faf2ee]'
+                                  ? 'text-brand-secondary'
+                                  : 'text-outline hover:text-primary-container hover:bg-surface-container-low'
                               }`}
                             >
                               {copiedId === `phone-${m.id}` ? (
@@ -313,7 +307,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                                   'members:table.whatsappChat',
                                   'WhatsApp Chat',
                                 )}
-                                className="w-5 h-5 rounded flex items-center justify-center text-[#2c4e37] hover:opacity-80 transition-opacity cursor-pointer"
+                                className="w-5 h-5 rounded flex items-center justify-center text-success-text hover:opacity-80 transition-opacity cursor-pointer"
                               >
                                 <ChatCircleText size={14} weight="fill" />
                               </a>
@@ -321,23 +315,20 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                           </div>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1.5 text-[#8a726a]">
-                          <Phone
-                            size={13}
-                            className="shrink-0 text-[#8a726a]"
-                          />
+                        <div className="flex items-center gap-1.5 text-outline">
+                          <Phone size={13} className="shrink-0 text-outline" />
                           <span className="text-xs italic">—</span>
                         </div>
                       )}
 
                       {/* Email Channel */}
                       {m.email && (
-                        <div className="flex items-center gap-1.5 text-[11px] text-[#8a726a]">
+                        <div className="flex items-center gap-1.5 text-[11px] text-outline">
                           <EnvelopeSimple
                             size={13}
-                            className="shrink-0 text-[#8a726a]"
+                            className="shrink-0 text-outline"
                           />
-                          <span className="truncate max-w-[170px] hover:text-[#1e1b19] transition-colors font-sans">
+                          <span className="truncate max-w-[170px] hover:text-on-surface transition-colors font-sans">
                             {m.email}
                           </span>
                           <button
@@ -354,8 +345,8 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                             }
                             className={`w-5 h-5 rounded flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                               copiedId === `email-${m.id}`
-                                ? 'text-[#486b52]'
-                                : 'text-[#8a726a] hover:text-[#b85028] hover:bg-[#faf2ee]'
+                                ? 'text-brand-secondary'
+                                : 'text-outline hover:text-primary-container hover:bg-surface-container-low'
                             }`}
                           >
                             {copiedId === `email-${m.id}` ? (
@@ -383,7 +374,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                         onClick={() =>
                           setOpenMenuId(openMenuId === m.id ? null : m.id)
                         }
-                        className="w-7 h-7 rounded-md text-[#8a726a] hover:text-[#b85028] hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
+                        className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
                         title={t('common:actions', 'Actions')}
                       >
                         <DotsThreeVertical size={16} weight="bold" />
@@ -395,7 +386,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                             openUpwards
                               ? 'bottom-full mb-1.5 origin-bottom-right'
                               : 'top-full mt-1 origin-top-right'
-                          } w-48 bg-white rounded-xl border border-[#e8e1dd] shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
+                          } w-48 bg-white rounded-xl border border-surface-container-highest shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
                         >
                           {/* View Profile */}
                           <button
@@ -404,9 +395,9 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                               setOpenMenuId(null);
                               onViewMember(m.id);
                             }}
-                            className="w-full px-3 py-2 text-left text-xs text-[#1e1b19] hover:bg-[#faf2ee] flex items-center gap-2 font-medium cursor-pointer"
+                            className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                           >
-                            <Eye size={15} className="text-[#8a726a]" />
+                            <Eye size={15} className="text-outline" />
                             <span>
                               {t('members:table.viewProfile', 'View Profile')}
                             </span>
@@ -421,11 +412,11 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                                   setOpenMenuId(null);
                                   onEditMember(m);
                                 }}
-                                className="w-full px-3 py-2 text-left text-xs text-[#1e1b19] hover:bg-[#faf2ee] flex items-center gap-2 font-medium cursor-pointer"
+                                className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                               >
                                 <PencilSimple
                                   size={15}
-                                  className="text-[#8a726a]"
+                                  className="text-outline"
                                 />
                                 <span>
                                   {t('members:table.editRecord', 'Edit Member')}
@@ -439,9 +430,9 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                                   setOpenMenuId(null);
                                   onManageAccess(m);
                                 }}
-                                className="w-full px-3 py-2 text-left text-xs text-[#1e1b19] hover:bg-[#faf2ee] flex items-center gap-2 font-medium cursor-pointer"
+                                className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                               >
-                                <Key size={15} className="text-[#8a726a]" />
+                                <Key size={15} className="text-outline" />
                                 <span>
                                   {t(
                                     'members:table.manageAccess',
@@ -453,19 +444,16 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                               {/* Deactivate Member */}
                               {isCurrentUserAp && onDeleteMember && (
                                 <>
-                                  <div className="my-1 border-t border-[#f4ece9]" />
+                                  <div className="my-1 border-t border-surface-container" />
                                   <button
                                     type="button"
                                     onClick={() => {
                                       setOpenMenuId(null);
                                       onDeleteMember(m);
                                     }}
-                                    className="w-full px-3 py-2 text-left text-xs text-[#ba1a1a] hover:bg-[#fff0ee] flex items-center gap-2 font-medium cursor-pointer"
+                                    className="w-full px-3 py-2 text-left text-xs text-error hover:bg-[#fff0ee] flex items-center gap-2 font-medium cursor-pointer"
                                   >
-                                    <Trash
-                                      size={15}
-                                      className="text-[#ba1a1a]"
-                                    />
+                                    <Trash size={15} className="text-error" />
                                     <span>
                                       {t(
                                         'members:table.deactivateMember',
@@ -490,7 +478,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
 
       {/* Pagination Footer */}
       {totalPages > 1 && (
-        <div className="p-4 bg-[#faf2ee] border-t border-[#e8e1dd] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#8a726a]">
+        <div className="p-4 bg-surface-container-low border-t border-surface-container-highest flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-outline">
           <div>
             {t('common:showingMembers', { count: members.length, total }) ||
               `Showing ${members.length} of ${total} registered members`}

@@ -195,7 +195,7 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
           className="flex flex-col items-center gap-1.5 group cursor-pointer"
           title="Communiquer avec la communauté"
         >
-          <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 group-hover:text-[#25D366] transition-all shadow-2xs">
+          <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 group-hover:text-whatsapp transition-all shadow-2xs">
             <WhatsappLogo size={19} weight="duotone" />
           </div>
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">

@@ -1,6 +1,7 @@
 import type { IOperationalAlerts } from '@jrs/shared';
 import { CaretDown, TrendUp } from '@phosphor-icons/react';
 import type React from 'react';
+import { chartColors, colors } from '../../../constants/colors';
 
 interface OperationalHealthGaugeCardProps {
   alerts: IOperationalAlerts;
@@ -59,7 +60,7 @@ export const OperationalHealthGaugeCard: React.FC<
           <path
             d="M 15 75 A 50 50 0 0 1 125 75"
             fill="none"
-            stroke="#f1f5f9"
+            stroke={colors.neutralTrack}
             strokeWidth={strokeWidth}
             strokeLinecap="round"
           />
@@ -84,9 +85,9 @@ export const OperationalHealthGaugeCard: React.FC<
               x2="100%"
               y2="0%"
             >
-              <stop offset="0%" stopColor="#84cc16" />
-              <stop offset="50%" stopColor="#70C044" />
-              <stop offset="100%" stopColor="#16a34a" />
+              <stop offset="0%" stopColor={chartColors.lime} />
+              <stop offset="50%" stopColor={chartColors.green} />
+              <stop offset="100%" stopColor={chartColors.greenDark} />
             </linearGradient>
           </defs>
         </svg>

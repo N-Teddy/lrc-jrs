@@ -9,6 +9,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PeriodMode } from '../constants/enums';
 
 export interface DatePeriodFilterProps {
   year: number | undefined;
@@ -20,8 +21,6 @@ export interface DatePeriodFilterProps {
   placeholder?: string;
   align?: 'left' | 'right';
 }
-
-type PeriodMode = 'all' | 'year' | 'month';
 
 export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
   year,
@@ -87,13 +86,13 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
 
   // Determine current active mode
   const currentMode: PeriodMode = useMemo(() => {
-    if (month !== undefined && year !== undefined) return 'month';
-    if (year !== undefined) return 'year';
-    return 'all';
+    if (month !== undefined && year !== undefined) return PeriodMode.Month;
+    if (year !== undefined) return PeriodMode.Year;
+    return PeriodMode.All;
   }, [year, month]);
 
   const [activeTab, setActiveTab] = useState<PeriodMode>(
-    currentMode === 'all' ? 'month' : currentMode,
+    currentMode === PeriodMode.All ? PeriodMode.Month : currentMode,
   );
 
   // Close on outside click
@@ -174,7 +173,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
   const handleClear = (e?: React.MouseEvent) => {
     e?.stopPropagation();
     onPeriodChange(undefined, undefined);
-    setActiveTab('month');
+    setActiveTab(PeriodMode.Month);
     setIsOpen(false);
   };
 
@@ -215,8 +214,8 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
       <div
         className={`flex items-center justify-between rounded-md border transition-all select-none font-medium ${sizeClasses} ${
           isFiltered
-            ? 'bg-[#fff5f2] border-[#b85028]/40 text-[#b85028] shadow-2xs font-semibold'
-            : 'bg-[#faf2ee] hover:bg-[#f4ece9] border-[#e8e1dd] text-[#1e1b19]'
+            ? 'bg-[#fff5f2] border-primary-container/40 text-primary-container shadow-2xs font-semibold'
+            : 'bg-surface-container-low hover:bg-surface-container border-surface-container-highest text-on-surface'
         }`}
       >
         <button
@@ -230,7 +229,9 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
             size={16}
             weight={isFiltered ? 'fill' : 'bold'}
             className={
-              isFiltered ? 'text-[#b85028] shrink-0' : 'text-[#8a726a] shrink-0'
+              isFiltered
+                ? 'text-primary-container shrink-0'
+                : 'text-outline shrink-0'
             }
           />
           <span className="truncate max-w-[125px] sm:max-w-[170px]">
@@ -244,7 +245,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
               type="button"
               onClick={handleClear}
               title="Clear period filter"
-              className="w-4 h-4 rounded-full hover:bg-[#b85028]/15 flex items-center justify-center text-[#b85028] cursor-pointer"
+              className="w-4 h-4 rounded-full hover:bg-primary-container/15 flex items-center justify-center text-primary-container cursor-pointer"
             >
               <X size={11} weight="bold" />
             </button>
@@ -254,7 +255,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
             onClick={handleToggle}
             tabIndex={-1}
             aria-hidden="true"
-            className="flex items-center justify-center cursor-pointer text-[#8a726a] focus:outline-hidden"
+            className="flex items-center justify-center cursor-pointer text-outline focus:outline-hidden"
           >
             <CaretDown
               size={13}
@@ -274,28 +275,28 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
             computedAlign === 'right'
               ? 'right-0 left-auto'
               : 'left-0 right-auto'
-          } top-full mt-1.5 z-50 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-md border border-[#e8e1dd] shadow-xl p-3.5 flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-100`}
+          } top-full mt-1.5 z-50 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-md border border-surface-container-highest shadow-xl p-3.5 flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-100`}
         >
           {/* Header Segmented Control */}
-          <div className="grid grid-cols-3 p-1 bg-[#faf2ee] rounded-md border border-[#e8e1dd]/80 text-[11px] font-bold">
+          <div className="grid grid-cols-3 p-1 bg-surface-container-low rounded-md border border-surface-container-highest/80 text-[11px] font-bold">
             <button
               type="button"
-              onClick={() => setActiveTab('month')}
+              onClick={() => setActiveTab(PeriodMode.Month)}
               className={`py-1.5 px-2 rounded-md transition-all cursor-pointer text-center ${
-                activeTab === 'month'
-                  ? 'bg-white text-[#b85028] shadow-2xs font-extrabold'
-                  : 'text-[#8a726a] hover:text-[#1e1b19]'
+                activeTab === PeriodMode.Month
+                  ? 'bg-white text-primary-container shadow-2xs font-extrabold'
+                  : 'text-outline hover:text-on-surface'
               }`}
             >
               Month
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('year')}
+              onClick={() => setActiveTab(PeriodMode.Year)}
               className={`py-1.5 px-2 rounded-md transition-all cursor-pointer text-center ${
-                activeTab === 'year'
-                  ? 'bg-white text-[#b85028] shadow-2xs font-extrabold'
-                  : 'text-[#8a726a] hover:text-[#1e1b19]'
+                activeTab === PeriodMode.Year
+                  ? 'bg-white text-primary-container shadow-2xs font-extrabold'
+                  : 'text-outline hover:text-on-surface'
               }`}
             >
               Year
@@ -305,8 +306,8 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
               onClick={handleClear}
               className={`py-1.5 px-2 rounded-md transition-all cursor-pointer text-center ${
                 !isFiltered
-                  ? 'bg-white text-[#b85028] shadow-2xs font-extrabold'
-                  : 'text-[#8a726a] hover:text-[#1e1b19]'
+                  ? 'bg-white text-primary-container shadow-2xs font-extrabold'
+                  : 'text-outline hover:text-on-surface'
               }`}
             >
               All Time
@@ -314,30 +315,30 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
           </div>
 
           {/* TAB 1: Month Selection with Year Stepper */}
-          {activeTab === 'month' && (
+          {activeTab === PeriodMode.Month && (
             <div className="flex flex-col gap-2.5">
               {/* Year Navigator */}
-              <div className="flex items-center justify-between px-1 py-1 rounded-md bg-[#fdfbf9] border border-[#e8e1dd]/60">
+              <div className="flex items-center justify-between px-1 py-1 rounded-md bg-[#fdfbf9] border border-surface-container-highest/60">
                 <button
                   type="button"
                   onClick={handlePrevYear}
-                  className="w-7 h-7 rounded-md hover:bg-[#faf2ee] text-[#8a726a] hover:text-[#1e1b19] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface flex items-center justify-center transition-colors cursor-pointer"
                   title="Previous year"
                 >
                   <CaretLeft size={14} weight="bold" />
                 </button>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-extrabold text-[#1e1b19]">
+                  <span className="text-xs font-extrabold text-on-surface">
                     {viewYear}
                   </span>
                   {year === viewYear && month !== undefined && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#b85028]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={handleNextYear}
-                  className="w-7 h-7 rounded-md hover:bg-[#faf2ee] text-[#8a726a] hover:text-[#1e1b19] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface flex items-center justify-center transition-colors cursor-pointer"
                   title="Next year"
                 >
                   <CaretRight size={14} weight="bold" />
@@ -355,8 +356,8 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                       onClick={() => handleSelectMonth(m.monthNum)}
                       className={`h-8 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center justify-center ${
                         isSelected
-                          ? 'bg-[#b85028] text-white shadow-xs font-bold'
-                          : 'bg-[#faf2ee]/70 hover:bg-[#faf2ee] text-[#57423b] hover:text-[#1e1b19] border border-transparent hover:border-[#e8e1dd]'
+                          ? 'bg-primary-container text-white shadow-xs font-bold'
+                          : 'bg-surface-container-low/70 hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface border border-transparent hover:border-surface-container-highest'
                       }`}
                     >
                       {m.short}
@@ -368,9 +369,9 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
           )}
 
           {/* TAB 2: Full Year Selection */}
-          {activeTab === 'year' && (
+          {activeTab === PeriodMode.Year && (
             <div className="flex flex-col gap-2">
-              <span className="text-[11px] font-semibold text-[#8a726a] px-1">
+              <span className="text-[11px] font-semibold text-outline px-1">
                 {t('activities:filters.selectProgramYear', {
                   defaultValue: 'Select an entire program year:',
                 })}
@@ -385,8 +386,8 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                       onClick={() => handleSelectYearOnly(y)}
                       className={`py-2 px-3 rounded-md border text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
                         isSelected
-                          ? 'bg-[#fff5f2] border-[#b85028] text-[#b85028] shadow-2xs'
-                          : 'bg-[#faf2ee] hover:bg-[#f4ece9] border-[#e8e1dd] text-[#1e1b19]'
+                          ? 'bg-[#fff5f2] border-primary-container text-primary-container shadow-2xs'
+                          : 'bg-surface-container-low hover:bg-surface-container border-surface-container-highest text-on-surface'
                       }`}
                     >
                       <span>{y}</span>
@@ -394,10 +395,10 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                         <Check
                           size={14}
                           weight="bold"
-                          className="text-[#b85028]"
+                          className="text-primary-container"
                         />
                       ) : (
-                        <span className="text-[10px] font-normal text-[#8a726a]">
+                        <span className="text-[10px] font-normal text-outline">
                           All
                         </span>
                       )}
@@ -409,15 +410,15 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
           )}
 
           {/* Quick Footer / Reset */}
-          <div className="flex items-center justify-between pt-2 border-t border-[#f4ece9] text-[11px]">
+          <div className="flex items-center justify-between pt-2 border-t border-surface-container text-[11px]">
             <button
               type="button"
               onClick={handleClear}
-              className="text-[#8a726a] hover:text-[#b85028] font-semibold transition-colors cursor-pointer"
+              className="text-outline hover:text-primary-container font-semibold transition-colors cursor-pointer"
             >
               Reset to All
             </button>
-            <span className="text-[#8a726a] text-[10px]">
+            <span className="text-outline text-[10px]">
               {isFiltered ? 'Filter active' : 'Showing all time'}
             </span>
           </div>

@@ -9,6 +9,7 @@ import {
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { UserAvatar } from '../../../components/UserAvatar';
+import { chartColors, colors } from '../../../constants/colors';
 
 interface BirthdayCelebrationOverlayProps {
   celebrants: IUpcomingBirthday[];
@@ -18,26 +19,26 @@ interface BirthdayCelebrationOverlayProps {
 }
 
 const BALLOON_COLORS = [
-  '#b85028', // Brand Terracotta
-  '#2e7d32', // Forest Green
-  '#e65100', // Deep Orange
-  '#f59e0b', // Golden Amber
-  '#7c3aed', // Festive Purple
-  '#0284c7', // Sky Blue
-  '#db2777', // Rose Pink
-  '#10b981', // Emerald
+  colors.primary, // Brand Terracotta
+  chartColors.forest, // Forest Green
+  chartColors.deepOrange, // Deep Orange
+  chartColors.amber, // Golden Amber
+  chartColors.purple, // Festive Purple
+  chartColors.sky, // Sky Blue
+  chartColors.rose, // Rose Pink
+  chartColors.emerald, // Emerald
 ];
 
 const CONFETTI_COLORS = [
-  '#b85028',
-  '#f59e0b',
-  '#2e7d32',
-  '#7c3aed',
-  '#0284c7',
-  '#ef4444',
-  '#10b981',
-  '#ec4899',
-  '#f97316',
+  colors.primary,
+  chartColors.amber,
+  chartColors.forest,
+  chartColors.purple,
+  chartColors.sky,
+  chartColors.red,
+  chartColors.emerald,
+  chartColors.pink,
+  chartColors.orange,
 ];
 
 export const BirthdayCelebrationOverlay: React.FC<
@@ -128,7 +129,7 @@ export const BirthdayCelebrationOverlay: React.FC<
     <div className="fixed inset-0 z-50 pointer-events-auto overflow-hidden select-none animate-in fade-in duration-300">
       {/* Subtle celebratory dark backdrop */}
       <div
-        className="absolute inset-0 bg-[#1e1b19]/40 backdrop-blur-[2px] transition-opacity"
+        className="absolute inset-0 bg-on-surface/40 backdrop-blur-[2px] transition-opacity"
         onClick={onClose}
       />
 
@@ -207,14 +208,14 @@ export const BirthdayCelebrationOverlay: React.FC<
 
       {/* Android Celebration Banner Card (Centered / Lower Third) */}
       <div className="absolute inset-x-4 bottom-8 sm:bottom-12 flex justify-center pointer-events-none">
-        <div className="pointer-events-auto w-full max-w-lg bg-white/95 backdrop-blur-md rounded-2xl border-2 border-[#b85028]/25 shadow-2xl p-5 sm:p-6 flex flex-col gap-4 animate-in slide-in-from-bottom-8 duration-500">
+        <div className="pointer-events-auto w-full max-w-lg bg-white/95 backdrop-blur-md rounded-2xl border-2 border-primary-container/25 shadow-2xl p-5 sm:p-6 flex flex-col gap-4 animate-in slide-in-from-bottom-8 duration-500">
           {/* Top Bar with Badges and Close Button */}
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fff2ee] text-[#b85028] text-xs font-bold border border-[#ffdbcf] shadow-2xs">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-on-primary-container text-primary-container text-xs font-bold border border-peach-container shadow-2xs">
               <Sparkle
                 size={14}
                 weight="fill"
-                className="animate-spin text-[#b85028]"
+                className="animate-spin text-primary-container"
               />
               <span>
                 {isSelfCelebrant
@@ -227,7 +228,7 @@ export const BirthdayCelebrationOverlay: React.FC<
               <button
                 type="button"
                 onClick={handleReplay}
-                className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-[#57423b] hover:text-[#b85028] hover:bg-[#faf2ee] transition-colors flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors flex items-center gap-1 cursor-pointer"
                 title="Rejouer l'animation de fête"
               >
                 <Confetti size={14} weight="bold" />
@@ -236,7 +237,7 @@ export const BirthdayCelebrationOverlay: React.FC<
               <button
                 type="button"
                 onClick={onClose}
-                className="w-7 h-7 rounded-lg text-[#8a726a] hover:text-[#1e1b19] hover:bg-[#faf2ee] flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container-low flex items-center justify-center transition-colors cursor-pointer"
                 title="Fermer"
               >
                 <X size={16} weight="bold" />
@@ -251,36 +252,36 @@ export const BirthdayCelebrationOverlay: React.FC<
                 avatarUrl={primaryCelebrant.avatarUrl}
                 name={primaryCelebrant.fullName}
                 size="lg"
-                className="ring-4 ring-[#b85028]/20 shadow-sm"
+                className="ring-4 ring-primary-container/20 shadow-sm"
               />
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#b85028] text-white flex items-center justify-center shadow-xs border-2 border-white">
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary-container text-white flex items-center justify-center shadow-xs border-2 border-white">
                 <Cake size={13} weight="fill" />
               </div>
             </div>
 
             <div className="flex flex-col min-w-0 flex-1">
-              <h3 className="font-extrabold text-base sm:text-lg text-[#1e1b19] truncate leading-tight">
+              <h3 className="font-extrabold text-base sm:text-lg text-on-surface truncate leading-tight">
                 {isSelfCelebrant
                   ? `Joyeux Anniversaire, ${primaryCelebrant.fullName} !`
                   : `C'est l'anniversaire de ${primaryCelebrant.fullName} !`}
               </h3>
-              <p className="text-xs text-[#57423b] mt-0.5 font-medium">
+              <p className="text-xs text-on-surface-variant mt-0.5 font-medium">
                 {primaryCelebrant.ageTurning > 0 ? (
-                  <span className="font-bold text-[#b85028]">
+                  <span className="font-bold text-primary-container">
                     {primaryCelebrant.ageTurning} ans aujourd'hui ! 🎈
                   </span>
                 ) : (
                   <span>Une nouvelle année célébrée dans la joie !</span>
                 )}
                 {primaryCelebrant.homeTownName && (
-                  <span className="text-[#8a726a]">
+                  <span className="text-outline">
                     {' '}
                     • Pôle {primaryCelebrant.homeTownName}
                   </span>
                 )}
               </p>
               {hasMultiple && (
-                <p className="text-[11px] text-[#486b52] font-bold mt-1">
+                <p className="text-[11px] text-brand-secondary font-bold mt-1">
                   + {celebrants.length - 1} autre(s) membre(s) fêtent leur
                   anniversaire aujourd'hui !
                 </p>
@@ -289,18 +290,18 @@ export const BirthdayCelebrationOverlay: React.FC<
           </div>
 
           {/* Motivational Quote / Warm Greeting */}
-          <div className="bg-[#faf2ee] rounded-sm p-3 border border-[#e8e1dd] text-xs text-[#57423b] leading-relaxed italic">
+          <div className="bg-surface-container-low rounded-sm p-3 border border-surface-container-highest text-xs text-on-surface-variant leading-relaxed italic">
             {isSelfCelebrant
               ? 'Toute la communauté JRS vous remercie pour votre engagement et vous souhaite une année féconde, rayonnante et remplie de succès !'
               : `N'hésitez pas à lui souhaiter une merveilleuse journée et à lui témoigner la bienveillance de la jeunesse de ${primaryCelebrant.homeTownName || 'la communauté'} !`}
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-2.5 pt-1 border-t border-[#f4ece9]">
+          <div className="flex items-center justify-end gap-2.5 pt-1 border-t border-surface-container">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-sm bg-white border border-[#e8e1dd] text-[#57423b] font-bold text-xs hover:bg-[#faf2ee] transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-sm bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low transition-colors cursor-pointer"
             >
               Plus tard
             </button>
@@ -310,7 +311,7 @@ export const BirthdayCelebrationOverlay: React.FC<
                 href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="px-4 py-2 rounded-sm bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 rounded-sm bg-whatsapp hover:bg-[#20bd5a] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <WhatsappLogo size={16} weight="fill" />
                 <span>Souhaiter sur WhatsApp</span>

@@ -84,7 +84,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
       <button
         type="button"
         onClick={onToggle}
-        className="w-6 h-6 rounded-md hover:bg-[#eddcd5] text-[#8a726a] hover:text-[#b85028] flex items-center justify-center transition-colors cursor-pointer"
+        className="w-6 h-6 rounded-md hover:bg-[#eddcd5] text-outline hover:text-primary-container flex items-center justify-center transition-colors cursor-pointer"
         aria-label="Activity Actions"
       >
         <DotsThreeVertical size={16} weight="bold" />
@@ -96,7 +96,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
             openUpwards
               ? 'bottom-full mb-1.5 origin-bottom-right'
               : 'top-full mt-1 origin-top-right'
-          } w-max min-w-[200px] whitespace-nowrap bg-white rounded-xl border border-[#e8e1dd] shadow-xl py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
+          } w-max min-w-[200px] whitespace-nowrap bg-white rounded-xl border border-surface-container-highest shadow-xl py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
           onMouseLeave={onClose}
         >
           {/* Activity Details Action */}
@@ -106,9 +106,9 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
               onClose();
               onViewDetails(activity);
             }}
-            className="w-full px-3 py-1.5 text-left text-xs text-[#1e1b19] hover:bg-[#faf2ee] flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
+            className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
           >
-            <Eye size={14} weight="bold" className="text-[#b85028]" />
+            <Eye size={14} weight="bold" className="text-primary-container" />
             <span>{t('activities:card.details', 'Details')}</span>
           </button>
 
@@ -119,7 +119,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
                 onClose();
                 onEditActivity(activity);
               }}
-              className="w-full px-3 py-1.5 text-left text-xs text-[#1e1b19] hover:bg-[#faf2ee] flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
+              className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
             >
               <PencilSimple size={14} weight="bold" />
               <span>
@@ -138,7 +138,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
                   onClose();
                   onCancelActivity(activity);
                 }}
-                className="w-full px-3 py-1.5 text-left text-xs text-[#ba1a1a] hover:bg-[#ffdad6] flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
+                className="w-full px-3 py-1.5 text-left text-xs text-error hover:bg-error-container flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
               >
                 <XCircle size={14} weight="bold" />
                 <span>
@@ -154,7 +154,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
                 onClose();
                 onUndoCancelActivity(activity);
               }}
-              className="w-full px-3 py-1.5 text-left text-xs text-[#486b52] hover:bg-[#edf3ee] flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
+              className="w-full px-3 py-1.5 text-left text-xs text-brand-secondary hover:bg-brand-secondary-subtle flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
             >
               <ArrowCounterClockwise size={14} weight="bold" />
               <span>
@@ -169,7 +169,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
               onClose();
               onViewHistory(activity);
             }}
-            className="w-full px-3 py-1.5 text-left text-xs text-[#1e1b19] hover:bg-[#faf2ee] flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
+            className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
           >
             <ClockCounterClockwise size={14} weight="bold" />
             <span>
@@ -190,7 +190,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
                   onClose();
                   onDeleteActivity(activity);
                 }}
-                className="w-full px-3 py-1.5 text-left text-xs text-[#ba1a1a] hover:bg-[#ffdad6] flex items-center gap-2 font-semibold cursor-pointer border-t border-[#f4ece9] mt-0.5 whitespace-nowrap"
+                className="w-full px-3 py-1.5 text-left text-xs text-error hover:bg-error-container flex items-center gap-2 font-semibold cursor-pointer border-t border-surface-container mt-0.5 whitespace-nowrap"
               >
                 <Trash size={14} weight="bold" />
                 <span>{t('activities:actions.delete')}</span>

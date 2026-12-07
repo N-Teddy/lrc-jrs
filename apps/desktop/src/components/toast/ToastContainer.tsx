@@ -31,26 +31,26 @@ const TOAST_CONFIG: Record<
 > = {
   success: {
     bg: 'bg-white',
-    border: 'border-[#c2e9ca]',
+    border: 'border-secondary-container',
     glow: 'shadow-[0_10px_25px_-5px_rgba(30,27,25,0.08),0_4px_10px_rgba(30,27,25,0.04)]',
-    progressBar: 'bg-[#486b52]',
-    badgeBg: 'bg-[#edf3ee] border-[#c2e9ca]',
-    badgeText: 'text-[#2c4e37]',
+    progressBar: 'bg-brand-secondary',
+    badgeBg: 'bg-brand-secondary-subtle border-secondary-container',
+    badgeText: 'text-success-text',
     badgeKey: 'common:toast.successTitle',
     badgeDefault: 'Awesome!',
-    iconColor: 'text-[#486b52]',
+    iconColor: 'text-brand-secondary',
     Icon: CheckCircle,
   },
   error: {
     bg: 'bg-white',
-    border: 'border-[#ffdad6]',
+    border: 'border-error-container',
     glow: 'shadow-[0_10px_25px_-5px_rgba(30,27,25,0.08),0_4px_10px_rgba(30,27,25,0.04)]',
-    progressBar: 'bg-[#ba1a1a]',
-    badgeBg: 'bg-[#fff2ee] border-[#ffdad6]',
-    badgeText: 'text-[#ba1a1a]',
+    progressBar: 'bg-error',
+    badgeBg: 'bg-on-primary-container border-error-container',
+    badgeText: 'text-error',
     badgeKey: 'common:toast.errorTitle',
     badgeDefault: 'Error',
-    iconColor: 'text-[#ba1a1a]',
+    iconColor: 'text-error',
     Icon: WarningCircle,
   },
   warning: {
@@ -67,14 +67,14 @@ const TOAST_CONFIG: Record<
   },
   info: {
     bg: 'bg-white',
-    border: 'border-[#ffd8cb]',
+    border: 'border-peach-subtle',
     glow: 'shadow-[0_10px_25px_-5px_rgba(30,27,25,0.08),0_4px_10px_rgba(30,27,25,0.04)]',
-    progressBar: 'bg-[#b85028]',
-    badgeBg: 'bg-[#fff5f0] border-[#ffd8cb]',
-    badgeText: 'text-[#b85028]',
+    progressBar: 'bg-primary-container',
+    badgeBg: 'bg-[#fff5f0] border-peach-subtle',
+    badgeText: 'text-primary-container',
     badgeKey: 'common:toast.infoTitle',
     badgeDefault: 'Notice',
-    iconColor: 'text-[#b85028]',
+    iconColor: 'text-primary-container',
     Icon: Info,
   },
 };
@@ -201,7 +201,7 @@ export const ToastItemComponent: React.FC<{
             </span>
           </div>
 
-          <p className="text-xs font-medium text-[#1e1b19] leading-relaxed break-words">
+          <p className="text-xs font-medium text-on-surface leading-relaxed break-words">
             {resolvedMessage}
           </p>
 
@@ -212,7 +212,7 @@ export const ToastItemComponent: React.FC<{
                 item.action?.onClick();
                 onDismiss(item.id);
               }}
-              className="mt-2 inline-flex items-center text-xs font-bold text-[#b85028] hover:text-[#963711] hover:underline cursor-pointer transition-colors"
+              className="mt-2 inline-flex items-center text-xs font-bold text-primary-container hover:text-[#963711] hover:underline cursor-pointer transition-colors"
             >
               {item.action.label}
             </button>
@@ -223,7 +223,7 @@ export const ToastItemComponent: React.FC<{
         <button
           type="button"
           onClick={() => onDismiss(item.id)}
-          className="shrink-0 p-1 rounded-sm text-[#8a726a] hover:text-[#1e1b19] hover:bg-[#faf2ee] transition-colors cursor-pointer"
+          className="shrink-0 p-1 rounded-sm text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
           aria-label={t('common:toast.dismiss', 'Dismiss notification')}
         >
           <X size={15} weight="bold" />

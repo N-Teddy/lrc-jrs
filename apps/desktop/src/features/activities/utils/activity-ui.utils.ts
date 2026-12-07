@@ -37,65 +37,65 @@ export function getActivityTypeConfig(
     case ActivityType.MONTHLY_MEETING:
       return {
         label: t ? t('activities:types.MONTHLY_MEETING') : 'Monthly Meeting',
-        badgeBg: 'bg-[#ffdbcf]/50',
-        badgeText: 'text-[#812901]',
-        badgeBorder: 'border-[#ffb59c]/50',
+        badgeBg: 'bg-peach-container/50',
+        badgeText: 'text-on-peach-container',
+        badgeBorder: 'border-peach-border-strong/50',
         icon: CalendarBlank,
       };
     case ActivityType.SERVICE:
       return {
         label: t ? t('activities:types.SERVICE') : 'Service',
-        badgeBg: 'bg-[#edf3ee]',
-        badgeText: 'text-[#486b52]',
-        badgeBorder: 'border-[#c2e9ca]',
+        badgeBg: 'bg-brand-secondary-subtle',
+        badgeText: 'text-brand-secondary',
+        badgeBorder: 'border-secondary-container',
         icon: HandHeart,
       };
     case ActivityType.CONFERENCE:
       return {
         label: t ? t('activities:types.CONFERENCE') : 'Conference',
-        badgeBg: 'bg-[#faf2ee]',
-        badgeText: 'text-[#b85028]',
-        badgeBorder: 'border-[#e8e1dd]',
+        badgeBg: 'bg-surface-container-low',
+        badgeText: 'text-primary-container',
+        badgeBorder: 'border-surface-container-highest',
         icon: GraduationCap,
       };
     case ActivityType.RECREATIONAL:
       return {
         label: t ? t('activities:types.RECREATIONAL') : 'Recreational',
-        badgeBg: 'bg-[#f4ece9]',
-        badgeText: 'text-[#57423b]',
-        badgeBorder: 'border-[#e8e1dd]',
+        badgeBg: 'bg-surface-container',
+        badgeText: 'text-on-surface-variant',
+        badgeBorder: 'border-surface-container-highest',
         icon: Confetti,
       };
     case ActivityType.CAUSERIE:
       return {
         label: t ? t('activities:types.CAUSERIE') : 'Causerie',
-        badgeBg: 'bg-[#ffdad4]/40',
-        badgeText: 'text-[#9f2f23]',
-        badgeBorder: 'border-[#ffb4a8]/50',
+        badgeBg: 'bg-tertiary-fixed/40',
+        badgeText: 'text-tertiary',
+        badgeBorder: 'border-peach-border/50',
         icon: ChatCircleText,
       };
     case ActivityType.JPO:
       return {
         label: t ? t('activities:types.JPO') : 'JPO (Portes Ouvertes)',
-        badgeBg: 'bg-[#faf2ee]',
-        badgeText: 'text-[#1e1b19]',
-        badgeBorder: 'border-[#e8e1dd]',
+        badgeBg: 'bg-surface-container-low',
+        badgeText: 'text-on-surface',
+        badgeBorder: 'border-surface-container-highest',
         icon: Megaphone,
       };
     case ActivityType.AG:
       return {
         label: t ? t('activities:types.AG') : 'Assemblée Générale (AG)',
-        badgeBg: 'bg-[#ffdad4]/60',
+        badgeBg: 'bg-tertiary-fixed/60',
         badgeText: 'text-[#8c1d18]',
-        badgeBorder: 'border-[#ffb4a8]',
+        badgeBorder: 'border-peach-border',
         icon: UsersThree,
       };
     default:
       return {
         label: type,
-        badgeBg: 'bg-[#faf2ee]',
-        badgeText: 'text-[#57423b]',
-        badgeBorder: 'border-[#e8e1dd]',
+        badgeBg: 'bg-surface-container-low',
+        badgeText: 'text-on-surface-variant',
+        badgeBorder: 'border-surface-container-highest',
         icon: Clock,
       };
   }
@@ -109,43 +109,43 @@ export function getActivityStatusConfig(
     case ActivityStatus.SCHEDULED:
       return {
         label: t ? t('activities:statuses.SCHEDULED') : 'Scheduled',
-        badgeBg: 'bg-[#faf2ee]',
-        badgeText: 'text-[#b85028]',
-        badgeBorder: 'border-[#ffdbcf]',
-        dotColor: 'bg-[#b85028]',
+        badgeBg: 'bg-surface-container-low',
+        badgeText: 'text-primary-container',
+        badgeBorder: 'border-peach-container',
+        dotColor: 'bg-primary-container',
       };
     case ActivityStatus.IN_PROGRESS:
       return {
         label: t ? t('activities:statuses.IN_PROGRESS') : 'In Progress / Live',
-        badgeBg: 'bg-[#edf3ee]',
-        badgeText: 'text-[#486b52]',
-        badgeBorder: 'border-[#c2e9ca]',
-        dotColor: 'bg-[#486b52]',
+        badgeBg: 'bg-brand-secondary-subtle',
+        badgeText: 'text-brand-secondary',
+        badgeBorder: 'border-secondary-container',
+        dotColor: 'bg-brand-secondary',
         isPulse: true,
       };
     case ActivityStatus.COMPLETED:
       return {
         label: t ? t('activities:statuses.COMPLETED') : 'Completed',
-        badgeBg: 'bg-[#edf3ee]',
-        badgeText: 'text-[#486b52]',
-        badgeBorder: 'border-[#c2e9ca]',
-        dotColor: 'bg-[#486b52]',
+        badgeBg: 'bg-brand-secondary-subtle',
+        badgeText: 'text-brand-secondary',
+        badgeBorder: 'border-secondary-container',
+        dotColor: 'bg-brand-secondary',
       };
     case ActivityStatus.CANCELLED:
       return {
         label: t ? t('activities:statuses.CANCELLED') : 'Cancelled',
-        badgeBg: 'bg-[#ffdad6]/50',
-        badgeText: 'text-[#ba1a1a]',
-        badgeBorder: 'border-[#ffb4a8]',
-        dotColor: 'bg-[#ba1a1a]',
+        badgeBg: 'bg-error-container/50',
+        badgeText: 'text-error',
+        badgeBorder: 'border-peach-border',
+        dotColor: 'bg-error',
       };
     default:
       return {
         label: status,
-        badgeBg: 'bg-[#faf2ee]',
-        badgeText: 'text-[#57423b]',
-        badgeBorder: 'border-[#e8e1dd]',
-        dotColor: 'bg-[#8a726a]',
+        badgeBg: 'bg-surface-container-low',
+        badgeText: 'text-on-surface-variant',
+        badgeBorder: 'border-surface-container-highest',
+        dotColor: 'bg-outline',
       };
   }
 }

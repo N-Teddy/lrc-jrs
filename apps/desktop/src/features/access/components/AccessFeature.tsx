@@ -10,12 +10,10 @@ import {
 import type { IUpdateMemberAccessDto, IUser, UserRole } from '@jrs/shared';
 import type React from 'react';
 import { useMemo, useState } from 'react';
+import { AccountStateFilter } from '../../../constants/enums';
 import { ManageAccessModal } from '../../members/components/ManageAccessModal';
 import { MemberDetailPage } from '../../members/components/MemberDetailPage';
-import {
-  AccessFilterToolbar,
-  type AccountStateFilter,
-} from './AccessFilterToolbar';
+import { AccessFilterToolbar } from './AccessFilterToolbar';
 import { AccessStatsOverview } from './AccessStatsOverview';
 import { AccountsDirectoryTable } from './AccountsDirectoryTable';
 import { BatchInviteModal } from './BatchInviteModal';
@@ -41,19 +39,23 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
   // Filters State
   const [search, setSearch] = useState('');
   const selectedTownId = activeTownId || null;
-  const [stateFilter, setStateFilter] = useState<AccountStateFilter>('ALL');
+  const [stateFilter, setStateFilter] = useState<AccountStateFilter>(
+    AccountStateFilter.All,
+  );
   const [roleFilter, setRoleFilter] = useState<string>('ALL');
   const [page, setPage] = useState(1);
   const limit = 10;
 
   const hasActiveFilters = Boolean(
-    search.trim() || roleFilter !== 'ALL' || stateFilter !== 'ALL',
+    search.trim() ||
+      roleFilter !== 'ALL' ||
+      stateFilter !== AccountStateFilter.All,
   );
 
   const handleClearFilters = () => {
     setSearch('');
     setRoleFilter('ALL');
-    setStateFilter('ALL');
+    setStateFilter(AccountStateFilter.All);
     setPage(1);
   };
 
@@ -110,13 +112,13 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
       const isRevoked = m.account?.isAccessRevoked ?? false;
       const isTemp = m.isTemporaryPassword ?? false;
 
-      if (stateFilter === 'ACTIVE') {
+      if (stateFilter === AccountStateFilter.Active) {
         return !isRevoked && !isTemp;
       }
-      if (stateFilter === 'PENDING') {
+      if (stateFilter === AccountStateFilter.Pending) {
         return !isRevoked && isTemp;
       }
-      if (stateFilter === 'REVOKED') {
+      if (stateFilter === AccountStateFilter.Revoked) {
         return isRevoked;
       }
       return true;
@@ -205,10 +207,10 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
       {/* 1. Header Hero Title Strip */}
       {showHeader && (
         <div className="flex flex-col gap-1">
-          <h1 className="text-xl sm:text-2xl font-black text-[#1e1b19] tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-black text-on-surface tracking-tight">
             {t('access:title') || 'Access & Accounts Command Center'}
           </h1>
-          <p className="text-xs sm:text-sm text-[#8a726a]">
+          <p className="text-xs sm:text-sm text-outline">
             {t('access:subtitle') ||
               'Manage member platform onboarding, temporary passwords, security freezes, and hub jurisdictions'}
           </p>

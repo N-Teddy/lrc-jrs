@@ -4,7 +4,7 @@ import {
   useTownContext,
   useTranslation,
 } from '@jrs/client-core';
-import type { IUser } from '@jrs/shared';
+import type { Gender, IUser } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
   ArrowsClockwise,
@@ -25,11 +25,12 @@ import type React from 'react';
 import { useMemo, useState } from 'react';
 import emptyIntakeSvg from '../../../assets/illustrations/empty-intake.svg';
 import { EmptyState, UserAvatar } from '../../../components';
+import { SortOrder } from '../../../constants/enums';
 import {
-  calculateAge,
   formatCameroonPhone,
   getCleanDigitsForWhatsApp,
-} from '../utils/member-ui.utils';
+} from '../../../shared/formatting';
+import { calculateAge } from '../utils/member-ui.utils';
 import { EditApproveIntakeModal } from './EditApproveIntakeModal';
 
 export interface IntakeReviewsTabProps {
@@ -57,10 +58,8 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
-  const [genderFilter, setGenderFilter] = useState<'ALL' | 'MALE' | 'FEMALE'>(
-    'ALL',
-  );
-  const [sortOrder, setSortOrder] = useState<'NEWEST' | 'OLDEST'>('NEWEST');
+  const [genderFilter, setGenderFilter] = useState<'ALL' | Gender>('ALL');
+  const [sortOrder, setSortOrder] = useState<SortOrder>(SortOrder.Newest);
 
   // Action State
   const [approvingMember, setApprovingMember] = useState<IUser | null>(null);
@@ -96,7 +95,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
     result.sort((a, b) => {
       const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-      return sortOrder === 'NEWEST' ? timeB - timeA : timeA - timeB;
+      return sortOrder === SortOrder.Newest ? timeB - timeA : timeA - timeB;
     });
 
     return result;
@@ -128,7 +127,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
     townId: string;
     phoneNumber: string;
     email?: string;
-    gender: 'MALE' | 'FEMALE';
+    gender: Gender;
     dateOfBirth: string;
     grantAppAccess: boolean;
     reviewNotes?: string;
@@ -207,24 +206,24 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
   return (
     <div className="w-full flex flex-col gap-5 animate-in fade-in duration-150">
       {/* 1. Review Queue Overview Hero Card */}
-      <div className="bg-gradient-to-r from-white via-white to-[#faf2ee] rounded-xl border border-[#e8e1dd] p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-gradient-to-r from-white via-white to-surface-container-low rounded-xl border border-surface-container-highest p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-[#fff2ee] border border-[#ffdbcf] flex items-center justify-center text-[#b85028] shrink-0 shadow-2xs">
+          <div className="w-12 h-12 rounded-xl bg-on-primary-container border border-peach-container flex items-center justify-center text-primary-container shrink-0 shadow-2xs">
             <UserCheck size={26} weight="duotone" />
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base font-bold text-[#1e1b19] tracking-tight">
+              <h2 className="text-base font-bold text-on-surface tracking-tight">
                 {t('members:intake.title', 'Member Self-Entry Review Queue')}
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#faf2ee] text-[#b85028] border border-[#e8e1dd]">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-surface-container-low text-primary-container border border-surface-container-highest">
                 {t('members:intake.awaitingVerification', {
                   count: pendingMembers.length,
                   defaultValue: `${pendingMembers.length} Awaiting Verification`,
                 })}
               </span>
             </div>
-            <p className="text-xs text-[#8a726a] max-w-2xl mt-0.5">
+            <p className="text-xs text-outline max-w-2xl mt-0.5">
               {t('members:intake.subtitle', {
                 town: activeTownName,
                 defaultValue: `Members who submitted their details via self-entry links for ${activeTownName}. Review their info and confirm them into the active community directory.`,
@@ -239,13 +238,17 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
             <button
               type="button"
               onClick={onOpenIntakeLinksModal}
-              className="h-9 px-3.5 rounded-md bg-[#faf2ee] hover:bg-[#f4ece9] text-[#57423b] border border-[#e8e1dd] text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="h-9 px-3.5 rounded-md bg-surface-container-low hover:bg-surface-container text-on-surface-variant border border-surface-container-highest text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
               title={t(
                 'members:intake.createLinkTitle',
                 'Create and manage member intake links',
               )}
             >
-              <Link size={15} weight="bold" className="text-[#b85028]" />
+              <Link
+                size={15}
+                weight="bold"
+                className="text-primary-container"
+              />
               <span>{t('members:intake.createLink', 'Create Link')}</span>
             </button>
           )}
@@ -254,13 +257,15 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
             type="button"
             onClick={() => refetch()}
             disabled={isLoading || isRefetching}
-            className="w-9 h-9 rounded-md bg-white hover:bg-[#faf2ee] border border-[#e8e1dd] text-[#8a726a] hover:text-[#1e1b19] flex items-center justify-center transition-all shadow-2xs cursor-pointer disabled:opacity-50"
+            className="w-9 h-9 rounded-md bg-white hover:bg-surface-container-low border border-surface-container-highest text-outline hover:text-on-surface flex items-center justify-center transition-all shadow-2xs cursor-pointer disabled:opacity-50"
             title="Refresh review submissions list"
           >
             <ArrowsClockwise
               size={16}
               weight="bold"
-              className={isRefetching ? 'animate-spin text-[#b85028]' : ''}
+              className={
+                isRefetching ? 'animate-spin text-primary-container' : ''
+              }
             />
           </button>
         </div>
@@ -268,7 +273,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
 
       {/* 2. Global Feedback / Action Error Notifications */}
       {actionError && (
-        <div className="p-4 rounded-xl bg-[#ffdad6] border border-[#ffb4a8] text-[#ba1a1a] text-xs font-semibold flex items-center justify-between gap-3 shadow-2xs animate-in fade-in duration-150">
+        <div className="p-4 rounded-xl bg-error-container border border-peach-border text-error text-xs font-semibold flex items-center justify-between gap-3 shadow-2xs animate-in fade-in duration-150">
           <div className="flex items-center gap-2.5">
             <Warning size={20} weight="fill" className="shrink-0" />
             <span>{actionError}</span>
@@ -276,7 +281,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
           <button
             type="button"
             onClick={() => setActionError(null)}
-            className="p-1 hover:bg-[#ffb4a8]/30 rounded text-[#ba1a1a] cursor-pointer"
+            className="p-1 hover:bg-peach-border/30 rounded text-error cursor-pointer"
           >
             <X size={15} />
           </button>
@@ -287,8 +292,8 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
         <div
           className={`p-4 rounded-xl border text-xs font-semibold flex items-center justify-between gap-3 shadow-2xs animate-in fade-in duration-150 ${
             feedbackMessage.type === 'success'
-              ? 'bg-[#c2e9ca]/30 border-[#a9d0b2] text-[#2c4e37]'
-              : 'bg-[#faf2ee] border-[#e8e1dd] text-[#57423b]'
+              ? 'bg-secondary-container/30 border-success-border text-success-text'
+              : 'bg-surface-container-low border-surface-container-highest text-on-surface-variant'
           }`}
         >
           <div className="flex items-center gap-2.5">
@@ -307,12 +312,12 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
 
       {/* 3. Filter & Search Toolbar (Only rendered when there are submissions to filter) */}
       {pendingMembers.length > 0 && (
-        <div className="bg-white rounded-xl border border-[#e8e1dd] shadow-xs p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Search Input */}
-          <div className="relative flex items-center gap-2.5 px-3.5 h-9 rounded-md bg-[#faf2ee] border border-[#e8e1dd] focus-within:ring-2 focus-within:ring-[#b85028]/20 focus-within:border-[#b85028] focus-within:bg-white transition-all w-full sm:w-80 md:w-96">
+          <div className="relative flex items-center gap-2.5 px-3.5 h-9 rounded-md bg-surface-container-low border border-surface-container-highest focus-within:ring-2 focus-within:ring-primary-container/20 focus-within:border-primary-container focus-within:bg-white transition-all w-full sm:w-80 md:w-96">
             <MagnifyingGlass
               size={16}
-              className="text-[#8a726a] shrink-0"
+              className="text-outline shrink-0"
               weight="bold"
             />
             <input
@@ -323,13 +328,13 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
                 'members:intake.searchPlaceholder',
                 'Search applicants by name, phone, or note...',
               )}
-              className="bg-transparent text-xs text-[#1e1b19] placeholder:text-[#8a726a] outline-none w-full pr-6"
+              className="bg-transparent text-xs text-on-surface placeholder:text-outline outline-none w-full pr-6"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 text-[#8a726a] hover:text-[#1e1b19] p-0.5 cursor-pointer"
+                className="absolute right-2 text-outline hover:text-on-surface p-0.5 cursor-pointer"
                 title="Clear search"
               >
                 <X size={14} weight="bold" />
@@ -340,14 +345,14 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
           {/* Gender & Sort Controls */}
           <div className="flex items-center gap-2 flex-wrap justify-between sm:justify-end">
             {/* Gender Filter Pills */}
-            <div className="flex items-center p-1 bg-[#faf2ee] rounded-md border border-[#e8e1dd] text-xs font-semibold text-[#8a726a]">
+            <div className="flex items-center p-1 bg-surface-container-low rounded-md border border-surface-container-highest text-xs font-semibold text-outline">
               <button
                 type="button"
                 onClick={() => setGenderFilter('ALL')}
                 className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
                   genderFilter === 'ALL'
-                    ? 'bg-white text-[#b85028] shadow-xs font-bold'
-                    : 'hover:text-[#1e1b19]'
+                    ? 'bg-white text-primary-container shadow-xs font-bold'
+                    : 'hover:text-on-surface'
                 }`}
               >
                 {t('members:intake.filterAll', 'All')}
@@ -357,8 +362,8 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
                 onClick={() => setGenderFilter('MALE')}
                 className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
                   genderFilter === 'MALE'
-                    ? 'bg-white text-[#b85028] shadow-xs font-bold'
-                    : 'hover:text-[#1e1b19]'
+                    ? 'bg-white text-primary-container shadow-xs font-bold'
+                    : 'hover:text-on-surface'
                 }`}
               >
                 {t('members:intake.filterMale', 'Male')}
@@ -368,8 +373,8 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
                 onClick={() => setGenderFilter('FEMALE')}
                 className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
                   genderFilter === 'FEMALE'
-                    ? 'bg-white text-[#b85028] shadow-xs font-bold'
-                    : 'hover:text-[#1e1b19]'
+                    ? 'bg-white text-primary-container shadow-xs font-bold'
+                    : 'hover:text-on-surface'
                 }`}
               >
                 {t('members:intake.filterFemale', 'Female')}
@@ -377,25 +382,25 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
             </div>
 
             {/* Sort Order Selector */}
-            <div className="flex items-center p-1 bg-[#faf2ee] rounded-md border border-[#e8e1dd] text-xs font-semibold text-[#8a726a]">
+            <div className="flex items-center p-1 bg-surface-container-low rounded-md border border-surface-container-highest text-xs font-semibold text-outline">
               <button
                 type="button"
-                onClick={() => setSortOrder('NEWEST')}
+                onClick={() => setSortOrder(SortOrder.Newest)}
                 className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
-                  sortOrder === 'NEWEST'
-                    ? 'bg-white text-[#b85028] shadow-xs font-bold'
-                    : 'hover:text-[#1e1b19]'
+                  sortOrder === SortOrder.Newest
+                    ? 'bg-white text-primary-container shadow-xs font-bold'
+                    : 'hover:text-on-surface'
                 }`}
               >
                 {t('members:intake.sortNewest', 'Newest')}
               </button>
               <button
                 type="button"
-                onClick={() => setSortOrder('OLDEST')}
+                onClick={() => setSortOrder(SortOrder.Oldest)}
                 className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
-                  sortOrder === 'OLDEST'
-                    ? 'bg-white text-[#b85028] shadow-xs font-bold'
-                    : 'hover:text-[#1e1b19]'
+                  sortOrder === SortOrder.Oldest
+                    ? 'bg-white text-primary-container shadow-xs font-bold'
+                    : 'hover:text-on-surface'
                 }`}
               >
                 {t('members:intake.sortOldest', 'Oldest')}
@@ -407,9 +412,9 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
 
       {/* 4. Submissions List View */}
       {isLoading ? (
-        <div className="py-16 text-center text-xs text-[#8a726a] flex flex-col items-center gap-3 bg-white rounded-xl border border-[#e8e1dd] p-8 shadow-xs">
-          <div className="w-7 h-7 border-2 border-[#b85028]/30 border-t-[#b85028] rounded-full animate-spin" />
-          <span className="font-semibold text-[#57423b]">
+        <div className="py-16 text-center text-xs text-outline flex flex-col items-center gap-3 bg-white rounded-xl border border-surface-container-highest p-8 shadow-xs">
+          <div className="w-7 h-7 border-2 border-primary-container/30 border-t-primary-container rounded-full animate-spin" />
+          <span className="font-semibold text-on-surface-variant">
             {t('members:intake.loading', 'Loading intake submissions...')}
           </span>
         </div>
@@ -478,7 +483,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
             return (
               <div
                 key={member.id}
-                className="p-5 rounded-xl border border-[#e8e1dd] bg-white shadow-2xs hover:border-[#b85028]/30 transition-all flex flex-col gap-3.5"
+                className="p-5 rounded-xl border border-surface-container-highest bg-white shadow-2xs hover:border-primary-container/30 transition-all flex flex-col gap-3.5"
               >
                 {/* Main Applicant Info & Action Buttons */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -492,14 +497,14 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
                     />
                     <div className="flex flex-col gap-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-bold text-[#1e1b19]">
+                        <span className="text-sm font-bold text-on-surface">
                           {member.fullName}
                         </span>
                         {canWrite && (
                           <button
                             type="button"
                             onClick={() => handleStartApprove(member)}
-                            className="p-1 rounded text-[#8a726a] hover:text-[#b85028] hover:bg-[#faf2ee] transition-colors cursor-pointer"
+                            className="p-1 rounded text-outline hover:text-primary-container hover:bg-surface-container-low transition-colors cursor-pointer"
                             title={t(
                               'members:intake.editCandidateDetails',
                               'Edit member self-entry details before approving',
@@ -509,10 +514,10 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
                             <PencilSimple size={13} weight="bold" />
                           </button>
                         )}
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#fff2ee] text-[#b85028] border border-[#ffdbcf]">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-on-primary-container text-primary-container border border-peach-container">
                           {t('members:intake.pendingReview', 'Pending Review')}
                         </span>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#faf2ee] text-[#57423b] border border-[#e8e1dd]">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
                           {member.gender === 'FEMALE'
                             ? t('members:intake.filterFemale', 'Female')
                             : t('members:intake.filterMale', 'Male')}
@@ -523,17 +528,17 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
                       </div>
 
                       {/* Contact & Date Demographics Strip */}
-                      <div className="flex items-center gap-3.5 text-xs text-[#8a726a] flex-wrap mt-0.5">
+                      <div className="flex items-center gap-3.5 text-xs text-outline flex-wrap mt-0.5">
                         {member.phoneNumber && (
-                          <div className="flex items-center gap-1.5 font-mono text-[#57423b]">
-                            <Phone size={13} className="text-[#8a726a]" />
+                          <div className="flex items-center gap-1.5 font-mono text-on-surface-variant">
+                            <Phone size={13} className="text-outline" />
                             <span>{formattedPhone}</span>
                             {cleanDigits && (
                               <a
                                 href={`https://wa.me/${cleanDigits}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-[#25d366] hover:text-[#128c7e] ml-1 font-sans text-[11px] font-semibold cursor-pointer"
+                                className="inline-flex items-center gap-1 text-whatsapp hover:text-whatsapp-dark ml-1 font-sans text-[11px] font-semibold cursor-pointer"
                                 title="Open WhatsApp chat to verify applicant"
                               >
                                 <WhatsappLogo size={14} weight="fill" />
@@ -552,7 +557,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
                         )}
 
                         {member.createdAt && (
-                          <span className="flex items-center gap-1 text-[11px] text-[#8a726a]">
+                          <span className="flex items-center gap-1 text-[11px] text-outline">
                             <Clock size={12} />
                             {t('members:intake.submitted', 'Submitted:')}{' '}
                             {new Date(member.createdAt).toLocaleDateString()}
@@ -570,8 +575,8 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
                         onClick={() => handleStartReject(member)}
                         className={`px-3 py-1.5 rounded-md border text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                           isRejecting
-                            ? 'bg-[#ba1a1a] text-white border-[#ba1a1a]'
-                            : 'border-[#ffb4a8] bg-white hover:bg-[#ffdad6] text-[#ba1a1a]'
+                            ? 'bg-error text-white border-error'
+                            : 'border-peach-border bg-white hover:bg-error-container text-error'
                         }`}
                       >
                         <X size={14} weight="bold" />
@@ -584,7 +589,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
                         className={`px-3.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${
                           isApproving
                             ? 'bg-[#1b3123] text-white border border-[#1b3123]'
-                            : 'bg-[#2c4e37] hover:bg-[#223d2b] text-white'
+                            : 'bg-success-text hover:bg-[#223d2b] text-white'
                         }`}
                         title="Edit member details, change town, grant app access, and validate"
                       >
@@ -598,7 +603,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
                       </button>
                     </div>
                   ) : (
-                    <span className="px-2.5 py-1 rounded text-[11px] font-bold bg-[#faf2ee] text-[#8a726a] border border-[#e8e1dd] self-end sm:self-center">
+                    <span className="px-2.5 py-1 rounded text-[11px] font-bold bg-surface-container-low text-outline border border-surface-container-highest self-end sm:self-center">
                       {t('members:intake.readOnlyHub', 'Read-Only Hub')}
                     </span>
                   )}
@@ -606,8 +611,8 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
 
                 {/* Intake Note Callout (if submitted by prospective member) */}
                 {member.intakeNote && (
-                  <div className="px-3.5 py-2 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] text-xs text-[#57423b] flex items-start gap-2">
-                    <span className="font-bold text-[#b85028] shrink-0">
+                  <div className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface-variant flex items-start gap-2">
+                    <span className="font-bold text-primary-container shrink-0">
                       {t('members:intake.applicantNote', 'Applicant Note:')}
                     </span>
                     <span className="italic">"{member.intakeNote}"</span>
@@ -616,9 +621,9 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
 
                 {/* REJECTION CONFIRMATION INLINE DRAWER */}
                 {isRejecting && (
-                  <div className="p-4 rounded-xl bg-[#ffdad6]/40 border border-[#ffb4a8] flex flex-col gap-3.5 animate-in fade-in slide-in-from-top-1 duration-150 mt-1">
+                  <div className="p-4 rounded-xl bg-error-container/40 border border-peach-border flex flex-col gap-3.5 animate-in fade-in slide-in-from-top-1 duration-150 mt-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#ba1a1a] flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-error flex items-center gap-1.5">
                         <XCircle size={16} weight="fill" />
                         {t('members:intake.rejectHeader', {
                           name: member.fullName,
@@ -628,7 +633,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
                       <button
                         type="button"
                         onClick={handleCancelAction}
-                        className="text-[#8a726a] hover:text-[#1e1b19] cursor-pointer"
+                        className="text-outline hover:text-on-surface cursor-pointer"
                       >
                         <X size={15} />
                       </button>
@@ -642,14 +647,14 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
                         'members:intake.rejectNotesPlaceholder',
                         'Reason for rejection (e.g. Duplicate entry, unreachable phone number)',
                       )}
-                      className="h-9 px-3 rounded-md bg-white border border-[#ffb4a8] text-xs text-[#1e1b19] placeholder:text-[#8a726a] outline-none"
+                      className="h-9 px-3 rounded-md bg-white border border-peach-border text-xs text-on-surface placeholder:text-outline outline-none"
                     />
 
                     <div className="flex items-center justify-end gap-2 pt-0.5">
                       <button
                         type="button"
                         onClick={handleCancelAction}
-                        className="px-3 py-1.5 rounded text-xs font-semibold text-[#8a726a] hover:bg-black/5 cursor-pointer"
+                        className="px-3 py-1.5 rounded text-xs font-semibold text-outline hover:bg-black/5 cursor-pointer"
                       >
                         {t('members:intake.cancel', 'Cancel')}
                       </button>
@@ -657,7 +662,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
                         type="button"
                         onClick={handleConfirmRejection}
                         disabled={reviewMutation.isPending}
-                        className="px-4 py-1.5 rounded-md bg-[#ba1a1a] hover:bg-[#93000a] text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5 shadow-2xs"
+                        className="px-4 py-1.5 rounded-md bg-error hover:bg-on-error-container text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5 shadow-2xs"
                       >
                         {reviewMutation.isPending ? (
                           <>

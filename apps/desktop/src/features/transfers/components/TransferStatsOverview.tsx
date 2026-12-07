@@ -40,26 +40,26 @@ export const TransferStatsOverview: React.FC<TransferStatsOverviewProps> = ({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       {/* 1. Total Relocations */}
-      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-surface-container-highest shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <span className="text-[12px] font-bold text-outline uppercase tracking-wider">
               {t('transfers:stats.totalRelocations', 'Total Relocations')}
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-[#1e1b19] tracking-tight">
+              <span className="text-3xl font-extrabold text-on-surface tracking-tight">
                 {metrics.totalRelocations}
               </span>
-              <span className="text-xs font-semibold text-[#8a726a]">
+              <span className="text-xs font-semibold text-outline">
                 {t('transfers:stats.recorded', 'Recorded')}
               </span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-[#fff2ee] border border-[#ffdbcf] flex items-center justify-center text-[#b85028]">
+          <div className="w-10 h-10 rounded-lg bg-on-primary-container border border-peach-container flex items-center justify-center text-primary-container">
             <ArrowsLeftRight size={22} weight="duotone" />
           </div>
         </div>
-        <div className="flex items-center gap-1.5 pt-1 bg-[#faf2ee] px-2.5 py-1.5 rounded-md text-xs font-semibold text-[#486b52]">
+        <div className="flex items-center gap-1.5 pt-1 bg-surface-container-low px-2.5 py-1.5 rounded-md text-xs font-semibold text-brand-secondary">
           <Sparkle size={14} weight="fill" />
           <span>
             {t('transfers:stats.ledgerRecord', 'Inter-Hub Ledger Record')}
@@ -68,29 +68,29 @@ export const TransferStatsOverview: React.FC<TransferStatsOverviewProps> = ({
       </div>
 
       {/* 2. Inbound to Current Hub */}
-      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-surface-container-highest shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <span className="text-[12px] font-bold text-outline uppercase tracking-wider">
               {t('transfers:stats.inbound', {
                 hub: hubName,
                 defaultValue: `Inbound to ${hubName}`,
               })}
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-[#2c4e37] tracking-tight">
+              <span className="text-3xl font-extrabold text-success-text tracking-tight">
                 {metrics.inbound}
               </span>
-              <span className="text-xs font-bold text-[#2c4e37]">
+              <span className="text-xs font-bold text-success-text">
                 {t('transfers:stats.received', 'Received')}
               </span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-[#c2e9ca]/40 border border-[#a9d0b2] flex items-center justify-center text-[#2c4e37]">
+          <div className="w-10 h-10 rounded-lg bg-secondary-container/40 border border-success-border flex items-center justify-center text-success-text">
             <ArrowDownLeft size={22} weight="duotone" />
           </div>
         </div>
-        <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-[#2c4e37]">
+        <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-success-text">
           <CheckCircle size={14} weight="fill" />
           <span>
             {t('transfers:stats.arrivalsWelcomed', {
@@ -102,30 +102,30 @@ export const TransferStatsOverview: React.FC<TransferStatsOverviewProps> = ({
       </div>
 
       {/* 3. Outbound from Current Hub */}
-      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-surface-container-highest shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <span className="text-[12px] font-bold text-outline uppercase tracking-wider">
               {t('transfers:stats.outbound', {
                 hub: hubName,
                 defaultValue: `Outbound from ${hubName}`,
               })}
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-[#812901] tracking-tight">
+              <span className="text-3xl font-extrabold text-on-peach-container tracking-tight">
                 {metrics.outbound}
               </span>
-              <span className="text-xs font-bold text-[#812901]">
+              <span className="text-xs font-bold text-on-peach-container">
                 {t('transfers:stats.relocated', 'Relocated')}
               </span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-[#fff8e1] border border-[#ffe082] flex items-center justify-center text-[#812901]">
+          <div className="w-10 h-10 rounded-lg bg-warning-subtle border border-warning-border flex items-center justify-center text-on-peach-container">
             <ArrowUpRight size={22} weight="duotone" />
           </div>
         </div>
-        <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-[#812901]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#812901]" />
+        <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-on-peach-container">
+          <span className="w-1.5 h-1.5 rounded-full bg-on-peach-container" />
           <span>
             {t(
               'transfers:stats.transitioned',
@@ -136,26 +136,26 @@ export const TransferStatsOverview: React.FC<TransferStatsOverviewProps> = ({
       </div>
 
       {/* 4. Transferred Members */}
-      <div className="bg-white p-5 rounded-lg border border-[#e8e1dd] shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
+      <div className="bg-white p-5 rounded-lg border border-surface-container-highest shadow-xs flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-[12px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <span className="text-[12px] font-bold text-outline uppercase tracking-wider">
               {t('transfers:stats.uniqueMembers', 'Unique Members')}
             </span>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-[#57423b] tracking-tight">
+              <span className="text-3xl font-extrabold text-on-surface-variant tracking-tight">
                 {metrics.transferredMembersCount}
               </span>
-              <span className="text-xs font-semibold text-[#8a726a]">
+              <span className="text-xs font-semibold text-outline">
                 {t('transfers:stats.inRegistry', 'In Registry')}
               </span>
             </div>
           </div>
-          <div className="w-10 h-10 rounded-lg bg-[#faf2ee] border border-[#e8e1dd] flex items-center justify-center text-[#57423b]">
+          <div className="w-10 h-10 rounded-lg bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-on-surface-variant">
             <Users size={22} weight="duotone" />
           </div>
         </div>
-        <div className="flex items-center gap-1.5 pt-1 bg-[#faf2ee] px-2.5 py-1.5 rounded-md text-xs font-semibold text-[#57423b]">
+        <div className="flex items-center gap-1.5 pt-1 bg-surface-container-low px-2.5 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant">
           <UserCheck size={14} weight="fill" />
           <span>
             {t(

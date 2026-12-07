@@ -12,6 +12,12 @@ import type { IUpdateMemberDto, IUser } from '@jrs/shared';
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import {
+  DirectionFilter,
+  MemberDetailTab,
+  TableGridViewMode,
+  ViewMode,
+} from '../../constants/enums';
+import {
   DeleteMemberDialog,
   EditMemberModal,
   ManageAccessModal,
@@ -19,11 +25,7 @@ import {
 } from '../members';
 import { InitiateTransferModal } from './components/InitiateTransferModal';
 import { TransferCardGridView } from './components/TransferCardGridView';
-import {
-  type DirectionFilter,
-  TransferFilterToolbar,
-  type TransferViewMode,
-} from './components/TransferFilterToolbar';
+import { TransferFilterToolbar } from './components/TransferFilterToolbar';
 import {
   type TransferMetrics,
   TransferStatsOverview,
@@ -58,20 +60,23 @@ export const TransfersFeature: React.FC = () => {
   // Filter & View State
   const [search, setSearch] = useState('');
   const [townFilter, setTownFilter] = useState('ALL');
-  const [directionFilter, setDirectionFilter] =
-    useState<DirectionFilter>('ALL');
-  const [viewMode, setViewMode] = useState<TransferViewMode>('table');
+  const [directionFilter, setDirectionFilter] = useState<DirectionFilter>(
+    DirectionFilter.All,
+  );
+  const [viewMode, setViewMode] = useState<TableGridViewMode>(ViewMode.Table);
   const [page, setPage] = useState(1);
-  const limit = viewMode === 'grid' ? 12 : 10;
+  const limit = viewMode === ViewMode.Grid ? 12 : 10;
 
   const hasActiveFilters = Boolean(
-    search.trim() || townFilter !== 'ALL' || directionFilter !== 'ALL',
+    search.trim() ||
+      townFilter !== 'ALL' ||
+      directionFilter !== DirectionFilter.All,
   );
 
   const handleClearFilters = () => {
     setSearch('');
     setTownFilter('ALL');
-    setDirectionFilter('ALL');
+    setDirectionFilter(DirectionFilter.All);
     setPage(1);
   };
 
@@ -223,7 +228,7 @@ export const TransfersFeature: React.FC = () => {
       <div className="w-full flex flex-col gap-6">
         <MemberDetailPage
           memberId={selectedMemberId}
-          initialTab="transfers"
+          initialTab={MemberDetailTab.Transfers}
           onBack={() => setSelectedMemberId(null)}
           onEdit={(m) => setEditingMember(m)}
           onManageAccess={(m) => setAccessMember(m)}
@@ -271,10 +276,10 @@ export const TransfersFeature: React.FC = () => {
       {/* 1. Header & Title */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-extrabold text-[#1e1b19] tracking-tight">
+          <h1 className="text-2xl font-extrabold text-on-surface tracking-tight">
             {t('transfers:title', 'Town Transfers')}
           </h1>
-          <p className="text-xs text-[#8a726a]">
+          <p className="text-xs text-outline">
             {t(
               'transfers:description',
               'Official registry of member relocations, administrative jurisdictions, and inter-city transitions across Cameroon.',

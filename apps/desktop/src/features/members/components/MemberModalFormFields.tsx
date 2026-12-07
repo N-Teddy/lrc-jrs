@@ -8,11 +8,9 @@ import {
   UserAvatar,
 } from '../../../components';
 import { DatePicker, MonthYearPicker } from '../../../components/DatePicker';
-import {
-  calculateAge,
-  formatCameroonPhoneInput,
-  getAgeCategory,
-} from '../utils/member-ui.utils';
+import { colors } from '../../../constants/colors';
+import { formatCameroonPhoneInput } from '../../../shared/formatting';
+import { calculateAge, getAgeCategory } from '../utils/member-ui.utils';
 
 export interface MemberModalFormData {
   fullName: string;
@@ -60,7 +58,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
   return (
     <>
       {/* Avatar Upload Banner */}
-      <div className="flex items-center gap-4 p-3.5 rounded-xl bg-[#faf2ee]/80 border border-[#e8e1dd]">
+      <div className="flex items-center gap-4 p-3.5 rounded-xl bg-surface-container-low/80 border border-surface-container-highest">
         <div className="relative group shrink-0">
           <div className="w-16 h-16 rounded-xl border border-[#d1c4bf] bg-white flex items-center justify-center overflow-hidden shadow-2xs">
             {formData.avatarPreview ? (
@@ -81,16 +79,16 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
 
         <div className="flex flex-col gap-1 min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-[#1e1b19]">
+            <span className="text-xs font-bold text-on-surface">
               {t('members:modal.avatarTitle', 'Member Profile Picture')}
             </span>
             {formData.avatarFile && (
-              <span className="text-[10px] font-bold text-[#2c4e37] bg-[#c2e9ca] px-2 py-0.5 rounded-sm">
+              <span className="text-[10px] font-bold text-success-text bg-secondary-container px-2 py-0.5 rounded-sm">
                 {t('members:modal.avatarNewSelected', 'New Photo Selected')}
               </span>
             )}
           </div>
-          <p className="text-[11px] text-[#8a726a] leading-tight">
+          <p className="text-[11px] text-outline leading-tight">
             {formData.avatarFile
               ? t(
                   'members:modal.avatarNewDesc',
@@ -113,7 +111,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-2.5 py-1 rounded-md bg-white border border-[#e8e1dd] hover:bg-[#fff2ee] hover:border-[#b85028] text-[#1e1b19] hover:text-[#b85028] text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-white border border-surface-container-highest hover:bg-on-primary-container hover:border-primary-container text-on-surface hover:text-primary-container text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <UploadSimple size={13} weight="bold" />
               <span>
@@ -128,7 +126,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               <button
                 type="button"
                 onClick={onRemoveAvatar}
-                className="px-2.5 py-1 rounded-md bg-[#ffdad6] hover:bg-[#ffb4a8] text-[#ba1a1a] text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1 rounded-md bg-error-container hover:bg-peach-border text-error text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer"
               >
                 <Trash size={13} weight="bold" />
                 <span>{t('members:modal.avatarReset', 'Reset')}</span>
@@ -144,10 +142,10 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
           <div className="flex items-center justify-between h-5">
             <label
               htmlFor="member-fullName"
-              className="text-xs font-bold text-[#1e1b19]"
+              className="text-xs font-bold text-on-surface"
             >
               {t('members:modal.fullName', 'Full Name')}{' '}
-              <span className="text-[#b85028]">*</span>
+              <span className="text-primary-container">*</span>
             </label>
           </div>
           <input
@@ -156,7 +154,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
             required
             value={formData.fullName}
             onChange={(e) => onChange('fullName', e.target.value)}
-            className="h-10 w-full bg-[#faf2ee] focus:bg-white text-xs text-[#1e1b19] px-3.5 rounded-md border border-[#e8e1dd] focus:border-[#b85028] outline-none transition-all"
+            className="h-10 w-full bg-surface-container-low focus:bg-white text-xs text-on-surface px-3.5 rounded-md border border-surface-container-highest focus:border-primary-container outline-none transition-all"
             placeholder={t(
               'members:modal.fullNamePlaceholder',
               "e.g. Samuel Eto'o Junior",
@@ -166,9 +164,9 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
 
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between h-5">
-            <span className="text-xs font-bold text-[#1e1b19]">
+            <span className="text-xs font-bold text-on-surface">
               {t('members:modal.gender', 'Gender')}{' '}
-              <span className="text-[#b85028]">*</span>
+              <span className="text-primary-container">*</span>
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2 h-10">
@@ -177,8 +175,8 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               onClick={() => onChange('gender', 'MALE')}
               className={`flex items-center justify-center gap-2 rounded-md text-xs font-bold border transition-all cursor-pointer ${
                 formData.gender === 'MALE'
-                  ? 'bg-[#fff2ee] text-[#b85028] border-[#b85028] shadow-2xs'
-                  : 'bg-[#faf2ee] text-[#8a726a] border-[#e8e1dd] hover:bg-[#f4ece9]'
+                  ? 'bg-on-primary-container text-primary-container border-primary-container shadow-2xs'
+                  : 'bg-surface-container-low text-outline border-surface-container-highest hover:bg-surface-container'
               }`}
             >
               {t('members:modal.male', 'Male')}
@@ -188,8 +186,8 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               onClick={() => onChange('gender', 'FEMALE')}
               className={`flex items-center justify-center gap-2 rounded-md text-xs font-bold border transition-all cursor-pointer ${
                 formData.gender === 'FEMALE'
-                  ? 'bg-[#fff2ee] text-[#b85028] border-[#b85028] shadow-2xs'
-                  : 'bg-[#faf2ee] text-[#8a726a] border-[#e8e1dd] hover:bg-[#f4ece9]'
+                  ? 'bg-on-primary-container text-primary-container border-primary-container shadow-2xs'
+                  : 'bg-surface-container-low text-outline border-surface-container-highest hover:bg-surface-container'
               }`}
             >
               {t('members:modal.female', 'Female')}
@@ -204,13 +202,13 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
           <div className="flex items-center justify-between h-5">
             <label
               htmlFor="member-dob"
-              className="text-xs font-bold text-[#1e1b19]"
+              className="text-xs font-bold text-on-surface"
             >
               {t('members:modal.dob', 'Date of Birth')}{' '}
-              <span className="text-[#b85028]">*</span>
+              <span className="text-primary-container">*</span>
             </label>
             {age !== null && (
-              <span className="text-[10px] font-bold text-[#b85028] bg-[#fff2ee] px-2 py-0.5 rounded-sm border border-[#ffdbcf]">
+              <span className="text-[10px] font-bold text-primary-container bg-on-primary-container px-2 py-0.5 rounded-sm border border-peach-container">
                 {age} {t('members:modal.yearsShort', 'yrs')} •{' '}
                 {ageCat.replace(/_/g, ' ')}
               </span>
@@ -229,7 +227,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
           <div className="flex items-center justify-between h-5">
             <label
               htmlFor="member-integrationDate"
-              className="text-xs font-bold text-[#1e1b19]"
+              className="text-xs font-bold text-on-surface"
             >
               {t(
                 'members:modal.integrationDateOptional',
@@ -255,17 +253,17 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
           <div className="flex items-center justify-between h-5">
             <label
               htmlFor="member-phone"
-              className="text-xs font-bold text-[#1e1b19]"
+              className="text-xs font-bold text-on-surface"
             >
               {t(
                 'members:modal.phoneNumber',
                 'Phone Number (WhatsApp Preferred)',
               )}{' '}
-              <span className="text-[#b85028]">*</span>
+              <span className="text-primary-container">*</span>
             </label>
           </div>
-          <div className="flex items-center h-10 w-full bg-[#faf2ee] rounded-md border border-[#e8e1dd] focus-within:border-[#b85028] focus-within:bg-white transition-all overflow-hidden">
-            <div className="px-3 border-r border-[#e8e1dd] bg-[#f4ece9] h-full flex items-center gap-2 shrink-0 select-none">
+          <div className="flex items-center h-10 w-full bg-surface-container-low rounded-md border border-surface-container-highest focus-within:border-primary-container focus-within:bg-white transition-all overflow-hidden">
+            <div className="px-3 border-r border-surface-container-highest bg-surface-container h-full flex items-center gap-2 shrink-0 select-none">
               <svg
                 width="18"
                 height="12"
@@ -273,15 +271,17 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
                 className="rounded-sm shrink-0 shadow-2xs"
                 aria-label="Cameroon"
               >
-                <rect width="6" height="12" fill="#007a5e" />
-                <rect x="6" width="6" height="12" fill="#ce1126" />
-                <rect x="12" width="6" height="12" fill="#fcd116" />
+                <rect width="6" height="12" fill={colors.flagGreen} />
+                <rect x="6" width="6" height="12" fill={colors.flagRed} />
+                <rect x="12" width="6" height="12" fill={colors.flagYellow} />
                 <polygon
                   points="9,4.2 9.5,5.6 11,5.6 9.8,6.5 10.2,7.9 9,7 7.8,7.9 8.2,6.5 7,5.6 8.5,5.6"
-                  fill="#fcd116"
+                  fill={colors.flagYellow}
                 />
               </svg>
-              <span className="text-xs font-bold text-[#57423b]">+237</span>
+              <span className="text-xs font-bold text-on-surface-variant">
+                +237
+              </span>
             </div>
             <input
               id="member-phone"
@@ -293,7 +293,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
                 onChange('phoneDigits', formatted);
               }}
               placeholder="6xx xx xx xx"
-              className="flex-1 h-full px-3 text-xs text-[#1e1b19] outline-none bg-transparent"
+              className="flex-1 h-full px-3 text-xs text-on-surface outline-none bg-transparent"
             />
           </div>
         </div>
@@ -302,7 +302,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
           <div className="flex items-center justify-between h-5">
             <label
               htmlFor="member-email"
-              className="text-xs font-bold text-[#1e1b19]"
+              className="text-xs font-bold text-on-surface"
             >
               {t(
                 'members:modal.emailAddressOptional',
@@ -319,7 +319,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               'members:modal.emailPlaceholder',
               'member@example.com',
             )}
-            className="h-10 w-full bg-[#faf2ee] focus:bg-white text-xs text-[#1e1b19] px-3.5 rounded-md border border-[#e8e1dd] focus:border-[#b85028] outline-none transition-all"
+            className="h-10 w-full bg-surface-container-low focus:bg-white text-xs text-on-surface px-3.5 rounded-md border border-surface-container-highest focus:border-primary-container outline-none transition-all"
           />
         </div>
       </div>
@@ -330,10 +330,10 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="member-role"
-              className="text-xs font-bold text-[#1e1b19]"
+              className="text-xs font-bold text-on-surface"
             >
               {t('members:modal.role')}{' '}
-              <span className="text-[#b85028]">*</span>
+              <span className="text-primary-container">*</span>
             </label>
             <CustomSelect<UserRole>
               options={roleOptions}
@@ -347,7 +347,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
         )}
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-bold text-[#1e1b19]">
+          <span className="text-xs font-bold text-on-surface">
             {t('members:modal.preferredLanguage', 'Preferred Language')}
           </span>
           <div className="flex items-center gap-2 h-10">
@@ -356,8 +356,8 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               onClick={() => onChange('preferredLanguage', 'fr')}
               className={`flex-1 h-full flex items-center justify-center gap-1.5 rounded-md border text-xs font-bold transition-all cursor-pointer ${
                 (formData.preferredLanguage || 'fr') === 'fr'
-                  ? 'bg-[#fff2ee] border-[#b85028] text-[#b85028]'
-                  : 'bg-[#faf2ee] border-[#e8e1dd] text-[#8a726a] hover:bg-[#f4ece9]'
+                  ? 'bg-on-primary-container border-primary-container text-primary-container'
+                  : 'bg-surface-container-low border-surface-container-highest text-outline hover:bg-surface-container'
               }`}
             >
               <span>🇫🇷 Français</span>
@@ -367,8 +367,8 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               onClick={() => onChange('preferredLanguage', 'en')}
               className={`flex-1 h-full flex items-center justify-center gap-1.5 rounded-md border text-xs font-bold transition-all cursor-pointer ${
                 formData.preferredLanguage === 'en'
-                  ? 'bg-[#fff2ee] border-[#b85028] text-[#b85028]'
-                  : 'bg-[#faf2ee] border-[#e8e1dd] text-[#8a726a] hover:bg-[#f4ece9]'
+                  ? 'bg-on-primary-container border-primary-container text-primary-container'
+                  : 'bg-surface-container-low border-surface-container-highest text-outline hover:bg-surface-container'
               }`}
             >
               <span>🇬🇧 English</span>

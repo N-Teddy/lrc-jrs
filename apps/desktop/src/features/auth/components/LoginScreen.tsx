@@ -75,7 +75,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         </div>
 
         <div className="mx-auto w-full max-w-xl py-8">
-          <div className="bg-white rounded-2xl border border-[#e8e1dd] p-6 sm:p-10 shadow-sm flex flex-col">
+          <div className="bg-white rounded-2xl border border-surface-container-highest p-6 sm:p-10 shadow-sm flex flex-col">
             {/* Brand Logo & Header */}
             <div className="mb-7">
               <div className="mb-5 flex items-center justify-between">
@@ -90,25 +90,25 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   </span>
                 )}
               </div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#1e1b19] sm:text-3xl">
+              <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
                 {t('auth:login.title')}
               </h1>
-              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#57423b]">
+              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-on-surface-variant">
                 {t('auth:login.subtitle')}
               </p>
             </div>
 
             {/* First-time logging in info box */}
-            <div className="mb-6 rounded-xl border border-[#eddcd4] bg-[#faf2ee] p-4 text-xs text-[#57423b]">
+            <div className="mb-6 rounded-xl border border-[#eddcd4] bg-surface-container-low p-4 text-xs text-on-surface-variant">
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[#983912]">
+                <div className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-primary">
                   <Info size={17} weight="bold" />
                 </div>
                 <div>
-                  <p className="font-semibold text-[#1e1b19]">
+                  <p className="font-semibold text-on-surface">
                     {t('auth:login.firstTimeNoticeTitle')}
                   </p>
-                  <p className="mt-0.5 leading-relaxed text-[#57423b]">
+                  <p className="mt-0.5 leading-relaxed text-on-surface-variant">
                     {t('auth:login.firstTimeNoticeDesc')}
                   </p>
                 </div>
@@ -117,7 +117,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
             {/* Error Notification */}
             {errorMessage && (
-              <div className="mb-5 rounded-lg border border-[#ba1a1a]/20 bg-[#ffdad6] p-3.5 text-xs text-[#93000a]">
+              <div className="mb-5 rounded-lg border border-error/20 bg-error-container p-3.5 text-xs text-on-error-container">
                 <div className="flex items-start gap-2.5">
                   <WarningCircle
                     size={18}
@@ -130,7 +130,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => onForgotPasswordClick?.(identifier)}
-                        className="mt-1 inline-flex items-center text-xs font-bold underline hover:text-[#ba1a1a]"
+                        className="mt-1 inline-flex items-center text-xs font-bold underline hover:text-error"
                       >
                         {t('auth:login.resetNow')}
                       </button>
@@ -146,13 +146,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <div>
                 <label
                   htmlFor="identifier"
-                  className="block text-xs font-bold text-[#1e1b19]"
+                  className="block text-xs font-bold text-on-surface"
                 >
                   {t('auth:login.identifierLabel')}{' '}
-                  <span className="text-[#b85028]">*</span>
+                  <span className="text-primary-container">*</span>
                 </label>
                 <div className="relative mt-1.5">
-                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#8a726a]">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-outline">
                     {isPhoneInput ? (
                       <Phone size={18} weight="bold" />
                     ) : isEmailInput ? (
@@ -169,10 +169,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     placeholder={t('auth:login.identifierPlaceholder')}
-                    className="w-full h-11 rounded-md border border-[#e8e1dd] bg-[#faf2ee] pl-10 pr-3.5 text-xs text-[#1e1b19] placeholder-[#8a726a] transition focus:bg-white focus:border-[#b85028] focus:outline-none focus:ring-2 focus:ring-[#b85028]/15"
+                    className="w-full h-11 rounded-md border border-surface-container-highest bg-surface-container-low pl-10 pr-3.5 text-xs text-on-surface placeholder-outline transition focus:bg-white focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/15"
                   />
                 </div>
-                <p className="mt-1 text-[11px] text-[#8a726a]">
+                <p className="mt-1 text-[11px] text-outline">
                   {t('auth:login.identifierHelper')}
                 </p>
               </div>
@@ -182,21 +182,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="password"
-                    className="block text-xs font-bold text-[#1e1b19]"
+                    className="block text-xs font-bold text-on-surface"
                   >
                     {t('auth:login.passwordLabel')}{' '}
-                    <span className="text-[#b85028]">*</span>
+                    <span className="text-primary-container">*</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => onForgotPasswordClick?.(identifier)}
-                    className="text-xs font-semibold text-[#b85028] transition hover:text-[#983912]"
+                    className="text-xs font-semibold text-primary-container transition hover:text-primary"
                   >
                     {t('auth:login.forgotPassword')}
                   </button>
                 </div>
                 <div className="relative mt-1.5">
-                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#8a726a]">
+                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-outline">
                     <Lock size={18} weight="bold" />
                   </div>
                   <input
@@ -207,12 +207,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={t('auth:login.passwordPlaceholder')}
-                    className="w-full h-11 rounded-md border border-[#e8e1dd] bg-[#faf2ee] pl-10 pr-11 text-xs text-[#1e1b19] placeholder-[#8a726a] transition focus:bg-white focus:border-[#b85028] focus:outline-none focus:ring-2 focus:ring-[#b85028]/15"
+                    className="w-full h-11 rounded-md border border-surface-container-highest bg-surface-container-low pl-10 pr-11 text-xs text-on-surface placeholder-outline transition focus:bg-white focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/15"
                   />
                   <button
                     type="button"
                     onClick={toggleShowPassword}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#8a726a] hover:text-[#1e1b19]"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-outline hover:text-on-surface"
                     tabIndex={-1}
                   >
                     {showPassword ? (
@@ -240,13 +240,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   <div
                     className={`flex h-4 w-4 items-center justify-center rounded border transition ${
                       keepSignedIn
-                        ? 'border-[#43664d] bg-[#43664d] text-white'
-                        : 'border-[#ddc0b7] bg-white text-transparent'
+                        ? 'border-secondary bg-secondary text-white'
+                        : 'border-outline-variant bg-white text-transparent'
                     }`}
                   >
                     <Check size={12} weight="bold" />
                   </div>
-                  <span className="text-xs font-medium text-[#1e1b19]">
+                  <span className="text-xs font-medium text-on-surface">
                     {t('auth:login.keepSignedIn')}
                   </span>
                 </label>
@@ -257,7 +257,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 <button
                   type="submit"
                   disabled={isLoading || !identifier.trim() || !password}
-                  className="flex w-full h-11 items-center justify-center gap-2 rounded-md bg-[#b85028] px-5 text-xs font-bold text-white shadow-xs transition hover:bg-[#983912] active:bg-[#812901] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                  className="flex w-full h-11 items-center justify-center gap-2 rounded-md bg-primary-container px-5 text-xs font-bold text-white shadow-xs transition hover:bg-primary active:bg-on-peach-container disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                 >
                   {isLoading ? (
                     <>
@@ -276,8 +276,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           </div>
 
           {/* Version Indicator */}
-          <div className="mt-6 flex items-center justify-center gap-2 text-xs font-mono text-[#8a726a] select-none">
-            <span className="font-medium text-[#57423b]">
+          <div className="mt-6 flex items-center justify-center gap-2 text-xs font-mono text-outline select-none">
+            <span className="font-medium text-on-surface-variant">
               {desktopConfig.isDev ? 'JRS Portal (Dev)' : 'JRS Portal'}
             </span>
             {desktopConfig.isDev && (
@@ -285,11 +285,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 DEV
               </span>
             )}
-            <span className="text-[#8a726a]/50">•</span>
-            <span className="px-2 py-0.5 rounded-md bg-[#faf2ee] border border-[#e8e1dd] text-[#57423b] font-bold text-[11px]">
+            <span className="text-outline/50">•</span>
+            <span className="px-2 py-0.5 rounded-md bg-surface-container-low border border-surface-container-highest text-on-surface-variant font-bold text-[11px]">
               v{APP_VERSION}
             </span>
-            <span className="text-[#8a726a]/50">•</span>
+            <span className="text-outline/50">•</span>
             <span>Desktop Edition</span>
           </div>
         </div>

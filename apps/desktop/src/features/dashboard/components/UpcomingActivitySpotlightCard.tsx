@@ -7,6 +7,7 @@ import {
   Sparkle,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { colors } from '../../../constants/colors';
 import { getActivityTypeConfig } from '../../activities/utils/activity-ui.utils';
 import { ACTIVITY_TYPE_COLORS } from './ActivityTypeBreakdownCard';
 
@@ -21,22 +22,22 @@ export const UpcomingActivitySpotlightCard: React.FC<
 > = ({ activity, onOpenActivity, onCreateActivity }) => {
   if (!activity) {
     return (
-      <div className="bg-white rounded-sm border border-[#e8e1dd] shadow-xs p-5 transition-all hover:border-[#cfc4be]">
+      <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-5 transition-all hover:border-border-strong">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-sm bg-[#faf2ee] text-[#8a726a] flex items-center justify-center border border-[#e8e1dd] shrink-0">
+            <div className="w-11 h-11 rounded-sm bg-surface-container-low text-outline flex items-center justify-center border border-surface-container-highest shrink-0">
               <CalendarBlank size={22} weight="duotone" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-sm text-[#1e1b19]">
+                <h3 className="font-extrabold text-sm text-on-surface">
                   Prochaine Activité à l'Agenda
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-[#faf2ee] text-[#8a726a] text-[10px] font-bold border border-[#e8e1dd]">
+                <span className="px-2 py-0.5 rounded-full bg-surface-container-low text-outline text-[10px] font-bold border border-surface-container-highest">
                   Aucun événement
                 </span>
               </div>
-              <p className="text-xs text-[#8a726a] mt-0.5">
+              <p className="text-xs text-outline mt-0.5">
                 Aucune session n'est encore programmée pour votre paroisse sur
                 cette période.
               </p>
@@ -46,7 +47,7 @@ export const UpcomingActivitySpotlightCard: React.FC<
             <button
               type="button"
               onClick={onCreateActivity}
-              className="h-9 px-4 rounded-sm bg-[#b85028] hover:bg-[#a44520] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer"
+              className="h-9 px-4 rounded-sm bg-primary-container hover:bg-brand-primary-hover text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer"
             >
               <span>+ Programmer une activité</span>
             </button>
@@ -57,7 +58,8 @@ export const UpcomingActivitySpotlightCard: React.FC<
   }
 
   const typeConfig = getActivityTypeConfig(activity.activityType);
-  const typeColor = ACTIVITY_TYPE_COLORS[activity.activityType] || '#b85028';
+  const typeColor =
+    ACTIVITY_TYPE_COLORS[activity.activityType] || colors.primary;
   const start = new Date(activity.startDate);
   const formattedDate = start.toLocaleDateString('fr-FR', {
     weekday: 'long',
@@ -70,7 +72,7 @@ export const UpcomingActivitySpotlightCard: React.FC<
   });
 
   return (
-    <div className="relative overflow-hidden bg-gradient-to-br from-[#fff7f5] via-white to-white rounded-sm border border-[#ffdbcf] shadow-xs p-5 transition-all hover:border-[#ffb59c] hover:shadow-sm">
+    <div className="relative overflow-hidden bg-gradient-to-br from-[#fff7f5] via-white to-white rounded-sm border border-peach-container shadow-xs p-5 transition-all hover:border-peach-border-strong hover:shadow-sm">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Left Side: Activity Type Pill, Title, Details */}
         <div className="flex flex-col gap-2 min-w-0 flex-1">
@@ -91,52 +93,55 @@ export const UpcomingActivitySpotlightCard: React.FC<
             </span>
 
             {activity.isToday ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#ffdad4] text-[#9f2f23] text-[10px] font-extrabold animate-pulse">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-tertiary text-[10px] font-extrabold animate-pulse">
                 <Sparkle size={11} weight="fill" />
                 <span>Aujourd'hui !</span>
               </span>
             ) : activity.daysUntil === 1 ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#fff2ee] text-[#b85028] text-[10px] font-bold border border-[#ffdbcf]">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-on-primary-container text-primary-container text-[10px] font-bold border border-peach-container">
                 Demain
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#faf2ee] text-[#57423b] text-[10px] font-bold border border-[#e8e1dd]">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant text-[10px] font-bold border border-surface-container-highest">
                 Dans {activity.daysUntil} jours
               </span>
             )}
 
-            <span className="text-[11px] text-[#8a726a] font-medium hidden sm:inline">
+            <span className="text-[11px] text-outline font-medium hidden sm:inline">
               Pôle organisateur :{' '}
-              <strong className="text-[#b85028]">
+              <strong className="text-primary-container">
                 {activity.hostTownName}
               </strong>
             </span>
           </div>
 
           <h3
-            className="text-base sm:text-lg font-extrabold text-[#1e1b19] tracking-tight hover:text-[#b85028] transition-colors cursor-pointer line-clamp-1"
+            className="text-base sm:text-lg font-extrabold text-on-surface tracking-tight hover:text-primary-container transition-colors cursor-pointer line-clamp-1"
             onClick={() => onOpenActivity?.(activity.id)}
             title={activity.title}
           >
             {activity.title}
           </h3>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#57423b]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-on-surface-variant">
             <div className="flex items-center gap-1.5">
-              <CalendarBlank size={14} className="text-[#b85028] shrink-0" />
+              <CalendarBlank
+                size={14}
+                className="text-primary-container shrink-0"
+              />
               <span className="capitalize font-semibold">{formattedDate}</span>
             </div>
 
             <div className="flex items-center gap-1.5">
-              <Clock size={14} className="text-[#8a726a] shrink-0" />
-              <span className="font-mono text-[11px] font-bold text-[#1e1b19]">
+              <Clock size={14} className="text-outline shrink-0" />
+              <span className="font-mono text-[11px] font-bold text-on-surface">
                 {formattedTime}
               </span>
             </div>
 
             {activity.locationVenue && (
               <div className="flex items-center gap-1.5 truncate max-w-xs">
-                <MapPin size={14} className="text-[#8a726a] shrink-0" />
+                <MapPin size={14} className="text-outline shrink-0" />
                 <span className="truncate">{activity.locationVenue}</span>
               </div>
             )}
@@ -148,7 +153,7 @@ export const UpcomingActivitySpotlightCard: React.FC<
           <button
             type="button"
             onClick={() => onOpenActivity?.(activity.id)}
-            className="h-10 px-5 rounded-sm bg-[#b85028] hover:bg-[#a44520] text-white font-bold text-xs shadow-xs transition-all flex items-center gap-2 cursor-pointer group"
+            className="h-10 px-5 rounded-sm bg-primary-container hover:bg-brand-primary-hover text-white font-bold text-xs shadow-xs transition-all flex items-center gap-2 cursor-pointer group"
           >
             <span>Consulter le registre</span>
             <ArrowRight

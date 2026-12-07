@@ -34,10 +34,10 @@ type AppRoute =
 function LoadingScreen() {
   const { t } = useTranslation();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#fff8f5]">
+    <div className="flex min-h-screen items-center justify-center bg-surface">
       <div className="flex flex-col items-center gap-3">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#b85028] border-t-transparent" />
-        <p className="text-xs font-medium text-[#57423b]">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary-container border-t-transparent" />
+        <p className="text-xs font-medium text-on-surface-variant">
           {t('common:loadingPortal')}
         </p>
       </div>

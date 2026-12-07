@@ -25,48 +25,44 @@ export const AccountRevokedModal: React.FC<AccountRevokedModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="revoked-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1e1b19]/70 p-4 backdrop-blur-[3px] animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/70 p-4 backdrop-blur-[3px] animate-fadeIn"
     >
-      <div className="w-full max-w-md rounded-xl border border-[#e8e1dd] bg-white p-7 sm:p-8 shadow-2xl text-center flex flex-col items-center gap-5">
+      <div className="w-full max-w-md rounded-xl border border-surface-container-highest bg-white p-7 sm:p-8 shadow-2xl text-center flex flex-col items-center gap-5">
         {/* Badge Icon */}
-        <div className="w-16 h-16 rounded-xl bg-[#ffdad4] text-[#9f2f23] flex items-center justify-center shadow-inner">
+        <div className="w-16 h-16 rounded-xl bg-tertiary-fixed text-tertiary flex items-center justify-center shadow-inner">
           <ShieldWarning size={36} weight="fill" />
         </div>
 
         {/* Title & Explanation */}
         <div className="flex flex-col gap-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#ba1a1a]">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-error">
             {t('auth:accountRevoked.badge')}
           </span>
-          <h2 id="revoked-title" className="text-xl font-bold text-[#1e1b19]">
+          <h2 id="revoked-title" className="text-xl font-bold text-on-surface">
             {t('auth:accountRevoked.title')}
           </h2>
         </div>
 
-        <p className="text-xs sm:text-sm leading-relaxed text-[#57423b]">
+        <p className="text-xs sm:text-sm leading-relaxed text-on-surface-variant">
           {t('auth:accountRevoked.desc')}
         </p>
 
         {/* Contact details card */}
-        <div className="w-full bg-[#faf2ee] rounded-lg p-4 text-left flex flex-col gap-2.5 border border-[#e8e1dd]">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#8a726a]">
+        <div className="w-full bg-surface-container-low rounded-lg p-4 text-left flex flex-col gap-2.5 border border-surface-container-highest">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-outline">
             {t('auth:accountRevoked.deskTitle')}
           </span>
-          <div className="flex items-center gap-2.5 text-xs font-medium text-[#1e1b19]">
-            <EnvelopeSimple
-              size={18}
-              weight="bold"
-              className="text-[#983912]"
-            />
+          <div className="flex items-center gap-2.5 text-xs font-medium text-on-surface">
+            <EnvelopeSimple size={18} weight="bold" className="text-primary" />
             <a href="mailto:support@lrc-jrs.org" className="hover:underline">
               support@lrc-jrs.org
             </a>
           </div>
-          <div className="flex items-center gap-2.5 text-xs font-medium text-[#1e1b19]">
+          <div className="flex items-center gap-2.5 text-xs font-medium text-on-surface">
             <ChatCircleText
               size={18}
               weight="bold"
-              className="text-[#43664d]"
+              className="text-secondary"
             />
             <span>WhatsApp: +237 690-00-11-22</span>
           </div>
@@ -76,7 +72,7 @@ export const AccountRevokedModal: React.FC<AccountRevokedModalProps> = ({
         <button
           type="button"
           onClick={onAcknowledge}
-          className="w-full py-3 px-6 rounded-md bg-[#b85028] text-white text-sm font-semibold shadow-md hover:bg-[#983912] active:scale-[0.99] transition flex items-center justify-center gap-2 mt-1 cursor-pointer"
+          className="w-full py-3 px-6 rounded-md bg-primary-container text-white text-sm font-semibold shadow-md hover:bg-primary active:scale-[0.99] transition flex items-center justify-center gap-2 mt-1 cursor-pointer"
         >
           <SignOut size={18} weight="bold" />
           <span>{t('auth:accountRevoked.returnToSignIn')}</span>

@@ -5,9 +5,9 @@ import { AppSkeletonTheme } from './AppSkeletonTheme';
 export const ActivityCalendarSkeleton: React.FC = () => {
   return (
     <AppSkeletonTheme>
-      <div className="bg-white rounded-sm border border-[#e8e1dd] shadow-xs overflow-hidden flex flex-col">
+      <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs overflow-hidden flex flex-col">
         {/* Calendar Navigation Header */}
-        <div className="p-4 border-b border-[#e8e1dd] flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#faf2ee]/30">
+        <div className="p-4 border-b border-surface-container-highest flex flex-col sm:flex-row items-center justify-between gap-4 bg-surface-container-low/30">
           <div className="flex items-center gap-3">
             <Skeleton width={160} height={24} />
             <div className="flex items-center gap-1">
@@ -24,11 +24,11 @@ export const ActivityCalendarSkeleton: React.FC = () => {
         </div>
 
         {/* Weekday Header Grid (7 Columns) */}
-        <div className="grid grid-cols-7 border-b border-[#e8e1dd] bg-[#faf2ee] text-center py-2.5">
+        <div className="grid grid-cols-7 border-b border-surface-container-highest bg-surface-container-low text-center py-2.5">
           {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => (
             <span
               key={day}
-              className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider"
+              className="text-[11px] font-bold text-outline uppercase tracking-wider"
             >
               {day}
             </span>
@@ -36,11 +36,11 @@ export const ActivityCalendarSkeleton: React.FC = () => {
         </div>
 
         {/* 35 Calendar Day Cells (5 Rows x 7 Columns) */}
-        <div className="grid grid-cols-7 divide-x divide-y divide-[#f4ece9] min-h-[500px]">
+        <div className="grid grid-cols-7 divide-x divide-y divide-surface-container min-h-[500px]">
           {Array.from({ length: 35 }).map((_, i) => (
             <div
               key={i}
-              className="p-2 min-h-[96px] flex flex-col justify-between bg-white hover:bg-[#faf7f2]/30 transition-colors"
+              className="p-2 min-h-[96px] flex flex-col justify-between bg-white hover:bg-surface-canvas/30 transition-colors"
             >
               <div className="flex justify-end">
                 <Skeleton width={20} height={14} />

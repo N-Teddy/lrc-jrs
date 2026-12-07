@@ -44,16 +44,16 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
   });
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-[#fff8f5] p-4 sm:p-6 lg:p-8">
+    <div className="flex min-h-screen w-full items-center justify-center bg-surface p-4 sm:p-6 lg:p-8">
       <div className="w-full max-w-xl mx-auto flex flex-col gap-6">
         {/* Main Card */}
-        <div className="rounded-2xl border border-[#e8e1dd] bg-white p-6 sm:p-10 shadow-sm flex flex-col gap-7">
+        <div className="rounded-2xl border border-surface-container-highest bg-white p-6 sm:p-10 shadow-sm flex flex-col gap-7">
           {/* Top Navigation */}
           <div className="flex items-center justify-between">
             <button
               type="button"
               onClick={onBackToSignIn}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#57423b] transition hover:text-[#983912]"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-on-surface-variant transition hover:text-primary"
             >
               <ArrowLeft size={18} weight="bold" />
               <span>{t('auth:forgotPassword.backToSignIn')}</span>
@@ -63,17 +63,17 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
 
           {/* Icon Motif & Title */}
           <div className="flex flex-col items-center text-center gap-3 pt-1">
-            <div className="w-16 h-16 rounded-xl bg-[#ffdbcf] text-[#983912] flex items-center justify-center relative shadow-sm">
+            <div className="w-16 h-16 rounded-xl bg-peach-container text-primary flex items-center justify-center relative shadow-sm">
               <LockKey size={32} weight="fill" />
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#c2e9ca] text-[#43664d] flex items-center justify-center shadow-xs">
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-secondary-container text-secondary flex items-center justify-center shadow-xs">
                 <PaperPlaneTilt size={14} weight="fill" />
               </div>
             </div>
             <div className="flex flex-col gap-1.5 max-w-md">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1e1b19]">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">
                 {t('auth:forgotPassword.title')}
               </h1>
-              <p className="text-sm leading-relaxed text-[#57423b]">
+              <p className="text-sm leading-relaxed text-on-surface-variant">
                 {t('auth:forgotPassword.subtitle')}
               </p>
             </div>
@@ -81,11 +81,11 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
 
           {/* Error Message */}
           {errorMessage && (
-            <div className="rounded-xl border border-[#ba1a1a]/20 bg-[#ffdad6] p-4 text-xs sm:text-sm text-[#93000a] flex items-start gap-2.5">
+            <div className="rounded-xl border border-error/20 bg-error-container p-4 text-xs sm:text-sm text-on-error-container flex items-start gap-2.5">
               <WarningCircle
                 size={20}
                 weight="fill"
-                className="shrink-0 mt-0.5 text-[#ba1a1a]"
+                className="shrink-0 mt-0.5 text-error"
               />
               <span className="font-medium">{errorMessage}</span>
             </div>
@@ -98,14 +98,14 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
               <div className="flex items-center justify-between">
                 <label
                   htmlFor="reset-identifier"
-                  className="text-xs font-semibold uppercase tracking-wider text-[#1e1b19]"
+                  className="text-xs font-semibold uppercase tracking-wider text-on-surface"
                 >
                   {t('auth:forgotPassword.identifierLabel')}{' '}
-                  <span className="text-[#b85028]">*</span>
+                  <span className="text-primary-container">*</span>
                 </label>
               </div>
               <div className="relative flex items-center">
-                <div className="pointer-events-none absolute left-3.5 text-[#8a726a]">
+                <div className="pointer-events-none absolute left-3.5 text-outline">
                   {isPhoneInput ? (
                     <Phone size={20} weight="bold" />
                   ) : isEmailInput ? (
@@ -121,10 +121,10 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
                   value={identifier}
                   onChange={(e) => handleIdentifierChange(e.target.value)}
                   placeholder={t('auth:forgotPassword.identifierPlaceholder')}
-                  className="w-full h-12 pl-11 pr-4 bg-[#faf2ee] text-[#1e1b19] placeholder-[#8a726a] rounded-xl text-sm transition-all outline-none focus:bg-white focus:ring-2 focus:ring-[#b85028]/20 focus:border-[#b85028] border border-[#e8e1dd]"
+                  className="w-full h-12 pl-11 pr-4 bg-surface-container-low text-on-surface placeholder-outline rounded-xl text-sm transition-all outline-none focus:bg-white focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container border border-surface-container-highest"
                 />
               </div>
-              <p className="text-xs text-[#8a726a]">
+              <p className="text-xs text-outline">
                 {t('auth:forgotPassword.identifierHelper')}
               </p>
             </div>
@@ -133,7 +133,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
             <button
               type="submit"
               disabled={isPending || !identifier.trim()}
-              className="w-full h-12 bg-[#b85028] text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition hover:bg-[#983912] active:scale-[0.99] shadow-sm disabled:cursor-not-allowed disabled:opacity-50 mt-2"
+              className="w-full h-12 bg-primary-container text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition hover:bg-primary active:scale-[0.99] shadow-sm disabled:cursor-not-allowed disabled:opacity-50 mt-2"
             >
               {isPending ? (
                 <>
@@ -150,12 +150,12 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
           </form>
 
           {/* Supportive Leadership Assistance */}
-          <div className="flex flex-col sm:flex-row items-center justify-center text-center gap-2 pt-3 bg-[#faf2ee]/70 rounded-xl p-3.5 border border-[#e8e1dd]">
-            <Headset size={20} weight="bold" className="text-[#8a726a]" />
-            <span className="text-xs text-[#57423b]">
+          <div className="flex flex-col sm:flex-row items-center justify-center text-center gap-2 pt-3 bg-surface-container-low/70 rounded-xl p-3.5 border border-surface-container-highest">
+            <Headset size={20} weight="bold" className="text-outline" />
+            <span className="text-xs text-on-surface-variant">
               {t('auth:forgotPassword.havingTrouble')}
             </span>
-            <span className="text-xs font-semibold text-[#983912]">
+            <span className="text-xs font-semibold text-primary">
               {t('auth:forgotPassword.contactLeader')}
             </span>
           </div>

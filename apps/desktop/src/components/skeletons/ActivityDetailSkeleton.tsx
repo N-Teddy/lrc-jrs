@@ -13,8 +13,8 @@ export const ActivityDetailSkeleton: React.FC = () => {
         </div>
 
         {/* Hero Card */}
-        <div className="bg-white rounded-sm border border-[#e8e1dd] p-6 shadow-xs flex flex-col gap-6">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-[#f4ece9]">
+        <div className="bg-white rounded-sm border border-surface-container-highest p-6 shadow-xs flex flex-col gap-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-surface-container">
             <div className="flex flex-col gap-2">
               <div className="flex items-center gap-3">
                 <Skeleton width={240} height={26} />
@@ -37,7 +37,7 @@ export const ActivityDetailSkeleton: React.FC = () => {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="p-4 rounded-xl bg-[#faf2ee]/50 border border-[#e8e1dd] flex flex-col gap-1.5"
+                className="p-4 rounded-xl bg-surface-container-low/50 border border-surface-container-highest flex flex-col gap-1.5"
               >
                 <Skeleton width={90} height={12} />
                 <Skeleton width={60} height={24} />
@@ -47,7 +47,7 @@ export const ActivityDetailSkeleton: React.FC = () => {
         </div>
 
         {/* Tabs Bar */}
-        <div className="flex items-center gap-2 border-b border-[#e8e1dd] pb-2">
+        <div className="flex items-center gap-2 border-b border-surface-container-highest pb-2">
           <Skeleton width={110} height={32} borderRadius={6} />
           <Skeleton width={140} height={32} borderRadius={6} />
           <Skeleton width={100} height={32} borderRadius={6} />
@@ -58,7 +58,7 @@ export const ActivityDetailSkeleton: React.FC = () => {
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={i}
-              className="bg-white rounded-xl border border-[#e8e1dd] p-4 flex items-center justify-between shadow-2xs"
+              className="bg-white rounded-xl border border-surface-container-highest p-4 flex items-center justify-between shadow-2xs"
             >
               <div className="flex items-center gap-3">
                 <Skeleton circle width={40} height={40} />

@@ -1,16 +1,17 @@
 import { ActivityType, type IActivityTypeDistribution } from '@jrs/shared';
 import { CaretDown } from '@phosphor-icons/react';
 import type React from 'react';
+import { chartColors } from '../../../constants/colors';
 import { getActivityTypeConfig } from '../../activities/utils/activity-ui.utils';
 
 export const ACTIVITY_TYPE_PALETTE: Record<ActivityType, string> = {
-  [ActivityType.SERVICE]: '#70C044', // Fresh Green
-  [ActivityType.MONTHLY_MEETING]: '#3b82f6', // Bright Blue
-  [ActivityType.CAUSERIE]: '#8b5cf6', // Violet
-  [ActivityType.RECREATIONAL]: '#f59e0b', // Amber
-  [ActivityType.CONFERENCE]: '#ec4899', // Pink
-  [ActivityType.JPO]: '#14b8a6', // Teal
-  [ActivityType.AG]: '#6366f1', // Indigo
+  [ActivityType.SERVICE]: chartColors.green, // Fresh Green
+  [ActivityType.MONTHLY_MEETING]: chartColors.blue, // Bright Blue
+  [ActivityType.CAUSERIE]: chartColors.violet, // Violet
+  [ActivityType.RECREATIONAL]: chartColors.amber, // Amber
+  [ActivityType.CONFERENCE]: chartColors.pink, // Pink
+  [ActivityType.JPO]: chartColors.teal, // Teal
+  [ActivityType.AG]: chartColors.indigo, // Indigo
 };
 
 interface ActivityBreakdownCardProps {
@@ -55,7 +56,8 @@ export const ActivityBreakdownCard: React.FC<ActivityBreakdownCardProps> = ({
             <div className="w-full h-full rounded-full bg-slate-200" />
           ) : (
             activeItems.map((item) => {
-              const color = ACTIVITY_TYPE_PALETTE[item.type] || '#70C044';
+              const color =
+                ACTIVITY_TYPE_PALETTE[item.type] || chartColors.green;
               const pct = Math.max(4, Math.round((item.count / total) * 100));
               return (
                 <div
@@ -82,7 +84,7 @@ export const ActivityBreakdownCard: React.FC<ActivityBreakdownCardProps> = ({
         ) : (
           activeItems.map((item) => {
             const cfg = getActivityTypeConfig(item.type);
-            const color = ACTIVITY_TYPE_PALETTE[item.type] || '#70C044';
+            const color = ACTIVITY_TYPE_PALETTE[item.type] || chartColors.green;
             const pct = Math.round((item.count / total) * 100);
 
             return (

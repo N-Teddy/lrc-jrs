@@ -6,6 +6,7 @@ import {
   Users,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { colors } from '../../../constants/colors';
 
 interface DashboardKpiBannerProps {
   kpis: IDashboardKpis;
@@ -45,29 +46,29 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
       {/* 1. Community Members Card with Proportional Segment Meter */}
-      <div className="bg-white rounded-2xl border border-[#e8e1dd] shadow-xs p-4 flex flex-col justify-between transition-all hover:border-[#cfc4be] hover:shadow-2xs">
+      <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-4 flex flex-col justify-between transition-all hover:border-border-strong hover:shadow-2xs">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
               Membres Communauté
             </p>
             <div className="flex items-baseline gap-2 mt-0.5">
-              <h4 className="text-2xl font-black text-[#1e1b19] font-mono">
+              <h4 className="text-2xl font-black text-on-surface font-mono">
                 {kpis.totalMembers}
               </h4>
-              <span className="text-[11px] text-[#8a726a]">inscrits</span>
+              <span className="text-[11px] text-outline">inscrits</span>
             </div>
           </div>
-          <div className="w-9 h-9 rounded-sm bg-[#fff2ee] text-[#b85028] flex items-center justify-center border border-[#ffdbcf] shrink-0">
+          <div className="w-9 h-9 rounded-sm bg-on-primary-container text-primary-container flex items-center justify-center border border-peach-container shrink-0">
             <Users size={20} weight="duotone" />
           </div>
         </div>
 
         {/* Visual Diagram: Horizontal Segmented Balance Bar */}
         <div className="mt-3">
-          <div className="flex items-center justify-between text-[10px] font-semibold text-[#57423b] mb-1">
+          <div className="flex items-center justify-between text-[10px] font-semibold text-on-surface-variant mb-1">
             <span className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-[#b85028]" />
+              <span className="w-2 h-2 rounded-full bg-primary-container" />
               <span>
                 {kpis.activeJrCount} JR ({jrSharePct}%)
               </span>
@@ -76,18 +77,18 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
               <span>
                 {kpis.activePcCount} PC ({pcSharePct}%)
               </span>
-              <span className="w-2 h-2 rounded-full bg-[#57423b]" />
+              <span className="w-2 h-2 rounded-full bg-on-surface-variant" />
             </span>
           </div>
-          <div className="w-full h-2 rounded-full bg-[#faf2ee] flex overflow-hidden border border-[#e8e1dd]">
+          <div className="w-full h-2 rounded-full bg-surface-container-low flex overflow-hidden border border-surface-container-highest">
             <div
               style={{ width: `${jrSharePct}%` }}
-              className="bg-[#b85028] transition-all duration-500"
+              className="bg-primary-container transition-all duration-500"
               title={`Jeunes Relais: ${kpis.activeJrCount}`}
             />
             <div
               style={{ width: `${pcSharePct}%` }}
-              className="bg-[#57423b] transition-all duration-500"
+              className="bg-on-surface-variant transition-all duration-500"
               title={`Personnes Contact: ${kpis.activePcCount}`}
             />
           </div>
@@ -95,18 +96,18 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
       </div>
 
       {/* 2. Turnout Rate with Radial Donut Gauge */}
-      <div className="bg-white rounded-2xl border border-[#e8e1dd] shadow-xs p-4 flex flex-col justify-between transition-all hover:border-[#cfc4be] hover:shadow-2xs">
+      <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-4 flex flex-col justify-between transition-all hover:border-border-strong hover:shadow-2xs">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
               Taux d'Assiduité
             </p>
             <div className="flex items-baseline gap-1.5 mt-0.5">
-              <h4 className="text-2xl font-black text-[#486b52] font-mono">
+              <h4 className="text-2xl font-black text-brand-secondary font-mono">
                 {kpis.averageAttendanceRate}%
               </h4>
             </div>
-            <p className="text-[11px] text-[#57423b] mt-1 font-medium">
+            <p className="text-[11px] text-on-surface-variant mt-1 font-medium">
               {kpis.averageAttendanceRate >= 75
                 ? 'Excellente assiduité'
                 : kpis.averageAttendanceRate >= 50
@@ -123,7 +124,7 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
                 cy="18"
                 r="15"
                 fill="none"
-                stroke="#edf3ee"
+                stroke={colors.secondarySubtle}
                 strokeWidth="3.5"
               />
               <circle
@@ -131,7 +132,7 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
                 cy="18"
                 r="15"
                 fill="none"
-                stroke="#486b52"
+                stroke={colors.secondary}
                 strokeWidth="3.5"
                 strokeDasharray={attendanceCircumference}
                 strokeDashoffset={attendanceOffset}
@@ -139,34 +140,34 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
                 className="transition-all duration-700 ease-out"
               />
             </svg>
-            <div className="absolute inset-0 flex items-center justify-center text-[#486b52]">
+            <div className="absolute inset-0 flex items-center justify-center text-brand-secondary">
               <ChartLineUp size={16} weight="bold" />
             </div>
           </div>
         </div>
 
-        <div className="mt-2.5 pt-2 border-t border-[#f4ece9] flex items-center justify-between text-[11px] text-[#8a726a]">
+        <div className="mt-2.5 pt-2 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
           <span>Moyenne des séances</span>
-          <span className="font-semibold text-[#486b52]">
+          <span className="font-semibold text-brand-secondary">
             Régularité paroissiale
           </span>
         </div>
       </div>
 
       {/* 3. External Reach & Guests with Circular Reach Gauge */}
-      <div className="bg-white rounded-2xl border border-[#e8e1dd] shadow-xs p-4 flex flex-col justify-between transition-all hover:border-[#cfc4be] hover:shadow-2xs">
+      <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-4 flex flex-col justify-between transition-all hover:border-border-strong hover:shadow-2xs">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
               Rayonnement & Invités
             </p>
             <div className="flex items-baseline gap-1.5 mt-0.5">
-              <h4 className="text-2xl font-black text-[#b85028] font-mono">
+              <h4 className="text-2xl font-black text-primary-container font-mono">
                 {kpis.totalGuestsReached}
               </h4>
-              <span className="text-[11px] text-[#8a726a]">invités</span>
+              <span className="text-[11px] text-outline">invités</span>
             </div>
-            <p className="text-[11px] text-[#57423b] mt-1 font-medium">
+            <p className="text-[11px] text-on-surface-variant mt-1 font-medium">
               {kpis.guestAttendanceRate}% de l'audience
             </p>
           </div>
@@ -179,7 +180,7 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
                 cy="18"
                 r="15"
                 fill="none"
-                stroke="#fff2ee"
+                stroke={colors.primarySubtle}
                 strokeWidth="3.5"
               />
               <circle
@@ -187,7 +188,7 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
                 cy="18"
                 r="15"
                 fill="none"
-                stroke="#b85028"
+                stroke={colors.primary}
                 strokeWidth="3.5"
                 strokeDasharray={guestCircumference}
                 strokeDashoffset={guestOffset}
@@ -195,49 +196,49 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
                 className="transition-all duration-700 ease-out"
               />
             </svg>
-            <div className="absolute inset-0 flex items-center justify-center text-[#b85028]">
+            <div className="absolute inset-0 flex items-center justify-center text-primary-container">
               <Sparkle size={16} weight="fill" />
             </div>
           </div>
         </div>
 
-        <div className="mt-2.5 pt-2 border-t border-[#f4ece9] flex items-center justify-between text-[11px] text-[#8a726a]">
+        <div className="mt-2.5 pt-2 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
           <span>Ouverture extérieure</span>
-          <span className="font-semibold text-[#b85028]">
+          <span className="font-semibold text-primary-container">
             Évangélisation active
           </span>
         </div>
       </div>
 
       {/* 4. Upcoming Activities with Dial Meter */}
-      <div className="bg-white rounded-2xl border border-[#e8e1dd] shadow-xs p-4 flex flex-col justify-between transition-all hover:border-[#cfc4be] hover:shadow-2xs">
+      <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-4 flex flex-col justify-between transition-all hover:border-border-strong hover:shadow-2xs">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="text-[11px] font-bold text-[#8a726a] uppercase tracking-wider">
+            <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
               Activités Planifiées
             </p>
             <div className="flex items-baseline gap-1.5 mt-0.5">
-              <h4 className="text-2xl font-black text-[#1e1b19] font-mono">
+              <h4 className="text-2xl font-black text-on-surface font-mono">
                 {kpis.upcomingActivitiesCount}
               </h4>
-              <span className="text-[11px] text-[#8a726a]">à venir</span>
+              <span className="text-[11px] text-outline">à venir</span>
             </div>
           </div>
-          <div className="w-9 h-9 rounded-sm bg-[#faf2ee] text-[#57423b] flex items-center justify-center border border-[#e8e1dd] shrink-0">
+          <div className="w-9 h-9 rounded-sm bg-surface-container-low text-on-surface-variant flex items-center justify-center border border-surface-container-highest shrink-0">
             <CalendarBlank size={20} weight="duotone" />
           </div>
         </div>
 
         {/* Visual Diagram: Mini Progress Track for Session Pipeline */}
         <div className="mt-3">
-          <div className="flex items-center justify-between text-[10px] text-[#57423b] mb-1 font-semibold">
+          <div className="flex items-center justify-between text-[10px] text-on-surface-variant mb-1 font-semibold">
             <span>{kpis.completedActivitiesCount} complétées</span>
             <span>{kpis.upcomingActivitiesCount} en attente</span>
           </div>
-          <div className="w-full h-2 rounded-full bg-[#faf2ee] overflow-hidden border border-[#e8e1dd]">
+          <div className="w-full h-2 rounded-full bg-surface-container-low overflow-hidden border border-surface-container-highest">
             <div
               style={{ width: `${completedPct}%` }}
-              className="h-full bg-[#486b52] transition-all duration-500"
+              className="h-full bg-brand-secondary transition-all duration-500"
             />
           </div>
         </div>

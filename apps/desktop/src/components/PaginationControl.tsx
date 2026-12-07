@@ -22,8 +22,8 @@ export const PaginationControl: React.FC<PaginationControlProps> = ({
 
   const btnBg =
     variant === 'white'
-      ? 'bg-white hover:bg-[#faf2ee]'
-      : 'bg-[#faf2ee] hover:bg-[#f4ece9]';
+      ? 'bg-white hover:bg-surface-container-low'
+      : 'bg-surface-container-low hover:bg-surface-container';
 
   return (
     <div className={`flex items-center gap-1 ${className}`.trim()}>
@@ -31,18 +31,18 @@ export const PaginationControl: React.FC<PaginationControlProps> = ({
         type="button"
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
-        className={`px-2.5 py-1 rounded-sm ${btnBg} border border-[#e8e1dd] text-[#1e1b19] font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer`}
+        className={`px-2.5 py-1 rounded-sm ${btnBg} border border-surface-container-highest text-on-surface font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer`}
       >
         {t('common:prev') || 'Prev'}
       </button>
-      <span className="px-3 py-1 font-bold text-[#1e1b19]">
+      <span className="px-3 py-1 font-bold text-on-surface">
         {page} / {totalPages}
       </span>
       <button
         type="button"
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
-        className={`px-2.5 py-1 rounded-sm ${btnBg} border border-[#e8e1dd] text-[#1e1b19] font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer`}
+        className={`px-2.5 py-1 rounded-sm ${btnBg} border border-surface-container-highest text-on-surface font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer`}
       >
         {t('common:next') || 'Next'}
       </button>
