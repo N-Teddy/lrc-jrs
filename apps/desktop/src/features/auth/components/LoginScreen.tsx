@@ -17,6 +17,7 @@ import type React from 'react';
 import appLogo from '../../../assets/app-logo.jpg';
 import fellowshipHero from '../../../assets/fellowship-hero.jpg';
 import { LanguageToggle } from '../../../components/LanguageToggle';
+import { desktopConfig } from '../../../config';
 import { APP_VERSION } from '../../../constants/version';
 import { useLogin } from '../hooks/use-login';
 import { AccountRevokedModal } from './AccountRevokedModal';
@@ -83,7 +84,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   alt="JRS Portal"
                   className="h-9 w-auto object-contain rounded-md"
                 />
-                {import.meta.env.DEV && (
+                {desktopConfig.isDev && (
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
                     DEV ENVIRONMENT
                   </span>
@@ -277,9 +278,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           {/* Version Indicator */}
           <div className="mt-6 flex items-center justify-center gap-2 text-xs font-mono text-[#8a726a] select-none">
             <span className="font-medium text-[#57423b]">
-              {import.meta.env.DEV ? 'JRS Portal (Dev)' : 'JRS Portal'}
+              {desktopConfig.isDev ? 'JRS Portal (Dev)' : 'JRS Portal'}
             </span>
-            {import.meta.env.DEV && (
+            {desktopConfig.isDev && (
               <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
                 DEV
               </span>

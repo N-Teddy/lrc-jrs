@@ -11,6 +11,7 @@ import { motion } from 'motion/react';
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { AppCrashFallback } from '../../../components';
+import { desktopConfig } from '../../../config';
 import { APP_VERSION } from '../../../constants/version';
 import { ActivitiesFeature } from '../../activities';
 import { ChangePasswordModal } from '../../auth';
@@ -345,7 +346,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
           {/* Right: Build Metadata + Connected Session Duration */}
           <div className="flex items-center gap-3 font-mono text-[11px] text-[#8a726a] shrink-0">
-            {import.meta.env.DEV && (
+            {desktopConfig.isDev && (
               <button
                 type="button"
                 onClick={() => setShowDevErrorPreview(true)}
