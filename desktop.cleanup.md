@@ -1,27 +1,283 @@
-- the main.tsx have so many logic, is it possible to extract then such that the main just imports and use them leaving it clean
-- i need a dedicated router.tsx file to handle app routing instead of having it in the app.tsx
-- for the tauri-store.adapter.ts, is it possible to clean it up, not change how it works but work on using less code for the same outcome
-- is there a way to have a centralise config service for accessing envs for the desktop, because i see some files just call it directly and use fallback value that might not be approuved. (no fallback value should be used)
+# Desktop Cleanup and Refactoring Plan
 
-- then for some of the functions that could be reused or used by others, extract then. we will create a shared folder for that
-- also, we have a constant folder, so anything related that holds constants from the desktop be it color them or other stuffs should b extracted from the files and sent to the constants. if there is a need to create a constant folder and expand it so we can further devide into smaller related categories, please do
-- all enums should be sent to the constant folder. anywhere that you see a choise between a set of values is needed like having ` PeriodMode = 'all' | 'year' | 'month';` extract it as an enum and save it in an enum file in the constant folder 
-- all constants in the desktop whatever it may be should be sent to the constant file in the constant value
+## Goal
 
+Improve the desktop application's maintainability by simplifying entry files, centralizing cross-cutting logic, extracting reusable UI patterns, and removing repeated feature-specific implementations without changing existing behavior.
 
+## Working Rules
 
-- i want us to work on the splitting and the cleanup of some of the components from the global component folder. first, ui logic and ts logic should never leave together. seperate them.
-- we have to make sure each file does not go beyond 600+ lines
+- Preserve current behavior while refactoring.
+- Keep every source file below 600 lines. Prefer smaller, focused files well before this limit is reached.
+- Keep rendering/presentation code separate from business and state-management logic.
+- Reuse an existing shared abstraction when it fits; do not create duplicate utilities or components.
+- Move desktop-wide constants and enums into clearly categorized files under the desktop constants directory.
+- Do not read environment variables directly outside the centralized configuration service.
+- Do not provide fallback values for required environment variables.
+- Ensure all user-facing text is ready for translation; do not introduce untranslated raw strings.
+- Complete and verify one phase before starting large changes in the next phase.
 
-- filter toolbar, stats overview, table view, modals, forms, dialogs(like delete activity), card view, and soo many other components in common but each of them has to build it's seperate own. what i want you to do is to analyse and bring out all of those components or type of components used by 2 or more features, then come up with a single reusale component that will fit all the different use cases and reduce the amount of repitition
+---
 
-- i also noticed that many of the screens that display have query but they each build thier own filtering logic. we need to centralise all this. one filtering logic that can fit all the possible use cases
+## Phase 1: Audit and Refactoring Map
 
+Before extracting code, inventory the current implementations so that shared APIs are based on real use cases.
 
-- also, for some of the screens, there is a reapeated pattern with the toolbar, header(where the page name and description is and others), you can extract that and make a component with it
-- there are also stuffs like the multiview content, many have it but they buid it themselves from scratch. extract into one that answers to all and reuse
-- we also have reapeating components like tabs, buttons and such that are in many places but are alway build by the files needing it. this should be extracted
-- there are still some components that use raw text and won't get translated when the time comes
-- 
+### Tasks
 
-- there are some components or ts logic that make use of date logic, first analyse all such components, we need to extract them and create a global file for date handling that will answer all usecases for the desktop  
+- [ ] Locate desktop files with more than 600 lines.
+- [ ] Identify presentation and TypeScript/business logic that currently live in the same component files.
+- [ ] Find all direct environment-variable access and document each required variable.
+- [ ] Find constants, union types representing fixed choices, and enums declared outside the constants directory.
+- [ ] Find reusable functions duplicated across features.
+- [ ] Inventory components or patterns used by at least two features, including:
+  - page headers and descriptions
+  - toolbars and filter toolbars
+  - statistics overviews
+  - table and card views
+  - multi-view content and view switching
+  - tabs and buttons
+  - forms
+  - modals and dialogs, including delete confirmations
+- [ ] Compare filtering and query behavior across all relevant screens.
+- [ ] Find all date parsing, formatting, comparison, and range logic.
+- [ ] Find raw user-facing strings that bypass the translation system.
+- [ ] Produce a refactoring map showing current implementations, the proposed shared abstraction, consumers, and migration order.
+
+### Completion Criteria
+
+- Every planned shared abstraction has at least two confirmed consumers.
+- Feature-specific differences are documented before common APIs are designed.
+- The migration order accounts for dependencies and avoids duplicate abstractions.
+
+---
+
+## Phase 2: Application Bootstrap and Routing
+
+### 2.1 Simplify `main.tsx`
+
+- [ ] Identify initialization, provider setup, configuration, side effects, and other logic currently in `main.tsx`.
+- [ ] Extract each responsibility into a focused module or component.
+- [ ] Leave `main.tsx` responsible only for importing and starting the application.
+
+### 2.2 Create Dedicated Routing
+
+- [ ] Move route declarations and router configuration out of `app.tsx`.
+- [ ] Create a dedicated `router.tsx` file.
+- [ ] Keep `app.tsx` focused on the application shell and top-level composition.
+- [ ] Preserve navigation, guards, layouts, redirects, and error states.
+
+### Completion Criteria
+
+- `main.tsx` contains only minimal bootstrap/rendering code.
+- All application routes are defined through `router.tsx`.
+- Existing startup and navigation behavior remains unchanged.
+
+---
+
+## Phase 3: Configuration and Persistence Cleanup
+
+### 3.1 Centralize Desktop Configuration
+
+- [ ] Create a typed configuration service for all desktop environment-variable access.
+- [ ] Define and validate every required environment variable in one place.
+- [ ] Fail clearly when a required value is missing or invalid.
+- [ ] Remove unapproved fallback values.
+- [ ] Replace direct environment-variable access throughout the desktop application with the configuration service.
+
+### 3.2 Simplify `tauri-store.adapter.ts`
+
+- [ ] Identify repeated branches, transformations, and boilerplate.
+- [ ] Extract small internal helpers where they improve clarity.
+- [ ] Reduce code without changing the adapter's public API, stored data format, error behavior, or runtime behavior.
+- [ ] Add or update regression tests before risky simplifications.
+
+### Completion Criteria
+
+- The configuration service is the only environment-variable access point.
+- Missing configuration never silently uses a fallback.
+- The Tauri store adapter is smaller and easier to follow while remaining behaviorally compatible.
+
+---
+
+## Phase 4: Shared Code, Constants, and Enums
+
+### 4.1 Establish Shared Code Structure
+
+- [ ] Create or refine a desktop `shared` directory.
+- [ ] Group reusable code by responsibility rather than placing unrelated helpers in one file.
+- [ ] Extract only functions that are genuinely reusable or already duplicated.
+- [ ] Keep feature-specific logic inside its owning feature.
+
+Suggested categories, where supported by the audit:
+
+```text
+shared/
+  date/
+  filtering/
+  formatting/
+  validation/
+  types/
+```
+
+### 4.2 Organize Constants and Enums
+
+- [ ] Create or expand the desktop constants directory.
+- [ ] Move desktop-wide constants into categorized constant files.
+- [ ] Move color/theme constants into an appropriate theme or color constants file.
+- [ ] Replace fixed-choice string unions with named enums when they represent application domain choices.
+- [ ] Place enums in categorized enum files under the constants directory.
+- [ ] Replace scattered literals with imports from the canonical definitions.
+- [ ] Remove obsolete or duplicate definitions after consumers are migrated.
+
+Example target structure:
+
+```text
+constants/
+  colors.ts
+  routes.ts
+  storage.ts
+  enums/
+    period-mode.ts
+    view-mode.ts
+```
+
+For example, replace:
+
+```ts
+type PeriodMode = 'all' | 'year' | 'month';
+```
+
+with a named enum in the relevant enum file and update its consumers.
+
+### Completion Criteria
+
+- Shared utilities have clear ownership, names, and tests where appropriate.
+- Desktop-wide constants and domain choice enums have one canonical definition.
+- No duplicate constants or fixed-choice definitions remain in migrated files.
+
+---
+
+## Phase 5: Component Decomposition
+
+### 5.1 Separate UI from TypeScript Logic
+
+- [ ] Review components in the global component directory first, followed by feature components.
+- [ ] Move stateful/business logic into focused hooks, services, adapters, or utility modules as appropriate.
+- [ ] Keep component files focused on composition and rendering.
+- [ ] Split files approaching or exceeding 600 lines into cohesive units.
+- [ ] Preserve public component APIs unless a planned shared API replaces them.
+
+### 5.2 Build Shared UI Primitives and Patterns
+
+Create shared components only after comparing all known consumers. Each component must support common behavior through a small, typed API and composition points rather than feature-specific conditionals.
+
+- [ ] Shared page header for page name, description, and optional actions.
+- [ ] Shared page toolbar and filter toolbar.
+- [ ] Shared statistics overview.
+- [ ] Shared table-view foundation.
+- [ ] Shared card-view foundation.
+- [ ] Shared multi-view content/view-switching component.
+- [ ] Shared modal/dialog foundation, including confirmation and delete flows.
+- [ ] Shared form patterns and controls.
+- [ ] Shared tabs and buttons where equivalent primitives do not already exist.
+- [ ] Migrate feature implementations incrementally.
+- [ ] Delete duplicate implementations only after all consumers are migrated and verified.
+
+### Completion Criteria
+
+- Each extracted shared component serves at least two real feature use cases.
+- Feature customization is handled with typed props, slots, or composition.
+- Presentation and business logic are separated.
+- No source file exceeds 600 lines.
+- Repeated UI implementations are removed after migration.
+
+---
+
+## Phase 6: Centralized Filtering and Query Logic
+
+### Tasks
+
+- [ ] Document all current filter types, query parameters, defaults, reset behavior, and serialization rules.
+- [ ] Define a normalized filter model that supports the confirmed use cases.
+- [ ] Create shared filtering utilities or hooks for:
+  - initial filter state
+  - filter updates
+  - query/search matching
+  - reset and clear behavior
+  - URL or persistence serialization, where applicable
+  - feature-specific predicates or adapters
+- [ ] Connect the shared filter toolbar to the centralized filtering model.
+- [ ] Migrate screens one at a time and verify result parity.
+- [ ] Remove screen-specific filtering implementations that are no longer needed.
+
+### Completion Criteria
+
+- Screens use one filtering foundation with explicit extension points.
+- Existing filter results and user interactions remain unchanged.
+- Filter state and UI do not implement conflicting defaults or reset behavior.
+
+---
+
+## Phase 7: Centralized Date Handling
+
+### Tasks
+
+- [ ] Catalog every date input format, output format, timezone expectation, comparison, grouping, and range operation.
+- [ ] Choose and document one desktop-wide date-handling strategy.
+- [ ] Create focused shared date modules rather than one oversized utility file.
+- [ ] Centralize parsing, formatting, comparison, date-range, and period operations required by the audited use cases.
+- [ ] Make locale and timezone behavior explicit.
+- [ ] Migrate consumers incrementally.
+- [ ] Add tests for invalid dates, boundaries, timezones, ranges, and locale-sensitive output.
+
+### Completion Criteria
+
+- Date behavior is consistent across desktop features.
+- Components do not duplicate date calculations or formatting rules.
+- Locale and timezone assumptions are explicit and tested.
+
+---
+
+## Phase 8: Translation Readiness
+
+### Tasks
+
+- [ ] Replace raw user-facing text with translation keys.
+- [ ] Include text in shared components, validation messages, empty states, dialogs, buttons, labels, and tooltips.
+- [ ] Ensure shared components accept translated content or resolve approved shared keys.
+- [ ] Add missing translation entries to the established locale files.
+- [ ] Check interpolation, plurals, and dynamic labels.
+
+### Completion Criteria
+
+- Migrated screens contain no untranslated user-facing raw strings.
+- Shared components work correctly across supported locales.
+
+---
+
+## Phase 9: Verification and Cleanup
+
+- [ ] Run formatting, linting, type checking, unit tests, and relevant integration/end-to-end tests.
+- [ ] Verify desktop application startup and routing.
+- [ ] Verify configuration failures are clear and contain no silent fallbacks.
+- [ ] Verify Tauri store read/write compatibility.
+- [ ] Verify filtering, tables, cards, dialogs, forms, and multi-view behavior on migrated screens.
+- [ ] Verify date output in relevant locales and timezones.
+- [ ] Verify translated text and layouts.
+- [ ] Confirm no source file exceeds 600 lines.
+- [ ] Remove dead code, obsolete components, duplicate utilities, and unused exports.
+- [ ] Update developer documentation for the new shared APIs and folder structure.
+
+## Recommended Execution Order
+
+1. Audit and create the refactoring map.
+2. Simplify bootstrap and routing.
+3. Centralize configuration and clean up persistence code.
+4. Establish shared code, constants, and enums.
+5. Extract component logic and shared UI foundations.
+6. Centralize filtering and migrate its consumers.
+7. Centralize date handling and migrate its consumers.
+8. Complete translation readiness.
+9. Run full verification and remove superseded code.
+
+This order establishes low-level dependencies before shared components and feature screens begin using them.
