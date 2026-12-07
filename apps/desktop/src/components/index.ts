@@ -9,6 +9,7 @@ export * from './LanguageToggle';
 export * from './notifications/NotificationBell';
 export * from './PaginationControl';
 export * from './SearchInput';
+export * from './StatsCard';
 export * from './StatsOverviewSkeleton';
 export * from './skeletons';
 export * from './toast/ToastContainer';
