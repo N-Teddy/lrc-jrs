@@ -1,0 +1,106 @@
+import { useTranslation } from '@jrs/client-core';
+import type { Gender } from '@jrs/shared';
+import type React from 'react';
+import { SearchInput } from '../../../../components';
+import { SortOrder } from '../../../../constants/enums';
+
+interface IntakeFilterToolbarProps {
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  genderFilter: 'ALL' | Gender;
+  onGenderChange: (value: 'ALL' | Gender) => void;
+  sortOrder: SortOrder;
+  onSortChange: (value: SortOrder) => void;
+}
+
+export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
+  searchQuery,
+  onSearchChange,
+  genderFilter,
+  onGenderChange,
+  sortOrder,
+  onSortChange,
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      {/* Search Input */}
+      <SearchInput
+        size="sm"
+        value={searchQuery}
+        onChange={onSearchChange}
+        placeholder={t(
+          'members:intake.searchPlaceholder',
+          'Search applicants by name, phone, or note...',
+        )}
+      />
+
+      {/* Gender & Sort Controls */}
+      <div className="flex items-center gap-2 flex-wrap justify-between sm:justify-end">
+        {/* Gender Filter Pills */}
+        <div className="flex items-center p-1 bg-surface-container-low rounded-md border border-surface-container-highest text-xs font-semibold text-outline">
+          <button
+            type="button"
+            onClick={() => onGenderChange('ALL')}
+            className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
+              genderFilter === 'ALL'
+                ? 'bg-white text-primary-container shadow-xs font-bold'
+                : 'hover:text-on-surface'
+            }`}
+          >
+            {t('members:intake.filterAll', 'All')}
+          </button>
+          <button
+            type="button"
+            onClick={() => onGenderChange('MALE')}
+            className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
+              genderFilter === 'MALE'
+                ? 'bg-white text-primary-container shadow-xs font-bold'
+                : 'hover:text-on-surface'
+            }`}
+          >
+            {t('members:intake.filterMale', 'Male')}
+          </button>
+          <button
+            type="button"
+            onClick={() => onGenderChange('FEMALE')}
+            className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
+              genderFilter === 'FEMALE'
+                ? 'bg-white text-primary-container shadow-xs font-bold'
+                : 'hover:text-on-surface'
+            }`}
+          >
+            {t('members:intake.filterFemale', 'Female')}
+          </button>
+        </div>
+
+        {/* Sort Order Selector */}
+        <div className="flex items-center p-1 bg-surface-container-low rounded-md border border-surface-container-highest text-xs font-semibold text-outline">
+          <button
+            type="button"
+            onClick={() => onSortChange(SortOrder.Newest)}
+            className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
+              sortOrder === SortOrder.Newest
+                ? 'bg-white text-primary-container shadow-xs font-bold'
+                : 'hover:text-on-surface'
+            }`}
+          >
+            {t('members:intake.sortNewest', 'Newest')}
+          </button>
+          <button
+            type="button"
+            onClick={() => onSortChange(SortOrder.Oldest)}
+            className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
+              sortOrder === SortOrder.Oldest
+                ? 'bg-white text-primary-container shadow-xs font-bold'
+                : 'hover:text-on-surface'
+            }`}
+          >
+            {t('members:intake.sortOldest', 'Oldest')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
