@@ -119,9 +119,10 @@ export class VerificationService {
         id: id.toString(),
       });
     }
+    const objectId = typeof id === 'string' ? new Types.ObjectId(id) : id;
     return this.require(
       model,
-      { ...options.filter, _id: id } as QueryFilter<T>,
+      { ...options.filter, _id: objectId } as QueryFilter<T>,
       {
         ...options,
         params: { id: id.toString(), ...options.params },
