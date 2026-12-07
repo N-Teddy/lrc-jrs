@@ -13,6 +13,7 @@ import {
   DatePeriodFilter,
   SearchInput,
   type SelectOption,
+  ViewModeSwitcher,
 } from '../../../components';
 import { ViewMode } from '../../../constants/enums/view-mode';
 
@@ -160,55 +161,31 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
       {/* Right Controls: View Switcher (Icon Only) & Primary Action Button */}
       <div className="flex items-center gap-2.5 self-end xl:self-auto shrink-0">
         {/* View Mode Segmented Controls - Icon Only */}
-        <div className="h-10 flex items-center gap-1 p-1 bg-surface-container-low rounded-md border border-surface-container-highest">
-          <button
-            type="button"
-            onClick={() => onViewModeChange(ViewMode.Table)}
-            title={t('activities:views.table')}
-            className={`w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer ${
-              viewMode === ViewMode.Table
-                ? 'bg-white text-primary-container shadow-xs'
-                : 'text-on-surface-variant hover:text-on-surface'
-            }`}
-          >
-            <Table
-              size={18}
-              weight={viewMode === ViewMode.Table ? 'fill' : 'bold'}
-            />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onViewModeChange(ViewMode.Grid)}
-            title={t('activities:views.grid')}
-            className={`w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer ${
-              viewMode === ViewMode.Grid
-                ? 'bg-white text-primary-container shadow-xs'
-                : 'text-on-surface-variant hover:text-on-surface'
-            }`}
-          >
-            <GridFour
-              size={18}
-              weight={viewMode === ViewMode.Grid ? 'fill' : 'bold'}
-            />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onViewModeChange(ViewMode.Calendar)}
-            title={t('activities:views.calendar')}
-            className={`w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer ${
-              viewMode === ViewMode.Calendar
-                ? 'bg-white text-primary-container shadow-xs'
-                : 'text-on-surface-variant hover:text-on-surface'
-            }`}
-          >
-            <Calendar
-              size={18}
-              weight={viewMode === ViewMode.Calendar ? 'fill' : 'bold'}
-            />
-          </button>
-        </div>
+        <ViewModeSwitcher<ViewMode>
+          value={viewMode}
+          onChange={onViewModeChange}
+          activeClassName="bg-white text-primary-container shadow-xs"
+          inactiveClassName="text-on-surface-variant hover:text-on-surface"
+          activeIconWeight="fill"
+          inactiveIconWeight="bold"
+          options={[
+            {
+              mode: ViewMode.Table,
+              icon: Table,
+              label: t('activities:views.table'),
+            },
+            {
+              mode: ViewMode.Grid,
+              icon: GridFour,
+              label: t('activities:views.grid'),
+            },
+            {
+              mode: ViewMode.Calendar,
+              icon: Calendar,
+              label: t('activities:views.calendar'),
+            },
+          ]}
+        />
 
         {/* Planifier une activité / Create Activity Button (Only when write access exists) */}
         {canWrite && (

@@ -54,6 +54,7 @@ import {
   CustomSelect,
   EmptyState,
   type SelectOption,
+  ViewModeSwitcher,
 } from '../../components';
 import {
   DriveSortBy,
@@ -1245,32 +1246,23 @@ export const DriveExplorerFeature: React.FC = () => {
               </select>
 
               {/* View Switcher */}
-              <div className="flex items-center gap-1 p-1 rounded-lg bg-surface-container-low border border-surface-container-highest">
-                <button
-                  type="button"
-                  onClick={() => setViewMode(ViewMode.Grid)}
-                  className={`p-1.5 rounded transition-colors cursor-pointer ${
-                    viewMode === ViewMode.Grid
-                      ? 'bg-white text-primary-container shadow-2xs'
-                      : 'text-outline hover:text-on-surface'
-                  }`}
-                  title="Grid View"
-                >
-                  <SquaresFour size={16} weight="bold" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode(ViewMode.Table)}
-                  className={`p-1.5 rounded transition-colors cursor-pointer ${
-                    viewMode === ViewMode.Table
-                      ? 'bg-white text-primary-container shadow-2xs'
-                      : 'text-outline hover:text-on-surface'
-                  }`}
-                  title="Table View"
-                >
-                  <ListBullets size={16} weight="bold" />
-                </button>
-              </div>
+              <ViewModeSwitcher<TableGridViewMode>
+                variant="compact"
+                value={viewMode}
+                onChange={setViewMode}
+                options={[
+                  {
+                    mode: ViewMode.Grid,
+                    icon: SquaresFour,
+                    label: 'Grid View',
+                  },
+                  {
+                    mode: ViewMode.Table,
+                    icon: ListBullets,
+                    label: 'Table View',
+                  },
+                ]}
+              />
             </div>
           </div>
 

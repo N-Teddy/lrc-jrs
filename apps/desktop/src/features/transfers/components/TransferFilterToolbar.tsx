@@ -5,6 +5,7 @@ import {
   CustomSelect,
   SearchInput,
   type SelectOption,
+  ViewModeSwitcher,
 } from '../../../components';
 import {
   DirectionFilter,
@@ -102,38 +103,22 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
       {/* Right Controls: View Switcher & Primary Action */}
       <div className="flex items-center gap-2.5 self-end xl:self-auto shrink-0">
         {/* View Switcher */}
-        <div className="h-10 flex items-center gap-1 p-1 bg-surface-container-low rounded-md border border-surface-container-highest">
-          <button
-            type="button"
-            onClick={() => onViewModeChange(ViewMode.Table)}
-            title={t('common:tableView', 'Table View')}
-            className={`w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer ${
-              viewMode === ViewMode.Table
-                ? 'bg-white text-primary-container shadow-xs font-bold'
-                : 'text-outline hover:text-on-surface'
-            }`}
-          >
-            <Table
-              size={18}
-              weight={viewMode === 'table' ? 'bold' : 'regular'}
-            />
-          </button>
-          <button
-            type="button"
-            onClick={() => onViewModeChange(ViewMode.Grid)}
-            title={t('common:gridView', 'Grid View')}
-            className={`w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer ${
-              viewMode === ViewMode.Grid
-                ? 'bg-white text-primary-container shadow-xs font-bold'
-                : 'text-outline hover:text-on-surface'
-            }`}
-          >
-            <GridFour
-              size={18}
-              weight={viewMode === 'grid' ? 'bold' : 'regular'}
-            />
-          </button>
-        </div>
+        <ViewModeSwitcher<TableGridViewMode>
+          value={viewMode}
+          onChange={onViewModeChange}
+          options={[
+            {
+              mode: ViewMode.Table,
+              icon: Table,
+              label: t('common:tableView', 'Table View'),
+            },
+            {
+              mode: ViewMode.Grid,
+              icon: GridFour,
+              label: t('common:gridView', 'Grid View'),
+            },
+          ]}
+        />
 
         {/* Initiate Transfer Button (When write access exists) */}
         {canWrite && (
