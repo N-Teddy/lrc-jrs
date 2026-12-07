@@ -7,30 +7,20 @@ import {
 import type { Gender, IUser } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
-  ArrowsClockwise,
-  Calendar,
   CheckCircle,
-  Clock,
   Link,
-  PencilSimple,
-  Phone,
-  UserCheck,
   Warning,
-  WhatsappLogo,
   X,
-  XCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import emptyIntakeSvg from '../../../assets/illustrations/empty-intake.svg';
-import { EmptyState, SearchInput, UserAvatar } from '../../../components';
+import { EmptyState } from '../../../components';
 import { SortOrder } from '../../../constants/enums';
-import {
-  formatCameroonPhone,
-  getCleanDigitsForWhatsApp,
-} from '../../../shared/formatting';
-import { calculateAge } from '../utils/member-ui.utils';
 import { EditApproveIntakeModal } from './EditApproveIntakeModal';
+import { IntakeFilterToolbar } from './intake-reviews/IntakeFilterToolbar';
+import { IntakeHeroCard } from './intake-reviews/IntakeHeroCard';
+import { IntakeReviewCard } from './intake-reviews/IntakeReviewCard';
 
 export interface IntakeReviewsTabProps {
   activeTownId?: string;
@@ -205,70 +195,14 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
   return (
     <div className="w-full flex flex-col gap-5 animate-in fade-in duration-150">
       {/* 1. Review Queue Overview Hero Card */}
-      <div className="bg-gradient-to-r from-white via-white to-surface-container-low rounded-xl border border-surface-container-highest p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-xl bg-on-primary-container border border-peach-container flex items-center justify-center text-primary-container shrink-0 shadow-2xs">
-            <UserCheck size={26} weight="duotone" />
-          </div>
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base font-bold text-on-surface tracking-tight">
-                {t('members:intake.title', 'Member Self-Entry Review Queue')}
-              </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-surface-container-low text-primary-container border border-surface-container-highest">
-                {t('members:intake.awaitingVerification', {
-                  count: pendingMembers.length,
-                  defaultValue: `${pendingMembers.length} Awaiting Verification`,
-                })}
-              </span>
-            </div>
-            <p className="text-xs text-outline max-w-2xl mt-0.5">
-              {t('members:intake.subtitle', {
-                town: activeTownName,
-                defaultValue: `Members who submitted their details via self-entry links for ${activeTownName}. Review their info and confirm them into the active community directory.`,
-              })}
-            </p>
-          </div>
-        </div>
-
-        {/* Action Controls */}
-        <div className="flex items-center gap-2 shrink-0 self-start md:self-auto">
-          {onOpenIntakeLinksModal && (
-            <button
-              type="button"
-              onClick={onOpenIntakeLinksModal}
-              className="h-9 px-3.5 rounded-md bg-surface-container-low hover:bg-surface-container text-on-surface-variant border border-surface-container-highest text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-              title={t(
-                'members:intake.createLinkTitle',
-                'Create and manage member intake links',
-              )}
-            >
-              <Link
-                size={15}
-                weight="bold"
-                className="text-primary-container"
-              />
-              <span>{t('members:intake.createLink', 'Create Link')}</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => refetch()}
-            disabled={isLoading || isRefetching}
-            className="w-9 h-9 rounded-md bg-white hover:bg-surface-container-low border border-surface-container-highest text-outline hover:text-on-surface flex items-center justify-center transition-all shadow-2xs cursor-pointer disabled:opacity-50"
-            title="Refresh review submissions list"
-          >
-            <ArrowsClockwise
-              size={16}
-              weight="bold"
-              className={
-                isRefetching ? 'animate-spin text-primary-container' : ''
-              }
-            />
-          </button>
-        </div>
-      </div>
+      <IntakeHeroCard
+        pendingCount={pendingMembers.length}
+        activeTownName={activeTownName}
+        onOpenIntakeLinksModal={onOpenIntakeLinksModal}
+        onRefresh={() => refetch()}
+        isLoading={isLoading}
+        isRefetching={isRefetching}
+      />
 
       {/* 2. Global Feedback / Action Error Notifications */}
       {actionError && (
@@ -311,84 +245,14 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
 
       {/* 3. Filter & Search Toolbar (Only rendered when there are submissions to filter) */}
       {pendingMembers.length > 0 && (
-        <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          {/* Search Input */}
-          <SearchInput
-            size="sm"
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder={t(
-              'members:intake.searchPlaceholder',
-              'Search applicants by name, phone, or note...',
-            )}
-          />
-
-          {/* Gender & Sort Controls */}
-          <div className="flex items-center gap-2 flex-wrap justify-between sm:justify-end">
-            {/* Gender Filter Pills */}
-            <div className="flex items-center p-1 bg-surface-container-low rounded-md border border-surface-container-highest text-xs font-semibold text-outline">
-              <button
-                type="button"
-                onClick={() => setGenderFilter('ALL')}
-                className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
-                  genderFilter === 'ALL'
-                    ? 'bg-white text-primary-container shadow-xs font-bold'
-                    : 'hover:text-on-surface'
-                }`}
-              >
-                {t('members:intake.filterAll', 'All')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setGenderFilter('MALE')}
-                className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
-                  genderFilter === 'MALE'
-                    ? 'bg-white text-primary-container shadow-xs font-bold'
-                    : 'hover:text-on-surface'
-                }`}
-              >
-                {t('members:intake.filterMale', 'Male')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setGenderFilter('FEMALE')}
-                className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
-                  genderFilter === 'FEMALE'
-                    ? 'bg-white text-primary-container shadow-xs font-bold'
-                    : 'hover:text-on-surface'
-                }`}
-              >
-                {t('members:intake.filterFemale', 'Female')}
-              </button>
-            </div>
-
-            {/* Sort Order Selector */}
-            <div className="flex items-center p-1 bg-surface-container-low rounded-md border border-surface-container-highest text-xs font-semibold text-outline">
-              <button
-                type="button"
-                onClick={() => setSortOrder(SortOrder.Newest)}
-                className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
-                  sortOrder === SortOrder.Newest
-                    ? 'bg-white text-primary-container shadow-xs font-bold'
-                    : 'hover:text-on-surface'
-                }`}
-              >
-                {t('members:intake.sortNewest', 'Newest')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSortOrder(SortOrder.Oldest)}
-                className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
-                  sortOrder === SortOrder.Oldest
-                    ? 'bg-white text-primary-container shadow-xs font-bold'
-                    : 'hover:text-on-surface'
-                }`}
-              >
-                {t('members:intake.sortOldest', 'Oldest')}
-              </button>
-            </div>
-          </div>
-        </div>
+        <IntakeFilterToolbar
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          genderFilter={genderFilter}
+          onGenderChange={setGenderFilter}
+          sortOrder={sortOrder}
+          onSortChange={setSortOrder}
+        />
       )}
 
       {/* 4. Submissions List View */}
@@ -454,222 +318,22 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
       ) : (
         /* Review Submissions Cards */
         <div className="flex flex-col gap-3.5">
-          {filteredMembers.map((member) => {
-            const age = calculateAge(member.dateOfBirth);
-            const formattedPhone = formatCameroonPhone(member.phoneNumber);
-            const cleanDigits = getCleanDigitsForWhatsApp(member.phoneNumber);
-            const isApproving = approvingMember?.id === member.id;
-            const isRejecting = rejectingMember?.id === member.id;
-
-            return (
-              <div
-                key={member.id}
-                className="p-5 rounded-xl border border-surface-container-highest bg-white shadow-2xs hover:border-primary-container/30 transition-all flex flex-col gap-3.5"
-              >
-                {/* Main Applicant Info & Action Buttons */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  {/* Avatar & Identification */}
-                  <div className="flex items-start gap-3.5 min-w-0">
-                    <UserAvatar
-                      name={member.fullName}
-                      avatarUrl={member.avatarUrl}
-                      size="lg"
-                      className="shrink-0"
-                    />
-                    <div className="flex flex-col gap-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-bold text-on-surface">
-                          {member.fullName}
-                        </span>
-                        {canWrite && (
-                          <button
-                            type="button"
-                            onClick={() => handleStartApprove(member)}
-                            className="p-1 rounded text-outline hover:text-primary-container hover:bg-surface-container-low transition-colors cursor-pointer"
-                            title={t(
-                              'members:intake.editCandidateDetails',
-                              'Edit member self-entry details before approving',
-                            )}
-                            aria-label="Edit member details"
-                          >
-                            <PencilSimple size={13} weight="bold" />
-                          </button>
-                        )}
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-on-primary-container text-primary-container border border-peach-container">
-                          {t('members:intake.pendingReview', 'Pending Review')}
-                        </span>
-                        <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
-                          {member.gender === 'FEMALE'
-                            ? t('members:intake.filterFemale', 'Female')
-                            : t('members:intake.filterMale', 'Male')}
-                          {age !== null
-                            ? ` • ${age} ${t('members:intake.yearsOld', 'yrs')}`
-                            : ''}
-                        </span>
-                      </div>
-
-                      {/* Contact & Date Demographics Strip */}
-                      <div className="flex items-center gap-3.5 text-xs text-outline flex-wrap mt-0.5">
-                        {member.phoneNumber && (
-                          <div className="flex items-center gap-1.5 font-mono text-on-surface-variant">
-                            <Phone size={13} className="text-outline" />
-                            <span>{formattedPhone}</span>
-                            {cleanDigits && (
-                              <a
-                                href={`https://wa.me/${cleanDigits}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-whatsapp hover:text-whatsapp-dark ml-1 font-sans text-[11px] font-semibold cursor-pointer"
-                                title="Open WhatsApp chat to verify applicant"
-                              >
-                                <WhatsappLogo size={14} weight="fill" />
-                                <span>WhatsApp</span>
-                              </a>
-                            )}
-                          </div>
-                        )}
-
-                        {member.dateOfBirth && (
-                          <span className="flex items-center gap-1">
-                            <Calendar size={13} />
-                            {t('members:intake.dob', 'DOB:')}{' '}
-                            {new Date(member.dateOfBirth).toLocaleDateString()}
-                          </span>
-                        )}
-
-                        {member.createdAt && (
-                          <span className="flex items-center gap-1 text-[11px] text-outline">
-                            <Clock size={12} />
-                            {t('members:intake.submitted', 'Submitted:')}{' '}
-                            {new Date(member.createdAt).toLocaleDateString()}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Primary Review Action Buttons */}
-                  {canWrite ? (
-                    <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                      <button
-                        type="button"
-                        onClick={() => handleStartReject(member)}
-                        className={`px-3 py-1.5 rounded-md border text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                          isRejecting
-                            ? 'bg-error text-white border-error'
-                            : 'border-peach-border bg-white hover:bg-error-container text-error'
-                        }`}
-                      >
-                        <X size={14} weight="bold" />
-                        <span>{t('members:intake.reject', 'Reject')}</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleStartApprove(member)}
-                        className={`px-3.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${
-                          isApproving
-                            ? 'bg-[#1b3123] text-white border border-[#1b3123]'
-                            : 'bg-success-text hover:bg-[#223d2b] text-white'
-                        }`}
-                        title="Edit member details, change town, grant app access, and validate"
-                      >
-                        <PencilSimple size={14} weight="bold" />
-                        <span>
-                          {t(
-                            'members:intake.editAndApprove',
-                            'Edit & Validate',
-                          )}
-                        </span>
-                      </button>
-                    </div>
-                  ) : (
-                    <span className="px-2.5 py-1 rounded text-[11px] font-bold bg-surface-container-low text-outline border border-surface-container-highest self-end sm:self-center">
-                      {t('members:intake.readOnlyHub', 'Read-Only Hub')}
-                    </span>
-                  )}
-                </div>
-
-                {/* Intake Note Callout (if submitted by prospective member) */}
-                {member.intakeNote && (
-                  <div className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface-variant flex items-start gap-2">
-                    <span className="font-bold text-primary-container shrink-0">
-                      {t('members:intake.applicantNote', 'Applicant Note:')}
-                    </span>
-                    <span className="italic">"{member.intakeNote}"</span>
-                  </div>
-                )}
-
-                {/* REJECTION CONFIRMATION INLINE DRAWER */}
-                {isRejecting && (
-                  <div className="p-4 rounded-xl bg-error-container/40 border border-peach-border flex flex-col gap-3.5 animate-in fade-in slide-in-from-top-1 duration-150 mt-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-error flex items-center gap-1.5">
-                        <XCircle size={16} weight="fill" />
-                        {t('members:intake.rejectHeader', {
-                          name: member.fullName,
-                          defaultValue: `Reject Intake Submission for "${member.fullName}"`,
-                        })}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleCancelAction}
-                        className="text-outline hover:text-on-surface cursor-pointer"
-                      >
-                        <X size={15} />
-                      </button>
-                    </div>
-
-                    <input
-                      type="text"
-                      value={reviewNotes}
-                      onChange={(e) => setReviewNotes(e.target.value)}
-                      placeholder={t(
-                        'members:intake.rejectNotesPlaceholder',
-                        'Reason for rejection (e.g. Duplicate entry, unreachable phone number)',
-                      )}
-                      className="h-9 px-3 rounded-md bg-white border border-peach-border text-xs text-on-surface placeholder:text-outline outline-none"
-                    />
-
-                    <div className="flex items-center justify-end gap-2 pt-0.5">
-                      <button
-                        type="button"
-                        onClick={handleCancelAction}
-                        className="px-3 py-1.5 rounded text-xs font-semibold text-outline hover:bg-black/5 cursor-pointer"
-                      >
-                        {t('members:intake.cancel', 'Cancel')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleConfirmRejection}
-                        disabled={reviewMutation.isPending}
-                        className="px-4 py-1.5 rounded-md bg-error hover:bg-on-error-container text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5 shadow-2xs"
-                      >
-                        {reviewMutation.isPending ? (
-                          <>
-                            <div className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                            <span>
-                              {t('members:intake.rejecting', 'Rejecting...')}
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <X size={14} weight="bold" />
-                            <span>
-                              {t(
-                                'members:intake.confirmRejection',
-                                'Confirm Rejection',
-                              )}
-                            </span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          {filteredMembers.map((member) => (
+            <IntakeReviewCard
+              key={member.id}
+              member={member}
+              canWrite={canWrite}
+              isApproving={approvingMember?.id === member.id}
+              isRejecting={rejectingMember?.id === member.id}
+              reviewNotes={reviewNotes}
+              onReviewNotesChange={setReviewNotes}
+              onStartApprove={handleStartApprove}
+              onStartReject={handleStartReject}
+              onCancelAction={handleCancelAction}
+              onConfirmRejection={handleConfirmRejection}
+              isSubmitting={reviewMutation.isPending}
+            />
+          ))}
         </div>
       )}
 
