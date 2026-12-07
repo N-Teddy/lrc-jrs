@@ -31,6 +31,7 @@ import { ReminderNotificationListener } from './listeners/reminder.listener';
 import { ReportNotificationListener } from './listeners/report.listener';
 import { UserNotificationListener } from './listeners/user.listener';
 // Core services
+import { NotificationAudienceResolver } from './notification-audience.service';
 import { NotificationDispatchService } from './notification-dispatch.service';
 import { NotificationsService } from './notifications.service';
 import { PushNotificationService } from './push-notification.service';
@@ -67,6 +68,7 @@ import { WhatsAppContactVerifierService } from './whatsapp-contact-verifier.serv
     { provide: EMAIL_CHANNEL, useClass: NodemailerEmailChannel },
 
     // Core
+    NotificationAudienceResolver,
     NotificationDispatchService,
     WhatsAppContactVerifierService,
     NotificationsService,

@@ -3,24 +3,18 @@ import {
   type NotificationLevel,
   type NotificationResource,
   type NotificationTarget,
-  UserRole,
 } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { type Model, type QueryFilter, Types } from 'mongoose';
-import {
-  AccountStatus,
-  Town,
-  type TownDocument,
-  User,
-  type UserDocument,
-} from '../../database/schemas';
+import { type Model } from 'mongoose';
+import { User, type UserDocument } from '../../database/schemas';
 import { ChannelRegistryService } from './channel-registry.service';
 import type {
   ChannelPayload,
   ChannelType,
   DeliveryTemplate,
 } from './channels/channel.interface';
+import { NotificationAudienceResolver } from './notification-audience.service';
 
 export interface DirectNotificationRecipient {
   recipientId?: string;
@@ -70,8 +64,8 @@ export class NotificationDispatchService {
 
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
-    @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly registry: ChannelRegistryService,
+    private readonly audience: NotificationAudienceResolver,
   ) {}
 
   async send(options: DispatchOptions): Promise<void> {
@@ -91,18 +85,18 @@ export class NotificationDispatchService {
     }
   }
 
-  private async deliverToRecipient(
-    recipient: UserDocument,
+  private buildPayload(
     options: DispatchOptions,
-  ): Promise<void> {
-    const recipientId = recipient.id ?? recipient._id.toString();
-
-    const payload: ChannelPayload = {
-      recipientId,
-      recipientPhone: recipient.phoneNumber,
-      recipientEmail: recipient.email ?? undefined,
-      recipientPushTokens: recipient.pushTokens?.map((pt) => pt.token) ?? [],
-      recipientLocale: (recipient.preferredLanguage as 'fr' | 'en') ?? 'fr',
+    recipient: {
+      recipientId?: string;
+      recipientPhone?: string;
+      recipientEmail?: string;
+      recipientPushTokens?: string[];
+      recipientLocale?: 'fr' | 'en';
+    },
+  ): ChannelPayload {
+    return {
+      ...recipient,
       titleKey: options.titleKey,
       titleParams: options.titleParams,
       bodyKey: options.bodyKey,
@@ -113,52 +107,54 @@ export class NotificationDispatchService {
       action: options.action,
       resource: options.resource,
     };
+  }
 
-    await this.registry.deliverTo(options.channels, payload);
+  private async deliverToRecipient(
+    recipient: UserDocument,
+    options: DispatchOptions,
+  ): Promise<void> {
+    await this.registry.deliverTo(
+      options.channels,
+      this.buildPayload(options, {
+        recipientId: recipient.id ?? recipient._id.toString(),
+        recipientPhone: recipient.phoneNumber,
+        recipientEmail: recipient.email ?? undefined,
+        recipientPushTokens: recipient.pushTokens?.map((pt) => pt.token) ?? [],
+        recipientLocale: (recipient.preferredLanguage as 'fr' | 'en') ?? 'fr',
+      }),
+    );
   }
 
   private async deliverToDirectRecipient(
     recipient: DirectNotificationRecipient,
     options: DispatchOptions,
   ): Promise<void> {
-    await this.registry.deliverTo(options.channels, {
-      recipientId: recipient.recipientId,
-      recipientPhone: recipient.phone,
-      recipientEmail: recipient.email,
-      recipientLocale: recipient.locale ?? 'fr',
-      titleKey: options.titleKey,
-      titleParams: options.titleParams,
-      bodyKey: options.bodyKey,
-      bodyParams: options.bodyParams,
-      renderedBody: options.renderedBody,
-      deliveryTemplate: options.deliveryTemplate,
-      level: options.level,
-      action: options.action,
-      resource: options.resource,
-    });
+    await this.registry.deliverTo(
+      options.channels,
+      this.buildPayload(options, {
+        recipientId: recipient.recipientId,
+        recipientPhone: recipient.phone,
+        recipientEmail: recipient.email,
+        recipientLocale: recipient.locale ?? 'fr',
+      }),
+    );
   }
 
   private async resolveRecipients(
     options: DispatchOptions,
   ): Promise<UserDocument[]> {
-    const baseQuery: QueryFilter<UserDocument> = {
-      'account.hasAppAccess': true,
-      'account.isAccessRevoked': { $ne: true },
-      'account.status': { $ne: AccountStatus.REVOKED },
-    };
-
     let candidates: UserDocument[];
 
     if (options.recipientIds && options.recipientIds.length > 0) {
-      const validIds = options.recipientIds
-        .filter((id) => Types.ObjectId.isValid(id))
-        .map((id) => new Types.ObjectId(id));
-
+      const validIds = this.audience.toObjectIds(options.recipientIds);
       candidates = await this.userModel
-        .find({ ...baseQuery, _id: { $in: validIds } })
+        .find({
+          ...this.audience.baseAccessFilter(),
+          _id: { $in: validIds },
+        })
         .exec();
     } else if (options.target) {
-      candidates = await this.resolveFromTarget(options.target, baseQuery);
+      candidates = await this.audience.findByTarget(options.target);
     } else {
       return [];
     }
@@ -171,58 +167,5 @@ export class NotificationDispatchService {
     }
 
     return candidates;
-  }
-
-  private async resolveFromTarget(
-    target: NotificationTarget,
-    baseQuery: QueryFilter<UserDocument>,
-  ): Promise<UserDocument[]> {
-    const query: QueryFilter<UserDocument> = { ...baseQuery };
-
-    if (target.roles?.length) {
-      query.role = { $in: target.roles };
-    }
-
-    const townObjectIds = await this.resolveTownObjectIds(target);
-
-    if (townObjectIds.length > 0) {
-      // AP role oversees all towns — include APs even when filtering by town
-      if (target.roles?.includes(UserRole.AP)) {
-        query.$or = [
-          { homeTownId: { $in: townObjectIds } },
-          { role: UserRole.AP },
-        ];
-      } else {
-        query.homeTownId = { $in: townObjectIds };
-      }
-    }
-
-    return this.userModel.find(query).exec();
-  }
-
-  private async resolveTownObjectIds(
-    target: NotificationTarget,
-  ): Promise<Types.ObjectId[]> {
-    const rawIds = [
-      ...(target.townId ? [target.townId] : []),
-      ...(target.townIds ?? []),
-    ];
-
-    const result: Types.ObjectId[] = [];
-
-    for (const raw of rawIds) {
-      const tid = String(raw).trim();
-      if (Types.ObjectId.isValid(tid) && tid.length === 24) {
-        result.push(new Types.ObjectId(tid));
-      } else {
-        // Resolve by town code (e.g. "DLA")
-        const found = await this.townModel.findOne({
-          code: new RegExp(`^${tid}$`, 'i'),
-        });
-        if (found) result.push(found._id as Types.ObjectId);
-      }
-    }
-
-    return result;
   }
 }
