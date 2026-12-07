@@ -18,7 +18,7 @@ import {
   TableGridViewMode,
   ViewMode,
 } from '../../../constants/enums';
-import { useFilterState } from '../../../shared/filtering';
+import { matchesSearch, useFilterState } from '../../../shared/filtering';
 import {
   flattenFolderTree,
   type IFolderTreeNode,
@@ -379,14 +379,10 @@ export function useDriveExplorerData() {
 
       // 2. Search Filter
       if (searchTerm.trim()) {
-        const query = searchTerm.toLowerCase();
-        const matchesName = rep.filename.toLowerCase().includes(query);
-        const matchesSummary =
-          rep.summary?.toLowerCase().includes(query) ?? false;
-        const matchesActivity =
-          rep.activityTitle?.toLowerCase().includes(query) ?? false;
-        const matchesUploader =
-          rep.uploadedByName?.toLowerCase().includes(query) ?? false;
+        const matchesName = matchesSearch(rep.filename, searchTerm);
+        const matchesSummary = matchesSearch(rep.summary, searchTerm);
+        const matchesActivity = matchesSearch(rep.activityTitle, searchTerm);
+        const matchesUploader = matchesSearch(rep.uploadedByName, searchTerm);
         if (
           !matchesName &&
           !matchesSummary &&

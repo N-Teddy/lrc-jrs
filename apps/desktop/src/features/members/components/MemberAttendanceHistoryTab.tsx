@@ -12,7 +12,7 @@ import type React from 'react';
 import { useEffect, useMemo } from 'react';
 import type { SelectOption } from '../../../components';
 import { AttendanceScopeFilter } from '../../../constants/enums';
-import { useFilterState } from '../../../shared/filtering';
+import { matchesSearch, useFilterState } from '../../../shared/filtering';
 import { getCleanDigitsForWhatsApp } from '../../../shared/formatting';
 import { AttendanceFiltersToolbar } from './member-attendance-history/AttendanceFiltersToolbar';
 import { AttendanceHistoryTable } from './member-attendance-history/AttendanceHistoryTable';
@@ -143,11 +143,11 @@ export const MemberAttendanceHistoryTab: React.FC<
       // 1. Search text filter
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase().trim();
-        const matchesTitle = item.activityTitle.toLowerCase().includes(query);
-        const matchesVenue = item.venue?.toLowerCase().includes(query) ?? false;
+        const matchesTitle = matchesSearch(item.activityTitle, query);
+        const matchesVenue = matchesSearch(item.venue, query);
         const matchesTown =
-          item.townName?.toLowerCase().includes(query) ||
-          item.townCode?.toLowerCase().includes(query);
+          matchesSearch(item.townName, query) ||
+          matchesSearch(item.townCode, query);
         if (!matchesTitle && !matchesVenue && !matchesTown) {
           return false;
         }

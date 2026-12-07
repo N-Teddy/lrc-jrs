@@ -20,6 +20,7 @@ import {
 } from '@jrs/shared';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
+import { matchesSearch } from '../../../shared/filtering';
 import { formatCameroonPhoneInput } from '../../../shared/formatting';
 import { isActivityStarted } from '../utils/activity-ui.utils';
 
@@ -263,10 +264,10 @@ export function useAttendanceRoster(activity: IActivity) {
     // 1. Members already registered in this roster that match query
     const existingMatches = list.filter(
       (m) =>
-        m.member.fullName?.toLowerCase().includes(query) ||
-        m.member.phoneNumber?.includes(query) ||
-        m.member.role?.toLowerCase().includes(query) ||
-        m.member.homeTown?.name?.toLowerCase().includes(query),
+        matchesSearch(m.member.fullName, query) ||
+        matchesSearch(m.member.phoneNumber, query) ||
+        matchesSearch(m.member.role, query) ||
+        matchesSearch(m.member.homeTown?.name, query),
     );
 
     if (isAttendanceLocked) {
