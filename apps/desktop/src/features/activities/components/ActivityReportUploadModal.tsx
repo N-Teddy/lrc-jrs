@@ -1,5 +1,4 @@
 import {
-  type IDriveFolderOption,
   toast,
   useDeleteActivityReportMutation,
   useDriveFoldersQuery,
@@ -7,24 +6,17 @@ import {
   useUploadActivityReportMutation,
 } from '@jrs/client-core';
 import type { IActivity, IActivityReport } from '@jrs/shared';
-import {
-  ArrowSquareOut,
-  CloudArrowUp,
-  FileDoc,
-  FilePdf,
-  FileText,
-  Folder,
-  FolderOpen,
-  HardDrives,
-  Trash,
-  UploadSimple,
-  WarningCircle,
-  X,
-} from '@phosphor-icons/react';
+import { Folder, HardDrives, UploadSimple, X } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CustomSelect, type SelectOption } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
+import { ExistingReportsSection } from './activity-report-upload/ExistingReportsSection';
+import { ReportFileDropzone } from './activity-report-upload/ReportFileDropzone';
+import {
+  buildReportFolderOptions,
+  pickDefaultReportFolderId,
+} from './activity-report-upload/report-upload.utils';
 
 interface ActivityReportUploadModalProps {
   isOpen: boolean;
@@ -38,7 +30,6 @@ export const ActivityReportUploadModal: React.FC<
   ActivityReportUploadModalProps
 > = ({ isOpen, onClose, activity, onSuccess, isPrivileged }) => {
   const { t } = useTranslation(['activities', 'common']);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [summary, setSummary] = useState(activity.report?.summary || '');
@@ -59,113 +50,17 @@ export const ActivityReportUploadModal: React.FC<
         ? [activity.report]
         : [];
 
-  const folderOptions: SelectOption[] = useMemo(() => {
-    if (!driveFolders || driveFolders.length === 0) {
-      return [{ value: '', label: 'Default JRs Root Folder' }];
-    }
-
-    const folderById = new Map<string, IDriveFolderOption>();
-    for (const f of driveFolders) {
-      folderById.set(f.id, f);
-    }
-
-    const childrenByParent = new Map<string, IDriveFolderOption[]>();
-    const roots: IDriveFolderOption[] = [];
-
-    for (const f of driveFolders) {
-      if (f.parentId && folderById.has(f.parentId) && f.parentId !== f.id) {
-        const list = childrenByParent.get(f.parentId) || [];
-        list.push(f);
-        childrenByParent.set(f.parentId, list);
-      } else {
-        roots.push(f);
-      }
-    }
-
-    interface ITreeItem extends IDriveFolderOption {
-      level: number;
-      children: ITreeItem[];
-    }
-
-    const buildTree = (item: IDriveFolderOption, level: number): ITreeItem => {
-      const childItems = childrenByParent.get(item.id) || [];
-      return {
-        ...item,
-        level,
-        children: childItems.map((c) => buildTree(c, level + 1)),
-      };
-    };
-
-    const tree = roots.map((r) => buildTree(r, 0));
-
-    const flatten = (items: ITreeItem[]): ITreeItem[] => {
-      const result: ITreeItem[] = [];
-      for (const it of items) {
-        result.push(it);
-        if (it.children?.length) {
-          result.push(...flatten(it.children));
-        }
-      }
-      return result;
-    };
-
-    const flat = flatten(tree);
-    const rootId = driveFolders[0]?.id || '';
-
-    return flat.map((node) => {
-      const isRoot =
-        node.id === 'root' ||
-        node.id === 'mock-root' ||
-        node.id === rootId ||
-        node.level === 0;
-
-      return {
-        value: node.id,
-        label: isRoot ? 'Default JRs Root Folder' : node.name,
-        selectedLabel: isRoot
-          ? 'Default JRs Root Folder'
-          : node.path || node.name,
-        description: isRoot ? 'Top-level root directory' : undefined,
-        level: node.level,
-        icon: isRoot ? FolderOpen : Folder,
-      };
-    });
-  }, [driveFolders]);
+  const folderOptions: SelectOption[] = useMemo(
+    () => buildReportFolderOptions(driveFolders),
+    [driveFolders],
+  );
 
   // Smart folder pre-selection based on activity properties
   useEffect(() => {
     if (driveFolders && driveFolders.length > 0 && !selectedFolderId) {
-      const year = new Date(activity.startDate).getFullYear().toString();
-      const titleLower = activity.title.toLowerCase();
-
-      const isReunion =
-        titleLower.includes('reunion') ||
-        titleLower.includes('réunion') ||
-        titleLower.includes('monthly');
-      const isConference =
-        titleLower.includes('conference') || titleLower.includes('conférence');
-
-      let matched = driveFolders.find(
-        (f) =>
-          isReunion &&
-          f.path.includes('Rapport Reunions') &&
-          f.path.includes(year),
-      );
-
-      if (!matched && isConference) {
-        matched = driveFolders.find(
-          (f) => f.path.includes('Conference') && f.path.includes(year),
-        );
-      }
-
-      if (!matched) {
-        matched = driveFolders.find((f) => f.path.includes(year));
-      }
-
-      if (matched) {
-        setSelectedFolderId(matched.id);
-      } else {
-        setSelectedFolderId(driveFolders[0].id);
+      const picked = pickDefaultReportFolderId(driveFolders, activity);
+      if (picked) {
+        setSelectedFolderId(picked);
       }
     }
   }, [driveFolders, activity, selectedFolderId]);
@@ -192,23 +87,6 @@ export const ActivityReportUploadModal: React.FC<
 
   const removeSelectedFile = (index: number) => {
     setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      handleFilesAdded(e.target.files);
-    }
-    // Reset input so same file can be reselected if needed
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      handleFilesAdded(e.dataTransfer.files);
-    }
   };
 
   const handleUpload = async (e: React.FormEvent) => {
@@ -262,14 +140,6 @@ export const ActivityReportUploadModal: React.FC<
     }
   };
 
-  const getFileIcon = (filename: string) => {
-    const ext = filename.split('.').pop()?.toLowerCase();
-    if (ext === 'pdf') return <FilePdf size={24} className="text-error" />;
-    if (ext === 'doc' || ext === 'docx')
-      return <FileDoc size={24} className="text-[#1565c0]" />;
-    return <FileText size={24} className="text-outline" />;
-  };
-
   return (
     <AppModal
       isOpen={isOpen}
@@ -306,118 +176,15 @@ export const ActivityReportUploadModal: React.FC<
 
       <div className="flex-1 overflow-y-auto">
         {/* Existing Reports Section */}
-        {existingReports.length > 0 && (
-          <div className="p-6 bg-surface-container-low/50 border-b border-surface-container-highest flex flex-col gap-3">
-            <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-              {t('activities:reportsModal.syncedReports', {
-                count: existingReports.length,
-                defaultValue: `Currently Synced Reports (${existingReports.length})`,
-              })}
-            </span>
-
-            <div className="flex flex-col gap-2.5 max-h-52 overflow-y-auto pr-1">
-              {existingReports.map((rep) => (
-                <div
-                  key={rep.fileId}
-                  className="bg-white rounded-lg border border-surface-container-highest p-3 flex items-center justify-between gap-3 shadow-2xs hover:border-primary-container/40 transition-colors"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-md bg-surface-container-low flex items-center justify-center shrink-0">
-                      {getFileIcon(rep.filename)}
-                    </div>
-                    <div className="flex flex-col min-w-0">
-                      <span className="font-bold text-xs text-on-surface truncate">
-                        {rep.filename}
-                      </span>
-                      <span className="text-[10px] text-outline">
-                        {rep.uploadedByName || 'Coordinator'} ·{' '}
-                        {rep.uploadedAt
-                          ? new Date(rep.uploadedAt).toLocaleDateString()
-                          : t('activities:reportsModal.recently', 'Recently')}
-                        {rep.fileSize && (
-                          <> · {(rep.fileSize / 1024 / 1024).toFixed(2)} MB</>
-                        )}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {rep.webViewLink && (
-                      <a
-                        href={rep.webViewLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-2.5 py-1 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-[11px] font-bold transition-all flex items-center gap-1"
-                        title="Open in Drive"
-                      >
-                        <span>
-                          {t('activities:reportsModal.openDrive', 'Drive')}
-                        </span>
-                        <ArrowSquareOut size={11} />
-                      </a>
-                    )}
-                    {isPrivileged && (
-                      <button
-                        type="button"
-                        onClick={() => setReportToDelete(rep)}
-                        className="w-7 h-7 rounded-md bg-error-container/50 hover:bg-error-container text-error flex items-center justify-center transition-colors cursor-pointer"
-                        title={t(
-                          'activities:reportsModal.deleteReport',
-                          'Delete this report file',
-                        )}
-                      >
-                        <Trash size={13} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Custom Confirmation Inline Modal for deleting report file */}
-            {reportToDelete && (
-              <div className="p-3.5 rounded-lg bg-on-primary-container border border-[#ffb4ab] flex flex-col gap-2 animate-in fade-in duration-150">
-                <div className="flex items-center gap-2 text-xs font-bold text-error">
-                  <WarningCircle size={16} weight="bold" />
-                  <span>
-                    {t('activities:reportsModal.deleteConfirmTitle', {
-                      filename: reportToDelete.filename,
-                      defaultValue: `Delete "${reportToDelete.filename}"?`,
-                    })}
-                  </span>
-                </div>
-                <p className="text-[11px] text-on-surface-variant">
-                  {t(
-                    'activities:reportsModal.deleteConfirmDesc',
-                    'This file will be permanently removed from Google Drive and unlinked from this activity.',
-                  )}
-                </p>
-                <div className="flex items-center justify-end gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setReportToDelete(null)}
-                    className="px-3 py-1 rounded-md text-xs font-bold text-on-surface-variant hover:bg-white transition-colors cursor-pointer"
-                  >
-                    {t('activities:reportsModal.cancel', 'Cancel')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleConfirmDelete}
-                    disabled={deleteMutation.isPending}
-                    className="px-3 py-1 rounded-md bg-error text-white text-xs font-bold hover:bg-on-error-container transition-colors cursor-pointer shadow-2xs"
-                  >
-                    {deleteMutation.isPending
-                      ? t('activities:reportsModal.deleting', 'Deleting...')
-                      : t(
-                          'activities:reportsModal.confirmDelete',
-                          'Confirm Delete',
-                        )}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+        <ExistingReportsSection
+          reports={existingReports}
+          isPrivileged={isPrivileged}
+          reportToDelete={reportToDelete}
+          onRequestDelete={setReportToDelete}
+          onCancelDelete={() => setReportToDelete(null)}
+          onConfirmDelete={handleConfirmDelete}
+          isDeleting={deleteMutation.isPending}
+        />
 
         {/* Upload Form */}
         <form onSubmit={handleUpload} className="p-6 flex flex-col gap-4">
@@ -463,122 +230,12 @@ export const ActivityReportUploadModal: React.FC<
           </div>
 
           {/* Multiple File Upload Dropzone */}
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="activity-report-file-input"
-              className="text-xs font-bold text-on-surface flex items-center justify-between"
-            >
-              <span>
-                {existingReports.length > 0
-                  ? t(
-                      'activities:reportsModal.uploadAdditional',
-                      'Upload Additional Files',
-                    )
-                  : t(
-                      'activities:reportsModal.selectReportFiles',
-                      'Select Report Files',
-                    )}
-              </span>
-              {selectedFiles.length > 0 && (
-                <span className="text-[11px] font-bold text-primary-container">
-                  {t('activities:reportsModal.filesSelected', {
-                    count: selectedFiles.length,
-                    unit:
-                      selectedFiles.length === 1
-                        ? t('activities:reportsModal.file', 'file')
-                        : t('activities:reportsModal.files', 'files'),
-                    defaultValue: `${selectedFiles.length} files selected`,
-                  })}
-                </span>
-              )}
-            </label>
-
-            <div
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={handleDrop}
-              onClick={() => fileInputRef.current?.click()}
-              className={`border-2 border-dashed rounded-lg p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all ${
-                selectedFiles.length > 0
-                  ? 'border-primary-container bg-surface'
-                  : 'border-surface-container-highest hover:border-primary-container bg-surface-container-low/40'
-              }`}
-            >
-              <input
-                id="activity-report-file-input"
-                ref={fileInputRef}
-                type="file"
-                multiple
-                accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.xlsx"
-                onChange={handleFileChange}
-                className="hidden"
-              />
-
-              <div className="flex flex-col items-center gap-1.5">
-                <div className="w-10 h-10 rounded-lg bg-surface-container-low text-primary-container flex items-center justify-center">
-                  <CloudArrowUp size={22} weight="duotone" />
-                </div>
-                <div>
-                  <span className="text-xs font-bold text-primary-container">
-                    {t(
-                      'activities:reportsModal.clickToChoose',
-                      'Click to choose files',
-                    )}
-                  </span>{' '}
-                  <span className="text-xs text-outline">
-                    {t('activities:reportsModal.orDragDrop', 'or drag & drop')}
-                  </span>
-                  <p className="text-[10px] text-outline mt-0.5">
-                    {t(
-                      'activities:reportsModal.dropHint',
-                      'Select one or multiple files: PDF, Word, Excel, or photos (up to 25MB each)',
-                    )}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Selected Files Queue */}
-            {selectedFiles.length > 0 && (
-              <div className="flex flex-col gap-1.5 mt-2">
-                <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-                  {t(
-                    'activities:reportsModal.filesToUpload',
-                    'Files to upload:',
-                  )}
-                </span>
-                <div className="flex flex-col gap-1.5 max-h-40 overflow-y-auto">
-                  {selectedFiles.map((file, idx) => (
-                    <div
-                      key={`${file.name}-${idx}`}
-                      className="bg-white rounded-lg border border-surface-container-highest p-2.5 flex items-center justify-between gap-3 shadow-2xs"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        {getFileIcon(file.name)}
-                        <div className="flex flex-col min-w-0">
-                          <span className="font-bold text-xs text-on-surface truncate">
-                            {file.name}
-                          </span>
-                          <span className="text-[10px] text-outline">
-                            {(file.size / 1024 / 1024).toFixed(2)} MB
-                          </span>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          removeSelectedFile(idx);
-                        }}
-                        className="w-6 h-6 rounded-md bg-surface-container-low hover:bg-error-container text-outline hover:text-error flex items-center justify-center cursor-pointer transition-colors"
-                      >
-                        <X size={12} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
+          <ReportFileDropzone
+            selectedFiles={selectedFiles}
+            onFilesAdded={handleFilesAdded}
+            onRemoveFile={removeSelectedFile}
+            hasExistingReports={existingReports.length > 0}
+          />
 
           {/* Narrative Summary */}
           <div className="flex flex-col gap-1.5">
