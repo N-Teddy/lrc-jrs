@@ -14,9 +14,9 @@ export class CloudinaryImageStorage implements ImageStorageProvider {
   constructor(config: AppConfigService) {
     const settings = config.media.cloudinary;
     cloudinary.config({
-      cloud_name: settings.cloudName,
-      api_key: settings.apiKey,
-      api_secret: settings.apiSecret,
+      cloud_name: settings.cloudName!,
+      api_key: settings.apiKey!,
+      api_secret: settings.apiSecret!,
       secure: true,
     });
     this.defaultFolder = settings.folder ?? 'lrc-jrs';

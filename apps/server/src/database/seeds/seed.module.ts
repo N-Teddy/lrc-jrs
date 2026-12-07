@@ -4,6 +4,7 @@ import { AppConfigModule } from '../../core/config/config.module';
 import { MediaModule } from '../../modules/media/media.module';
 import { CloudinaryImageStorage } from '../../modules/media/providers/cloudinary/cloudinary-image.storage';
 import { GoogleDriveDocumentStorage } from '../../modules/media/providers/google-drive/google-drive-document.storage';
+import { LocalImageStorage } from '../../modules/media/providers/local/local-image.storage';
 import { NotificationsModule } from '../../modules/notifications/notifications.module';
 import { TownsModule } from '../../modules/towns/towns.module';
 import { UsersModule } from '../../modules/users/users.module';
@@ -24,12 +25,17 @@ import { TownsSeeder } from './seeders/towns.seeder';
 import { TransfersSeeder } from './seeders/transfers.seeder';
 import { UsersSeeder } from './seeders/users.seeder';
 
+const imageProvider =
+  process.env.NODE_ENV === 'development'
+    ? LocalImageStorage
+    : CloudinaryImageStorage;
+
 @Module({
   imports: [
     AppConfigModule,
     DatabaseModule,
     MediaModule.register({
-      imageProvider: CloudinaryImageStorage,
+      imageProvider,
       documentProvider: GoogleDriveDocumentStorage,
     }),
     NotificationsModule,

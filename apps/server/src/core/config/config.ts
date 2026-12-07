@@ -35,9 +35,9 @@ export type AppConfig = {
     appUrl: string | null;
     avatarStyle: string;
     cloudinary: {
-      cloudName: string;
-      apiKey: string;
-      apiSecret: string;
+      cloudName: string | null;
+      apiKey: string | null;
+      apiSecret: string | null;
       folder: string | null;
     };
   };
@@ -78,6 +78,8 @@ export function loadConfig(
 ): AppConfig {
   const nodeEnv = (optionalVar(env, 'NODE_ENV') ??
     'development') as AppConfig['app']['nodeEnv'];
+  const cloudinaryVar = (key: string): string | null =>
+    nodeEnv === 'development' ? optionalVar(env, key) : requireVar(env, key);
 
   return {
     app: {
@@ -115,9 +117,9 @@ export function loadConfig(
         optionalVar(env, 'APP_URL') ?? optionalVar(env, 'RENDER_EXTERNAL_URL'),
       avatarStyle: optionalVar(env, 'MEDIA_AVATAR_STYLE') ?? 'avataaars',
       cloudinary: {
-        cloudName: requireVar(env, 'CLOUDINARY_CLOUD_NAME'),
-        apiKey: requireVar(env, 'CLOUDINARY_API_KEY'),
-        apiSecret: requireVar(env, 'CLOUDINARY_API_SECRET'),
+        cloudName: cloudinaryVar('CLOUDINARY_CLOUD_NAME'),
+        apiKey: cloudinaryVar('CLOUDINARY_API_KEY'),
+        apiSecret: cloudinaryVar('CLOUDINARY_API_SECRET'),
         folder: optionalVar(env, 'CLOUDINARY_FOLDER'),
       },
     },
