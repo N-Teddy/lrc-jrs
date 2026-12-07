@@ -1,4 +1,5 @@
 export * from './AppCrashFallback';
+export * from './AppModal';
 export * from './ComingSoonModal';
 export * from './ConfirmDestructiveDialog';
 export * from './CustomSelect';
