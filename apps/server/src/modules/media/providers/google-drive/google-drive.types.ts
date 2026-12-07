@@ -1,3 +1,4 @@
+/** Existing Drive-shaped API contracts retained for client compatibility. */
 export interface IDriveFileUploadOptions {
   filename: string;
   mimeType: string;
@@ -35,19 +36,3 @@ export interface IDriveFileStream {
   mimeType: string;
   size?: number;
 }
-
-export interface IDriveStorage {
-  listFolders(): Promise<IDriveFolderItem[]>;
-  createFolder(name: string, parentId?: string): Promise<IDriveFolderItem>;
-  renameFolder(folderId: string, name: string): Promise<IDriveFolderItem>;
-  deleteFolder(folderId: string): Promise<boolean>;
-  listFiles(
-    folderId?: string,
-    targetFolderIds?: Set<string> | null,
-  ): Promise<IDriveFileItem[]>;
-  uploadFile(options: IDriveFileUploadOptions): Promise<IDriveFileResult>;
-  deleteFile(fileId: string): Promise<boolean>;
-  getFileStream(fileId: string): Promise<IDriveFileStream | null>;
-}
-
-export const DRIVE_STORAGE = Symbol('DRIVE_STORAGE');

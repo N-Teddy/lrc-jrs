@@ -18,8 +18,8 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
-import { MediaService } from '../../../services/media.service';
 import { VerificationService } from '../../../shared/verification.service';
+import { MediaService } from '../../media/media.service';
 import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';
 import type { MemberQueryDto } from '../dto';
 

@@ -24,8 +24,8 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
-import { DriveFileService } from '../../../services/drive/drive-file.service';
 import { VerificationService } from '../../../shared/verification.service';
+import { DriveFileService } from '../../media/providers/google-drive/drive-file.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
   ReportDeletedEvent,

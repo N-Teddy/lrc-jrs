@@ -4,7 +4,7 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { getModelToken } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { MediaService } from '../../services/media.service';
+import { MediaService } from '../../modules/media/media.service';
 import { User, type UserDocument } from '../schemas';
 import { SeedModule } from './seed.module';
 

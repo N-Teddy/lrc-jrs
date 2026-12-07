@@ -2,34 +2,26 @@ import crypto from 'node:crypto';
 import https from 'node:https';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
-import { AppConfigService } from '../../core/config/config.service';
+import { AppConfigService } from '../../../../core/config/config.service';
 
 @Injectable()
 export class GoogleDriveAuthClient {
   private readonly logger = new Logger(GoogleDriveAuthClient.name);
-  readonly clientEmail?: string;
-  readonly privateKey?: string;
-  readonly rootFolderId?: string;
+  readonly clientEmail: string;
+  readonly privateKey: string;
+  readonly rootFolderId: string;
   readonly httpsAgent = new https.Agent({ family: 4, keepAlive: true });
 
   private cachedAccessToken?: string;
   private tokenExpiresAt = 0;
 
   constructor(configService: AppConfigService) {
-    this.clientEmail = configService.googleDrive.clientEmail ?? undefined;
-    this.privateKey = configService.googleDrive.privateKey ?? undefined;
-    this.rootFolderId = configService.googleDrive.rootFolderId ?? undefined;
-
-    if (!this.clientEmail || !this.privateKey) {
-      this.logger.warn(
-        `Google Drive credentials are not configured (target folder: ${this.rootFolderId || 'root'}). Cloud storage features will run in mock mode.`,
-      );
-    }
+    this.clientEmail = configService.googleDrive.clientEmail;
+    this.privateKey = configService.googleDrive.privateKey;
+    this.rootFolderId = configService.googleDrive.rootFolderId;
   }
 
-  async getAccessToken(): Promise<string | null> {
-    if (!this.clientEmail || !this.privateKey) return null;
-
+  async getAccessToken(): Promise<string> {
     const now = Math.floor(Date.now() / 1000);
     if (this.cachedAccessToken && this.tokenExpiresAt > now + 60) {
       return this.cachedAccessToken;
@@ -83,7 +75,9 @@ export class GoogleDriveAuthClient {
 
       this.cachedAccessToken = response.data.access_token;
       this.tokenExpiresAt = now + (response.data.expires_in || 3600);
-      return this.cachedAccessToken || null;
+      if (!this.cachedAccessToken)
+        throw new Error('Google returned no access token');
+      return this.cachedAccessToken;
     } catch (err: unknown) {
       const error = err as {
         message?: string;
@@ -92,7 +86,7 @@ export class GoogleDriveAuthClient {
       this.logger.error(
         `Failed to obtain Google Drive access token: ${error.response?.data?.error_description || error.message}`,
       );
-      return null;
+      throw err;
     }
   }
 }

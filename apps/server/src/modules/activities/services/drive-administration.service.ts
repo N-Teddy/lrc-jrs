@@ -10,8 +10,8 @@ import { InjectModel } from '@nestjs/mongoose';
 import { type Model } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { Activity, type ActivityDocument } from '../../../database/schemas';
-import { DriveFileService } from '../../../services/drive/drive-file.service';
-import { DriveFolderService } from '../../../services/drive/drive-folder.service';
+import { DriveFileService } from '../../media/providers/google-drive/drive-file.service';
+import { DriveFolderService } from '../../media/providers/google-drive/drive-folder.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
   DriveFileDeletedEvent,

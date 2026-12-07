@@ -19,8 +19,8 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
-import { MediaService } from '../../../services/media.service';
 import { VerificationService } from '../../../shared/verification.service';
+import { MediaService } from '../../media/media.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { UserMemberTransferredEvent } from '../../notifications/events/user.events';
 import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';

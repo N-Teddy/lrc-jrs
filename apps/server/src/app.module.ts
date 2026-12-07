@@ -17,11 +17,13 @@ import { ActivitiesModule } from './modules/activities/activities.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { HealthModule } from './modules/health/health.module';
+import { MediaModule } from './modules/media/media.module';
+import { CloudinaryImageStorage } from './modules/media/providers/cloudinary/cloudinary-image.storage';
+import { GoogleDriveDocumentStorage } from './modules/media/providers/google-drive/google-drive-document.storage';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { RegistrationLinksModule } from './modules/registration-links/registration-links.module';
 import { TownsModule } from './modules/towns/towns.module';
 import { UsersModule } from './modules/users/users.module';
-import { ServicesModule } from './services/services.module';
 import { SharedModule } from './shared/shared.module';
 
 @Module({
@@ -30,7 +32,10 @@ import { SharedModule } from './shared/shared.module';
     AccessControlModule,
     ScheduleModule.forRoot(),
     DatabaseModule,
-    ServicesModule,
+    MediaModule.register({
+      imageProvider: CloudinaryImageStorage,
+      documentProvider: GoogleDriveDocumentStorage,
+    }),
     SharedModule,
     TownsModule,
     UsersModule,
