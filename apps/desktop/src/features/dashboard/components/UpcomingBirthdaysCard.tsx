@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { IUpcomingBirthday } from '@jrs/shared';
 import {
   Cake,
@@ -23,6 +24,8 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
     locale: 'fr-FR',
     month: 'long',
   });
+  const { t } = useTranslation();
+
   const capitalizedMonth =
     currentMonthName.charAt(0).toUpperCase() + currentMonthName.slice(1);
 
@@ -38,16 +41,23 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
           </div>
           <div>
             <h3 className="font-extrabold text-sm text-slate-900 flex items-center gap-1.5 tracking-tight">
-              <span>Anniversaires du Mois</span>
+              <span>
+                {t('dashboard:birthdays.title', 'Anniversaires du Mois')}
+              </span>
               {todayCount > 0 && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black animate-pulse">
                   <Sparkle size={10} weight="fill" />
-                  <span>Aujourd'hui !</span>
+                  <span>{t('dashboard:todayBadge', 'Aujourd’hui !')}</span>
                 </span>
               )}
             </h3>
             <p className="text-[11px] text-slate-400 font-medium capitalize">
-              {capitalizedMonth} 2026 • {birthdays.length} célébrant(s)
+              {t('dashboard:birthdays.monthLine', {
+                month: capitalizedMonth,
+                year: 2026,
+                count: birthdays.length,
+                defaultValue: '{{month}} {{year}} • {{count}} célébrant(s)',
+              })}
             </p>
           </div>
         </div>
@@ -68,8 +78,14 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
             />
             <span className="text-xs font-black text-emerald-900 truncate">
               {todayCount === 1
-                ? 'Anniversaire aujourd’hui !'
-                : `${todayCount} Anniversaires aujourd’hui !`}
+                ? t(
+                    'dashboard:birthdays.todaySingle',
+                    'Anniversaire aujourd’hui !',
+                  )
+                : t('dashboard:birthdays.todayMany', {
+                    count: todayCount,
+                    defaultValue: '{{count}} Anniversaires aujourd’hui !',
+                  })}
             </span>
           </div>
           <button
@@ -83,7 +99,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
             className="px-3 py-1.5 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <Confetti size={14} weight="bold" />
-            <span>Fêter 🎉</span>
+            <span>{t('dashboard:birthdays.celebrate', 'Fêter 🎉')}</span>
           </button>
         </div>
       )}
@@ -92,8 +108,15 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
       {birthdays.length > 0 && (
         <div className="pt-3 pb-1">
           <div className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-2 flex items-center justify-between">
-            <span>Célébrants en vedette</span>
-            <span className="text-emerald-600">{birthdays.length} membres</span>
+            <span>
+              {t('dashboard:birthdays.featured', 'Célébrants en vedette')}
+            </span>
+            <span className="text-emerald-600">
+              {t('dashboard:birthdays.memberCount', {
+                count: birthdays.length,
+                defaultValue: '{{count}} membres',
+              })}
+            </span>
           </div>
           <div className="flex items-center gap-3 overflow-x-auto pb-1.5 scrollbar-none">
             {birthdays.map((b) => {
@@ -146,11 +169,16 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
             </div>
             <div>
               <p className="font-extrabold text-sm text-slate-700">
-                Aucun anniversaire en {capitalizedMonth}
+                {t('dashboard:birthdays.emptyTitle', {
+                  month: capitalizedMonth,
+                  defaultValue: 'Aucun anniversaire en {{month}}',
+                })}
               </p>
               <p className="text-[11px] text-slate-400 mt-1 max-w-[240px]">
-                Des rappels automatiques et notifications WhatsApp seront
-                envoyés 7 jours avant chaque anniversaire.
+                {t(
+                  'dashboard:birthdays.emptyDesc',
+                  'Des rappels automatiques et notifications WhatsApp seront envoyés 7 jours avant chaque anniversaire.',
+                )}
               </p>
             </div>
           </div>
@@ -201,7 +229,12 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                       </span>
                       {b.ageTurning > 0 && (
                         <span className="text-[10px] font-extrabold text-emerald-700 shrink-0">
-                          ({b.ageTurning} ans)
+                          (
+                          {t('dashboard:birthdays.ageYears', {
+                            count: b.ageTurning,
+                            defaultValue: '{{count}} ans',
+                          })}
+                          )
                         </span>
                       )}
                     </div>
@@ -210,16 +243,27 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                       {b.isToday ? (
                         <span className="font-extrabold text-emerald-700 flex items-center gap-0.5">
                           <Sparkle size={10} weight="fill" />
-                          <span>Aujourd'hui !</span>
+                          <span>
+                            {t('dashboard:todayBadge', 'Aujourd’hui !')}
+                          </span>
                         </span>
                       ) : b.daysUntil > 0 ? (
                         <span className="text-slate-600 font-semibold">
-                          {b.birthDay} {capitalizedMonth.slice(0, 4)} • dans{' '}
-                          {b.daysUntil} j
+                          {t('dashboard:birthdays.inDays', {
+                            day: b.birthDay,
+                            month: capitalizedMonth.slice(0, 4),
+                            count: b.daysUntil,
+                            defaultValue:
+                              '{{day}} {{month}} • dans {{count}} j',
+                          })}
                         </span>
                       ) : (
                         <span className="text-slate-400">
-                          {b.birthDay} {capitalizedMonth.slice(0, 4)} • passé
+                          {t('dashboard:birthdays.past', {
+                            day: b.birthDay,
+                            month: capitalizedMonth.slice(0, 4),
+                            defaultValue: '{{day}} {{month}} • passé',
+                          })}
                         </span>
                       )}
                       {b.homeTownName && (
@@ -238,10 +282,15 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                       type="button"
                       onClick={() => onTriggerCelebration(b)}
                       className="px-2.5 py-1 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
-                      title="Lancer l'animation de fête"
+                      title={t(
+                        'dashboard:birthdays.playTitle',
+                        'Lancer l’animation de fête',
+                      )}
                     >
                       <Confetti size={12} weight="bold" />
-                      <span className="hidden sm:inline">Célébrer</span>
+                      <span className="hidden sm:inline">
+                        {t('dashboard:birthdays.celebrateCta', 'Célébrer')}
+                      </span>
                     </button>
                   )}
 
@@ -251,7 +300,11 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                       target="_blank"
                       rel="noreferrer"
                       className="w-8 h-8 rounded-sm bg-emerald-500/10 hover:bg-whatsapp text-whatsapp-dark hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs"
-                      title={`Souhaiter joyeux anniversaire sur WhatsApp à ${b.fullName}`}
+                      title={t('dashboard:birthdays.whatsappTitle', {
+                        name: b.fullName,
+                        defaultValue:
+                          'Souhaiter joyeux anniversaire sur WhatsApp à {{name}}',
+                      })}
                     >
                       <WhatsappLogo size={16} weight="fill" />
                     </a>
@@ -265,8 +318,10 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
 
       {/* 5. Footer prompt */}
       <div className="pt-2.5 border-t border-slate-100 text-[10px] text-slate-400 text-center font-medium">
-        Les coordinateurs reçoivent des alertes automatiques 7 jours avant et le
-        jour J.
+        {t(
+          'dashboard:birthdays.footer',
+          'Les coordinateurs reçoivent des alertes automatiques 7 jours avant et le jour J.',
+        )}
       </div>
     </div>
   );

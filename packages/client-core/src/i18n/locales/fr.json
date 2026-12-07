@@ -52,7 +52,29 @@
     "communityName": "Jeunesse Paroissiale Saint-Joseph",
     "upload": "Téléverser",
     "details": "Détails",
-    "copiedToClipboard": "Copié dans le presse-papiers !"
+    "copiedToClipboard": "Copié dans le presse-papiers !",
+    "clearSearch": "Effacer la recherche",
+    "clear": "Effacer",
+    "clearPeriodFilter": "Effacer le filtre de période",
+    "previousYear": "Année précédente",
+    "nextYear": "Année suivante",
+    "genderMale": "Homme",
+    "genderFemale": "Femme",
+    "default": "Par défaut",
+    "clearFilters": "Effacer tous les filtres",
+    "comingSoonDesc": "Cette fonctionnalité est en cours de développement actif et sera disponible dans une prochaine version de production. Restez à l'écoute !",
+    "comingSoonTitle": "Bientôt disponible",
+    "confirming": "Confirmation...",
+    "copied": "Copié !",
+    "copy": "Copier",
+    "disabled": "DÉSACTIVÉ",
+    "enabled": "ACTIVÉ",
+    "inDevelopment": "En développement",
+    "none": "Aucun",
+    "roles": {
+      "administrator": "Administrateur"
+    },
+    "selected": "sélectionné(s)"
   },
   "auth": {
     "login": {
@@ -299,7 +321,241 @@
     "writeAccessBadge": "Accès en écriture activé",
     "externalHubDesc": "Vous consultez des données hors de votre centre paroissial d'attache.",
     "noWriteAccessInTown": "Vous n'avez pas d'accès en écriture dans ce centre.",
-    "returnToMyHub": "Retourner à mon centre"
+    "returnToMyHub": "Retourner à mon centre",
+    "activityTypes": {
+      "footerHint": "Survoler une catégorie pour isoler sa part",
+      "footerLabel": "Cadence communautaire",
+      "sessionOne": "Session",
+      "sessionOther": "Sessions",
+      "sessionsBadge": "{{count}} sessions",
+      "sliceTitle": "{{label}}: {{count}} ({{pct}}%)",
+      "subtitle": "Roue des 7 catégories de rassemblements",
+      "title": "Diagramme de Répartition des Activités"
+    },
+    "alerts": {
+      "allArchived": "Tous les registres et rapports sont archivés.",
+      "complianceIndex": "Indice de Conformité",
+      "footerLabel": "Coordination paroissiale",
+      "footerStatus": "Vérifications actives",
+      "hostParish": "Paroisse accueil",
+      "manage": "Gérer",
+      "missingReports": "Rapports Drive en attente de dépôt",
+      "noTransfers": "Aucun transfert récent entre paroisses.",
+      "originParish": "Paroisse origine",
+      "pendingFormalities": "{{count}} formalité(s) administrative(s) en attente.",
+      "pendingIntakes": "Admissions en attente de validation",
+      "recentTransfers": "Derniers Transferts",
+      "scoreExcellent": "Excellente tenue",
+      "scoreRecommended": "Actions recommandées",
+      "scoreRequired": "Vérifications requises",
+      "subtitle": "Actions administratives & Mobilité",
+      "title": "Alertes & Santé Opérationnelle",
+      "toProcess": "{{count}} à traiter",
+      "unsealedAttendance": "Registres de présence non scellés",
+      "upToDate": "À jour"
+    },
+    "birthdays": {
+      "ageYears": "{{count}} ans",
+      "celebrate": "Fêter 🎉",
+      "celebrateCta": "Célébrer",
+      "emptyDesc": "Des rappels automatiques et notifications WhatsApp seront envoyés 7 jours avant chaque anniversaire.",
+      "emptyTitle": "Aucun anniversaire en {{month}}",
+      "featured": "Célébrants en vedette",
+      "footer": "Les coordinateurs reçoivent des alertes automatiques 7 jours avant et le jour J.",
+      "inDays": "{{day}} {{month}} • dans {{count}} j",
+      "memberCount": "{{count}} membres",
+      "monthLine": "{{month}} {{year}} • {{count}} célébrant(s)",
+      "past": "{{day}} {{month}} • passé",
+      "playTitle": "Lancer l’animation de fête",
+      "title": "Anniversaires du Mois",
+      "todayMany": "{{count}} Anniversaires aujourd’hui !",
+      "todaySingle": "Anniversaire aujourd’hui !",
+      "whatsappTitle": "Souhaiter joyeux anniversaire sur WhatsApp à {{name}}"
+    },
+    "celebration": {
+      "ageToday": "{{count}} ans aujourd’hui ! 🎈",
+      "communityTitle": "🎂 Anniversaire Communautaire",
+      "hubPrefix": "Pôle {{name}}",
+      "newYear": "Une nouvelle année célébrée dans la joie !",
+      "otherGreeting": "C’est l’anniversaire de {{name}} !",
+      "otherQuote": "N’hésitez pas à lui souhaiter une merveilleuse journée et à lui témoigner la bienveillance de la jeunesse de {{town}} !",
+      "others": "+ {{count}} autre(s) membre(s) fêtent leur anniversaire aujourd’hui !",
+      "replay": "Rejouer",
+      "replayTitle": "Rejouer l’animation de fête",
+      "selfGreeting": "Joyeux Anniversaire, {{name}} !",
+      "selfQuote": "Toute la communauté JRS vous remercie pour votre engagement et vous souhaite une année féconde, rayonnante et remplie de succès !",
+      "selfTitle": "🎉 Joyeux Anniversaire à Vous !",
+      "whatsappCta": "Souhaiter sur WhatsApp"
+    },
+    "compliant": "Conforme",
+    "demographics": {
+      "age": {
+        "1821": "18–21 ans",
+        "2225": "22–25 ans",
+        "2630": "26–30 ans",
+        "30plus": "30+ ans"
+      },
+      "ageJunior": "Junior",
+      "ageMentors": "Mentors & AP",
+      "ageSenior": "Aîné JR",
+      "ageYoungAdult": "Jeune Adulte",
+      "centerLabel": "Jeunes Relais",
+      "femaleTitle": "Femmes: {{count}} ({{pct}}%)",
+      "females": "Femmes ({{pct}}%)",
+      "footerHint": "Survoler un quartier pour isoler la tranche",
+      "footerLabel": "Profil démographique",
+      "genderParity": "Parité des genres",
+      "maleTitle": "Hommes: {{count}} ({{pct}}%)",
+      "males": "Hommes ({{pct}}%)",
+      "membersBadge": "{{count}} membres",
+      "subtitle": "Parité des genres & Anneau des générations",
+      "title": "Diagramme Démographique & Tranches d’Âge"
+    },
+    "goals": {
+      "addGoal": "Objectif",
+      "categoryAnnual": "Annuel",
+      "categoryQuarterly": "Trimestre",
+      "completionRate": "Taux global de réalisation : {{pct}}%",
+      "g1": {
+        "title": "Accueil & Nouveaux JR"
+      },
+      "g2": {
+        "title": "Assiduité aux Causeries"
+      },
+      "g3": {
+        "title": "Actions Caritatives & Solidarité"
+      },
+      "g4": {
+        "title": "Formation Animateurs"
+      },
+      "onTrack": "Sur la bonne voie",
+      "subtitle": "Progression des initiatives clés",
+      "title": "Objectifs & Jalons Paroissiaux",
+      "unitActions": "actions",
+      "unitAttendances": "présences",
+      "unitCertified": "validés",
+      "unitMembers": "membres"
+    },
+    "health": {
+      "complianceLabel": "Conformité Globale",
+      "cta": "Traiter >",
+      "gaugeLabel": "Jauge de conformité: {{score}}%",
+      "pendingFormalities": "{{count}} formalité(s) restante(s)",
+      "period": "30j",
+      "title": "Santé Opérationnelle"
+    },
+    "hero": {
+      "attendanceSub": "Participation régulière paroissiale",
+      "attendanceUnit": "présence",
+      "audienceTotal": "{{rate}}% de l’audience totale",
+      "deltaBadge": "+5.3% ce mois",
+      "guestsWelcomed": "accueillis",
+      "jrActive": "{{count}} Jeunes Relais actifs ({{pct}}%)",
+      "legendCapacity": "Capacité",
+      "legendGuests": "Invités",
+      "legendMembersJr": "Membres JR",
+      "membersFallback": "{{count}} Membres",
+      "metricAttendance": "Taux d’Assiduité Moyen",
+      "periodQuarter": "Trimestre",
+      "periodWeek": "7j / Mois",
+      "periodYear": "Année {{year}}",
+      "subtitle": "Aperçu de la fréquentation & engagement de la jeunesse paroissiale",
+      "tooltipGuests": "Invités:",
+      "tooltipMembers": "Membres:",
+      "tooltipRate": "Taux:"
+    },
+    "kpis": {
+      "activeEvangelization": "Évangélisation active",
+      "attendanceExcellent": "Excellente assiduité",
+      "attendanceLow": "Participation à dynamiser",
+      "attendanceRate": "Taux d’Assiduité",
+      "attendanceRegular": "Participation régulière",
+      "audienceShare": "{{rate}}% de l’audience",
+      "avgSessions": "Moyenne des séances",
+      "communityMembers": "Membres Communauté",
+      "completedCount": "{{count}} complétées",
+      "externalOutreach": "Ouverture extérieure",
+      "guests": "invités",
+      "jrTooltip": "Jeunes Relais: {{count}}",
+      "outreachGuests": "Rayonnement & Invités",
+      "parishRegularity": "Régularité paroissiale",
+      "pcTooltip": "Personnes Contact: {{count}}",
+      "pendingCount": "{{count}} en attente",
+      "plannedActivities": "Activités Planifiées",
+      "registered": "inscrits",
+      "upcoming": "à venir"
+    },
+    "pass": {
+      "addMember": "Inscrire",
+      "addMemberTitle": "Ajouter un nouveau membre dans le pôle",
+      "attendance": "Présence",
+      "attendanceTitle": "Consulter et saisir les présences",
+      "cardBrand": "LRC JRS • CARTE PASTORALE",
+      "hubPrefix": "PÔLE {{name}}",
+      "lock": "Sceller",
+      "lockTitle": "Vérifier et sceller les registres",
+      "message": "Message",
+      "messageTitle": "Communiquer avec la communauté",
+      "register": "Inscrire",
+      "reports": "Rapports",
+      "reportsTitle": "Dépôt et accès aux rapports Drive",
+      "roleAp": "ANIMATEUR PRINCIPAL",
+      "roleMember": "MEMBRE RELAIS",
+      "rolePc": "PRÉSIDENT DE CENTRE",
+      "statusActive": "ACTIF",
+      "statusLabel": "STATUT",
+      "subtitle": "Accréditation & Actions rapides",
+      "title": "Pass Digital Paroissial"
+    },
+    "pastoral": {
+      "body": "Pensez à sceller les présences des sessions terminées et à déposer les feuilles de rapport sur Google Drive.",
+      "cta": "Consulter les alertes",
+      "heading": "Optimisez la gestion de votre centre paroissial",
+      "title": "Vigilance & Recommandations"
+    },
+    "quota": {
+      "designated": "{{count}} JR désignés ({{pct}}%)",
+      "editTitle": "Modifier ou réassigner les quotas",
+      "statusLabel": "Statut actuel du pôle :",
+      "statusOptimal": "Quota optimal atteint",
+      "statusRecruiting": "Recrutement en cours",
+      "subtitle": "Capacité du centre paroissial",
+      "target": "Objectif: {{count}} JR",
+      "title": "Objectif Quota Jeunes Relais"
+    },
+    "recentActivities": {
+      "empty": "Aucune activité passée pour le moment.",
+      "participants": "{{count}} participants",
+      "pending": "En attente",
+      "sealed": "Scellé",
+      "subtitle": "Historique des sessions & taux de participation",
+      "title": "Dernières Activités Réalisées",
+      "viewAll": "Voir tout"
+    },
+    "todayBadge": "Aujourd’hui !",
+    "trend": {
+      "empty": "Aucune donnée d’assiduité sur cette période.",
+      "footerHint": "Ligne pleine = Membres • Ligne pointillée = Invités",
+      "footerLabel": "Évolution sur les 5 dernières activités",
+      "legendGuests": "Invités",
+      "legendMembers": "Membres",
+      "statsLine": "{{recorded}} présences • {{turnout}}% moy.",
+      "subtitle": "Courbe d’assiduité continue • Membres & Invités",
+      "title": "Diagramme d’Évolution de la Fréquentation",
+      "tooltipGuests": "Invités :",
+      "tooltipMembers": "Membres :",
+      "tooltipTotal": "Total Présents :"
+    },
+    "upcoming": {
+      "createCta": "+ Programmer une activité",
+      "cta": "Consulter le registre",
+      "emptyBadge": "Aucun événement",
+      "emptyDesc": "Aucune session n’est encore programmée pour votre paroisse sur cette période.",
+      "emptyTitle": "Prochaine Activité à l’Agenda",
+      "inDays": "Dans {{count}} jours",
+      "organizerLabel": "Pôle organisateur :",
+      "tomorrow": "Demain"
+    }
   },
   "roles": {
     "ap": "AP",
@@ -312,7 +568,8 @@
     "subtitle": "Planning & Rassemblements Communautaires",
     "createActivity": "Planifier une Activité",
     "actions": {
-      "delete": "Supprimer l'activité"
+      "delete": "Supprimer l'activité",
+      "newActivity": "Planifier la première activité"
     },
     "activityCreatedSuccess": "Activité planifiée avec succès !",
     "activityUpdatedSuccess": "Activité modifiée avec succès !",
@@ -352,7 +609,9 @@
       "selectProgramYear": "Sélectionner une année complète de programme :",
       "archiveYear": "Cycle {{year}} (Archives)",
       "clear": "Effacer",
-      "searchPlaceholder": "Rechercher par titre, salle ou notes..."
+      "searchPlaceholder": "Rechercher par titre, salle ou notes...",
+      "noMatchesDescShort": "Essayez d'ajuster vos termes de recherche ou vos filtres.",
+      "noMatchesTitle": "Aucune activité ne correspond à vos filtres"
     },
     "stats": {
       "totalActivities": "Total Activités",
@@ -618,7 +877,13 @@
         "desc": "Êtes-vous sûr de vouloir supprimer définitivement ce rapport de Google Drive et de l'activité ?",
         "deleting": "Suppression en cours...",
         "confirm": "Confirmer la suppression"
-      }
+      },
+      "cancelModalSubtitle": "Confirmer l'annulation de l'activité",
+      "cancelModalTitle": "Annuler l'activité",
+      "cancelledAttendanceNotice": "Cette activité a été annulée. Les présences ne peuvent plus être saisies, enregistrées ni finalisées.",
+      "cancelledNoticeTitle": "Activité annulée",
+      "confirmCancelAction": "Annuler l'activité",
+      "confirmCancelText": "Êtes-vous sûr de vouloir annuler cette activité ? Vous pouvez annuler cette action et restaurer l'activité à tout moment."
     },
     "reminders": {
       "title": "Directives & Rappels d'Activité",
@@ -683,7 +948,8 @@
       "d14Pill": "J-14 Envoyé",
       "d7Pill": "J-7 Envoyé",
       "reportDuePill": "Rapport en attente",
-      "menuChecklist": "Directives & Rappels"
+      "menuChecklist": "Directives & Rappels",
+      "comingSoonNote": "Les diffusions de jalons automatisées, les listes de préparation et les consignes de leadership par type d'activité sont en cours de finalisation pour une fiabilité optimale."
     },
     "attendance": {
       "savedSuccess": "Présences enregistrées et synchronisées avec succès."
@@ -793,7 +1059,35 @@
       "createLinkTitle": "Créer et gérer les liens d'inscription des membres",
       "createLink": "Créer un lien",
       "allCaughtUpBadge": "À jour",
-      "allCaughtUpDescShort": "Toutes les soumissions de membres pour ce centre ont été vérifiées."
+      "allCaughtUpDescShort": "Toutes les soumissions de membres pour ce centre ont été vérifiées.",
+      "awaitingApproval": "En attente de vérification",
+      "confirmApprove": "Confirmer et enrôler le membre",
+      "editCandidateDetails": "Modifier les informations d'auto-inscription avant approbation",
+      "editDob": "Date de naissance",
+      "editEmail": "Adresse e-mail",
+      "editFullName": "Nom complet",
+      "editGender": "Genre",
+      "editPhone": "Numéro WhatsApp",
+      "editProfileSubtitle": "Ajustez les informations du profil, réassignez le pôle si nécessaire et confirmez l'admission au répertoire.",
+      "editProfileTooltip": "Modifier les informations d'auto-inscription avant approbation",
+      "editTown": "Pôle",
+      "errors": {
+        "fullNameRequired": "Le nom complet est requis",
+        "phoneRequired": "Le numéro de téléphone est requis",
+        "townRequired": "Veuillez sélectionner un pôle communautaire"
+      },
+      "fullNamePlaceholder": "Nom complet du membre",
+      "goToReviewQueue": "Aller à la file de révision",
+      "grantAccessTitle": "Accorder l'accès à l'application",
+      "noMatchesDescShort": "Essayez d'ajuster votre recherche ou votre filtre de genre.",
+      "pendingReviewAlertDesc": "Ce profil a été soumis via une auto-inscription et attend la vérification d'un responsable.",
+      "pendingReviewAlertTitle": "Auto-inscription de membre en attente",
+      "reviewModalBadge": "Révision et enrôlement",
+      "reviewNotesLabel": "Note de vérification / audit",
+      "sectionAccess": "Sécurité, accès et notes",
+      "sectionAssignment": "Affectation au pôle et contact",
+      "sectionIdentity": "Identité et données démographiques",
+      "selectTownPlaceholder": "Sélectionner un pôle..."
     },
     "intakeLinks": {
       "modalTitle": "Liens d'Auto-saisie des Fiches Membres",
@@ -839,7 +1133,11 @@
       "expiredInactiveBadge": "Expiré / Inactif",
       "titleRequiredError": "Veuillez saisir un titre descriptif pour ce lien d'auto-saisie.",
       "generateError": "Échec de la génération du lien d'auto-saisie. Veuillez réessayer.",
-      "deactivateError": "Échec de la désactivation du lien."
+      "deactivateError": "Échec de la désactivation du lien.",
+      "copiedCode": "Code copié",
+      "copiedLink": "Lien copié",
+      "copyCode": "Copier le code",
+      "policyDescCompact": "Les inscriptions soumises via ce lien apparaîtront en toute sécurité dans votre file de révision pour approbation avant d'intégrer l'annuaire communautaire."
     },
     "subtitle": "Registre Officiel",
     "registerMember": "Enregistrer un Membre",
@@ -892,7 +1190,9 @@
       "deactivateMember": "Désactiver",
       "phone": "Téléphone",
       "directoryEmpty": "Le répertoire communautaire est vide",
-      "directoryEmptyDesc": "Aucun membre enregistré dans ce centre pour le moment."
+      "directoryEmptyDesc": "Aucun membre enregistré dans ce centre pour le moment.",
+      "noFilterMatches": "Aucun membre ne correspond à vos filtres",
+      "noFilterMatchesDesc": "Essayez d'ajuster votre recherche ou vos filtres."
     },
     "modal": {
       "registerTitle": "Enregistrer un Nouveau Membre",
@@ -947,7 +1247,9 @@
       "errorFullNameRequired": "Le nom complet est obligatoire.",
       "errorDobRequired": "La date de naissance est obligatoire.",
       "errorInvalidPhone": "Veuillez saisir un numéro de téléphone camerounais valide à 9 chiffres.",
-      "errorUpdateFailed": "Échec de la mise à jour du membre."
+      "errorUpdateFailed": "Échec de la mise à jour du membre.",
+      "preferredLanguage": "Langue préférée",
+      "selectBirthDate": "Sélectionner la date de naissance"
     },
     "detail": {
       "backToMembers": "Retour aux Membres",
@@ -999,7 +1301,16 @@
       "active": "Actif",
       "suspended": "Suspendu",
       "portalAccount": "Compte Portail",
-      "accountStatus": "Statut du compte"
+      "accountStatus": "Statut du compte",
+      "attendance": {
+        "emptyDesc": "Aucun relevé de présence enregistré pour ce membre pour le moment.",
+        "emptyTitle": "Aucun relevé de présence trouvé",
+        "noFilterMatches": "Aucun relevé de présence correspondant",
+        "noFilterMatchesDesc": "Essayez d'ajuster vos mots-clés de recherche ou vos filtres."
+      },
+      "eligibleYouth": "Jeunesse éligible",
+      "memberNotFound": "Membre introuvable",
+      "memberNotFoundDesc": "Le membre demandé n'a pas pu être récupéré depuis le registre actif."
     },
     "accessModal": {
       "title": "Gérer les Accès & Identifiants du Portail",
@@ -1106,7 +1417,9 @@
       "suspend": "Suspendre Accès",
       "reactivate": "Réactiver Accès",
       "noAccounts": "Aucun compte trouvé correspondant aux critères",
-      "noAccountsDesc": "Aucun compte authentifié dans ce centre pour le moment."
+      "noAccountsDesc": "Aucun compte authentifié dans ce centre pour le moment.",
+      "noFilterMatches": "Aucun compte ne correspond aux critères",
+      "noFilterMatchesDesc": "Essayez d'ajuster votre recherche ou vos filtres."
     },
     "modals": {
       "batchInviteTitle": "Intégration Groupée des Membres",
@@ -1117,7 +1430,9 @@
       "sendInvites": "Envoyer {{count}} Invitations",
       "scopesTitle": "Juridictions & Centres Autorisés",
       "scopesSubtitle": "Accorder à {{name}} un accès en lecture seule pour consulter les rassemblements d'autres centres",
-      "saveScopes": "Enregistrer les Permissions"
+      "saveScopes": "Enregistrer les Permissions",
+      "allMembersOnboarded": "Tous les membres de ce pôle disposent déjà d'identifiants d'accès à la plateforme !",
+      "searchMembersPlaceholder": "Rechercher des membres hors ligne par nom, numéro de téléphone ou pôle..."
     },
     "permissions": {
       "title": "Gouvernance des Rôles & Permissions",
@@ -1164,7 +1479,8 @@
       "passwordSetTitle": "Mot de passe permanent configuré",
       "passwordSetDesc": "{{name}} a terminé la configuration initiale et activé son mot de passe permanent. Compte actif en règle.",
       "scopeTitle": "Périmètre de lecture inter-centres attribué",
-      "scopeDesc": "{{count}} centres externes attribués à {{name}} pour consultation en lecture seule."
+      "scopeDesc": "{{count}} centres externes attribués à {{name}} pour consultation en lecture seule.",
+      "noEntriesTitle": "Aucun journal de sécurité enregistré"
     }
   },
   "transfers": {
@@ -1210,7 +1526,9 @@
       "noRecords": "Aucune mutation trouvée",
       "noRecordsDesc": "Aucune mutation de membre ne correspond aux critères de recherche.",
       "copyPhone": "Copier le numéro",
-      "viewProfile": "Voir le profil & le registre de mutation"
+      "viewProfile": "Voir le profil & le registre de mutation",
+      "noFilterMatches": "Aucun dossier de relocation ne correspond à vos filtres",
+      "noFilterMatchesDesc": "Essayez d'ajuster vos termes de recherche ou vos filtres."
     },
     "card": {
       "from": "De",

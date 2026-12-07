@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import { ArrowRight, Sparkle } from '@phosphor-icons/react';
 import type React from 'react';
 
@@ -8,6 +9,8 @@ interface PastoralTipCardProps {
 export const PastoralTipCard: React.FC<PastoralTipCardProps> = ({
   onOpenAction,
 }) => {
+  const { t } = useTranslation();
+
   return (
     <div className="relative overflow-hidden bg-gradient-to-br from-[#f1f9ec] via-[#f7fcf5] to-[#edf7e8] rounded-3xl border border-emerald-100/70 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-emerald-200">
       {/* Subtle Pattern Grid / Mosaic in background (matching reference design) */}
@@ -24,16 +27,23 @@ export const PastoralTipCard: React.FC<PastoralTipCardProps> = ({
       <div>
         <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
           <Sparkle size={13} weight="fill" className="text-emerald-600" />
-          <span>Vigilance & Recommandations</span>
+          <span>
+            {t('dashboard:pastoral.title', 'Vigilance & Recommandations')}
+          </span>
         </div>
 
         <h3 className="font-extrabold text-sm text-slate-900 mt-1 leading-snug max-w-[280px]">
-          Optimisez la gestion de votre centre paroissial
+          {t(
+            'dashboard:pastoral.heading',
+            'Optimisez la gestion de votre centre paroissial',
+          )}
         </h3>
 
         <p className="text-xs text-slate-600 mt-1 font-medium max-w-[300px] leading-relaxed">
-          Pensez à sceller les présences des sessions terminées et à déposer les
-          feuilles de rapport sur Google Drive.
+          {t(
+            'dashboard:pastoral.body',
+            'Pensez à sceller les présences des sessions terminées et à déposer les feuilles de rapport sur Google Drive.',
+          )}
         </p>
       </div>
 
@@ -43,7 +53,7 @@ export const PastoralTipCard: React.FC<PastoralTipCardProps> = ({
           onClick={onOpenAction}
           className="inline-flex items-center gap-1.5 text-xs font-black text-emerald-800 hover:text-emerald-900 group cursor-pointer"
         >
-          <span>Consulter les alertes</span>
+          <span>{t('dashboard:pastoral.cta', 'Consulter les alertes')}</span>
           <ArrowRight
             size={13}
             weight="bold"

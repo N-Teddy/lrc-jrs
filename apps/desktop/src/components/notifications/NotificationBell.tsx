@@ -145,7 +145,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             ? 'border-primary-container bg-[#fff5f0] text-primary-container ring-2 ring-primary-container/20 shadow-xs'
             : 'border-surface-container-highest bg-white hover:bg-surface-container-low hover:border-[#dbcac2] text-on-surface-variant shadow-2xs'
         }`}
-        aria-label="View notifications"
+        aria-label={t('notifications:viewNotifications')}
         aria-expanded={isOpen}
       >
         <Bell size={19} weight={isOpen || unreadCount > 0 ? 'fill' : 'bold'} />

@@ -35,7 +35,7 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
           type="button"
           onClick={onClose}
           className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/80 hover:bg-white border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-all cursor-pointer shadow-2xs"
-          aria-label="Close"
+          aria-label={t('common:close')}
         >
           <X size={15} weight="bold" />
         </button>

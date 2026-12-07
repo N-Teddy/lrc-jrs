@@ -6,7 +6,6 @@
   "ERR_BAD_REQUEST": "Invalid request. Please check your input.",
   "ERR_VALIDATION_FAILED": "Validation failed. Please verify the entered information.",
   "ERR_NETWORK": "Network connection error. Please verify your internet connection.",
-
   "ERR_AUTH_INVALID_CREDENTIALS": "The email, telephone number, or password is incorrect.",
   "ERR_AUTH_USER_NOT_FOUND": "No account was found with the provided details.",
   "ERR_AUTH_ACCOUNT_LOCKED": "Your account has been temporarily locked for security reasons.",
@@ -19,12 +18,10 @@
   "ERR_AUTH_CURRENT_PASSWORD_INCORRECT": "Your current password is incorrect.",
   "ERR_AUTH_PASSWORD_REUSED": "Your new password cannot be the same as your current password.",
   "ERR_AUTH_PASSWORD_TOO_WEAK": "The password does not meet the required security standards.",
-
   "ERR_TOWN_NOT_FOUND": "The selected town was not found.",
   "ERR_TOWN_INVALID_ID": "The town identifier is invalid.",
   "ERR_TOWN_ACCESS_DENIED": "You do not have access rights to view or manage this town.",
   "ERR_TOWN_TRANSFER_FAILED": "Unable to transfer the member to the specified town.",
-
   "ERR_MEMBER_NOT_FOUND": "Member {{id}} could not be found.",
   "ERR_MEMBER_INVALID_ID": "The member identifier is invalid.",
   "ERR_MEMBER_ALREADY_EXISTS": "A member with this phone number or email is already registered.",
@@ -32,7 +29,6 @@
   "INTAKE_LINK_EXPIRED": "This intake registration link has expired or reached its maximum capacity.",
   "INTAKE_ALREADY_REVIEWED": "This registration request has already been reviewed.",
   "ERR_ACCESS_REVOKE_FAILED": "Failed to update member access status.",
-
   "ERR_ACTIVITY_NOT_FOUND": "Activity {{id}} could not be found.",
   "ERR_ACTIVITY_INVALID_ID": "The activity identifier is invalid.",
   "ERR_ACTIVITY_MIN_YEAR": "Activities can only be scheduled for the year {{minYear}} or later.",
@@ -44,7 +40,6 @@
   "ERR_ACTIVITY_HOST_TOWN_REQUIRED": "A host town is required to create an activity.",
   "ERR_ATTENDANCE_ALREADY_SUBMITTED": "Attendance for this activity has already been submitted.",
   "ERR_ATTENDANCE_RECORDING_FAILED": "Failed to record attendance for the selected members.",
-
   "ERR_NOTIFICATION_NOT_FOUND": "The notification could not be found.",
   "ERR_PUSH_TOKEN_INVALID": "The device push notification token is invalid.",
   "ERR_NOTIFICATION_DISPATCH_FAILED": "Failed to deliver notification."

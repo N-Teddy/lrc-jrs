@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { IUpcomingActivitySpotlight } from '@jrs/shared';
 import {
   ArrowRight,
@@ -21,6 +22,7 @@ interface UpcomingActivitySpotlightCardProps {
 export const UpcomingActivitySpotlightCard: React.FC<
   UpcomingActivitySpotlightCardProps
 > = ({ activity, onOpenActivity, onCreateActivity }) => {
+  const { t } = useTranslation();
   if (!activity) {
     return (
       <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-5 transition-all hover:border-border-strong">
@@ -32,15 +34,20 @@ export const UpcomingActivitySpotlightCard: React.FC<
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-extrabold text-sm text-on-surface">
-                  Prochaine Activité à l'Agenda
+                  {t(
+                    'dashboard:upcoming.emptyTitle',
+                    'Prochaine Activité à l’Agenda',
+                  )}
                 </h3>
                 <span className="px-2 py-0.5 rounded-full bg-surface-container-low text-outline text-[10px] font-bold border border-surface-container-highest">
-                  Aucun événement
+                  {t('dashboard:upcoming.emptyBadge', 'Aucun événement')}
                 </span>
               </div>
               <p className="text-xs text-outline mt-0.5">
-                Aucune session n'est encore programmée pour votre paroisse sur
-                cette période.
+                {t(
+                  'dashboard:upcoming.emptyDesc',
+                  'Aucune session n’est encore programmée pour votre paroisse sur cette période.',
+                )}
               </p>
             </div>
           </div>
@@ -50,7 +57,9 @@ export const UpcomingActivitySpotlightCard: React.FC<
               onClick={onCreateActivity}
               className="h-9 px-4 rounded-sm bg-primary-container hover:bg-brand-primary-hover text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer"
             >
-              <span>+ Programmer une activité</span>
+              <span>
+                {t('dashboard:upcoming.createCta', '+ Programmer une activité')}
+              </span>
             </button>
           )}
         </div>
@@ -98,20 +107,23 @@ export const UpcomingActivitySpotlightCard: React.FC<
             {activity.isToday ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-tertiary text-[10px] font-extrabold animate-pulse">
                 <Sparkle size={11} weight="fill" />
-                <span>Aujourd'hui !</span>
+                <span>{t('dashboard:todayBadge', 'Aujourd’hui !')}</span>
               </span>
             ) : activity.daysUntil === 1 ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-on-primary-container text-primary-container text-[10px] font-bold border border-peach-container">
-                Demain
+                {t('dashboard:upcoming.tomorrow', 'Demain')}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant text-[10px] font-bold border border-surface-container-highest">
-                Dans {activity.daysUntil} jours
+                {t('dashboard:upcoming.inDays', {
+                  count: activity.daysUntil,
+                  defaultValue: 'Dans {{count}} jours',
+                })}
               </span>
             )}
 
             <span className="text-[11px] text-outline font-medium hidden sm:inline">
-              Pôle organisateur :{' '}
+              {t('dashboard:upcoming.organizerLabel', 'Pôle organisateur :')}{' '}
               <strong className="text-primary-container">
                 {activity.hostTownName}
               </strong>
@@ -158,7 +170,7 @@ export const UpcomingActivitySpotlightCard: React.FC<
             onClick={() => onOpenActivity?.(activity.id)}
             className="h-10 px-5 rounded-sm bg-primary-container hover:bg-brand-primary-hover text-white font-bold text-xs shadow-xs transition-all flex items-center gap-2 cursor-pointer group"
           >
-            <span>Consulter le registre</span>
+            <span>{t('dashboard:upcoming.cta', 'Consulter le registre')}</span>
             <ArrowRight
               size={14}
               weight="bold"

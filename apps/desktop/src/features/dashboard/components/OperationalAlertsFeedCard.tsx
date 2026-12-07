@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { IOperationalAlerts, IRecentTransferItem } from '@jrs/shared';
 import {
   ArrowsLeftRight,
@@ -19,6 +20,7 @@ interface OperationalAlertsFeedCardProps {
 export const OperationalAlertsFeedCard: React.FC<
   OperationalAlertsFeedCardProps
 > = ({ alerts, transfers, onNavigateToIntake, onNavigateToTransfers }) => {
+  const { t } = useTranslation();
   const totalAlertsCount =
     alerts.pendingIntakesCount +
     alerts.unsealedAttendanceCount +
@@ -52,21 +54,27 @@ export const OperationalAlertsFeedCard: React.FC<
           </div>
           <div>
             <h3 className="font-bold text-xs text-on-surface">
-              Alertes & Santé Opérationnelle
+              {t('dashboard:alerts.title', 'Alertes & Santé Opérationnelle')}
             </h3>
             <p className="text-[11px] text-outline">
-              Actions administratives & Mobilité
+              {t(
+                'dashboard:alerts.subtitle',
+                'Actions administratives & Mobilité',
+              )}
             </p>
           </div>
         </div>
 
         {totalAlertsCount > 0 ? (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-tertiary text-[10px] font-bold border border-peach-border-strong">
-            {totalAlertsCount} à traiter
+            {t('dashboard:alerts.toProcess', {
+              count: totalAlertsCount,
+              defaultValue: '{{count}} à traiter',
+            })}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-secondary-subtle text-brand-secondary text-[10px] font-bold border border-secondary-container">
-            À jour
+            {t('dashboard:alerts.upToDate', 'À jour')}
           </span>
         )}
       </div>
@@ -76,7 +84,7 @@ export const OperationalAlertsFeedCard: React.FC<
         <div className="p-3 rounded-sm bg-gradient-to-r from-surface-container-low/70 via-white to-surface-container-low/70 border border-surface-container-highest flex items-center justify-between gap-3">
           <div className="flex flex-col">
             <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-              Indice de Conformité
+              {t('dashboard:alerts.complianceIndex', 'Indice de Conformité')}
             </span>
             <div className="flex items-baseline gap-1.5 mt-0.5">
               <span
@@ -87,16 +95,29 @@ export const OperationalAlertsFeedCard: React.FC<
               </span>
               <span className="text-[11px] font-semibold text-on-surface-variant">
                 {healthScore >= 80
-                  ? 'Excellente tenue'
+                  ? t('dashboard:alerts.scoreExcellent', 'Excellente tenue')
                   : healthScore >= 50
-                    ? 'Actions recommandées'
-                    : 'Vérifications requises'}
+                    ? t(
+                        'dashboard:alerts.scoreRecommended',
+                        'Actions recommandées',
+                      )
+                    : t(
+                        'dashboard:alerts.scoreRequired',
+                        'Vérifications requises',
+                      )}
               </span>
             </div>
             <p className="text-[10px] text-outline mt-1">
               {totalAlertsCount === 0
-                ? 'Tous les registres et rapports sont archivés.'
-                : `${totalAlertsCount} formalité(s) administrative(s) en attente.`}
+                ? t(
+                    'dashboard:alerts.allArchived',
+                    'Tous les registres et rapports sont archivés.',
+                  )
+                : t('dashboard:alerts.pendingFormalities', {
+                    count: totalAlertsCount,
+                    defaultValue:
+                      '{{count}} formalité(s) administrative(s) en attente.',
+                  })}
             </p>
           </div>
 
@@ -141,7 +162,10 @@ export const OperationalAlertsFeedCard: React.FC<
                   className="text-primary-container shrink-0"
                 />
                 <span className="text-xs font-bold text-on-surface truncate">
-                  Admissions en attente de validation
+                  {t(
+                    'dashboard:alerts.pendingIntakes',
+                    'Admissions en attente de validation',
+                  )}
                 </span>
               </div>
               <span className="px-2 py-0.5 rounded-sm bg-primary-container text-white text-[11px] font-bold shrink-0 font-mono">
@@ -160,7 +184,10 @@ export const OperationalAlertsFeedCard: React.FC<
                   className="text-outline shrink-0"
                 />
                 <span className="text-xs text-on-surface-variant truncate">
-                  Registres de présence non scellés
+                  {t(
+                    'dashboard:alerts.unsealedAttendance',
+                    'Registres de présence non scellés',
+                  )}
                 </span>
               </div>
               <span className="px-2 py-0.5 rounded-sm bg-surface-container text-on-surface-variant text-[11px] font-bold shrink-0 font-mono">
@@ -179,7 +206,10 @@ export const OperationalAlertsFeedCard: React.FC<
                   className="text-outline shrink-0"
                 />
                 <span className="text-xs text-on-surface-variant truncate">
-                  Rapports Drive en attente de dépôt
+                  {t(
+                    'dashboard:alerts.missingReports',
+                    'Rapports Drive en attente de dépôt',
+                  )}
                 </span>
               </div>
               <span className="px-2 py-0.5 rounded-sm bg-surface-container text-on-surface-variant text-[11px] font-bold shrink-0 font-mono">
@@ -192,35 +222,40 @@ export const OperationalAlertsFeedCard: React.FC<
         {/* Recent Transfers Sub-section with Clean Town Badges */}
         <div className="pt-2 border-t border-surface-container flex flex-col gap-2">
           <div className="flex items-center justify-between text-[11px] font-bold text-outline uppercase tracking-wider">
-            <span>Derniers Transferts</span>
+            <span>
+              {t('dashboard:alerts.recentTransfers', 'Derniers Transferts')}
+            </span>
             {onNavigateToTransfers && (
               <button
                 type="button"
                 onClick={onNavigateToTransfers}
                 className="text-primary-container hover:underline normal-case cursor-pointer text-xs"
               >
-                Gérer
+                {t('dashboard:alerts.manage', 'Gérer')}
               </button>
             )}
           </div>
 
           {transfers.length === 0 ? (
             <p className="text-xs text-outline italic py-1">
-              Aucun transfert récent entre paroisses.
+              {t(
+                'dashboard:alerts.noTransfers',
+                'Aucun transfert récent entre paroisses.',
+              )}
             </p>
           ) : (
-            transfers.slice(0, 3).map((t) => {
+            transfers.slice(0, 3).map((tr) => {
               // Sanitize town name if it's a 24-character hex ObjectId
-              const cleanFrom = /^[0-9a-fA-F]{24}$/.test(t.fromTownName)
-                ? 'Paroisse origine'
-                : t.fromTownName;
-              const cleanTo = /^[0-9a-fA-F]{24}$/.test(t.toTownName)
-                ? 'Paroisse accueil'
-                : t.toTownName;
+              const cleanFrom = /^[0-9a-fA-F]{24}$/.test(tr.fromTownName)
+                ? t('dashboard:alerts.originParish', 'Paroisse origine')
+                : tr.fromTownName;
+              const cleanTo = /^[0-9a-fA-F]{24}$/.test(tr.toTownName)
+                ? t('dashboard:alerts.hostParish', 'Paroisse accueil')
+                : tr.toTownName;
 
               return (
                 <div
-                  key={t.id}
+                  key={tr.id}
                   className="flex items-center justify-between gap-2 text-xs text-on-surface-variant p-1.5 rounded-lg hover:bg-surface-container-low transition-colors"
                 >
                   <div className="flex items-center gap-1.5 min-w-0 flex-1 truncate">
@@ -229,7 +264,7 @@ export const OperationalAlertsFeedCard: React.FC<
                       className="text-outline shrink-0"
                     />
                     <span className="font-bold text-on-surface truncate">
-                      {t.memberName}
+                      {tr.memberName}
                     </span>
                   </div>
                   <div className="flex items-center gap-1 text-[10px] font-semibold shrink-0">
@@ -256,9 +291,11 @@ export const OperationalAlertsFeedCard: React.FC<
 
       {/* Footer */}
       <div className="pt-2.5 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-        <span>Coordination paroissiale</span>
+        <span>
+          {t('dashboard:alerts.footerLabel', 'Coordination paroissiale')}
+        </span>
         <span className="font-semibold text-primary-container">
-          Vérifications actives
+          {t('dashboard:alerts.footerStatus', 'Vérifications actives')}
         </span>
       </div>
     </div>

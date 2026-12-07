@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { IUpcomingBirthday } from '@jrs/shared';
 import {
   Cake,
@@ -44,6 +45,8 @@ const CONFETTI_COLORS = [
 export const BirthdayCelebrationOverlay: React.FC<
   BirthdayCelebrationOverlayProps
 > = ({ celebrants, isOpen, onClose, isSelfCelebrant = false }) => {
+  const { t } = useTranslation();
+
   const [animationKey, setAnimationKey] = useState(0);
 
   // Generate randomized balloons
@@ -219,8 +222,14 @@ export const BirthdayCelebrationOverlay: React.FC<
               />
               <span>
                 {isSelfCelebrant
-                  ? '🎉 Joyeux Anniversaire à Vous !'
-                  : '🎂 Anniversaire Communautaire'}
+                  ? t(
+                      'dashboard:celebration.selfTitle',
+                      '🎉 Joyeux Anniversaire à Vous !',
+                    )
+                  : t(
+                      'dashboard:celebration.communityTitle',
+                      '🎂 Anniversaire Communautaire',
+                    )}
               </span>
             </div>
 
@@ -229,16 +238,19 @@ export const BirthdayCelebrationOverlay: React.FC<
                 type="button"
                 onClick={handleReplay}
                 className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors flex items-center gap-1 cursor-pointer"
-                title="Rejouer l'animation de fête"
+                title={t(
+                  'dashboard:celebration.replayTitle',
+                  'Rejouer l’animation de fête',
+                )}
               >
                 <Confetti size={14} weight="bold" />
-                <span>Rejouer</span>
+                <span>{t('dashboard:celebration.replay', 'Rejouer')}</span>
               </button>
               <button
                 type="button"
                 onClick={onClose}
                 className="w-7 h-7 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container-low flex items-center justify-center transition-colors cursor-pointer"
-                title="Fermer"
+                title={t('common:close', 'Fermer')}
               >
                 <X size={16} weight="bold" />
               </button>
@@ -262,28 +274,49 @@ export const BirthdayCelebrationOverlay: React.FC<
             <div className="flex flex-col min-w-0 flex-1">
               <h3 className="font-extrabold text-base sm:text-lg text-on-surface truncate leading-tight">
                 {isSelfCelebrant
-                  ? `Joyeux Anniversaire, ${primaryCelebrant.fullName} !`
-                  : `C'est l'anniversaire de ${primaryCelebrant.fullName} !`}
+                  ? t('dashboard:celebration.selfGreeting', {
+                      name: primaryCelebrant.fullName,
+                      defaultValue: 'Joyeux Anniversaire, {{name}} !',
+                    })
+                  : t('dashboard:celebration.otherGreeting', {
+                      name: primaryCelebrant.fullName,
+                      defaultValue: 'C’est l’anniversaire de {{name}} !',
+                    })}
               </h3>
               <p className="text-xs text-on-surface-variant mt-0.5 font-medium">
                 {primaryCelebrant.ageTurning > 0 ? (
                   <span className="font-bold text-primary-container">
-                    {primaryCelebrant.ageTurning} ans aujourd'hui ! 🎈
+                    {t('dashboard:celebration.ageToday', {
+                      count: primaryCelebrant.ageTurning,
+                      defaultValue: '{{count}} ans aujourd’hui ! 🎈',
+                    })}
                   </span>
                 ) : (
-                  <span>Une nouvelle année célébrée dans la joie !</span>
+                  <span>
+                    {t(
+                      'dashboard:celebration.newYear',
+                      'Une nouvelle année célébrée dans la joie !',
+                    )}
+                  </span>
                 )}
                 {primaryCelebrant.homeTownName && (
                   <span className="text-outline">
                     {' '}
-                    • Pôle {primaryCelebrant.homeTownName}
+                    •{' '}
+                    {t('dashboard:celebration.hubPrefix', {
+                      name: primaryCelebrant.homeTownName,
+                      defaultValue: 'Pôle {{name}}',
+                    })}
                   </span>
                 )}
               </p>
               {hasMultiple && (
                 <p className="text-[11px] text-brand-secondary font-bold mt-1">
-                  + {celebrants.length - 1} autre(s) membre(s) fêtent leur
-                  anniversaire aujourd'hui !
+                  {t('dashboard:celebration.others', {
+                    count: celebrants.length - 1,
+                    defaultValue:
+                      '+ {{count}} autre(s) membre(s) fêtent leur anniversaire aujourd’hui !',
+                  })}
                 </p>
               )}
             </div>
@@ -292,8 +325,20 @@ export const BirthdayCelebrationOverlay: React.FC<
           {/* Motivational Quote / Warm Greeting */}
           <div className="bg-surface-container-low rounded-sm p-3 border border-surface-container-highest text-xs text-on-surface-variant leading-relaxed italic">
             {isSelfCelebrant
-              ? 'Toute la communauté JRS vous remercie pour votre engagement et vous souhaite une année féconde, rayonnante et remplie de succès !'
-              : `N'hésitez pas à lui souhaiter une merveilleuse journée et à lui témoigner la bienveillance de la jeunesse de ${primaryCelebrant.homeTownName || 'la communauté'} !`}
+              ? t(
+                  'dashboard:celebration.selfQuote',
+                  'Toute la communauté JRS vous remercie pour votre engagement et vous souhaite une année féconde, rayonnante et remplie de succès !',
+                )
+              : t('dashboard:celebration.otherQuote', {
+                  town:
+                    primaryCelebrant.homeTownName ||
+                    t(
+                      'dashboard:celebration.communityFallback',
+                      'la communauté',
+                    ),
+                  defaultValue:
+                    'N’hésitez pas à lui souhaiter une merveilleuse journée et à lui témoigner la bienveillance de la jeunesse de {{town}} !',
+                })}
           </div>
 
           {/* Action Buttons */}
@@ -314,7 +359,12 @@ export const BirthdayCelebrationOverlay: React.FC<
                 className="px-4 py-2 rounded-sm bg-whatsapp hover:bg-[#20bd5a] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <WhatsappLogo size={16} weight="fill" />
-                <span>Souhaiter sur WhatsApp</span>
+                <span>
+                  {t(
+                    'dashboard:celebration.whatsappCta',
+                    'Souhaiter sur WhatsApp',
+                  )}
+                </span>
               </a>
             )}
           </div>

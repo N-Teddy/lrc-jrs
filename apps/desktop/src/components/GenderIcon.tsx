@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { Gender } from '@jrs/shared';
 import { GenderFemale, GenderMale } from '@phosphor-icons/react';
 import React from 'react';
@@ -13,13 +14,15 @@ export const GenderIcon: React.FC<GenderIconProps> = ({
   size = 14,
   className = '',
 }) => {
+  const { t } = useTranslation();
+
   if (gender === 'MALE') {
     return (
       <GenderMale
         size={size}
         weight="bold"
         className={`text-sky-500 ${className}`}
-        aria-label="Male"
+        aria-label={t('common:genderMale')}
       />
     );
   }
@@ -29,7 +32,7 @@ export const GenderIcon: React.FC<GenderIconProps> = ({
         size={size}
         weight="bold"
         className={`text-rose-400 ${className}`}
-        aria-label="Female"
+        aria-label={t('common:genderFemale')}
       />
     );
   }

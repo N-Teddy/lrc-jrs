@@ -44,7 +44,8 @@
     "security": "Sécurité",
     "notice": "Avis",
     "alert": "Alertes",
-    "system": "Système"
+    "system": "Système",
+    "report": "Rapports"
   },
   "activityCreatedTitle": "Nouvelle activité programmée",
   "activityCreatedBody": "{{name}} programmée pour le {{date}}",
@@ -133,5 +134,7 @@
     "upcoming7dBody": "{{name}} ({{town}}) fêtera ses {{age}} ans le {{date}}. Pensez à lui préparer ses vœux."
   },
   "accessRevokedBroadcastTitle": "Accès au compte révoqué",
-  "accessRevokedBroadcastBody": "L'accès au compte de {{name}} a été suspendu."
+  "accessRevokedBroadcastBody": "L'accès au compte de {{name}} a été suspendu.",
+  "viewNotifications": "Voir les notifications",
+  "closeNotifications": "Fermer les notifications"
 }

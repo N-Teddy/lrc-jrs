@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { IOperationalAlerts } from '@jrs/shared';
 import { CaretDown, TrendUp } from '@phosphor-icons/react';
 import type React from 'react';
@@ -11,6 +12,7 @@ interface OperationalHealthGaugeCardProps {
 export const OperationalHealthGaugeCard: React.FC<
   OperationalHealthGaugeCardProps
 > = ({ alerts, onOpenAlerts }) => {
+  const { t } = useTranslation();
   // Score based on pending alerts: higher pending items = lower score
   const pendingTotal =
     (alerts.pendingIntakesCount || 0) +
@@ -32,19 +34,19 @@ export const OperationalHealthGaugeCard: React.FC<
       <div className="flex items-center justify-between">
         <div>
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
-            Santé Opérationnelle
+            {t('dashboard:health.title', 'Santé Opérationnelle')}
           </span>
           <div className="flex items-baseline gap-2 mt-0.5">
             <h4 className="text-2xl font-black text-slate-900">{score}%</h4>
             <span className="inline-flex items-center gap-0.5 text-xs font-black text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100/60">
               <TrendUp size={12} weight="bold" />
-              <span>Conforme</span>
+              <span>{t('dashboard:compliant', 'Conforme')}</span>
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-1 px-2.5 py-1 rounded-sm bg-slate-50 border border-slate-150 text-xs font-bold text-slate-700">
-          <span>30j</span>
+          <span>{t('dashboard:health.period', '30j')}</span>
           <CaretDown size={12} weight="bold" className="text-slate-400" />
         </div>
       </div>
@@ -54,7 +56,10 @@ export const OperationalHealthGaugeCard: React.FC<
         <svg
           viewBox="0 0 140 85"
           className="w-44 h-28 overflow-visible"
-          aria-label={`Jauge de conformité: ${score}%`}
+          aria-label={t('dashboard:health.gaugeLabel', {
+            score,
+            defaultValue: 'Jauge de conformité: {{score}}%',
+          })}
         >
           {/* Background Arc */}
           <path
@@ -98,21 +103,26 @@ export const OperationalHealthGaugeCard: React.FC<
             {score}%
           </span>
           <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-            Conformité Globale
+            {t('dashboard:health.complianceLabel', 'Conformité Globale')}
           </span>
         </div>
       </div>
 
       {/* Subtext description */}
       <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-medium">
-        <span>{pendingTotal} formalité(s) restante(s)</span>
+        <span>
+          {t('dashboard:health.pendingFormalities', {
+            count: pendingTotal,
+            defaultValue: '{{count}} formalité(s) restante(s)',
+          })}
+        </span>
         {onOpenAlerts && (
           <button
             type="button"
             onClick={onOpenAlerts}
             className="text-emerald-700 hover:text-emerald-800 font-bold cursor-pointer"
           >
-            Traiter &gt;
+            {t('dashboard:health.cta', 'Traiter >')}
           </button>
         )}
       </div>

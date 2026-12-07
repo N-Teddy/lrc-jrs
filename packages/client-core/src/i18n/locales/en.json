@@ -52,7 +52,29 @@
     "gridView": "Grid View",
     "upload": "Upload",
     "details": "Details",
-    "copiedToClipboard": "Copied to clipboard!"
+    "copiedToClipboard": "Copied to clipboard!",
+    "clearSearch": "Clear search",
+    "clear": "Clear",
+    "clearPeriodFilter": "Clear period filter",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "genderMale": "Male",
+    "genderFemale": "Female",
+    "default": "Default",
+    "clearFilters": "Clear all filters",
+    "comingSoonDesc": "This feature is currently under active development and will be available in an upcoming production release. Stay tuned for updates!",
+    "comingSoonTitle": "Coming Soon",
+    "confirming": "Confirming...",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "disabled": "OFF",
+    "enabled": "ENABLED",
+    "inDevelopment": "In Development",
+    "none": "None",
+    "roles": {
+      "administrator": "Administrator"
+    },
+    "selected": "selected"
   },
   "auth": {
     "login": {
@@ -299,7 +321,241 @@
     "writeAccessBadge": "Write Access Enabled",
     "externalHubDesc": "You are inspecting data outside your registered parish hub.",
     "noWriteAccessInTown": "You do not have write access in this town.",
-    "returnToMyHub": "Return to My Hub"
+    "returnToMyHub": "Return to My Hub",
+    "activityTypes": {
+      "footerHint": "Hover over a category to isolate its share",
+      "footerLabel": "Community cadence",
+      "sessionOne": "Session",
+      "sessionOther": "Sessions",
+      "sessionsBadge": "{{count}} sessions",
+      "sliceTitle": "{{label}}: {{count}} ({{pct}}%)",
+      "subtitle": "Wheel of the 7 gathering categories",
+      "title": "Activity Distribution Chart"
+    },
+    "alerts": {
+      "allArchived": "All registers and reports are archived.",
+      "complianceIndex": "Compliance Index",
+      "footerLabel": "Parish coordination",
+      "footerStatus": "Checks active",
+      "hostParish": "Host parish",
+      "manage": "Manage",
+      "missingReports": "Drive reports pending upload",
+      "noTransfers": "No recent transfers between parishes.",
+      "originParish": "Origin parish",
+      "pendingFormalities": "{{count}} pending administrative formality(ies).",
+      "pendingIntakes": "Admissions pending validation",
+      "recentTransfers": "Recent Transfers",
+      "scoreExcellent": "Excellent standing",
+      "scoreRecommended": "Recommended actions",
+      "scoreRequired": "Checks required",
+      "subtitle": "Administrative actions & Mobility",
+      "title": "Alerts & Operational Health",
+      "toProcess": "{{count}} to handle",
+      "unsealedAttendance": "Unsealed attendance registers",
+      "upToDate": "Up to date"
+    },
+    "birthdays": {
+      "ageYears": "{{count}} yrs",
+      "celebrate": "Celebrate 🎉",
+      "celebrateCta": "Celebrate",
+      "emptyDesc": "Automatic reminders and WhatsApp notifications will be sent 7 days before each birthday.",
+      "emptyTitle": "No birthdays in {{month}}",
+      "featured": "Featured celebrants",
+      "footer": "Coordinators receive automatic alerts 7 days before and on the day.",
+      "inDays": "{{day}} {{month}} • in {{count}} d",
+      "memberCount": "{{count}} members",
+      "monthLine": "{{month}} {{year}} • {{count}} celebrant(s)",
+      "past": "{{day}} {{month}} • passed",
+      "playTitle": "Play the celebration animation",
+      "title": "Birthdays of the Month",
+      "todayMany": "{{count}} Birthdays today!",
+      "todaySingle": "Birthday today!",
+      "whatsappTitle": "Send birthday wishes on WhatsApp to {{name}}"
+    },
+    "celebration": {
+      "ageToday": "{{count}} years old today! 🎈",
+      "communityTitle": "🎂 Community Birthday",
+      "hubPrefix": "HUB {{name}}",
+      "newYear": "A new year celebrated with joy!",
+      "otherGreeting": "It's {{name}}'s birthday!",
+      "otherQuote": "Don't forget to wish them a wonderful day and show them the kindness of the {{town}} youth!",
+      "others": "+ {{count}} other member(s) are celebrating their birthday today!",
+      "replay": "Replay",
+      "replayTitle": "Replay the celebration animation",
+      "selfGreeting": "Happy Birthday, {{name}}!",
+      "selfQuote": "The whole JRS community thanks you for your commitment and wishes you a fruitful, radiant year full of success!",
+      "selfTitle": "🎉 Happy Birthday to You!",
+      "whatsappCta": "Wish on WhatsApp"
+    },
+    "compliant": "Compliant",
+    "demographics": {
+      "age": {
+        "1821": "18–21 yrs",
+        "2225": "22–25 yrs",
+        "2630": "26–30 yrs",
+        "30plus": "30+ yrs"
+      },
+      "ageJunior": "Junior",
+      "ageMentors": "Mentors & AP",
+      "ageSenior": "Senior JR",
+      "ageYoungAdult": "Young Adult",
+      "centerLabel": "Young Relays",
+      "femaleTitle": "Women: {{count}} ({{pct}}%)",
+      "females": "Women ({{pct}}%)",
+      "footerHint": "Hover over a segment to isolate it",
+      "footerLabel": "Demographic profile",
+      "genderParity": "Gender parity",
+      "maleTitle": "Men: {{count}} ({{pct}}%)",
+      "males": "Men ({{pct}}%)",
+      "membersBadge": "{{count}} members",
+      "subtitle": "Gender parity & generation ring",
+      "title": "Demographic Chart & Age Groups"
+    },
+    "goals": {
+      "addGoal": "Goal",
+      "categoryAnnual": "Annual",
+      "categoryQuarterly": "Quarterly",
+      "completionRate": "Overall completion rate: {{pct}}%",
+      "g1": {
+        "title": "Welcome & New JR"
+      },
+      "g2": {
+        "title": "Discussion Attendance"
+      },
+      "g3": {
+        "title": "Charity & Solidarity Actions"
+      },
+      "g4": {
+        "title": "Leader Training"
+      },
+      "onTrack": "On track",
+      "subtitle": "Key initiative progress",
+      "title": "Parish Goals & Milestones",
+      "unitActions": "actions",
+      "unitAttendances": "attendances",
+      "unitCertified": "certified",
+      "unitMembers": "members"
+    },
+    "health": {
+      "complianceLabel": "Overall Compliance",
+      "cta": "Handle >",
+      "gaugeLabel": "Compliance gauge: {{score}}%",
+      "pendingFormalities": "{{count}} remaining formality(ies)",
+      "period": "30d",
+      "title": "Operational Health"
+    },
+    "hero": {
+      "attendanceSub": "Regular parish participation",
+      "attendanceUnit": "attendance",
+      "audienceTotal": "{{rate}}% of total audience",
+      "deltaBadge": "+5.3% this month",
+      "guestsWelcomed": "welcomed",
+      "jrActive": "{{count}} active Young Relays ({{pct}}%)",
+      "legendCapacity": "Capacity",
+      "legendGuests": "Guests",
+      "legendMembersJr": "JR Members",
+      "membersFallback": "{{count}} Members",
+      "metricAttendance": "Average Attendance Rate",
+      "periodQuarter": "Quarter",
+      "periodWeek": "7d / Month",
+      "periodYear": "Year {{year}}",
+      "subtitle": "Overview of attendance & engagement of the parish youth",
+      "tooltipGuests": "Guests:",
+      "tooltipMembers": "Members:",
+      "tooltipRate": "Rate:"
+    },
+    "kpis": {
+      "activeEvangelization": "Active evangelization",
+      "attendanceExcellent": "Excellent attendance",
+      "attendanceLow": "Participation to boost",
+      "attendanceRate": "Attendance Rate",
+      "attendanceRegular": "Regular participation",
+      "audienceShare": "{{rate}}% of the audience",
+      "avgSessions": "Session average",
+      "communityMembers": "Community Members",
+      "completedCount": "{{count}} completed",
+      "externalOutreach": "External outreach",
+      "guests": "guests",
+      "jrTooltip": "Young Relays: {{count}}",
+      "outreachGuests": "Outreach & Guests",
+      "parishRegularity": "Parish regularity",
+      "pcTooltip": "Contact Persons: {{count}}",
+      "pendingCount": "{{count}} pending",
+      "plannedActivities": "Planned Activities",
+      "registered": "registered",
+      "upcoming": "upcoming"
+    },
+    "pass": {
+      "addMember": "Enroll",
+      "addMemberTitle": "Add a new member to the hub",
+      "attendance": "Attendance",
+      "attendanceTitle": "View and record attendance",
+      "cardBrand": "LRC JRS • PASTORAL CARD",
+      "hubPrefix": "HUB {{name}}",
+      "lock": "Seal",
+      "lockTitle": "Verify and seal registers",
+      "message": "Message",
+      "messageTitle": "Communicate with the community",
+      "register": "Enroll",
+      "reports": "Reports",
+      "reportsTitle": "Upload and access Drive reports",
+      "roleAp": "PRINCIPAL LEADER",
+      "roleMember": "RELAY MEMBER",
+      "rolePc": "CENTER PRESIDENT",
+      "statusActive": "ACTIVE",
+      "statusLabel": "STATUS",
+      "subtitle": "Accreditation & Quick actions",
+      "title": "Parish Digital Pass"
+    },
+    "pastoral": {
+      "body": "Remember to seal attendance for completed sessions and upload report sheets to Google Drive.",
+      "cta": "View alerts",
+      "heading": "Optimize your parish center management",
+      "title": "Vigilance & Recommendations"
+    },
+    "quota": {
+      "designated": "{{count}} JR designated ({{pct}}%)",
+      "editTitle": "Edit or reassign quotas",
+      "statusLabel": "Current hub status:",
+      "statusOptimal": "Optimal quota reached",
+      "statusRecruiting": "Recruitment in progress",
+      "subtitle": "Parish center capacity",
+      "target": "Target: {{count}} JR",
+      "title": "Young Relay Quota Goal"
+    },
+    "recentActivities": {
+      "empty": "No past activities yet.",
+      "participants": "{{count}} participants",
+      "pending": "Pending",
+      "sealed": "Sealed",
+      "subtitle": "Session history & participation rates",
+      "title": "Recent Completed Activities",
+      "viewAll": "View all"
+    },
+    "todayBadge": "Today!",
+    "trend": {
+      "empty": "No attendance data for this period.",
+      "footerHint": "Solid line = Members • Dashed line = Guests",
+      "footerLabel": "Trend over the last 5 activities",
+      "legendGuests": "Guests",
+      "legendMembers": "Members",
+      "statsLine": "{{recorded}} attendances • {{turnout}}% avg.",
+      "subtitle": "Continuous attendance curve • Members & Guests",
+      "title": "Attendance Trend Chart",
+      "tooltipGuests": "Guests:",
+      "tooltipMembers": "Members:",
+      "tooltipTotal": "Total Present:"
+    },
+    "upcoming": {
+      "createCta": "+ Schedule an activity",
+      "cta": "View roster",
+      "emptyBadge": "No events",
+      "emptyDesc": "No session is scheduled for your parish during this period.",
+      "emptyTitle": "Next Scheduled Activity",
+      "inDays": "In {{count}} days",
+      "organizerLabel": "Organizing hub:",
+      "tomorrow": "Tomorrow"
+    }
   },
   "roles": {
     "ap": "AP",
@@ -349,7 +605,9 @@
       "selectProgramYear": "Select an entire program year:",
       "archiveYear": "Cycle {{year}} (Archive)",
       "clear": "Clear",
-      "searchPlaceholder": "Search by title, venue, or notes..."
+      "searchPlaceholder": "Search by title, venue, or notes...",
+      "noMatchesDescShort": "Try adjusting your search terms or filters.",
+      "noMatchesTitle": "No activities match your filters"
     },
     "stats": {
       "totalActivities": "Total Activities",
@@ -500,7 +758,8 @@
       "selectAtLeastOne": "Please select at least one report file to upload"
     },
     "actions": {
-      "delete": "Delete activity"
+      "delete": "Delete activity",
+      "newActivity": "Plan First Activity"
     },
     "editOrReschedule": "Edit / Reschedule",
     "deleteSubtext": "Permanent removal of activity record",
@@ -618,7 +877,13 @@
         "desc": "Are you sure you want to permanently delete this report file from Google Drive and remove it from this activity record?",
         "deleting": "Deleting...",
         "confirm": "Confirm Delete"
-      }
+      },
+      "cancelModalSubtitle": "Confirm activity cancellation",
+      "cancelModalTitle": "Cancel Activity",
+      "cancelledAttendanceNotice": "This activity has been cancelled. Attendance records cannot be taken, saved, or finalized.",
+      "cancelledNoticeTitle": "Activity Cancelled",
+      "confirmCancelAction": "Cancel Activity",
+      "confirmCancelText": "Are you sure you want to cancel this activity? You can undo this cancellation and restore the activity at any time."
     },
     "reminders": {
       "title": "Checklist & Activity Reminders",
@@ -683,7 +948,8 @@
       "d14Pill": "D-14 Sent",
       "d7Pill": "D-7 Sent",
       "reportDuePill": "Report Due",
-      "menuChecklist": "Checklist & Reminders"
+      "menuChecklist": "Checklist & Reminders",
+      "comingSoonNote": "Automated milestone broadcasts, preparation checklists, and leadership directives per activity type are being polished for high reliability."
     },
     "attendance": {
       "savedSuccess": "Attendance recorded and synchronized successfully."
@@ -793,7 +1059,35 @@
       "createLinkTitle": "Create and manage member intake links",
       "createLink": "Create Link",
       "allCaughtUpBadge": "All Caught Up",
-      "allCaughtUpDescShort": "All member submissions for this hub have been verified."
+      "allCaughtUpDescShort": "All member submissions for this hub have been verified.",
+      "awaitingApproval": "Awaiting Verification",
+      "confirmApprove": "Confirm & Enroll Member",
+      "editCandidateDetails": "Edit member self-entry details before approving",
+      "editDob": "Date of Birth",
+      "editEmail": "Email Address",
+      "editFullName": "Full Name",
+      "editGender": "Gender",
+      "editPhone": "WhatsApp Phone Number",
+      "editProfileSubtitle": "Adjust profile details, reassign town if needed, and confirm admittance into the directory.",
+      "editProfileTooltip": "Edit member self-entry details before approving",
+      "editTown": "Town",
+      "errors": {
+        "fullNameRequired": "Full Name is required",
+        "phoneRequired": "Phone Number is required",
+        "townRequired": "Please select a community town"
+      },
+      "fullNamePlaceholder": "Member full name",
+      "goToReviewQueue": "Go to Review Queue",
+      "grantAccessTitle": "Grant App Access",
+      "noMatchesDescShort": "Try adjusting your search query or gender filter.",
+      "pendingReviewAlertDesc": "This profile was submitted via member self-entry and is awaiting leader verification.",
+      "pendingReviewAlertTitle": "Pending Member Self-Entry",
+      "reviewModalBadge": "Intake Review & Enrollment",
+      "reviewNotesLabel": "Verification / Audit Note",
+      "sectionAccess": "Security, Access & Notes",
+      "sectionAssignment": "Town Assignment & Contact",
+      "sectionIdentity": "Identity & Demographics",
+      "selectTownPlaceholder": "Select Town..."
     },
     "intakeLinks": {
       "modalTitle": "Member Self-Entry Links",
@@ -839,7 +1133,11 @@
       "expiredInactiveBadge": "Expired / Inactive",
       "titleRequiredError": "Please enter a descriptive title for this self-entry link.",
       "generateError": "Failed to generate self-entry link. Please try again.",
-      "deactivateError": "Failed to deactivate link."
+      "deactivateError": "Failed to deactivate link.",
+      "copiedCode": "Copied Code",
+      "copiedLink": "Copied Link",
+      "copyCode": "Copy Code",
+      "policyDescCompact": "Registrations submitted via this link will safely appear in your review queue for approval before gaining community directory status."
     },
     "subtitle": "Registry Index",
     "registerMember": "Register Member",
@@ -892,7 +1190,9 @@
       "deactivateMember": "Deactivate",
       "phone": "Phone",
       "directoryEmpty": "Community directory is empty",
-      "directoryEmptyDesc": "No members registered in this hub yet."
+      "directoryEmptyDesc": "No members registered in this hub yet.",
+      "noFilterMatches": "No members match your filters",
+      "noFilterMatchesDesc": "Try adjusting your search query or filters."
     },
     "modal": {
       "registerTitle": "Register New Community Member",
@@ -947,7 +1247,9 @@
       "errorFullNameRequired": "Full name is required.",
       "errorDobRequired": "Date of birth is required.",
       "errorInvalidPhone": "Please enter a valid 9-digit Cameroonian telephone number.",
-      "errorUpdateFailed": "Failed to update member."
+      "errorUpdateFailed": "Failed to update member.",
+      "preferredLanguage": "Preferred Language",
+      "selectBirthDate": "Select birth date"
     },
     "detail": {
       "backToMembers": "Back to Members",
@@ -999,7 +1301,16 @@
       "active": "Active",
       "suspended": "Suspended",
       "portalAccount": "Portal Account",
-      "accountStatus": "Account Status"
+      "accountStatus": "Account Status",
+      "attendance": {
+        "emptyDesc": "No attendance records logged for this member yet.",
+        "emptyTitle": "No attendance records found",
+        "noFilterMatches": "No matching attendance records",
+        "noFilterMatchesDesc": "Try adjusting your search keywords or filters."
+      },
+      "eligibleYouth": "Eligible Youth",
+      "memberNotFound": "Member Not Found",
+      "memberNotFoundDesc": "The requested member could not be retrieved from the active registry."
     },
     "accessModal": {
       "title": "Manage Platform Access & Credentials",
@@ -1106,7 +1417,9 @@
       "noAccounts": "No accounts found matching criteria",
       "appAccess": "App Access",
       "activeTown": "Active Town",
-      "noAccountsDesc": "No authenticated accounts in this hub yet."
+      "noAccountsDesc": "No authenticated accounts in this hub yet.",
+      "noFilterMatches": "No accounts found matching criteria",
+      "noFilterMatchesDesc": "Try adjusting your search query or filters."
     },
     "modals": {
       "batchInviteTitle": "Batch Onboard Community Members",
@@ -1117,7 +1430,9 @@
       "sendInvites": "Dispatch {{count}} Invitations",
       "scopesTitle": "Cross-Hub Read Scopes",
       "scopesSubtitle": "Grant {{name}} read-only access to browse external regional gathering rosters",
-      "saveScopes": "Save Scope Permissions"
+      "saveScopes": "Save Scope Permissions",
+      "allMembersOnboarded": "All members in this hub already have platform access credentials granted!",
+      "searchMembersPlaceholder": "Search offline members by name, phone number, or hub..."
     },
     "permissions": {
       "title": "Role & Hierarchy Governance",
@@ -1164,7 +1479,8 @@
       "passwordSetTitle": "Permanent Password Configured",
       "passwordSetDesc": "{{name}} completed the first-time setup phase and initialized a permanent password. Account is active in good standing.",
       "scopeTitle": "Cross-Town Read Scope Assigned",
-      "scopeDesc": "{{count}} external regional hubs granted to {{name}} for read-only roster auditing."
+      "scopeDesc": "{{count}} external regional hubs granted to {{name}} for read-only roster auditing.",
+      "noEntriesTitle": "No security logs recorded"
     }
   },
   "transfers": {
@@ -1210,7 +1526,9 @@
       "copyPhone": "Copy Member Phone",
       "viewProfile": "View Member Profile & Relocation Ledger",
       "transferPath": "Transfer Path",
-      "dateAuthorized": "Date Authorized"
+      "dateAuthorized": "Date Authorized",
+      "noFilterMatches": "No relocation records match your filters",
+      "noFilterMatchesDesc": "Try adjusting your search terms or filters."
     },
     "card": {
       "from": "From",

@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { IAuthUser } from '@jrs/shared';
 import {
   FileArrowUp,
@@ -33,14 +34,16 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
   onOpenDrive,
   onOpenBroadcastModal,
 }) => {
+  const { t } = useTranslation();
+
   const memberCode = `JR-${activeTownCode}-2026-${String(totalMembers).padStart(4, '0')}`;
   const userName = (user?.fullName || 'ANIMATEUR COORD').toUpperCase();
   const roleTitle =
     user?.role === 'AP'
-      ? 'ANIMATEUR PRINCIPAL'
+      ? t('dashboard:pass.roleAp', 'ANIMATEUR PRINCIPAL')
       : user?.role === 'PC'
-        ? 'PRÉSIDENT DE CENTRE'
-        : 'MEMBRE RELAIS';
+        ? t('dashboard:pass.rolePc', 'PRÉSIDENT DE CENTRE')
+        : t('dashboard:pass.roleMember', 'MEMBRE RELAIS');
 
   return (
     <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 flex flex-col gap-4">
@@ -48,10 +51,10 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-extrabold text-sm text-slate-900 tracking-tight">
-            Pass Digital Paroissial
+            {t('dashboard:pass.title', 'Pass Digital Paroissial')}
           </h3>
           <p className="text-[11px] text-slate-400 font-medium">
-            Accréditation & Actions rapides
+            {t('dashboard:pass.subtitle', 'Accréditation & Actions rapides')}
           </p>
         </div>
         <button
@@ -60,7 +63,7 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors cursor-pointer border border-emerald-100/60"
         >
           <Plus size={12} weight="bold" />
-          <span>Inscrire</span>
+          <span>{t('dashboard:pass.register', 'Inscrire')}</span>
         </button>
       </div>
 
@@ -77,7 +80,7 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
         <div className="flex items-start justify-between relative z-10">
           <div className="flex flex-col">
             <span className="text-[10px] font-extrabold tracking-widest text-emerald-100 uppercase">
-              LRC JRS • CARTE PASTORALE
+              {t('dashboard:pass.cardBrand', 'LRC JRS • CARTE PASTORALE')}
             </span>
             <span className="text-xs font-black tracking-tight text-white flex items-center gap-1 mt-0.5">
               <ShieldCheck
@@ -85,7 +88,12 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
                 weight="fill"
                 className="text-emerald-200"
               />
-              <span>PÔLE {activeTownName.toUpperCase()}</span>
+              <span>
+                {t('dashboard:pass.hubPrefix', {
+                  name: activeTownName.toUpperCase(),
+                  defaultValue: 'PÔLE {{name}}',
+                })}
+              </span>
             </span>
           </div>
 
@@ -119,9 +127,11 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
           </div>
           <div className="text-right">
             <span className="text-[9px] font-bold text-emerald-100 uppercase block">
-              STATUT
+              {t('dashboard:pass.statusLabel', 'STATUT')}
             </span>
-            <span className="text-[11px] font-extrabold text-white">ACTIF</span>
+            <span className="text-[11px] font-extrabold text-white">
+              {t('dashboard:pass.statusActive', 'ACTIF')}
+            </span>
           </div>
         </div>
       </div>
@@ -133,13 +143,16 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
           type="button"
           onClick={onOpenAttendance}
           className="flex flex-col items-center gap-1.5 group cursor-pointer"
-          title="Consulter et saisir les présences"
+          title={t(
+            'dashboard:pass.attendanceTitle',
+            'Consulter et saisir les présences',
+          )}
         >
           <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 group-hover:text-emerald-700 transition-all shadow-2xs">
             <QrCode size={19} weight="duotone" />
           </div>
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
-            Présence
+            {t('dashboard:pass.attendance', 'Présence')}
           </span>
         </button>
 
@@ -148,13 +161,16 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
           type="button"
           onClick={onOpenLockRegister}
           className="flex flex-col items-center gap-1.5 group cursor-pointer"
-          title="Vérifier et sceller les registres"
+          title={t(
+            'dashboard:pass.lockTitle',
+            'Vérifier et sceller les registres',
+          )}
         >
           <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-amber-50 group-hover:border-amber-200 group-hover:text-amber-700 transition-all shadow-2xs">
             <LockSimple size={19} weight="duotone" />
           </div>
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
-            Sceller
+            {t('dashboard:pass.lock', 'Sceller')}
           </span>
         </button>
 
@@ -163,13 +179,16 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
           type="button"
           onClick={onOpenDrive}
           className="flex flex-col items-center gap-1.5 group cursor-pointer"
-          title="Dépôt et accès aux rapports Drive"
+          title={t(
+            'dashboard:pass.reportsTitle',
+            'Dépôt et accès aux rapports Drive',
+          )}
         >
           <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-blue-50 group-hover:border-blue-200 group-hover:text-blue-700 transition-all shadow-2xs">
             <FileArrowUp size={19} weight="duotone" />
           </div>
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
-            Rapports
+            {t('dashboard:pass.reports', 'Rapports')}
           </span>
         </button>
 
@@ -178,13 +197,16 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
           type="button"
           onClick={onOpenRegisterMember}
           className="flex flex-col items-center gap-1.5 group cursor-pointer"
-          title="Ajouter un nouveau membre dans le pôle"
+          title={t(
+            'dashboard:pass.addMemberTitle',
+            'Ajouter un nouveau membre dans le pôle',
+          )}
         >
           <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 group-hover:text-emerald-700 transition-all shadow-2xs">
             <UserPlus size={19} weight="duotone" />
           </div>
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
-            Inscrire
+            {t('dashboard:pass.addMember', 'Inscrire')}
           </span>
         </button>
 
@@ -193,13 +215,16 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
           type="button"
           onClick={onOpenBroadcastModal}
           className="flex flex-col items-center gap-1.5 group cursor-pointer"
-          title="Communiquer avec la communauté"
+          title={t(
+            'dashboard:pass.messageTitle',
+            'Communiquer avec la communauté',
+          )}
         >
           <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 group-hover:text-whatsapp transition-all shadow-2xs">
             <WhatsappLogo size={19} weight="duotone" />
           </div>
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
-            Message
+            {t('dashboard:pass.message', 'Message')}
           </span>
         </button>
       </div>
