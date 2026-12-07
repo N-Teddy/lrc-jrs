@@ -1,6 +1,3 @@
-[build]
-target-dir = "D:/cargo-target"
-
 [target.x86_64-pc-windows-gnu]
 rustflags = [
   "-L", "D:/mingw/mingw64/lib/gcc/x86_64-w64-mingw32/16.2.0",

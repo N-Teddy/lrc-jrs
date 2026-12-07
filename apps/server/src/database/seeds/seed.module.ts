@@ -8,6 +8,7 @@ import { LocalImageStorage } from '../../modules/media/providers/local/local-ima
 import { NotificationsModule } from '../../modules/notifications/notifications.module';
 import { TownsModule } from '../../modules/towns/towns.module';
 import { UsersModule } from '../../modules/users/users.module';
+import { SharedModule } from '../../shared/shared.module';
 import { DatabaseModule } from '../database.module';
 import {
   Activity,
@@ -34,6 +35,7 @@ const imageProvider =
   imports: [
     AppConfigModule,
     DatabaseModule,
+    SharedModule,
     MediaModule.register({
       imageProvider,
       documentProvider: GoogleDriveDocumentStorage,
