@@ -25,6 +25,7 @@ import {
   type SelectOption,
   UserAvatar,
 } from '../../../components';
+import { AppModal } from '../../../components/AppModal';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import { calculateAge } from '../../members/utils/member-ui.utils';
 
@@ -180,348 +181,344 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
-      onClick={onClose}
+    <AppModal
+      isOpen={isOpen}
+      onClose={onClose}
+      overlayClassName="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+      panelClassName="w-full max-w-2xl bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
     >
-      <div
-        className="w-full max-w-2xl bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="p-6 border-b border-surface-container flex items-start justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-lg bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center shrink-0">
-              <Crown size={24} weight="duotone" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-on-surface">
-                Transition Town PC Leadership
-              </h2>
-              <p className="text-xs text-outline mt-0.5">
-                Appoint a new Program Coordinator and adjust the outgoing
-                coordinator's permissions.
-              </p>
-            </div>
+      {/* Header */}
+      <div className="p-6 border-b border-surface-container flex items-start justify-between shrink-0">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-lg bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center shrink-0">
+            <Crown size={24} weight="duotone" />
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
+          <div>
+            <h2 className="text-base font-bold text-on-surface">
+              Transition Town PC Leadership
+            </h2>
+            <p className="text-xs text-outline mt-0.5">
+              Appoint a new Program Coordinator and adjust the outgoing
+              coordinator's permissions.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
+        >
+          <X size={16} />
+        </button>
+      </div>
+
+      {/* Content Form */}
+      <form
+        onSubmit={handleSubmit}
+        className="p-6 flex flex-col gap-5 overflow-y-auto min-h-0"
+      >
+        {/* Town Selection (if AP has multi-town oversight) */}
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor="target-town-select"
+            className="text-xs font-bold text-on-surface-variant"
           >
-            <X size={16} />
-          </button>
+            Community Hub / Town
+          </label>
+          {isAP ? (
+            <CustomSelect
+              id="target-town-select"
+              value={selectedTownId}
+              onChange={(val) => {
+                setSelectedTownId(val);
+                setOutgoingPcId('');
+                setNewPcId('');
+              }}
+              options={townOptions}
+              placeholder="Select community hub..."
+              variant="form"
+              size="sm"
+              className="w-full"
+            />
+          ) : (
+            <div className="p-2.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface flex items-center justify-between">
+              <span>{currentTown?.name || 'Current Town'}</span>
+              <span className="font-mono text-[10px] text-outline">
+                {currentTown?.code}
+              </span>
+            </div>
+          )}
         </div>
 
-        {/* Content Form */}
-        <form
-          onSubmit={handleSubmit}
-          className="p-6 flex flex-col gap-5 overflow-y-auto min-h-0"
-        >
-          {/* Town Selection (if AP has multi-town oversight) */}
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="target-town-select"
-              className="text-xs font-bold text-on-surface-variant"
-            >
-              Community Hub / Town
-            </label>
-            {isAP ? (
+        {/* 1. Outgoing PC Selection */}
+        <div className="p-4 rounded-xl bg-surface-container-low border border-surface-container-highest flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-outline uppercase tracking-wider flex items-center gap-1.5">
+              <ArrowsLeftRight size={14} className="text-primary-container" />
+              Outgoing Coordinator (Stepping Down)
+            </span>
+            <span className="text-[11px] text-outline">
+              Active PCs: {activePcs.length} / 2
+            </span>
+          </div>
+
+          {activePcs.length === 0 ? (
+            <p className="text-xs text-outline italic py-1">
+              This town currently has no active Contact Persons. You can appoint
+              one directly.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
               <CustomSelect
-                id="target-town-select"
-                value={selectedTownId}
-                onChange={(val) => {
-                  setSelectedTownId(val);
-                  setOutgoingPcId('');
-                  setNewPcId('');
-                }}
-                options={townOptions}
-                placeholder="Select community hub..."
+                id="outgoing-pc-select"
+                value={outgoingPcId}
+                onChange={(val) => setOutgoingPcId(val)}
+                options={outgoingOptions}
+                placeholder="Select outgoing coordinator..."
                 variant="form"
                 size="sm"
                 className="w-full"
               />
-            ) : (
-              <div className="p-2.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface flex items-center justify-between">
-                <span>{currentTown?.name || 'Current Town'}</span>
-                <span className="font-mono text-[10px] text-outline">
-                  {currentTown?.code}
-                </span>
-              </div>
-            )}
-          </div>
 
-          {/* 1. Outgoing PC Selection */}
-          <div className="p-4 rounded-xl bg-surface-container-low border border-surface-container-highest flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-outline uppercase tracking-wider flex items-center gap-1.5">
-                <ArrowsLeftRight size={14} className="text-primary-container" />
-                Outgoing Coordinator (Stepping Down)
-              </span>
-              <span className="text-[11px] text-outline">
-                Active PCs: {activePcs.length} / 2
-              </span>
-            </div>
-
-            {activePcs.length === 0 ? (
-              <p className="text-xs text-outline italic py-1">
-                This town currently has no active Contact Persons. You can
-                appoint one directly.
-              </p>
-            ) : (
-              <div className="flex flex-col gap-2">
-                <CustomSelect
-                  id="outgoing-pc-select"
-                  value={outgoingPcId}
-                  onChange={(val) => setOutgoingPcId(val)}
-                  options={outgoingOptions}
-                  placeholder="Select outgoing coordinator..."
-                  variant="form"
-                  size="sm"
-                  className="w-full"
-                />
-
-                {/* Disposition Radio Options */}
-                {outgoingPcId && (
-                  <div className="flex flex-col gap-2 mt-2 pt-2 border-t border-surface-container-highest">
-                    <span className="text-xs font-bold text-on-surface-variant">
-                      Action for Outgoing PC ({outgoingMember?.fullName}):
-                    </span>
-
-                    <label className="flex items-start gap-2.5 p-2.5 rounded-lg border border-surface-container-highest bg-white hover:bg-surface transition-colors cursor-pointer">
-                      <input
-                        type="radio"
-                        name="outgoing-disposition"
-                        checked={disposition === 'demote_to_member'}
-                        onChange={() => setDisposition('demote_to_member')}
-                        className="mt-0.5 text-primary-container focus:ring-primary-container"
-                      />
-                      <div className="flex flex-col">
-                        <span className="text-xs font-bold text-on-surface flex items-center gap-1.5">
-                          <Users size={14} className="text-brand-secondary" />
-                          Demote to Regular Member (Keep App Access)
-                        </span>
-                        <span className="text-[11px] text-outline mt-0.5">
-                          Remains an active member of this town and keeps login
-                          credentials to browse activities.
-                        </span>
-                      </div>
-                    </label>
-
-                    <label className="flex items-start gap-2.5 p-2.5 rounded-lg border border-surface-container-highest bg-white hover:bg-surface transition-colors cursor-pointer">
-                      <input
-                        type="radio"
-                        name="outgoing-disposition"
-                        checked={disposition === 'revoke_access'}
-                        onChange={() => setDisposition('revoke_access')}
-                        className="mt-0.5 text-error focus:ring-error"
-                      />
-                      <div className="flex flex-col">
-                        <span className="text-xs font-bold text-error flex items-center gap-1.5">
-                          <Prohibit size={14} />
-                          Revoke App Access Completely
-                        </span>
-                        <span className="text-[11px] text-outline mt-0.5">
-                          Demotes to member and immediately suspends portal
-                          login access and invalidates tokens.
-                        </span>
-                      </div>
-                    </label>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* 2. New PC Promotion (Redesigned with searchable candidate picker) */}
-          <div className="p-4 rounded-xl bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-outline uppercase tracking-wider flex items-center gap-1.5">
-                <Crown size={14} className="text-primary-container" />
-                New Program Coordinator (To Appoint)
-              </span>
-              <span className="text-[10px] font-bold text-brand-secondary bg-brand-secondary-subtle px-2 py-0.5 rounded-sm border border-secondary-container">
-                Eligible Age: 18 - 30 yrs
-              </span>
-            </div>
-
-            {/* Candidate Search Input */}
-            <div className="relative flex items-center">
-              <MagnifyingGlass
-                size={15}
-                className="absolute left-3 text-outline pointer-events-none"
-              />
-              <input
-                type="text"
-                value={candidateSearch}
-                onChange={(e) => setCandidateSearch(e.target.value)}
-                placeholder="Search eligible members by name or phone..."
-                className="w-full pl-8.5 pr-8 py-1.5 rounded-lg bg-surface-container-low focus:bg-white border border-surface-container-highest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 text-xs text-on-surface placeholder:text-outline transition-all"
-              />
-              {candidateSearch && (
-                <button
-                  type="button"
-                  onClick={() => setCandidateSearch('')}
-                  className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 rounded cursor-pointer"
-                >
-                  <X size={13} />
-                </button>
-              )}
-            </div>
-
-            {/* Candidate Selection List (inline, prevents dropdown overflow) */}
-            <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-1">
-              {candidateMembers.length === 0 ? (
-                <div className="py-6 text-center text-xs text-outline">
-                  No members aged 18-30 found in this hub eligible for
-                  promotion.
-                </div>
-              ) : filteredCandidates.length === 0 ? (
-                <div className="py-6 text-center text-xs text-outline">
-                  No eligible candidates match "{candidateSearch}".
-                </div>
-              ) : (
-                filteredCandidates.map((member) => {
-                  const isSelected = newPcId === member.id;
-                  const age = calculateAge(member.dateOfBirth);
-                  return (
-                    <div
-                      key={member.id}
-                      onClick={() => setNewPcId(member.id)}
-                      className={`p-2.5 rounded-lg border flex items-center justify-between transition-all cursor-pointer ${
-                        isSelected
-                          ? 'bg-surface border-primary-container shadow-2xs'
-                          : 'bg-white border-surface-container-highest hover:bg-surface-container-low'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div
-                          className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
-                            isSelected
-                              ? 'bg-primary-container border-primary-container text-white'
-                              : 'border-border-strong bg-white'
-                          }`}
-                        >
-                          {isSelected && <Check size={10} weight="bold" />}
-                        </div>
-                        <UserAvatar
-                          avatarUrl={member.avatarUrl}
-                          name={member.fullName}
-                          size="sm"
-                        />
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold text-on-surface truncate">
-                            {member.fullName}
-                          </div>
-                          <div className="text-[11px] text-outline font-mono">
-                            {formatCameroonPhone(member.phoneNumber)}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-brand-secondary-subtle text-success-text border border-secondary-container">
-                          {age ? `${age} yrs` : '18-30'}
-                        </span>
-                        {member.account?.hasAppAccess && (
-                          <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-semibold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
-                            App Access
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Selected Candidate Summary Preview */}
-            {newPcMember && (
-              <div className="p-3 rounded-lg bg-surface border border-peach-container flex items-center justify-between text-xs mt-1">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <UserAvatar
-                    avatarUrl={newPcMember.avatarUrl}
-                    name={newPcMember.fullName}
-                    size="sm"
-                  />
-                  <div className="min-w-0">
-                    <span className="font-bold text-on-surface block truncate">
-                      {newPcMember.fullName}
-                    </span>
-                    <span className="text-[11px] text-outline">
-                      Age: {calculateAge(newPcMember.dateOfBirth) ?? '—'} •
-                      Phone: {formatCameroonPhone(newPcMember.phoneNumber)}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-secondary-container text-success-text">
-                    Selected Candidate
+              {/* Disposition Radio Options */}
+              {outgoingPcId && (
+                <div className="flex flex-col gap-2 mt-2 pt-2 border-t border-surface-container-highest">
+                  <span className="text-xs font-bold text-on-surface-variant">
+                    Action for Outgoing PC ({outgoingMember?.fullName}):
                   </span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setNewPcId('');
-                    }}
-                    className="p-1 rounded text-outline hover:text-error cursor-pointer"
-                    title="Clear selection"
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
 
-          {/* Transition Summary Preview */}
-          {newPcMember && (
-            <div className="p-3.5 rounded-lg bg-surface border border-peach-container text-xs flex items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="font-bold text-on-surface-variant truncate">
-                  {outgoingMember ? outgoingMember.fullName : 'Additional PC'}
-                </span>
-                <ArrowRight
-                  size={14}
-                  className="text-primary-container shrink-0"
-                />
-                <span className="font-bold text-primary-container truncate">
-                  {newPcMember.fullName}
-                </span>
-              </div>
-              <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-peach-container text-on-peach-container shrink-0">
-                {disposition === 'revoke_access' && outgoingMember
-                  ? 'Access Revoked'
-                  : 'Member Kept'}
-              </span>
+                  <label className="flex items-start gap-2.5 p-2.5 rounded-lg border border-surface-container-highest bg-white hover:bg-surface transition-colors cursor-pointer">
+                    <input
+                      type="radio"
+                      name="outgoing-disposition"
+                      checked={disposition === 'demote_to_member'}
+                      onChange={() => setDisposition('demote_to_member')}
+                      className="mt-0.5 text-primary-container focus:ring-primary-container"
+                    />
+                    <div className="flex flex-col">
+                      <span className="text-xs font-bold text-on-surface flex items-center gap-1.5">
+                        <Users size={14} className="text-brand-secondary" />
+                        Demote to Regular Member (Keep App Access)
+                      </span>
+                      <span className="text-[11px] text-outline mt-0.5">
+                        Remains an active member of this town and keeps login
+                        credentials to browse activities.
+                      </span>
+                    </div>
+                  </label>
+
+                  <label className="flex items-start gap-2.5 p-2.5 rounded-lg border border-surface-container-highest bg-white hover:bg-surface transition-colors cursor-pointer">
+                    <input
+                      type="radio"
+                      name="outgoing-disposition"
+                      checked={disposition === 'revoke_access'}
+                      onChange={() => setDisposition('revoke_access')}
+                      className="mt-0.5 text-error focus:ring-error"
+                    />
+                    <div className="flex flex-col">
+                      <span className="text-xs font-bold text-error flex items-center gap-1.5">
+                        <Prohibit size={14} />
+                        Revoke App Access Completely
+                      </span>
+                      <span className="text-[11px] text-outline mt-0.5">
+                        Demotes to member and immediately suspends portal login
+                        access and invalidates tokens.
+                      </span>
+                    </div>
+                  </label>
+                </div>
+              )}
             </div>
           )}
+        </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container shrink-0">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-xs font-bold text-on-surface-variant cursor-pointer"
-            >
-              {t('common:cancel')}
-            </button>
-            <button
-              type="submit"
-              disabled={changeTownPcMutation.isPending || !newPcId}
-              className="px-5 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-2"
-            >
-              {changeTownPcMutation.isPending ? (
-                <span>{t('common:loading')}</span>
-              ) : (
-                <>
-                  <Crown size={15} weight="bold" />
-                  <span>Transfer Leadership</span>
-                </>
-              )}
-            </button>
+        {/* 2. New PC Promotion (Redesigned with searchable candidate picker) */}
+        <div className="p-4 rounded-xl bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold text-outline uppercase tracking-wider flex items-center gap-1.5">
+              <Crown size={14} className="text-primary-container" />
+              New Program Coordinator (To Appoint)
+            </span>
+            <span className="text-[10px] font-bold text-brand-secondary bg-brand-secondary-subtle px-2 py-0.5 rounded-sm border border-secondary-container">
+              Eligible Age: 18 - 30 yrs
+            </span>
           </div>
-        </form>
-      </div>
-    </div>
+
+          {/* Candidate Search Input */}
+          <div className="relative flex items-center">
+            <MagnifyingGlass
+              size={15}
+              className="absolute left-3 text-outline pointer-events-none"
+            />
+            <input
+              type="text"
+              value={candidateSearch}
+              onChange={(e) => setCandidateSearch(e.target.value)}
+              placeholder="Search eligible members by name or phone..."
+              className="w-full pl-8.5 pr-8 py-1.5 rounded-lg bg-surface-container-low focus:bg-white border border-surface-container-highest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 text-xs text-on-surface placeholder:text-outline transition-all"
+            />
+            {candidateSearch && (
+              <button
+                type="button"
+                onClick={() => setCandidateSearch('')}
+                className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 rounded cursor-pointer"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+
+          {/* Candidate Selection List (inline, prevents dropdown overflow) */}
+          <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-1">
+            {candidateMembers.length === 0 ? (
+              <div className="py-6 text-center text-xs text-outline">
+                No members aged 18-30 found in this hub eligible for promotion.
+              </div>
+            ) : filteredCandidates.length === 0 ? (
+              <div className="py-6 text-center text-xs text-outline">
+                No eligible candidates match "{candidateSearch}".
+              </div>
+            ) : (
+              filteredCandidates.map((member) => {
+                const isSelected = newPcId === member.id;
+                const age = calculateAge(member.dateOfBirth);
+                return (
+                  <div
+                    key={member.id}
+                    onClick={() => setNewPcId(member.id)}
+                    className={`p-2.5 rounded-lg border flex items-center justify-between transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-surface border-primary-container shadow-2xs'
+                        : 'bg-white border-surface-container-highest hover:bg-surface-container-low'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className={`w-4 h-4 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
+                          isSelected
+                            ? 'bg-primary-container border-primary-container text-white'
+                            : 'border-border-strong bg-white'
+                        }`}
+                      >
+                        {isSelected && <Check size={10} weight="bold" />}
+                      </div>
+                      <UserAvatar
+                        avatarUrl={member.avatarUrl}
+                        name={member.fullName}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold text-on-surface truncate">
+                          {member.fullName}
+                        </div>
+                        <div className="text-[11px] text-outline font-mono">
+                          {formatCameroonPhone(member.phoneNumber)}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-brand-secondary-subtle text-success-text border border-secondary-container">
+                        {age ? `${age} yrs` : '18-30'}
+                      </span>
+                      {member.account?.hasAppAccess && (
+                        <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-semibold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
+                          App Access
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Selected Candidate Summary Preview */}
+          {newPcMember && (
+            <div className="p-3 rounded-lg bg-surface border border-peach-container flex items-center justify-between text-xs mt-1">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <UserAvatar
+                  avatarUrl={newPcMember.avatarUrl}
+                  name={newPcMember.fullName}
+                  size="sm"
+                />
+                <div className="min-w-0">
+                  <span className="font-bold text-on-surface block truncate">
+                    {newPcMember.fullName}
+                  </span>
+                  <span className="text-[11px] text-outline">
+                    Age: {calculateAge(newPcMember.dateOfBirth) ?? '—'} • Phone:{' '}
+                    {formatCameroonPhone(newPcMember.phoneNumber)}
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-secondary-container text-success-text">
+                  Selected Candidate
+                </span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setNewPcId('');
+                  }}
+                  className="p-1 rounded text-outline hover:text-error cursor-pointer"
+                  title="Clear selection"
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Transition Summary Preview */}
+        {newPcMember && (
+          <div className="p-3.5 rounded-lg bg-surface border border-peach-container text-xs flex items-center justify-between gap-3 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="font-bold text-on-surface-variant truncate">
+                {outgoingMember ? outgoingMember.fullName : 'Additional PC'}
+              </span>
+              <ArrowRight
+                size={14}
+                className="text-primary-container shrink-0"
+              />
+              <span className="font-bold text-primary-container truncate">
+                {newPcMember.fullName}
+              </span>
+            </div>
+            <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-peach-container text-on-peach-container shrink-0">
+              {disposition === 'revoke_access' && outgoingMember
+                ? 'Access Revoked'
+                : 'Member Kept'}
+            </span>
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-xs font-bold text-on-surface-variant cursor-pointer"
+          >
+            {t('common:cancel')}
+          </button>
+          <button
+            type="submit"
+            disabled={changeTownPcMutation.isPending || !newPcId}
+            className="px-5 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-2"
+          >
+            {changeTownPcMutation.isPending ? (
+              <span>{t('common:loading')}</span>
+            ) : (
+              <>
+                <Crown size={15} weight="bold" />
+                <span>Transfer Leadership</span>
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </AppModal>
   );
 };

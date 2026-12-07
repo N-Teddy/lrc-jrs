@@ -14,6 +14,7 @@ import {
 import { openUrl } from '@tauri-apps/plugin-opener';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
+import { AppModal } from '../../../components/AppModal';
 import { desktopConfig } from '../../../config';
 import { PdfViewer } from './PdfViewer';
 
@@ -84,18 +85,6 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
     }
   }, [isOpen, isPdf, isImage]);
 
-  // Handle ESC key to close modal
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
   if (!isOpen || !file) return null;
 
   // Stream & download URLs from our backend
@@ -147,219 +136,215 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
         : 'Google Drive Document';
 
   return (
-    <div
+    <AppModal
+      isOpen={isOpen}
+      onClose={onClose}
+      closeOnEscape
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/75 p-3 sm:p-6 backdrop-blur-xs animate-in fade-in duration-150"
-      onClick={onClose}
+      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/75 p-3 sm:p-6 backdrop-blur-xs animate-in fade-in duration-150"
+      panelClassName={`bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
+        isFullscreen
+          ? 'w-full h-full rounded-none'
+          : 'w-full max-w-5xl h-[88vh] max-h-[920px]'
+      }`}
     >
-      <div
-        className={`bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
-          isFullscreen
-            ? 'w-full h-full rounded-none'
-            : 'w-full max-w-5xl h-[88vh] max-h-[920px]'
-        }`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header Bar */}
-        <div className="px-5 py-4 border-b border-surface-container-highest bg-white flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-surface-container-low border border-surface-container-highest flex items-center justify-center shrink-0">
-              {getFileIcon(file.filename, file.mimeType)}
-            </div>
-            <div className="flex flex-col min-w-0">
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-on-surface truncate">
-                  {file.filename}
-                </h3>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-surface-container-low text-primary-container border border-peach-container shrink-0">
-                  {displayBadge}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-outline mt-0.5">
-                {formattedSize && <span>{formattedSize}</span>}
-                {file.uploadedByName && (
-                  <>
-                    <span>•</span>
-                    <span>Archived by {file.uploadedByName}</span>
-                  </>
-                )}
-                {file.uploadedAt && (
-                  <>
-                    <span>•</span>
-                    <span>
-                      {new Date(file.uploadedAt).toLocaleDateString()}
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
+      {/* Header Bar */}
+      <div className="px-5 py-4 border-b border-surface-container-highest bg-white flex items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-surface-container-low border border-surface-container-highest flex items-center justify-center shrink-0">
+            {getFileIcon(file.filename, file.mimeType)}
           </div>
-
-          {/* Quick Actions */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleOpenExternal(downloadUrl)}
-              className="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Download File"
-            >
-              <DownloadSimple size={14} weight="bold" />
-              <span className="hidden sm:inline">Download</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleOpenExternal(driveWebUrl)}
-              className="px-3 py-1.5 rounded-lg bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-              title="Open in your default web browser where you are signed in"
-            >
-              <ArrowSquareOut size={14} weight="bold" />
-              <span className="hidden sm:inline">Open in Browser</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsFullscreen(!isFullscreen)}
-              className="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface-variant transition-colors cursor-pointer hidden md:flex items-center justify-center"
-              title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
-            >
-              <Eye size={15} weight="bold" />
-            </button>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-8 h-8 rounded-lg border border-surface-container-highest text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors flex items-center justify-center cursor-pointer ml-1"
-              title="Close Preview (ESC)"
-            >
-              <X size={16} weight="bold" />
-            </button>
+          <div className="flex flex-col min-w-0">
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-bold text-on-surface truncate">
+                {file.filename}
+              </h3>
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-surface-container-low text-primary-container border border-peach-container shrink-0">
+                {displayBadge}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-outline mt-0.5">
+              {formattedSize && <span>{formattedSize}</span>}
+              {file.uploadedByName && (
+                <>
+                  <span>•</span>
+                  <span>Archived by {file.uploadedByName}</span>
+                </>
+              )}
+              {file.uploadedAt && (
+                <>
+                  <span>•</span>
+                  <span>{new Date(file.uploadedAt).toLocaleDateString()}</span>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Ambient Webview Note */}
-        <div className="px-4 py-2 bg-surface-container-low border-b border-surface-container-highest flex items-center justify-between gap-3 text-[11px] text-outline">
-          <div className="flex items-center gap-1.5 truncate">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary" />
-            <span className="truncate">
-              {isPdf
-                ? 'High-Fidelity PDF Viewer • Powered by local Canvas Engine'
-                : 'Direct Server Stream • Bypasses Google cross-origin restrictions'}
-            </span>
-          </div>
+        {/* Quick Actions */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => handleOpenExternal(downloadUrl)}
+            className="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            title="Download File"
+          >
+            <DownloadSimple size={14} weight="bold" />
+            <span className="hidden sm:inline">Download</span>
+          </button>
 
           <button
             type="button"
             onClick={() => handleOpenExternal(driveWebUrl)}
-            className="text-primary-container font-bold hover:underline cursor-pointer shrink-0"
+            className="px-3 py-1.5 rounded-lg bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+            title="Open in your default web browser where you are signed in"
           >
-            Open in Chrome/Browser &rarr;
+            <ArrowSquareOut size={14} weight="bold" />
+            <span className="hidden sm:inline">Open in Browser</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsFullscreen(!isFullscreen)}
+            className="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface-variant transition-colors cursor-pointer hidden md:flex items-center justify-center"
+            title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+          >
+            <Eye size={15} weight="bold" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-lg border border-surface-container-highest text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors flex items-center justify-center cursor-pointer ml-1"
+            title="Close Preview (ESC)"
+          >
+            <X size={16} weight="bold" />
           </button>
         </div>
+      </div>
 
-        {/* Preview Frame Container */}
-        <div className="relative flex-1 w-full bg-[#f8f5f2] overflow-hidden flex items-center justify-center">
-          {isLoading && !hasError && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface/90 z-10 gap-3">
-              <div className="w-8 h-8 rounded-full border-3 border-primary-container border-t-transparent animate-spin" />
-              <p className="text-xs font-semibold text-outline">
-                Streaming Document Preview...
+      {/* Ambient Webview Note */}
+      <div className="px-4 py-2 bg-surface-container-low border-b border-surface-container-highest flex items-center justify-between gap-3 text-[11px] text-outline">
+        <div className="flex items-center gap-1.5 truncate">
+          <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary" />
+          <span className="truncate">
+            {isPdf
+              ? 'High-Fidelity PDF Viewer • Powered by local Canvas Engine'
+              : 'Direct Server Stream • Bypasses Google cross-origin restrictions'}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => handleOpenExternal(driveWebUrl)}
+          className="text-primary-container font-bold hover:underline cursor-pointer shrink-0"
+        >
+          Open in Chrome/Browser &rarr;
+        </button>
+      </div>
+
+      {/* Preview Frame Container */}
+      <div className="relative flex-1 w-full bg-[#f8f5f2] overflow-hidden flex items-center justify-center">
+        {isLoading && !hasError && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface/90 z-10 gap-3">
+            <div className="w-8 h-8 rounded-full border-3 border-primary-container border-t-transparent animate-spin" />
+            <p className="text-xs font-semibold text-outline">
+              Streaming Document Preview...
+            </p>
+          </div>
+        )}
+
+        {/* 1. Native Image Viewer */}
+        {isImage && !hasError ? (
+          <div className="w-full h-full p-4 flex items-center justify-center overflow-auto bg-[#1a1715]/95">
+            <img
+              src={streamUrl}
+              alt={file.filename}
+              onLoad={() => setIsLoading(false)}
+              onError={() => {
+                setIsLoading(false);
+                setHasError(true);
+              }}
+              className="max-w-full max-h-full object-contain rounded-xl shadow-2xl"
+            />
+          </div>
+        ) : isPdf && !hasError ? (
+          /* 2. Universal Canvas PDF Viewer (works on Linux WebKitGTK, Windows & Mac) */
+          <div className="w-full h-full">
+            <PdfViewer
+              url={streamUrl}
+              onLoaded={() => setIsLoading(false)}
+              onError={() => {
+                setIsLoading(false);
+                setHasError(true);
+              }}
+            />
+          </div>
+        ) : (
+          /* 3. Document Card with Quick Launch Actions */
+          <div className="p-8 max-w-md w-full flex flex-col items-center text-center gap-5 bg-white rounded-xl border border-surface-container-highest shadow-md animate-in zoom-in-95 duration-150">
+            <div className="w-16 h-16 rounded-xl bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center">
+              {getFileIcon(file.filename, file.mimeType)}
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <h4 className="text-base font-bold text-on-surface">
+                {file.filename}
+              </h4>
+              <p className="text-xs text-outline leading-relaxed">
+                {hasError
+                  ? 'The embedded document stream could not be loaded in webview. Click below to view in your default browser or download.'
+                  : `This file format (${displayBadge}) can be opened directly in your default browser (Google Docs/Drive) or downloaded to your device.`}
               </p>
             </div>
-          )}
 
-          {/* 1. Native Image Viewer */}
-          {isImage && !hasError ? (
-            <div className="w-full h-full p-4 flex items-center justify-center overflow-auto bg-[#1a1715]/95">
-              <img
-                src={streamUrl}
-                alt={file.filename}
-                onLoad={() => setIsLoading(false)}
-                onError={() => {
-                  setIsLoading(false);
-                  setHasError(true);
+            {hasError && (
+              <div className="w-full p-3 rounded-xl bg-warning-subtle border border-warning-border text-on-peach-container text-xs flex items-center gap-2 text-left">
+                <WarningCircle size={18} weight="fill" className="shrink-0" />
+                <span>
+                  Google prevents webview iframe embedding. Use the button below
+                  to view in your browser.
+                </span>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
+              <button
+                type="button"
+                onClick={() => handleOpenExternal(driveWebUrl)}
+                className="w-full py-2.5 px-4 rounded-xl bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+              >
+                <ArrowSquareOut size={16} weight="bold" />
+                <span>Open in Browser</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleOpenExternal(downloadUrl)}
+                className="w-full py-2.5 px-4 rounded-xl bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <DownloadSimple size={16} weight="bold" />
+                <span>Download File</span>
+              </button>
+            </div>
+
+            {hasError && (
+              <button
+                type="button"
+                onClick={() => {
+                  setHasError(false);
+                  setIsLoading(true);
                 }}
-                className="max-w-full max-h-full object-contain rounded-xl shadow-2xl"
-              />
-            </div>
-          ) : isPdf && !hasError ? (
-            /* 2. Universal Canvas PDF Viewer (works on Linux WebKitGTK, Windows & Mac) */
-            <div className="w-full h-full">
-              <PdfViewer
-                url={streamUrl}
-                onLoaded={() => setIsLoading(false)}
-                onError={() => {
-                  setIsLoading(false);
-                  setHasError(true);
-                }}
-              />
-            </div>
-          ) : (
-            /* 3. Document Card with Quick Launch Actions */
-            <div className="p-8 max-w-md w-full flex flex-col items-center text-center gap-5 bg-white rounded-xl border border-surface-container-highest shadow-md animate-in zoom-in-95 duration-150">
-              <div className="w-16 h-16 rounded-xl bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center">
-                {getFileIcon(file.filename, file.mimeType)}
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <h4 className="text-base font-bold text-on-surface">
-                  {file.filename}
-                </h4>
-                <p className="text-xs text-outline leading-relaxed">
-                  {hasError
-                    ? 'The embedded document stream could not be loaded in webview. Click below to view in your default browser or download.'
-                    : `This file format (${displayBadge}) can be opened directly in your default browser (Google Docs/Drive) or downloaded to your device.`}
-                </p>
-              </div>
-
-              {hasError && (
-                <div className="w-full p-3 rounded-xl bg-warning-subtle border border-warning-border text-on-peach-container text-xs flex items-center gap-2 text-left">
-                  <WarningCircle size={18} weight="fill" className="shrink-0" />
-                  <span>
-                    Google prevents webview iframe embedding. Use the button
-                    below to view in your browser.
-                  </span>
-                </div>
-              )}
-
-              <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
-                <button
-                  type="button"
-                  onClick={() => handleOpenExternal(driveWebUrl)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
-                >
-                  <ArrowSquareOut size={16} weight="bold" />
-                  <span>Open in Browser</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleOpenExternal(downloadUrl)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <DownloadSimple size={16} weight="bold" />
-                  <span>Download File</span>
-                </button>
-              </div>
-
-              {hasError && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setHasError(false);
-                    setIsLoading(true);
-                  }}
-                  className="text-xs text-outline hover:text-on-surface flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <ArrowsClockwise size={14} />
-                  <span>Retry Preview</span>
-                </button>
-              )}
-            </div>
-          )}
-        </div>
+                className="text-xs text-outline hover:text-on-surface flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <ArrowsClockwise size={14} />
+                <span>Retry Preview</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+    </AppModal>
   );
 };

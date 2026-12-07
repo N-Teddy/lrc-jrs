@@ -19,6 +19,7 @@ import type React from 'react';
 import { useState } from 'react';
 import emptyIntakeSvg from '../../../assets/illustrations/empty-intake.svg';
 import { EmptyState, UserAvatar } from '../../../components';
+import { AppModal } from '../../../components/AppModal';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import { EditApproveIntakeModal } from './EditApproveIntakeModal';
 
@@ -118,13 +119,12 @@ export const PendingIntakeReviewsModal: React.FC<
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-[760px] my-auto bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden max-h-[90vh]"
-        onClick={(e) => e.stopPropagation()}
+    <>
+      <AppModal
+        isOpen={isOpen}
+        onClose={onClose}
+        overlayClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+        panelClassName="relative w-full max-w-[760px] my-auto bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden max-h-[90vh]"
       >
         {/* Header */}
         <div className="p-6 pb-4 flex items-start justify-between border-b border-surface-container bg-gradient-to-r from-white via-white to-surface-container-low">
@@ -357,7 +357,7 @@ export const PendingIntakeReviewsModal: React.FC<
             </div>
           )}
         </div>
-      </div>
+      </AppModal>
 
       {/* DEDICATED CREATIVE MODAL FOR CANDIDATE REVIEW & EDITING */}
       <EditApproveIntakeModal
@@ -368,6 +368,6 @@ export const PendingIntakeReviewsModal: React.FC<
         onClose={() => setApprovingMember(null)}
         onConfirm={handleConfirmApproval}
       />
-    </div>
+    </>
   );
 };
