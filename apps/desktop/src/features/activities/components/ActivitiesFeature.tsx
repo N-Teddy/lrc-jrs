@@ -14,6 +14,7 @@ import { ActivityStatus, ActivityType, type IActivity } from '@jrs/shared';
 import { CircleNotch } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
+import { PageHeader } from '../../../components/PageHeader';
 import {
   ActivityDetailTab,
   ActivitySubTab,
@@ -279,19 +280,13 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
         /* 3. Main Activities Hub View */
         <>
           {/* 1. Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-surface-container">
-            <div className="flex flex-col gap-0.5">
-              <h1 className="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">
-                {t('activities:title', 'Activities Management')}
-              </h1>
-              <p className="text-xs text-outline">
-                {t(
-                  'activities:subtitle',
-                  'Schedule, track, and monitor church gatherings and reports',
-                )}
-              </p>
-            </div>
-          </div>
+          <PageHeader
+            title={t('activities:title', 'Activities Management')}
+            subtitle={t(
+              'activities:subtitle',
+              'Schedule, track, and monitor church gatherings and reports',
+            )}
+          />
 
           {/* KPI Overview Metrics */}
           <ActivityStatsOverview

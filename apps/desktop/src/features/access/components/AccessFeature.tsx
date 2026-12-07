@@ -10,6 +10,7 @@ import {
 import type { IUpdateMemberAccessDto, IUser, UserRole } from '@jrs/shared';
 import type React from 'react';
 import { useMemo, useState } from 'react';
+import { PageHeader } from '../../../components/PageHeader';
 import { AccountStateFilter } from '../../../constants/enums';
 import { ManageAccessModal } from '../../members/components/ManageAccessModal';
 import { MemberDetailPage } from '../../members/components/MemberDetailPage';
@@ -206,15 +207,17 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
     <div className="flex flex-col gap-6 animate-in fade-in duration-200">
       {/* 1. Header Hero Title Strip */}
       {showHeader && (
-        <div className="flex flex-col gap-1">
-          <h1 className="text-xl sm:text-2xl font-black text-on-surface tracking-tight">
-            {t('access:title') || 'Access & Accounts Command Center'}
-          </h1>
-          <p className="text-xs sm:text-sm text-outline">
-            {t('access:subtitle') ||
-              'Manage member platform onboarding, temporary passwords, security freezes, and hub jurisdictions'}
-          </p>
-        </div>
+        <PageHeader
+          title={t('access:title') || 'Access & Accounts Command Center'}
+          subtitle={
+            t('access:subtitle') ||
+            'Manage member platform onboarding, temporary passwords, security freezes, and hub jurisdictions'
+          }
+          className="flex flex-col gap-1"
+          contentClassName="contents"
+          titleClassName="text-xl sm:text-2xl font-black text-on-surface tracking-tight"
+          subtitleClassName="text-xs sm:text-sm text-outline"
+        />
       )}
 
       {/* 2. Top Security & KPI Cards */}
