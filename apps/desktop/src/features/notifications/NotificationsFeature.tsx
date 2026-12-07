@@ -20,18 +20,21 @@ import {
   Checks,
   Clock,
   Funnel,
-  MagnifyingGlass,
   ShieldCheck,
   Sparkle,
   UserPlus,
   Warning,
   WarningCircle,
-  X,
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import emptyNotificationsImg from '../../assets/illustrations/empty-notifications.jpg';
-import { CustomSelect, EmptyState, type SelectOption } from '../../components';
+import {
+  CustomSelect,
+  EmptyState,
+  SearchInput,
+  type SelectOption,
+} from '../../components';
 import { NotificationCategoryFilter } from '../../constants/enums';
 
 interface NotificationsFeatureProps {
@@ -431,32 +434,15 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
       <div className="rounded-lg bg-white border border-surface-container-highest p-4 shadow-xs space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Search Box */}
-          <div className="relative flex-1 min-w-[240px] max-w-md">
-            <MagnifyingGlass
-              size={16}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline"
-              weight="bold"
-            />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t(
-                'notifications:searchPlaceholder',
-                'Search notifications by title or details...',
-              )}
-              className="w-full h-9 pl-9 pr-8 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface placeholder:text-outline outline-none transition focus:bg-white focus:border-primary-container"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-outline hover:text-on-surface rounded cursor-pointer"
-              >
-                <X size={12} weight="bold" />
-              </button>
+          <SearchInput
+            variant="overlay"
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder={t(
+              'notifications:searchPlaceholder',
+              'Search notifications by title or details...',
             )}
-          </div>
+          />
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Unread / All Segmented Switch */}

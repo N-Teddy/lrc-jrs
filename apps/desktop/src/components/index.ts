@@ -8,6 +8,7 @@ export * from './ErrorBoundary';
 export * from './LanguageToggle';
 export * from './notifications/NotificationBell';
 export * from './PaginationControl';
+export * from './SearchInput';
 export * from './StatsOverviewSkeleton';
 export * from './skeletons';
 export * from './toast/ToastContainer';

@@ -1,13 +1,12 @@
 import { useTranslation } from '@jrs/client-core';
-import {
-  Crown,
-  MagnifyingGlass,
-  PaperPlaneTilt,
-  X,
-} from '@phosphor-icons/react';
+import { Crown, PaperPlaneTilt } from '@phosphor-icons/react';
 import type React from 'react';
 import { useMemo } from 'react';
-import { CustomSelect, type SelectOption } from '../../../components';
+import {
+  CustomSelect,
+  SearchInput,
+  type SelectOption,
+} from '../../../components';
 import { AccountStateFilter } from '../../../constants/enums';
 
 interface AccessFilterToolbarProps {
@@ -84,33 +83,14 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
   return (
     <div className="bg-white rounded-sm border border-surface-container-highest p-4 shadow-xs flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
       {/* Search Input */}
-      <div className="relative flex items-center gap-2.5 px-3.5 h-10 rounded-md bg-surface-container-low border border-surface-container-highest focus-within:ring-2 focus-within:ring-primary-container/20 focus-within:border-primary-container focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial">
-        <MagnifyingGlass
-          size={16}
-          weight="bold"
-          className="text-outline shrink-0"
-        />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={
-            t('access:filters.searchPlaceholder') ||
-            'Search by name, phone (+237...), email, or identifier...'
-          }
-          className="bg-transparent text-xs text-on-surface placeholder:text-outline outline-none w-full pr-6"
-        />
-        {search && (
-          <button
-            type="button"
-            onClick={() => onSearchChange('')}
-            className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 cursor-pointer"
-            title="Clear search"
-          >
-            <X size={14} weight="bold" />
-          </button>
-        )}
-      </div>
+      <SearchInput
+        value={search}
+        onChange={onSearchChange}
+        placeholder={
+          t('access:filters.searchPlaceholder') ||
+          'Search by name, phone (+237...), email, or identifier...'
+        }
+      />
 
       <div className="flex flex-wrap items-center gap-2.5 flex-1 justify-start xl:justify-end">
         {/* Account State Select */}
