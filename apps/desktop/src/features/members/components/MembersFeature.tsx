@@ -27,6 +27,7 @@ import {
   TableGridViewMode,
   ViewMode,
 } from '../../../constants/enums';
+import { useFilterState } from '../../../shared/filtering';
 import { AccessFeature } from '../../access';
 import { DeleteMemberDialog } from './DeleteMemberDialog';
 import { EditMemberModal } from './EditMemberModal';
@@ -75,12 +76,25 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
   }, [initialMemberId]);
 
   // Filter & View State
-  const [search, setSearch] = useState('');
-  const [roleFilter, setRoleFilter] = useState('all');
-
-  const [isJrOnly, setIsJrOnly] = useState(false);
-  const [viewMode, setViewMode] = useState<TableGridViewMode>(ViewMode.Table);
-  const [page, setPage] = useState(1);
+  const {
+    search,
+    setSearch,
+    filters,
+    setFilter,
+    viewMode,
+    setViewMode,
+    page,
+    setPage,
+    reset: handleClearFilters,
+    isFilterActive,
+  } = useFilterState<
+    { roleFilter: string; isJrOnly: boolean },
+    TableGridViewMode
+  >({
+    filters: { roleFilter: 'all', isJrOnly: false },
+    viewMode: ViewMode.Table,
+  });
+  const { roleFilter, isJrOnly } = filters;
   const limit = viewMode === ViewMode.Grid ? 12 : 10;
 
   // Modals State
@@ -153,15 +167,8 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
   const members = membersData?.items ?? [];
   const total = membersData?.total ?? members.length;
 
-  const handleClearFilters = () => {
-    setSearch('');
-    setRoleFilter('all');
-    setIsJrOnly(false);
-    setPage(1);
-  };
-
   const hasActiveFilters = Boolean(
-    search.trim() || roleFilter !== 'all' || isJrOnly,
+    search.trim() || isFilterActive('roleFilter') || isFilterActive('isJrOnly'),
   );
 
   return (
@@ -255,25 +262,13 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
               {/* 3. Filter Toolbar */}
               <MemberFilterToolbar
                 search={search}
-                onSearchChange={(val) => {
-                  setSearch(val);
-                  setPage(1);
-                }}
+                onSearchChange={setSearch}
                 roleFilter={roleFilter}
-                onRoleFilterChange={(role) => {
-                  setRoleFilter(role);
-                  setPage(1);
-                }}
+                onRoleFilterChange={(role) => setFilter('roleFilter', role)}
                 isJrOnly={isJrOnly}
-                onToggleJrOnly={() => {
-                  setIsJrOnly(!isJrOnly);
-                  setPage(1);
-                }}
+                onToggleJrOnly={() => setFilter('isJrOnly', !isJrOnly)}
                 viewMode={viewMode}
-                onViewModeChange={(mode) => {
-                  setViewMode(mode);
-                  setPage(1);
-                }}
+                onViewModeChange={setViewMode}
                 onOpenRegisterModal={() => setIsRegisterModalOpen(true)}
                 pendingReviewsCount={pendingReviews.length}
                 onOpenPendingReviewsModal={() =>

@@ -9,9 +9,10 @@ import {
 } from '@jrs/shared';
 import { WarningCircle } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { SelectOption } from '../../../components';
 import { AttendanceScopeFilter } from '../../../constants/enums';
+import { useFilterState } from '../../../shared/filtering';
 import { getCleanDigitsForWhatsApp } from '../../../shared/formatting';
 import { AttendanceFiltersToolbar } from './member-attendance-history/AttendanceFiltersToolbar';
 import { AttendanceHistoryTable } from './member-attendance-history/AttendanceHistoryTable';
@@ -45,21 +46,38 @@ export const MemberAttendanceHistoryTab: React.FC<
   ]);
 
   // Filters state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | AttendanceStatus>(
-    'ALL',
-  );
-  const [scopeFilter, setScopeFilter] = useState<AttendanceScopeFilter>(
-    AttendanceScopeFilter.All,
-  );
-  const [selectedHubFilter, setSelectedHubFilter] = useState<string | null>(
-    null,
-  );
-  const [filterYear, setFilterYear] = useState<number | undefined>(undefined);
-  const [filterMonth, setFilterMonth] = useState<number | undefined>(undefined);
-
-  // Pagination state
-  const [page, setPage] = useState(1);
+  const {
+    search: searchQuery,
+    setSearch: setSearchQuery,
+    filters,
+    setFilter,
+    setFilters,
+    page,
+    setPage,
+    reset: handleClearFilters,
+    isFilterActive,
+  } = useFilterState<{
+    statusFilter: 'ALL' | AttendanceStatus;
+    scopeFilter: AttendanceScopeFilter;
+    selectedHubFilter: string | null;
+    filterYear: number | undefined;
+    filterMonth: number | undefined;
+  }>({
+    filters: {
+      statusFilter: 'ALL',
+      scopeFilter: AttendanceScopeFilter.All,
+      selectedHubFilter: null,
+      filterYear: undefined,
+      filterMonth: undefined,
+    },
+  });
+  const {
+    statusFilter,
+    scopeFilter,
+    selectedHubFilter,
+    filterYear,
+    filterMonth,
+  } = filters;
 
   // Available years dynamically derived from history items
   const availableYears = useMemo(() => {
@@ -189,7 +207,7 @@ export const MemberAttendanceHistoryTab: React.FC<
     if (page > totalPages) {
       setPage(1);
     }
-  }, [page, totalPages]);
+  }, [page, totalPages, setPage]);
 
   const paginatedItems = useMemo(() => {
     const startIndex = (page - 1) * ATTENDANCE_HISTORY_PAGE_SIZE;
@@ -201,21 +219,11 @@ export const MemberAttendanceHistoryTab: React.FC<
 
   const hasActiveFilters =
     Boolean(searchQuery.trim()) ||
-    statusFilter !== 'ALL' ||
-    scopeFilter !== AttendanceScopeFilter.All ||
-    Boolean(selectedHubFilter) ||
-    filterYear !== undefined ||
-    filterMonth !== undefined;
-
-  const handleClearFilters = () => {
-    setSearchQuery('');
-    setStatusFilter('ALL');
-    setScopeFilter(AttendanceScopeFilter.All);
-    setSelectedHubFilter(null);
-    setFilterYear(undefined);
-    setFilterMonth(undefined);
-    setPage(1);
-  };
+    isFilterActive('statusFilter') ||
+    isFilterActive('scopeFilter') ||
+    isFilterActive('selectedHubFilter') ||
+    isFilterActive('filterYear') ||
+    isFilterActive('filterMonth');
 
   const cleanDigits = getCleanDigitsForWhatsApp(member.phoneNumber);
   const engagement = history
@@ -283,7 +291,7 @@ export const MemberAttendanceHistoryTab: React.FC<
         history={history}
         engagement={engagement}
         selectedHubFilter={selectedHubFilter}
-        onHubFilterChange={setSelectedHubFilter}
+        onHubFilterChange={(hub) => setFilter('selectedHubFilter', hub)}
       />
 
       {/* 2. Follow-Up Alert Banner (When member needs follow-up) */}
@@ -299,30 +307,17 @@ export const MemberAttendanceHistoryTab: React.FC<
       {/* 3. Search and Filters Toolbar */}
       <AttendanceFiltersToolbar
         searchQuery={searchQuery}
-        onSearchChange={(v) => {
-          setSearchQuery(v);
-          setPage(1);
-        }}
+        onSearchChange={setSearchQuery}
         statusFilter={statusFilter}
-        onStatusChange={(val) => {
-          setStatusFilter(val);
-          setPage(1);
-        }}
+        onStatusChange={(val) => setFilter('statusFilter', val)}
         statusOptions={statusOptions}
         scopeFilter={scopeFilter}
-        onScopeChange={(val) => {
-          setScopeFilter(val);
-          setPage(1);
-        }}
+        onScopeChange={(val) => setFilter('scopeFilter', val)}
         scopeOptions={scopeOptions}
         filterYear={filterYear}
         filterMonth={filterMonth}
         availableYears={availableYears}
-        onPeriodChange={(y, m) => {
-          setFilterYear(y);
-          setFilterMonth(m);
-          setPage(1);
-        }}
+        onPeriodChange={(y, m) => setFilters({ filterYear: y, filterMonth: m })}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={handleClearFilters}
       />
@@ -336,7 +331,7 @@ export const MemberAttendanceHistoryTab: React.FC<
         totalPages={totalPages}
         onPageChange={setPage}
         selectedHubFilter={selectedHubFilter}
-        onClearHubFilter={() => setSelectedHubFilter(null)}
+        onClearHubFilter={() => setFilter('selectedHubFilter', null)}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={handleClearFilters}
       />

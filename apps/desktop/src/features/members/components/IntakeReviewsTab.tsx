@@ -17,6 +17,7 @@ import { useMemo, useState } from 'react';
 import emptyIntakeSvg from '../../../assets/illustrations/empty-intake.svg';
 import { EmptyState } from '../../../components';
 import { SortOrder } from '../../../constants/enums';
+import { useFilterState } from '../../../shared/filtering';
 import { EditApproveIntakeModal } from './EditApproveIntakeModal';
 import { IntakeFilterToolbar } from './intake-reviews/IntakeFilterToolbar';
 import { IntakeHeroCard } from './intake-reviews/IntakeHeroCard';
@@ -45,9 +46,18 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
   } = usePendingReviewsQuery(activeTownId);
   const reviewMutation = useReviewMemberMutation();
 
-  // Search & Filter State
-  const [searchQuery, setSearchQuery] = useState('');
-  const [genderFilter, setGenderFilter] = useState<'ALL' | Gender>('ALL');
+  // Search & Filter State (sortOrder stays local: it is a sort, not a filter)
+  const {
+    search: searchQuery,
+    setSearch: setSearchQuery,
+    filters: { genderFilter },
+    setFilter: setGenderFilterWrapped,
+    reset: resetFilters,
+  } = useFilterState<{ genderFilter: 'ALL' | Gender }>({
+    filters: { genderFilter: 'ALL' },
+  });
+  const setGenderFilter = (v: 'ALL' | Gender) =>
+    setGenderFilterWrapped('genderFilter', v);
   const [sortOrder, setSortOrder] = useState<SortOrder>(SortOrder.Newest);
 
   // Action State
@@ -309,10 +319,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
           primaryAction={{
             label: t('members:intake.clearFilters', 'Clear Filters'),
             icon: <ArrowCounterClockwise size={15} weight="bold" />,
-            onClick: () => {
-              setSearchQuery('');
-              setGenderFilter('ALL');
-            },
+            onClick: resetFilters,
           }}
         />
       ) : (

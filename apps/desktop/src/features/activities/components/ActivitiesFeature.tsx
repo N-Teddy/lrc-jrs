@@ -21,6 +21,7 @@ import {
   ActivitySubView,
   ViewMode,
 } from '../../../constants/enums';
+import { useFilterState } from '../../../shared/filtering';
 import { ActivityAttendanceRoster } from './ActivityAttendanceRoster';
 import { ActivityCalendarView } from './ActivityCalendarView';
 import { ActivityCardGridView } from './ActivityCardGridView';
@@ -61,17 +62,36 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   );
 
   // Filter & View State
-  const [search, setSearch] = useState('');
-  const [year, setYear] = useState<number | undefined>(2026);
-  const [month, setMonth] = useState<number | undefined>(undefined);
-  const [activityTypeFilter, setActivityTypeFilter] = useState<
-    ActivityType | 'all'
-  >('all');
-  const [statusFilter, setStatusFilter] = useState<ActivityStatus | 'all'>(
-    'all',
-  );
-  const [viewMode, setViewMode] = useState<ViewMode>(ViewMode.Table);
-  const [page, setPage] = useState(1);
+  const {
+    search,
+    setSearch,
+    filters,
+    setFilter,
+    viewMode,
+    setViewMode,
+    page,
+    setPage,
+    setFilters,
+    reset: handleClearFilters,
+    isFilterActive,
+  } = useFilterState<
+    {
+      year: number | undefined;
+      month: number | undefined;
+      activityTypeFilter: ActivityType | 'all';
+      statusFilter: ActivityStatus | 'all';
+    },
+    ViewMode
+  >({
+    filters: {
+      year: 2026,
+      month: undefined,
+      activityTypeFilter: 'all',
+      statusFilter: 'all',
+    },
+    viewMode: ViewMode.Table,
+  });
+  const { year, month, activityTypeFilter, statusFilter } = filters;
   const limit = viewMode === ViewMode.Grid ? 12 : 10;
 
   // Modals State
@@ -214,20 +234,11 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
     }
   };
 
-  const handleClearFilters = () => {
-    setSearch('');
-    setYear(2026);
-    setMonth(undefined);
-    setActivityTypeFilter('all');
-    setStatusFilter('all');
-    setPage(1);
-  };
-
   const hasActiveFilters = Boolean(
     search.trim() ||
-      activityTypeFilter !== 'all' ||
-      statusFilter !== 'all' ||
-      month !== undefined,
+      isFilterActive('activityTypeFilter') ||
+      isFilterActive('statusFilter') ||
+      isFilterActive('month'),
   );
 
   const rawActivities: IActivity[] = activitiesData?.items || [];
@@ -298,35 +309,17 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
           {/* Filter & Navigation Toolbar */}
           <ActivityFilterToolbar
             search={search}
-            onSearchChange={(v) => {
-              setSearch(v);
-              setPage(1);
-            }}
+            onSearchChange={setSearch}
             year={year}
-            onYearChange={(v) => {
-              setYear(v);
-              setPage(1);
-            }}
+            onYearChange={(v) => setFilter('year', v)}
             month={month}
-            onMonthChange={(v) => {
-              setMonth(v);
-              setPage(1);
-            }}
+            onMonthChange={(v) => setFilter('month', v)}
             activityType={activityTypeFilter}
-            onActivityTypeChange={(v) => {
-              setActivityTypeFilter(v);
-              setPage(1);
-            }}
+            onActivityTypeChange={(v) => setFilter('activityTypeFilter', v)}
             status={statusFilter}
-            onStatusChange={(v) => {
-              setStatusFilter(v);
-              setPage(1);
-            }}
+            onStatusChange={(v) => setFilter('statusFilter', v)}
             viewMode={viewMode}
-            onViewModeChange={(mode) => {
-              setViewMode(mode);
-              setPage(1);
-            }}
+            onViewModeChange={setViewMode}
             onOpenCreateModal={handleOpenCreateModal}
             onClearFilters={handleClearFilters}
           />
@@ -373,8 +366,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
               selectedYear={calendarActiveYear}
               selectedMonth={calendarActiveMonth}
               onMonthChange={(newYear, newMonth) => {
-                setYear(newYear);
-                setMonth(newMonth);
+                setFilters({ year: newYear, month: newMonth });
               }}
               onViewDetails={handleViewDetails}
               onEditActivity={handleEditActivity}
