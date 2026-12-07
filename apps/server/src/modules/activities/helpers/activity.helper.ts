@@ -13,6 +13,7 @@ import { Injectable } from '@nestjs/common';
 import { Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions';
 import { ActivityDocument } from '../../../database/schemas';
+import { deriveActivityStatus } from './activity-change.util';
 
 @Injectable()
 export class ActivityHelper {
@@ -20,14 +21,7 @@ export class ActivityHelper {
    * Auto-determine activity status based on date/time schedule
    */
   determineStatus(startDate: Date, endDate: Date): ActivityStatus {
-    const now = new Date();
-    if (now < startDate) {
-      return ActivityStatus.SCHEDULED;
-    }
-    if (now >= startDate && now <= endDate) {
-      return ActivityStatus.IN_PROGRESS;
-    }
-    return ActivityStatus.COMPLETED;
+    return deriveActivityStatus(startDate, endDate);
   }
 
   /**

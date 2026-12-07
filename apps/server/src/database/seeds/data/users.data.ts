@@ -40,6 +40,7 @@ export const SEED_ADMIN_USERS: SeedUserData[] = [
     homeTownCode: 'DLA',
     password: seedPassword,
     isTemporaryPassword: true,
+    gender: 'MALE',
     account: {
       status: AccountStatus.MUST_CHANGE_PASSWORD,
       hasAppAccess: true,
@@ -58,6 +59,7 @@ export const SEED_ADMIN_USERS: SeedUserData[] = [
     homeTownCode: 'DLA',
     password: seedPassword,
     isTemporaryPassword: true,
+    gender: 'FEMALE',
     account: {
       status: AccountStatus.MUST_CHANGE_PASSWORD,
       hasAppAccess: true,
@@ -99,6 +101,7 @@ export const SEED_PC_USERS: SeedUserData[] = [
     homeTownCode: 'DLA',
     password: seedPassword,
     isTemporaryPassword: true,
+    gender: 'MALE',
     account: {
       status: AccountStatus.MUST_CHANGE_PASSWORD,
       hasAppAccess: true,
@@ -116,6 +119,7 @@ export const SEED_PC_USERS: SeedUserData[] = [
     homeTownCode: 'DLA',
     password: seedPassword,
     isTemporaryPassword: true,
+    gender: 'FEMALE',
     account: {
       status: AccountStatus.MUST_CHANGE_PASSWORD,
       hasAppAccess: true,
@@ -136,6 +140,7 @@ export const SEED_MEMBER_USERS: SeedUserData[] = [
     homeTownCode: 'DLA',
     password: seedPassword,
     isTemporaryPassword: true,
+    gender: 'MALE',
     account: {
       status: AccountStatus.MUST_CHANGE_PASSWORD,
       hasAppAccess: true,
@@ -153,6 +158,7 @@ export const SEED_MEMBER_USERS: SeedUserData[] = [
     homeTownCode: 'DLA',
     password: seedPassword,
     isTemporaryPassword: true,
+    gender: 'FEMALE',
     account: {
       status: AccountStatus.MUST_CHANGE_PASSWORD,
       hasAppAccess: true,

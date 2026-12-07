@@ -163,7 +163,7 @@ export class ActivitiesSeeder {
             takenBy: creatorId,
             takenAt: item.endDate,
           },
-          { upsert: true, new: true },
+          { upsert: true, returnDocument: 'after' },
         );
         attendanceCount++;
       }

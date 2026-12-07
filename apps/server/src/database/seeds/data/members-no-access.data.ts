@@ -142,6 +142,7 @@ function generateMembersWithoutAppAccess(): SeedUserData[] {
       phoneNumber,
       email,
       dateOfBirth,
+      gender: i % 2 === 0 ? 'FEMALE' : 'MALE',
       isJr: true,
       role: UserRole.MEMBER,
       isActivePC: false,

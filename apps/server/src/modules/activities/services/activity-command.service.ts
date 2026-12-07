@@ -23,16 +23,19 @@ import {
 } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
 import type {
-  ActivityCancelledEvent,
-  ActivityCompletedEvent,
   ActivityCreatedEvent,
   ActivityDeletedEvent,
-  ActivityReopenedEvent,
   ActivityUpdatedEvent,
 } from '../../notifications/events/activity.events';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { CreateActivityDto, UpdateActivityDto } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
+import {
+  ActivityChangeTracker,
+  classifyActivityChangeType,
+  resolveStatusAfterUpdate,
+  resolveUpdateOutcome,
+} from '../helpers/activity-change.util';
 import { ActivityQueryService } from './activity-query.service';
 
 @Injectable()
@@ -140,43 +143,29 @@ export class ActivityCommandService {
       filter: { isDeleted: false },
     });
 
-    const effectiveStatus = this.activityHelper.effectiveStatus(activity);
-
-    if (effectiveStatus === ActivityStatus.COMPLETED) {
+    if (
+      this.activityHelper.effectiveStatus(activity) === ActivityStatus.COMPLETED
+    ) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
     }
 
-    // Detect critical changes for audit history
-    let dateChanged = false;
-    let locationChanged = false;
-    let statusChanged = false;
-    let typeChanged = false;
-    let participantsChanged = false;
-    let detailsChanged = false;
+    const diff = new ActivityChangeTracker();
+    const previousStatus = activity.status;
 
-    const previousValues: Record<string, any> = {};
-    const newValues: Record<string, any> = {};
+    diff.date(
+      'startDate',
+      'date',
+      activity.startDate,
+      dto.startDate,
+      (value) => {
+        activity.startDate = value;
+      },
+      (value) => this.activityHelper.validateActivityDate(value),
+    );
 
-    if (dto.startDate) {
-      const newStart = new Date(dto.startDate);
-      if (activity.startDate.toISOString() !== newStart.toISOString()) {
-        this.activityHelper.validateActivityDate(newStart);
-        dateChanged = true;
-        previousValues.startDate = activity.startDate.toISOString();
-        newValues.startDate = newStart.toISOString();
-        activity.startDate = newStart;
-      }
-    }
-
-    if (dto.endDate) {
-      const newEnd = new Date(dto.endDate);
-      if (activity.endDate.toISOString() !== newEnd.toISOString()) {
-        dateChanged = true;
-        previousValues.endDate = activity.endDate.toISOString();
-        newValues.endDate = newEnd.toISOString();
-        activity.endDate = newEnd;
-      }
-    }
+    diff.date('endDate', 'date', activity.endDate, dto.endDate, (value) => {
+      activity.endDate = value;
+    });
 
     if (activity.endDate < activity.startDate) {
       throw new BadRequestAppException(
@@ -193,167 +182,86 @@ export class ActivityCommandService {
             new BadRequestAppException(ErrorCode.ACTIVITY_LOCATION_REQUIRED),
         },
       );
-      const newTownId = newTown._id as Types.ObjectId;
-      if (activity.townId.toString() !== newTownId.toString()) {
-        locationChanged = true;
-        previousValues.townId = activity.townId.toString();
-        newValues.townId = newTownId.toString();
-        activity.townId = newTownId;
-      }
-    }
-
-    // Handle activity cancellation and reopening
-    if (dto.status === ActivityStatus.CANCELLED) {
-      if (activity.status !== ActivityStatus.CANCELLED) {
-        statusChanged = true;
-        previousValues.status = activity.status;
-        newValues.status = ActivityStatus.CANCELLED;
-        activity.status = ActivityStatus.CANCELLED;
-      }
-    } else if (activity.status === ActivityStatus.CANCELLED && dto.status) {
-      // Reopen cancelled activity
-      const restoredStatus = this.activityHelper.determineStatus(
-        activity.startDate,
-        activity.endDate,
+      diff.ref(
+        'townId',
+        'location',
+        activity.townId,
+        newTown._id as Types.ObjectId,
+        (value) => {
+          activity.townId = value;
+        },
       );
-      statusChanged = true;
-      previousValues.status = ActivityStatus.CANCELLED;
-      newValues.status = restoredStatus;
-      activity.status = restoredStatus;
-    } else if (activity.status !== ActivityStatus.CANCELLED) {
-      const computedStatus = this.activityHelper.determineStatus(
-        activity.startDate,
-        activity.endDate,
-      );
-      if (computedStatus !== activity.status) {
-        statusChanged = true;
-        previousValues.status = activity.status;
-        newValues.status = computedStatus;
-        activity.status = computedStatus;
-      }
     }
 
-    if (dto.title !== undefined) {
-      const trimmedTitle = dto.title.trim();
-      if (trimmedTitle !== activity.title) {
-        detailsChanged = true;
-        previousValues.title = activity.title;
-        newValues.title = trimmedTitle;
-        activity.title = trimmedTitle;
-      }
-    }
+    // Status: CANCELLED is manual, everything else derives from dates.
+    // A cancelled activity only reopens when a status is explicitly sent.
+    const nextStatus = resolveStatusAfterUpdate(activity, dto.status);
+    diff.literal('status', 'status', activity.status, nextStatus, (value) => {
+      activity.status = value;
+    });
 
-    if (dto.activityType !== undefined) {
-      if (dto.activityType !== activity.activityType) {
-        typeChanged = true;
-        previousValues.activityType = activity.activityType;
-        newValues.activityType = dto.activityType;
-        activity.activityType = dto.activityType;
-      }
-    }
+    diff.text(
+      'title',
+      'details',
+      activity.title,
+      dto.title?.trim(),
+      (value) => {
+        activity.title = value;
+      },
+    );
 
-    if (dto.notes !== undefined) {
-      const trimmedNotes = dto.notes?.trim() || '';
-      const existingNotes = activity.notes?.trim() || '';
-      if (trimmedNotes !== existingNotes) {
-        detailsChanged = true;
-        previousValues.notes = activity.notes || '';
-        newValues.notes = trimmedNotes;
-        activity.notes = trimmedNotes;
-      }
-    }
+    diff.literal(
+      'activityType',
+      'type',
+      activity.activityType,
+      dto.activityType,
+      (value) => {
+        activity.activityType = value;
+      },
+    );
+
+    diff.text(
+      'notes',
+      'details',
+      activity.notes,
+      dto.notes === undefined ? undefined : dto.notes.trim() || '',
+      (value) => {
+        activity.notes = value;
+      },
+      (value) => value?.trim() || '',
+    );
 
     if (dto.includedTownIds !== undefined) {
       const updatedIncludedTownIds = await this.resolveIncludedTownIds(
         dto.includedTownIds,
         activity.hostTownId,
       );
-
-      const prevIds = (activity.includedTownIds || [])
-        .map((id) => id.toString())
-        .sort();
-      const nextIds = updatedIncludedTownIds.map((id) => id.toString()).sort();
-
-      const areParticipantsEqual =
-        prevIds.length === nextIds.length &&
-        prevIds.every((id, idx) => id === nextIds[idx]);
-
-      if (!areParticipantsEqual) {
-        participantsChanged = true;
-        previousValues.includedTownIds = prevIds;
-        newValues.includedTownIds = nextIds;
-        activity.includedTownIds = updatedIncludedTownIds;
-      }
+      diff.idSet(
+        'includedTownIds',
+        'participants',
+        activity.includedTownIds,
+        updatedIncludedTownIds,
+        (value) => {
+          activity.includedTownIds = value;
+        },
+      );
     }
 
     // Push to change history if any audited field changed
-    const hasAnyChange =
-      dateChanged ||
-      locationChanged ||
-      statusChanged ||
-      typeChanged ||
-      participantsChanged ||
-      detailsChanged;
-
-    if (hasAnyChange) {
-      let changeType = 'UPDATED';
-      if (activity.status === ActivityStatus.CANCELLED && statusChanged) {
-        changeType = 'CANCELLED';
-      } else if (
-        previousValues.status === ActivityStatus.CANCELLED &&
-        statusChanged
-      ) {
-        changeType = 'REOPENED';
-      } else if (
-        dateChanged &&
-        !typeChanged &&
-        !participantsChanged &&
-        !detailsChanged
-      ) {
-        changeType = 'RESCHEDULED';
-      } else if (
-        locationChanged &&
-        !dateChanged &&
-        !typeChanged &&
-        !participantsChanged &&
-        !detailsChanged
-      ) {
-        changeType = 'LOCATION_CHANGED';
-      } else if (
-        typeChanged &&
-        !dateChanged &&
-        !locationChanged &&
-        !participantsChanged &&
-        !detailsChanged
-      ) {
-        changeType = 'TYPE_CHANGED';
-      } else if (
-        participantsChanged &&
-        !dateChanged &&
-        !locationChanged &&
-        !typeChanged &&
-        !detailsChanged
-      ) {
-        changeType = 'PARTICIPANTS_CHANGED';
-      } else if (
-        detailsChanged &&
-        !dateChanged &&
-        !locationChanged &&
-        !typeChanged &&
-        !participantsChanged
-      ) {
-        changeType = 'DETAILS_CHANGED';
-      } else if (statusChanged) {
-        changeType = 'STATUS_CHANGED';
-      }
+    if (diff.hasChanges) {
+      const changeType = classifyActivityChangeType(
+        diff.categories,
+        previousStatus,
+        activity.status,
+      );
 
       activity.changeHistory.push({
         changeType,
         changedBy: new Types.ObjectId(currentUser.id),
         changedByName: currentUser.fullName,
         changedAt: new Date(),
-        previousValues,
-        newValues,
+        previousValues: diff.previousValues,
+        newValues: diff.newValues,
         reason:
           dto.changeReason ||
           `Updated ${changeType.toLowerCase().replace(/_/g, ' ')}`,
@@ -363,69 +271,37 @@ export class ActivityCommandService {
     await activity.save();
 
     const { townIdStr, allTownIds } = this.activityEventTownIds(activity);
+    const outcome = resolveUpdateOutcome(activity.status, previousStatus);
+    const basePayload = {
+      activityId: id,
+      activityTitle: activity.title,
+      hostTownId: townIdStr,
+      includedTownIds: allTownIds.slice(1),
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+    };
 
-    // Determine which specific event to emit
-    const changedFields: string[] = [];
-    if (dateChanged) changedFields.push('date');
-    if (locationChanged) changedFields.push('location');
-    if (statusChanged) changedFields.push('status');
-
-    if (activity.status === ActivityStatus.CANCELLED) {
-      this.eventEmitter.emit(AppEvent.ACTIVITY_CANCELLED, {
-        activityId: id,
-        activityTitle: activity.title,
-        hostTownId: townIdStr,
-        includedTownIds: allTownIds.slice(1),
-        actorId: currentUser.id,
-        actorName: currentUser.fullName,
-      } satisfies ActivityCancelledEvent);
-    } else if (previousValues.status === ActivityStatus.CANCELLED) {
-      this.eventEmitter.emit(AppEvent.ACTIVITY_REOPENED, {
-        activityId: id,
-        activityTitle: activity.title,
-        hostTownId: townIdStr,
-        includedTownIds: allTownIds.slice(1),
-        actorId: currentUser.id,
-        actorName: currentUser.fullName,
-      } satisfies ActivityReopenedEvent);
-    } else if (activity.status === ActivityStatus.COMPLETED) {
-      this.eventEmitter.emit(AppEvent.ACTIVITY_COMPLETED, {
-        activityId: id,
-        activityTitle: activity.title,
-        hostTownId: townIdStr,
-        includedTownIds: allTownIds.slice(1),
-        actorId: currentUser.id,
-        actorName: currentUser.fullName,
-      } satisfies ActivityCompletedEvent);
-    } else {
+    if (outcome.event === AppEvent.ACTIVITY_UPDATED) {
+      const changedFields = (['date', 'location', 'status'] as const).filter(
+        (category) => diff.categories.has(category),
+      );
       this.eventEmitter.emit(AppEvent.ACTIVITY_UPDATED, {
-        activityId: id,
-        activityTitle: activity.title,
-        hostTownId: townIdStr,
-        includedTownIds: allTownIds.slice(1),
+        ...basePayload,
         changedFields,
-        newDate: dateChanged
+        newDate: diff.categories.has('date')
           ? new Date(activity.startDate).toLocaleDateString()
           : undefined,
-        newLocation: locationChanged
+        newLocation: diff.categories.has('location')
           ? (activity.townId?.toString() ?? undefined)
           : undefined,
-        actorId: currentUser.id,
-        actorName: currentUser.fullName,
       } satisfies ActivityUpdatedEvent);
+    } else {
+      this.eventEmitter.emit(outcome.event, basePayload);
     }
 
     const result = await this.activityQuery.findById(id);
-    const successCode =
-      activity.status === ActivityStatus.CANCELLED
-        ? SuccessCode.ACTIVITY_CANCELLED
-        : previousValues.status === ActivityStatus.CANCELLED
-          ? SuccessCode.ACTIVITY_REOPENED
-          : activity.status === ActivityStatus.COMPLETED
-            ? SuccessCode.ACTIVITY_CLOSED
-            : SuccessCode.ACTIVITY_UPDATED;
 
-    return operationResult(result, successCode);
+    return operationResult(result, outcome.successCode);
   }
 
   /**
