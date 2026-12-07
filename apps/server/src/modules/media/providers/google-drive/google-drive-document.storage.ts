@@ -1,0 +1,270 @@
+import { Injectable } from '@nestjs/common';
+import axios from 'axios';
+import type { DocumentStorageProvider } from '../../media-storage.interface';
+import type {
+  IDriveFileItem,
+  IDriveFileResult,
+  IDriveFileStream,
+  IDriveFileUploadOptions,
+  IDriveFolderItem,
+} from './google-drive.types';
+import { GoogleDriveAuthClient } from './google-drive-auth.client';
+
+@Injectable()
+export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
+  constructor(private readonly auth: GoogleDriveAuthClient) {}
+
+  async listFolders(): Promise<IDriveFolderItem[]> {
+    const token = await this.auth.getAccessToken();
+    const response = await axios.get(
+      'https://www.googleapis.com/drive/v3/files',
+      {
+        params: {
+          q: "trashed = false and mimeType = 'application/vnd.google-apps.folder'",
+          fields: 'files(id, name, parents)',
+          supportsAllDrives: true,
+          includeItemsFromAllDrives: true,
+          pageSize: 100,
+        },
+        ...this.request(token, 8000),
+      },
+    );
+    const files: Array<{ id: string; name: string; parents?: string[] }> =
+      response.data.files ?? [];
+    const byId = new Map(files.map((file) => [file.id, file]));
+    const rootId = this.auth.rootFolderId;
+    const pathFor = (id: string, visited = new Set<string>()): string => {
+      if (visited.has(id)) return '';
+      visited.add(id);
+      const item = byId.get(id);
+      if (!item) return '';
+      const parentId = item.parents?.[0];
+      if (!parentId || parentId === rootId) return item.name;
+      const parentPath = pathFor(parentId, visited);
+      return parentPath ? `${parentPath} / ${item.name}` : item.name;
+    };
+    const folders: IDriveFolderItem[] = rootId
+      ? [{ id: rootId, name: 'JRs (Root)', path: 'JRs' }]
+      : [];
+    for (const file of files) {
+      if (file.id === rootId) continue;
+      folders.push({
+        id: file.id,
+        name: file.name,
+        path: pathFor(file.id) || file.name,
+        parentId: file.parents?.[0],
+      });
+    }
+    return folders.sort((a, b) => {
+      if (a.id === rootId) return -1;
+      if (b.id === rootId) return 1;
+      return a.path.localeCompare(b.path);
+    });
+  }
+
+  async createFolder(
+    name: string,
+    parentId?: string,
+  ): Promise<IDriveFolderItem> {
+    const token = await this.auth.getAccessToken();
+    const effectiveParent = this.folderId(parentId);
+    const response = await axios.post(
+      'https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id,name,parents',
+      {
+        name,
+        mimeType: 'application/vnd.google-apps.folder',
+        parents: effectiveParent ? [effectiveParent] : undefined,
+      },
+      this.request(token, 10000),
+    );
+    const created = response.data;
+    const parent = (await this.listFolders()).find(
+      (folder) => folder.id === created.parents?.[0],
+    );
+    return {
+      id: created.id,
+      name: created.name ?? name,
+      path: parent
+        ? `${parent.path} / ${created.name ?? name}`
+        : (created.name ?? name),
+      parentId: created.parents?.[0],
+    };
+  }
+
+  async renameFolder(
+    folderId: string,
+    name: string,
+  ): Promise<IDriveFolderItem> {
+    const token = await this.auth.getAccessToken();
+    const response = await axios.patch(
+      `https://www.googleapis.com/drive/v3/files/${folderId}?supportsAllDrives=true&fields=id,name,parents`,
+      { name },
+      this.request(token, 10000),
+    );
+    return {
+      id: response.data.id,
+      name: response.data.name ?? name,
+      path: response.data.name ?? name,
+      parentId: response.data.parents?.[0],
+    };
+  }
+
+  async deleteFolder(folderId: string): Promise<boolean> {
+    const token = await this.auth.getAccessToken();
+    await axios.delete(
+      `https://www.googleapis.com/drive/v3/files/${folderId}?supportsAllDrives=true`,
+      this.request(token, 10000),
+    );
+    return true;
+  }
+
+  async listFiles(folderId?: string): Promise<IDriveFileItem[]> {
+    const token = await this.auth.getAccessToken();
+    let query =
+      "trashed = false and mimeType != 'application/vnd.google-apps.folder'";
+    if (folderId && folderId !== 'ALL' && folderId !== 'root') {
+      const ids = await this.descendantIds(folderId);
+      query += ` and (${[...ids].map((id) => `'${id}' in parents`).join(' or ')})`;
+    }
+    const response = await axios.get(
+      'https://www.googleapis.com/drive/v3/files',
+      {
+        params: {
+          q: query,
+          fields:
+            'files(id, name, mimeType, webViewLink, webContentLink, size, createdTime, modifiedTime, parents)',
+          supportsAllDrives: true,
+          includeItemsFromAllDrives: true,
+          pageSize: 200,
+          orderBy: 'modifiedTime desc',
+        },
+        ...this.request(token, 10000),
+      },
+    );
+    return (response.data.files ?? []).map((file: any) => ({
+      fileId: file.id,
+      filename: file.name,
+      mimeType: file.mimeType,
+      webViewLink:
+        file.webViewLink ?? `https://drive.google.com/file/d/${file.id}/view`,
+      fileSize: file.size ? Number.parseInt(file.size, 10) : undefined,
+      uploadedAt: file.createdTime ?? file.modifiedTime,
+      folderId: file.parents?.[0],
+    }));
+  }
+
+  async uploadFile(
+    options: IDriveFileUploadOptions,
+  ): Promise<IDriveFileResult> {
+    const token = await this.auth.getAccessToken();
+    const boundary = `-------lrc-jrs-${Date.now()}`;
+    const delimiter = `\r\n--${boundary}\r\n`;
+    const folderId = this.folderId(options.folderId);
+    const body = Buffer.concat([
+      Buffer.from(
+        `${delimiter}Content-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(
+          {
+            name: options.filename,
+            parents: folderId ? [folderId] : undefined,
+          },
+        )}`,
+      ),
+      Buffer.from(
+        `${delimiter}Content-Type: ${options.mimeType || 'application/octet-stream'}\r\nContent-Transfer-Encoding: base64\r\n\r\n`,
+      ),
+      Buffer.from(options.content.toString('base64')),
+      Buffer.from(`\r\n--${boundary}--`),
+    ]);
+    const response = await axios.post(
+      'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink,webContentLink&supportsAllDrives=true',
+      body,
+      {
+        ...this.request(token, 20000),
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': `multipart/related; boundary=${boundary}`,
+        },
+      },
+    );
+    const file = response.data;
+    await axios.post(
+      `https://www.googleapis.com/drive/v3/files/${file.id}/permissions?supportsAllDrives=true`,
+      { role: 'reader', type: 'anyone' },
+      this.request(token, 5000),
+    );
+    return {
+      fileId: file.id,
+      filename: file.name ?? options.filename,
+      webViewLink:
+        file.webViewLink ?? `https://drive.google.com/file/d/${file.id}/view`,
+      webContentLink: file.webContentLink,
+    };
+  }
+
+  async deleteFile(fileId: string): Promise<boolean> {
+    const token = await this.auth.getAccessToken();
+    await axios.delete(
+      `https://www.googleapis.com/drive/v3/files/${fileId}?supportsAllDrives=true`,
+      this.request(token, 8000),
+    );
+    return true;
+  }
+
+  async getFileStream(fileId: string): Promise<IDriveFileStream | null> {
+    const token = await this.auth.getAccessToken();
+    const metadata = await axios.get(
+      `https://www.googleapis.com/drive/v3/files/${fileId}?fields=id,name,mimeType,size&supportsAllDrives=true`,
+      this.request(token, 8000),
+    );
+    const file = metadata.data;
+    const googleDocument = file.mimeType?.startsWith(
+      'application/vnd.google-apps',
+    );
+    const url = googleDocument
+      ? `https://www.googleapis.com/drive/v3/files/${fileId}/export?mimeType=application/pdf&supportsAllDrives=true`
+      : `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`;
+    const response = await axios.get(url, {
+      ...this.request(token, 25000),
+      responseType: 'stream',
+    });
+    let filename = file.name ?? 'document';
+    if (googleDocument && !filename.toLowerCase().endsWith('.pdf'))
+      filename += '.pdf';
+    return {
+      stream: response.data,
+      filename,
+      mimeType: googleDocument ? 'application/pdf' : file.mimeType,
+      size: file.size ? Number.parseInt(file.size, 10) : undefined,
+    };
+  }
+
+  private folderId(folderId?: string): string | undefined {
+    return folderId && folderId !== 'ALL' && folderId !== 'root'
+      ? folderId
+      : this.auth.rootFolderId;
+  }
+
+  private async descendantIds(folderId: string): Promise<Set<string>> {
+    const folders = await this.listFolders();
+    const ids = new Set([folderId]);
+    const queue = [folderId];
+    while (queue.length) {
+      const current = queue.shift()!;
+      for (const folder of folders) {
+        if (folder.parentId === current && !ids.has(folder.id)) {
+          ids.add(folder.id);
+          queue.push(folder.id);
+        }
+      }
+    }
+    return ids;
+  }
+
+  private request(token: string, timeout: number) {
+    return {
+      headers: { Authorization: `Bearer ${token}` },
+      httpsAgent: this.auth.httpsAgent,
+      timeout,
+    };
+  }
+}

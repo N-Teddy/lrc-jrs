@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AppConfigModule } from '../../core/config/config.module';
+import { MediaModule } from '../../modules/media/media.module';
+import { CloudinaryImageStorage } from '../../modules/media/providers/cloudinary/cloudinary-image.storage';
+import { GoogleDriveDocumentStorage } from '../../modules/media/providers/google-drive/google-drive-document.storage';
 import { NotificationsModule } from '../../modules/notifications/notifications.module';
 import { TownsModule } from '../../modules/towns/towns.module';
 import { UsersModule } from '../../modules/users/users.module';
-import { ServicesModule } from '../../services/services.module';
 import { DatabaseModule } from '../database.module';
 import {
   Activity,
@@ -26,7 +28,10 @@ import { UsersSeeder } from './seeders/users.seeder';
   imports: [
     AppConfigModule,
     DatabaseModule,
-    ServicesModule,
+    MediaModule.register({
+      imageProvider: CloudinaryImageStorage,
+      documentProvider: GoogleDriveDocumentStorage,
+    }),
     NotificationsModule,
     TownsModule,
     UsersModule,

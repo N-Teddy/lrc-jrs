@@ -26,19 +26,18 @@ export type AppConfig = {
     apiKey: string;
   };
   googleDrive: {
-    clientEmail: string | null;
-    privateKey: string | null;
-    rootFolderId: string | null;
+    clientEmail: string;
+    privateKey: string;
+    rootFolderId: string;
   };
   media: {
-    storageDriver: 'local' | 'cloudinary';
     uploadDir: string | null;
     appUrl: string | null;
     avatarStyle: string;
     cloudinary: {
-      cloudName: string | null;
-      apiKey: string | null;
-      apiSecret: string | null;
+      cloudName: string;
+      apiKey: string;
+      apiSecret: string;
       folder: string | null;
     };
   };
@@ -106,23 +105,19 @@ export function loadConfig(
       apiKey: requireVar(env, 'WHATSAPP_API_KEY'),
     },
     googleDrive: {
-      clientEmail: optionalVar(env, 'GOOGLE_DRIVE_CLIENT_EMAIL'),
-      privateKey: optionalVar(env, 'GOOGLE_DRIVE_PRIVATE_KEY'),
-      rootFolderId: optionalVar(env, 'GOOGLE_DRIVE_ROOT_FOLDER_ID'),
+      clientEmail: requireVar(env, 'GOOGLE_DRIVE_CLIENT_EMAIL'),
+      privateKey: requireVar(env, 'GOOGLE_DRIVE_PRIVATE_KEY'),
+      rootFolderId: requireVar(env, 'GOOGLE_DRIVE_ROOT_FOLDER_ID'),
     },
     media: {
-      storageDriver: (optionalVar(env, 'MEDIA_STORAGE_DRIVER') ??
-        (nodeEnv === 'production' ? 'cloudinary' : 'local')) as
-        | 'local'
-        | 'cloudinary',
       uploadDir: optionalVar(env, 'UPLOAD_DIR'),
       appUrl:
         optionalVar(env, 'APP_URL') ?? optionalVar(env, 'RENDER_EXTERNAL_URL'),
       avatarStyle: optionalVar(env, 'MEDIA_AVATAR_STYLE') ?? 'avataaars',
       cloudinary: {
-        cloudName: optionalVar(env, 'CLOUDINARY_CLOUD_NAME'),
-        apiKey: optionalVar(env, 'CLOUDINARY_API_KEY'),
-        apiSecret: optionalVar(env, 'CLOUDINARY_API_SECRET'),
+        cloudName: requireVar(env, 'CLOUDINARY_CLOUD_NAME'),
+        apiKey: requireVar(env, 'CLOUDINARY_API_KEY'),
+        apiSecret: requireVar(env, 'CLOUDINARY_API_SECRET'),
         folder: optionalVar(env, 'CLOUDINARY_FOLDER'),
       },
     },

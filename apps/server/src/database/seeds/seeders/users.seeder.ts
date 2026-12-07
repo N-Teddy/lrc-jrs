@@ -4,12 +4,12 @@ import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
+import { MediaService } from '../../../modules/media/media.service';
 import type { IEmailChannel } from '../../../modules/notifications/channels/email/email.channel.interface';
 import { EMAIL_CHANNEL } from '../../../modules/notifications/channels/email/email.channel.interface';
 import type { IWhatsAppChannel } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
 import { WHATSAPP_CHANNEL } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
 import { AccountPersistenceService } from '../../../modules/users/services/account-persistence.service';
-import { MediaService } from '../../../services/media.service';
 import { VerificationService } from '../../../shared/verification.service';
 import {
   AccountStatus,
