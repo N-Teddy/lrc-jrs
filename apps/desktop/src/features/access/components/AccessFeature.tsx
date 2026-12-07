@@ -12,6 +12,7 @@ import type React from 'react';
 import { useMemo, useState } from 'react';
 import { PageHeader } from '../../../components/PageHeader';
 import { AccountStateFilter } from '../../../constants/enums';
+import { useFilterState } from '../../../shared/filtering';
 import { ManageAccessModal } from '../../members/components/ManageAccessModal';
 import { MemberDetailPage } from '../../members/components/MemberDetailPage';
 import { AccessFilterToolbar } from './AccessFilterToolbar';
@@ -38,27 +39,30 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
   >(null);
 
   // Filters State
-  const [search, setSearch] = useState('');
   const selectedTownId = activeTownId || null;
-  const [stateFilter, setStateFilter] = useState<AccountStateFilter>(
-    AccountStateFilter.All,
-  );
-  const [roleFilter, setRoleFilter] = useState<string>('ALL');
-  const [page, setPage] = useState(1);
+  const {
+    search,
+    setSearch,
+    filters,
+    setFilter,
+    page,
+    setPage,
+    reset: handleClearFilters,
+    isFilterActive,
+  } = useFilterState<{ stateFilter: AccountStateFilter; roleFilter: string }>({
+    filters: {
+      stateFilter: AccountStateFilter.All,
+      roleFilter: 'ALL',
+    },
+  });
+  const { stateFilter, roleFilter } = filters;
   const limit = 10;
 
   const hasActiveFilters = Boolean(
     search.trim() ||
-      roleFilter !== 'ALL' ||
-      stateFilter !== AccountStateFilter.All,
+      isFilterActive('roleFilter') ||
+      isFilterActive('stateFilter'),
   );
-
-  const handleClearFilters = () => {
-    setSearch('');
-    setRoleFilter('ALL');
-    setStateFilter(AccountStateFilter.All);
-    setPage(1);
-  };
 
   // Modals State
   const [accessMember, setAccessMember] = useState<IUser | null>(null);
@@ -235,15 +239,9 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
         search={search}
         onSearchChange={setSearch}
         stateFilter={stateFilter}
-        onStateFilterChange={(st) => {
-          setStateFilter(st);
-          setPage(1);
-        }}
+        onStateFilterChange={(st) => setFilter('stateFilter', st)}
         roleFilter={roleFilter}
-        onRoleFilterChange={(rf) => {
-          setRoleFilter(rf);
-          setPage(1);
-        }}
+        onRoleFilterChange={(rf) => setFilter('roleFilter', rf)}
         onOpenBatchInvite={() => setIsBatchInviteOpen(true)}
         onOpenChangePc={() => {
           setChangePcTargetPc(null);

@@ -14,6 +14,7 @@ import { useMemo, useState } from 'react';
 import emptyNotificationsImg from '../../assets/illustrations/empty-notifications.jpg';
 import { EmptyState, type SelectOption } from '../../components';
 import { NotificationCategoryFilter } from '../../constants/enums';
+import { useFilterState } from '../../shared/filtering';
 import { NotificationGroup } from './components/NotificationGroup';
 import { NotificationsFilterBar } from './components/NotificationsFilterBar';
 import { NotificationsHeader } from './components/NotificationsHeader';
@@ -30,10 +31,28 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
   const { availableTowns, setActiveTownId } = useTownContext();
 
   const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
-  const [selectedCategory, setSelectedCategory] =
-    useState<NotificationCategoryFilter>(NotificationCategoryFilter.All);
-  const [selectedTownFilter, setSelectedTownFilter] = useState<string>('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
+  const {
+    search: searchQuery,
+    setSearch: setSearchQuery,
+    filters,
+    setFilter,
+    reset: resetFilters,
+    isFilterActive,
+  } = useFilterState<{
+    selectedCategory: NotificationCategoryFilter;
+    selectedTownFilter: string;
+  }>({
+    filters: {
+      selectedCategory: NotificationCategoryFilter.All,
+      selectedTownFilter: 'ALL',
+    },
+    search: '',
+  });
+  const { selectedCategory, selectedTownFilter } = filters;
+  const setSelectedCategory = (v: NotificationCategoryFilter) =>
+    setFilter('selectedCategory', v);
+  const setSelectedTownFilter = (v: string) =>
+    setFilter('selectedTownFilter', v);
 
   const townOptions: SelectOption<string>[] = useMemo(() => {
     return [
@@ -165,8 +184,8 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
 
   const hasActiveFilters =
     Boolean(searchQuery) ||
-    selectedCategory !== NotificationCategoryFilter.All ||
-    selectedTownFilter !== 'ALL';
+    isFilterActive('selectedCategory') ||
+    isFilterActive('selectedTownFilter');
 
   return (
     <div className="w-full space-y-6">
@@ -246,11 +265,7 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
               hasActiveFilters
                 ? {
                     label: t('notifications:clearFilters', 'Clear filters'),
-                    onClick: () => {
-                      setSearchQuery('');
-                      setSelectedCategory(NotificationCategoryFilter.All);
-                      setSelectedTownFilter('ALL');
-                    },
+                    onClick: resetFilters,
                   }
                 : undefined
             }

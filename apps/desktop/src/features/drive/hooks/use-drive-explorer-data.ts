@@ -18,6 +18,7 @@ import {
   TableGridViewMode,
   ViewMode,
 } from '../../../constants/enums';
+import { useFilterState } from '../../../shared/filtering';
 import {
   flattenFolderTree,
   type IFolderTreeNode,
@@ -31,13 +32,25 @@ export function useDriveExplorerData() {
 
   // Selected folder ('ALL' = entire vault, or folder ID)
   const [selectedFolderId, setSelectedFolderId] = useState<string>('ALL');
-  const [searchTerm, setSearchTerm] = useState('');
-  const [fileTypeFilter, setFileTypeFilter] = useState<FileTypeFilter>(
-    FileTypeFilter.All,
-  );
   const [sortBy, setSortBy] = useState<DriveSortBy>(DriveSortBy.DateDesc);
-  const [viewMode, setViewMode] = useState<TableGridViewMode>(ViewMode.Grid);
-  const [includeSubfolders, setIncludeSubfolders] = useState<boolean>(false);
+  const {
+    search: searchTerm,
+    setSearch: setSearchTerm,
+    filters: { fileTypeFilter, includeSubfolders },
+    setFilter,
+    viewMode,
+    setViewMode,
+  } = useFilterState<
+    { fileTypeFilter: FileTypeFilter; includeSubfolders: boolean },
+    TableGridViewMode
+  >({
+    filters: { fileTypeFilter: FileTypeFilter.All, includeSubfolders: false },
+    viewMode: ViewMode.Grid,
+  });
+  const setFileTypeFilter = (v: FileTypeFilter) =>
+    setFilter('fileTypeFilter', v);
+  const setIncludeSubfolders = (v: boolean) =>
+    setFilter('includeSubfolders', v);
 
   // Queries (fetch all vault files once to enable fast, flicker-free tree navigation)
   const {

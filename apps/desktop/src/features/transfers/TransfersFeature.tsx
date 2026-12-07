@@ -18,6 +18,7 @@ import {
   TableGridViewMode,
   ViewMode,
 } from '../../constants/enums';
+import { useFilterState } from '../../shared/filtering';
 import {
   DeleteMemberDialog,
   EditMemberModal,
@@ -59,27 +60,32 @@ export const TransfersFeature: React.FC = () => {
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
 
   // Filter & View State
-  const [search, setSearch] = useState('');
-  const [townFilter, setTownFilter] = useState('ALL');
-  const [directionFilter, setDirectionFilter] = useState<DirectionFilter>(
-    DirectionFilter.All,
-  );
-  const [viewMode, setViewMode] = useState<TableGridViewMode>(ViewMode.Table);
-  const [page, setPage] = useState(1);
+  const {
+    search,
+    setSearch,
+    filters,
+    setFilter,
+    viewMode,
+    setViewMode,
+    page,
+    setPage,
+    reset: handleClearFilters,
+    isFilterActive,
+  } = useFilterState<
+    { townFilter: string; directionFilter: DirectionFilter },
+    TableGridViewMode
+  >({
+    filters: { townFilter: 'ALL', directionFilter: DirectionFilter.All },
+    viewMode: ViewMode.Table,
+  });
+  const { townFilter, directionFilter } = filters;
   const limit = viewMode === ViewMode.Grid ? 12 : 10;
 
   const hasActiveFilters = Boolean(
     search.trim() ||
-      townFilter !== 'ALL' ||
-      directionFilter !== DirectionFilter.All,
+      isFilterActive('townFilter') ||
+      isFilterActive('directionFilter'),
   );
-
-  const handleClearFilters = () => {
-    setSearch('');
-    setTownFilter('ALL');
-    setDirectionFilter(DirectionFilter.All);
-    setPage(1);
-  };
 
   // Modals State
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
@@ -296,26 +302,14 @@ export const TransfersFeature: React.FC = () => {
       {/* 3. Filter Toolbar */}
       <TransferFilterToolbar
         search={search}
-        onSearchChange={(val) => {
-          setSearch(val);
-          setPage(1);
-        }}
+        onSearchChange={setSearch}
         townFilter={townFilter}
-        onTownFilterChange={(val) => {
-          setTownFilter(val);
-          setPage(1);
-        }}
+        onTownFilterChange={(val) => setFilter('townFilter', val)}
         directionFilter={directionFilter}
-        onDirectionFilterChange={(dir) => {
-          setDirectionFilter(dir);
-          setPage(1);
-        }}
+        onDirectionFilterChange={(dir) => setFilter('directionFilter', dir)}
         townOptions={townSelectOptions}
         viewMode={viewMode}
-        onViewModeChange={(mode) => {
-          setViewMode(mode);
-          setPage(1);
-        }}
+        onViewModeChange={setViewMode}
         onOpenTransferModal={() => setIsTransferModalOpen(true)}
         canWrite={canWrite}
         hubName={activeTown?.name}
