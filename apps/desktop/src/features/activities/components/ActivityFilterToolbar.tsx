@@ -11,6 +11,7 @@ import { useMemo } from 'react';
 import {
   CustomSelect,
   DatePeriodFilter,
+  FilterToolbar,
   SearchInput,
   type SelectOption,
   ViewModeSwitcher,
@@ -107,98 +108,97 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
     status !== 'all';
 
   return (
-    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-4 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
-      {/* Left Filter Controls */}
-      <div className="flex flex-wrap items-center gap-2.5 flex-1">
-        {/* Search Input */}
-        <SearchInput
-          value={search}
-          onChange={onSearchChange}
-          placeholder={t('activities:filters.searchPlaceholder')}
-        />
+    <FilterToolbar
+      className="rounded-sm"
+      actions={
+        <>
+          {/* View Mode Segmented Controls - Icon Only */}
+          <ViewModeSwitcher<ViewMode>
+            value={viewMode}
+            onChange={onViewModeChange}
+            activeClassName="bg-white text-primary-container shadow-xs"
+            inactiveClassName="text-on-surface-variant hover:text-on-surface"
+            activeIconWeight="fill"
+            inactiveIconWeight="bold"
+            options={[
+              {
+                mode: ViewMode.Table,
+                icon: Table,
+                label: t('activities:views.table'),
+              },
+              {
+                mode: ViewMode.Grid,
+                icon: GridFour,
+                label: t('activities:views.grid'),
+              },
+              {
+                mode: ViewMode.Calendar,
+                icon: Calendar,
+                label: t('activities:views.calendar'),
+              },
+            ]}
+          />
 
-        {/* Unified DatePeriodFilter */}
-        <DatePeriodFilter
-          year={year}
-          month={month}
-          onPeriodChange={(y, m) => {
-            onYearChange(y);
-            onMonthChange(m);
-          }}
-          availableYears={[2026, 2025, 2024]}
-          size="md"
-        />
+          {/* Planifier une activité / Create Activity Button (Only when write access exists) */}
+          {canWrite && (
+            <button
+              type="button"
+              onClick={onOpenCreateModal}
+              className="h-10 flex items-center gap-2 px-4 bg-primary-container hover:bg-brand-primary-hover text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <Calendar size={18} weight="bold" />
+              <span>{t('activities:createActivity')}</span>
+            </button>
+          )}
+        </>
+      }
+    >
+      {/* Search Input */}
+      <SearchInput
+        value={search}
+        onChange={onSearchChange}
+        placeholder={t('activities:filters.searchPlaceholder')}
+      />
 
-        {/* Activity Type Custom Select */}
-        <CustomSelect
-          value={activityType}
-          onChange={(val) => onActivityTypeChange(val as ActivityType | 'all')}
-          options={typeOptions}
-          size="md"
-        />
+      {/* Unified DatePeriodFilter */}
+      <DatePeriodFilter
+        year={year}
+        month={month}
+        onPeriodChange={(y, m) => {
+          onYearChange(y);
+          onMonthChange(m);
+        }}
+        availableYears={[2026, 2025, 2024]}
+        size="md"
+      />
 
-        {/* Status Custom Select */}
-        <CustomSelect
-          value={status}
-          onChange={(val) => onStatusChange(val as ActivityStatus | 'all')}
-          options={statusOptions}
-          size="md"
-        />
+      {/* Activity Type Custom Select */}
+      <CustomSelect
+        value={activityType}
+        onChange={(val) => onActivityTypeChange(val as ActivityType | 'all')}
+        options={typeOptions}
+        size="md"
+      />
 
-        {/* Clear Filters Button */}
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={onClearFilters}
-            className="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container rounded-md border border-surface-container-highest text-outline hover:text-primary-container text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <ArrowCounterClockwise size={14} weight="bold" />
-            <span>{t('activities:filters.clear')}</span>
-          </button>
-        )}
-      </div>
+      {/* Status Custom Select */}
+      <CustomSelect
+        value={status}
+        onChange={(val) => onStatusChange(val as ActivityStatus | 'all')}
+        options={statusOptions}
+        size="md"
+      />
 
-      {/* Right Controls: View Switcher (Icon Only) & Primary Action Button */}
-      <div className="flex items-center gap-2.5 self-end xl:self-auto shrink-0">
-        {/* View Mode Segmented Controls - Icon Only */}
-        <ViewModeSwitcher<ViewMode>
-          value={viewMode}
-          onChange={onViewModeChange}
-          activeClassName="bg-white text-primary-container shadow-xs"
-          inactiveClassName="text-on-surface-variant hover:text-on-surface"
-          activeIconWeight="fill"
-          inactiveIconWeight="bold"
-          options={[
-            {
-              mode: ViewMode.Table,
-              icon: Table,
-              label: t('activities:views.table'),
-            },
-            {
-              mode: ViewMode.Grid,
-              icon: GridFour,
-              label: t('activities:views.grid'),
-            },
-            {
-              mode: ViewMode.Calendar,
-              icon: Calendar,
-              label: t('activities:views.calendar'),
-            },
-          ]}
-        />
-
-        {/* Planifier une activité / Create Activity Button (Only when write access exists) */}
-        {canWrite && (
-          <button
-            type="button"
-            onClick={onOpenCreateModal}
-            className="h-10 flex items-center gap-2 px-4 bg-primary-container hover:bg-brand-primary-hover text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer"
-          >
-            <Calendar size={18} weight="bold" />
-            <span>{t('activities:createActivity')}</span>
-          </button>
-        )}
-      </div>
-    </div>
+      {/* Clear Filters Button */}
+      {hasActiveFilters && (
+        <button
+          type="button"
+          onClick={onClearFilters}
+          className="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container rounded-md border border-surface-container-highest text-outline hover:text-primary-container text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <ArrowCounterClockwise size={14} weight="bold" />
+          <span>{t('activities:filters.clear')}</span>
+        </button>
+      )}
+    </FilterToolbar>
   );
 };

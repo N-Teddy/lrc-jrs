@@ -9,6 +9,7 @@ import {
 import type React from 'react';
 import {
   CustomSelect,
+  FilterToolbar,
   SearchInput,
   type SelectOption,
   ViewModeSwitcher,
@@ -58,90 +59,89 @@ export const MemberFilterToolbar: React.FC<MemberFilterToolbarProps> = ({
   ];
 
   return (
-    <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs p-4 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
-      {/* Left Filter Controls */}
-      <div className="flex flex-wrap items-center gap-2.5 flex-1">
-        {/* Search Input */}
-        <SearchInput
-          value={search}
-          onChange={onSearchChange}
-          placeholder={t('members:filters.searchPlaceholder')}
-        />
+    <FilterToolbar
+      className="rounded-xl"
+      actions={
+        <>
+          {/* View Switcher */}
+          <ViewModeSwitcher<TableGridViewMode>
+            value={viewMode}
+            onChange={onViewModeChange}
+            options={[
+              {
+                mode: ViewMode.Table,
+                icon: Table,
+                label: t('members:filters.tableView'),
+              },
+              {
+                mode: ViewMode.Grid,
+                icon: GridFour,
+                label: t('members:filters.gridView'),
+              },
+            ]}
+          />
 
-        {/* Role Filter Custom Select */}
-        <CustomSelect
-          value={roleFilter}
-          onChange={onRoleFilterChange}
-          options={roleOptions}
-          size="md"
-        />
+          {/* Register & Intake Actions (Only when write access exists) */}
+          {canWrite && (
+            <div className="flex items-center gap-2">
+              {/* Reviews Queue Button if any pending */}
+              {pendingReviewsCount > 0 && onOpenPendingReviewsModal && (
+                <button
+                  type="button"
+                  onClick={onOpenPendingReviewsModal}
+                  className="h-10 flex items-center gap-1.5 px-3 bg-on-primary-container hover:bg-[#ffe5dc] text-primary-container border border-peach-container rounded-md text-xs font-bold transition-all cursor-pointer shadow-2xs"
+                  title={`${pendingReviewsCount} submissions awaiting review`}
+                >
+                  <ShieldCheck size={17} weight="bold" />
+                  <span>Reviews</span>
+                  <span className="w-5 h-5 rounded-full bg-primary-container text-white text-[10px] flex items-center justify-center font-bold">
+                    {pendingReviewsCount}
+                  </span>
+                </button>
+              )}
 
-        {/* 18–30 JR Toggle Pill */}
-        <button
-          type="button"
-          onClick={onToggleJrOnly}
-          className={`h-10 flex items-center gap-1.5 px-3.5 rounded-md text-xs font-bold transition-all cursor-pointer border ${
-            isJrOnly
-              ? 'bg-secondary-container text-success-text border-success-border shadow-xs'
-              : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest hover:bg-surface-container'
-          }`}
-        >
-          {isJrOnly && <Check size={14} weight="bold" />}
-          <span>{t('members:filters.jrEligibleOnly')}</span>
-        </button>
-      </div>
-
-      {/* Right Controls: View Switcher & Primary Action */}
-      <div className="flex items-center gap-2.5 self-end xl:self-auto shrink-0">
-        {/* View Switcher */}
-        <ViewModeSwitcher<TableGridViewMode>
-          value={viewMode}
-          onChange={onViewModeChange}
-          options={[
-            {
-              mode: ViewMode.Table,
-              icon: Table,
-              label: t('members:filters.tableView'),
-            },
-            {
-              mode: ViewMode.Grid,
-              icon: GridFour,
-              label: t('members:filters.gridView'),
-            },
-          ]}
-        />
-
-        {/* Register & Intake Actions (Only when write access exists) */}
-        {canWrite && (
-          <div className="flex items-center gap-2">
-            {/* Reviews Queue Button if any pending */}
-            {pendingReviewsCount > 0 && onOpenPendingReviewsModal && (
+              {/* Direct Member Registration Modal */}
               <button
                 type="button"
-                onClick={onOpenPendingReviewsModal}
-                className="h-10 flex items-center gap-1.5 px-3 bg-on-primary-container hover:bg-[#ffe5dc] text-primary-container border border-peach-container rounded-md text-xs font-bold transition-all cursor-pointer shadow-2xs"
-                title={`${pendingReviewsCount} submissions awaiting review`}
+                onClick={onOpenRegisterModal}
+                className="h-10 flex items-center gap-2 px-4 bg-primary-container hover:bg-brand-primary-hover text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer"
               >
-                <ShieldCheck size={17} weight="bold" />
-                <span>Reviews</span>
-                <span className="w-5 h-5 rounded-full bg-primary-container text-white text-[10px] flex items-center justify-center font-bold">
-                  {pendingReviewsCount}
-                </span>
+                <UserPlus size={18} weight="bold" />
+                <span>{t('members:registerMember')}</span>
               </button>
-            )}
+            </div>
+          )}
+        </>
+      }
+    >
+      {/* Search Input */}
+      <SearchInput
+        value={search}
+        onChange={onSearchChange}
+        placeholder={t('members:filters.searchPlaceholder')}
+      />
 
-            {/* Direct Member Registration Modal */}
-            <button
-              type="button"
-              onClick={onOpenRegisterModal}
-              className="h-10 flex items-center gap-2 px-4 bg-primary-container hover:bg-brand-primary-hover text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer"
-            >
-              <UserPlus size={18} weight="bold" />
-              <span>{t('members:registerMember')}</span>
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+      {/* Role Filter Custom Select */}
+      <CustomSelect
+        value={roleFilter}
+        onChange={onRoleFilterChange}
+        options={roleOptions}
+        size="md"
+      />
+
+      {/* 18–30 JR Toggle Pill */}
+      <button
+        type="button"
+        onClick={onToggleJrOnly}
+        className={`h-10 flex items-center gap-1.5 px-3.5 rounded-md text-xs font-bold transition-all cursor-pointer border ${
+          isJrOnly
+            ? 'bg-secondary-container text-success-text border-success-border shadow-xs'
+            : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest hover:bg-surface-container'
+        }`}
+      >
+        {isJrOnly && <Check size={14} weight="bold" />}
+        <span>{t('members:filters.jrEligibleOnly')}</span>
+      </button>
+    </FilterToolbar>
   );
 };
