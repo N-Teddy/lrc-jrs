@@ -78,24 +78,15 @@ export class ActivityCommandService {
     );
     const townId = town._id as Types.ObjectId;
 
-    let hostTownId: Types.ObjectId | null = null;
-    if (dto.hostTownId) {
-      const hostTown = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(dto.hostTownId),
-        { required: false },
-      );
-      hostTownId = (hostTown?._id as Types.ObjectId | undefined) ?? null;
-    } else if (currentUser.homeTownId) {
-      const hostTown = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(currentUser.homeTownId),
-        { required: false },
-      );
-      hostTownId = (hostTown?._id as Types.ObjectId | undefined) ?? null;
-    } else {
-      hostTownId = townId;
-    }
+    const hostTown = await this.verify.require(
+      this.townModel,
+      QueryFilterUtil.townIdentifier(dto.hostTownId),
+      {
+        errorFactory: () =>
+          new BadRequestAppException(ErrorCode.ACTIVITY_HOST_TOWN_REQUIRED),
+      },
+    );
+    const hostTownId = hostTown._id as Types.ObjectId;
 
     const status = this.activityHelper.determineStatus(startDate, endDate);
 
@@ -125,7 +116,7 @@ export class ActivityCommandService {
     this.eventEmitter.emit(AppEvent.ACTIVITY_CREATED, {
       activityId: saved._id.toString(),
       activityTitle: saved.title,
-      hostTownId: (hostTownId ?? townId).toString(),
+      hostTownId: hostTownId.toString(),
       includedTownIds: includedTownIds.map((id) => id.toString()),
       scheduledDate: new Date(saved.startDate).toLocaleDateString(),
       actorId: currentUser.id,
