@@ -3,7 +3,8 @@ import { useEffect } from 'react';
 
 export interface AppModalProps {
   isOpen: boolean;
-  onClose: () => void;
+  /** Omit for non-dismissible modals (e.g. forced session expiry). */
+  onClose?: () => void;
   children: React.ReactNode;
   /** Full overlay (scrim) class list. */
   overlayClassName?: string;
@@ -38,7 +39,7 @@ export function AppModal({
   'aria-label': ariaLabel,
 }: AppModalProps): React.ReactElement | null {
   useEffect(() => {
-    if (!isOpen || !closeOnEscape) return;
+    if (!isOpen || !closeOnEscape || !onClose) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -61,7 +62,7 @@ export function AppModal({
     <div
       {...a11yProps}
       className={overlayClassName}
-      onClick={closeOnBackdrop ? onClose : undefined}
+      onClick={closeOnBackdrop && onClose ? onClose : undefined}
     >
       <div className={panelClassName} onClick={(e) => e.stopPropagation()}>
         {children}
