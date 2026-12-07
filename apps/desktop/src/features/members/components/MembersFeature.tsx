@@ -19,6 +19,7 @@ import type {
 import { ShieldCheck, UserCheck, Users } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useState } from 'react';
+import { PageHeader } from '../../../components/PageHeader';
 import { SegmentedTabs } from '../../../components/SegmentedTabs';
 import {
   MemberDetailTab,
@@ -178,73 +179,69 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
       ) : (
         <>
           {/* 1. Header & Subtab Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-surface-container">
-            <div className="flex flex-col gap-0.5">
-              <h1 className="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">
-                {activeSubTab === MemberSubTab.Directory
-                  ? t('members:title')
-                  : activeSubTab === MemberSubTab.Access
-                    ? t('access:title', 'Access & Accounts Command Center')
-                    : t(
-                        'members:intakeReviewsTitle',
-                        'Member Self-Entry Reviews',
-                      )}
-              </h1>
-              <p className="text-xs text-outline">
-                {activeSubTab === MemberSubTab.Directory
+          <PageHeader
+            title={
+              activeSubTab === MemberSubTab.Directory
+                ? t('members:title')
+                : activeSubTab === MemberSubTab.Access
+                  ? t('access:title', 'Access & Accounts Command Center')
+                  : t('members:intakeReviewsTitle', 'Member Self-Entry Reviews')
+            }
+            subtitle={
+              activeSubTab === MemberSubTab.Directory
+                ? t(
+                    'members:directorySubtitle',
+                    'Directory roster, demographic profiles, and status records',
+                  )
+                : activeSubTab === MemberSubTab.Access
                   ? t(
-                      'members:directorySubtitle',
-                      'Directory roster, demographic profiles, and status records',
+                      'access:subtitle',
+                      'Manage member platform onboarding, temporary passwords, security freezes, and hub jurisdictions',
                     )
-                  : activeSubTab === MemberSubTab.Access
-                    ? t(
-                        'access:subtitle',
-                        'Manage member platform onboarding, temporary passwords, security freezes, and hub jurisdictions',
-                      )
-                    : t('members:intakeReviewsSubtitle', {
-                        town: activeTown ? activeTown.name : 'this Hub',
-                        defaultValue:
-                          'Review and verify member details submitted through self-entry links for this Hub',
-                      })}
-              </p>
-            </div>
-
-            {/* Subtab Switcher */}
-            <SegmentedTabs
-              tabs={[
-                {
-                  id: MemberSubTab.Directory,
-                  label: t('members:directory', 'Community Directory'),
-                  icon: Users,
-                },
-                {
-                  id: MemberSubTab.Access,
-                  label: t('members:accessAndAccounts', 'Access & Accounts'),
-                  icon: ShieldCheck,
-                },
-                {
-                  id: MemberSubTab.Reviews,
-                  label: t(
-                    'members:intakeRegistrationReview',
-                    'Member Self-Entries',
-                  ),
-                  icon: UserCheck,
-                  badge:
-                    pendingReviews.length > 0
-                      ? {
-                          content: pendingReviews.length,
-                          activeClassName: 'bg-primary-container text-white',
-                          inactiveClassName: 'bg-error-container text-error',
-                        }
-                      : undefined,
-                },
-              ]}
-              activeId={activeSubTab}
-              onChange={setActiveSubTab}
-              size="sm"
-              containerClassName="border-surface-container-highest p-1 rounded-lg self-start sm:self-auto shadow-2xs flex-wrap"
-            />
-          </div>
+                  : t('members:intakeReviewsSubtitle', {
+                      town: activeTown ? activeTown.name : 'this Hub',
+                      defaultValue:
+                        'Review and verify member details submitted through self-entry links for this Hub',
+                    })
+            }
+            actions={
+              /* Subtab Switcher */
+              <SegmentedTabs
+                tabs={[
+                  {
+                    id: MemberSubTab.Directory,
+                    label: t('members:directory', 'Community Directory'),
+                    icon: Users,
+                  },
+                  {
+                    id: MemberSubTab.Access,
+                    label: t('members:accessAndAccounts', 'Access & Accounts'),
+                    icon: ShieldCheck,
+                  },
+                  {
+                    id: MemberSubTab.Reviews,
+                    label: t(
+                      'members:intakeRegistrationReview',
+                      'Member Self-Entries',
+                    ),
+                    icon: UserCheck,
+                    badge:
+                      pendingReviews.length > 0
+                        ? {
+                            content: pendingReviews.length,
+                            activeClassName: 'bg-primary-container text-white',
+                            inactiveClassName: 'bg-error-container text-error',
+                          }
+                        : undefined,
+                  },
+                ]}
+                activeId={activeSubTab}
+                onChange={setActiveSubTab}
+                size="sm"
+                containerClassName="border-surface-container-highest p-1 rounded-lg self-start sm:self-auto shadow-2xs flex-wrap"
+              />
+            }
+          />
 
           {activeSubTab === MemberSubTab.Directory ? (
             <>

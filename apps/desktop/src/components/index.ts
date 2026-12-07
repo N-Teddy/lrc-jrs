@@ -7,6 +7,7 @@ export * from './EmptyState';
 export * from './ErrorBoundary';
 export * from './LanguageToggle';
 export * from './notifications/NotificationBell';
+export * from './PageHeader';
 export * from './PaginationControl';
 export * from './SearchInput';
 export * from './SegmentedTabs';

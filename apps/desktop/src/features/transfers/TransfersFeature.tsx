@@ -11,6 +11,7 @@ import {
 import type { IUpdateMemberDto, IUser } from '@jrs/shared';
 import type React from 'react';
 import { useMemo, useState } from 'react';
+import { PageHeader } from '../../components/PageHeader';
 import {
   DirectionFilter,
   MemberDetailTab,
@@ -274,19 +275,16 @@ export const TransfersFeature: React.FC = () => {
   return (
     <div className="w-full flex flex-col gap-6 animate-in fade-in duration-200">
       {/* 1. Header & Title */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-extrabold text-on-surface tracking-tight">
-            {t('transfers:title', 'Town Transfers')}
-          </h1>
-          <p className="text-xs text-outline">
-            {t(
-              'transfers:description',
-              'Official registry of member relocations, administrative jurisdictions, and inter-city transitions across Cameroon.',
-            )}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title={t('transfers:title', 'Town Transfers')}
+        subtitle={t(
+          'transfers:description',
+          'Official registry of member relocations, administrative jurisdictions, and inter-city transitions across Cameroon.',
+        )}
+        className="flex flex-col sm:flex-row sm:items-end justify-between gap-3"
+        contentClassName="flex flex-col gap-1"
+        titleClassName="text-2xl font-extrabold text-on-surface tracking-tight"
+      />
 
       {/* 2. Top Metric Cards */}
       <TransferStatsOverview
