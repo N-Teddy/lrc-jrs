@@ -9,7 +9,7 @@ import {
   operationResult,
   SuccessCode,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
@@ -37,8 +37,6 @@ import { ActivityQueryService } from './activity-query.service';
 
 @Injectable()
 export class ActivityCommandService {
-  private readonly logger = new Logger(ActivityCommandService.name);
-
   constructor(
     @InjectModel(Activity.name)
     private readonly activityModel: Model<ActivityDocument>,
@@ -101,24 +99,10 @@ export class ActivityCommandService {
 
     const status = this.activityHelper.determineStatus(startDate, endDate);
 
-    const includedTownIds: Types.ObjectId[] = [];
-    if (dto.includedTownIds && Array.isArray(dto.includedTownIds)) {
-      for (const rawId of dto.includedTownIds) {
-        const includedTown = await this.verify.require(
-          this.townModel,
-          QueryFilterUtil.townIdentifier(rawId),
-          { required: false },
-        );
-        const resolved = includedTown?._id as Types.ObjectId | undefined;
-        if (
-          resolved &&
-          !resolved.equals(hostTownId) &&
-          !includedTownIds.some((id) => id.equals(resolved))
-        ) {
-          includedTownIds.push(resolved);
-        }
-      }
-    }
+    const includedTownIds = await this.resolveIncludedTownIds(
+      dto.includedTownIds,
+      hostTownId,
+    );
 
     const newActivity = new this.activityModel({
       title: dto.title.trim(),
@@ -137,12 +121,6 @@ export class ActivityCommandService {
 
     const saved = await newActivity.save();
     const result = await this.activityQuery.findById(saved._id.toString());
-
-    const townIdStr = townId.toString();
-    const allTownIds = [
-      townIdStr,
-      ...(includedTownIds || []).map((id) => id.toString()),
-    ].filter(Boolean);
 
     this.eventEmitter.emit(AppEvent.ACTIVITY_CREATED, {
       activityId: saved._id.toString(),
@@ -171,13 +149,7 @@ export class ActivityCommandService {
       filter: { isDeleted: false },
     });
 
-    const effectiveStatus =
-      activity.status === ActivityStatus.CANCELLED
-        ? ActivityStatus.CANCELLED
-        : this.activityHelper.determineStatus(
-            activity.startDate,
-            activity.endDate,
-          );
+    const effectiveStatus = this.activityHelper.effectiveStatus(activity);
 
     if (effectiveStatus === ActivityStatus.COMPLETED) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
@@ -301,24 +273,10 @@ export class ActivityCommandService {
     }
 
     if (dto.includedTownIds !== undefined) {
-      const updatedIncludedTownIds: Types.ObjectId[] = [];
-      if (Array.isArray(dto.includedTownIds)) {
-        for (const rawId of dto.includedTownIds) {
-          const includedTown = await this.verify.require(
-            this.townModel,
-            QueryFilterUtil.townIdentifier(rawId),
-            { required: false },
-          );
-          const resolved = includedTown?._id as Types.ObjectId | undefined;
-          if (
-            resolved &&
-            !resolved.equals(activity.hostTownId) &&
-            !updatedIncludedTownIds.some((id) => id.equals(resolved))
-          ) {
-            updatedIncludedTownIds.push(resolved);
-          }
-        }
-      }
+      const updatedIncludedTownIds = await this.resolveIncludedTownIds(
+        dto.includedTownIds,
+        activity.hostTownId,
+      );
 
       const prevIds = (activity.includedTownIds || [])
         .map((id) => id.toString())
@@ -413,12 +371,7 @@ export class ActivityCommandService {
 
     await activity.save();
 
-    const townIdStr =
-      activity.townId?._id?.toString() || activity.townId?.toString() || '';
-    const allTownIds = [
-      townIdStr,
-      ...(activity.includedTownIds || []).map((t: any) => t?.toString()),
-    ].filter(Boolean);
+    const { townIdStr, allTownIds } = this.activityEventTownIds(activity);
 
     // Determine which specific event to emit
     const changedFields: string[] = [];
@@ -485,9 +438,6 @@ export class ActivityCommandService {
   }
 
   /**
-   * Record or update activity attendance with strict start time guard
-   */
-  /**
    * Soft delete an activity
    */
   async delete(
@@ -503,11 +453,7 @@ export class ActivityCommandService {
     activity.isDeleted = true;
     await activity.save();
 
-    const townIdStr = activity.townId?.toString() || '';
-    const allTownIds = [
-      townIdStr,
-      ...(activity.includedTownIds || []).map((t: any) => t?.toString()),
-    ].filter(Boolean);
+    const { townIdStr, allTownIds } = this.activityEventTownIds(activity);
 
     this.eventEmitter.emit(AppEvent.ACTIVITY_DELETED, {
       activityId: id,
@@ -519,5 +465,43 @@ export class ActivityCommandService {
     } satisfies ActivityDeletedEvent);
 
     return operationResult({ success: true }, SuccessCode.ACTIVITY_DELETED);
+  }
+
+  private async resolveIncludedTownIds(
+    rawIds: string[] | undefined,
+    excludeTownId: Types.ObjectId | null | undefined,
+  ): Promise<Types.ObjectId[]> {
+    const resolvedIds: Types.ObjectId[] = [];
+    if (!Array.isArray(rawIds)) return resolvedIds;
+    for (const rawId of rawIds) {
+      const town = await this.verify.require(
+        this.townModel,
+        QueryFilterUtil.townIdentifier(rawId),
+        { required: false },
+      );
+      const resolved = town?._id as Types.ObjectId | undefined;
+      if (
+        resolved &&
+        !(excludeTownId && resolved.equals(excludeTownId)) &&
+        !resolvedIds.some((id) => id.equals(resolved))
+      ) {
+        resolvedIds.push(resolved);
+      }
+    }
+    return resolvedIds;
+  }
+
+  private activityEventTownIds(activity: ActivityDocument): {
+    townIdStr: string;
+    allTownIds: string[];
+  } {
+    const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
+    const allTownIds = [
+      townIdStr,
+      ...(activity.includedTownIds || []).map((t) =>
+        this.activityHelper.resolveTownIdString(t),
+      ),
+    ].filter(Boolean);
+    return { townIdStr, allTownIds };
   }
 }

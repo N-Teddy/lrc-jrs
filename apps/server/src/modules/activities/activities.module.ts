@@ -54,13 +54,5 @@ import { DriveAdministrationService } from './services/drive-administration.serv
     DriveAdministrationService,
     ActivityHelper,
   ],
-  exports: [
-    ActivityQueryService,
-    ActivityCommandService,
-    AttendanceService,
-    ActivityReportService,
-    ActivityReminderService,
-    DriveAdministrationService,
-  ],
 })
 export class ActivitiesModule {}

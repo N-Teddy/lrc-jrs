@@ -1,6 +1,8 @@
 import {
   ACTIVITY_RULES,
   ActivityStatus,
+  AttendanceStatus,
+  AttendeeType,
   DateUtil,
   ErrorCode,
   IActivity,
@@ -26,6 +28,50 @@ export class ActivityHelper {
       return ActivityStatus.IN_PROGRESS;
     }
     return ActivityStatus.COMPLETED;
+  }
+
+  /**
+   * Effective status: CANCELLED wins, otherwise derive from dates
+   */
+  effectiveStatus(activity: {
+    status: ActivityStatus;
+    startDate: Date;
+    endDate: Date;
+  }): ActivityStatus {
+    return activity.status === ActivityStatus.CANCELLED
+      ? ActivityStatus.CANCELLED
+      : this.determineStatus(activity.startDate, activity.endDate);
+  }
+
+  /**
+   * Extract an ID string from a possibly-populated town reference
+   */
+  resolveTownIdString(townRef: unknown): string {
+    if (!townRef) return '';
+    const ref = townRef as {
+      _id?: { toString(): string };
+      toString(): string;
+    };
+    return ref._id?.toString() || ref.toString() || '';
+  }
+
+  /**
+   * Count PRESENT attendees split by member/guest
+   */
+  countPresentByType(
+    attendees:
+      | ReadonlyArray<{ status?: string; attendeeType?: string }>
+      | null
+      | undefined,
+  ): { members: number; guests: number; total: number } {
+    let members = 0;
+    let guests = 0;
+    for (const item of attendees || []) {
+      if (item.status !== AttendanceStatus.PRESENT) continue;
+      if (item.attendeeType === AttendeeType.MEMBER) members++;
+      else if (item.attendeeType === AttendeeType.GUEST) guests++;
+    }
+    return { members, guests, total: members + guests };
   }
 
   /**
@@ -219,11 +265,11 @@ export class ActivityHelper {
       reports,
       remindersSent: doc.remindersSent || [],
       createdBy: doc.createdBy?.toString() || '',
-      createdAt: (doc as any).createdAt
-        ? (doc as any).createdAt.toISOString()
+      createdAt: doc.createdAt
+        ? doc.createdAt.toISOString()
         : new Date().toISOString(),
-      updatedAt: (doc as any).updatedAt
-        ? (doc as any).updatedAt.toISOString()
+      updatedAt: doc.updatedAt
+        ? doc.updatedAt.toISOString()
         : new Date().toISOString(),
     };
   }

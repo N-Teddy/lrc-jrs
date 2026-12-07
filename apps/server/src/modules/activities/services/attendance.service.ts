@@ -1,6 +1,5 @@
 import {
   ActivityStatus,
-  AttendanceStatus,
   AttendeeType,
   ErrorCode,
   type IActivity,
@@ -11,7 +10,7 @@ import {
   operationResult,
   SuccessCode,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
@@ -34,8 +33,6 @@ import { ActivityHelper } from '../helpers/activity.helper';
 
 @Injectable()
 export class AttendanceService {
-  private readonly logger = new Logger(AttendanceService.name);
-
   constructor(
     @InjectModel(Activity.name)
     private readonly activityModel: Model<ActivityDocument>,
@@ -51,15 +48,7 @@ export class AttendanceService {
     dto: RecordAttendanceDto,
     currentUser: IAuthUser,
   ): Promise<OperationResult<IAttendance>> {
-    const activity = await this.verify.requireById(
-      this.activityModel,
-      activityId,
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-        filter: { isDeleted: false },
-      },
-    );
+    const activity = await this.requireActivity(activityId);
 
     // STRICT LOCK & STATUS GUARD: Attendance cannot be modified if finalized and locked or if activity is cancelled
     if (activity.isAttendanceLocked) {
@@ -88,29 +77,26 @@ export class AttendanceService {
 
     // Process items
     const processedAttendees: any[] = [];
-    let _membersPresent = 0;
-    let _guestsPresent = 0;
 
     for (const item of dto.attendees) {
+      const checkInTime = item.checkInTime
+        ? new Date(item.checkInTime)
+        : new Date();
       if (item.attendeeType === AttendeeType.MEMBER) {
         if (!item.memberId || !Types.ObjectId.isValid(item.memberId)) {
           throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
         }
-        if (item.status === AttendanceStatus.PRESENT) _membersPresent++;
 
         processedAttendees.push({
           attendeeType: AttendeeType.MEMBER,
           memberId: new Types.ObjectId(item.memberId),
-          checkInTime: item.checkInTime
-            ? new Date(item.checkInTime)
-            : new Date(),
+          checkInTime,
           status: item.status,
         });
       } else if (item.attendeeType === AttendeeType.GUEST) {
         if (!item.guestInfo?.fullName?.trim()) {
           throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
         }
-        if (item.status === AttendanceStatus.PRESENT) _guestsPresent++;
 
         processedAttendees.push({
           attendeeType: AttendeeType.GUEST,
@@ -119,9 +105,7 @@ export class AttendanceService {
             phoneNumber: item.guestInfo.phoneNumber?.trim(),
             notes: item.guestInfo.notes?.trim(),
           },
-          checkInTime: item.checkInTime
-            ? new Date(item.checkInTime)
-            : new Date(),
+          checkInTime,
           status: item.status,
         });
       }
@@ -152,8 +136,7 @@ export class AttendanceService {
       await activity.save();
     }
 
-    const townIdStr =
-      activity.townId?._id?.toString() || activity.townId?.toString() || '';
+    const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.ATTENDANCE_RECORDED, {
       activityId,
       activityTitle: activity.title,
@@ -171,15 +154,7 @@ export class AttendanceService {
    * Retrieve attendance record for an activity with populated member details
    */
   async getAttendance(activityId: string): Promise<IAttendance> {
-    const activity = await this.verify.requireById(
-      this.activityModel,
-      activityId,
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-        filter: { isDeleted: false },
-      },
-    );
+    const activity = await this.requireActivity(activityId);
     await activity.populate([
       { path: 'townId', select: 'name code' },
       { path: 'hostTownId', select: 'name code' },
@@ -211,9 +186,6 @@ export class AttendanceService {
       };
     }
 
-    let membersPresent = 0;
-    let guestsPresent = 0;
-
     const attendees: IAttendanceItem[] = (attendanceDoc.attendees || []).map(
       (item) => {
         const rawMember = item.memberId as any;
@@ -229,11 +201,6 @@ export class AttendanceService {
                 avatarUrl: rawMember.avatarUrl,
               }
             : undefined;
-
-        if (item.status === AttendanceStatus.PRESENT) {
-          if (item.attendeeType === AttendeeType.MEMBER) membersPresent++;
-          else if (item.attendeeType === AttendeeType.GUEST) guestsPresent++;
-        }
 
         return {
           id: (item as any)._id?.toString(),
@@ -254,6 +221,9 @@ export class AttendanceService {
         };
       },
     );
+
+    const { members: membersPresent, guests: guestsPresent } =
+      this.activityHelper.countPresentByType(attendanceDoc.attendees);
 
     return {
       id: attendanceDoc._id.toString(),
@@ -288,15 +258,7 @@ export class AttendanceService {
     currentUser: IAuthUser,
     reason?: string,
   ): Promise<OperationResult<IActivity>> {
-    const activity = await this.verify.requireById(
-      this.activityModel,
-      activityId,
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-        filter: { isDeleted: false },
-      },
-    );
+    const activity = await this.requireActivity(activityId);
 
     if (
       activity.status === ActivityStatus.CANCELLED ||
@@ -324,12 +286,11 @@ export class AttendanceService {
       },
     );
 
-    const lockTownIdStr =
-      activity.townId?._id?.toString() || activity.townId?.toString() || '';
+    const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.ATTENDANCE_LOCKED, {
       activityId,
       activityTitle: activity.title,
-      townId: lockTownIdStr,
+      townId: townIdStr,
       actorId: currentUser.id,
       actorName: currentUser.fullName,
     } satisfies AttendanceLockedEvent);
@@ -348,15 +309,7 @@ export class AttendanceService {
     currentUser: IAuthUser,
     reason?: string,
   ): Promise<OperationResult<IActivity>> {
-    const activity = await this.verify.requireById(
-      this.activityModel,
-      activityId,
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-        filter: { isDeleted: false },
-      },
-    );
+    const activity = await this.requireActivity(activityId);
 
     activity.isAttendanceLocked = false;
     activity.attendanceLockedAt = undefined;
@@ -387,12 +340,11 @@ export class AttendanceService {
       },
     );
 
-    const unlockTownIdStr =
-      activity.townId?._id?.toString() || activity.townId?.toString() || '';
+    const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.ATTENDANCE_UNLOCKED, {
       activityId,
       activityTitle: activity.title,
-      townId: unlockTownIdStr,
+      townId: townIdStr,
       actorId: currentUser.id,
       actorName: currentUser.fullName,
     } satisfies AttendanceUnlockedEvent);
@@ -401,5 +353,13 @@ export class AttendanceService {
       this.activityHelper.mapActivity(activity),
       SuccessCode.ATTENDANCE_UNLOCKED,
     );
+  }
+
+  private requireActivity(activityId: string) {
+    return this.verify.requireById(this.activityModel, activityId, {
+      notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
+      invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
+      filter: { isDeleted: false },
+    });
   }
 }
