@@ -19,7 +19,9 @@ export class AccountPersistenceService {
     id: string | Types.ObjectId,
     data: Partial<User>,
   ): Promise<UserDocument | null> {
-    return this.userModel.findByIdAndUpdate(id, data, { new: true }).exec();
+    return this.userModel
+      .findByIdAndUpdate(id, data, { returnDocument: 'after' })
+      .exec();
   }
 
   async updateLastLogoutAt(
@@ -27,7 +29,7 @@ export class AccountPersistenceService {
     lastLogoutAt: Date = new Date(),
   ): Promise<UserDocument | null> {
     return this.userModel
-      .findByIdAndUpdate(userId, { lastLogoutAt }, { new: true })
+      .findByIdAndUpdate(userId, { lastLogoutAt }, { returnDocument: 'after' })
       .exec();
   }
 

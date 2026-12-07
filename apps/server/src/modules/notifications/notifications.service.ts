@@ -222,7 +222,7 @@ export class NotificationsService {
       .findOneAndUpdate(
         { _id: new Types.ObjectId(notificationId), recipientId: userId },
         { read: true, readAt: new Date() },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .exec();
 

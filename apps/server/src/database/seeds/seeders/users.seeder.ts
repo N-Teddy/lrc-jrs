@@ -40,6 +40,18 @@ export interface SeededUserSummary {
   isTemporary?: boolean;
 }
 
+/**
+ * Deterministically derives a gender from the full name so re-running the
+ * seed assigns a stable gender to members that don't have one yet.
+ */
+function deriveSeedGender(fullName: string): 'MALE' | 'FEMALE' {
+  let hash = 0;
+  for (const ch of fullName) {
+    hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  }
+  return hash % 2 === 0 ? 'MALE' : 'FEMALE';
+}
+
 @Injectable()
 export class UsersSeeder {
   private readonly logger = new Logger(UsersSeeder.name);
@@ -151,13 +163,26 @@ export class UsersSeeder {
         .map((code) => townMap.get(code)?.toString())
         .filter((id): id is string => Boolean(id));
 
+      const existing = await this.verify.require(
+        this.userModel,
+        { phoneNumber: sanitizedPhone },
+        { required: false },
+      );
+
+      // Prefer explicit seed data, then the user's existing gender, then a
+      // deterministic fallback so every seeded member ends up with a gender.
+      const gender =
+        userData.gender ??
+        existing?.gender ??
+        deriveSeedGender(userData.fullName);
+
       let avatarUrl = userData.avatarUrl;
       if (!avatarUrl) {
         try {
           avatarUrl = await this.mediaService.generateAndSaveDefaultAvatar(
             userData.fullName,
             sanitizedPhone,
-            userData.gender,
+            gender,
           );
         } catch (avatarErr) {
           this.logger.warn(
@@ -171,7 +196,7 @@ export class UsersSeeder {
         phoneNumber: sanitizedPhone,
         email: userData.email.toLowerCase().trim(),
         avatarUrl,
-        gender: userData.gender,
+        gender,
         passwordHash,
         tempPasswordHash,
         tempPasswordExpiresAt,
@@ -189,11 +214,6 @@ export class UsersSeeder {
         },
       };
 
-      const existing = await this.verify.require(
-        this.userModel,
-        { phoneNumber: sanitizedPhone },
-        { required: false },
-      );
       if (existing) {
         const updatePayload = {
           ...payload,

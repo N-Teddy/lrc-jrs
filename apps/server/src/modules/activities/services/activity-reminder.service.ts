@@ -426,7 +426,7 @@ export class ActivityReminderService implements OnModuleInit {
           customInstructionsFr: dto.customInstructionsFr,
           customInstructionsEn: dto.customInstructionsEn,
         },
-        { new: true, upsert: true },
+        { returnDocument: 'after', upsert: true },
       )
       .lean();
     this.eventEmitter.emit(AppEvent.SYSTEM_ANNOUNCEMENT, {
