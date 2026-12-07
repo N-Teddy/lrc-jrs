@@ -4,7 +4,7 @@ export * from './ComingSoonModal';
 export * from './ConfirmDestructiveDialog';
 export * from './CustomSelect';
 export * from './DatePeriodFilter';
-export * from './DatePicker';
+export * from './date-picker';
 export * from './EmptyState';
 export * from './ErrorBoundary';
 export * from './FilterToolbar';
