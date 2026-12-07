@@ -31,7 +31,7 @@ import { SessionService } from '../services/session.service';
 export class AuthSessionController {
   constructor(
     private readonly sessionService: SessionService,
-    private readonly authHelpper: AuthHelper,
+    private readonly authHelper: AuthHelper,
   ) {}
 
   @Public()
@@ -92,6 +92,6 @@ export class AuthSessionController {
   @Get('me')
   @ApiOperation({ summary: 'Get current authenticated user profile' })
   async me(@CurrentUser() user: UserDocument) {
-    return this.authHelpper.formatUserResponse(user);
+    return this.authHelper.formatUserResponse(user);
   }
 }
