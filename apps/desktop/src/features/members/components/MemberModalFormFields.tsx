@@ -7,7 +7,7 @@ import {
   type SelectOption,
   UserAvatar,
 } from '../../../components';
-import { DatePicker, MonthYearPicker } from '../../../components/DatePicker';
+import { DatePicker, MonthYearPicker } from '../../../components/date-picker';
 import { colors } from '../../../constants/colors';
 import { formatCameroonPhoneInput } from '../../../shared/formatting';
 import { calculateAge, getAgeCategory } from '../utils/member-ui.utils';
