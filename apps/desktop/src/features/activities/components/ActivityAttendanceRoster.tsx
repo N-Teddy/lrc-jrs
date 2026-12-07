@@ -41,6 +41,7 @@ import {
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { UserAvatar } from '../../../components';
+import { SegmentedTabs } from '../../../components/SegmentedTabs';
 import {
   formatCameroonPhone,
   formatCameroonPhoneInput,
@@ -890,57 +891,47 @@ export const ActivityAttendanceRoster: React.FC<
       <div className="flex flex-col gap-4">
         {/* Centralized Cohesive Tab Bar */}
         <div className="flex justify-center">
-          <div className="inline-flex items-center p-1.5 bg-surface-container-low rounded-xl border border-surface-container-highest shadow-xs gap-1.5">
-            <button
-              type="button"
-              onClick={() => setActiveTab('members')}
-              className={`flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'members'
-                  ? 'bg-white text-primary-container shadow-xs border border-surface-container-highest'
-                  : 'text-on-surface-variant hover:text-on-surface hover:bg-white/50 border border-transparent'
-              }`}
-            >
-              <Users
-                size={16}
-                weight={activeTab === 'members' ? 'bold' : 'regular'}
-              />
-              <span>{t('attendance:tabs.members')}</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                  activeTab === 'members'
-                    ? 'bg-on-primary-container text-primary-container'
-                    : 'bg-surface-container-highest text-on-surface-variant'
-                }`}
-              >
-                {filteredMembers.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('guests')}
-              className={`flex items-center gap-2 px-5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'guests'
-                  ? 'bg-white text-primary-container shadow-xs border border-surface-container-highest'
-                  : 'text-on-surface-variant hover:text-on-surface hover:bg-white/50 border border-transparent'
-              }`}
-            >
-              <UserCheck
-                size={16}
-                weight={activeTab === 'guests' ? 'bold' : 'regular'}
-              />
-              <span>{t('attendance:tabs.guests')}</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                  activeTab === 'guests'
-                    ? 'bg-on-primary-container text-primary-container'
-                    : 'bg-surface-container-highest text-on-surface-variant'
-                }`}
-              >
-                {displayedGuests.length}
-              </span>
-            </button>
-          </div>
+          <SegmentedTabs
+            tabs={[
+              {
+                id: 'members',
+                label: t('attendance:tabs.members'),
+                icon: Users,
+                activeIconWeight: 'bold',
+                inactiveIconWeight: 'regular',
+                badge: {
+                  content: filteredMembers.length,
+                  baseClassName:
+                    'px-2 py-0.5 rounded-full text-[10px] font-bold',
+                  activeClassName:
+                    'bg-on-primary-container text-primary-container',
+                  inactiveClassName:
+                    'bg-surface-container-highest text-on-surface-variant',
+                },
+              },
+              {
+                id: 'guests',
+                label: t('attendance:tabs.guests'),
+                icon: UserCheck,
+                activeIconWeight: 'bold',
+                inactiveIconWeight: 'regular',
+                badge: {
+                  content: displayedGuests.length,
+                  baseClassName:
+                    'px-2 py-0.5 rounded-full text-[10px] font-bold',
+                  activeClassName:
+                    'bg-on-primary-container text-primary-container',
+                  inactiveClassName:
+                    'bg-surface-container-highest text-on-surface-variant',
+                },
+              },
+            ]}
+            activeId={activeTab}
+            onChange={setActiveTab}
+            size="lg"
+            containerClassName="inline-flex items-center border-surface-container-highest p-1.5 rounded-xl shadow-xs"
+            inactiveClassName="text-on-surface-variant hover:text-on-surface hover:bg-white/50 border border-transparent"
+          />
         </div>
 
         {/* Tab Actions Toolbar & Content Container */}
