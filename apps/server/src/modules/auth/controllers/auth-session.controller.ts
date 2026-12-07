@@ -16,7 +16,9 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
 import { Public } from '../../../core/decorators/public.decorator';
+import { SetupToken } from '../../../core/decorators/setup-token.decorator';
 import { JwtAuthGuard } from '../../../core/guards/jwt-auth.guard';
+import { SetupJwtAuthGuard } from '../../../core/guards/setup-jwt-auth.guard';
 import type { UserDocument } from '../../../database/schemas';
 import { CompleteSetupDto } from '../dto/complete-setup.dto';
 import { LoginDto } from '../dto/login.dto';
@@ -47,7 +49,8 @@ export class AuthSessionController {
     return this.sessionService.login(loginDto);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @SetupToken()
+  @UseGuards(SetupJwtAuthGuard)
   @ApiBearerAuth()
   @Post('complete-setup')
   @HttpCode(HttpStatus.OK)
