@@ -10,13 +10,13 @@ import {
   User,
   UserSchema,
 } from '../../database/schemas';
-import { BirthdayReminderService } from './birthday-reminder.service';
 import { MemberAccessController } from './controllers/member-access.controller';
 import { MemberCommandController } from './controllers/member-command.controller';
 import { MemberQueryController } from './controllers/member-query.controller';
 import { MemberTransferController } from './controllers/member-transfer.controller';
 import { TownLeadershipController } from './controllers/town-leadership.controller';
 import { AccountPersistenceService } from './services/account-persistence.service';
+import { BirthdayReminderService } from './services/birthday-reminder.service';
 import { MemberAccessService } from './services/member-access.service';
 import { MemberCommandService } from './services/member-command.service';
 import { MemberQueryService } from './services/member-query.service';

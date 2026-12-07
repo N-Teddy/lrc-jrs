@@ -17,6 +17,7 @@ import { ActivityQueryController } from './controllers/activity-query.controller
 import { ActivityReportsController } from './controllers/activity-reports.controller';
 import { AttendanceController } from './controllers/attendance.controller';
 import { DriveAdministrationController } from './controllers/drive-administration.controller';
+import { ActivityHelper } from './helpers/activity.helper';
 import { ActivityCommandService } from './services/activity-command.service';
 import { ActivityQueryService } from './services/activity-query.service';
 import { ActivityReminderService } from './services/activity-reminder.service';
@@ -51,6 +52,7 @@ import { DriveAdministrationService } from './services/drive-administration.serv
     ActivityReportService,
     ActivityReminderService,
     DriveAdministrationService,
+    ActivityHelper,
   ],
   exports: [
     ActivityQueryService,

@@ -6,7 +6,8 @@ import { User, type UserDocument } from '../../../database/schemas';
 @Injectable()
 export class AccountPersistenceService {
   constructor(
-    @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
+    @InjectModel(User.name)
+    private readonly userModel: Model<UserDocument>,
   ) {}
 
   async create(data: Partial<User>): Promise<UserDocument> {

@@ -6,7 +6,7 @@ import { ResetPasswordDto } from '../dto/reset-password.dto';
 import { VerifyResetCodeDto } from '../dto/verify-reset-code.dto';
 import { PasswordRecoveryService } from '../services/password-recovery.service';
 
-@ApiTags('Auth')
+@ApiTags('Auth Password Recovery')
 @Controller('auth')
 export class PasswordRecoveryController {
   constructor(

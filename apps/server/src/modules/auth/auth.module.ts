@@ -7,6 +7,7 @@ import { UsersModule } from '../users/users.module';
 import { AuthSessionController } from './controllers/auth-session.controller';
 import { PasswordManagementController } from './controllers/password-management.controller';
 import { PasswordRecoveryController } from './controllers/password-recovery.controller';
+import { AuthHelper } from './helpers/auth.helper';
 import { PasswordManagementService } from './services/password-management.service';
 import { PasswordRecoveryService } from './services/password-recovery.service';
 import { SessionService } from './services/session.service';
@@ -31,6 +32,7 @@ import { SetupJwtStrategy } from './strategies/setup-jwt.strategy';
     PasswordManagementService,
     JwtStrategy,
     SetupJwtStrategy,
+    AuthHelper,
   ],
   exports: [JwtStrategy, SetupJwtStrategy, PassportModule],
 })

@@ -11,7 +11,7 @@ import { CurrentUser } from '../../../core/decorators/current-user.decorator';
 import { UpdateAccessDto } from '../dto';
 import { MemberAccessService } from '../services/member-access.service';
 
-@ApiTags('Members & Users')
+@ApiTags('Members & Users Access')
 @ApiBearerAuth()
 @Controller('users')
 export class MemberAccessController {

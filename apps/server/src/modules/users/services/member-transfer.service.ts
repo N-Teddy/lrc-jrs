@@ -1,29 +1,19 @@
 import {
-  AUTH_LIFETIMES,
-  calculateAge,
-  DateUtil,
   ErrorCode,
   type IAuthUser,
   type IUser,
-  isJrAgeEligible,
   type OperationResult,
   operationResult,
-  PaginationUtil,
   SuccessCode,
   UserRole,
 } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
-import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
-import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
-import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import { UserMapperUtil } from '../../../core/utils/user-mapper.util';
 import {
-  AccountStatus,
   Town,
   type TownDocument,
   User,
@@ -32,27 +22,9 @@ import {
 import { MediaService } from '../../../services/media.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
-import type {
-  UserAccessGrantedEvent,
-  UserAccessRevokedEvent,
-  UserCredentialsIssuedEvent,
-  UserMemberDeletedEvent,
-  UserMemberRegisteredEvent,
-  UserMemberTransferredEvent,
-  UserMemberUpdatedEvent,
-  UserPcAppointedEvent,
-  UserRoleChangedEvent,
-  UserTownScopeUpdatedEvent,
-} from '../../notifications/events/user.events';
+import type { UserMemberTransferredEvent } from '../../notifications/events/user.events';
 import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';
-import type {
-  ChangeTownPcDto,
-  CreateMemberDto,
-  MemberQueryDto,
-  TransferTownDto,
-  UpdateAccessDto,
-  UpdateMemberDto,
-} from '../dto';
+import type { TransferTownDto } from '../dto';
 
 @Injectable()
 export class MemberTransferService {
@@ -61,9 +33,7 @@ export class MemberTransferService {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
-    private readonly mediaService: MediaService,
     private readonly eventEmitter: EventEmitter2,
-    private readonly whatsAppContacts: WhatsAppContactVerifierService,
     private readonly verify: VerificationService,
   ) {
     void InjectModel;

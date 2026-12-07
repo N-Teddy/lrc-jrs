@@ -21,12 +21,16 @@ import type { UserDocument } from '../../../database/schemas';
 import { CompleteSetupDto } from '../dto/complete-setup.dto';
 import { LoginDto } from '../dto/login.dto';
 import { RefreshTokenDto } from '../dto/refresh-token.dto';
+import { AuthHelper } from '../helpers/auth.helper';
 import { SessionService } from '../services/session.service';
 
-@ApiTags('Auth')
+@ApiTags('Auth Session')
 @Controller('auth')
 export class AuthSessionController {
-  constructor(private readonly sessionService: SessionService) {}
+  constructor(
+    private readonly sessionService: SessionService,
+    private readonly authHelpper: AuthHelper,
+  ) {}
 
   @Public()
   @Post('login')
@@ -85,6 +89,6 @@ export class AuthSessionController {
   @Get('me')
   @ApiOperation({ summary: 'Get current authenticated user profile' })
   async me(@CurrentUser() user: UserDocument) {
-    return this.sessionService.formatUserResponse(user);
+    return this.authHelpper.formatUserResponse(user);
   }
 }

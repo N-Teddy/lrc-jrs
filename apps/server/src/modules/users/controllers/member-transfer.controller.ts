@@ -11,7 +11,7 @@ import { CurrentUser } from '../../../core/decorators/current-user.decorator';
 import { TransferTownDto } from '../dto';
 import { MemberTransferService } from '../services/member-transfer.service';
 
-@ApiTags('Members & Users')
+@ApiTags('Members & Users Transfer')
 @ApiBearerAuth()
 @Controller('users')
 export class MemberTransferController {

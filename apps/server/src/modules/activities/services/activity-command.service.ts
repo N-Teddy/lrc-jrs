@@ -1,27 +1,13 @@
 import {
   ACTIVITY_RULES,
   ActivityStatus,
-  ActivityType,
-  AttendanceStatus,
-  AttendeeType,
   DateUtil,
   ErrorCode,
   type IActivity,
-  type IActivityChangeLog,
-  type IActivityReport,
-  type IActivityStats,
-  type IAttendance,
-  type IAttendanceItem,
   type IAuthUser,
-  type IMemberAttendanceHistoryItem,
-  type IMemberAttendanceHistoryResponse,
-  type IPaginatedActivitiesResponse,
-  type MemberEngagementLevel,
   type OperationResult,
   operationResult,
-  PaginationUtil,
   SuccessCode,
-  UserRole,
 } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -52,23 +38,8 @@ import type {
   ActivityUpdatedEvent,
 } from '../../notifications/events/activity.events';
 import { AppEvent } from '../../notifications/events/app.events';
-import type {
-  AttendanceLockedEvent,
-  AttendanceRecordedEvent,
-  AttendanceUnlockedEvent,
-} from '../../notifications/events/attendance.events';
-import type {
-  DriveFileDeletedEvent,
-  DriveFileUploadedEvent,
-  ReportDeletedEvent,
-  ReportUploadedEvent,
-} from '../../notifications/events/report.events';
-import type {
-  ActivityQueryDto,
-  CreateActivityDto,
-  RecordAttendanceDto,
-  UpdateActivityDto,
-} from '../dto';
+import type { CreateActivityDto, UpdateActivityDto } from '../dto';
+import { ActivityHelper } from '../helpers/activity.helper';
 
 @Injectable()
 export class ActivityCommandService {
@@ -77,13 +48,12 @@ export class ActivityCommandService {
   constructor(
     @InjectModel(Activity.name)
     private readonly activityModel: Model<ActivityDocument>,
-    @InjectModel(Attendance.name)
-    private readonly attendanceModel: Model<AttendanceDocument>,
     @InjectModel(Town.name)
     private readonly townModel: Model<TownDocument>,
     @InjectModel(User.name) readonly _userModel: Model<UserDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
+    private readonly activityHelper: ActivityHelper,
   ) {
     void InjectModel;
     void Activity;
@@ -92,238 +62,6 @@ export class ActivityCommandService {
   }
 
   /**
-   * Auto-determine activity status based on date/time schedule
-   */
-  public determineStatus(startDate: Date, endDate: Date): ActivityStatus {
-    const now = new Date();
-    if (now < startDate) {
-      return ActivityStatus.SCHEDULED;
-    }
-    if (now >= startDate && now <= endDate) {
-      return ActivityStatus.IN_PROGRESS;
-    }
-    return ActivityStatus.COMPLETED;
-  }
-
-  /**
-   * Helper to validate activityId and fetch active activity or throw appropriate error
-   */
-  private async findValidActivityById(
-    activityId: string,
-  ): Promise<ActivityDocument> {
-    if (!Types.ObjectId.isValid(activityId)) {
-      throw new BadRequestAppException(ErrorCode.ACTIVITY_INVALID_ID);
-    }
-
-    return this.verify.require(
-      this.activityModel,
-      { _id: activityId, isDeleted: false },
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        params: { id: activityId },
-      },
-    );
-  }
-
-  /**
-   * Maps an Activity document to IActivity interface
-   */
-  private mapActivity(
-    doc: ActivityDocument,
-    attendanceCounts?: { members: number; guests: number; total: number },
-  ): IActivity {
-    const rawTown = doc.townId as unknown;
-    const hasTownPopulated =
-      rawTown &&
-      typeof rawTown === 'object' &&
-      'name' in (rawTown as Record<string, unknown>);
-
-    const townObj = hasTownPopulated
-      ? (rawTown as { _id: Types.ObjectId; name: string; code: string })
-      : undefined;
-
-    const rawHostTown = doc.hostTownId as unknown;
-    const hasHostTownPopulated =
-      rawHostTown &&
-      typeof rawHostTown === 'object' &&
-      'name' in (rawHostTown as Record<string, unknown>);
-
-    const hostTownObj = hasHostTownPopulated
-      ? (rawHostTown as { _id: Types.ObjectId; name: string; code: string })
-      : undefined;
-
-    const rawIncludedTowns = ((doc as any).includedTownIds || []) as unknown[];
-    const includedTownIds: string[] = [];
-    const includedTowns: any[] = [];
-
-    for (const item of rawIncludedTowns) {
-      if (
-        item &&
-        typeof item === 'object' &&
-        'name' in (item as Record<string, unknown>)
-      ) {
-        const t = item as { _id: Types.ObjectId; name: string; code: string };
-        includedTownIds.push(t._id.toString());
-        includedTowns.push({
-          id: t._id.toString(),
-          name: t.name,
-          code: t.code,
-          activePcCount: 0,
-        });
-      } else if (item) {
-        includedTownIds.push(item.toString());
-      }
-    }
-
-    const changeHistory: IActivityChangeLog[] = (doc.changeHistory || []).map(
-      (log, index) => ({
-        id: `log-${index}`,
-        changeType: log.changeType as
-          | 'RESCHEDULED'
-          | 'LOCATION_CHANGED'
-          | 'STATUS_CHANGED',
-        changedBy: log.changedBy?.toString() || '',
-        changedByName: log.changedByName || 'System',
-        changedAt: log.changedAt
-          ? log.changedAt.toISOString()
-          : new Date().toISOString(),
-        previousValues: log.previousValues || {},
-        newValues: log.newValues || {},
-        reason: log.reason,
-      }),
-    );
-
-    const rawReports = (doc as any).reports || [];
-    let reports: IActivityReport[] = rawReports.map((r: any) => ({
-      fileId: r.fileId,
-      filename: r.filename,
-      webViewLink: r.webViewLink,
-      uploadedBy: r.uploadedBy?.toString() || '',
-      uploadedByName: r.uploadedByName,
-      uploadedAt: r.uploadedAt
-        ? r.uploadedAt instanceof Date
-          ? r.uploadedAt.toISOString()
-          : new Date(r.uploadedAt).toISOString()
-        : new Date().toISOString(),
-      summary: r.summary,
-      folderId: r.folderId,
-      fileSize: r.fileSize,
-    }));
-
-    if (reports.length === 0 && doc.report?.fileId) {
-      reports = [
-        {
-          fileId: doc.report.fileId,
-          filename: doc.report.filename,
-          webViewLink: doc.report.webViewLink,
-          uploadedBy: doc.report.uploadedBy?.toString() || '',
-          uploadedByName: doc.report.uploadedByName,
-          uploadedAt: doc.report.uploadedAt
-            ? doc.report.uploadedAt.toISOString()
-            : new Date().toISOString(),
-          summary: doc.report.summary,
-          folderId: (doc.report as any).folderId,
-          fileSize: (doc.report as any).fileSize,
-        },
-      ];
-    }
-
-    const latestReport =
-      reports.length > 0 ? reports[reports.length - 1] : undefined;
-
-    return {
-      id: doc._id.toString(),
-      title: doc.title,
-      activityType: doc.activityType,
-      startDate: doc.startDate.toISOString(),
-      endDate: doc.endDate.toISOString(),
-      townId: townObj ? townObj._id.toString() : doc.townId?.toString() || '',
-      town: townObj
-        ? {
-            id: townObj._id.toString(),
-            name: townObj.name,
-            code: townObj.code,
-            activePcCount: 0,
-          }
-        : undefined,
-      locationVenue: doc.locationVenue,
-      notes: doc.notes,
-      hostTownId: hostTownObj
-        ? hostTownObj._id.toString()
-        : doc.hostTownId?.toString() || '',
-      hostTown: hostTownObj
-        ? {
-            id: hostTownObj._id.toString(),
-            name: hostTownObj.name,
-            code: hostTownObj.code,
-            activePcCount: 0,
-          }
-        : undefined,
-      includedTownIds,
-      includedTowns: includedTowns.length > 0 ? includedTowns : undefined,
-      status:
-        doc.status === ActivityStatus.CANCELLED
-          ? ActivityStatus.CANCELLED
-          : this.determineStatus(doc.startDate, doc.endDate),
-      changeHistory,
-      attendanceCount: attendanceCounts || { members: 0, guests: 0, total: 0 },
-      isAttendanceLocked: Boolean(doc.isAttendanceLocked),
-      attendanceLockedAt: doc.attendanceLockedAt?.toISOString(),
-      attendanceLockedBy: doc.attendanceLockedBy?.toString(),
-      attendanceLockedByName: doc.attendanceLockedByName,
-      report: latestReport,
-      reports,
-      remindersSent: doc.remindersSent || [],
-      createdBy: doc.createdBy?.toString() || '',
-      createdAt: (doc as any).createdAt
-        ? (doc as any).createdAt.toISOString()
-        : new Date().toISOString(),
-      updatedAt: (doc as any).updatedAt
-        ? (doc as any).updatedAt.toISOString()
-        : new Date().toISOString(),
-    };
-  }
-  /**
-   * Validate that activity startDate complies with date boundaries:
-   * - Cannot be for a month that has passed.
-   * - If it is a new month, it cannot be for more than two weeks back into the previous month.
-   */
-  public validateActivityDate(startDate: Date): void {
-    const now = new Date();
-    if (startDate.getUTCFullYear() < 2026) {
-      throw new BadRequestAppException(ErrorCode.ACTIVITY_MIN_YEAR, {
-        minYear: 2026,
-      });
-    }
-
-    const currentMonthStart = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      1,
-      0,
-      0,
-      0,
-      0,
-    );
-
-    if (startDate < currentMonthStart) {
-      const twoWeeksAgo = DateUtil.subtractDays(
-        now,
-        ACTIVITY_RULES.ATTENDANCE_LOOKBACK_DAYS,
-      );
-      const monthsDiff =
-        (now.getFullYear() - startDate.getFullYear()) * 12 +
-        (now.getMonth() - startDate.getMonth());
-
-      if (monthsDiff !== 1 || startDate < twoWeeksAgo) {
-        throw new BadRequestAppException(ErrorCode.ACTIVITY_INVALID_DATE, {
-          message:
-            'Activities cannot be scheduled for past months, except within the 14-day grace window into the previous month.',
-        });
-      }
-    }
-  }
-  /**
    * Create a new community activity
    */
   async create(
@@ -331,7 +69,7 @@ export class ActivityCommandService {
     currentUser: IAuthUser,
   ): Promise<OperationResult<IActivity>> {
     const startDate = new Date(dto.startDate);
-    this.validateActivityDate(startDate);
+    this.activityHelper.validateActivityDate(startDate);
 
     const endDate = dto.endDate
       ? new Date(dto.endDate)
@@ -373,7 +111,7 @@ export class ActivityCommandService {
       hostTownId = townId;
     }
 
-    const status = this.determineStatus(startDate, endDate);
+    const status = this.activityHelper.determineStatus(startDate, endDate);
 
     const includedTownIds: Types.ObjectId[] = [];
     if (dto.includedTownIds && Array.isArray(dto.includedTownIds)) {
@@ -439,12 +177,22 @@ export class ActivityCommandService {
     dto: UpdateActivityDto,
     currentUser: IAuthUser,
   ): Promise<OperationResult<IActivity>> {
-    const activity = await this.findValidActivityById(id);
+    const activity = await this.verify.require(
+      this.activityModel,
+      { _id: id, isDeleted: false },
+      {
+        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
+        params: { id: id },
+      },
+    );
 
     const effectiveStatus =
       activity.status === ActivityStatus.CANCELLED
         ? ActivityStatus.CANCELLED
-        : this.determineStatus(activity.startDate, activity.endDate);
+        : this.activityHelper.determineStatus(
+            activity.startDate,
+            activity.endDate,
+          );
 
     if (effectiveStatus === ActivityStatus.COMPLETED) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
@@ -464,7 +212,7 @@ export class ActivityCommandService {
     if (dto.startDate) {
       const newStart = new Date(dto.startDate);
       if (activity.startDate.toISOString() !== newStart.toISOString()) {
-        this.validateActivityDate(newStart);
+        this.activityHelper.validateActivityDate(newStart);
         dateChanged = true;
         previousValues.startDate = activity.startDate.toISOString();
         newValues.startDate = newStart.toISOString();
@@ -517,7 +265,7 @@ export class ActivityCommandService {
       }
     } else if (activity.status === ActivityStatus.CANCELLED && dto.status) {
       // Reopen cancelled activity
-      const restoredStatus = this.determineStatus(
+      const restoredStatus = this.activityHelper.determineStatus(
         activity.startDate,
         activity.endDate,
       );
@@ -526,7 +274,7 @@ export class ActivityCommandService {
       newValues.status = restoredStatus;
       activity.status = restoredStatus;
     } else if (activity.status !== ActivityStatus.CANCELLED) {
-      const computedStatus = this.determineStatus(
+      const computedStatus = this.activityHelper.determineStatus(
         activity.startDate,
         activity.endDate,
       );
@@ -762,7 +510,14 @@ export class ActivityCommandService {
     id: string,
     currentUser: IAuthUser,
   ): Promise<OperationResult<{ success: boolean }>> {
-    const activity = await this.findValidActivityById(id);
+    const activity = await this.verify.require(
+      this.activityModel,
+      { _id: id, isDeleted: false },
+      {
+        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
+        params: { id: id },
+      },
+    );
 
     activity.isDeleted = true;
     await activity.save();
@@ -795,6 +550,6 @@ export class ActivityCommandService {
     if (!doc) {
       throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND, { id });
     }
-    return this.mapActivity(doc);
+    return this.activityHelper.mapActivity(doc);
   }
 }

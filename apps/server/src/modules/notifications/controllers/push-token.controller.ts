@@ -12,7 +12,7 @@ import { CurrentUser } from '../../../core/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../../../core/guards/jwt-auth.guard';
 import { NotificationsService } from '../notifications.service';
 
-@ApiTags('Notifications')
+@ApiTags('Push Notifications')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('notifications')
