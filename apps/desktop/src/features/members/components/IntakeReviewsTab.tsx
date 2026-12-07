@@ -17,7 +17,7 @@ import { useMemo, useState } from 'react';
 import emptyIntakeSvg from '../../../assets/illustrations/empty-intake.svg';
 import { EmptyState } from '../../../components';
 import { SortOrder } from '../../../constants/enums';
-import { useFilterState } from '../../../shared/filtering';
+import { matchesSearch, useFilterState } from '../../../shared/filtering';
 import { EditApproveIntakeModal } from './EditApproveIntakeModal';
 import { IntakeFilterToolbar } from './intake-reviews/IntakeFilterToolbar';
 import { IntakeHeroCard } from './intake-reviews/IntakeHeroCard';
@@ -78,9 +78,9 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       result = result.filter((m) => {
-        const nameMatch = m.fullName.toLowerCase().includes(q);
-        const phoneMatch = m.phoneNumber?.toLowerCase().includes(q);
-        const noteMatch = m.intakeNote?.toLowerCase().includes(q);
+        const nameMatch = matchesSearch(m.fullName, q);
+        const phoneMatch = matchesSearch(m.phoneNumber, q);
+        const noteMatch = matchesSearch(m.intakeNote, q);
         return nameMatch || phoneMatch || noteMatch;
       });
     }

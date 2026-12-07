@@ -18,7 +18,7 @@ import {
   TableGridViewMode,
   ViewMode,
 } from '../../constants/enums';
-import { useFilterState } from '../../shared/filtering';
+import { matchesSearch, useFilterState } from '../../shared/filtering';
 import {
   DeleteMemberDialog,
   EditMemberModal,
@@ -150,20 +150,19 @@ export const TransfersFeature: React.FC = () => {
 
       // 3. Search query
       if (search.trim()) {
-        const query = search.toLowerCase();
-        const matchesName = t.memberName.toLowerCase().includes(query);
-        const matchesAuthor = t.transferredBy.toLowerCase().includes(query);
-        const matchesReason = t.reason?.toLowerCase().includes(query) ?? false;
-        const matchesPhone = t.memberPhone.includes(query);
-        const fromName = townsMap.get(t.fromTownId)?.name.toLowerCase() || '';
-        const toName = townsMap.get(t.toTownId)?.name.toLowerCase() || '';
+        const matchesName = matchesSearch(t.memberName, search);
+        const matchesAuthor = matchesSearch(t.transferredBy, search);
+        const matchesReason = matchesSearch(t.reason, search);
+        const matchesPhone = matchesSearch(t.memberPhone, search);
+        const fromName = townsMap.get(t.fromTownId)?.name;
+        const toName = townsMap.get(t.toTownId)?.name;
         if (
           !matchesName &&
           !matchesAuthor &&
           !matchesReason &&
           !matchesPhone &&
-          !fromName.includes(query) &&
-          !toName.includes(query)
+          !matchesSearch(fromName, search) &&
+          !matchesSearch(toName, search)
         ) {
           return false;
         }
