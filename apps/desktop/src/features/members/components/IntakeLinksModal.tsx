@@ -24,6 +24,7 @@ import type React from 'react';
 import { useState } from 'react';
 import emptyLinksSvg from '../../../assets/illustrations/empty-links.svg';
 import { EmptyState } from '../../../components';
+import { SegmentedTabs } from '../../../components/SegmentedTabs';
 import { desktopConfig } from '../../../config';
 
 interface IntakeLinksModalProps {
@@ -221,43 +222,38 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
 
         {/* Centralized & Redesigned Tab Switcher */}
         <div className="px-6 py-2.5 flex items-center justify-center border-b border-surface-container bg-[#fdfbf9] shrink-0">
-          <div className="inline-flex items-center p-1 bg-surface-container-low rounded-lg border border-surface-container-highest/80">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('create');
-                setCreatedSuccessLink(null);
-              }}
-              className={`flex items-center gap-2 px-4 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'create'
-                  ? 'bg-white text-primary-container shadow-xs'
-                  : 'text-outline hover:text-on-surface-variant'
-              }`}
-            >
-              <Plus size={14} weight="bold" />
-              <span>
-                {t('members:intakeLinks.tabGenerate', 'Create New Link')}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('list')}
-              className={`flex items-center gap-2 px-4 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'list'
-                  ? 'bg-white text-primary-container shadow-xs'
-                  : 'text-outline hover:text-on-surface-variant'
-              }`}
-            >
-              <ShareNetwork size={14} weight="bold" />
-              <span>
-                {t('members:intakeLinks.tabActiveLinks', {
+          <SegmentedTabs
+            tabs={[
+              {
+                id: 'create',
+                label: t('members:intakeLinks.tabGenerate', 'Create New Link'),
+                icon: Plus,
+                iconSize: 14,
+                activeIconWeight: 'bold',
+                inactiveIconWeight: 'bold',
+              },
+              {
+                id: 'list',
+                label: t('members:intakeLinks.tabActiveLinks', {
                   count: links.length,
                   defaultValue: `Active & Past Links (${links.length})`,
-                })}
-              </span>
-            </button>
-          </div>
+                }),
+                icon: ShareNetwork,
+                iconSize: 14,
+                activeIconWeight: 'bold',
+                inactiveIconWeight: 'bold',
+              },
+            ]}
+            activeId={activeTab}
+            onChange={(id) => {
+              setActiveTab(id);
+              if (id === 'create') setCreatedSuccessLink(null);
+            }}
+            size="md"
+            containerClassName="inline-flex items-center border-surface-container-highest/80 p-1 rounded-lg"
+            activeClassName="bg-white text-primary-container shadow-xs"
+            inactiveClassName="text-outline hover:text-on-surface-variant"
+          />
         </div>
 
         {/* Modal Body */}

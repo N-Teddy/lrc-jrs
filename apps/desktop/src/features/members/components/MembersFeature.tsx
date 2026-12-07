@@ -19,6 +19,7 @@ import type {
 import { ShieldCheck, UserCheck, Users } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useState } from 'react';
+import { SegmentedTabs } from '../../../components/SegmentedTabs';
 import {
   MemberDetailTab,
   MemberSubTab,
@@ -209,76 +210,40 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
             </div>
 
             {/* Subtab Switcher */}
-            <div className="flex items-center gap-1.5 p-1 rounded-lg bg-surface-container-low border border-surface-container-highest self-start sm:self-auto shadow-2xs flex-wrap">
-              <button
-                type="button"
-                onClick={() => setActiveSubTab(MemberSubTab.Directory)}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                  activeSubTab === MemberSubTab.Directory
-                    ? 'bg-white text-primary-container shadow-xs border border-surface-container-highest'
-                    : 'text-outline hover:text-on-surface-variant hover:bg-surface-container border border-transparent'
-                }`}
-              >
-                <Users
-                  size={16}
-                  weight={
-                    activeSubTab === MemberSubTab.Directory ? 'fill' : 'regular'
-                  }
-                />
-                <span>{t('members:directory', 'Community Directory')}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveSubTab(MemberSubTab.Access)}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                  activeSubTab === MemberSubTab.Access
-                    ? 'bg-white text-primary-container shadow-xs border border-surface-container-highest'
-                    : 'text-outline hover:text-on-surface-variant hover:bg-surface-container border border-transparent'
-                }`}
-              >
-                <ShieldCheck
-                  size={16}
-                  weight={
-                    activeSubTab === MemberSubTab.Access ? 'fill' : 'regular'
-                  }
-                />
-                <span>
-                  {t('members:accessAndAccounts', 'Access & Accounts')}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveSubTab(MemberSubTab.Reviews)}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
-                  activeSubTab === MemberSubTab.Reviews
-                    ? 'bg-white text-primary-container shadow-xs border border-surface-container-highest'
-                    : 'text-outline hover:text-on-surface-variant hover:bg-surface-container border border-transparent'
-                }`}
-              >
-                <UserCheck
-                  size={16}
-                  weight={
-                    activeSubTab === MemberSubTab.Reviews ? 'fill' : 'regular'
-                  }
-                />
-                <span>
-                  {t('members:intakeRegistrationReview', 'Member Self-Entries')}
-                </span>
-                {pendingReviews.length > 0 && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                      activeSubTab === MemberSubTab.Reviews
-                        ? 'bg-primary-container text-white'
-                        : 'bg-error-container text-error'
-                    }`}
-                  >
-                    {pendingReviews.length}
-                  </span>
-                )}
-              </button>
-            </div>
+            <SegmentedTabs
+              tabs={[
+                {
+                  id: MemberSubTab.Directory,
+                  label: t('members:directory', 'Community Directory'),
+                  icon: Users,
+                },
+                {
+                  id: MemberSubTab.Access,
+                  label: t('members:accessAndAccounts', 'Access & Accounts'),
+                  icon: ShieldCheck,
+                },
+                {
+                  id: MemberSubTab.Reviews,
+                  label: t(
+                    'members:intakeRegistrationReview',
+                    'Member Self-Entries',
+                  ),
+                  icon: UserCheck,
+                  badge:
+                    pendingReviews.length > 0
+                      ? {
+                          content: pendingReviews.length,
+                          activeClassName: 'bg-primary-container text-white',
+                          inactiveClassName: 'bg-error-container text-error',
+                        }
+                      : undefined,
+                },
+              ]}
+              activeId={activeSubTab}
+              onChange={setActiveSubTab}
+              size="sm"
+              containerClassName="border-surface-container-highest p-1 rounded-lg self-start sm:self-auto shadow-2xs flex-wrap"
+            />
           </div>
 
           {activeSubTab === MemberSubTab.Directory ? (
