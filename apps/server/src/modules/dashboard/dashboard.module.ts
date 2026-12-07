@@ -12,7 +12,7 @@ import {
 } from '../../database/schemas';
 import { UsersModule } from '../users/users.module';
 import { DashboardController } from './dashboard.controller';
-import { DashboardService } from './dashboard.service';
+import { DashboardService } from './services/dashboard.service';
 import { DashboardTransferService } from './services/dashboard-transfer.service';
 
 @Module({

@@ -12,7 +12,7 @@ import { JwtAuthGuard } from '../../../core/guards/jwt-auth.guard';
 import { ChangePasswordDto } from '../dto/change-password.dto';
 import { PasswordManagementService } from '../services/password-management.service';
 
-@ApiTags('Auth')
+@ApiTags('Auth Password Management')
 @Controller('auth')
 export class PasswordManagementController {
   constructor(

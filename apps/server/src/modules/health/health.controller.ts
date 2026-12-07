@@ -16,8 +16,8 @@ export class HealthController {
   ) {}
 
   @Public()
-  @Get(['/', 'api'])
-  @Head(['/', 'api'])
+  @Get('/')
+  @Head('/')
   @ApiOperation({ summary: 'Liveness status and API version info' })
   status(): {
     status: string;
@@ -36,8 +36,8 @@ export class HealthController {
   }
 
   @Public()
-  @Get(['health', 'api/health'])
-  @Head(['health', 'api/health'])
+  @Get('health')
+  @Head('health')
   @HealthCheck()
   @ApiOperation({
     summary: 'Health check and API / Database connectivity status via Terminus',
@@ -47,7 +47,7 @@ export class HealthController {
   }
 
   @Public()
-  @Get(['health/test-sentry', 'test-sentry'])
+  @Get('test-sentry')
   @ApiOperation({
     summary:
       'Diagnostic endpoint to trigger a simulated backend error for Sentry verification',

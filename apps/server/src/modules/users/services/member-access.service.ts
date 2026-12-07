@@ -1,26 +1,20 @@
 import {
   AUTH_LIFETIMES,
-  calculateAge,
   DateUtil,
   ErrorCode,
   type IAuthUser,
   type IUser,
-  isJrAgeEligible,
   type OperationResult,
   operationResult,
-  PaginationUtil,
   SuccessCode,
-  UserRole,
 } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
-import { type Model, Types } from 'mongoose';
+import { type Model } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
-import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
-import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import { UserMapperUtil } from '../../../core/utils/user-mapper.util';
 import {
   AccountStatus,
@@ -36,23 +30,10 @@ import type {
   UserAccessGrantedEvent,
   UserAccessRevokedEvent,
   UserCredentialsIssuedEvent,
-  UserMemberDeletedEvent,
-  UserMemberRegisteredEvent,
-  UserMemberTransferredEvent,
-  UserMemberUpdatedEvent,
-  UserPcAppointedEvent,
-  UserRoleChangedEvent,
   UserTownScopeUpdatedEvent,
 } from '../../notifications/events/user.events';
 import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';
-import type {
-  ChangeTownPcDto,
-  CreateMemberDto,
-  MemberQueryDto,
-  TransferTownDto,
-  UpdateAccessDto,
-  UpdateMemberDto,
-} from '../dto';
+import type { UpdateAccessDto } from '../dto';
 
 @Injectable()
 export class MemberAccessService {
@@ -60,10 +41,7 @@ export class MemberAccessService {
 
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
-    @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
-    private readonly mediaService: MediaService,
     private readonly eventEmitter: EventEmitter2,
-    private readonly whatsAppContacts: WhatsAppContactVerifierService,
     private readonly verify: VerificationService,
   ) {
     void InjectModel;
@@ -225,11 +203,4 @@ export class MemberAccessService {
       locale: language,
     } satisfies UserCredentialsIssuedEvent);
   }
-
-  /**
-   * Transitions PC (Program Coordinator) leadership in a town.
-   * Can replace an outgoing PC by either:
-   * 1. Demoting them to a regular member (keeping member app access)
-   * 2. Revoking their account access completely
-   */
 }

@@ -11,7 +11,7 @@ import { Authorize } from '../../core/decorators/authorize.decorator';
 import { CurrentUser } from '../../core/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
 import { RolesGuard } from '../../core/guards/roles.guard';
-import { DashboardService } from './dashboard.service';
+import { DashboardService } from './services/dashboard.service';
 
 @ApiTags('Dashboard')
 @ApiBearerAuth()

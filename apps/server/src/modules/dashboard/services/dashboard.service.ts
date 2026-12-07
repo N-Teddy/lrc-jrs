@@ -16,7 +16,7 @@ import {
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
-import { QueryFilterUtil } from '../../core/utils/query-filter.util';
+import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   Activity,
   type ActivityDocument,
@@ -27,10 +27,10 @@ import {
   type TownDocument,
   User,
   type UserDocument,
-} from '../../database/schemas';
-import { VerificationService } from '../../shared/verification.service';
-import { BirthdayReminderService } from '../users/birthday-reminder.service';
-import { DashboardTransferService } from './services/dashboard-transfer.service';
+} from '../../../database/schemas';
+import { VerificationService } from '../../../shared/verification.service';
+import { BirthdayReminderService } from '../../users/services/birthday-reminder.service';
+import { DashboardTransferService } from './dashboard-transfer.service';
 
 export interface DashboardQueryParams {
   townId?: string;

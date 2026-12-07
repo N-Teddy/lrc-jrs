@@ -3,19 +3,18 @@ import {
   DateUtil,
   type IUpcomingBirthday,
   SCHEDULES,
-  UserRole,
 } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { Cron } from '@nestjs/schedule';
 import { type Model, Types } from 'mongoose';
-import { User, type UserDocument } from '../../database/schemas';
-import { AppEvent } from '../notifications/events/app.events';
+import { User, type UserDocument } from '../../../database/schemas';
+import { AppEvent } from '../../notifications/events/app.events';
 import type {
   BirthdayTodayEvent,
   BirthdayUpcomingEvent,
-} from '../notifications/events/intake.events';
+} from '../../notifications/events/intake.events';
 
 @Injectable()
 export class BirthdayReminderService {

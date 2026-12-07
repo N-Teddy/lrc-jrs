@@ -8,7 +8,6 @@ import {
   isJrAgeEligible,
   type OperationResult,
   operationResult,
-  PaginationUtil,
   SuccessCode,
   UserRole,
 } from '@jrs/shared';
@@ -20,7 +19,6 @@ import { type Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
-import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import { UserMapperUtil } from '../../../core/utils/user-mapper.util';
 import {
   AccountStatus,
@@ -33,26 +31,13 @@ import { MediaService } from '../../../services/media.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
-  UserAccessGrantedEvent,
-  UserAccessRevokedEvent,
   UserCredentialsIssuedEvent,
   UserMemberDeletedEvent,
   UserMemberRegisteredEvent,
-  UserMemberTransferredEvent,
   UserMemberUpdatedEvent,
-  UserPcAppointedEvent,
-  UserRoleChangedEvent,
-  UserTownScopeUpdatedEvent,
 } from '../../notifications/events/user.events';
 import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';
-import type {
-  ChangeTownPcDto,
-  CreateMemberDto,
-  MemberQueryDto,
-  TransferTownDto,
-  UpdateAccessDto,
-  UpdateMemberDto,
-} from '../dto';
+import type { CreateMemberDto, UpdateMemberDto } from '../dto';
 
 @Injectable()
 export class MemberCommandService {

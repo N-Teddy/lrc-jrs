@@ -11,7 +11,7 @@ import { CurrentUser } from '../../../core/decorators/current-user.decorator';
 import { ChangeTownPcDto } from '../dto';
 import { TownLeadershipService } from '../services/town-leadership.service';
 
-@ApiTags('Members & Users')
+@ApiTags('Members & Users Leadership')
 @ApiBearerAuth()
 @Controller('users')
 export class TownLeadershipController {

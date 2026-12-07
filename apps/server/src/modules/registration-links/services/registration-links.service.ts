@@ -75,6 +75,7 @@ export class RegistrationLinksService {
         ? dto.homeTownId
         : currentUser.homeTownId;
 
+    //TODO USE THE REQUIREBYID FROM THE VERIFICATION SERVICE
     if (!targetTownId) {
       throw new BadRequestAppException(ErrorCode.INTAKE_TARGET_TOWN_REQUIRED);
     }
@@ -260,12 +261,6 @@ export class RegistrationLinksService {
   }
 
   /**
-   * Public info query to validate token and return presentation metadata
-   */
-  /**
-   * Public submission of member registration through the link
-   */
-  /**
    * Retrieves all members awaiting review for a given town or leader
    */
   async getPendingReviewMembers(
@@ -400,7 +395,6 @@ export class RegistrationLinksService {
       await member.save();
       await member.populate('homeTownId');
 
-      const townName = (member.homeTownId as any)?.name || 'Town';
       const townIdStr =
         (member.homeTownId as any)?._id?.toString() ||
         member.homeTownId?.toString() ||
@@ -432,7 +426,6 @@ export class RegistrationLinksService {
 
       await member.save();
 
-      const townName = (member.homeTownId as any)?.name || 'Town';
       const townIdStr =
         (member.homeTownId as any)?._id?.toString() ||
         member.homeTownId?.toString() ||

@@ -52,7 +52,7 @@ async function bootstrap() {
 
   // Set global API prefix (exclude root and health endpoints for probes)
   app.setGlobalPrefix(apiPrefix, {
-    exclude: ['/', 'api', 'health', 'api/health'],
+    exclude: ['/', 'api', 'health'],
   });
 
   // Global strict DTO Validation Pipe
