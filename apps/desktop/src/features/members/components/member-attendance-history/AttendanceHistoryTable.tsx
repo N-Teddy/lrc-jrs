@@ -43,7 +43,10 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
       <div className="px-6 py-4 border-b border-surface-container-highest flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-bold text-on-surface">
-            Gathering Attendance Records
+            {t(
+              'members:attendance.historyTitle',
+              'Gathering Attendance Records',
+            )}
           </h3>
           <span className="px-2 py-0.5 rounded-sm bg-surface-container-low text-outline text-xs font-bold font-mono">
             {filteredItems.length} of {totalRecords}
@@ -52,7 +55,12 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
 
         {selectedHubFilter && (
           <div className="flex items-center gap-1.5 text-xs text-outline">
-            <span>Filtered by visited hub:</span>
+            <span>
+              {t(
+                'members:attendance.filteredByHub',
+                'Filtered by visited hub:',
+              )}
+            </span>
             <span className="font-bold text-primary-container font-mono">
               {selectedHubFilter}
             </span>
@@ -61,7 +69,7 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
               onClick={onClearHubFilter}
               className="text-error hover:underline cursor-pointer"
             >
-              (Clear)
+              {t('common:clear', '(Clear)')}
             </button>
           </div>
         )}
@@ -112,11 +120,21 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-surface-container-low/70 text-outline font-bold uppercase tracking-wider text-[11px] border-b border-surface-container-highest">
-                <th className="py-3.5 px-6">Date & Schedule</th>
-                <th className="py-3.5 px-6">Gathering / Activity</th>
-                <th className="py-3.5 px-6">Location & Hub</th>
-                <th className="py-3.5 px-6">Check-In Time</th>
-                <th className="py-3.5 px-6 text-right">Attendance Status</th>
+                <th className="py-3.5 px-6">
+                  {t('members:attendance.colDate', 'Date & Schedule')}
+                </th>
+                <th className="py-3.5 px-6">
+                  {t('members:attendance.colActivity', 'Gathering / Activity')}
+                </th>
+                <th className="py-3.5 px-6">
+                  {t('members:attendance.colLocation', 'Location & Hub')}
+                </th>
+                <th className="py-3.5 px-6">
+                  {t('members:attendance.colCheckIn', 'Check-In Time')}
+                </th>
+                <th className="py-3.5 px-6 text-right">
+                  {t('members:attendance.colStatus', 'Attendance Status')}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-container">
@@ -202,7 +220,10 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
                           </span>
                           {item.isExternal && (
                             <span className="px-1.5 py-0.5 rounded-sm bg-peach-container text-on-peach-container text-[9px] font-bold uppercase tracking-wider">
-                              External Hub
+                              {t(
+                                'members:attendance.externalHub',
+                                'External Hub',
+                              )}
                             </span>
                           )}
                         </div>

@@ -46,7 +46,10 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
             )}
           </span>
           <span className="text-[10px] text-outline">
-            Automatically deactivates after expiration
+            {t(
+              'members:intakeLinks.autoDeactivate',
+              'Automatically deactivates after expiration',
+            )}
           </span>
         </div>
 
@@ -105,7 +108,7 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
                 <span className="text-[10px] text-outline">{preset.desc}</span>
                 {preset.recommended && (
                   <span className="absolute -top-2 -right-1 px-1.5 py-0.2 rounded-sm text-[9px] font-bold bg-primary-container text-white shadow-2xs">
-                    Rec
+                    {t('members:intakeLinks.recommended', 'Rec')}
                   </span>
                 )}
               </button>

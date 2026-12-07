@@ -136,5 +136,7 @@
   "accessRevokedBroadcastTitle": "Accès au compte révoqué",
   "accessRevokedBroadcastBody": "L'accès au compte de {{name}} a été suspendu.",
   "viewNotifications": "Voir les notifications",
-  "closeNotifications": "Fermer les notifications"
+  "closeNotifications": "Fermer les notifications",
+  "filterCategory": "Catégorie :",
+  "refresh": "Actualiser les notifications"
 }

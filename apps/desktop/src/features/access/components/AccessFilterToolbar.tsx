@@ -119,7 +119,7 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
             className="h-10 px-4 rounded-md bg-surface-container-low hover:bg-on-primary-container border border-peach-container text-primary-container text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <Crown size={16} weight="bold" />
-            <span>Change Town PC</span>
+            <span>{t('access:changeTownPc', 'Change Town PC')}</span>
           </button>
         )}
 

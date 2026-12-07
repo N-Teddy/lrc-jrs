@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { IActivity } from '@jrs/shared';
 import { Lock, LockOpen, X } from '@phosphor-icons/react';
 import type React from 'react';
@@ -11,6 +12,7 @@ interface LockModalsProps {
 }
 
 export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
+  const { t } = useTranslation('activities');
   const {
     isLockModalOpen,
     setIsLockModalOpen,
@@ -38,7 +40,10 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-on-surface">
-                    Finalize & Lock Attendance
+                    {t(
+                      'activities:roster.finalizeTitle',
+                      'Finalize & Lock Attendance',
+                    )}
                   </h3>
                   <p className="text-xs text-outline truncate max-w-xs">
                     {activity.title}
@@ -56,10 +61,15 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
 
             <div className="p-6 flex flex-col gap-4">
               <p className="text-xs text-on-surface-variant leading-relaxed">
-                Are you sure you want to finalize and seal attendance for this
-                activity? Once locked, check-in records are preserved and cannot
-                be altered without an
-                <strong className="text-on-surface"> AP</strong> override.
+                {t(
+                  'activities:roster.lockConfirmDesc',
+                  'Are you sure you want to finalize and seal attendance for this activity? Once locked, check-in records are preserved and cannot be altered without an',
+                )}
+                <strong className="text-on-surface">
+                  {' '}
+                  {t('activities:roster.apOverride', 'AP')}
+                </strong>{' '}
+                {t('activities:roster.lockConfirmSuffix', 'override.')}
               </p>
 
               <div className="flex flex-col gap-1.5">
@@ -67,14 +77,20 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                   htmlFor="lock-notes-input"
                   className="text-xs font-bold text-on-surface"
                 >
-                  Closing Notes or Summary (Optional)
+                  {t(
+                    'activities:roster.closingNotes',
+                    'Closing Notes or Summary (Optional)',
+                  )}
                 </label>
                 <input
                   id="lock-notes-input"
                   type="text"
                   value={lockReason}
                   onChange={(e) => setLockReason(e.target.value)}
-                  placeholder="e.g. Roll call finalized by coordinator"
+                  placeholder={t(
+                    'activities:roster.notesPlaceholder',
+                    'e.g. Roll call finalized by coordinator',
+                  )}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low/60 border border-surface-container-highest text-xs text-on-surface focus:outline-none focus:border-primary-container"
                 />
               </div>
@@ -85,7 +101,7 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                   onClick={() => setIsLockModalOpen(false)}
                   className="px-4 py-2 rounded-xl bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
                 >
-                  Cancel
+                  {t('common:cancel', 'Cancel')}
                 </button>
                 <button
                   type="button"
@@ -114,10 +130,13 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-on-surface">
-                    AP Attendance Unlock
+                    {t('activities:roster.unlockTitle', 'AP Attendance Unlock')}
                   </h3>
                   <p className="text-xs text-outline truncate max-w-xs">
-                    Administrative Override
+                    {t(
+                      'activities:roster.overrideBadge',
+                      'Administrative Override',
+                    )}
                   </p>
                 </div>
               </div>
@@ -132,9 +151,10 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
 
             <div className="p-6 flex flex-col gap-4">
               <p className="text-xs text-on-surface-variant leading-relaxed">
-                Unlocking will reopen roll call for coordinator editing. An
-                administrative audit record will be permanently logged with your
-                AP credentials.
+                {t(
+                  'activities:roster.unlockDesc',
+                  'Unlocking will reopen roll call for coordinator editing. An administrative audit record will be permanently logged with your AP credentials.',
+                )}
               </p>
 
               <div className="flex flex-col gap-1.5">
@@ -150,7 +170,10 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                   rows={3}
                   value={unlockReason}
                   onChange={(e) => setUnlockReason(e.target.value)}
-                  placeholder="Provide detailed justification (e.g. Correcting late attendance recorded in error)..."
+                  placeholder={t(
+                    'activities:roster.justificationPlaceholder',
+                    'Provide detailed justification (e.g. Correcting late attendance recorded in error)...',
+                  )}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low/60 border border-surface-container-highest text-xs text-on-surface focus:outline-none focus:border-primary-container resize-none"
                 />
               </div>
@@ -161,7 +184,7 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                   onClick={() => setIsUnlockModalOpen(false)}
                   className="px-4 py-2 rounded-xl bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
                 >
-                  Cancel
+                  {t('common:cancel', 'Cancel')}
                 </button>
                 <button
                   type="button"

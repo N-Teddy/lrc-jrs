@@ -56,7 +56,10 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({ roster }) => {
               required
               value={guestName}
               onChange={(e) => setGuestName(e.target.value)}
-              placeholder="e.g. Marie Claire Fotso"
+              placeholder={t(
+                'activities:roster.guestNamePlaceholder',
+                'e.g. Marie Claire Fotso',
+              )}
               className="w-full h-10 px-3.5 bg-surface-container-low focus:bg-white text-xs rounded-lg border border-surface-container-highest focus:border-primary-container outline-none"
             />
           </div>
@@ -84,7 +87,10 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({ roster }) => {
                 type="tel"
                 value={guestPhone}
                 onChange={handleGuestPhoneChange}
-                placeholder="6xx xx xx xx"
+                placeholder={t(
+                  'activities:roster.guestPhonePlaceholder',
+                  '6xx xx xx xx',
+                )}
                 maxLength={14}
                 className="flex-1 h-full px-3 text-xs text-on-surface outline-none bg-transparent font-mono"
               />
@@ -103,7 +109,10 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({ roster }) => {
               rows={2}
               value={guestNotes}
               onChange={(e) => setGuestNotes(e.target.value)}
-              placeholder="Invited by, visitor background..."
+              placeholder={t(
+                'activities:roster.guestNotesPlaceholder',
+                'Invited by, visitor background...',
+              )}
               className="w-full p-3 bg-surface-container-low focus:bg-white text-xs rounded-lg border border-surface-container-highest focus:border-primary-container outline-none resize-none"
             />
           </div>

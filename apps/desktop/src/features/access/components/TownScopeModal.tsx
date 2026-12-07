@@ -175,7 +175,10 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
         <div className="flex flex-col gap-2">
           <span className="text-[11px] font-bold text-outline uppercase tracking-wider flex items-center gap-1.5">
             <ShieldCheck size={14} className="text-brand-secondary" />
-            Assigned Base Jurisdiction (Protected)
+            {t(
+              'access:scopes.baseJurisdiction',
+              'Assigned Base Jurisdiction (Protected)',
+            )}
           </span>
 
           {homeTown ? (
@@ -183,7 +186,10 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
               <div className="flex items-center gap-3 min-w-0">
                 <div
                   className="w-5 h-5 rounded-md bg-brand-secondary text-white flex items-center justify-center shrink-0 cursor-not-allowed shadow-2xs"
-                  title="Permanent primary assignment - protected against removal"
+                  title={t(
+                    'access:scopes.primaryProtectedTitle',
+                    'Permanent primary assignment - protected against removal',
+                  )}
                 >
                   <Check size={12} weight="bold" />
                 </div>
@@ -193,14 +199,19 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
                     <Lock size={12} className="text-brand-secondary" />
                   </div>
                   <div className="text-[11px] text-brand-secondary">
-                    Primary assigned hub • Full member permissions • Protected
-                    against accidental removal
+                    {t(
+                      'access:scopes.primaryDesc',
+                      'Primary assigned hub • Full member permissions • Protected against accidental removal',
+                    )}
                   </div>
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-brand-secondary-subtle text-success-text border border-secondary-container">
-                  Primary Base (Locked)
+                  {t(
+                    'access:scopes.primaryBaseLocked',
+                    'Primary Base (Locked)',
+                  )}
                 </span>
                 <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold bg-white text-on-surface-variant border border-secondary-container">
                   {homeTown.code}
@@ -209,7 +220,10 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
             </div>
           ) : (
             <div className="p-3 rounded-lg border border-surface-container-highest bg-surface-container-low text-xs text-outline">
-              No base town assigned to this user profile.
+              {t(
+                'access:scopes.noBaseTown',
+                'No base town assigned to this user profile.',
+              )}
             </div>
           )}
         </div>
@@ -218,7 +232,10 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-              Additional Cross-Hub Read Scopes
+              {t(
+                'access:scopes.crossHubScopes',
+                'Additional Cross-Hub Read Scopes',
+              )}
             </span>
             {filteredExternalTowns.length > 0 && (
               <button
@@ -229,13 +246,18 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
                 {isAllFilteredSelected ? (
                   <>
                     <Square size={13} />
-                    <span>Deselect All</span>
+                    <span>
+                      {t('access:modals.deselectAll', 'Deselect All')}
+                    </span>
                   </>
                 ) : (
                   <>
                     <CheckSquare size={13} weight="bold" />
                     <span>
-                      Select All Filtered ({filteredExternalTowns.length})
+                      {t('access:scopes.selectAllFiltered', {
+                        count: filteredExternalTowns.length,
+                        defaultValue: 'Select All Filtered ({{count}})',
+                      })}
                     </span>
                   </>
                 )}
@@ -253,7 +275,10 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter external hubs by name or hub code..."
+              placeholder={t(
+                'access:scopes.filterHubs',
+                'Filter external hubs by name or hub code...',
+              )}
               className="w-full pl-8.5 pr-8 py-1.5 rounded-lg bg-surface-container-low focus:bg-white border border-surface-container-highest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 text-xs text-on-surface placeholder:text-outline transition-all"
             />
             {searchQuery && (
@@ -271,11 +296,17 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
           <div className="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1">
             {externalTowns.length === 0 ? (
               <p className="text-xs text-outline py-6 text-center">
-                No other external community hubs registered in the system.
+                {t(
+                  'access:scopes.noExternalHubs',
+                  'No other external community hubs registered in the system.',
+                )}
               </p>
             ) : filteredExternalTowns.length === 0 ? (
               <p className="text-xs text-outline py-6 text-center">
-                No external hubs match "{searchQuery}".
+                {t('access:scopes.noHubMatch', {
+                  search: searchQuery,
+                  defaultValue: 'No external hubs match "{{search}}".',
+                })}
               </p>
             ) : (
               filteredExternalTowns.map((town) => {
@@ -305,8 +336,10 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
                           {town.name}
                         </div>
                         <div className="text-[11px] text-outline">
-                          External Hub Jurisdiction • Read-only activity &
-                          roster audit
+                          {t(
+                            'access:scopeModal.jurisdiction',
+                            'External Hub Jurisdiction • Read-only activity & roster audit',
+                          )}
                         </div>
                       </div>
                     </div>
@@ -324,8 +357,11 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
       {/* Footer */}
       <div className="p-4 bg-surface-container-low border-t border-surface-container-highest flex items-center justify-between shrink-0">
         <span className="text-xs text-outline font-medium">
-          {selectedIds.filter((id) => id !== homeTownId).length} external hub(s)
-          granted read scope
+          {t(
+            'access:scopeModal.scopeGranted',
+            '{{count}} external hub(s) granted read scope',
+            { count: selectedIds.filter((id) => id !== homeTownId).length },
+          )}
         </span>
         <div className="flex items-center gap-2">
           <button

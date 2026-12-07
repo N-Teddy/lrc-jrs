@@ -106,7 +106,7 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
                         type="button"
                         onClick={() => handleOpenCreateFolderModal(sub.id)}
                         className="p-1 rounded text-outline hover:text-primary-container hover:bg-surface-container-low transition-colors cursor-pointer"
-                        title="Add subfolder"
+                        title={t('drive:addSubfolder', 'Add subfolder')}
                       >
                         <FolderPlus size={13} weight="bold" />
                       </button>
@@ -114,7 +114,7 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
                         type="button"
                         onClick={() => handleOpenRenameFolderModal(sub)}
                         className="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
-                        title="Rename folder"
+                        title={t('drive:renameFolder', 'Rename folder')}
                       >
                         <PencilSimple size={13} weight="bold" />
                       </button>
@@ -122,7 +122,7 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
                         type="button"
                         onClick={() => setDeleteFolderTarget(sub)}
                         className="p-1 rounded text-outline hover:text-error hover:bg-[#fff0ed] transition-colors cursor-pointer"
-                        title="Delete folder"
+                        title={t('drive:deleteFolderTitle', 'Delete folder')}
                       >
                         <Trash size={13} weight="bold" />
                       </button>

@@ -11,6 +11,7 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
   explorer,
 }) => {
   const {
+    t,
     uploadFolderOptions,
     isUploadModalOpen,
     setIsUploadModalOpen,
@@ -37,11 +38,13 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-on-surface">
-                    Upload Files to Google Drive
+                    {t('drive:uploadTitle', 'Upload Files to Google Drive')}
                   </h3>
                   <p className="text-[11px] text-outline">
-                    Select destination folder and files to archive into the
-                    community vault.
+                    {t(
+                      'drive:uploadSubtitle',
+                      'Select destination folder and files to archive into the community vault.',
+                    )}
                   </p>
                 </div>
               </div>
@@ -64,14 +67,20 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   htmlFor="upload-folder-destination"
                   className="text-xs font-bold text-on-surface-variant"
                 >
-                  Destination Google Drive Folder
+                  {t(
+                    'drive:destFolderLabel',
+                    'Destination Google Drive Folder',
+                  )}
                 </label>
                 <CustomSelect
                   id="upload-folder-destination"
                   value={uploadFolderId}
                   onChange={(val) => setUploadFolderId(val)}
                   options={uploadFolderOptions}
-                  placeholder="Select destination folder..."
+                  placeholder={t(
+                    'drive:selectDestFolder',
+                    'Select destination folder...',
+                  )}
                   variant="form"
                   size="sm"
                   className="w-full"
@@ -84,7 +93,7 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   htmlFor="upload-file-picker-input"
                   className="text-xs font-bold text-on-surface-variant"
                 >
-                  Files to Upload
+                  {t('drive:filesToUpload', 'Files to Upload')}
                 </label>
                 <input
                   id="upload-file-picker-input"
@@ -106,10 +115,16 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   <CloudArrowUp size={28} className="text-primary-container" />
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-on-surface">
-                      Click to choose files or drag and drop
+                      {t(
+                        'drive:dropzoneHint',
+                        'Click to choose files or drag and drop',
+                      )}
                     </span>
                     <span className="text-[11px] text-outline mt-0.5">
-                      PDF, DOCX, XLSX, Images up to 25MB each
+                      {t(
+                        'drive:dropzoneFormats',
+                        'PDF, DOCX, XLSX, Images up to 25MB each',
+                      )}
                     </span>
                   </div>
                 </div>
@@ -147,13 +162,19 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   htmlFor="upload-summary-input"
                   className="text-xs font-bold text-on-surface-variant"
                 >
-                  Summary / Archival Notes (Optional)
+                  {t(
+                    'drive:summaryLabel',
+                    'Summary / Archival Notes (Optional)',
+                  )}
                 </label>
                 <textarea
                   id="upload-summary-input"
                   value={uploadSummary}
                   onChange={(e) => setUploadSummary(e.target.value)}
-                  placeholder="e.g. Minutes and resolutions from the national leadership retreat..."
+                  placeholder={t(
+                    'drive:summaryPlaceholder',
+                    'e.g. Minutes and resolutions from the national leadership retreat...',
+                  )}
                   rows={2}
                   className="p-2.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface placeholder:text-outline outline-none focus:border-primary-container"
                 />
@@ -165,7 +186,7 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   onClick={() => setIsUploadModalOpen(false)}
                   className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
                 >
-                  Cancel
+                  {t('common:cancel', 'Cancel')}
                 </button>
                 <button
                   type="submit"
@@ -177,7 +198,7 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   ) : (
                     <CloudArrowUp size={15} weight="bold" />
                   )}
-                  <span>Upload Now</span>
+                  <span>{t('drive:uploadNow', 'Upload Now')}</span>
                 </button>
               </div>
             </form>

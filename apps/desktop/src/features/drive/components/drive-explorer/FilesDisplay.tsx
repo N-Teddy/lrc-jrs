@@ -60,7 +60,10 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
             size="lg"
             imageSrc={emptyDriveImg}
             imageAlt="No documents match filters"
-            title="No documents matched your criteria"
+            title={t(
+              'drive:noMatchTitle',
+              'No documents matched your criteria',
+            )}
             description="Try adjusting your search terms or filters."
             primaryAction={{
               label: 'Reset Filters',
@@ -202,7 +205,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                       type="button"
                       onClick={() => handlePreview(report)}
                       className="p-1.5 rounded-md hover:bg-surface-container-low text-outline hover:text-primary-container transition-colors cursor-pointer"
-                      title="Preview document"
+                      title={t('drive:previewDocTitle', 'Preview document')}
                     >
                       <Eye size={16} weight="bold" />
                     </button>
@@ -216,7 +219,10 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                           }
                         }}
                         className="p-1.5 rounded-md hover:bg-surface-container-low text-outline hover:text-primary-container transition-colors cursor-pointer"
-                        title="Open in Google Drive"
+                        title={t(
+                          'drive:openInDriveTitle',
+                          'Open in Google Drive',
+                        )}
                       >
                         <ArrowSquareOut size={16} weight="bold" />
                       </button>
@@ -227,7 +233,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                         type="button"
                         onClick={() => setDeleteFileTarget(report)}
                         className="p-1.5 rounded-md hover:bg-error-container/50 text-outline hover:text-error transition-colors cursor-pointer"
-                        title="Delete document"
+                        title={t('drive:deleteDocTitle', 'Delete document')}
                       >
                         <Trash size={16} weight="bold" />
                       </button>
@@ -244,11 +250,19 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-surface-container-low border-b border-surface-container-highest text-[11px] font-bold text-outline uppercase tracking-wider">
-                <th className="py-3 px-4">Document</th>
-                <th className="py-3 px-3">Location</th>
-                <th className="py-3 px-3">Size</th>
-                <th className="py-3 px-3">Uploaded</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4">
+                  {t('drive:colDocument', 'Document')}
+                </th>
+                <th className="py-3 px-3">
+                  {t('drive:colLocation', 'Location')}
+                </th>
+                <th className="py-3 px-3">{t('drive:colSize', 'Size')}</th>
+                <th className="py-3 px-3">
+                  {t('drive:colUploaded', 'Uploaded')}
+                </th>
+                <th className="py-3 px-4 text-right">
+                  {t('drive:colActions', 'Actions')}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-container text-xs">
@@ -290,7 +304,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
 
                     <td className="py-3 px-3">
                       <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-container-low text-on-surface-variant border border-surface-container-highest truncate inline-block max-w-[140px]">
-                        {folderName || 'Root Vault'}
+                        {folderName || t('drive:rootVault', 'Root Vault')}
                       </span>
                     </td>
 
@@ -310,7 +324,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                           type="button"
                           onClick={() => handlePreview(report)}
                           className="p-1 rounded text-outline hover:text-primary-container"
-                          title="Preview"
+                          title={t('drive:previewTitle', 'Preview')}
                         >
                           <Eye size={15} />
                         </button>
@@ -323,7 +337,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                               }
                             }}
                             className="p-1 rounded text-outline hover:text-primary-container"
-                            title="Open Link"
+                            title={t('drive:openLinkTitle', 'Open Link')}
                           >
                             <ArrowSquareOut size={15} />
                           </button>
@@ -333,7 +347,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                             type="button"
                             onClick={() => setDeleteFileTarget(report)}
                             className="p-1 rounded text-outline hover:text-error"
-                            title="Delete"
+                            title={t('drive:deleteTitle', 'Delete')}
                           >
                             <Trash size={15} />
                           </button>

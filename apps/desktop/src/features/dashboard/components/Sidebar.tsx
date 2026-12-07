@@ -484,7 +484,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {t('common:logOut')}
                   </h3>
                   <p className="text-xs text-outline">
-                    Confirm account session termination
+                    {t(
+                      'common:confirmLogoutDesc',
+                      'Confirm account session termination',
+                    )}
                   </p>
                 </div>
               </div>
@@ -500,8 +503,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {/* Body */}
             <div className="p-6 flex flex-col gap-3">
               <p className="text-xs text-on-surface-variant leading-relaxed">
-                Are you sure you want to log out of your session? You will need
-                your login credentials to sign back in.
+                {t(
+                  'common:logoutConfirmBody',
+                  'Are you sure you want to log out of your session? You will need your login credentials to sign back in.',
+                )}
               </p>
             </div>
 

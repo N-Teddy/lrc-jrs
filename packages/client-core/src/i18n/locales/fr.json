@@ -74,7 +74,20 @@
     "roles": {
       "administrator": "Administrateur"
     },
-    "selected": "sélectionné(s)"
+    "selected": "sélectionné(s)",
+    "allTime": "Toute la période",
+    "resetToAll": "Réinitialiser tout",
+    "filterActive": "Filtre actif",
+    "showingAllTime": "Affichage de toute la période",
+    "switchToEnglish": "Passer en anglais",
+    "switchToFrench": "Passer en Français",
+    "clearSelection": "Effacer la sélection",
+    "confirmLogoutDesc": "Confirmer la fermeture de la session",
+    "logoutConfirmBody": "Voulez-vous vraiment vous déconnecter ? Vous aurez besoin de vos identifiants pour vous reconnecter.",
+    "optional": "(Facultatif)",
+    "selectAll": "Tout sélectionner",
+    "optionalShort": "(Facultatif)",
+    "tryAgain": "Réessayer"
   },
   "auth": {
     "login": {
@@ -91,7 +104,10 @@
       "forgotPassword": "Mot de passe oublié ?",
       "keepSignedIn": "Rester connecté sur cet appareil",
       "signInButton": "Se connecter",
-      "signingIn": "Connexion en cours..."
+      "signingIn": "Connexion en cours...",
+      "heroAlt": "Rassemblement de la communauté de jeunes",
+      "logoAlt": "Portail JRS",
+      "devBadge": "ENVIRONNEMENT DEV"
     },
     "setup": {
       "backToSignIn": "Retour à la connexion",
@@ -209,7 +225,9 @@
         "strong": "Fort",
         "unchecked": "Non vérifié"
       }
-    }
+    },
+    "supportWhatsapp": "WhatsApp : +237 690-00-11-22",
+    "desktopEdition": "Édition Bureau"
   },
   "towns": {
     "town": "Ville",
@@ -272,12 +290,14 @@
       "updateNow": "Installer la mise à jour",
       "remindLater": "Me le rappeler plus tard",
       "close": "C'est compris, fermer",
-      "downloading": "Téléchargement de la mise à jour...",
+      "downloading": "Veuillez garder l'application ouverte pendant la mise à jour...",
       "installed": "Mise à jour installée ! Veuillez redémarrer le portail pour appliquer les changements.",
       "releaseDate": "Publié le {{date}}",
       "versions": "Versions",
       "current": "Actuelle",
-      "noRemoteRelease": "Aucune version en ligne trouvée. La compilation est peut-être en cours sur GitHub, ou vous êtes déjà à jour."
+      "noRemoteRelease": "Aucune version en ligne trouvée. La compilation est peut-être en cours sur GitHub, ou vous êtes déjà à jour.",
+      "noNewTools": "Aucun nouvel outil introduit dans cette version.",
+      "noFixes": "Aucun correctif spécifique enregistré pour cette version."
     },
     "reservedWorkspace": "Espace réservé initialisé",
     "comingSoonTitle": "Tableau de Bord & Métriques en Construction",
@@ -300,7 +320,8 @@
       "current": "Actuel",
       "noHubsFound": "Aucune ville correspondante trouvée.",
       "openMapView": "Ouvrir la carte du Cameroun",
-      "tenRegionsScope": "Périmètre 10 régions"
+      "tenRegionsScope": "Périmètre 10 régions",
+      "tryOther": "Essayez de chercher avec un autre nom ou code."
     },
     "footer": {
       "operational": "Systèmes Opérationnels",
@@ -385,7 +406,9 @@
       "selfGreeting": "Joyeux Anniversaire, {{name}} !",
       "selfQuote": "Toute la communauté JRS vous remercie pour votre engagement et vous souhaite une année féconde, rayonnante et remplie de succès !",
       "selfTitle": "🎉 Joyeux Anniversaire à Vous !",
-      "whatsappCta": "Souhaiter sur WhatsApp"
+      "whatsappCta": "Souhaiter sur WhatsApp",
+      "later": "Plus tard",
+      "communityFallback": "Communauté de Jeunesse"
     },
     "compliant": "Conforme",
     "demographics": {
@@ -569,7 +592,8 @@
     "createActivity": "Planifier une Activité",
     "actions": {
       "delete": "Supprimer l'activité",
-      "newActivity": "Planifier la première activité"
+      "newActivity": "Planifier la première activité",
+      "menuLabel": "Actions de l'activité"
     },
     "activityCreatedSuccess": "Activité planifiée avec succès !",
     "activityUpdatedSuccess": "Activité modifiée avec succès !",
@@ -618,7 +642,13 @@
       "upcomingActivities": "Rassemblements à Venir",
       "completedActivities": "Activités Terminées",
       "avgAttendance": "Participants Moy.",
-      "totalGuests": "Invités Touchés"
+      "totalGuests": "Invités Touchés",
+      "descTotal": "Cycle communautaire enregistré",
+      "descUpcoming": "Prochaines sessions planifiées actives",
+      "descCompleted": "Archives et journaux audités",
+      "unitTurnout": "Taux de participation",
+      "unitGuests": "Invités touchés",
+      "descAvg": "Participation suivie dans la communauté"
     },
     "types": {
       "MONTHLY_MEETING": "Réunion mensuelle",
@@ -651,7 +681,8 @@
       "status": "Statut",
       "actions": "Actions",
       "empty": "Aucune activité trouvée correspondant aux critères.",
-      "emptyDescShort": "Aucune activité planifiée dans ce centre pour le moment."
+      "emptyDescShort": "Aucune activité planifiée dans ce centre pour le moment.",
+      "multiDay": "Multi-jours"
     },
     "card": {
       "details": "Détails",
@@ -682,7 +713,9 @@
         "thu": "Jeu",
         "fri": "Ven",
         "sat": "Sam"
-      }
+      },
+      "prevMonth": "Mois précédent",
+      "nextMonth": "Mois suivant"
     },
     "timingNotice": {
       "notStarted": "Cette activité n'a pas encore débuté. La prise des présences est verrouillée jusqu'à l'heure officielle de début.",
@@ -759,7 +792,8 @@
       "uploadMultiple": "Téléverser {{count}} rapports",
       "uploadSingle": "Téléverser sur Google Drive",
       "fileTooLarge": "« {{name}} » dépasse la taille maximale autorisée (25 Mo)",
-      "selectAtLeastOne": "Veuillez sélectionner au moins un fichier à téléverser"
+      "selectAtLeastOne": "Veuillez sélectionner au moins un fichier à téléverser",
+      "openDriveTitle": "Ouvrir dans Drive"
     },
     "editOrReschedule": "Modifier / Reporter",
     "deleteSubtext": "Suppression définitive de la fiche d'activité",
@@ -953,6 +987,74 @@
     },
     "attendance": {
       "savedSuccess": "Présences enregistrées et synchronisées avec succès."
+    },
+    "pdf": {
+      "renderError": "Impossible d'afficher le document PDF",
+      "prevPage": "Page précédente",
+      "nextPage": "Page suivante",
+      "zoomOut": "Zoom arrière",
+      "zoomIn": "Zoom avant"
+    },
+    "preview": {
+      "downloadTitle": "Télécharger le fichier",
+      "download": "Télécharger",
+      "openBrowserTitle": "Ouvrir dans votre navigateur par défaut où vous êtes connecté",
+      "openInBrowser": "Ouvrir dans le navigateur",
+      "closeTitle": "Fermer l'aperçu (ÉCHAP)",
+      "openInChrome": "Ouvrir dans Chrome/Navigateur →",
+      "streaming": "Aperçu du document en streaming...",
+      "embedBlocked": "Google empêche l'intégration de la visionneuse web. Utilisez le bouton ci-dessous pour voir dans votre navigateur.",
+      "downloadFile": "Télécharger le fichier",
+      "retry": "Réessayer l'aperçu"
+    },
+    "form": {
+      "completedLocked": "Cette activité a déjà eu lieu et est marquée comme terminée. Les activités terminées ne peuvent pas être modifiées.",
+      "titlePlaceholder": "ex. Réunion de coordination mensuelle et atelier",
+      "hostTown": "Hub de la ville hôte",
+      "changeReason": "Motif documenté du changement (Journal d'audit) *",
+      "changeReasonDesc": "Requis par les normes d'audit inter-hubs. Précisez pourquoi les dates, le statut ou le périmètre ont été modifiés.",
+      "changeReasonPlaceholder": "ex. Reporté en raison d'une retraite diocésaine.",
+      "participatingTowns": "Villes participantes associées",
+      "participatingTownsDesc": "Permettre aux autres chapitres de villes de voir et participer à cet événement",
+      "noAdditionalTowns": "Aucune autre ville disponible à inclure.",
+      "interTownActivated": "Visibilité inter-villes activée",
+      "interTownDesc": "verront cet événement directement dans leur calendrier municipal. Leurs Référents (PC) recevront des rappels inter-villes.",
+      "scheduleTiming": "Planning et horaire",
+      "startDateTime": "Date & heure de début",
+      "selectStart": "Sélectionner la date et l'heure de début",
+      "endDateTime": "Date & heure de fin",
+      "selectEnd": "Sélectionner la date et l'heure de fin"
+    },
+    "roster": {
+      "lockedTitle": "Présence finalisée et scellée",
+      "lockedBy": "Finalisé par {{name}}. La modification de la présence est verrouillée pour préserver les registres.",
+      "lockedDesc": "La présence a été officiellement verrouillée et ne peut plus être modifiée.",
+      "unlockAp": "Déverrouiller (Override AP)",
+      "finalizeTitle": "Finaliser et verrouiller la présence",
+      "lockConfirmDesc": "Voulez-vous vraiment finaliser et sceller la présence pour cette activité ? Une fois verrouillée, les enregistrements de présence sont conservés et ne peuvent pas être modifiés sans",
+      "apOverride": "AP",
+      "lockConfirmSuffix": "dérogation.",
+      "closingNotes": "Notes de clôture ou résumé (Facultatif)",
+      "notesPlaceholder": "ex. Appel nominatif finalisé par le coordinateur",
+      "unlockTitle": "Déverrouillage de présence AP",
+      "overrideBadge": "Dérogation administrative",
+      "unlockDesc": "Le déverrouillage rouvrira l'appel pour modification par le coordinateur. Un enregistrement d'audit administratif sera définitivement consigné avec vos identifiants AP.",
+      "justificationPlaceholder": "Fournissez une justification détaillée (ex. Correction d'une présence enregistrée par erreur)...",
+      "loadingMembers": "Chargement de la liste des membres...",
+      "noMembers": "Aucun membre trouvé correspondant à votre recherche.",
+      "readOnlyHub": "Hub en lecture seule",
+      "simToggleTitle": "Activer/désactiver la simulation de déverrouillage pour test",
+      "simUnlocked": "Simulation : Déverrouillé",
+      "simulateUnlock": "Simuler le déverrouillage",
+      "finalizeLock": "Finaliser et verrouiller",
+      "note": "Note :",
+      "guestNamePlaceholder": "ex. Marie Claire Fotso",
+      "guestPhonePlaceholder": "6xx xx xx xx",
+      "guestNotesPlaceholder": "Invité par, contexte du visiteur...",
+      "searchPlaceholder": "Rechercher par nom, téléphone ou région dans tous les hubs...",
+      "liveSession": "Session en direct",
+      "walkIns": "Passages",
+      "active": "Actif"
     }
   },
   "attendance": {
@@ -998,7 +1100,28 @@
       "remove": "Retirer",
       "noGuests": "Aucun invité enregistré pour cette session.",
       "badge": "Invité"
-    }
+    },
+    "recorded": "Enregistré",
+    "hubRate": "Taux de présence du hub",
+    "heldRatio": "{{attended}} / {{total}} tenus",
+    "turnout": "Participation aux rassemblements",
+    "gatheringsPresent": "Rassemblements présents",
+    "absentCount": "{{count}} absent(s)",
+    "currentStreak": "Série actuelle",
+    "streakAttended": "Rassemblements d'affilée 🔥",
+    "streakMissed": "Manqués d'affilée ⚠️",
+    "noStreak": "Aucune série",
+    "recentTurnout": "Participation des 5 derniers :",
+    "crossHubMobility": "Mobilité inter-hubs",
+    "externalVisits": "Visites externes",
+    "filterByHub": "Cliquez pour filtrer par {{town}}",
+    "homeHubOnly": "Uniquement les rassemblements du hub d'attache",
+    "followUpTitle": "Suivi recommandé",
+    "followUpHasMissed": "a manqué",
+    "followUpConsecutive": "{{count}} rassemblements consécutifs",
+    "followUpSeveral": "plusieurs activités communautaires récentes",
+    "followUpAdvice": "Un contact de suivi est conseillé pour apporter un soutien communautaire.",
+    "followUpCta": "Envoyer un suivi"
   },
   "members": {
     "directory": "Annuaire de la Communauté",
@@ -1087,7 +1210,14 @@
       "sectionAccess": "Sécurité, accès et notes",
       "sectionAssignment": "Affectation au pôle et contact",
       "sectionIdentity": "Identité et données démographiques",
-      "selectTownPlaceholder": "Sélectionner un pôle..."
+      "selectTownPlaceholder": "Sélectionner un pôle...",
+      "editProfileTitle": "Examiner et modifier : {{name}}",
+      "phonePlaceholder": "6xx xx xx xx",
+      "emailPlaceholder": "name@example.com",
+      "refreshTitle": "Actualiser la liste des dossiers à valider",
+      "editDetails": "Modifier les détails du membre",
+      "whatsappVerifyTitle": "Ouvrir la discussion WhatsApp pour vérifier le candidat",
+      "editApproveTitle": "Modifier les détails du membre, changer de ville, accorder l'accès à l'appli et valider"
     },
     "intakeLinks": {
       "modalTitle": "Liens d'Auto-saisie des Fiches Membres",
@@ -1137,7 +1267,21 @@
       "copiedCode": "Code copié",
       "copiedLink": "Lien copié",
       "copyCode": "Copier le code",
-      "policyDescCompact": "Les inscriptions soumises via ce lien apparaîtront en toute sécurité dans votre file de révision pour approbation avant d'intégrer l'annuaire communautaire."
+      "policyDescCompact": "Les inscriptions soumises via ce lien apparaîtront en toute sécurité dans votre file de révision pour approbation avant d'intégrer l'annuaire communautaire.",
+      "emptyTitle": "Aucun lien d'inscription pour le moment",
+      "emptyDesc": "Générez un lien d'inscription partageable pour inviter les jeunes à soumettre leurs profils d'inscription.",
+      "createFirst": "Créer le premier lien",
+      "codeLabel": "Code :",
+      "autoDeactivate": "Se désactive automatiquement après expiration",
+      "recommended": "Rec.",
+      "expired": "Expiré",
+      "active": "Actif",
+      "expires": "Expire : {{date}}",
+      "submissions": "{{count}} soumissions",
+      "copyLinkTitle": "Copier le lien d'invitation",
+      "copyCodeTitle": "Copier le code d'invitation",
+      "shareWhatsappTitle": "Partager via WhatsApp",
+      "share": "Partager"
     },
     "subtitle": "Registre Officiel",
     "registerMember": "Enregistrer un Membre",
@@ -1192,7 +1336,9 @@
       "directoryEmpty": "Le répertoire communautaire est vide",
       "directoryEmptyDesc": "Aucun membre enregistré dans ce centre pour le moment.",
       "noFilterMatches": "Aucun membre ne correspond à vos filtres",
-      "noFilterMatchesDesc": "Essayez d'ajuster votre recherche ou vos filtres."
+      "noFilterMatchesDesc": "Essayez d'ajuster votre recherche ou vos filtres.",
+      "deactivateSubtitle": "Confirmation de désactivation du membre",
+      "deactivating": "Désactivation..."
     },
     "modal": {
       "registerTitle": "Enregistrer un Nouveau Membre",
@@ -1249,7 +1395,9 @@
       "errorInvalidPhone": "Veuillez saisir un numéro de téléphone camerounais valide à 9 chiffres.",
       "errorUpdateFailed": "Échec de la mise à jour du membre.",
       "preferredLanguage": "Langue préférée",
-      "selectBirthDate": "Sélectionner la date de naissance"
+      "selectBirthDate": "Sélectionner la date de naissance",
+      "roleJrMember": "Membre JR",
+      "rolePc": "PC"
     },
     "detail": {
       "backToMembers": "Retour aux Membres",
@@ -1363,6 +1511,58 @@
     },
     "actions": {
       "registerMember": "Enregistrer le premier membre"
+    },
+    "reviews": {
+      "pendingTitle": "{{count}} dossiers en attente de validation",
+      "queue": "Validations"
+    },
+    "form": {
+      "avatarPreview": "Aperçu de l'avatar",
+      "cameroonFlag": "Cameroun",
+      "phonePlaceholder": "6xx xx xx xx"
+    },
+    "attendance": {
+      "loadErrorTitle": "Impossible de charger l'historique de présence",
+      "loadErrorDesc": "Impossible de récupérer les registres de présence aux rassemblements de ce membre depuis l'annuaire communautaire.",
+      "searchPlaceholder": "Rechercher un rassemblement par titre, lieu...",
+      "historyTitle": "Registres de présence aux rassemblements",
+      "filteredByHub": "Filtré par hub visité :",
+      "colDate": "Date & horaire",
+      "colActivity": "Rassemblement / Activité",
+      "colLocation": "Lieu & hub",
+      "colCheckIn": "Heure d'arrivée",
+      "colStatus": "Statut de présence",
+      "externalHub": "Hub externe"
+    },
+    "registry": {
+      "title": "Registre officiel du hub et passeport",
+      "indexBadge": "Index du registre",
+      "desc": "Juridiction administrative officielle et registre des relocalisations inter-villes au Cameroun.",
+      "originHub": "Hub d'origine",
+      "inception": "Inception communautaire d'origine",
+      "inscribedOn": "Inscrit le :",
+      "initialRoll": "Effectif initial",
+      "relocationCount": "{{count}} Relocalisation(s)",
+      "nativeSeat": "Siège natif",
+      "activeJurisdiction": "Juridiction active",
+      "assignedHub": "Hub assigné",
+      "currentHub": "Hub actuel officiel au Cameroun",
+      "jurisdictionStatus": "Statut de juridiction :",
+      "activeRoll": "Membre de l'effectif actif",
+      "transferLedger": "Registre des transferts et validations de hub",
+      "historicalEvents": "{{count}} Événements historiques",
+      "relocationN": "Relocalisation n°{{n}}",
+      "previousHub": "Hub précédent",
+      "newHub": "Nouveau hub",
+      "recent": "Récent",
+      "authorizedBy": "Autorisé par",
+      "transferNotes": "Notes de transfert :",
+      "unbrokenTitle": "Résidence ininterrompue au hub natif",
+      "unbrokenDesc": "Ce membre est resté en engagement continu et ininterrompu avec son hub principal depuis son inscription. Aucune relocalisation inter-hubs n'a eu lieu.",
+      "firstEnrollment": "Inception officielle et première inscription à",
+      "activeHub": "Hub actif",
+      "active": "Actif",
+      "enrollmentDesc": "Formellement inscrit au registre de la Communauté de Jeunesse du Cameroun sous coordination et supervision administrative actives."
     }
   },
   "access": {
@@ -1419,7 +1619,8 @@
       "noAccounts": "Aucun compte trouvé correspondant aux critères",
       "noAccountsDesc": "Aucun compte authentifié dans ce centre pour le moment.",
       "noFilterMatches": "Aucun compte ne correspond aux critères",
-      "noFilterMatchesDesc": "Essayez d'ajuster votre recherche ou vos filtres."
+      "noFilterMatchesDesc": "Essayez d'ajuster votre recherche ou vos filtres.",
+      "verifiedWhatsapp": "Contact WhatsApp vérifié"
     },
     "modals": {
       "batchInviteTitle": "Intégration Groupée des Membres",
@@ -1432,7 +1633,35 @@
       "scopesSubtitle": "Accorder à {{name}} un accès en lecture seule pour consulter les rassemblements d'autres centres",
       "saveScopes": "Enregistrer les Permissions",
       "allMembersOnboarded": "Tous les membres de ce pôle disposent déjà d'identifiants d'accès à la plateforme !",
-      "searchMembersPlaceholder": "Rechercher des membres hors ligne par nom, numéro de téléphone ou pôle..."
+      "searchMembersPlaceholder": "Rechercher des membres hors ligne par nom, numéro de téléphone ou pôle...",
+      "deselectAll": "Tout désélectionner",
+      "channelWhatsapp": "Message WhatsApp direct",
+      "channelEmail": "Adresse e-mail",
+      "searching": "Recherche dans l'annuaire...",
+      "offlineMembersCount": "{{count}} membres hors ligne",
+      "selectAllCount": "Tout sélectionner ({{count}})",
+      "noMatchSearch": "Aucun membre hors ligne ne correspond à \"{{search}}\".",
+      "codeExpires": "Le code temporaire expire dans 48h",
+      "noOutgoingOption": "Aucun / Nommer un PC supplémentaire (si le quota de la ville le permet)",
+      "activePcSuffix": "PC actif",
+      "title": "Transition de la direction PC de la ville",
+      "subtitle": "Nominez un nouveau Coordinateur de Programme et ajustez les permissions de l'ancien coordinateur.",
+      "fieldHub": "Hub communautaire / Ville",
+      "selectHub": "Sélectionner le hub communautaire...",
+      "currentTown": "Ville actuelle",
+      "fieldOutgoingPc": "Coordinateur sortant (qui quitte)",
+      "activePcsCount": "PC actifs : {{count}} / 2",
+      "selectOutgoingPc": "Sélectionner le coordinateur sortant...",
+      "dispositionDemote": "Rétrograder en membre ordinaire (conserver l'accès à l'appli)",
+      "dispositionDemoteDesc": "Reste membre actif de cette ville et conserve ses identifiants pour parcourir les activités.",
+      "dispositionRevoke": "Révoquer complètement l'accès à l'appli",
+      "dispositionRevokeDesc": "Rétrograde en membre et suspend immédiatement l'accès à la connexion au portail et invalide les jetons.",
+      "fieldNewPc": "Nouveau Coordinateur de Programme (à nommer)",
+      "eligibleAge": "Âge éligible : 18 - 30 ans",
+      "searchCandidates": "Rechercher des membres éligibles par nom ou téléphone...",
+      "appAccessBadge": "Accès à l'appli",
+      "selectedCandidate": "Candidat sélectionné",
+      "transferLeadership": "Transférer la direction"
     },
     "permissions": {
       "title": "Gouvernance des Rôles & Permissions",
@@ -1481,6 +1710,28 @@
       "scopeTitle": "Périmètre de lecture inter-centres attribué",
       "scopeDesc": "{{count}} centres externes attribués à {{name}} pour consultation en lecture seule.",
       "noEntriesTitle": "Aucun journal de sécurité enregistré"
+    },
+    "scopes": {
+      "baseJurisdiction": "Juridiction de base assignée (Protégée)",
+      "primaryProtectedTitle": "Assignation principale permanente - protégée contre la suppression",
+      "primaryDesc": "Hub principal assigné • Permissions complètes de membre • Protégé contre la suppression accidentelle",
+      "primaryBaseLocked": "Base principale (Verrouillée)",
+      "noBaseTown": "Aucune ville de base assignée à ce profil utilisateur.",
+      "crossHubScopes": "Portées de lecture inter-hubs supplémentaires",
+      "selectAllFiltered": "Tout sélectionner (filtrés) ({{count}})",
+      "filterHubs": "Filtrer les hubs externes par nom ou code...",
+      "noExternalHubs": "Aucun autre hub communautaire externe enregistré dans le système.",
+      "noHubMatch": "Aucun hub externe ne correspond à \"{{search}}\"."
+    },
+    "scopeModal": {
+      "jurisdiction": "Juridiction du hub externe • Audit en lecture seule des activités et présences",
+      "scopeGranted": "{{count}} hub(s) externe(s) avec accès en lecture"
+    },
+    "changeTownPc": "Changer le PC de la ville",
+    "pcModal": {
+      "noActivePcs": "Cette ville n'a actuellement aucun Référent actif. Vous pouvez en nommer un directement.",
+      "noCandidates": "Aucun membre de 18-30 ans trouvé dans ce hub éligible à la promotion.",
+      "noMatch": "Aucun candidat éligible ne correspond à \"{{query}}\"."
     }
   },
   "transfers": {
@@ -1599,7 +1850,63 @@
     "noDirectFilesDesc": "Accédez à l'un des sous-dossiers ci-dessus pour consulter ses fichiers, ou téléversez un document ici.",
     "uploadHere": "Téléverser un document ici",
     "uploadDocuments": "Téléverser des documents",
-    "includeSubfolders": "Inclure les fichiers des sous-dossiers"
+    "includeSubfolders": "Inclure les fichiers des sous-dossiers",
+    "deleteFolderConfirmTitle": "Supprimer le dossier Google Drive ?",
+    "deleteFolderConfirmDesc": "Voulez-vous vraiment supprimer {{name}} ?",
+    "deleting": "Suppression...",
+    "deleteFolder": "Supprimer le dossier",
+    "deleteDocConfirmTitle": "Supprimer le document ?",
+    "deleteDocConfirmDesc": "Voulez-vous vraiment supprimer définitivement {{name}} de Google Drive ?",
+    "deleteDocument": "Supprimer le document",
+    "noMatchTitle": "Aucun document ne correspond à vos critères",
+    "previewDocTitle": "Aperçu du document",
+    "openInDriveTitle": "Ouvrir dans Google Drive",
+    "deleteDocTitle": "Supprimer le document",
+    "colDocument": "Document",
+    "colLocation": "Emplacement",
+    "colSize": "Taille",
+    "colUploaded": "Téléversé",
+    "colActions": "Actions",
+    "rootVault": "Coffre racine",
+    "previewTitle": "Aperçu",
+    "openLinkTitle": "Ouvrir le lien",
+    "deleteTitle": "Supprimer",
+    "addSubfolder": "Ajouter un sous-dossier",
+    "renameFolder": "Renommer le dossier",
+    "deleteFolderTitle": "Supprimer le dossier",
+    "uploadTitle": "Téléverser des fichiers vers Google Drive",
+    "uploadSubtitle": "Sélectionnez le dossier de destination et les fichiers à archiver dans le coffre communautaire.",
+    "destFolderLabel": "Dossier Google Drive de destination",
+    "selectDestFolder": "Sélectionner le dossier de destination...",
+    "filesToUpload": "Fichiers à téléverser",
+    "dropzoneHint": "Cliquez pour choisir des fichiers ou glissez-déposez",
+    "dropzoneFormats": "PDF, DOCX, XLSX, Images jusqu'à 25 Mo chacune",
+    "summaryLabel": "Résumé / Notes d'archivage (Facultatif)",
+    "summaryPlaceholder": "ex. Compte rendu et résolutions de la retraite nationale de direction...",
+    "uploadNow": "Téléverser maintenant",
+    "liveSynchronized": "Synchronisé en direct",
+    "headerDesc": "Parcourez les hiérarchies de dossiers Google Drive, inspectez les rapports d'activités et gérez les documents communautaires de tous les hubs.",
+    "refreshTitle": "Actualiser le catalogue Google Drive",
+    "refresh": "Actualiser",
+    "stats": {
+      "documentsIndexed": "Documents indexés",
+      "totalStorage": "Stockage total utilisé",
+      "activeFolders": "Dossiers actifs",
+      "currentView": "Vue actuelle"
+    },
+    "unitFiles": "fichiers",
+    "unitFolders": "dossiers",
+    "createFolderTitle": "Créer un nouveau dossier Google Drive",
+    "renameFolderTitle": "Renommer le dossier",
+    "parentFolder": "Dossier parent",
+    "selectParentFolder": "Sélectionner le dossier parent...",
+    "folderName": "Nom du dossier",
+    "folderNamePlaceholder": "ex. Retraites 2026",
+    "saveFolder": "Enregistrer le dossier",
+    "sortNewest": "Plus récents d'abord",
+    "sortOldest": "Plus anciens d'abord",
+    "sortName": "Nom (A-Z)",
+    "sortLargest": "Plus volumineux d'abord"
   },
   "crash": {
     "badge": "Erreur d'application",

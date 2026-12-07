@@ -232,7 +232,10 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
                 {t('dashboard:hubSwitcher.noHubsFound')}
               </p>
               <p className="text-[11px] text-outline mt-0.5">
-                Try searching with another name or code.
+                {t(
+                  'dashboard:hubSwitcher.tryOther',
+                  'Try searching with another name or code.',
+                )}
               </p>
             </div>
           )}

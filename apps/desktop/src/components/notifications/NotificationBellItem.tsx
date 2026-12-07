@@ -122,7 +122,7 @@ export const NotificationBellItem: React.FC<NotificationBellItemProps> = ({
                 type="button"
                 onClick={(e) => onQuickMarkRead(e, item._id)}
                 className="text-[11px] font-bold text-outline hover:text-on-surface px-2 py-0.5 rounded hover:bg-surface-container-low transition flex items-center gap-1 cursor-pointer"
-                title="Mark as read"
+                title={t('notifications:markRead', 'Mark as read')}
               >
                 <Check size={12} weight="bold" />
                 <span>{t('notifications:markRead', 'Mark read')}</span>

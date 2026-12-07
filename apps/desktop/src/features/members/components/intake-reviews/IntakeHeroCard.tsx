@@ -70,7 +70,10 @@ export const IntakeHeroCard: React.FC<IntakeHeroCardProps> = ({
           onClick={onRefresh}
           disabled={isLoading || isRefetching}
           className="w-9 h-9 rounded-md bg-white hover:bg-surface-container-low border border-surface-container-highest text-outline hover:text-on-surface flex items-center justify-center transition-all shadow-2xs cursor-pointer disabled:opacity-50"
-          title="Refresh review submissions list"
+          title={t(
+            'members:intake.refreshTitle',
+            'Refresh review submissions list',
+          )}
         >
           <ArrowsClockwise
             size={16}

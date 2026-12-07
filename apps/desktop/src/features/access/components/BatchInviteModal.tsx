@@ -174,7 +174,9 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
             }`}
           >
             <ChatCircleText size={16} weight="fill" />
-            <span>WhatsApp Direct Message</span>
+            <span>
+              {t('access:modals.channelWhatsapp', 'WhatsApp Direct Message')}
+            </span>
           </button>
           <button
             type="button"
@@ -186,7 +188,7 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
             }`}
           >
             <EnvelopeSimple size={16} weight="fill" />
-            <span>Email Address</span>
+            <span>{t('access:modals.channelEmail', 'Email Address')}</span>
           </button>
         </div>
       </div>
@@ -213,7 +215,7 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
               type="button"
               onClick={() => setSearch('')}
               className="absolute right-3 text-outline hover:text-on-surface p-1 rounded cursor-pointer transition-colors"
-              title="Clear search"
+              title={t('common:clearSearch', 'Clear search')}
             >
               <X size={15} />
             </button>
@@ -228,9 +230,14 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
             <span className="text-[#b09e97]">•</span>
             <span className="text-outline">
               {isLoading ? (
-                <span>Searching directory...</span>
+                <span>
+                  {t('access:modals.searching', 'Searching directory...')}
+                </span>
               ) : (
-                `${totalMembersCount} offline members`
+                t('access:modals.offlineMembersCount', {
+                  count: totalMembersCount,
+                  defaultValue: '{{count}} offline members',
+                })
               )}
             </span>
           </div>
@@ -243,12 +250,17 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
               {isAllCurrentSelected ? (
                 <>
                   <Square size={13} />
-                  <span>Deselect All</span>
+                  <span>{t('access:modals.deselectAll', 'Deselect All')}</span>
                 </>
               ) : (
                 <>
                   <CheckSquare size={13} weight="bold" />
-                  <span>Select All ({members.length})</span>
+                  <span>
+                    {t('access:modals.selectAllCount', {
+                      count: members.length,
+                      defaultValue: 'Select All ({{count}})',
+                    })}
+                  </span>
                 </>
               )}
             </button>
@@ -262,12 +274,17 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
           {isLoading && members.length === 0 ? (
             <div className="py-16 text-center text-xs text-outline flex flex-col items-center justify-center gap-2">
               <div className="w-5 h-5 border-2 border-primary-container/30 border-t-primary-container rounded-full animate-spin" />
-              <span>Searching directory...</span>
+              <span>
+                {t('access:modals.searching', 'Searching directory...')}
+              </span>
             </div>
           ) : members.length === 0 ? (
             <div className="py-16 text-center text-xs text-outline">
               {search.trim()
-                ? `No offline members match "${search}".`
+                ? t('access:modals.noMatchSearch', {
+                    search,
+                    defaultValue: 'No offline members match "{{search}}".',
+                  })
                 : t(
                     'access:modals.allMembersOnboarded',
                     'All members in this hub already have platform access credentials granted!',
@@ -323,7 +340,7 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
       {/* Footer */}
       <div className="p-4 bg-surface-container-low/80 border-t border-surface-container flex items-center justify-between shrink-0">
         <span className="text-xs text-outline">
-          Temporary code expires in 48h
+          {t('access:modals.codeExpires', 'Temporary code expires in 48h')}
         </span>
         <div className="flex items-center gap-2">
           <button

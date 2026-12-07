@@ -45,7 +45,9 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
         footer={
           <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-on-surface-variant">
             <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
-            <span>Recorded community cycle</span>
+            <span>
+              {t('activities:stats.descTotal', 'Recorded community cycle')}
+            </span>
           </div>
         }
       />
@@ -61,7 +63,12 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
         footer={
           <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-brand-secondary">
             <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary animate-pulse" />
-            <span>Next scheduled sessions active</span>
+            <span>
+              {t(
+                'activities:stats.descUpcoming',
+                'Next scheduled sessions active',
+              )}
+            </span>
           </div>
         }
       />
@@ -80,7 +87,9 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
               weight="fill"
               className="text-brand-secondary"
             />
-            <span>Archived & audited logs</span>
+            <span>
+              {t('activities:stats.descCompleted', 'Archived & audited logs')}
+            </span>
           </div>
         }
       />
@@ -93,12 +102,21 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
             ? `${avgAttendanceRate}%`
             : `${totalGuestsReached}`
         }
-        unit={avgAttendanceRate > 0 ? 'Turnout Rate' : 'Guests reached'}
+        unit={
+          avgAttendanceRate > 0
+            ? t('activities:stats.unitTurnout', 'Turnout Rate')
+            : t('activities:stats.unitGuests', 'Guests reached')
+        }
         icon={Users}
         footer={
           <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-brand-secondary">
             <TrendUp size={14} weight="bold" />
-            <span>Turnout tracked across community</span>
+            <span>
+              {t(
+                'activities:stats.descAvg',
+                'Turnout tracked across community',
+              )}
+            </span>
           </div>
         }
       />

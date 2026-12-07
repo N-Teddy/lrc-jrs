@@ -108,7 +108,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
               type="button"
               onClick={dismiss}
               className="rounded-md p-1.5 text-outline hover:bg-[#ebdcd5] hover:text-on-surface transition-colors cursor-pointer shrink-0"
-              aria-label="Close"
+              aria-label={t('common:close', 'Close')}
             >
               <X size={18} weight="bold" />
             </button>
@@ -223,7 +223,10 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
               </div>
             ) : (
               <div className="rounded-lg bg-surface-container-low/40 border border-dashed border-surface-container-highest p-4 text-center text-xs text-outline">
-                No new tools introduced in this release.
+                {t(
+                  'dashboard:whatsNewModal.noNewTools',
+                  'No new tools introduced in this release.',
+                )}
               </div>
             )}
           </div>
@@ -263,7 +266,10 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
               </div>
             ) : (
               <div className="rounded-lg bg-brand-secondary-subtle/30 border border-dashed border-[#d2e0d5] p-4 text-center text-xs text-outline">
-                No specific fixes recorded for this release.
+                {t(
+                  'dashboard:whatsNewModal.noFixes',
+                  'No specific fixes recorded for this release.',
+                )}
               </div>
             )}
           </div>
@@ -385,7 +391,10 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
 
           {isDownloading && (
             <span className="text-xs text-outline italic">
-              Please keep the application open while updating...
+              {t(
+                'dashboard:whatsNewModal.downloading',
+                'Please keep the application open while updating...',
+              )}
             </span>
           )}
 

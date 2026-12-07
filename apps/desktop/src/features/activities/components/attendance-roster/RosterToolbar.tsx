@@ -41,7 +41,10 @@ export const RosterToolbar: React.FC<RosterToolbarProps> = ({ roster }) => {
               type="text"
               value={memberSearch}
               onChange={(e) => setMemberSearch(e.target.value)}
-              placeholder="Search by name, phone, or region across all hubs..."
+              placeholder={t(
+                'activities:roster.searchPlaceholder',
+                'Search by name, phone, or region across all hubs...',
+              )}
               className="h-10 w-full pl-9 pr-3.5 bg-white rounded-lg text-xs text-on-surface outline-none border border-surface-container-highest focus:border-primary-container"
             />
             {isSearchingGlobal && (

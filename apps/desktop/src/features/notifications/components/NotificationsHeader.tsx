@@ -57,7 +57,7 @@ export const NotificationsHeader: React.FC<NotificationsHeaderProps> = ({
           onClick={onRefresh}
           disabled={isRefetching}
           className="h-9 px-3 rounded-lg border border-surface-container-highest bg-white hover:bg-surface-container-low text-on-surface-variant text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
-          title="Refresh notifications"
+          title={t('notifications:refresh', 'Refresh notifications')}
         >
           <ArrowsClockwise
             size={15}

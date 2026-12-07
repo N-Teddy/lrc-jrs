@@ -41,12 +41,14 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
                 {t('drive:title', 'Google Drive Document Vault')}
               </h1>
               <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-peach-container text-on-peach-container border border-peach-border-strong">
-                Live Synchronized
+                {t('drive:liveSynchronized', 'Live Synchronized')}
               </span>
             </div>
             <p className="text-xs text-outline mt-0.5">
-              Browse Google Drive folder hierarchies, inspect activity reports,
-              and manage community documents across all hubs.
+              {t(
+                'drive:headerDesc',
+                'Browse Google Drive folder hierarchies, inspect activity reports, and manage community documents across all hubs.',
+              )}
             </p>
           </div>
         </div>
@@ -58,13 +60,13 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
             onClick={handleRefreshSync}
             disabled={isRefreshing}
             className="h-10 px-3.5 rounded-lg bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface-variant text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer disabled:opacity-60"
-            title="Refresh Google Drive catalog"
+            title={t('drive:refreshTitle', 'Refresh Google Drive catalog')}
           >
             <ArrowsClockwise
               size={16}
               className={`${isRefreshing ? 'animate-spin text-primary-container' : ''}`}
             />
-            <span>Refresh</span>
+            <span>{t('drive:refresh', 'Refresh')}</span>
           </button>
 
           {isPrivileged && (
@@ -75,7 +77,7 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
                 className="h-10 px-3.5 rounded-lg bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface-variant text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer"
               >
                 <FolderSimplePlus size={16} weight="bold" />
-                <span>New Folder</span>
+                <span>{t('drive:newFolder', 'New Folder')}</span>
               </button>
 
               <button
@@ -84,7 +86,7 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
                 className="h-10 px-4 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
               >
                 <CloudArrowUp size={18} weight="bold" />
-                <span>Upload Documents</span>
+                <span>{t('drive:uploadDocuments', 'Upload Documents')}</span>
               </button>
             </>
           )}
@@ -95,19 +97,21 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
         <div className="p-3 rounded-lg bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-1">
           <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-            Documents Indexed
+            {t('drive:stats.documentsIndexed', 'Documents Indexed')}
           </span>
           <div className="flex items-baseline gap-1.5">
             <span className="text-base font-black text-on-surface">
               {allReports.length}
             </span>
-            <span className="text-[11px] text-outline">files</span>
+            <span className="text-[11px] text-outline">
+              {t('drive:unitFiles', 'files')}
+            </span>
           </div>
         </div>
 
         <div className="p-3 rounded-lg bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-1">
           <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-            Total Storage Used
+            {t('drive:stats.totalStorage', 'Total Storage Used')}
           </span>
           <div className="flex items-baseline gap-1.5">
             <span className="text-base font-black text-primary-container">
@@ -119,19 +123,21 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
 
         <div className="p-3 rounded-lg bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-1">
           <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-            Active Folders
+            {t('drive:stats.activeFolders', 'Active Folders')}
           </span>
           <div className="flex items-baseline gap-1.5">
             <span className="text-base font-black text-on-surface">
               {folders.length}
             </span>
-            <span className="text-[11px] text-outline">folders</span>
+            <span className="text-[11px] text-outline">
+              {t('drive:unitFolders', 'folders')}
+            </span>
           </div>
         </div>
 
         <div className="p-3 rounded-lg bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-1">
           <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-            Current View
+            {t('drive:stats.currentView', 'Current View')}
           </span>
           <div className="flex items-baseline gap-1.5">
             <span className="text-base font-black text-success-text">

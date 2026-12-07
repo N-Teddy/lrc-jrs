@@ -170,7 +170,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
               type="button"
               onClick={handlePrevMonth}
               className="p-1.5 rounded-md bg-white border border-surface-container-highest text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
-              title="Previous Month"
+              title={t('activities:calendar.prevMonth', 'Previous Month')}
             >
               <CaretLeft size={16} weight="bold" />
             </button>
@@ -178,7 +178,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
               type="button"
               onClick={handleNextMonth}
               className="p-1.5 rounded-md bg-white border border-surface-container-highest text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
-              title="Next Month"
+              title={t('activities:calendar.nextMonth', 'Next Month')}
             >
               <CaretRight size={16} weight="bold" />
             </button>
