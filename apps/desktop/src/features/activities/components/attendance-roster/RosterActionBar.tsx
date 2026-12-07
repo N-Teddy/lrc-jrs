@@ -1,0 +1,148 @@
+import { ArrowLeft, FloppyDisk, Lock, LockOpen } from '@phosphor-icons/react';
+import type React from 'react';
+import type { useAttendanceRoster } from '../../hooks/use-attendance-roster';
+
+type RosterState = ReturnType<typeof useAttendanceRoster>;
+
+interface RosterActionBarProps {
+  roster: RosterState;
+  embedded: boolean;
+  onBack?: () => void;
+}
+
+export const RosterActionBar: React.FC<RosterActionBarProps> = ({
+  roster,
+  embedded,
+  onBack,
+}) => {
+  const {
+    t,
+    canWrite,
+    actuallyStarted,
+    simulatedUnlocked,
+    setSimulatedUnlocked,
+    isCancelled,
+    isAttendanceLocked,
+    isCurrentUserAp,
+    setIsUnlockModalOpen,
+    unlockMutation,
+    isScheduled,
+    isUnlocked,
+    isPrivileged,
+    lockMutation,
+    setIsLockModalOpen,
+    handleSaveAttendance,
+    isEditable,
+    recordAttendanceMutation,
+    isDirty,
+  } = roster;
+
+  return (
+    <div
+      className={`flex items-center ${embedded ? 'justify-end' : 'justify-between'} gap-4`}
+    >
+      {!embedded && onBack && (
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2 text-xs font-bold text-outline hover:text-primary-container transition-colors cursor-pointer group"
+        >
+          <ArrowLeft
+            size={16}
+            weight="bold"
+            className="group-hover:-translate-x-1 transition-transform"
+          />
+          <span>{t('attendance:backToActivities')}</span>
+        </button>
+      )}
+
+      <div className="flex items-center gap-2.5">
+        {!canWrite ? (
+          <span className="px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-bold text-outline flex items-center gap-1.5">
+            <Lock size={14} weight="bold" />
+            Read-Only Hub
+          </span>
+        ) : (
+          <>
+            {/* Timing Guard Demo Simulation Toggle */}
+            {!actuallyStarted && (
+              <button
+                type="button"
+                onClick={() => setSimulatedUnlocked(!simulatedUnlocked)}
+                className="px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-semibold text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Toggle locked simulation for testing"
+              >
+                {simulatedUnlocked ? (
+                  <LockOpen
+                    size={14}
+                    weight="bold"
+                    className="text-brand-secondary"
+                  />
+                ) : (
+                  <Lock
+                    size={14}
+                    weight="bold"
+                    className="text-primary-container"
+                  />
+                )}
+                <span>
+                  {simulatedUnlocked
+                    ? 'Simulating: Unlocked'
+                    : 'Simulate Unlock'}
+                </span>
+              </button>
+            )}
+
+            {/* Lock / Unlock Attendance Button */}
+            {!isCancelled &&
+              (isAttendanceLocked
+                ? isCurrentUserAp && (
+                    <button
+                      type="button"
+                      onClick={() => setIsUnlockModalOpen(true)}
+                      disabled={unlockMutation.isPending}
+                      className="px-3.5 py-2 rounded-lg bg-white border border-warning-border text-on-peach-container hover:bg-[#fffbf0] font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <LockOpen size={15} weight="bold" />
+                      <span>Unlock (AP Override)</span>
+                    </button>
+                  )
+                : !isScheduled &&
+                  isUnlocked &&
+                  isPrivileged && (
+                    <button
+                      type="button"
+                      onClick={() => setIsLockModalOpen(true)}
+                      disabled={lockMutation.isPending}
+                      className="px-3.5 py-2 rounded-lg bg-success-text hover:bg-[#233f2c] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Lock size={15} weight="bold" />
+                      <span>Finalize & Lock</span>
+                    </button>
+                  ))}
+
+            {/* Primary Save Attendance Button: Hidden when locked or cancelled */}
+            {!isAttendanceLocked && !isCancelled && (
+              <button
+                type="button"
+                onClick={handleSaveAttendance}
+                disabled={
+                  !isEditable || recordAttendanceMutation.isPending || !isDirty
+                }
+                title={!isDirty ? 'No changes detected' : undefined}
+                className="px-4 py-2 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {recordAttendanceMutation.isPending ? (
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                ) : (
+                  <FloppyDisk size={16} weight="bold" />
+                )}
+                <span>{t('attendance:markAttendance')}</span>
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
