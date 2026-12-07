@@ -1,9 +1,3 @@
-import type {
-  INotification,
-  NotificationAction,
-  NotificationLevel,
-  NotificationResource,
-} from '@jrs/shared';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model } from 'mongoose';
@@ -12,6 +6,7 @@ import {
   type NotificationDocument,
 } from '../../../../database/schemas/notification.schema';
 import { ChannelRegistryService } from '../../channel-registry.service';
+import { mapNotificationDoc } from '../../notification.mapper';
 import type {
   ChannelPayload,
   INotificationChannel,
@@ -55,24 +50,7 @@ export class InAppChannel implements INotificationChannel, OnModuleInit {
         read: false,
       });
 
-      const mapped: INotification = {
-        _id: doc._id.toString(),
-        recipientId: payload.recipientId,
-        townId: doc.townId,
-        level: doc.level as NotificationLevel,
-        action: doc.action as NotificationAction,
-        titleKey: doc.titleKey,
-        titleParams: doc.titleParams as
-          | Record<string, string | number>
-          | undefined,
-        bodyKey: doc.bodyKey,
-        bodyParams: doc.bodyParams as
-          | Record<string, string | number>
-          | undefined,
-        resource: doc.resource as unknown as NotificationResource | undefined,
-        read: false,
-        createdAt: doc.createdAt?.toISOString() ?? new Date().toISOString(),
-      };
+      const mapped = mapNotificationDoc(doc);
 
       this.gateway.emitToUser(payload.recipientId, mapped);
       return true;

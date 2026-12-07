@@ -3,13 +3,11 @@ import {
   ErrorCode,
   type INotification,
   type NotificationQueryDto,
-  type NotificationResource,
   type OperationResult,
   operationResult,
   PaginationUtil,
   type RegisterPushTokenDto,
   SuccessCode,
-  UserRole,
 } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -18,18 +16,14 @@ import {
   BadRequestAppException,
   NotFoundAppException,
 } from '../../core/exceptions/app.exception';
-import {
-  AccountStatus,
-  Town,
-  type TownDocument,
-  User,
-  type UserDocument,
-} from '../../database/schemas';
+import { User, type UserDocument } from '../../database/schemas';
 import {
   Notification,
   type NotificationDocument,
 } from '../../database/schemas/notification.schema';
 import { InAppGateway } from './channels/in-app/in-app.gateway';
+import { mapNotificationDoc } from './notification.mapper';
+import { NotificationAudienceResolver } from './notification-audience.service';
 import { PushNotificationService } from './push-notification.service';
 
 @Injectable()
@@ -41,10 +35,9 @@ export class NotificationsService {
     private readonly notificationModel: Model<NotificationDocument>,
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
-    @InjectModel(Town.name)
-    private readonly townModel: Model<TownDocument>,
     private readonly notificationsGateway: InAppGateway,
     private readonly pushNotificationService: PushNotificationService,
+    private readonly audience: NotificationAudienceResolver,
   ) {}
 
   /**
@@ -54,64 +47,14 @@ export class NotificationsService {
     dto: CreateNotificationDto,
     actorId?: string,
   ): Promise<{ deliveredCount: number }> {
-    const query: QueryFilter<UserDocument> = {
-      'account.hasAppAccess': true,
-      'account.isAccessRevoked': { $ne: true },
-      'account.status': { $ne: AccountStatus.REVOKED },
-    };
+    const query = await this.audience.buildTargetFilter(dto.target);
 
     if (dto.target.userIds && dto.target.userIds.length > 0) {
-      query._id = {
-        $in: dto.target.userIds
-          .filter((id) => Types.ObjectId.isValid(id))
-          .map((id) => new Types.ObjectId(id)),
-      };
-    }
-
-    if (dto.target.roles && dto.target.roles.length > 0) {
-      query.role = { $in: dto.target.roles };
-    }
-
-    const targetTownObjectIds: Types.ObjectId[] = [];
-    const rawTownIds = [
-      ...(dto.target.townId ? [dto.target.townId] : []),
-      ...(dto.target.townIds || []),
-    ];
-
-    for (const rawTid of rawTownIds) {
-      const tid = String(rawTid).trim();
-      if (Types.ObjectId.isValid(tid) && tid.length === 24) {
-        targetTownObjectIds.push(new Types.ObjectId(tid));
-      } else {
-        const foundTown = await this.townModel.findOne({
-          code: new RegExp(`^${tid}$`, 'i'),
-        });
-        if (foundTown) {
-          targetTownObjectIds.push(foundTown._id as Types.ObjectId);
-        }
-      }
-    }
-
-    if (targetTownObjectIds.length > 0) {
-      // APs oversee all hubs across Cameroon, so include APs even when filtered by town
-      if (dto.target.roles?.includes(UserRole.AP)) {
-        query.$or = [
-          { homeTownId: { $in: targetTownObjectIds } },
-          { role: UserRole.AP },
-        ];
-      } else {
-        query.homeTownId = { $in: targetTownObjectIds };
-      }
+      query._id = { $in: this.audience.toObjectIds(dto.target.userIds) };
     }
 
     // Explicitly excluded users (e.g. specific targets)
-    const excludeIds = new Set<string>();
-    if (dto.target.excludeUserIds) {
-      for (const id of dto.target.excludeUserIds) {
-        // Only exclude if not the sole target
-        excludeIds.add(id);
-      }
-    }
+    const excludeIds = new Set<string>(dto.target.excludeUserIds ?? []);
 
     let recipients = await this.userModel.find(query).exec();
 
@@ -162,22 +105,7 @@ export class NotificationsService {
     inserted.forEach((doc, idx) => {
       const recipient = recipients[idx];
       const recipientId = recipient.id || recipient._id.toString();
-
-      const mapped: INotification = {
-        _id: doc._id.toString(),
-        recipientId,
-        townId: doc.townId,
-        level: doc.level as INotification['level'],
-        action: doc.action as INotification['action'],
-        titleKey: doc.titleKey,
-        titleParams: doc.titleParams,
-        bodyKey: doc.bodyKey,
-        bodyParams: doc.bodyParams,
-        resource: doc.resource,
-        read: doc.read,
-        readAt: doc.readAt?.toISOString(),
-        createdAt: doc.createdAt?.toISOString() || new Date().toISOString(),
-      };
+      const mapped = mapNotificationDoc(doc);
 
       // 1. WebSocket real-time delivery
       this.notificationsGateway.emitToUser(recipientId, mapped);
@@ -260,25 +188,7 @@ export class NotificationsService {
       this.notificationModel.countDocuments(filter).exec(),
     ]);
 
-    const data: INotification[] = docs.map((doc) => ({
-      _id: doc._id.toString(),
-      recipientId: doc.recipientId,
-      townId: doc.townId,
-      level: doc.level as INotification['level'],
-      action: doc.action as INotification['action'],
-      titleKey: doc.titleKey,
-      titleParams: doc.titleParams as
-        | Record<string, string | number>
-        | undefined,
-      bodyKey: doc.bodyKey,
-      bodyParams: doc.bodyParams as Record<string, string | number> | undefined,
-      resource: doc.resource as unknown as NotificationResource | undefined,
-      read: doc.read,
-      readAt: doc.readAt ? new Date(doc.readAt).toISOString() : undefined,
-      createdAt: doc.createdAt
-        ? new Date(doc.createdAt).toISOString()
-        : new Date().toISOString(),
-    }));
+    const data: INotification[] = docs.map((doc) => mapNotificationDoc(doc));
 
     return {
       data,
@@ -326,25 +236,7 @@ export class NotificationsService {
     this.notificationsGateway.emitUnreadCount(userId, unreadCount);
 
     return operationResult(
-      {
-        _id: doc._id.toString(),
-        recipientId: doc.recipientId,
-        townId: doc.townId,
-        level: doc.level as INotification['level'],
-        action: doc.action as INotification['action'],
-        titleKey: doc.titleKey,
-        titleParams: doc.titleParams as
-          | Record<string, string | number>
-          | undefined,
-        bodyKey: doc.bodyKey,
-        bodyParams: doc.bodyParams as
-          | Record<string, string | number>
-          | undefined,
-        resource: doc.resource as unknown as NotificationResource | undefined,
-        read: doc.read,
-        readAt: doc.readAt?.toISOString(),
-        createdAt: doc.createdAt?.toISOString() || new Date().toISOString(),
-      },
+      mapNotificationDoc(doc),
       SuccessCode.NOTIFICATION_MARKED_READ,
     );
   }
