@@ -1,6 +1,8 @@
 import {
   ActivityStatus,
   ActivityType,
+  AttendanceStatus,
+  AttendeeType,
   calculateAge,
   DateUtil,
   type IActivityTypeDistribution,
@@ -109,6 +111,15 @@ export class DashboardService {
           )
         : null;
     const effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
+    const townScopeOr = effectiveTownId
+      ? {
+          $or: [
+            { hostTownId: effectiveTownId },
+            { townId: effectiveTownId },
+            { includedTownIds: effectiveTownId },
+          ],
+        }
+      : undefined;
 
     // 2. Compute date bounds
     const now = DateUtil.now();
@@ -131,14 +142,8 @@ export class DashboardService {
     const activityFilter: Record<string, unknown> = {
       isDeleted: false,
       startDate: { $gte: startDate, $lt: endDate },
+      ...(townScopeOr ?? {}),
     };
-    if (effectiveTownId) {
-      activityFilter.$or = [
-        { hostTownId: effectiveTownId },
-        { townId: effectiveTownId },
-        { includedTownIds: effectiveTownId },
-      ];
-    }
 
     // Parallel query execution
     const [
@@ -175,15 +180,7 @@ export class DashboardService {
           isDeleted: false,
           startDate: { $gte: now },
           status: { $ne: ActivityStatus.CANCELLED },
-          ...(effectiveTownId
-            ? {
-                $or: [
-                  { hostTownId: effectiveTownId },
-                  { townId: effectiveTownId },
-                  { includedTownIds: effectiveTownId },
-                ],
-              }
-            : {}),
+          ...(townScopeOr ?? {}),
         })
         .populate('hostTownId', 'name code')
         .sort({ startDate: 1 })
@@ -195,15 +192,7 @@ export class DashboardService {
           isDeleted: false,
           endDate: { $lt: now },
           status: { $ne: ActivityStatus.CANCELLED },
-          ...(effectiveTownId
-            ? {
-                $or: [
-                  { hostTownId: effectiveTownId },
-                  { townId: effectiveTownId },
-                  { includedTownIds: effectiveTownId },
-                ],
-              }
-            : {}),
+          ...(townScopeOr ?? {}),
         })
         .populate('hostTownId', 'name code')
         .sort({ startDate: -1 })
@@ -270,8 +259,8 @@ export class DashboardService {
 
       if (att?.attendees) {
         for (const item of att.attendees) {
-          if (item.status === 'PRESENT') {
-            if (item.attendeeType === 'GUEST') {
+          if (item.status === AttendanceStatus.PRESENT) {
+            if (item.attendeeType === AttendeeType.GUEST) {
               guestsPresent++;
             } else {
               membersPresent++;
