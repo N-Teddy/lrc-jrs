@@ -48,7 +48,6 @@ export class SessionService {
       this.userModel,
       this.authHelper.userIdentifierFilter(loginDto.identifier),
       {
-        notFoundCode: ErrorCode.AUTH_INVALID_CREDENTIALS,
         errorFactory: (params) =>
           new UnauthorizedAppException(
             ErrorCode.AUTH_INVALID_CREDENTIALS,
@@ -117,7 +116,6 @@ export class SessionService {
    */
   async completeSetup(userId: string, completeSetupDto: CompleteSetupDto) {
     const user = await this.verify.requireById(this.userModel, userId, {
-      notFoundCode: ErrorCode.AUTH_USER_NOT_FOUND,
       errorFactory: (params) =>
         new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND, params),
     });
@@ -173,7 +171,6 @@ export class SessionService {
       refreshTokenDto.refreshToken,
       async (userId) => {
         const user = await this.verify.requireById(this.userModel, userId, {
-          notFoundCode: ErrorCode.AUTH_ACCOUNT_REVOKED,
           errorFactory: (params) =>
             new UnauthorizedAppException(
               ErrorCode.AUTH_ACCOUNT_REVOKED,

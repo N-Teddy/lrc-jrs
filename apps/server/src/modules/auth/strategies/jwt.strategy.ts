@@ -29,15 +29,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (payload.purpose !== 'access') {
       throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
     }
-    const user = await this.verify.require(
-      this.userModel,
-      { _id: payload.sub },
-      {
-        notFoundCode: ErrorCode.AUTH_USER_NOT_FOUND,
-        errorFactory: () =>
-          new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND),
-      },
-    );
+    const user = await this.verify.requireById(this.userModel, payload.sub, {
+      errorFactory: () =>
+        new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND),
+    });
 
     if (user.account?.isAccessRevoked) {
       throw new UnauthorizedAppException(ErrorCode.AUTH_ACCOUNT_REVOKED);

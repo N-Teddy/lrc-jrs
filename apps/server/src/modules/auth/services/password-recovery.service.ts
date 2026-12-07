@@ -114,7 +114,6 @@ export class PasswordRecoveryService {
       this.userModel,
       this.authHelper.userIdentifierFilter(verifyResetCodeDto.identifier),
       {
-        notFoundCode: ErrorCode.AUTH_INVALID_VERIFICATION_CODE,
         errorFactory: (params) =>
           new BadRequestAppException(
             ErrorCode.AUTH_INVALID_VERIFICATION_CODE,
@@ -146,11 +145,10 @@ export class PasswordRecoveryService {
       resetPasswordDto.resetToken,
     );
 
-    const user = await this.verify.require(
+    const user = await this.verify.requireById(
       this.userModel,
-      { _id: resetRecord.userId },
+      resetRecord.userId,
       {
-        notFoundCode: ErrorCode.AUTH_USER_NOT_FOUND,
         errorFactory: () =>
           new BadRequestAppException(ErrorCode.AUTH_USER_NOT_FOUND),
       },

@@ -6,7 +6,6 @@ import {
   UserRole,
 } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
@@ -19,8 +18,6 @@ import {
   type UserDocument,
 } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
-import { MediaService } from '../../media/media.service';
-import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';
 import type { MemberQueryDto } from '../dto';
 
 @Injectable()
@@ -67,9 +64,7 @@ export class MemberQueryService {
         idList.map((id) =>
           this.verify.require(
             this.townModel,
-            Types.ObjectId.isValid(id) && id.length === 24
-              ? { _id: id }
-              : { code: id.toUpperCase() },
+            QueryFilterUtil.townIdentifier(id),
             { required: false },
           ),
         ),
@@ -89,9 +84,7 @@ export class MemberQueryService {
       ) {
         const town = await this.verify.require(
           this.townModel,
-          Types.ObjectId.isValid(requestedTown) && requestedTown.length === 24
-            ? { _id: requestedTown }
-            : { code: requestedTown.toUpperCase() },
+          QueryFilterUtil.townIdentifier(requestedTown),
           { required: false },
         );
         if (town) {
@@ -102,9 +95,7 @@ export class MemberQueryService {
         const fallbackTown = scopedTownId || currentUser.homeTownId;
         const town = await this.verify.require(
           this.townModel,
-          Types.ObjectId.isValid(fallbackTown) && fallbackTown.length === 24
-            ? { _id: fallbackTown }
-            : { code: fallbackTown.toUpperCase() },
+          QueryFilterUtil.townIdentifier(fallbackTown),
           { required: false },
         );
         if (town) {
@@ -183,9 +174,7 @@ export class MemberQueryService {
     if (targetTown && !['all', 'national'].includes(targetTown.toLowerCase())) {
       const town = await this.verify.require(
         this.townModel,
-        Types.ObjectId.isValid(targetTown) && targetTown.length === 24
-          ? { _id: targetTown }
-          : { code: targetTown.toUpperCase() },
+        QueryFilterUtil.townIdentifier(targetTown),
         { required: false },
       );
       if (town) {
@@ -236,6 +225,7 @@ export class MemberQueryService {
   async findMemberDetail(id: string): Promise<IUser> {
     const user = await this.verify.requireById(this.userModel, id, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
     await user.populate('homeTownId');
     return this.mapUser(user);

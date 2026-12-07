@@ -28,15 +28,10 @@ export class PasswordManagementService {
    * Universal Login: accepts email or WhatsApp phone number, permanent or temporary password.
    */
   async changePassword(userId: string, changePasswordDto: ChangePasswordDto) {
-    const user = await this.verify.require(
-      this.userModel,
-      { _id: userId },
-      {
-        notFoundCode: ErrorCode.AUTH_USER_NOT_FOUND,
-        errorFactory: () =>
-          new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND),
-      },
-    );
+    const user = await this.verify.requireById(this.userModel, userId, {
+      errorFactory: () =>
+        new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND),
+    });
     if (!user.passwordHash) {
       throw new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND);
     }

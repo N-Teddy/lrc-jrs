@@ -14,16 +14,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
-import {
-  Activity,
-  ActivityDocument,
-  Attendance,
-  type AttendanceDocument,
-  Town,
-  type TownDocument,
-  User,
-  type UserDocument,
-} from '../../../database/schemas';
+import { Activity, type ActivityDocument } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
 import { DriveFileService } from '../../media/providers/google-drive/drive-file.service';
 import { AppEvent } from '../../notifications/events/app.events';
@@ -40,20 +31,11 @@ export class ActivityReportService {
   constructor(
     @InjectModel(Activity.name)
     private readonly activityModel: Model<ActivityDocument>,
-    @InjectModel(Attendance.name)
-    @InjectModel(Town.name)
-    @InjectModel(User.name)
-    readonly _userModel: Model<UserDocument>,
     private readonly driveFileService: DriveFileService,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
     private readonly activityHelper: ActivityHelper,
-  ) {
-    void InjectModel;
-    void Activity;
-    void Attendance;
-    void User;
-  }
+  ) {}
 
   /**
    * Upload one or multiple activity report files to Google Drive
@@ -66,12 +48,13 @@ export class ActivityReportService {
     currentUser: IAuthUser,
     folderId?: string,
   ): Promise<OperationResult<IActivity>> {
-    const activity = await this.verify.require(
+    const activity = await this.verify.requireById(
       this.activityModel,
-      { _id: activityId, isDeleted: false },
+      activityId,
       {
         notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        params: { id: activityId },
+        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
+        filter: { isDeleted: false },
       },
     );
 
@@ -166,12 +149,13 @@ export class ActivityReportService {
     currentUser: IAuthUser,
     fileId?: string,
   ): Promise<OperationResult<IActivity>> {
-    const activity = await this.verify.require(
+    const activity = await this.verify.requireById(
       this.activityModel,
-      { _id: activityId, isDeleted: false },
+      activityId,
       {
         notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        params: { id: activityId },
+        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
+        filter: { isDeleted: false },
       },
     );
 
