@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from 'react';
 import emptyMembersImg from '../../../assets/illustrations/empty-members.jpg';
 import {
   EmptyState,
+  GenderIcon,
   PaginationControl,
   TableSkeleton,
   UserAvatar,
@@ -233,8 +234,8 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                         <span className="font-bold text-on-surface truncate group-hover:text-primary-container transition-colors">
                           {m.fullName}
                         </span>
-                        {age !== null && (
-                          <div className="flex items-center gap-1.5 mt-0.5">
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          {age !== null && (
                             <span
                               className={`inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold ${
                                 isEligibleJr
@@ -244,13 +245,16 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                             >
                               {age} yrs {isEligibleJr && '· JR'}
                             </span>
-                            {m.gender && (
-                              <span className="text-[11px] text-outline capitalize">
-                                {m.gender.toLowerCase()}
-                              </span>
-                            )}
-                          </div>
-                        )}
+                          )}
+                          {m.gender && (
+                            <span
+                              className="inline-flex items-center"
+                              title={m.gender === 'MALE' ? 'Male' : 'Female'}
+                            >
+                              <GenderIcon gender={m.gender} size={14} />
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </td>

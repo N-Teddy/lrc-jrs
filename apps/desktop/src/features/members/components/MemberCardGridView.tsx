@@ -16,8 +16,14 @@ import {
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import emptyMembersImg from '../../../assets/illustrations/empty-members.jpg';
-import { CardGridSkeleton, EmptyState, UserAvatar } from '../../../components';
+import {
+  CardGridSkeleton,
+  EmptyState,
+  GenderIcon,
+  UserAvatar,
+} from '../../../components';
 import { MemberDetailTab } from '../../../constants/enums';
+import { formatDate } from '../../../shared/dates';
 import {
   formatCameroonPhone,
   getCleanDigitsForWhatsApp,
@@ -336,9 +342,17 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
               {/* Card Footer */}
               <div className="pt-3 border-t border-surface-container flex items-center justify-between text-xs">
                 <div className="flex items-center gap-1.5">
+                  {m.gender && (
+                    <span
+                      className="inline-flex items-center"
+                      title={m.gender === 'MALE' ? 'Male' : 'Female'}
+                    >
+                      <GenderIcon gender={m.gender} size={15} />
+                    </span>
+                  )}
                   <span className="text-[11px] text-outline font-medium">
                     {m.integrationDate
-                      ? new Date(m.integrationDate).toLocaleDateString('en-GB')
+                      ? formatDate(m.integrationDate, { locale: 'en-GB' })
                       : ''}
                   </span>
                 </div>
