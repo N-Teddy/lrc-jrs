@@ -1,9 +1,16 @@
-import { type IUser } from '@jrs/shared';
+import { AUTH_LIFETIMES, type IUser } from '@jrs/shared';
+import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Types } from 'mongoose';
-import type { UserDocument } from '../../database/schemas';
+import type { UserDocument } from '../../../database/schemas';
+import { AppEvent } from '../../notifications/events/app.events';
+import type { UserCredentialsIssuedEvent } from '../../notifications/events/user.events';
 
-export class UserMapperUtil {
-  static mapUser(doc: UserDocument): IUser {
+@Injectable()
+export class UserHelper {
+  constructor(private readonly eventEmitter: EventEmitter2) {}
+
+  mapUser(doc: UserDocument): IUser {
     const rawTown = doc.homeTownId as unknown;
     const hasPopulatedTown =
       rawTown &&
@@ -61,5 +68,25 @@ export class UserMapperUtil {
       createdAt: (doc as any).createdAt?.toISOString(),
       updatedAt: (doc as any).updatedAt?.toISOString(),
     };
+  }
+
+  dispatchCredentialsIssued(
+    userId: string,
+    name: string,
+    phone: string,
+    email?: string,
+    tempPassword?: string,
+    language: 'fr' | 'en' = 'fr',
+  ): void {
+    if (!tempPassword) return;
+    this.eventEmitter.emit(AppEvent.USER_CREDENTIALS_ISSUED, {
+      userId,
+      fullName: name,
+      temporaryPassword: tempPassword,
+      expiresInHours: AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+      phoneNumber: phone,
+      email,
+      locale: language,
+    } satisfies UserCredentialsIssuedEvent);
   }
 }

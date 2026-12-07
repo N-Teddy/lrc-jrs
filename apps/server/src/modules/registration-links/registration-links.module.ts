@@ -8,6 +8,7 @@ import {
   User,
   UserSchema,
 } from '../../database/schemas';
+import { UsersModule } from '../users/users.module';
 import { PublicRegistrationController } from './controllers/public-registration.controller';
 import { RegistrationLinksController } from './controllers/registration-links.controller';
 import { PublicRegistrationService } from './services/public-registration.service';
@@ -15,6 +16,7 @@ import { RegistrationLinksService } from './services/registration-links.service'
 
 @Module({
   imports: [
+    UsersModule,
     MongooseModule.forFeature([
       { name: RegistrationLink.name, schema: RegistrationLinkSchema },
       { name: User.name, schema: UserSchema },

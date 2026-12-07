@@ -7,12 +7,11 @@ import {
   SuccessCode,
   UserRole,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
-import { UserMapperUtil } from '../../../core/utils/user-mapper.util';
 import {
   Town,
   type TownDocument,
@@ -23,27 +22,17 @@ import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { UserMemberTransferredEvent } from '../../notifications/events/user.events';
 import type { TransferTownDto } from '../dto';
+import { UserHelper } from '../helpers/user.helper';
 
 @Injectable()
 export class MemberTransferService {
-  private readonly logger = new Logger(MemberTransferService.name);
-
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
-  ) {
-    void InjectModel;
-    void Town;
-  }
-
-  /**
-   * Helper to map a mongoose user document to a clean IUser object
-   */
-  private mapUser(doc: UserDocument): IUser {
-    return UserMapperUtil.mapUser(doc);
-  }
+    private readonly userHelper: UserHelper,
+  ) {}
 
   async transferMember(
     userId: string,
@@ -120,6 +109,9 @@ export class MemberTransferService {
     } satisfies UserMemberTransferredEvent);
 
     user.homeTownId = destTown as any;
-    return operationResult(this.mapUser(user), SuccessCode.TOWN_TRANSFERRED);
+    return operationResult(
+      this.userHelper.mapUser(user),
+      SuccessCode.TOWN_TRANSFERRED,
+    );
   }
 }

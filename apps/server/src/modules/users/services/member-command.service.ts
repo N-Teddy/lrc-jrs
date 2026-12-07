@@ -1,6 +1,5 @@
 import {
   AUTH_LIFETIMES,
-  calculateAge,
   DateUtil,
   ErrorCode,
   type IAuthUser,
@@ -11,7 +10,7 @@ import {
   SuccessCode,
   UserRole,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
@@ -20,7 +19,6 @@ import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
-import { UserMapperUtil } from '../../../core/utils/user-mapper.util';
 import {
   AccountStatus,
   Town,
@@ -32,18 +30,16 @@ import { VerificationService } from '../../../shared/verification.service';
 import { MediaService } from '../../media/media.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
-  UserCredentialsIssuedEvent,
   UserMemberDeletedEvent,
   UserMemberRegisteredEvent,
   UserMemberUpdatedEvent,
 } from '../../notifications/events/user.events';
 import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';
 import type { CreateMemberDto, UpdateMemberDto } from '../dto';
+import { UserHelper } from '../helpers/user.helper';
 
 @Injectable()
 export class MemberCommandService {
-  private readonly logger = new Logger(MemberCommandService.name);
-
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
@@ -51,37 +47,8 @@ export class MemberCommandService {
     private readonly eventEmitter: EventEmitter2,
     private readonly whatsAppContacts: WhatsAppContactVerifierService,
     private readonly verify: VerificationService,
-  ) {
-    void InjectModel;
-    void Town;
-  }
-
-  /**
-   * Helper to map a mongoose user document to a clean IUser object
-   */
-  private mapUser(doc: UserDocument): IUser {
-    return UserMapperUtil.mapUser(doc);
-  }
-
-  private dispatchCredentials(
-    userId: string,
-    name: string,
-    phone: string,
-    email?: string,
-    tempPassword?: string,
-    language: 'fr' | 'en' = 'fr',
-  ): void {
-    if (!tempPassword) return;
-    this.eventEmitter.emit(AppEvent.USER_CREDENTIALS_ISSUED, {
-      userId,
-      fullName: name,
-      temporaryPassword: tempPassword,
-      expiresInHours: AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
-      phoneNumber: phone,
-      email,
-      locale: language,
-    } satisfies UserCredentialsIssuedEvent);
-  }
+    private readonly userHelper: UserHelper,
+  ) {}
 
   async createMember(
     dto: CreateMemberDto,
@@ -207,7 +174,7 @@ export class MemberCommandService {
 
     // 8. Fire-and-forget delivery of credentials
     if (hasAppAccess && generatedTempPassword) {
-      this.dispatchCredentials(
+      this.userHelper.dispatchCredentialsIssued(
         savedUser._id.toString(),
         savedUser.fullName,
         sanitizedPhone,
@@ -229,7 +196,10 @@ export class MemberCommandService {
       actorName: currentUser.fullName,
     } satisfies UserMemberRegisteredEvent);
 
-    return operationResult(this.mapUser(populated), SuccessCode.MEMBER_CREATED);
+    return operationResult(
+      this.userHelper.mapUser(populated),
+      SuccessCode.MEMBER_CREATED,
+    );
   }
 
   /**
@@ -278,7 +248,6 @@ export class MemberCommandService {
 
     // Re-validate age if dateOfBirth changed
     if (dto.dateOfBirth) {
-      const _age = calculateAge(dto.dateOfBirth);
       const isJr = isJrAgeEligible(dto.dateOfBirth);
       const roleToCheck = dto.role || user.role;
 
@@ -367,7 +336,10 @@ export class MemberCommandService {
       } satisfies UserMemberUpdatedEvent);
     }
 
-    return operationResult(this.mapUser(populated), SuccessCode.MEMBER_UPDATED);
+    return operationResult(
+      this.userHelper.mapUser(populated),
+      SuccessCode.MEMBER_UPDATED,
+    );
   }
 
   /**

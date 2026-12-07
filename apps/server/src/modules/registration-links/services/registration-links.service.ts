@@ -22,7 +22,6 @@ import {
 } from '../../../core/exceptions/app.exception';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
-import { UserMapperUtil } from '../../../core/utils/user-mapper.util';
 import {
   IntakeStatus,
   type RegistrationLinkDocument,
@@ -36,6 +35,7 @@ import type {
   IntakeRejectedEvent,
   RegistrationLinkDeactivatedEvent,
 } from '../../notifications/events/intake.events';
+import { UserHelper } from '../../users/helpers/user.helper';
 import {
   type CreateRegistrationLinkDto,
   IntakeReviewAction,
@@ -53,14 +53,8 @@ export class RegistrationLinksService {
     private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
+    private readonly userHelper: UserHelper,
   ) {}
-
-  /**
-   * Helper to map a mongoose user document to a clean IUser object
-   */
-  private mapUser(doc: UserDocument): IUser {
-    return UserMapperUtil.mapUser(doc);
-  }
 
   /**
    * Maps a registration link document to the public IRegistrationLink shape.
@@ -270,7 +264,7 @@ export class RegistrationLinksService {
       .sort({ createdAt: -1 })
       .exec();
 
-    return members.map((doc) => this.mapUser(doc));
+    return members.map((doc) => this.userHelper.mapUser(doc));
   }
 
   /**
@@ -388,7 +382,7 @@ export class RegistrationLinksService {
       return operationResult(
         {
           success: true,
-          member: this.mapUser(member),
+          member: this.userHelper.mapUser(member),
         },
         SuccessCode.INTAKE_APPROVED,
       );
@@ -419,7 +413,7 @@ export class RegistrationLinksService {
       return operationResult(
         {
           success: true,
-          member: this.mapUser(member),
+          member: this.userHelper.mapUser(member),
         },
         SuccessCode.INTAKE_REJECTED,
       );
