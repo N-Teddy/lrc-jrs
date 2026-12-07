@@ -8,6 +8,7 @@ export * from './date-picker';
 export * from './EmptyState';
 export * from './ErrorBoundary';
 export * from './FilterToolbar';
+export * from './GenderIcon';
 export * from './LanguageToggle';
 export * from './notifications/NotificationBell';
 export * from './PageHeader';
