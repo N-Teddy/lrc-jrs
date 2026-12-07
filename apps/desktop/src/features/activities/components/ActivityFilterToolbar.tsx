@@ -4,15 +4,14 @@ import {
   ArrowCounterClockwise,
   Calendar,
   GridFour,
-  MagnifyingGlass,
   Table,
-  X,
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { useMemo } from 'react';
 import {
   CustomSelect,
   DatePeriodFilter,
+  SearchInput,
   type SelectOption,
 } from '../../../components';
 import { ViewMode } from '../../../constants/enums/view-mode';
@@ -111,30 +110,11 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
       {/* Left Filter Controls */}
       <div className="flex flex-wrap items-center gap-2.5 flex-1">
         {/* Search Input */}
-        <div className="relative flex items-center gap-2.5 px-3.5 h-10 rounded-md bg-surface-container-low border border-surface-container-highest focus-within:ring-2 focus-within:ring-primary-container/20 focus-within:border-primary-container focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial">
-          <MagnifyingGlass
-            size={16}
-            weight="bold"
-            className="text-outline shrink-0"
-          />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={t('activities:filters.searchPlaceholder')}
-            className="bg-transparent text-xs text-on-surface placeholder:text-outline outline-none w-full pr-6"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => onSearchChange('')}
-              className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 cursor-pointer"
-              title="Clear search"
-            >
-              <X size={14} weight="bold" />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          value={search}
+          onChange={onSearchChange}
+          placeholder={t('activities:filters.searchPlaceholder')}
+        />
 
         {/* Unified DatePeriodFilter */}
         <DatePeriodFilter

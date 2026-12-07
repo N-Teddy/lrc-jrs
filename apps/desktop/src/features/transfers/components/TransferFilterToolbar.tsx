@@ -1,13 +1,11 @@
 import { useTranslation } from '@jrs/client-core';
-import {
-  ArrowsLeftRight,
-  GridFour,
-  MagnifyingGlass,
-  Table,
-  X,
-} from '@phosphor-icons/react';
+import { ArrowsLeftRight, GridFour, Table } from '@phosphor-icons/react';
 import type React from 'react';
-import { CustomSelect, type SelectOption } from '../../../components';
+import {
+  CustomSelect,
+  SearchInput,
+  type SelectOption,
+} from '../../../components';
 import {
   DirectionFilter,
   TableGridViewMode,
@@ -69,33 +67,14 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
       {/* Left Filter Controls */}
       <div className="flex flex-wrap items-center gap-2.5 flex-1">
         {/* Search Input */}
-        <div className="relative flex items-center gap-2.5 px-3.5 h-10 rounded-md bg-surface-container-low border border-surface-container-highest focus-within:ring-2 focus-within:ring-primary-container/20 focus-within:border-primary-container focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial">
-          <MagnifyingGlass
-            size={16}
-            className="text-outline shrink-0"
-            weight="bold"
-          />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={t(
-              'transfers:filters.searchPlaceholder',
-              'Search by member, coordinator, city, or note...',
-            )}
-            className="bg-transparent text-xs text-on-surface placeholder:text-outline outline-none w-full pr-6"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => onSearchChange('')}
-              className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 cursor-pointer"
-              title="Clear search"
-            >
-              <X size={14} weight="bold" />
-            </button>
+        <SearchInput
+          value={search}
+          onChange={onSearchChange}
+          placeholder={t(
+            'transfers:filters.searchPlaceholder',
+            'Search by member, coordinator, city, or note...',
           )}
-        </div>
+        />
 
         {/* Town Hub Custom Select */}
         <div className="min-w-[180px]">

@@ -17,11 +17,9 @@ import {
   Clock,
   Fire,
   GlobeHemisphereWest,
-  MagnifyingGlass,
   MapPin,
   Warning,
   WarningCircle,
-  X,
   XCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
@@ -32,6 +30,7 @@ import {
   DatePeriodFilter,
   EmptyState,
   PaginationControl,
+  SearchInput,
   type SelectOption,
 } from '../../../components';
 import { AttendanceScopeFilter } from '../../../constants/enums';
@@ -582,36 +581,14 @@ export const MemberAttendanceHistoryTab: React.FC<
       {/* 3. Search and Filters Toolbar */}
       <div className="bg-white rounded-xl border border-surface-container-highest p-4 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         {/* Search input */}
-        <div className="relative flex items-center gap-2.5 px-3.5 h-10 rounded-md bg-surface-container-low border border-surface-container-highest focus-within:ring-2 focus-within:ring-primary-container/20 focus-within:border-primary-container focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial">
-          <MagnifyingGlass
-            size={16}
-            weight="bold"
-            className="text-outline shrink-0"
-          />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search gathering by title, venue..."
-            className="bg-transparent text-xs text-on-surface placeholder:text-outline outline-none w-full pr-6"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery('');
-                setPage(1);
-              }}
-              className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 cursor-pointer"
-              title="Clear search"
-            >
-              <X size={14} weight="bold" />
-            </button>
-          )}
-        </div>
+        <SearchInput
+          value={searchQuery}
+          onChange={(v) => {
+            setSearchQuery(v);
+            setPage(1);
+          }}
+          placeholder="Search gathering by title, venue..."
+        />
 
         {/* Filter controls */}
         <div className="flex flex-wrap items-center gap-2.5 justify-start lg:justify-end">

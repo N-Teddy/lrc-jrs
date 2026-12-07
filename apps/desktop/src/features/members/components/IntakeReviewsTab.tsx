@@ -12,7 +12,6 @@ import {
   CheckCircle,
   Clock,
   Link,
-  MagnifyingGlass,
   PencilSimple,
   Phone,
   UserCheck,
@@ -24,7 +23,7 @@ import {
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import emptyIntakeSvg from '../../../assets/illustrations/empty-intake.svg';
-import { EmptyState, UserAvatar } from '../../../components';
+import { EmptyState, SearchInput, UserAvatar } from '../../../components';
 import { SortOrder } from '../../../constants/enums';
 import {
   formatCameroonPhone,
@@ -314,33 +313,15 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
       {pendingMembers.length > 0 && (
         <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Search Input */}
-          <div className="relative flex items-center gap-2.5 px-3.5 h-9 rounded-md bg-surface-container-low border border-surface-container-highest focus-within:ring-2 focus-within:ring-primary-container/20 focus-within:border-primary-container focus-within:bg-white transition-all w-full sm:w-80 md:w-96">
-            <MagnifyingGlass
-              size={16}
-              className="text-outline shrink-0"
-              weight="bold"
-            />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t(
-                'members:intake.searchPlaceholder',
-                'Search applicants by name, phone, or note...',
-              )}
-              className="bg-transparent text-xs text-on-surface placeholder:text-outline outline-none w-full pr-6"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2 text-outline hover:text-on-surface p-0.5 cursor-pointer"
-                title="Clear search"
-              >
-                <X size={14} weight="bold" />
-              </button>
+          <SearchInput
+            size="sm"
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder={t(
+              'members:intake.searchPlaceholder',
+              'Search applicants by name, phone, or note...',
             )}
-          </div>
+          />
 
           {/* Gender & Sort Controls */}
           <div className="flex items-center gap-2 flex-wrap justify-between sm:justify-end">
