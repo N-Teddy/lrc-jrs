@@ -5,11 +5,10 @@ import {
   PaginationUtil,
   UserRole,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
-import { UserMapperUtil } from '../../../core/utils/user-mapper.util';
 import {
   AccountStatus,
   Town,
@@ -19,25 +18,23 @@ import {
 } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
 import type { MemberQueryDto } from '../dto';
+import { UserHelper } from '../helpers/user.helper';
 
 @Injectable()
 export class MemberQueryService {
-  private readonly logger = new Logger(MemberQueryService.name);
-
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly verify: VerificationService,
-  ) {
-    void InjectModel;
-    void Town;
-  }
+    private readonly userHelper: UserHelper,
+  ) {}
 
-  /**
-   * Helper to map a mongoose user document to a clean IUser object
-   */
-  private mapUser(doc: UserDocument): IUser {
-    return UserMapperUtil.mapUser(doc);
+  private resolveTown(id: string) {
+    return this.verify.require(
+      this.townModel,
+      QueryFilterUtil.townIdentifier(id),
+      { required: false },
+    );
   }
 
   async findAll(
@@ -60,15 +57,7 @@ export class MemberQueryService {
           (id) =>
             Boolean(id) && !['all', 'national'].includes(id.toLowerCase()),
         );
-      const towns = await Promise.all(
-        idList.map((id) =>
-          this.verify.require(
-            this.townModel,
-            QueryFilterUtil.townIdentifier(id),
-            { required: false },
-          ),
-        ),
-      );
+      const towns = await Promise.all(idList.map((id) => this.resolveTown(id)));
       const objectIds = towns
         .filter((town): town is TownDocument => town !== null)
         .map((town) => town._id as Types.ObjectId);
@@ -82,22 +71,14 @@ export class MemberQueryService {
         requestedTown &&
         !['all', 'national'].includes(requestedTown.toLowerCase())
       ) {
-        const town = await this.verify.require(
-          this.townModel,
-          QueryFilterUtil.townIdentifier(requestedTown),
-          { required: false },
-        );
+        const town = await this.resolveTown(requestedTown);
         if (town) {
           filter.homeTownId = town._id;
         }
       } else if (currentUser?.role !== UserRole.AP && currentUser?.homeTownId) {
         // Non-AP must always be scoped to their home or active town
         const fallbackTown = scopedTownId || currentUser.homeTownId;
-        const town = await this.verify.require(
-          this.townModel,
-          QueryFilterUtil.townIdentifier(fallbackTown),
-          { required: false },
-        );
+        const town = await this.resolveTown(fallbackTown);
         if (town) {
           filter.homeTownId = town._id;
         }
@@ -157,7 +138,7 @@ export class MemberQueryService {
         .exec(),
     ]);
 
-    const items = docs.map((d) => this.mapUser(d));
+    const items = docs.map((d) => this.userHelper.mapUser(d));
     return {
       items,
       ...PaginationUtil.metadata(total, { page, limit }),
@@ -172,11 +153,7 @@ export class MemberQueryService {
     const targetTown = scopedTownId || currentUser?.homeTownId;
 
     if (targetTown && !['all', 'national'].includes(targetTown.toLowerCase())) {
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(targetTown),
-        { required: false },
-      );
+      const town = await this.resolveTown(targetTown);
       if (town) {
         filter.homeTownId = town._id;
       }
@@ -228,6 +205,6 @@ export class MemberQueryService {
       invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
     await user.populate('homeTownId');
-    return this.mapUser(user);
+    return this.userHelper.mapUser(user);
   }
 }

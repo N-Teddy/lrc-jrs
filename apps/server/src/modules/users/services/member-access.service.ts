@@ -8,14 +8,13 @@ import {
   operationResult,
   SuccessCode,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { type Model } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
-import { UserMapperUtil } from '../../../core/utils/user-mapper.util';
 import {
   AccountStatus,
   User,
@@ -26,29 +25,19 @@ import { AppEvent } from '../../notifications/events/app.events';
 import type {
   UserAccessGrantedEvent,
   UserAccessRevokedEvent,
-  UserCredentialsIssuedEvent,
   UserTownScopeUpdatedEvent,
 } from '../../notifications/events/user.events';
 import type { UpdateAccessDto } from '../dto';
+import { UserHelper } from '../helpers/user.helper';
 
 @Injectable()
 export class MemberAccessService {
-  private readonly logger = new Logger(MemberAccessService.name);
-
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
-  ) {
-    void InjectModel;
-  }
-
-  /**
-   * Helper to map a mongoose user document to a clean IUser object
-   */
-  private mapUser(doc: UserDocument): IUser {
-    return UserMapperUtil.mapUser(doc);
-  }
+    private readonly userHelper: UserHelper,
+  ) {}
 
   async updateAccess(
     id: string,
@@ -86,7 +75,7 @@ export class MemberAccessService {
         user.account.isAccessRevoked = false;
         user.account.status = AccountStatus.MUST_CHANGE_PASSWORD;
 
-        this.dispatchCredentials(
+        this.userHelper.dispatchCredentialsIssued(
           user._id.toString(),
           user.fullName,
           user.phoneNumber,
@@ -125,7 +114,7 @@ export class MemberAccessService {
       user.account.isAccessRevoked = false;
       user.account.status = AccountStatus.MUST_CHANGE_PASSWORD;
 
-      this.dispatchCredentials(
+      this.userHelper.dispatchCredentialsIssued(
         user._id.toString(),
         user.fullName,
         user.phoneNumber,
@@ -173,30 +162,6 @@ export class MemberAccessService {
         ? SuccessCode.ACCESS_REVOKED
         : SuccessCode.ACCESS_UPDATED;
 
-    return operationResult(this.mapUser(populated), successCode);
-  }
-
-  /**
-   * Deactivates or removes a member (AP only)
-   */
-  private dispatchCredentials(
-    userId: string,
-    name: string,
-    phone: string,
-    email?: string,
-    tempPassword?: string,
-    language: 'fr' | 'en' = 'fr',
-  ): void {
-    if (!tempPassword) return;
-
-    this.eventEmitter.emit(AppEvent.USER_CREDENTIALS_ISSUED, {
-      userId,
-      fullName: name,
-      temporaryPassword: tempPassword,
-      expiresInHours: AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
-      phoneNumber: phone,
-      email,
-      locale: language,
-    } satisfies UserCredentialsIssuedEvent);
+    return operationResult(this.userHelper.mapUser(populated), successCode);
   }
 }

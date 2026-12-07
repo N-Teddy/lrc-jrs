@@ -80,10 +80,6 @@ export class BirthdayReminderService {
           user.homeTownId.toString()
         : undefined;
 
-      const townName =
-        (user.homeTownId as unknown as { name?: string })?.name ||
-        'la communauté';
-
       if (birthMonth === todayMonth && birthDay === todayDay) {
         const ageTurning = referenceDate.getFullYear() - birthYear;
         this.eventEmitter.emit(AppEvent.REMINDER_BIRTHDAY_TODAY, {
@@ -104,7 +100,7 @@ export class BirthdayReminderService {
           memberName: user.fullName,
           townId: townId ?? '',
           age: ageTurning,
-          daysUntil: 7,
+          daysUntil: BIRTHDAY_RULES.ADVANCE_NOTICE_DAYS,
           formattedDate,
         } satisfies BirthdayUpcomingEvent);
         reminders7d++;
@@ -159,7 +155,7 @@ export class BirthdayReminderService {
       const { birthYear, birthMonth, birthDay } = parsed;
       if (birthMonth !== currentMonth) continue;
 
-      const isToday = birthMonth === currentMonth && birthDay === currentDay;
+      const isToday = birthDay === currentDay;
       const ageTurning = referenceDate.getFullYear() - birthYear;
       const daysUntil = birthDay - currentDay;
 

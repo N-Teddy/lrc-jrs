@@ -9,14 +9,13 @@ import {
   SuccessCode,
   UserRole,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
-import { UserMapperUtil } from '../../../core/utils/user-mapper.util';
 import {
   Town,
   type TownDocument,
@@ -25,53 +24,19 @@ import {
 } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
-import type {
-  UserCredentialsIssuedEvent,
-  UserPcAppointedEvent,
-} from '../../notifications/events/user.events';
+import type { UserPcAppointedEvent } from '../../notifications/events/user.events';
 import type { ChangeTownPcDto } from '../dto';
+import { UserHelper } from '../helpers/user.helper';
 
 @Injectable()
 export class TownLeadershipService {
-  private readonly logger = new Logger(TownLeadershipService.name);
-
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
-  ) {
-    void InjectModel;
-    void Town;
-  }
-
-  /**
-   * Helper to map a mongoose user document to a clean IUser object
-   */
-  private mapUser(doc: UserDocument): IUser {
-    return UserMapperUtil.mapUser(doc);
-  }
-
-  private dispatchCredentials(
-    userId: string,
-    name: string,
-    phone: string,
-    email?: string,
-    tempPassword?: string,
-    language: 'fr' | 'en' = 'fr',
-  ): void {
-    if (!tempPassword) return;
-
-    this.eventEmitter.emit(AppEvent.USER_CREDENTIALS_ISSUED, {
-      userId,
-      fullName: name,
-      temporaryPassword: tempPassword,
-      expiresInHours: AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
-      phoneNumber: phone,
-      email,
-      locale: language,
-    } satisfies UserCredentialsIssuedEvent);
-  }
+    private readonly userHelper: UserHelper,
+  ) {}
 
   /**
    * Transitions PC (Program Coordinator) leadership in a town.
@@ -167,7 +132,7 @@ export class TownLeadershipService {
     await newPc.save();
 
     if (generatedPassword) {
-      this.dispatchCredentials(
+      this.userHelper.dispatchCredentialsIssued(
         newPc._id.toString(),
         newPc.fullName,
         newPc.phoneNumber,
@@ -192,8 +157,10 @@ export class TownLeadershipService {
 
     return operationResult(
       {
-        newPc: this.mapUser(newPc),
-        outgoingPc: outgoingPc ? this.mapUser(outgoingPc) : undefined,
+        newPc: this.userHelper.mapUser(newPc),
+        outgoingPc: outgoingPc
+          ? this.userHelper.mapUser(outgoingPc)
+          : undefined,
       },
       outgoingPc
         ? SuccessCode.PC_LEADERSHIP_TRANSFERRED

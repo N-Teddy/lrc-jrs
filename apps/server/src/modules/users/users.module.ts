@@ -1,20 +1,12 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import {
-  PasswordResetToken,
-  PasswordResetTokenSchema,
-  RefreshToken,
-  RefreshTokenSchema,
-  Town,
-  TownSchema,
-  User,
-  UserSchema,
-} from '../../database/schemas';
+import { Town, TownSchema, User, UserSchema } from '../../database/schemas';
 import { MemberAccessController } from './controllers/member-access.controller';
 import { MemberCommandController } from './controllers/member-command.controller';
 import { MemberQueryController } from './controllers/member-query.controller';
 import { MemberTransferController } from './controllers/member-transfer.controller';
 import { TownLeadershipController } from './controllers/town-leadership.controller';
+import { UserHelper } from './helpers/user.helper';
 import { AccountPersistenceService } from './services/account-persistence.service';
 import { BirthdayReminderService } from './services/birthday-reminder.service';
 import { MemberAccessService } from './services/member-access.service';
@@ -28,8 +20,6 @@ import { TownLeadershipService } from './services/town-leadership.service';
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: Town.name, schema: TownSchema },
-      { name: RefreshToken.name, schema: RefreshTokenSchema },
-      { name: PasswordResetToken.name, schema: PasswordResetTokenSchema },
     ]),
   ],
   controllers: [
@@ -40,6 +30,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
     TownLeadershipController,
   ],
   providers: [
+    UserHelper,
     AccountPersistenceService,
     MemberQueryService,
     MemberCommandService,
@@ -49,12 +40,8 @@ import { TownLeadershipService } from './services/town-leadership.service';
     BirthdayReminderService,
   ],
   exports: [
+    UserHelper,
     AccountPersistenceService,
-    MemberQueryService,
-    MemberCommandService,
-    MemberAccessService,
-    MemberTransferService,
-    TownLeadershipService,
     BirthdayReminderService,
     MongooseModule,
   ],
