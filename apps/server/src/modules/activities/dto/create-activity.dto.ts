@@ -60,13 +60,13 @@ export class CreateActivityDto {
   @IsString()
   notes?: string;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     example: '60c72b2f9b1d8b001f8e4a1a',
-    description: 'Host town organizing the activity (defaults to active town)',
+    description: 'Host town organizing the activity',
   })
-  @IsOptional()
+  @IsNotEmpty()
   @IsString()
-  hostTownId?: string;
+  hostTownId: string;
 
   @ApiPropertyOptional({
     example: ['60c72b2f9b1d8b001f8e4a1b'],

@@ -41,6 +41,7 @@
   "ERR_ACTIVITY_ALREADY_COMPLETED": "Cannot edit an activity that has already been completed.",
   "ERR_ACTIVITY_INVALID_DATE": "The scheduled date for this activity is invalid.",
   "ERR_ACTIVITY_OVERLAPPING": "Another activity is already scheduled at this time for this town.",
+  "ERR_ACTIVITY_HOST_TOWN_REQUIRED": "A host town is required to create an activity.",
   "ERR_ATTENDANCE_ALREADY_SUBMITTED": "Attendance for this activity has already been submitted.",
   "ERR_ATTENDANCE_RECORDING_FAILED": "Failed to record attendance for the selected members.",
 

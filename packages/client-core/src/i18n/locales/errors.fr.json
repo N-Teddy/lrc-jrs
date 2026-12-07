@@ -41,6 +41,7 @@
   "ERR_ACTIVITY_ALREADY_COMPLETED": "Impossible de modifier une activité qui est déjà terminée.",
   "ERR_ACTIVITY_INVALID_DATE": "La date prévue pour cette activité est invalide.",
   "ERR_ACTIVITY_OVERLAPPING": "Une autre activité est déjà programmée à cette heure pour cette ville.",
+  "ERR_ACTIVITY_HOST_TOWN_REQUIRED": "Une ville hôte est requise pour créer une activité.",
   "ERR_ATTENDANCE_ALREADY_SUBMITTED": "Les présences pour cette activité ont déjà été enregistrées.",
   "ERR_ATTENDANCE_RECORDING_FAILED": "Impossible d'enregistrer les présences pour les membres sélectionnés.",
 
