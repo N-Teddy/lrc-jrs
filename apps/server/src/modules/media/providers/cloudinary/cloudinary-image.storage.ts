@@ -41,8 +41,4 @@ export class CloudinaryImageStorage implements ImageStorageProvider {
       stream.end(input.content);
     });
   }
-
-  async delete(key: string): Promise<void> {
-    await cloudinary.uploader.destroy(key, { resource_type: 'image' });
-  }
 }

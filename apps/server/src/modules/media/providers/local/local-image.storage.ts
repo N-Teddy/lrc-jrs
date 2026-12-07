@@ -36,15 +36,6 @@ export class LocalImageStorage implements ImageStorageProvider {
     return { key: relativeKey, url: `${this.baseUrl}/uploads/${relativeKey}` };
   }
 
-  async delete(key: string): Promise<void> {
-    const target = path.resolve(this.uploadDir, key);
-    const root = `${path.resolve(this.uploadDir)}${path.sep}`;
-    if (!target.startsWith(root)) throw new Error('Invalid local media key');
-    await fs.promises.unlink(target).catch((error: NodeJS.ErrnoException) => {
-      if (error.code !== 'ENOENT') throw error;
-    });
-  }
-
   private extension(filename: string, mimeType: string): string {
     const ext = path.extname(filename);
     if (ext && ext.length <= 5) return ext.toLowerCase();

@@ -23,6 +23,5 @@ import { RegistrationLinksService } from './services/registration-links.service'
   ],
   controllers: [RegistrationLinksController, PublicRegistrationController],
   providers: [RegistrationLinksService, PublicRegistrationService],
-  exports: [RegistrationLinksService],
 })
 export class RegistrationLinksModule {}

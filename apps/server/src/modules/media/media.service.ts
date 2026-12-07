@@ -44,10 +44,6 @@ export class MediaService {
     return stored.url;
   }
 
-  async deleteImage(key: string): Promise<void> {
-    await this.images.delete(key);
-  }
-
   generateAndSaveDefaultAvatar(
     seedName: string,
     identifier?: string,

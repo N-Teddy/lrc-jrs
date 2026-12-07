@@ -10,25 +10,36 @@ import type {
 } from './google-drive.types';
 import { GoogleDriveAuthClient } from './google-drive-auth.client';
 
+const DRIVE_FILES_URL = 'https://www.googleapis.com/drive/v3/files';
+
+interface DriveApiFile {
+  id: string;
+  name: string;
+  mimeType?: string;
+  webViewLink?: string;
+  webContentLink?: string;
+  size?: string;
+  createdTime?: string;
+  modifiedTime?: string;
+  parents?: string[];
+}
+
 @Injectable()
 export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
   constructor(private readonly auth: GoogleDriveAuthClient) {}
 
   async listFolders(): Promise<IDriveFolderItem[]> {
     const token = await this.auth.getAccessToken();
-    const response = await axios.get(
-      'https://www.googleapis.com/drive/v3/files',
-      {
-        params: {
-          q: "trashed = false and mimeType = 'application/vnd.google-apps.folder'",
-          fields: 'files(id, name, parents)',
-          supportsAllDrives: true,
-          includeItemsFromAllDrives: true,
-          pageSize: 100,
-        },
-        ...this.request(token, 8000),
+    const response = await axios.get(DRIVE_FILES_URL, {
+      params: {
+        q: "trashed = false and mimeType = 'application/vnd.google-apps.folder'",
+        fields: 'files(id, name, parents)',
+        supportsAllDrives: true,
+        includeItemsFromAllDrives: true,
+        pageSize: 100,
       },
-    );
+      ...this.request(token, 8000),
+    });
     const files: Array<{ id: string; name: string; parents?: string[] }> =
       response.data.files ?? [];
     const byId = new Map(files.map((file) => [file.id, file]));
@@ -69,7 +80,7 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
     const token = await this.auth.getAccessToken();
     const effectiveParent = this.folderId(parentId);
     const response = await axios.post(
-      'https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id,name,parents',
+      `${DRIVE_FILES_URL}?supportsAllDrives=true&fields=id,name,parents`,
       {
         name,
         mimeType: 'application/vnd.google-apps.folder',
@@ -97,7 +108,7 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
   ): Promise<IDriveFolderItem> {
     const token = await this.auth.getAccessToken();
     const response = await axios.patch(
-      `https://www.googleapis.com/drive/v3/files/${folderId}?supportsAllDrives=true&fields=id,name,parents`,
+      `${DRIVE_FILES_URL}/${folderId}?supportsAllDrives=true&fields=id,name,parents`,
       { name },
       this.request(token, 10000),
     );
@@ -112,7 +123,7 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
   async deleteFolder(folderId: string): Promise<boolean> {
     const token = await this.auth.getAccessToken();
     await axios.delete(
-      `https://www.googleapis.com/drive/v3/files/${folderId}?supportsAllDrives=true`,
+      `${DRIVE_FILES_URL}/${folderId}?supportsAllDrives=true`,
       this.request(token, 10000),
     );
     return true;
@@ -126,22 +137,19 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
       const ids = await this.descendantIds(folderId);
       query += ` and (${[...ids].map((id) => `'${id}' in parents`).join(' or ')})`;
     }
-    const response = await axios.get(
-      'https://www.googleapis.com/drive/v3/files',
-      {
-        params: {
-          q: query,
-          fields:
-            'files(id, name, mimeType, webViewLink, webContentLink, size, createdTime, modifiedTime, parents)',
-          supportsAllDrives: true,
-          includeItemsFromAllDrives: true,
-          pageSize: 200,
-          orderBy: 'modifiedTime desc',
-        },
-        ...this.request(token, 10000),
+    const response = await axios.get(DRIVE_FILES_URL, {
+      params: {
+        q: query,
+        fields:
+          'files(id, name, mimeType, webViewLink, webContentLink, size, createdTime, modifiedTime, parents)',
+        supportsAllDrives: true,
+        includeItemsFromAllDrives: true,
+        pageSize: 200,
+        orderBy: 'modifiedTime desc',
       },
-    );
-    return (response.data.files ?? []).map((file: any) => ({
+      ...this.request(token, 10000),
+    });
+    return (response.data.files ?? []).map((file: DriveApiFile) => ({
       fileId: file.id,
       filename: file.name,
       mimeType: file.mimeType,
@@ -188,7 +196,7 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
     );
     const file = response.data;
     await axios.post(
-      `https://www.googleapis.com/drive/v3/files/${file.id}/permissions?supportsAllDrives=true`,
+      `${DRIVE_FILES_URL}/${file.id}/permissions?supportsAllDrives=true`,
       { role: 'reader', type: 'anyone' },
       this.request(token, 5000),
     );
@@ -204,7 +212,7 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
   async deleteFile(fileId: string): Promise<boolean> {
     const token = await this.auth.getAccessToken();
     await axios.delete(
-      `https://www.googleapis.com/drive/v3/files/${fileId}?supportsAllDrives=true`,
+      `${DRIVE_FILES_URL}/${fileId}?supportsAllDrives=true`,
       this.request(token, 8000),
     );
     return true;
@@ -213,7 +221,7 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
   async getFileStream(fileId: string): Promise<IDriveFileStream | null> {
     const token = await this.auth.getAccessToken();
     const metadata = await axios.get(
-      `https://www.googleapis.com/drive/v3/files/${fileId}?fields=id,name,mimeType,size&supportsAllDrives=true`,
+      `${DRIVE_FILES_URL}/${fileId}?fields=id,name,mimeType,size&supportsAllDrives=true`,
       this.request(token, 8000),
     );
     const file = metadata.data;
@@ -221,8 +229,8 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
       'application/vnd.google-apps',
     );
     const url = googleDocument
-      ? `https://www.googleapis.com/drive/v3/files/${fileId}/export?mimeType=application/pdf&supportsAllDrives=true`
-      : `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media&supportsAllDrives=true`;
+      ? `${DRIVE_FILES_URL}/${fileId}/export?mimeType=application/pdf&supportsAllDrives=true`
+      : `${DRIVE_FILES_URL}/${fileId}?alt=media&supportsAllDrives=true`;
     const response = await axios.get(url, {
       ...this.request(token, 25000),
       responseType: 'stream',

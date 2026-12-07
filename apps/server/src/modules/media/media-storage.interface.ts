@@ -20,7 +20,6 @@ export interface StoredImage {
 
 export interface ImageStorageProvider {
   upload(input: ImageUpload): Promise<StoredImage>;
-  delete(key: string): Promise<void>;
 }
 
 export interface DocumentStorageProvider {
