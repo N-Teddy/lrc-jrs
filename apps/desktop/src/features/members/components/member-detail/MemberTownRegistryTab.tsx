@@ -10,6 +10,7 @@ import {
   Sparkle,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { formatDate } from '../../../../shared/dates';
 
 interface MemberTownRegistryTabProps {
   member: IUser;
@@ -110,7 +111,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
               <span className="font-medium">Inscribed On:</span>
               <span className="font-bold text-on-surface">
                 {member.createdAt
-                  ? new Date(member.createdAt).toLocaleDateString('en-GB')
+                  ? formatDate(member.createdAt, { locale: 'en-GB' })
                   : 'Initial Roll'}
               </span>
             </div>
@@ -221,9 +222,9 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
 
                       <span className="text-xs font-bold text-outline shrink-0">
                         {record.transferredAt
-                          ? new Date(record.transferredAt).toLocaleDateString(
-                              'en-GB',
-                            )
+                          ? formatDate(record.transferredAt, {
+                              locale: 'en-GB',
+                            })
                           : 'Recent'}
                       </span>
                     </div>
@@ -289,7 +290,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
                 </span>
                 <span className="text-xs font-semibold text-outline">
                   {member.createdAt
-                    ? new Date(member.createdAt).toLocaleDateString('en-GB')
+                    ? formatDate(member.createdAt, { locale: 'en-GB' })
                     : 'Active'}
                 </span>
               </div>

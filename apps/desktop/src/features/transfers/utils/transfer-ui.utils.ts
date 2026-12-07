@@ -1,5 +1,6 @@
 import type { ITownTransfer } from '@jrs/shared';
 import { TransferDirection } from '../../../constants/enums';
+import { formatShortDate } from '../../../shared/dates';
 
 export type { TransferDirection };
 
@@ -65,15 +66,5 @@ export function getDirectionDisplayInfo(
 
 export function formatTransferDate(dateStr?: string | Date): string {
   if (!dateStr) return 'Recent';
-  try {
-    const d = new Date(dateStr);
-    if (Number.isNaN(d.getTime())) return 'Recent';
-    return d.toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-  } catch {
-    return 'Recent';
-  }
+  return formatShortDate(dateStr, { locale: 'en-GB', fallback: 'Recent' });
 }

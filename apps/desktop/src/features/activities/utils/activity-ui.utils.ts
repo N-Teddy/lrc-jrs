@@ -11,6 +11,12 @@ import {
   Megaphone,
   UsersThree,
 } from '@phosphor-icons/react';
+import {
+  formatCompactDate,
+  formatDate,
+  formatShortTime,
+  isSameDay,
+} from '../../../shared/dates';
 
 export interface ActivityTypeConfig {
   label: string;
@@ -151,31 +157,11 @@ export function getActivityStatusConfig(
 }
 
 export function formatActivityDate(dateInput: string | Date): string {
-  try {
-    const d = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
-    if (Number.isNaN(d.getTime())) return String(dateInput);
-    return d.toLocaleDateString(undefined, {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
-  } catch {
-    return String(dateInput);
-  }
+  return formatCompactDate(dateInput, { fallback: String(dateInput) });
 }
 
 export function formatActivityTime(dateString: string): string {
-  try {
-    const d = new Date(dateString);
-    if (Number.isNaN(d.getTime())) return '';
-    return d.toLocaleTimeString(undefined, {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-  } catch {
-    return '';
-  }
+  return formatShortTime(dateString, { hour12: false, fallback: '' });
 }
 
 export function formatActivityDateRange(
@@ -215,14 +201,10 @@ export function formatActivityDateRange(
       };
     }
 
-    const isSameDay =
-      start.getFullYear() === end.getFullYear() &&
-      start.getMonth() === end.getMonth() &&
-      start.getDate() === end.getDate();
-
+    const sameDay = isSameDay(start, end);
     const endTime = formatActivityTime(endDateStr);
 
-    if (isSameDay) {
+    if (sameDay) {
       return {
         dateRange: formatActivityDate(startDateStr),
         timeRange: endTime ? `${startTime} – ${endTime}` : startTime,
@@ -231,7 +213,7 @@ export function formatActivityDateRange(
     }
 
     // Multi-day
-    const startDayMonth = start.toLocaleDateString(undefined, {
+    const startDayMonth = formatDate(start, {
       day: '2-digit',
       month: 'short',
     });

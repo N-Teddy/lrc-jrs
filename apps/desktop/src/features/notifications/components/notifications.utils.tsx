@@ -1,4 +1,4 @@
-import type { INotification, useTranslation } from '@jrs/client-core';
+import type { INotification } from '@jrs/client-core';
 import {
   ArrowsLeftRight,
   CalendarCheck,
@@ -10,8 +10,12 @@ import {
   WarningCircle,
 } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
+import {
+  formatRelativeTime as sharedFormatRelativeTime,
+  type TranslateFn,
+} from '../../../shared/dates';
 
-export type TranslateFn = ReturnType<typeof useTranslation>['t'];
+export type { TranslateFn };
 
 export interface NotificationVisualConfig {
   icon: ReactNode;
@@ -116,31 +120,7 @@ export function getVisualConfig(
 }
 
 export function formatRelativeTime(dateStr: string, t: TranslateFn): string {
-  const diffMs = Date.now() - new Date(dateStr).getTime();
-  const diffMins = Math.floor(diffMs / (60 * 1000));
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffMins < 1) return t('notifications:justNow', 'Just now');
-  if (diffMins < 60)
-    return (
-      t('notifications:minutesAgo', { count: diffMins }) || `${diffMins}m ago`
-    );
-  if (diffHours < 24)
-    return (
-      t('notifications:hoursAgo', { count: diffHours }) || `${diffHours}h ago`
-    );
-  if (diffDays < 7)
-    return (
-      t('notifications:daysAgo', { count: diffDays }) || `${diffDays}d ago`
-    );
-
-  return new Date(dateStr).toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return sharedFormatRelativeTime(dateStr, t, { includeTime: true });
 }
 
 export interface NotificationGroup {

@@ -9,6 +9,11 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
+import {
+  formatDate,
+  formatLongDate,
+  formatMonthYear,
+} from '../../../../shared/dates';
 import { formatCameroonPhone } from '../../../../shared/formatting';
 
 interface MemberIdentityTabProps {
@@ -95,11 +100,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
               </span>
               <span className="font-bold text-on-surface text-sm">
                 {member.dateOfBirth
-                  ? new Date(member.dateOfBirth).toLocaleDateString('en-GB', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                    })
+                  ? formatLongDate(member.dateOfBirth, { locale: 'en-GB' })
                   : t('common:notRecorded', 'Not recorded')}
               </span>
             </div>
@@ -110,13 +111,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
               </span>
               <span className="font-bold text-on-surface text-sm">
                 {member.integrationDate
-                  ? new Date(member.integrationDate).toLocaleDateString(
-                      'en-GB',
-                      {
-                        month: 'long',
-                        year: 'numeric',
-                      },
-                    )
+                  ? formatMonthYear(member.integrationDate, { locale: 'en-GB' })
                   : t('common:notRecorded', 'Not recorded')}
               </span>
             </div>
@@ -249,7 +244,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
                 </span>
                 <span className="font-medium text-on-surface">
                   {member.createdAt
-                    ? new Date(member.createdAt).toLocaleDateString('en-GB')
+                    ? formatDate(member.createdAt, { locale: 'en-GB' })
                     : '—'}
                 </span>
               </div>

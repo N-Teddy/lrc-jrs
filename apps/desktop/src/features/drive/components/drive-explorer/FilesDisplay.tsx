@@ -13,6 +13,7 @@ import Skeleton from 'react-loading-skeleton';
 import emptyDriveImg from '../../../../assets/illustrations/empty-drive.jpg';
 import { AppSkeletonTheme, EmptyState } from '../../../../components';
 import { FileTypeFilter, ViewMode } from '../../../../constants/enums';
+import { formatDate } from '../../../../shared/dates';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
 import {
   formatFileSize,
@@ -192,7 +193,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                 <div className="pt-2.5 border-t border-surface-container flex items-center justify-between text-xs">
                   <span className="text-[11px] text-outline">
                     {report.uploadedAt
-                      ? new Date(report.uploadedAt).toLocaleDateString('en-GB')
+                      ? formatDate(report.uploadedAt, { locale: 'en-GB' })
                       : '—'}
                   </span>
 
@@ -299,9 +300,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
 
                     <td className="py-3 px-3 text-outline">
                       {report.uploadedAt
-                        ? new Date(report.uploadedAt).toLocaleDateString(
-                            'en-GB',
-                          )
+                        ? formatDate(report.uploadedAt, { locale: 'en-GB' })
                         : '—'}
                     </td>
 

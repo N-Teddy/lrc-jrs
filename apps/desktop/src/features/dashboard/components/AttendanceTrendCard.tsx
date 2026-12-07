@@ -3,6 +3,7 @@ import { ChartLineUp, Users } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
 import { colors } from '../../../constants/colors';
+import { formatDate } from '../../../shared/dates';
 
 interface AttendanceTrendCardProps {
   trend: IAttendanceTrendPoint[];
@@ -260,13 +261,11 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
               {memberPoints.map((pt, i) => {
                 const isHovered = hoveredIndex === i;
                 const gPt = guestPoints[i];
-                const dateStr = new Date(pt.point.date).toLocaleDateString(
-                  'fr-FR',
-                  {
-                    day: 'numeric',
-                    month: 'short',
-                  },
-                );
+                const dateStr = formatDate(pt.point.date, {
+                  locale: 'fr-FR',
+                  day: 'numeric',
+                  month: 'short',
+                });
 
                 return (
                   <g

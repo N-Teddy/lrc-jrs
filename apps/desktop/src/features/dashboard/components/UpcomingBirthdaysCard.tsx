@@ -8,6 +8,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { UserAvatar } from '../../../components/UserAvatar';
+import { formatDate } from '../../../shared/dates';
 
 interface UpcomingBirthdaysCardProps {
   birthdays: IUpcomingBirthday[];
@@ -18,7 +19,8 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
   birthdays,
   onTriggerCelebration,
 }) => {
-  const currentMonthName = new Date().toLocaleDateString('fr-FR', {
+  const currentMonthName = formatDate(new Date(), {
+    locale: 'fr-FR',
     month: 'long',
   });
   const capitalizedMonth =

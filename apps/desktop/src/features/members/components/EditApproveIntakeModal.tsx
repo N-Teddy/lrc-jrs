@@ -19,6 +19,7 @@ import {
   UserAvatar,
 } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
+import { formatDate } from '../../../shared/dates';
 import {
   extractCameroonLocalDigits,
   formatCameroonPhoneInput,
@@ -180,7 +181,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               {candidate.createdAt && (
                 <span className="text-[11px] text-outline">
                   {t('members:intake.submitted', 'Submitted:')}{' '}
-                  {new Date(candidate.createdAt).toLocaleDateString()}
+                  {formatDate(candidate.createdAt)}
                 </span>
               )}
             </div>

@@ -4,6 +4,7 @@ import { CheckCircle, Clock, MapPin } from '@phosphor-icons/react';
 import type React from 'react';
 import emptyAttendanceSvg from '../../../../assets/illustrations/empty-attendance.svg';
 import { EmptyState, PaginationControl } from '../../../../components';
+import { formatDate, formatTime } from '../../../../shared/dates';
 import { getActivityTypeConfig } from '../../../activities/utils/activity-ui.utils';
 import {
   ATTENDANCE_HISTORY_PAGE_SIZE,
@@ -127,31 +128,29 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
                 const StatusIcon = statusBadge.icon;
                 const TypeIcon = typeConfig.icon;
 
-                const formattedDate = new Date(
-                  item.startDate,
-                ).toLocaleDateString('en-GB', {
+                const formattedDate = formatDate(item.startDate, {
+                  locale: 'en-GB',
                   weekday: 'short',
                   day: 'numeric',
                   month: 'short',
                   year: 'numeric',
                 });
 
-                const formattedStartTime = new Date(
-                  item.startDate,
-                ).toLocaleTimeString('en-GB', {
+                const formattedStartTime = formatTime(item.startDate, {
+                  locale: 'en-GB',
                   hour: '2-digit',
                   minute: '2-digit',
                 });
 
-                const formattedEndTime = new Date(
-                  item.endDate,
-                ).toLocaleTimeString('en-GB', {
+                const formattedEndTime = formatTime(item.endDate, {
+                  locale: 'en-GB',
                   hour: '2-digit',
                   minute: '2-digit',
                 });
 
                 const formattedCheckIn = item.checkInTime
-                  ? new Date(item.checkInTime).toLocaleTimeString('en-GB', {
+                  ? formatTime(item.checkInTime, {
+                      locale: 'en-GB',
                       hour: '2-digit',
                       minute: '2-digit',
                     })

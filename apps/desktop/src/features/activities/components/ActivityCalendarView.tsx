@@ -13,6 +13,12 @@ import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityCalendarSkeleton } from '../../../components';
 import {
+  buildMonthGrid,
+  formatDate,
+  formatDateTime,
+  toDateKey,
+} from '../../../shared/dates';
+import {
   formatActivityTime,
   getActivityTypeConfig,
 } from '../utils/activity-ui.utils';
@@ -26,10 +32,6 @@ interface ActivityCalendarViewProps {
   onViewDetails: (activity: IActivity) => void;
   onEditActivity: (activity: IActivity) => void;
 }
-
-const pad = (n: number) => n.toString().padStart(2, '0');
-const formatLocalDateKey = (d: Date) =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
   activities,
@@ -71,7 +73,8 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
 
-  const monthNameRaw = currentDate.toLocaleString(i18n.language || 'default', {
+  const monthNameRaw = formatDate(currentDate, {
+    locale: i18n.language || undefined,
     month: 'long',
   });
   const monthName =
@@ -109,63 +112,19 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
     onMonthChange?.(newDate.getFullYear(), newDate.getMonth() + 1);
   };
 
-  // Calendar matrix calculation
-  const calendarDays = useMemo(() => {
-    const firstDayIndex = new Date(year, month, 1).getDay();
-    const totalDaysInMonth = new Date(year, month + 1, 0).getDate();
-    const prevMonthDays = new Date(year, month, 0).getDate();
-
-    const days: {
-      date: Date;
-      isCurrentMonth: boolean;
-      dayNumber: number;
-      dateKey: string;
-    }[] = [];
-
-    // Previous month padding
-    for (let i = firstDayIndex - 1; i >= 0; i--) {
-      const d = new Date(year, month - 1, prevMonthDays - i);
-      days.push({
-        date: d,
-        isCurrentMonth: false,
-        dayNumber: prevMonthDays - i,
-        dateKey: formatLocalDateKey(d),
-      });
-    }
-
-    // Current month days
-    for (let i = 1; i <= totalDaysInMonth; i++) {
-      const d = new Date(year, month, i);
-      days.push({
-        date: d,
-        isCurrentMonth: true,
-        dayNumber: i,
-        dateKey: formatLocalDateKey(d),
-      });
-    }
-
-    // Next month padding to complete 35 or 42 cells
-    const remaining = (7 - (days.length % 7)) % 7;
-    for (let i = 1; i <= remaining; i++) {
-      const d = new Date(year, month + 1, i);
-      days.push({
-        date: d,
-        isCurrentMonth: false,
-        dayNumber: i,
-        dateKey: formatLocalDateKey(d),
-      });
-    }
-
-    return days;
-  }, [year, month]);
+  // Calendar matrix calculation (Sunday-first, matching daysOfWeek labels)
+  const calendarDays = useMemo(
+    () => buildMonthGrid(year, month, { weekStartsOn: 0 }),
+    [year, month],
+  );
 
   // Group activities by local date (YYYY-MM-DD)
   const activitiesByDate = useMemo(() => {
     const map = new Map<string, IActivity[]>();
     for (const act of activities) {
       try {
-        const d = new Date(act.startDate);
-        const dateKey = formatLocalDateKey(d);
+        const dateKey = toDateKey(act.startDate);
+        if (!dateKey) continue;
         const list = map.get(dateKey) || [];
         list.push(act);
         map.set(dateKey, list);
@@ -176,7 +135,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
     return map;
   }, [activities]);
 
-  const todayKey = formatLocalDateKey(new Date());
+  const todayKey = toDateKey(new Date()) ?? '';
 
   if (isLoading) {
     return <ActivityCalendarSkeleton />;
@@ -399,9 +358,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                       weight="bold"
                       className="text-primary-container"
                     />
-                    <span>
-                      {new Date(activeActivityModal.startDate).toLocaleString()}
-                    </span>
+                    <span>{formatDateTime(activeActivityModal.startDate)}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <MapPin
