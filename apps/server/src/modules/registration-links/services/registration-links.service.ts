@@ -75,7 +75,6 @@ export class RegistrationLinksService {
         ? dto.homeTownId
         : currentUser.homeTownId;
 
-    //TODO USE THE REQUIREBYID FROM THE VERIFICATION SERVICE
     if (!targetTownId) {
       throw new BadRequestAppException(ErrorCode.INTAKE_TARGET_TOWN_REQUIRED);
     }
@@ -84,7 +83,6 @@ export class RegistrationLinksService {
       this.townModel,
       QueryFilterUtil.townIdentifier(targetTownId),
       {
-        notFoundCode: ErrorCode.TOWN_NOT_FOUND,
         errorFactory: () =>
           new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND),
       },
@@ -113,8 +111,7 @@ export class RegistrationLinksService {
 
     let linkTitle = dto.title?.trim();
     if (!linkTitle) {
-      const townDoc = await this.townModel.findById(townObjectId).lean().exec();
-      const townLabel = townDoc?.name || townDoc?.code || 'Hub';
+      const townLabel = targetTown.name || targetTown.code || 'Hub';
       linkTitle = `${townLabel} Intake (${token.slice(0, 6).toUpperCase()})`;
     }
 
@@ -235,12 +232,17 @@ export class RegistrationLinksService {
   ): Promise<OperationResult<{ success: boolean }>> {
     const link = await this.verify.requireById(this.linkModel, linkId, {
       notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND,
+      invalidIdCode: ErrorCode.INTAKE_LINK_INVALID_ID,
     });
 
     link.isActive = false;
     await link.save();
 
-    const town = await this.townModel.findById(link.homeTownId).lean().exec();
+    const town = await this.verify.require(
+      this.townModel,
+      { _id: link.homeTownId },
+      { required: false },
+    );
     const townName = town?.name || 'Town';
     const townIdStr = link.homeTownId.toString();
 
@@ -308,6 +310,7 @@ export class RegistrationLinksService {
   ): Promise<OperationResult<{ success: boolean; member: IUser }>> {
     const member = await this.verify.requireById(this.userModel, memberId, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
     await member.populate('homeTownId');
 

@@ -11,6 +11,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { ConflictAppException } from '../../../core/exceptions/app.exception';
+import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   AccountStatus,
   IntakeStatus,
@@ -192,11 +193,11 @@ export class PublicRegistrationService {
     defaultTownId: Types.ObjectId,
   ): Promise<Types.ObjectId> {
     if (!requestedTownId) return defaultTownId;
-    const town = Types.ObjectId.isValid(requestedTownId)
-      ? await this.townModel.findById(requestedTownId).exec()
-      : await this.townModel
-          .findOne({ code: requestedTownId.toUpperCase() })
-          .exec();
+    const town = await this.verify.require(
+      this.townModel,
+      QueryFilterUtil.townIdentifier(requestedTownId),
+      { required: false },
+    );
     return (town?._id as Types.ObjectId | undefined) ?? defaultTownId;
   }
 }

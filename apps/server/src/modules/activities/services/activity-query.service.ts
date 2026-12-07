@@ -19,7 +19,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
-import { NotFoundAppException } from '../../../core/exceptions/app.exception';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   Activity,
@@ -380,22 +379,16 @@ export class ActivityQueryService {
    * Find single activity by ID
    */
   async findById(id: string): Promise<IActivity> {
-    await this.verify.requireById(this.activityModel, id, {
+    const doc = await this.verify.requireById(this.activityModel, id, {
       notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
       invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
+      filter: { isDeleted: false },
     });
-
-    const doc = await this.activityModel
-      .findOne({ _id: new Types.ObjectId(id), isDeleted: false })
-      .populate('townId', 'name code')
-      .populate('hostTownId', 'name code')
-      .populate('includedTownIds', 'name code')
-      .exec();
-
-    //TOD0: this line should be remouved. the verify above already handles it
-    if (!doc) {
-      throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND, { id });
-    }
+    await doc.populate([
+      { path: 'townId', select: 'name code' },
+      { path: 'hostTownId', select: 'name code' },
+      { path: 'includedTownIds', select: 'name code' },
+    ]);
 
     const attendance = await this.attendanceModel
       .findOne({ activityId: doc._id })
@@ -422,23 +415,12 @@ export class ActivityQueryService {
   async getMemberAttendanceHistory(
     memberId: string,
   ): Promise<IMemberAttendanceHistoryResponse> {
-    await this.verify.requireById(this._userModel, memberId, {
+    const member = await this.verify.requireById(this._userModel, memberId, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
       invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
-
-    const memberObjectId = new Types.ObjectId(memberId);
-    const member = await this._userModel
-      .findById(memberObjectId)
-      .populate('homeTownId', 'name code')
-      .exec();
-
-    //TODO: THIS SHOULD BE REMOUVED BECAUSE THE VERIFY ABOVE ALREADY HANDLES THAT
-    if (!member) {
-      throw new NotFoundAppException(ErrorCode.MEMBER_NOT_FOUND, {
-        id: memberId,
-      });
-    }
+    await member.populate('homeTownId', 'name code');
+    const memberObjectId = member._id as Types.ObjectId;
 
     const memberHomeTownId =
       (member.homeTownId as any)?._id?.toString() ||

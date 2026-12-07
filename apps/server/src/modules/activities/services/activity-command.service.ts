@@ -13,20 +13,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
-import {
-  BadRequestAppException,
-  NotFoundAppException,
-} from '../../../core/exceptions/app.exception';
+import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   Activity,
   type ActivityDocument,
-  Attendance,
-  type AttendanceDocument,
   Town,
   type TownDocument,
-  User,
-  type UserDocument,
 } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
 import type {
@@ -40,6 +33,7 @@ import type {
 import { AppEvent } from '../../notifications/events/app.events';
 import type { CreateActivityDto, UpdateActivityDto } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
+import { ActivityQueryService } from './activity-query.service';
 
 @Injectable()
 export class ActivityCommandService {
@@ -50,16 +44,11 @@ export class ActivityCommandService {
     private readonly activityModel: Model<ActivityDocument>,
     @InjectModel(Town.name)
     private readonly townModel: Model<TownDocument>,
-    @InjectModel(User.name) readonly _userModel: Model<UserDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
     private readonly activityHelper: ActivityHelper,
-  ) {
-    void InjectModel;
-    void Activity;
-    void Attendance;
-    void User;
-  }
+    private readonly activityQuery: ActivityQueryService,
+  ) {}
 
   /**
    * Create a new community activity
@@ -85,7 +74,6 @@ export class ActivityCommandService {
       this.townModel,
       QueryFilterUtil.townIdentifier(dto.townId),
       {
-        notFoundCode: ErrorCode.ACTIVITY_LOCATION_REQUIRED,
         errorFactory: () =>
           new BadRequestAppException(ErrorCode.ACTIVITY_LOCATION_REQUIRED),
       },
@@ -148,7 +136,7 @@ export class ActivityCommandService {
     });
 
     const saved = await newActivity.save();
-    const result = await this.findById(saved._id.toString());
+    const result = await this.activityQuery.findById(saved._id.toString());
 
     const townIdStr = townId.toString();
     const allTownIds = [
@@ -177,14 +165,11 @@ export class ActivityCommandService {
     dto: UpdateActivityDto,
     currentUser: IAuthUser,
   ): Promise<OperationResult<IActivity>> {
-    const activity = await this.verify.require(
-      this.activityModel,
-      { _id: id, isDeleted: false },
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        params: { id: id },
-      },
-    );
+    const activity = await this.verify.requireById(this.activityModel, id, {
+      notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
+      invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
+      filter: { isDeleted: false },
+    });
 
     const effectiveStatus =
       activity.status === ActivityStatus.CANCELLED
@@ -241,7 +226,6 @@ export class ActivityCommandService {
         this.townModel,
         QueryFilterUtil.townIdentifier(dto.townId),
         {
-          notFoundCode: ErrorCode.ACTIVITY_LOCATION_REQUIRED,
           errorFactory: () =>
             new BadRequestAppException(ErrorCode.ACTIVITY_LOCATION_REQUIRED),
         },
@@ -487,7 +471,7 @@ export class ActivityCommandService {
       } satisfies ActivityUpdatedEvent);
     }
 
-    const result = await this.findById(id);
+    const result = await this.activityQuery.findById(id);
     const successCode =
       activity.status === ActivityStatus.CANCELLED
         ? SuccessCode.ACTIVITY_CANCELLED
@@ -510,14 +494,11 @@ export class ActivityCommandService {
     id: string,
     currentUser: IAuthUser,
   ): Promise<OperationResult<{ success: boolean }>> {
-    const activity = await this.verify.require(
-      this.activityModel,
-      { _id: id, isDeleted: false },
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        params: { id: id },
-      },
-    );
+    const activity = await this.verify.requireById(this.activityModel, id, {
+      notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
+      invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
+      filter: { isDeleted: false },
+    });
 
     activity.isDeleted = true;
     await activity.save();
@@ -538,18 +519,5 @@ export class ActivityCommandService {
     } satisfies ActivityDeletedEvent);
 
     return operationResult({ success: true }, SuccessCode.ACTIVITY_DELETED);
-  }
-
-  private async findById(id: string): Promise<IActivity> {
-    const doc = await this.activityModel
-      .findOne({ _id: new Types.ObjectId(id), isDeleted: false })
-      .populate('townId', 'name code')
-      .populate('hostTownId', 'name code')
-      .populate('includedTownIds', 'name code')
-      .exec();
-    if (!doc) {
-      throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND, { id });
-    }
-    return this.activityHelper.mapActivity(doc);
   }
 }

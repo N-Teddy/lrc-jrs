@@ -24,8 +24,4 @@ export class TownsService {
       updatedAt: t.updatedAt,
     }));
   }
-
-  async findById(id: string) {
-    return this.townModel.findById(id).exec();
-  }
 }

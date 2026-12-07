@@ -24,13 +24,11 @@ import {
   type UserDocument,
 } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
-import { MediaService } from '../../media/media.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
   UserCredentialsIssuedEvent,
   UserPcAppointedEvent,
 } from '../../notifications/events/user.events';
-import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';
 import type { ChangeTownPcDto } from '../dto';
 
 @Injectable()
@@ -90,13 +88,20 @@ export class TownLeadershipService {
       outgoingPc?: IUser;
     }>
   > {
-    const townObjectId = new Types.ObjectId(dto.townId);
+    const town = await this.verify.requireById(this.townModel, dto.townId, {
+      notFoundCode: ErrorCode.TOWN_NOT_FOUND,
+      invalidIdCode: ErrorCode.TOWN_INVALID_ID,
+    });
+    const townObjectId = town._id as Types.ObjectId;
 
     // 2. Fetch new PC candidate
     const newPc = await this.verify.requireById(
       this.userModel,
       dto.newPcUserId,
-      { notFoundCode: ErrorCode.MEMBER_NOT_FOUND },
+      {
+        notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+        invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
+      },
     );
 
     // Validate age eligibility for PC (18-30)
@@ -113,7 +118,10 @@ export class TownLeadershipService {
       outgoingPc = await this.verify.requireById(
         this.userModel,
         dto.outgoingPcUserId,
-        { notFoundCode: ErrorCode.MEMBER_NOT_FOUND },
+        {
+          notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+          invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
+        },
       );
 
       // Step down from PC role
@@ -169,8 +177,7 @@ export class TownLeadershipService {
     }
 
     // Emit a single event — the listener handles new PC, outgoing PC, and town broadcast
-    const town = await this.townModel.findById(townObjectId).exec();
-    const townName = town?.name || 'Town';
+    const townName = town.name || 'Town';
     this.eventEmitter.emit(AppEvent.USER_PC_APPOINTED, {
       newPcId: newPc._id.toString(),
       newPcName: newPc.fullName,

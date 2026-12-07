@@ -15,18 +15,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
-import {
-  BadRequestAppException,
-  NotFoundAppException,
-} from '../../../core/exceptions/app.exception';
+import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import {
   Activity,
   type ActivityDocument,
   Attendance,
   type AttendanceDocument,
-  Town,
-  User,
-  type UserDocument,
 } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
@@ -47,30 +41,23 @@ export class AttendanceService {
     private readonly activityModel: Model<ActivityDocument>,
     @InjectModel(Attendance.name)
     private readonly attendanceModel: Model<AttendanceDocument>,
-    @InjectModel(Town.name)
-    @InjectModel(User.name)
-    readonly _userModel: Model<UserDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
     private readonly activityHelper: ActivityHelper,
-  ) {
-    void InjectModel;
-    void Activity;
-    void Attendance;
-    void User;
-  }
+  ) {}
 
   async recordAttendance(
     activityId: string,
     dto: RecordAttendanceDto,
     currentUser: IAuthUser,
   ): Promise<OperationResult<IAttendance>> {
-    const activity = await this.verify.require(
+    const activity = await this.verify.requireById(
       this.activityModel,
-      { _id: activityId, isDeleted: false },
+      activityId,
       {
         notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        params: { id: activityId },
+        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
+        filter: { isDeleted: false },
       },
     );
 
@@ -184,23 +171,19 @@ export class AttendanceService {
    * Retrieve attendance record for an activity with populated member details
    */
   async getAttendance(activityId: string): Promise<IAttendance> {
-    await this.verify.requireById(this.activityModel, activityId, {
-      notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-      invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-    });
-
-    const activity = await this.activityModel
-      .findOne({ _id: new Types.ObjectId(activityId), isDeleted: false })
-      .populate('townId', 'name code')
-      .populate('hostTownId', 'name code')
-      .exec();
-
-    //TODO: THIS CHECK HAS TO BE REMOUVED BECUASE THE REQUIRE BY ID ALREADY HANDLES THAT
-    if (!activity) {
-      throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND, {
-        id: activityId,
-      });
-    }
+    const activity = await this.verify.requireById(
+      this.activityModel,
+      activityId,
+      {
+        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
+        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
+        filter: { isDeleted: false },
+      },
+    );
+    await activity.populate([
+      { path: 'townId', select: 'name code' },
+      { path: 'hostTownId', select: 'name code' },
+    ]);
 
     const attendanceDoc = await this.attendanceModel
       .findOne({ activityId: activity._id })
@@ -305,12 +288,13 @@ export class AttendanceService {
     currentUser: IAuthUser,
     reason?: string,
   ): Promise<OperationResult<IActivity>> {
-    const activity = await this.verify.require(
+    const activity = await this.verify.requireById(
       this.activityModel,
-      { _id: activityId, isDeleted: false },
+      activityId,
       {
         notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        params: { id: activityId },
+        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
+        filter: { isDeleted: false },
       },
     );
 
@@ -364,12 +348,13 @@ export class AttendanceService {
     currentUser: IAuthUser,
     reason?: string,
   ): Promise<OperationResult<IActivity>> {
-    const activity = await this.verify.require(
+    const activity = await this.verify.requireById(
       this.activityModel,
-      { _id: activityId, isDeleted: false },
+      activityId,
       {
         notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        params: { id: activityId },
+        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
+        filter: { isDeleted: false },
       },
     );
 

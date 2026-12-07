@@ -20,10 +20,8 @@ import {
   type UserDocument,
 } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
-import { MediaService } from '../../media/media.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { UserMemberTransferredEvent } from '../../notifications/events/user.events';
-import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';
 import type { TransferTownDto } from '../dto';
 
 @Injectable()
@@ -101,7 +99,11 @@ export class MemberTransferService {
     await user.save();
 
     const fromTown = currentTownIdStr
-      ? await this.townModel.findById(currentTownIdStr).exec()
+      ? await this.verify.require(
+          this.townModel,
+          { _id: currentTownIdStr },
+          { required: false },
+        )
       : null;
     const fromTownName = fromTown?.name || 'Former Town';
     const toTownName = destTown.name;

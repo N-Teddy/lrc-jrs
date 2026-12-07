@@ -18,13 +18,10 @@ import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.ut
 import { UserMapperUtil } from '../../../core/utils/user-mapper.util';
 import {
   AccountStatus,
-  Town,
-  type TownDocument,
   User,
   type UserDocument,
 } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
-import { MediaService } from '../../media/media.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
   UserAccessGrantedEvent,
@@ -32,7 +29,6 @@ import type {
   UserCredentialsIssuedEvent,
   UserTownScopeUpdatedEvent,
 } from '../../notifications/events/user.events';
-import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';
 import type { UpdateAccessDto } from '../dto';
 
 @Injectable()
@@ -45,7 +41,6 @@ export class MemberAccessService {
     private readonly verify: VerificationService,
   ) {
     void InjectModel;
-    void Town;
   }
 
   /**
@@ -62,6 +57,7 @@ export class MemberAccessService {
   ): Promise<OperationResult<IUser>> {
     const user = await this.verify.requireById(this.userModel, id, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
 
     let accessGranted = false;

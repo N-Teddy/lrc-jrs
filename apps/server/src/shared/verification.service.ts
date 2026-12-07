@@ -28,16 +28,27 @@ interface OptionalRequireOptions {
   required: false;
 }
 
-interface RequiredRequireOptions {
+interface RequireOptionsBase {
   required?: true;
-  notFoundCode: ErrorCode;
   params?: ErrorParams;
   errorFactory?: (params?: ErrorParams) => Error;
 }
 
-interface RequireByIdOptions extends RequiredRequireOptions {
-  invalidIdCode?: ErrorCode;
+interface NotFoundRequireOptions extends RequireOptionsBase {
+  notFoundCode: ErrorCode;
 }
+
+interface FactoryRequireOptions extends RequireOptionsBase {
+  notFoundCode?: ErrorCode;
+  errorFactory: (params?: ErrorParams) => Error;
+}
+
+type RequiredRequireOptions = NotFoundRequireOptions | FactoryRequireOptions;
+
+type RequireByIdOptions = RequiredRequireOptions & {
+  invalidIdCode?: ErrorCode;
+  filter?: QueryFilter<any>;
+};
 
 /**
  * Shared verification layer.
@@ -45,8 +56,12 @@ interface RequireByIdOptions extends RequiredRequireOptions {
  * Centralizes the validation/authorization logic that every service used to
  * re-implement inline. Service methods call these primitives at any point and
  * keep only domain logic. Generic primitives (`require`, `requireById`,
- * `authorize`, `assertUnique`) cover whole families of checks; the remaining
+ * `assertUnique`) cover whole families of checks; the remaining
  * methods encode genuine business rules.
+ *
+ * Error mapping: pass `notFoundCode` for the default 404, or `errorFactory`
+ * alone to throw a custom exception (e.g. 401/400). When `errorFactory` is
+ * provided it takes precedence and `notFoundCode` is ignored.
  */
 @Injectable()
 export class VerificationService {
@@ -81,7 +96,10 @@ export class VerificationService {
       }
       throw options.errorFactory
         ? options.errorFactory(options.params)
-        : new NotFoundAppException(options.notFoundCode, options.params);
+        : new NotFoundAppException(
+            options.notFoundCode as ErrorCode,
+            options.params,
+          );
     }
     return doc as T;
   }
@@ -89,6 +107,7 @@ export class VerificationService {
   /**
    * Finds a document by `_id`, validating the ObjectId first.
    * `invalidIdCode` (when provided) is thrown for a malformed id.
+   * `filter` adds extra query conditions (e.g. `{ isDeleted: false }`).
    */
   async requireById<T>(
     model: Model<T>,
@@ -100,10 +119,14 @@ export class VerificationService {
         id: id.toString(),
       });
     }
-    return this.require(model, { _id: id } as QueryFilter<T>, {
-      ...options,
-      params: { id: id.toString(), ...options.params },
-    });
+    return this.require(
+      model,
+      { ...options.filter, _id: id } as QueryFilter<T>,
+      {
+        ...options,
+        params: { id: id.toString(), ...options.params },
+      },
+    );
   }
 
   // ---------------------------------------------------------------------------

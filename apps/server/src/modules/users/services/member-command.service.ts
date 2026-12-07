@@ -19,6 +19,7 @@ import { type Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
+import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import { UserMapperUtil } from '../../../core/utils/user-mapper.util';
 import {
   AccountStatus,
@@ -94,9 +95,7 @@ export class MemberCommandService {
     const normalizedTown = String(targetTownIdentifier).trim();
     const town = await this.verify.require(
       this.townModel,
-      Types.ObjectId.isValid(normalizedTown) && normalizedTown.length === 24
-        ? { _id: normalizedTown }
-        : { code: normalizedTown.toUpperCase() },
+      QueryFilterUtil.townIdentifier(normalizedTown),
       { notFoundCode: ErrorCode.TOWN_NOT_FOUND },
     );
     const townObjectId = town._id as Types.ObjectId;
@@ -244,6 +243,7 @@ export class MemberCommandService {
   ): Promise<OperationResult<IUser>> {
     const user = await this.verify.requireById(this.userModel, id, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
 
     // Check phone uniqueness if modified
@@ -379,6 +379,7 @@ export class MemberCommandService {
   ): Promise<OperationResult<null>> {
     const user = await this.verify.requireById(this.userModel, id, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
 
     const townId = user.homeTownId;
@@ -425,6 +426,7 @@ export class MemberCommandService {
     }
     const user = await this.verify.requireById(this.userModel, userId, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
     user.preferredLanguage = language;
     await user.save();
