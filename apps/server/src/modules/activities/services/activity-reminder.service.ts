@@ -25,7 +25,6 @@ import {
   type UserDocument,
 } from '../../../database/schemas';
 import type {
-  ActivityParticipatingReminderEvent,
   ActivityReminderEvent,
   MonthlyDigestEvent,
   ReminderWhatsAppRequestedEvent,
@@ -397,14 +396,7 @@ export class ActivityReminderService implements OnModuleInit {
 
   async getTemplates(): Promise<IActivityReminderTemplate[]> {
     const list = await this.templateModel.find().lean().exec();
-    return list.map((item) => ({
-      id: item._id.toString(),
-      activityType: item.activityType,
-      items: item.items,
-      customInstructionsFr: item.customInstructionsFr,
-      customInstructionsEn: item.customInstructionsEn,
-      updatedAt: (item as any).updatedAt?.toISOString?.(),
-    }));
+    return list.map((item) => this.mapTemplate(item));
   }
 
   async getTemplateByType(
@@ -415,14 +407,7 @@ export class ActivityReminderService implements OnModuleInit {
       .lean()
       .exec();
     if (!template) return null;
-    return {
-      id: template._id.toString(),
-      activityType: template.activityType,
-      items: template.items,
-      customInstructionsFr: template.customInstructionsFr,
-      customInstructionsEn: template.customInstructionsEn,
-      updatedAt: (template as any).updatedAt?.toISOString?.(),
-    };
+    return this.mapTemplate(template);
   }
 
   async updateTemplate(
@@ -451,13 +436,24 @@ export class ActivityReminderService implements OnModuleInit {
       targetRoles: [UserRole.AP, UserRole.PC],
     } satisfies SystemAnnouncementEvent);
 
+    return this.mapTemplate(updated);
+  }
+
+  private mapTemplate(item: {
+    _id: { toString(): string };
+    activityType: ActivityType;
+    items: IChecklistItem[];
+    customInstructionsFr?: string;
+    customInstructionsEn?: string;
+    updatedAt?: Date;
+  }): IActivityReminderTemplate {
     return {
-      id: updated._id.toString(),
-      activityType: updated.activityType,
-      items: updated.items,
-      customInstructionsFr: updated.customInstructionsFr,
-      customInstructionsEn: updated.customInstructionsEn,
-      updatedAt: (updated as any).updatedAt?.toISOString?.(),
+      id: item._id.toString(),
+      activityType: item.activityType,
+      items: item.items,
+      customInstructionsFr: item.customInstructionsFr,
+      customInstructionsEn: item.customInstructionsEn,
+      updatedAt: item.updatedAt?.toISOString(),
     };
   }
 
@@ -500,83 +496,20 @@ export class ActivityReminderService implements OnModuleInit {
     const now = DateUtil.now();
     const appUrl = this.configService.media.appUrl ?? 'https://lrc-jrs.org';
 
-    // 1. Process 14-day milestone
-    const target14Start = DateUtil.addDays(
+    const count14 = await this.processMilestone(
       now,
-      ACTIVITY_RULES.FIRST_REMINDER_DAYS - 1,
+      ACTIVITY_RULES.FIRST_REMINDER_DAYS,
+      '2_WEEKS',
+      appUrl,
     );
-    target14Start.setUTCHours(12, 0, 0, 0);
-
-    const target14End = DateUtil.addDays(
+    const count7 = await this.processMilestone(
       now,
-      ACTIVITY_RULES.FIRST_REMINDER_DAYS + 1,
+      ACTIVITY_RULES.SECOND_REMINDER_DAYS,
+      '1_WEEK',
+      appUrl,
     );
-    target14End.setUTCHours(12, 0, 0, 0);
 
-    const activities14 = await this.activityModel
-      .find({
-        isDeleted: false,
-        status: { $ne: ActivityStatus.CANCELLED },
-        startDate: { $gte: target14Start, $lte: target14End },
-        remindersSent: { $ne: '2_WEEKS' },
-      })
-      .exec();
-
-    let count14 = 0;
-    for (const act of activities14) {
-      const sent = await this.sendActivityMilestoneReminder(
-        act,
-        '2_WEEKS',
-        appUrl,
-      );
-      if (sent) {
-        await this.activityModel.updateOne(
-          { _id: act._id },
-          { $addToSet: { remindersSent: '2_WEEKS' } },
-        );
-        count14++;
-      }
-    }
-
-    // 2. Process 7-day milestone
-    const target7Start = DateUtil.addDays(
-      now,
-      ACTIVITY_RULES.SECOND_REMINDER_DAYS - 1,
-    );
-    target7Start.setUTCHours(12, 0, 0, 0);
-
-    const target7End = DateUtil.addDays(
-      now,
-      ACTIVITY_RULES.SECOND_REMINDER_DAYS + 1,
-    );
-    target7End.setUTCHours(12, 0, 0, 0);
-
-    const activities7 = await this.activityModel
-      .find({
-        isDeleted: false,
-        status: { $ne: ActivityStatus.CANCELLED },
-        startDate: { $gte: target7Start, $lte: target7End },
-        remindersSent: { $ne: '1_WEEK' },
-      })
-      .exec();
-
-    let count7 = 0;
-    for (const act of activities7) {
-      const sent = await this.sendActivityMilestoneReminder(
-        act,
-        '1_WEEK',
-        appUrl,
-      );
-      if (sent) {
-        await this.activityModel.updateOne(
-          { _id: act._id },
-          { $addToSet: { remindersSent: '1_WEEK' } },
-        );
-        count7++;
-      }
-    }
-
-    // 3. Process Post-Activity Missing Report Warning
+    // Process Post-Activity Missing Report Warning
     // Activities that ended in the past 30 days where no report has been uploaded
     const thirtyDaysAgo = DateUtil.subtractDays(
       now,
@@ -678,7 +611,6 @@ export class ActivityReminderService implements OnModuleInit {
       if (townPcs.length === 0) continue;
 
       // 1. Dispatch In-App + push Notification via event
-      const digestMonth = new Date().getMonth();
       const digestYear = new Date().getFullYear();
       const completed = townActivities.filter(
         (a) => a.status === ActivityStatus.COMPLETED,
@@ -740,19 +672,58 @@ export class ActivityReminderService implements OnModuleInit {
   // Helper Dispatch Methods
   // --------------------------------------------------------------------------
 
+  private async processMilestone(
+    now: Date,
+    windowDays: number,
+    milestone: '2_WEEKS' | '1_WEEK',
+    appUrl: string,
+  ): Promise<number> {
+    const targetStart = DateUtil.addDays(now, windowDays - 1);
+    targetStart.setUTCHours(12, 0, 0, 0);
+    const targetEnd = DateUtil.addDays(now, windowDays + 1);
+    targetEnd.setUTCHours(12, 0, 0, 0);
+
+    const activities = await this.activityModel
+      .find({
+        isDeleted: false,
+        status: { $ne: ActivityStatus.CANCELLED },
+        startDate: { $gte: targetStart, $lte: targetEnd },
+        remindersSent: { $ne: milestone },
+      })
+      .exec();
+
+    let count = 0;
+    for (const act of activities) {
+      const sent = await this.sendActivityMilestoneReminder(
+        act,
+        milestone,
+        appUrl,
+      );
+      if (sent) {
+        await this.activityModel.updateOne(
+          { _id: act._id },
+          { $addToSet: { remindersSent: milestone } },
+        );
+        count++;
+      }
+    }
+    return count;
+  }
+
+  private hostTownRef(activity: ActivityDocument) {
+    return activity.hostTownId || activity.townId;
+  }
+
   private async sendActivityMilestoneReminder(
     activity: ActivityDocument,
     milestone: '2_WEEKS' | '1_WEEK',
     appUrl: string,
   ): Promise<boolean> {
-    const town = await this.townModel
-      .findById(activity.hostTownId || activity.townId)
-      .exec();
+    const hostTownId = this.hostTownRef(activity);
+    const town = await this.townModel.findById(hostTownId).exec();
     const hostTownName = town?.name || '';
-    const townIdStr = (activity.hostTownId || activity.townId).toString();
-    const townPcs = await this.getTownCoordinators(
-      activity.hostTownId || activity.townId,
-    );
+    const townIdStr = hostTownId.toString();
+    const townPcs = await this.getTownCoordinators(hostTownId);
 
     if (townPcs.length === 0) {
       this.logger.warn(
@@ -765,11 +736,6 @@ export class ActivityReminderService implements OnModuleInit {
       .findOne({ activityType: activity.activityType })
       .lean()
       .exec();
-
-    const action =
-      milestone === '2_WEEKS'
-        ? 'ACTIVITY_REMINDER_2_WEEKS'
-        : 'ACTIVITY_REMINDER_1_WEEK';
 
     // 1. Send in-app + push notification to host town PCs via event
     for (const pc of townPcs) {
@@ -890,14 +856,11 @@ export class ActivityReminderService implements OnModuleInit {
     activity: ActivityDocument,
     appUrl: string,
   ): Promise<boolean> {
-    const townIdStr = (activity.hostTownId || activity.townId).toString();
-    const townPcs = await this.getTownCoordinators(
-      activity.hostTownId || activity.townId,
-    );
+    const hostTownId = this.hostTownRef(activity);
+    const townIdStr = hostTownId.toString();
+    const townPcs = await this.getTownCoordinators(hostTownId);
 
-    const town = await this.townModel
-      .findById(activity.hostTownId || activity.townId)
-      .exec();
+    const town = await this.townModel.findById(hostTownId).exec();
     const townName = town?.name || '';
 
     // 1. In-app + push notification via event (one per PC)

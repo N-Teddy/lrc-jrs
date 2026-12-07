@@ -2,14 +2,12 @@ import {
   ActivityStatus,
   ErrorCode,
   type IActivity,
-  type IActivityChangeLog,
-  type IActivityReport,
   type IAuthUser,
   OperationResult,
   operationResult,
   SuccessCode,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
@@ -26,8 +24,6 @@ import { ActivityHelper } from '../helpers/activity.helper';
 
 @Injectable()
 export class ActivityReportService {
-  private readonly logger = new Logger(ActivityReportService.name);
-
   constructor(
     @InjectModel(Activity.name)
     private readonly activityModel: Model<ActivityDocument>,
@@ -61,14 +57,9 @@ export class ActivityReportService {
     // Strict timing & status check: Must be past activity date and COMPLETED
     const now = new Date();
     const isPastActivity = now >= activity.endDate;
-    const effectiveStatus =
-      activity.status === ActivityStatus.CANCELLED
-        ? ActivityStatus.CANCELLED
-        : this.activityHelper.determineStatus(
-            activity.startDate,
-            activity.endDate,
-          );
-    const isCompleted = effectiveStatus === ActivityStatus.COMPLETED;
+    const isCompleted =
+      this.activityHelper.effectiveStatus(activity) ===
+      ActivityStatus.COMPLETED;
 
     if (!isCompleted || !isPastActivity) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
@@ -98,8 +89,8 @@ export class ActivityReportService {
       activity.reports.push(activity.report as any);
     }
 
+    const sanitizedTitle = activity.title.replace(/[^a-zA-Z0-9_-]/g, '_');
     for (const file of validFiles) {
-      const sanitizedTitle = activity.title.replace(/[^a-zA-Z0-9_-]/g, '_');
       const uploadResult = await this.driveFileService.uploadFile({
         filename: `Report_${sanitizedTitle}_${Date.now()}_${file.originalname}`,
         mimeType: file.mimetype,
@@ -125,12 +116,11 @@ export class ActivityReportService {
 
     await activity.save();
 
-    const reportTownIdStr =
-      activity.townId?._id?.toString() || activity.townId?.toString() || '';
+    const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.REPORT_UPLOADED, {
       activityId,
       activityTitle: activity.title,
-      townId: reportTownIdStr,
+      townId: townIdStr,
       actorId: currentUser.id,
       actorName: currentUser.fullName,
     } satisfies ReportUploadedEvent);
@@ -190,12 +180,11 @@ export class ActivityReportService {
 
     await activity.save();
 
-    const reportTownIdStr =
-      activity.townId?._id?.toString() || activity.townId?.toString() || '';
+    const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.REPORT_DELETED, {
       activityId,
       activityTitle: activity.title,
-      townId: reportTownIdStr,
+      townId: townIdStr,
       actorId: currentUser.id,
       actorName: currentUser.fullName,
     } satisfies ReportDeletedEvent);
@@ -207,8 +196,4 @@ export class ActivityReportService {
         : SuccessCode.ACTIVITY_REPORTS_DELETED,
     );
   }
-
-  /**
-   * Upload standalone files directly to Google Drive without an activity
-   */
 }

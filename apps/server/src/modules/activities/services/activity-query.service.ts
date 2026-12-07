@@ -15,8 +15,7 @@ import {
   PaginationUtil,
   UserRole,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
@@ -36,8 +35,6 @@ import { ActivityHelper } from '../helpers/activity.helper';
 
 @Injectable()
 export class ActivityQueryService {
-  private readonly logger = new Logger(ActivityQueryService.name);
-
   constructor(
     @InjectModel(Activity.name)
     private readonly activityModel: Model<ActivityDocument>,
@@ -45,15 +42,10 @@ export class ActivityQueryService {
     private readonly attendanceModel: Model<AttendanceDocument>,
     @InjectModel(Town.name)
     private readonly townModel: Model<TownDocument>,
-    @InjectModel(User.name) readonly _userModel: Model<UserDocument>,
+    @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     private readonly verify: VerificationService,
     private readonly activityHelper: ActivityHelper,
-  ) {
-    void InjectModel;
-    void Activity;
-    void Attendance;
-    void User;
-  }
+  ) {}
 
   /**
    * List activities with filters, date queries (>= 2026), and pagination
@@ -68,83 +60,25 @@ export class ActivityQueryService {
     const andConditions: any[] = [{ isDeleted: false }];
 
     // Resolve town scoping: if a specific town is requested via header or query, prioritize it
-    let effectiveTownId: Types.ObjectId | null = null;
-    const requestedTown = xTownId || query.townId;
-    if (
-      requestedTown &&
-      !['all', 'national'].includes(requestedTown.trim().toLowerCase())
-    ) {
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(requestedTown),
-        { required: false },
-      );
-      effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
-    } else if (
-      currentUser &&
-      currentUser.role !== UserRole.AP &&
-      currentUser.homeTownId
-    ) {
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(currentUser.homeTownId),
-        { required: false },
-      );
-      effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
-    }
+    const effectiveTownId = await this.resolveEffectiveTownId(
+      xTownId || query.townId,
+      currentUser,
+    );
 
     if (effectiveTownId) {
-      andConditions.push({
-        $or: [
-          { hostTownId: effectiveTownId },
-          { townId: effectiveTownId },
-          { includedTownIds: effectiveTownId },
-        ],
-      });
-    } else if (
-      query.townId &&
-      !['all', 'national'].includes(query.townId.trim().toLowerCase())
-    ) {
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(query.townId),
-        { required: false },
-      );
-      const townObjId = town?._id as Types.ObjectId | undefined;
+      this.pushTownScopeFilter(andConditions, effectiveTownId);
+    } else if (query.townId && !this.isAggregateTown(query.townId)) {
+      const townObjId = await this.resolveTownObjectId(query.townId);
       if (townObjId) andConditions.push({ townId: townObjId });
     }
 
     if (query.hostTownId) {
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(query.hostTownId),
-        { required: false },
-      );
-      const hostTownObjId = town?._id as Types.ObjectId | undefined;
+      const hostTownObjId = await this.resolveTownObjectId(query.hostTownId);
       if (hostTownObjId) andConditions.push({ hostTownId: hostTownObjId });
     }
 
     // Date range filtering
-    if (query.year) {
-      const targetYear = Number(query.year);
-      if (!Number.isNaN(targetYear) && targetYear > 2000) {
-        if (query.month) {
-          const targetMonth = Math.min(12, Math.max(1, Number(query.month)));
-          const { start, end } = DateUtil.utcMonthRange(
-            targetYear,
-            targetMonth,
-          );
-          andConditions.push(
-            QueryFilterUtil.dateRange('startDate', start, end),
-          );
-        } else {
-          const { start, end } = DateUtil.utcYearRange(targetYear);
-          andConditions.push(
-            QueryFilterUtil.dateRange('startDate', start, end),
-          );
-        }
-      }
-    }
+    this.pushDateRangeFilter(andConditions, query.year, query.month);
 
     if (query.activityType) {
       andConditions.push({ activityType: query.activityType });
@@ -179,10 +113,7 @@ export class ActivityQueryService {
     ]);
     if (searchCondition) andConditions.push(searchCondition);
 
-    const filter =
-      andConditions.length > 1
-        ? { $and: andConditions }
-        : andConditions[0] || {};
+    const filter = this.buildAndFilter(andConditions);
 
     const [total, activities] = await Promise.all([
       this.activityModel.countDocuments(filter).exec(),
@@ -209,19 +140,10 @@ export class ActivityQueryService {
     >();
 
     for (const record of attendanceRecords) {
-      let members = 0;
-      let guests = 0;
-      for (const item of record.attendees || []) {
-        if (item.status === AttendanceStatus.PRESENT) {
-          if (item.attendeeType === AttendeeType.MEMBER) members++;
-          else if (item.attendeeType === AttendeeType.GUEST) guests++;
-        }
-      }
-      attendanceMap.set(record.activityId.toString(), {
-        members,
-        guests,
-        total: members + guests,
-      });
+      attendanceMap.set(
+        record.activityId.toString(),
+        this.activityHelper.countPresentByType(record.attendees),
+      );
     }
 
     const items = activities.map((doc) =>
@@ -249,66 +171,18 @@ export class ActivityQueryService {
   ): Promise<IActivityStats> {
     const andConditions: any[] = [{ isDeleted: false }];
 
-    let effectiveTownId: Types.ObjectId | null = null;
-    const requestedTown = xTownId || townId;
-    if (
-      requestedTown &&
-      !['all', 'national'].includes(requestedTown.trim().toLowerCase())
-    ) {
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(requestedTown),
-        { required: false },
-      );
-      effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
-    } else if (
-      currentUser &&
-      currentUser.role !== UserRole.AP &&
-      currentUser.homeTownId
-    ) {
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(currentUser.homeTownId),
-        { required: false },
-      );
-      effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
-    }
+    const effectiveTownId = await this.resolveEffectiveTownId(
+      xTownId || townId,
+      currentUser,
+    );
 
     if (effectiveTownId) {
-      andConditions.push({
-        $or: [
-          { hostTownId: effectiveTownId },
-          { townId: effectiveTownId },
-          { includedTownIds: effectiveTownId },
-        ],
-      });
+      this.pushTownScopeFilter(andConditions, effectiveTownId);
     }
 
-    if (year) {
-      const targetYear = Number(year);
-      if (!Number.isNaN(targetYear) && targetYear > 2000) {
-        if (month) {
-          const targetMonth = Math.min(12, Math.max(1, Number(month)));
-          const { start, end } = DateUtil.utcMonthRange(
-            targetYear,
-            targetMonth,
-          );
-          andConditions.push(
-            QueryFilterUtil.dateRange('startDate', start, end),
-          );
-        } else {
-          const { start, end } = DateUtil.utcYearRange(targetYear);
-          andConditions.push(
-            QueryFilterUtil.dateRange('startDate', start, end),
-          );
-        }
-      }
-    }
+    this.pushDateRangeFilter(andConditions, year, month);
 
-    const filter =
-      andConditions.length > 1
-        ? { $and: andConditions }
-        : andConditions[0] || {};
+    const filter = this.buildAndFilter(andConditions);
 
     const activities = await this.activityModel.find(filter).exec();
     const totalActivities = activities.length;
@@ -330,10 +204,7 @@ export class ActivityQueryService {
       if (typeBreakdown[act.activityType] !== undefined) {
         typeBreakdown[act.activityType]++;
       }
-      const effectiveStatus =
-        act.status === ActivityStatus.CANCELLED
-          ? ActivityStatus.CANCELLED
-          : this.activityHelper.determineStatus(act.startDate, act.endDate);
+      const effectiveStatus = this.activityHelper.effectiveStatus(act);
 
       if (effectiveStatus === ActivityStatus.SCHEDULED) {
         upcomingCount++;
@@ -394,20 +265,12 @@ export class ActivityQueryService {
       .findOne({ activityId: doc._id })
       .exec();
 
-    let attendanceCounts = { members: 0, guests: 0, total: 0 };
-    if (attendance) {
-      let members = 0;
-      let guests = 0;
-      for (const item of attendance.attendees || []) {
-        if (item.status === AttendanceStatus.PRESENT) {
-          if (item.attendeeType === AttendeeType.MEMBER) members++;
-          else if (item.attendeeType === AttendeeType.GUEST) guests++;
-        }
-      }
-      attendanceCounts = { members, guests, total: members + guests };
-    }
-
-    return this.activityHelper.mapActivity(doc, attendanceCounts);
+    return this.activityHelper.mapActivity(
+      doc,
+      attendance
+        ? this.activityHelper.countPresentByType(attendance.attendees)
+        : undefined,
+    );
   }
   /**
    * Retrieve member attendance history and gathering-based engagement analytics
@@ -415,17 +278,16 @@ export class ActivityQueryService {
   async getMemberAttendanceHistory(
     memberId: string,
   ): Promise<IMemberAttendanceHistoryResponse> {
-    const member = await this.verify.requireById(this._userModel, memberId, {
+    const member = await this.verify.requireById(this.userModel, memberId, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
       invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
     await member.populate('homeTownId', 'name code');
     const memberObjectId = member._id as Types.ObjectId;
 
-    const memberHomeTownId =
-      (member.homeTownId as any)?._id?.toString() ||
-      member.homeTownId?.toString() ||
-      '';
+    const memberHomeTownId = this.activityHelper.resolveTownIdString(
+      member.homeTownId,
+    );
 
     // 1. Find all attendance docs containing this member
     const attendanceDocs = await this.attendanceModel
@@ -460,8 +322,9 @@ export class ActivityQueryService {
       );
       if (!attendee) continue;
 
-      const activityTownId =
-        activity.townId?._id?.toString() || activity.townId?.toString() || '';
+      const activityTownId = this.activityHelper.resolveTownIdString(
+        activity.townId,
+      );
       const isExternal = Boolean(
         activityTownId &&
           memberHomeTownId &&
@@ -492,7 +355,7 @@ export class ActivityQueryService {
       }
 
       items.push({
-        id: (doc as any)._id?.toString() || '',
+        id: doc._id.toString(),
         activityId: activity._id.toString(),
         activityTitle: activity.title,
         activityType: activity.activityType,
@@ -601,5 +464,74 @@ export class ActivityQueryService {
       visitedHubs: Array.from(visitedHubsMap.values()),
       items,
     };
+  }
+
+  private isAggregateTown(value?: string): boolean {
+    return ['all', 'national'].includes((value ?? '').trim().toLowerCase());
+  }
+
+  private async resolveTownObjectId(
+    id?: string,
+  ): Promise<Types.ObjectId | null> {
+    if (!id || this.isAggregateTown(id)) return null;
+    const town = await this.verify.require(
+      this.townModel,
+      QueryFilterUtil.townIdentifier(id),
+      { required: false },
+    );
+    return (town?._id as Types.ObjectId | undefined) ?? null;
+  }
+
+  private async resolveEffectiveTownId(
+    requestedTown: string | undefined,
+    currentUser?: IAuthUser,
+  ): Promise<Types.ObjectId | null> {
+    if (requestedTown && !this.isAggregateTown(requestedTown)) {
+      return this.resolveTownObjectId(requestedTown);
+    }
+    if (
+      currentUser &&
+      currentUser.role !== UserRole.AP &&
+      currentUser.homeTownId
+    ) {
+      return this.resolveTownObjectId(currentUser.homeTownId);
+    }
+    return null;
+  }
+
+  private pushTownScopeFilter(
+    andConditions: any[],
+    townId: Types.ObjectId,
+  ): void {
+    andConditions.push({
+      $or: [
+        { hostTownId: townId },
+        { townId: townId },
+        { includedTownIds: townId },
+      ],
+    });
+  }
+
+  private pushDateRangeFilter(
+    andConditions: any[],
+    year?: number,
+    month?: number,
+  ): void {
+    const targetYear = Number(year);
+    if (Number.isNaN(targetYear) || targetYear <= 2000) return;
+    if (month) {
+      const targetMonth = Math.min(12, Math.max(1, Number(month)));
+      const { start, end } = DateUtil.utcMonthRange(targetYear, targetMonth);
+      andConditions.push(QueryFilterUtil.dateRange('startDate', start, end));
+    } else {
+      const { start, end } = DateUtil.utcYearRange(targetYear);
+      andConditions.push(QueryFilterUtil.dateRange('startDate', start, end));
+    }
+  }
+
+  private buildAndFilter(andConditions: any[]): Record<string, unknown> {
+    return andConditions.length > 1
+      ? { $and: andConditions }
+      : andConditions[0] || {};
   }
 }
