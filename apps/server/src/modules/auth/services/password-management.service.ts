@@ -25,7 +25,7 @@ export class PasswordManagementService {
   ) {}
 
   /**
-   * Universal Login: accepts email or WhatsApp phone number, permanent or temporary password.
+   * Changes the authenticated user's permanent password after verifying the current one.
    */
   async changePassword(userId: string, changePasswordDto: ChangePasswordDto) {
     const user = await this.verify.requireById(this.userModel, userId, {

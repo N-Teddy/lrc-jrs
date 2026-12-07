@@ -45,7 +45,8 @@ export class PasswordRecoveryService {
   ) {}
 
   /**
-   * Universal Login: accepts email or WhatsApp phone number, permanent or temporary password.
+   * Sends a 6-digit OTP reset code via WhatsApp or Email.
+   * Always returns success to prevent account enumeration.
    */
   async forgotPassword(forgotPasswordDto: ForgotPasswordDto) {
     const user = await this.verify.require(
