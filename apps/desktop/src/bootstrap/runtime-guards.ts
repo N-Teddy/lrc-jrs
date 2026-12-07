@@ -1,3 +1,5 @@
+import { desktopConfig } from '../config';
+
 /**
  * Runtime environment guards applied once at application bootstrap.
  *
@@ -10,7 +12,7 @@
 export function setupRuntimeEnvironment(): void {
   if (typeof window === 'undefined') return;
 
-  const isDev = import.meta.env.DEV || import.meta.env.MODE === 'development';
+  const isDev = desktopConfig.isDev || desktopConfig.mode === 'development';
   const nodeEnv = isDev ? 'development' : 'production';
   const win = window as any;
   win.process = win.process || {};

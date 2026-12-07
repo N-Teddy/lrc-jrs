@@ -24,6 +24,7 @@ import type React from 'react';
 import { useState } from 'react';
 import emptyLinksSvg from '../../../assets/illustrations/empty-links.svg';
 import { EmptyState } from '../../../components';
+import { desktopConfig } from '../../../config';
 
 interface IntakeLinksModalProps {
   isOpen: boolean;
@@ -71,9 +72,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
 
   // Compute intake base url from configured environment or runtime origin
   const getIntakeBaseUrl = () => {
-    const envUrl = (
-      import.meta.env.VITE_INTAKE_URL as string | undefined
-    )?.trim();
+    const envUrl = desktopConfig.intakeUrl;
     if (envUrl) {
       return envUrl.replace(/\/+$/, '');
     }

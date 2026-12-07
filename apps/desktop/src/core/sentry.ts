@@ -1,5 +1,6 @@
 import { type ErrorReportContext, ErrorService } from '@jrs/client-core';
 import * as Sentry from '@sentry/react';
+import { desktopConfig } from '../config';
 
 let isInitialized = false;
 
@@ -9,8 +10,7 @@ let isInitialized = false;
 export function initSentry(): void {
   if (isInitialized) return;
 
-  const dsn =
-    import.meta.env.VITE_SENTRY_DSN || import.meta.env.VITE_SENTRY_FRONTEND_DSN;
+  const dsn = desktopConfig.sentryDsn;
 
   if (!dsn || dsn.trim() === '') {
     console.log(
@@ -21,9 +21,7 @@ export function initSentry(): void {
 
   try {
     const environment =
-      import.meta.env.VITE_SENTRY_ENVIRONMENT ||
-      import.meta.env.MODE ||
-      'development';
+      desktopConfig.sentryEnvironment || desktopConfig.mode || 'development';
 
     Sentry.init({
       dsn,

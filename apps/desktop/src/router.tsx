@@ -92,16 +92,18 @@ export function AppRouter() {
 
     switch (resolveRoute()) {
       case 'region-selector':
+        if (!flow.user) return <LoadingScreen />;
         return (
           <RegionSelectorScreen
-            user={flow.user!}
+            user={flow.user}
             onTownSelected={flow.handleTownSelected}
           />
         );
       case 'dashboard':
+        if (!flow.user) return <LoadingScreen />;
         return (
           <DashboardLayout
-            user={flow.user!}
+            user={flow.user}
             hasMultiTownAccess={flow.hasMultiTownAccess}
             onSwitchRegion={flow.handleSwitchRegion}
             hasUpdate={updater.hasUpdate}
@@ -109,10 +111,11 @@ export function AppRouter() {
           />
         );
       case 'setup':
+        if (!flow.setupData) return <LoadingScreen />;
         return (
           <FirstTimeSetupScreen
-            setupToken={flow.setupData!.setupToken}
-            user={flow.setupData!.user}
+            setupToken={flow.setupData.setupToken}
+            user={flow.setupData.user}
             onCancel={flow.handleCancelSetup}
             onSetupComplete={flow.handleSetupComplete}
           />
@@ -144,7 +147,6 @@ export function AppRouter() {
             onPasswordResetComplete={flow.handlePasswordResetComplete}
           />
         );
-      case 'login':
       default:
         return (
           <LoginScreen

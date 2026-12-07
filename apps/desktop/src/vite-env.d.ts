@@ -4,6 +4,9 @@ interface ImportMetaEnv {
   readonly VITE_API_URL?: string;
   readonly VITE_INTAKE_URL?: string;
   readonly VITE_APP_ENV?: 'development' | 'production' | 'staging';
+  readonly VITE_SENTRY_DSN?: string;
+  readonly VITE_SENTRY_FRONTEND_DSN?: string;
+  readonly VITE_SENTRY_ENVIRONMENT?: string;
 }
 
 interface ImportMeta {

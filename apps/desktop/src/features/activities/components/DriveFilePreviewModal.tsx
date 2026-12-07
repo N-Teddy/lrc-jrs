@@ -14,6 +14,7 @@ import {
 import { openUrl } from '@tauri-apps/plugin-opener';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
+import { desktopConfig } from '../../../config';
 import { PdfViewer } from './PdfViewer';
 
 export interface IDriveFilePreview {
@@ -32,8 +33,7 @@ interface DriveFilePreviewModalProps {
   file: IDriveFilePreview | null;
 }
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:3500/api';
+const API_BASE_URL = desktopConfig.apiUrl;
 
 export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
   isOpen,
