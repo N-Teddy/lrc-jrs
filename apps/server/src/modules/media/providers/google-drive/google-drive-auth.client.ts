@@ -41,22 +41,18 @@ export class GoogleDriveAuthClient {
         iat: now,
       };
 
-      const base64UrlEncode = (obj: object) =>
-        Buffer.from(JSON.stringify(obj))
+      const base64UrlEncode = (input: string | Buffer): string =>
+        (typeof input === 'string' ? Buffer.from(input, 'utf8') : input)
           .toString('base64')
           .replace(/=/g, '')
           .replace(/\+/g, '-')
           .replace(/\//g, '_');
 
-      const unsignedToken = `${base64UrlEncode(header)}.${base64UrlEncode(claimSet)}`;
+      const unsignedToken = `${base64UrlEncode(JSON.stringify(header))}.${base64UrlEncode(JSON.stringify(claimSet))}`;
 
       const sign = crypto.createSign('RSA-SHA256');
       sign.update(unsignedToken);
-      const signature = sign
-        .sign(formattedPrivateKey, 'base64')
-        .replace(/=/g, '')
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_');
+      const signature = base64UrlEncode(sign.sign(formattedPrivateKey));
 
       const jwt = `${unsignedToken}.${signature}`;
 

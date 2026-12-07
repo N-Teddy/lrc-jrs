@@ -63,6 +63,65 @@ export class RegistrationLinksService {
   }
 
   /**
+   * Maps a registration link document to the public IRegistrationLink shape.
+   */
+  private mapLink(link: RegistrationLinkDocument): IRegistrationLink {
+    const populatedTown = link.homeTownId as unknown as TownDocument;
+    return {
+      id: link._id.toString(),
+      token: link.token,
+      title: link.title,
+      homeTownId: link.homeTownId._id
+        ? link.homeTownId._id.toString()
+        : link.homeTownId.toString(),
+      homeTown: populatedTown?.name
+        ? {
+            id: populatedTown._id.toString(),
+            name: populatedTown.name,
+            code: populatedTown.code,
+            activePcCount: 0,
+          }
+        : undefined,
+      createdBy: link.createdBy.toString(),
+      expiresAt: link.expiresAt.toISOString(),
+      isActive: link.isActive,
+      usageCount: link.usageCount,
+      maxUses: link.maxUses,
+      customMessage: link.customMessage,
+      createdAt: link.createdAt?.toISOString(),
+      updatedAt: link.updatedAt?.toISOString(),
+    };
+  }
+
+  /**
+   * Resolves the town scope for link/intake listings.
+   * AP may pass an explicit townId; other roles are scoped to their home town.
+   */
+  private async resolveScopedTownId(
+    townId: string | undefined,
+    currentUser?: IAuthUser,
+  ): Promise<Types.ObjectId | null> {
+    if (currentUser?.role === UserRole.AP) {
+      if (!townId || ['all', 'national'].includes(townId.toLowerCase())) {
+        return null;
+      }
+      const town = await this.verify.require(
+        this.townModel,
+        QueryFilterUtil.townIdentifier(townId),
+        { required: false },
+      );
+      return (town?._id as Types.ObjectId | undefined) ?? null;
+    }
+    if (!currentUser?.homeTownId) return null;
+    const town = await this.verify.require(
+      this.townModel,
+      QueryFilterUtil.townIdentifier(currentUser.homeTownId),
+      { required: false },
+    );
+    return (town?._id as Types.ObjectId | undefined) ?? null;
+  }
+
+  /**
    * Generates a new expiring registration link
    */
   async createLink(
@@ -130,35 +189,7 @@ export class RegistrationLinksService {
     await link.save();
     await link.populate('homeTownId');
 
-    const populatedTown = link.homeTownId as unknown as TownDocument;
-
-    return operationResult(
-      {
-        id: link._id.toString(),
-        token: link.token,
-        title: link.title,
-        homeTownId: link.homeTownId._id
-          ? link.homeTownId._id.toString()
-          : link.homeTownId.toString(),
-        homeTown: populatedTown?.name
-          ? {
-              id: populatedTown._id.toString(),
-              name: populatedTown.name,
-              code: populatedTown.code,
-              activePcCount: 0,
-            }
-          : undefined,
-        createdBy: link.createdBy.toString(),
-        expiresAt: link.expiresAt.toISOString(),
-        isActive: link.isActive,
-        usageCount: link.usageCount,
-        maxUses: link.maxUses,
-        customMessage: link.customMessage,
-        createdAt: (link as any).createdAt?.toISOString(),
-        updatedAt: (link as any).updatedAt?.toISOString(),
-      },
-      SuccessCode.INTAKE_LINK_CREATED,
-    );
+    return operationResult(this.mapLink(link), SuccessCode.INTAKE_LINK_CREATED);
   }
 
   /**
@@ -169,24 +200,8 @@ export class RegistrationLinksService {
     currentUser?: IAuthUser,
   ): Promise<IRegistrationLink[]> {
     const filter: Record<string, any> = {};
-
-    if (currentUser?.role === UserRole.AP) {
-      if (townId && !['all', 'national'].includes(townId.toLowerCase())) {
-        const town = await this.verify.require(
-          this.townModel,
-          QueryFilterUtil.townIdentifier(townId),
-          { required: false },
-        );
-        if (town) filter.homeTownId = town._id;
-      }
-    } else if (currentUser?.homeTownId) {
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(currentUser.homeTownId),
-        { required: false },
-      );
-      if (town) filter.homeTownId = town._id;
-    }
+    const scopedTownId = await this.resolveScopedTownId(townId, currentUser);
+    if (scopedTownId) filter.homeTownId = scopedTownId;
 
     const links = await this.linkModel
       .find(filter)
@@ -194,33 +209,7 @@ export class RegistrationLinksService {
       .sort({ createdAt: -1 })
       .exec();
 
-    return links.map((link) => {
-      const populatedTown = link.homeTownId as unknown as TownDocument;
-      return {
-        id: link._id.toString(),
-        token: link.token,
-        title: link.title,
-        homeTownId: link.homeTownId._id
-          ? link.homeTownId._id.toString()
-          : link.homeTownId.toString(),
-        homeTown: populatedTown?.name
-          ? {
-              id: populatedTown._id.toString(),
-              name: populatedTown.name,
-              code: populatedTown.code,
-              activePcCount: 0,
-            }
-          : undefined,
-        createdBy: link.createdBy.toString(),
-        expiresAt: link.expiresAt.toISOString(),
-        isActive: link.isActive,
-        usageCount: link.usageCount,
-        maxUses: link.maxUses,
-        customMessage: link.customMessage,
-        createdAt: (link as any).createdAt?.toISOString(),
-        updatedAt: (link as any).updatedAt?.toISOString(),
-      };
-    });
+    return links.map((link) => this.mapLink(link));
   }
 
   /**
@@ -272,24 +261,8 @@ export class RegistrationLinksService {
     const filter: Record<string, any> = {
       intakeStatus: IntakeStatus.PENDING_REVIEW,
     };
-
-    if (currentUser?.role === UserRole.AP) {
-      if (townId && !['all', 'national'].includes(townId.toLowerCase())) {
-        const town = await this.verify.require(
-          this.townModel,
-          QueryFilterUtil.townIdentifier(townId),
-          { required: false },
-        );
-        if (town) filter.homeTownId = town._id;
-      }
-    } else if (currentUser?.homeTownId) {
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(currentUser.homeTownId),
-        { required: false },
-      );
-      if (town) filter.homeTownId = town._id;
-    }
+    const scopedTownId = await this.resolveScopedTownId(townId, currentUser);
+    if (scopedTownId) filter.homeTownId = scopedTownId;
 
     const members = await this.userModel
       .find(filter)
