@@ -1,6 +1,7 @@
 import type { IActivity } from '@jrs/shared';
 import { Buildings, Lock, LockOpen, XCircle } from '@phosphor-icons/react';
 import type React from 'react';
+import { formatDateTime } from '../../../shared/dates';
 import { useAttendanceRoster } from '../hooks/use-attendance-roster';
 import { ActivitySummaryBanner } from './attendance-roster/ActivitySummaryBanner';
 import { AddGuestModal } from './attendance-roster/AddGuestModal';
@@ -100,7 +101,7 @@ export const ActivityAttendanceRoster: React.FC<
             </h3>
             <p className="text-xs text-on-surface-variant">
               {t('attendance:notStartedDesc', {
-                date: new Date(activity.startDate).toLocaleString(),
+                date: formatDateTime(activity.startDate),
               })}
             </p>
           </div>

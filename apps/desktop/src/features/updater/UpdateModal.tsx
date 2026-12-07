@@ -12,6 +12,7 @@ import {
 import type React from 'react';
 import { useState } from 'react';
 import { AppModal } from '../../components/AppModal';
+import { formatLongDate } from '../../shared/dates';
 import type { useAppUpdater } from './use-app-updater';
 import {
   getLocalChangelog,
@@ -63,22 +64,12 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
     navigator.userAgent.toLowerCase().includes('linux');
 
   // Format date if present
-  let formattedDate = '';
-  if (releaseNotes.date) {
-    try {
-      const parsedDate = new Date(releaseNotes.date);
-      if (!Number.isNaN(parsedDate.getTime())) {
-        formattedDate = parsedDate.toLocaleDateString(
-          i18n.language.startsWith('fr') ? 'fr-FR' : 'en-US',
-          { year: 'numeric', month: 'long', day: 'numeric' },
-        );
-      } else {
-        formattedDate = releaseNotes.date;
-      }
-    } catch {
-      formattedDate = releaseNotes.date;
-    }
-  }
+  const formattedDate = releaseNotes.date
+    ? formatLongDate(releaseNotes.date, {
+        locale: i18n.language.startsWith('fr') ? 'fr-FR' : 'en-US',
+        fallback: releaseNotes.date,
+      })
+    : '';
 
   return (
     <AppModal

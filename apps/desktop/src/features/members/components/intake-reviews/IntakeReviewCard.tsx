@@ -11,6 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
+import { formatDate } from '../../../../shared/dates';
 import {
   formatCameroonPhone,
   getCleanDigitsForWhatsApp,
@@ -118,7 +119,7 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
                 <span className="flex items-center gap-1">
                   <Calendar size={13} />
                   {t('members:intake.dob', 'DOB:')}{' '}
-                  {new Date(member.dateOfBirth).toLocaleDateString()}
+                  {formatDate(member.dateOfBirth)}
                 </span>
               )}
 
@@ -126,7 +127,7 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
                 <span className="flex items-center gap-1 text-[11px] text-outline">
                   <Clock size={12} />
                   {t('members:intake.submitted', 'Submitted:')}{' '}
-                  {new Date(member.createdAt).toLocaleDateString()}
+                  {formatDate(member.createdAt)}
                 </span>
               )}
             </div>

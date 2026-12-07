@@ -17,6 +17,7 @@ import type React from 'react';
 import { useMemo } from 'react';
 import emptyTimelineSvg from '../../../assets/illustrations/empty-timeline.svg';
 import { EmptyState } from '../../../components';
+import { formatDateTime as sharedFormatDateTime } from '../../../shared/dates';
 import { getActivityTypeConfig } from '../utils/activity-ui.utils';
 
 interface ActivityHistoryTimelineProps {
@@ -46,16 +47,11 @@ export const ActivityHistoryTimeline: React.FC<
 
   const formatDateTime = (val?: string) => {
     if (!val) return '—';
-    try {
-      const d = new Date(val);
-      if (Number.isNaN(d.getTime())) return val;
-      return d.toLocaleString(undefined, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      });
-    } catch {
-      return val;
-    }
+    return sharedFormatDateTime(val, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      fallback: val,
+    });
   };
 
   const renderTownList = (townIds?: string[]) => {
@@ -380,7 +376,7 @@ export const ActivityHistoryTimeline: React.FC<
 
                       <div className="flex items-center gap-1.5 text-xs text-outline">
                         <Clock size={14} weight="bold" />
-                        <span>{new Date(log.changedAt).toLocaleString()}</span>
+                        <span>{sharedFormatDateTime(log.changedAt)}</span>
                       </div>
                     </div>
 

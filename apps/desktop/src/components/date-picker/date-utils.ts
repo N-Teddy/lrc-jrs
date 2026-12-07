@@ -1,3 +1,4 @@
+import { daysInMonth, firstWeekdayIndex, toDateKey } from '../../shared/dates';
 import type { SelectOption } from '../CustomSelect';
 
 export const MONTH_NAMES_EN = [
@@ -106,7 +107,7 @@ export function formatDateString(
   monthIndex: number,
   day: number,
 ): string {
-  return `${year}-${padZero(monthIndex + 1)}-${padZero(day)}`;
+  return toDateKey(new Date(year, monthIndex, day)) ?? '';
 }
 
 export function formatDisplayDate(
@@ -137,11 +138,10 @@ export function formatDisplayMonthYear(val?: string, isFrench = false): string {
 }
 
 export function getDaysInMonth(year: number, monthIndex: number): number {
-  return new Date(year, monthIndex + 1, 0).getDate();
+  return daysInMonth(year, monthIndex);
 }
 
 export function getFirstDayOfWeek(year: number, monthIndex: number): number {
   // Monday = 0, Sunday = 6
-  const day = new Date(year, monthIndex, 1).getDay();
-  return (day + 6) % 7;
+  return firstWeekdayIndex(year, monthIndex, 1);
 }

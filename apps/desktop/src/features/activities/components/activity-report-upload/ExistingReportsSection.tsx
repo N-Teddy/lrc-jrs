@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { IActivityReport } from '@jrs/shared';
 import { ArrowSquareOut, Trash, WarningCircle } from '@phosphor-icons/react';
 import type React from 'react';
+import { formatDate } from '../../../../shared/dates';
 import { getFileIcon } from './report-upload.utils';
 
 interface ExistingReportsSectionProps {
@@ -53,7 +54,7 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
                 <span className="text-[10px] text-outline">
                   {rep.uploadedByName || 'Coordinator'} ·{' '}
                   {rep.uploadedAt
-                    ? new Date(rep.uploadedAt).toLocaleDateString()
+                    ? formatDate(rep.uploadedAt)
                     : t('activities:reportsModal.recently', 'Recently')}
                   {rep.fileSize && (
                     <> · {(rep.fileSize / 1024 / 1024).toFixed(2)} MB</>

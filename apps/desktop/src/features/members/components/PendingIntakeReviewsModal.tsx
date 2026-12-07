@@ -20,6 +20,7 @@ import { useState } from 'react';
 import emptyIntakeSvg from '../../../assets/illustrations/empty-intake.svg';
 import { EmptyState, UserAvatar } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
+import { formatDate } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import { EditApproveIntakeModal } from './EditApproveIntakeModal';
 
@@ -250,13 +251,13 @@ export const PendingIntakeReviewsModal: React.FC<
                           <span className="flex items-center gap-1">
                             <Calendar size={13} />
                             {t('members:intake.dob', 'DOB:')}{' '}
-                            {new Date(member.dateOfBirth).toLocaleDateString()}
+                            {formatDate(member.dateOfBirth)}
                           </span>
                           {member.createdAt && (
                             <span className="flex items-center gap-1 text-[11px] text-outline/80">
                               <Clock size={12} />
                               {t('members:intake.submitted', 'Submitted:')}{' '}
-                              {new Date(member.createdAt).toLocaleDateString()}
+                              {formatDate(member.createdAt)}
                             </span>
                           )}
                         </div>

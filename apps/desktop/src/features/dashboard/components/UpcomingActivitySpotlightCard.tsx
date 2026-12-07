@@ -8,6 +8,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { colors } from '../../../constants/colors';
+import { formatDate, formatTime } from '../../../shared/dates';
 import { getActivityTypeConfig } from '../../activities/utils/activity-ui.utils';
 import { ACTIVITY_TYPE_COLORS } from './ActivityTypeBreakdownCard';
 
@@ -61,12 +62,14 @@ export const UpcomingActivitySpotlightCard: React.FC<
   const typeColor =
     ACTIVITY_TYPE_COLORS[activity.activityType] || colors.primary;
   const start = new Date(activity.startDate);
-  const formattedDate = start.toLocaleDateString('fr-FR', {
+  const formattedDate = formatDate(start, {
+    locale: 'fr-FR',
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   });
-  const formattedTime = start.toLocaleTimeString('fr-FR', {
+  const formattedTime = formatTime(start, {
+    locale: 'fr-FR',
     hour: '2-digit',
     minute: '2-digit',
   });

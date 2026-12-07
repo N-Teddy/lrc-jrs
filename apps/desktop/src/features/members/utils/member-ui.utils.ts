@@ -1,23 +1,9 @@
 import type { UserRole } from '@jrs/shared';
 import { AgeCategory } from '../../../constants/enums';
+import { calculateAge } from '../../../shared/dates';
 
 export type { AgeCategory };
-
-export function calculateAge(
-  dob: string | Date | undefined | null,
-): number | null {
-  if (!dob) return null;
-  const birthDate = new Date(dob);
-  if (Number.isNaN(birthDate.getTime())) return null;
-
-  const today = new Date();
-  let age = today.getFullYear() - birthDate.getFullYear();
-  const m = today.getMonth() - birthDate.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-    age--;
-  }
-  return age >= 0 ? age : null;
-}
+export { calculateAge };
 
 export function getAgeCategory(age: number | null): AgeCategory {
   if (age === null) return AgeCategory.Unknown;

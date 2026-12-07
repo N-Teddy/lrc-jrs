@@ -1,6 +1,7 @@
 import type { IRegistrationLink } from '@jrs/shared';
 import { Check, Copy, Hash, Trash, WhatsappLogo } from '@phosphor-icons/react';
 import type React from 'react';
+import { formatDate } from '../../../../shared/dates';
 import type { CopiedItem } from './intake-links.utils';
 
 interface IntakeLinkCardProps {
@@ -46,7 +47,7 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
           </span>
         </div>
         <div className="flex items-center gap-2 text-[11px] text-outline flex-wrap mt-0.5">
-          <span>Expires: {new Date(link.expiresAt).toLocaleDateString()}</span>
+          <span>Expires: {formatDate(link.expiresAt)}</span>
           <span>•</span>
           <span>{link.usageCount ?? 0} submissions</span>
         </div>

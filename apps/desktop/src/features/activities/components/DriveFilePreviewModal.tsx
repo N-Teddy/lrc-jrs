@@ -16,6 +16,7 @@ import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { AppModal } from '../../../components/AppModal';
 import { desktopConfig } from '../../../config';
+import { formatDate } from '../../../shared/dates';
 import { PdfViewer } from './PdfViewer';
 
 export interface IDriveFilePreview {
@@ -175,7 +176,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
               {file.uploadedAt && (
                 <>
                   <span>•</span>
-                  <span>{new Date(file.uploadedAt).toLocaleDateString()}</span>
+                  <span>{formatDate(file.uploadedAt)}</span>
                 </>
               )}
             </div>

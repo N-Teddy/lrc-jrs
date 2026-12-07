@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import { Clock, Phone, Trash } from '@phosphor-icons/react';
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
+import { formatTime } from '../../../../shared/dates';
 import { formatCameroonPhone } from '../../../../shared/formatting';
 import type { useAttendanceRoster } from '../../hooks/use-attendance-roster';
 
@@ -66,7 +67,7 @@ export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
                         <span className="text-[10px] font-mono text-on-surface-variant bg-surface-container px-1.5 py-0.2 rounded flex items-center gap-1">
                           <Clock size={10} className="text-outline" />
                           <span>
-                            {new Date(g.checkInTime).toLocaleTimeString([], {
+                            {formatTime(g.checkInTime, {
                               hour: '2-digit',
                               minute: '2-digit',
                             })}
@@ -108,7 +109,7 @@ export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
                     <>
                       <Clock size={12} className="text-outline shrink-0" />
                       <span className="font-mono text-[11px] text-on-surface-variant truncate">
-                        {new Date(g.checkInTime).toLocaleTimeString([], {
+                        {formatTime(g.checkInTime, {
                           hour: '2-digit',
                           minute: '2-digit',
                         })}

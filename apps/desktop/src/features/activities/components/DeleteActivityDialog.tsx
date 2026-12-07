@@ -3,6 +3,7 @@ import type { IActivity } from '@jrs/shared';
 import { CalendarBlank } from '@phosphor-icons/react';
 import type React from 'react';
 import { ConfirmDestructiveDialog } from '../../../components/ConfirmDestructiveDialog';
+import { formatDate } from '../../../shared/dates';
 
 interface DeleteActivityDialogProps {
   isOpen: boolean;
@@ -49,7 +50,7 @@ export const DeleteActivityDialog: React.FC<DeleteActivityDialogProps> = ({
             className="text-primary-container"
           />
           <span>
-            {new Date(activity.startDate).toLocaleDateString(undefined, {
+            {formatDate(activity.startDate, {
               weekday: 'short',
               year: 'numeric',
               month: 'short',

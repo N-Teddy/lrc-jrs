@@ -3,6 +3,7 @@ import { AttendanceStatus, type IActivity } from '@jrs/shared';
 import { Check, Clock, MapPin, Phone } from '@phosphor-icons/react';
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
+import { formatTime } from '../../../../shared/dates';
 import { formatCameroonPhone } from '../../../../shared/formatting';
 import type { useAttendanceRoster } from '../../hooks/use-attendance-roster';
 
@@ -126,7 +127,7 @@ export const MembersGrid: React.FC<MembersGridProps> = ({
                               className="text-outline shrink-0"
                             />
                             <span className="font-mono text-[11px] text-on-surface-variant truncate">
-                              {new Date(checkInTime).toLocaleTimeString([], {
+                              {formatTime(checkInTime, {
                                 hour: '2-digit',
                                 minute: '2-digit',
                               })}
@@ -164,7 +165,7 @@ export const MembersGrid: React.FC<MembersGridProps> = ({
                         {isPresent && checkInTime ? (
                           <span className="text-brand-secondary font-mono font-semibold">
                             In:{' '}
-                            {new Date(checkInTime).toLocaleTimeString([], {
+                            {formatTime(checkInTime, {
                               hour: '2-digit',
                               minute: '2-digit',
                             })}
@@ -221,7 +222,7 @@ export const MembersGrid: React.FC<MembersGridProps> = ({
                         {isPresent && checkInTime ? (
                           <span className="text-brand-secondary font-mono font-semibold">
                             In:{' '}
-                            {new Date(checkInTime).toLocaleTimeString([], {
+                            {formatTime(checkInTime, {
                               hour: '2-digit',
                               minute: '2-digit',
                             })}

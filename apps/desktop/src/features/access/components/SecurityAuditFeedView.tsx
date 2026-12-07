@@ -11,6 +11,7 @@ import type React from 'react';
 import { useMemo } from 'react';
 import emptyAccessSvg from '../../../assets/illustrations/empty-access.svg';
 import { EmptyState, UserAvatar } from '../../../components';
+import { formatDate } from '../../../shared/dates';
 
 interface SecurityAuditFeedViewProps {
   members: IUser[];
@@ -206,7 +207,7 @@ export const SecurityAuditFeedView: React.FC<SecurityAuditFeedViewProps> = ({
                   <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
                     <span className="text-[11px] font-mono text-outline">
                       {ev.timestamp.includes('T')
-                        ? new Date(ev.timestamp).toLocaleDateString()
+                        ? formatDate(ev.timestamp)
                         : ev.timestamp}
                     </span>
                     <button

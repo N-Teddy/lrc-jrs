@@ -10,6 +10,7 @@ import {
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PeriodMode } from '../constants/enums';
+import { formatDate } from '../shared/dates';
 
 export interface DatePeriodFilterProps {
   year: number | undefined;
@@ -129,8 +130,8 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
     const lang = i18n.language || 'en';
     return Array.from({ length: 12 }, (_, i) => {
       const date = new Date(2026, i, 1);
-      const shortName = date.toLocaleString(lang, { month: 'short' });
-      const fullName = date.toLocaleString(lang, { month: 'long' });
+      const shortName = formatDate(date, { locale: lang, month: 'short' });
+      const fullName = formatDate(date, { locale: lang, month: 'long' });
       return {
         monthNum: i + 1,
         short:

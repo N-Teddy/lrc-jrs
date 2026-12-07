@@ -2,6 +2,7 @@ import type { IAttendanceTrendPoint, IDashboardKpis } from '@jrs/shared';
 import { TrendUp } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
+import { formatDate } from '../../../shared/dates';
 
 interface DashboardHeroChartCardProps {
   trend: IAttendanceTrendPoint[];
@@ -128,7 +129,8 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
                   }}
                 >
                   <div className="text-[10px] font-bold text-slate-400 capitalize">
-                    {new Date(hoveredPoint.date).toLocaleDateString('fr-FR', {
+                    {formatDate(hoveredPoint.date, {
+                      locale: 'fr-FR',
                       weekday: 'short',
                       day: 'numeric',
                       month: 'short',
@@ -177,13 +179,11 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
                   );
                   const isHovered = hoveredIndex === index;
 
-                  const dateLabel = new Date(point.date).toLocaleDateString(
-                    'fr-FR',
-                    {
-                      day: 'numeric',
-                      month: 'short',
-                    },
-                  );
+                  const dateLabel = formatDate(point.date, {
+                    locale: 'fr-FR',
+                    day: 'numeric',
+                    month: 'short',
+                  });
 
                   return (
                     <div

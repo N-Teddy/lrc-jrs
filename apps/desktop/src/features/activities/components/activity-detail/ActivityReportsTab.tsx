@@ -15,6 +15,7 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import type React from 'react';
 import emptyDriveJpg from '../../../../assets/illustrations/empty-drive.jpg';
 import { EmptyState } from '../../../../components';
+import { formatDate } from '../../../../shared/dates';
 
 interface ActivityReportsTabProps {
   reports: IActivityReport[];
@@ -142,9 +143,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
               </span>
               <span className="text-xs font-semibold text-on-surface">
                 {reports[reports.length - 1]?.uploadedAt
-                  ? new Date(
-                      reports[reports.length - 1].uploadedAt,
-                    ).toLocaleDateString()
+                  ? formatDate(reports[reports.length - 1].uploadedAt)
                   : t('activities:detail.reportsTab.recently', 'Recently')}
               </span>
             </div>
@@ -199,7 +198,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                     <span>•</span>
                     <span>
                       {rep.uploadedAt
-                        ? new Date(rep.uploadedAt).toLocaleDateString()
+                        ? formatDate(rep.uploadedAt)
                         : t(
                             'activities:detail.reportsTab.recently',
                             'Recently',
