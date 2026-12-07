@@ -74,7 +74,20 @@
     "roles": {
       "administrator": "Administrator"
     },
-    "selected": "selected"
+    "selected": "selected",
+    "allTime": "All Time",
+    "resetToAll": "Reset to All",
+    "filterActive": "Filter active",
+    "showingAllTime": "Showing all time",
+    "switchToEnglish": "Switch to English",
+    "switchToFrench": "Switch to French",
+    "clearSelection": "Clear selection",
+    "confirmLogoutDesc": "Confirm account session termination",
+    "logoutConfirmBody": "Are you sure you want to log out of your session? You will need your login credentials to sign back in.",
+    "optional": "(Optional)",
+    "selectAll": "Select all",
+    "optionalShort": "(Optional)",
+    "tryAgain": "Try Again"
   },
   "auth": {
     "login": {
@@ -91,7 +104,10 @@
       "forgotPassword": "Forgot password?",
       "keepSignedIn": "Keep me signed in on this device",
       "signInButton": "Sign In",
-      "signingIn": "Signing in..."
+      "signingIn": "Signing in...",
+      "heroAlt": "Youth Community gathering",
+      "logoAlt": "JRS Portal",
+      "devBadge": "DEV ENVIRONMENT"
     },
     "setup": {
       "backToSignIn": "Back to Sign In",
@@ -209,7 +225,9 @@
         "strong": "Strong",
         "unchecked": "Unchecked"
       }
-    }
+    },
+    "supportWhatsapp": "WhatsApp: +237 690-00-11-22",
+    "desktopEdition": "Desktop Edition"
   },
   "towns": {
     "town": "Town",
@@ -272,12 +290,14 @@
       "updateNow": "Install Update Now",
       "remindLater": "Remind Me Later",
       "close": "Got It, Close",
-      "downloading": "Downloading update files...",
+      "downloading": "Please keep the application open while updating...",
       "installed": "Update installed! Please restart the portal to use the new version.",
       "releaseDate": "Released on {{date}}",
       "versions": "Releases",
       "current": "Current",
-      "noRemoteRelease": "No online release found. The build may still be compiling on GitHub, or you are already up to date."
+      "noRemoteRelease": "No online release found. The build may still be compiling on GitHub, or you are already up to date.",
+      "noNewTools": "No new tools introduced in this release.",
+      "noFixes": "No specific fixes recorded for this release."
     },
     "reservedWorkspace": "Reserved Workspace Initialized",
     "comingSoonTitle": "Dashboard Analytics In Development",
@@ -300,7 +320,8 @@
       "current": "Current",
       "noHubsFound": "No matching towns found.",
       "openMapView": "Open Cameroon Map View",
-      "tenRegionsScope": "10 Regions Scope"
+      "tenRegionsScope": "10 Regions Scope",
+      "tryOther": "Try searching with another name or code."
     },
     "footer": {
       "operational": "All Systems Operational",
@@ -385,7 +406,9 @@
       "selfGreeting": "Happy Birthday, {{name}}!",
       "selfQuote": "The whole JRS community thanks you for your commitment and wishes you a fruitful, radiant year full of success!",
       "selfTitle": "🎉 Happy Birthday to You!",
-      "whatsappCta": "Wish on WhatsApp"
+      "whatsappCta": "Wish on WhatsApp",
+      "later": "Maybe later",
+      "communityFallback": "Youth Community"
     },
     "compliant": "Compliant",
     "demographics": {
@@ -614,7 +637,13 @@
       "upcomingActivities": "Upcoming Gatherings",
       "completedActivities": "Completed Activities",
       "avgAttendance": "Avg. Attendees",
-      "totalGuests": "Guests Reached"
+      "totalGuests": "Guests Reached",
+      "descTotal": "Recorded community cycle",
+      "descUpcoming": "Next scheduled sessions active",
+      "descCompleted": "Archived & audited logs",
+      "unitTurnout": "Turnout Rate",
+      "unitGuests": "Guests reached",
+      "descAvg": "Turnout tracked across community"
     },
     "types": {
       "MONTHLY_MEETING": "Monthly Meeting",
@@ -647,7 +676,8 @@
       "actions": "Actions",
       "empty": "No activities found matching your filters.",
       "schedule": "Schedule & Date",
-      "emptyDescShort": "No scheduled activities in this hub yet."
+      "emptyDescShort": "No scheduled activities in this hub yet.",
+      "multiDay": "Multi-Day"
     },
     "card": {
       "details": "Details",
@@ -678,7 +708,9 @@
         "thu": "Thu",
         "fri": "Fri",
         "sat": "Sat"
-      }
+      },
+      "prevMonth": "Previous Month",
+      "nextMonth": "Next Month"
     },
     "timingNotice": {
       "notStarted": "This activity has not started yet. Attendance tracking is locked until the scheduled start time.",
@@ -755,11 +787,13 @@
       "uploadMultiple": "Upload {{count}} Reports",
       "uploadSingle": "Upload to Google Drive",
       "fileTooLarge": "\"{{name}}\" exceeds maximum allowed limit (25 MB)",
-      "selectAtLeastOne": "Please select at least one report file to upload"
+      "selectAtLeastOne": "Please select at least one report file to upload",
+      "openDriveTitle": "Open in Drive"
     },
     "actions": {
       "delete": "Delete activity",
-      "newActivity": "Plan First Activity"
+      "newActivity": "Plan First Activity",
+      "menuLabel": "Activity Actions"
     },
     "editOrReschedule": "Edit / Reschedule",
     "deleteSubtext": "Permanent removal of activity record",
@@ -953,6 +987,74 @@
     },
     "attendance": {
       "savedSuccess": "Attendance recorded and synchronized successfully."
+    },
+    "pdf": {
+      "renderError": "Unable to render PDF document",
+      "prevPage": "Previous Page",
+      "nextPage": "Next Page",
+      "zoomOut": "Zoom Out",
+      "zoomIn": "Zoom In"
+    },
+    "preview": {
+      "downloadTitle": "Download File",
+      "download": "Download",
+      "openBrowserTitle": "Open in your default web browser where you are signed in",
+      "openInBrowser": "Open in Browser",
+      "closeTitle": "Close Preview (ESC)",
+      "openInChrome": "Open in Chrome/Browser →",
+      "streaming": "Streaming Document Preview...",
+      "embedBlocked": "Google prevents webview iframe embedding. Use the button below to view in your browser.",
+      "downloadFile": "Download File",
+      "retry": "Retry Preview"
+    },
+    "form": {
+      "completedLocked": "This activity has already taken place and is marked as Completed. Completed activities cannot be modified.",
+      "titlePlaceholder": "e.g. Monthly Coordination Meeting & Workshop",
+      "hostTown": "Host Town Hub",
+      "changeReason": "Documented Change Reason (Audit Log) *",
+      "changeReasonDesc": "Required by Inter-Hub audit standards. State why the dates, status, or scope were altered.",
+      "changeReasonPlaceholder": "e.g. Rescheduled due to diocesan retreat.",
+      "participatingTowns": "Associated Participating Towns",
+      "participatingTownsDesc": "Allow other town chapters to view and participate in this event",
+      "noAdditionalTowns": "No additional towns available to include.",
+      "interTownActivated": "Inter-Town Visibility Activated",
+      "interTownDesc": "will see this event directly within their local town calendar. Their Contact Persons (PC) will receive inter-town reminders.",
+      "scheduleTiming": "Schedule & Timing",
+      "startDateTime": "Start Date & Time",
+      "selectStart": "Select start date & time",
+      "endDateTime": "End Date & Time",
+      "selectEnd": "Select end date & time"
+    },
+    "roster": {
+      "lockedTitle": "Attendance Finalized & Sealed",
+      "lockedBy": "Finalized by {{name}}. Modifying attendance is locked to preserve records.",
+      "lockedDesc": "Attendance has been officially locked and cannot be edited.",
+      "unlockAp": "Unlock (AP Override)",
+      "finalizeTitle": "Finalize & Lock Attendance",
+      "lockConfirmDesc": "Are you sure you want to finalize and seal attendance for this activity? Once locked, check-in records are preserved and cannot be altered without an",
+      "apOverride": "AP",
+      "lockConfirmSuffix": "override.",
+      "closingNotes": "Closing Notes or Summary (Optional)",
+      "notesPlaceholder": "e.g. Roll call finalized by coordinator",
+      "unlockTitle": "AP Attendance Unlock",
+      "overrideBadge": "Administrative Override",
+      "unlockDesc": "Unlocking will reopen roll call for coordinator editing. An administrative audit record will be permanently logged with your AP credentials.",
+      "justificationPlaceholder": "Provide detailed justification (e.g. Correcting late attendance recorded in error)...",
+      "loadingMembers": "Loading member roster...",
+      "noMembers": "No members found matching your search.",
+      "readOnlyHub": "Read-Only Hub",
+      "simToggleTitle": "Toggle locked simulation for testing",
+      "simUnlocked": "Simulating: Unlocked",
+      "simulateUnlock": "Simulate Unlock",
+      "finalizeLock": "Finalize & Lock",
+      "note": "Note:",
+      "guestNamePlaceholder": "e.g. Marie Claire Fotso",
+      "guestPhonePlaceholder": "6xx xx xx xx",
+      "guestNotesPlaceholder": "Invited by, visitor background...",
+      "searchPlaceholder": "Search by name, phone, or region across all hubs...",
+      "liveSession": "Live Session",
+      "walkIns": "Walk-ins",
+      "active": "Active"
     }
   },
   "attendance": {
@@ -998,7 +1100,28 @@
     "visiting": "Visiting",
     "visitor": "Visitor",
     "recordPresent": "Present",
-    "markPresent": "Mark present"
+    "markPresent": "Mark present",
+    "recorded": "Recorded",
+    "hubRate": "Hub Attendance Rate",
+    "heldRatio": "{{attended}} / {{total}} held",
+    "turnout": "Gatherings Turnout",
+    "gatheringsPresent": "Gatherings Present",
+    "absentCount": "{{count}} Absent",
+    "currentStreak": "Current Streak",
+    "streakAttended": "Gatherings in a row 🔥",
+    "streakMissed": "Missed in a row ⚠️",
+    "noStreak": "No streak",
+    "recentTurnout": "Recent 5 turnout:",
+    "crossHubMobility": "Cross-Hub Mobility",
+    "externalVisits": "External Visits",
+    "filterByHub": "Click to filter by {{town}}",
+    "homeHubOnly": "Home hub gatherings only",
+    "followUpTitle": "Follow-Up Recommended",
+    "followUpHasMissed": "has missed",
+    "followUpConsecutive": "{{count}} consecutive gatherings",
+    "followUpSeveral": "several recent community activities",
+    "followUpAdvice": "A check-in is advised to provide community support.",
+    "followUpCta": "Send Follow-Up Check-in"
   },
   "members": {
     "directory": "Community Directory",
@@ -1087,7 +1210,14 @@
       "sectionAccess": "Security, Access & Notes",
       "sectionAssignment": "Town Assignment & Contact",
       "sectionIdentity": "Identity & Demographics",
-      "selectTownPlaceholder": "Select Town..."
+      "selectTownPlaceholder": "Select Town...",
+      "editProfileTitle": "Review & Edit: {{name}}",
+      "phonePlaceholder": "6xx xx xx xx",
+      "emailPlaceholder": "name@example.com",
+      "refreshTitle": "Refresh review submissions list",
+      "editDetails": "Edit member details",
+      "whatsappVerifyTitle": "Open WhatsApp chat to verify applicant",
+      "editApproveTitle": "Edit member details, change town, grant app access, and validate"
     },
     "intakeLinks": {
       "modalTitle": "Member Self-Entry Links",
@@ -1137,7 +1267,21 @@
       "copiedCode": "Copied Code",
       "copiedLink": "Copied Link",
       "copyCode": "Copy Code",
-      "policyDescCompact": "Registrations submitted via this link will safely appear in your review queue for approval before gaining community directory status."
+      "policyDescCompact": "Registrations submitted via this link will safely appear in your review queue for approval before gaining community directory status.",
+      "emptyTitle": "No Intake Links Yet",
+      "emptyDesc": "Generate a shareable intake link to invite prospective youth to submit their registration profiles.",
+      "createFirst": "Create First Link",
+      "codeLabel": "Code:",
+      "autoDeactivate": "Automatically deactivates after expiration",
+      "recommended": "Rec",
+      "expired": "Expired",
+      "active": "Active",
+      "expires": "Expires: {{date}}",
+      "submissions": "{{count}} submissions",
+      "copyLinkTitle": "Copy invitation link",
+      "copyCodeTitle": "Copy invitation code",
+      "shareWhatsappTitle": "Share via WhatsApp",
+      "share": "Share"
     },
     "subtitle": "Registry Index",
     "registerMember": "Register Member",
@@ -1192,7 +1336,9 @@
       "directoryEmpty": "Community directory is empty",
       "directoryEmptyDesc": "No members registered in this hub yet.",
       "noFilterMatches": "No members match your filters",
-      "noFilterMatchesDesc": "Try adjusting your search query or filters."
+      "noFilterMatchesDesc": "Try adjusting your search query or filters.",
+      "deactivateSubtitle": "Member deactivation confirmation",
+      "deactivating": "Deactivating..."
     },
     "modal": {
       "registerTitle": "Register New Community Member",
@@ -1249,7 +1395,9 @@
       "errorInvalidPhone": "Please enter a valid 9-digit Cameroonian telephone number.",
       "errorUpdateFailed": "Failed to update member.",
       "preferredLanguage": "Preferred Language",
-      "selectBirthDate": "Select birth date"
+      "selectBirthDate": "Select birth date",
+      "roleJrMember": "JR Member",
+      "rolePc": "PC"
     },
     "detail": {
       "backToMembers": "Back to Members",
@@ -1363,6 +1511,58 @@
     },
     "actions": {
       "registerMember": "Register First Member"
+    },
+    "reviews": {
+      "pendingTitle": "{{count}} submissions awaiting review",
+      "queue": "Reviews"
+    },
+    "form": {
+      "avatarPreview": "Avatar preview",
+      "cameroonFlag": "Cameroon",
+      "phonePlaceholder": "6xx xx xx xx"
+    },
+    "attendance": {
+      "loadErrorTitle": "Unable to Load Attendance History",
+      "loadErrorDesc": "Could not retrieve gathering attendance records for this member from the community registry.",
+      "searchPlaceholder": "Search gathering by title, venue...",
+      "historyTitle": "Gathering Attendance Records",
+      "filteredByHub": "Filtered by visited hub:",
+      "colDate": "Date & Schedule",
+      "colActivity": "Gathering / Activity",
+      "colLocation": "Location & Hub",
+      "colCheckIn": "Check-In Time",
+      "colStatus": "Attendance Status",
+      "externalHub": "External Hub"
+    },
+    "registry": {
+      "title": "Official Hub Registry & Passport",
+      "indexBadge": "Registry Index",
+      "desc": "Official administrative jurisdiction and inter-city relocation ledger across Cameroon.",
+      "originHub": "Origin Hub",
+      "inception": "Original Community Inception",
+      "inscribedOn": "Inscribed On:",
+      "initialRoll": "Initial Roll",
+      "relocationCount": "{{count}} Relocation(s)",
+      "nativeSeat": "Native Seat",
+      "activeJurisdiction": "Active Jurisdiction",
+      "assignedHub": "Assigned Hub",
+      "currentHub": "Official Current Hub in Cameroon",
+      "jurisdictionStatus": "Jurisdiction Status:",
+      "activeRoll": "Active Roll Member",
+      "transferLedger": "Transfer Ledger & Hub Endorsements",
+      "historicalEvents": "{{count}} Historical Events",
+      "relocationN": "Relocation #{{n}}",
+      "previousHub": "Previous Hub",
+      "newHub": "New Hub",
+      "recent": "Recent",
+      "authorizedBy": "Authorized by",
+      "transferNotes": "Transfer Notes:",
+      "unbrokenTitle": "Unbroken Native Hub Residency",
+      "unbrokenDesc": "This member has remained in continuous, uninterrupted engagement with their primary hub since enrollment. No inter-hub relocations have taken place.",
+      "firstEnrollment": "Official Inception & First Enrollment at",
+      "activeHub": "Active Hub",
+      "active": "Active",
+      "enrollmentDesc": "Formally registered into the Cameroon Youth Community roll under active coordination and administrative supervision."
     }
   },
   "access": {
@@ -1419,7 +1619,8 @@
       "activeTown": "Active Town",
       "noAccountsDesc": "No authenticated accounts in this hub yet.",
       "noFilterMatches": "No accounts found matching criteria",
-      "noFilterMatchesDesc": "Try adjusting your search query or filters."
+      "noFilterMatchesDesc": "Try adjusting your search query or filters.",
+      "verifiedWhatsapp": "Verified WhatsApp Contact"
     },
     "modals": {
       "batchInviteTitle": "Batch Onboard Community Members",
@@ -1432,7 +1633,35 @@
       "scopesSubtitle": "Grant {{name}} read-only access to browse external regional gathering rosters",
       "saveScopes": "Save Scope Permissions",
       "allMembersOnboarded": "All members in this hub already have platform access credentials granted!",
-      "searchMembersPlaceholder": "Search offline members by name, phone number, or hub..."
+      "searchMembersPlaceholder": "Search offline members by name, phone number, or hub...",
+      "deselectAll": "Deselect All",
+      "channelWhatsapp": "WhatsApp Direct Message",
+      "channelEmail": "Email Address",
+      "searching": "Searching directory...",
+      "offlineMembersCount": "{{count}} offline members",
+      "selectAllCount": "Select All ({{count}})",
+      "noMatchSearch": "No offline members match \"{{search}}\".",
+      "codeExpires": "Temporary code expires in 48h",
+      "noOutgoingOption": "None / Appoint Additional PC (if town quota has room)",
+      "activePcSuffix": "Active PC",
+      "title": "Transition Town PC Leadership",
+      "subtitle": "Appoint a new Program Coordinator and adjust the outgoing coordinator's permissions.",
+      "fieldHub": "Community Hub / Town",
+      "selectHub": "Select community hub...",
+      "currentTown": "Current Town",
+      "fieldOutgoingPc": "Outgoing Coordinator (Stepping Down)",
+      "activePcsCount": "Active PCs: {{count}} / 2",
+      "selectOutgoingPc": "Select outgoing coordinator...",
+      "dispositionDemote": "Demote to Regular Member (Keep App Access)",
+      "dispositionDemoteDesc": "Remains an active member of this town and keeps login credentials to browse activities.",
+      "dispositionRevoke": "Revoke App Access Completely",
+      "dispositionRevokeDesc": "Demotes to member and immediately suspends portal login access and invalidates tokens.",
+      "fieldNewPc": "New Program Coordinator (To Appoint)",
+      "eligibleAge": "Eligible Age: 18 - 30 yrs",
+      "searchCandidates": "Search eligible members by name or phone...",
+      "appAccessBadge": "App Access",
+      "selectedCandidate": "Selected Candidate",
+      "transferLeadership": "Transfer Leadership"
     },
     "permissions": {
       "title": "Role & Hierarchy Governance",
@@ -1481,6 +1710,28 @@
       "scopeTitle": "Cross-Town Read Scope Assigned",
       "scopeDesc": "{{count}} external regional hubs granted to {{name}} for read-only roster auditing.",
       "noEntriesTitle": "No security logs recorded"
+    },
+    "scopes": {
+      "baseJurisdiction": "Assigned Base Jurisdiction (Protected)",
+      "primaryProtectedTitle": "Permanent primary assignment - protected against removal",
+      "primaryDesc": "Primary assigned hub • Full member permissions • Protected against accidental removal",
+      "primaryBaseLocked": "Primary Base (Locked)",
+      "noBaseTown": "No base town assigned to this user profile.",
+      "crossHubScopes": "Additional Cross-Hub Read Scopes",
+      "selectAllFiltered": "Select All Filtered ({{count}})",
+      "filterHubs": "Filter external hubs by name or hub code...",
+      "noExternalHubs": "No other external community hubs registered in the system.",
+      "noHubMatch": "No external hubs match \"{{search}}\"."
+    },
+    "scopeModal": {
+      "jurisdiction": "External Hub Jurisdiction • Read-only activity & roster audit",
+      "scopeGranted": "{{count}} external hub(s) granted read scope"
+    },
+    "changeTownPc": "Change Town PC",
+    "pcModal": {
+      "noActivePcs": "This town currently has no active Contact Persons. You can appoint one directly.",
+      "noCandidates": "No members aged 18-30 found in this hub eligible for promotion.",
+      "noMatch": "No eligible candidates match \"{{query}}\"."
     }
   },
   "transfers": {
@@ -1599,7 +1850,63 @@
     "noDirectFilesDesc": "Navigate into one of the subfolders above to view its files, or upload a document here.",
     "uploadHere": "Upload Document Here",
     "uploadDocuments": "Upload Documents",
-    "includeSubfolders": "Include subfolder files"
+    "includeSubfolders": "Include subfolder files",
+    "deleteFolderConfirmTitle": "Delete Google Drive Folder?",
+    "deleteFolderConfirmDesc": "Are you sure you want to delete {{name}}?",
+    "deleting": "Deleting...",
+    "deleteFolder": "Delete Folder",
+    "deleteDocConfirmTitle": "Delete Document?",
+    "deleteDocConfirmDesc": "Are you sure you want to permanently delete {{name}} from Google Drive?",
+    "deleteDocument": "Delete Document",
+    "noMatchTitle": "No documents matched your criteria",
+    "previewDocTitle": "Preview document",
+    "openInDriveTitle": "Open in Google Drive",
+    "deleteDocTitle": "Delete document",
+    "colDocument": "Document",
+    "colLocation": "Location",
+    "colSize": "Size",
+    "colUploaded": "Uploaded",
+    "colActions": "Actions",
+    "rootVault": "Root Vault",
+    "previewTitle": "Preview",
+    "openLinkTitle": "Open Link",
+    "deleteTitle": "Delete",
+    "addSubfolder": "Add subfolder",
+    "renameFolder": "Rename folder",
+    "deleteFolderTitle": "Delete folder",
+    "uploadTitle": "Upload Files to Google Drive",
+    "uploadSubtitle": "Select destination folder and files to archive into the community vault.",
+    "destFolderLabel": "Destination Google Drive Folder",
+    "selectDestFolder": "Select destination folder...",
+    "filesToUpload": "Files to Upload",
+    "dropzoneHint": "Click to choose files or drag and drop",
+    "dropzoneFormats": "PDF, DOCX, XLSX, Images up to 25MB each",
+    "summaryLabel": "Summary / Archival Notes (Optional)",
+    "summaryPlaceholder": "e.g. Minutes and resolutions from the national leadership retreat...",
+    "uploadNow": "Upload Now",
+    "liveSynchronized": "Live Synchronized",
+    "headerDesc": "Browse Google Drive folder hierarchies, inspect activity reports, and manage community documents across all hubs.",
+    "refreshTitle": "Refresh Google Drive catalog",
+    "refresh": "Refresh",
+    "stats": {
+      "documentsIndexed": "Documents Indexed",
+      "totalStorage": "Total Storage Used",
+      "activeFolders": "Active Folders",
+      "currentView": "Current View"
+    },
+    "unitFiles": "files",
+    "unitFolders": "folders",
+    "createFolderTitle": "Create New Google Drive Folder",
+    "renameFolderTitle": "Rename Folder",
+    "parentFolder": "Parent Folder",
+    "selectParentFolder": "Select parent folder...",
+    "folderName": "Folder Name",
+    "folderNamePlaceholder": "e.g. 2026 Retreats",
+    "saveFolder": "Save Folder",
+    "sortNewest": "Newest First",
+    "sortOldest": "Oldest First",
+    "sortName": "Name (A-Z)",
+    "sortLargest": "Largest First"
   },
   "crash": {
     "badge": "Application Error",

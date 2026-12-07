@@ -111,10 +111,18 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
           onChange={(e) => setSortBy(e.target.value as DriveSortBy)}
           className="h-8 px-2.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface-variant outline-none cursor-pointer"
         >
-          <option value={DriveSortBy.DateDesc}>Newest First</option>
-          <option value={DriveSortBy.DateAsc}>Oldest First</option>
-          <option value={DriveSortBy.NameAsc}>Name (A-Z)</option>
-          <option value={DriveSortBy.SizeDesc}>Largest First</option>
+          <option value={DriveSortBy.DateDesc}>
+            {t('drive:sortNewest', 'Newest First')}
+          </option>
+          <option value={DriveSortBy.DateAsc}>
+            {t('drive:sortOldest', 'Oldest First')}
+          </option>
+          <option value={DriveSortBy.NameAsc}>
+            {t('drive:sortName', 'Name (A-Z)')}
+          </option>
+          <option value={DriveSortBy.SizeDesc}>
+            {t('drive:sortLargest', 'Largest First')}
+          </option>
         </select>
 
         {/* View Switcher */}

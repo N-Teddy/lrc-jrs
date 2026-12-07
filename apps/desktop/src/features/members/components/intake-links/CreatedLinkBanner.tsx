@@ -42,7 +42,9 @@ export const CreatedLinkBanner: React.FC<CreatedLinkBannerProps> = ({
       </div>
       <div className="flex flex-wrap items-center gap-2 p-2 bg-white rounded-lg border border-success-border">
         <div className="flex items-center gap-2 flex-1 min-w-[180px] px-1 font-mono text-xs">
-          <span className="text-outline">Code:</span>
+          <span className="text-outline">
+            {t('members:intakeLinks.codeLabel', 'Code:')}
+          </span>
           <span className="font-bold text-on-surface select-all">
             {link.token}
           </span>

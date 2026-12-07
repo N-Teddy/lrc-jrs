@@ -117,12 +117,22 @@ export const ActivityAttendanceRoster: React.FC<
             </div>
             <div className="flex flex-col gap-0.5">
               <h3 className="font-bold text-xs text-on-peach-container">
-                Attendance Finalized & Sealed
+                {t(
+                  'activities:roster.lockedTitle',
+                  'Attendance Finalized & Sealed',
+                )}
               </h3>
               <p className="text-xs text-on-surface-variant">
                 {activity.attendanceLockedByName
-                  ? `Finalized by ${activity.attendanceLockedByName}. Modifying attendance is locked to preserve records.`
-                  : 'Attendance has been officially locked and cannot be edited.'}
+                  ? t(
+                      'activities:roster.lockedBy',
+                      'Finalized by {{name}}. Modifying attendance is locked to preserve records.',
+                      { name: activity.attendanceLockedByName },
+                    )
+                  : t(
+                      'activities:roster.lockedDesc',
+                      'Attendance has been officially locked and cannot be edited.',
+                    )}
               </p>
             </div>
           </div>
@@ -134,7 +144,9 @@ export const ActivityAttendanceRoster: React.FC<
               className="px-3.5 py-1.5 rounded-md bg-white border border-warning-border text-xs font-bold text-on-peach-container hover:bg-[#fffbf0] transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
             >
               <LockOpen size={14} weight="bold" />
-              <span>Unlock (AP Override)</span>
+              <span>
+                {t('activities:roster.unlockAp', 'Unlock (AP Override)')}
+              </span>
             </button>
           )}
         </div>

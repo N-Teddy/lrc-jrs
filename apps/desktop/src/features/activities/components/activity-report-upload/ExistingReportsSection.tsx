@@ -70,7 +70,10 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
                   target="_blank"
                   rel="noreferrer"
                   className="px-2.5 py-1 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-[11px] font-bold transition-all flex items-center gap-1"
-                  title="Open in Drive"
+                  title={t(
+                    'activities:reportsModal.openDriveTitle',
+                    'Open in Drive',
+                  )}
                 >
                   <span>{t('activities:reportsModal.openDrive', 'Drive')}</span>
                   <ArrowSquareOut size={11} />

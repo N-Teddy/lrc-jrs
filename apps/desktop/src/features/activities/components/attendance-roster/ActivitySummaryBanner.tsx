@@ -79,7 +79,9 @@ export const ActivitySummaryBanner: React.FC<ActivitySummaryBannerProps> = ({
               {activity.status === ActivityStatus.IN_PROGRESS && (
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-secondary-subtle border border-secondary-container text-xs font-bold text-brand-secondary">
                   <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary animate-ping" />
-                  <span>Live Session</span>
+                  <span>
+                    {t('activities:roster.liveSession', 'Live Session')}
+                  </span>
                 </span>
               )}
             </div>
@@ -172,7 +174,7 @@ export const ActivitySummaryBanner: React.FC<ActivitySummaryBannerProps> = ({
               {guestsPresentCount}
             </span>
             <span className="text-xs text-brand-secondary font-semibold">
-              Walk-ins
+              {t('activities:roster.walkIns', 'Walk-ins')}
             </span>
           </div>
         </div>
@@ -194,7 +196,7 @@ export const ActivitySummaryBanner: React.FC<ActivitySummaryBannerProps> = ({
               {turnoutRate}%
             </span>
             <span className="text-xs text-brand-secondary font-semibold">
-              Active
+              {t('activities:roster.active', 'Active')}
             </span>
           </div>
         </div>

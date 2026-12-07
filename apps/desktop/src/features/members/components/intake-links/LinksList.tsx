@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { IRegistrationLink } from '@jrs/shared';
 import type React from 'react';
 import emptyLinksSvg from '../../../../assets/illustrations/empty-links.svg';
@@ -26,10 +27,12 @@ export const LinksList: React.FC<LinksListProps> = ({
   onDeactivate,
   onCreateFirst,
 }) => {
+  const { t } = useTranslation('members');
+
   if (isLoading) {
     return (
       <div className="py-12 flex items-center justify-center text-xs text-outline">
-        Loading links...
+        {t('members:intakeLinks.loading', 'Loading links...')}
       </div>
     );
   }
@@ -38,10 +41,13 @@ export const LinksList: React.FC<LinksListProps> = ({
     return (
       <EmptyState
         imageSrc={emptyLinksSvg}
-        title="No Intake Links Yet"
-        description="Generate a shareable intake link to invite prospective youth to submit their registration profiles."
+        title={t('members:intakeLinks.emptyTitle', 'No Intake Links Yet')}
+        description={t(
+          'members:intakeLinks.emptyDesc',
+          'Generate a shareable intake link to invite prospective youth to submit their registration profiles.',
+        )}
         primaryAction={{
-          label: 'Create First Link',
+          label: t('members:intakeLinks.createFirst', 'Create First Link'),
           onClick: onCreateFirst,
         }}
         className="py-12"

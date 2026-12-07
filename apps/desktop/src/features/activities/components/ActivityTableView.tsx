@@ -304,7 +304,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
                         <span>{dateInfo.timeRange}</span>
                         {dateInfo.isMultiDay && (
                           <span className="px-1.5 py-0.2 rounded-sm bg-surface-container-low border border-surface-container-highest text-[10px] font-bold uppercase text-on-surface-variant">
-                            Multi-Day
+                            {t('activities:table.multiDay', 'Multi-Day')}
                           </span>
                         )}
                       </div>

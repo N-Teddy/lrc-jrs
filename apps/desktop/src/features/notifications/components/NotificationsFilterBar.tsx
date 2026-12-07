@@ -136,7 +136,7 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 border-t border-surface-container">
         <span className="text-[11px] font-bold text-outline uppercase tracking-wider mr-1 flex items-center gap-1 shrink-0">
           <Funnel size={12} weight="bold" />
-          <span>Category:</span>
+          <span>{t('notifications:filterCategory', 'Category:')}</span>
         </span>
         {categoryChips.map((chip) => {
           const isSelected = selectedCategory === chip.id;

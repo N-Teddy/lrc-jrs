@@ -76,7 +76,10 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
                     'members:intake.editCandidateDetails',
                     'Edit member self-entry details before approving',
                   )}
-                  aria-label="Edit member details"
+                  aria-label={t(
+                    'members:intake.editDetails',
+                    'Edit member details',
+                  )}
                 >
                   <PencilSimple size={13} weight="bold" />
                 </button>
@@ -106,7 +109,10 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-whatsapp hover:text-whatsapp-dark ml-1 font-sans text-[11px] font-semibold cursor-pointer"
-                      title="Open WhatsApp chat to verify applicant"
+                      title={t(
+                        'members:intake.whatsappVerifyTitle',
+                        'Open WhatsApp chat to verify applicant',
+                      )}
                     >
                       <WhatsappLogo size={14} weight="fill" />
                       <span>WhatsApp</span>
@@ -158,7 +164,10 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
                   ? 'bg-[#1b3123] text-white border border-[#1b3123]'
                   : 'bg-success-text hover:bg-[#223d2b] text-white'
               }`}
-              title="Edit member details, change town, grant app access, and validate"
+              title={t(
+                'members:intake.editApproveTitle',
+                'Edit member details, change town, grant app access, and validate',
+              )}
             >
               <PencilSimple size={14} weight="bold" />
               <span>

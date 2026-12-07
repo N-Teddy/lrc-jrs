@@ -90,10 +90,13 @@ export const MemberFilterToolbar: React.FC<MemberFilterToolbarProps> = ({
                   type="button"
                   onClick={onOpenPendingReviewsModal}
                   className="h-10 flex items-center gap-1.5 px-3 bg-on-primary-container hover:bg-[#ffe5dc] text-primary-container border border-peach-container rounded-md text-xs font-bold transition-all cursor-pointer shadow-2xs"
-                  title={`${pendingReviewsCount} submissions awaiting review`}
+                  title={t('members:reviews.pendingTitle', {
+                    count: pendingReviewsCount,
+                    defaultValue: '{{count}} submissions awaiting review',
+                  })}
                 >
                   <ShieldCheck size={17} weight="bold" />
-                  <span>Reviews</span>
+                  <span>{t('members:reviews.queue', 'Reviews')}</span>
                   <span className="w-5 h-5 rounded-full bg-primary-container text-white text-[10px] flex items-center justify-center font-bold">
                     {pendingReviewsCount}
                   </span>

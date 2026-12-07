@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import { AttendanceStatus } from '@jrs/shared';
 import { ArrowCounterClockwise } from '@phosphor-icons/react';
 import type React from 'react';
@@ -44,13 +45,18 @@ export const AttendanceFiltersToolbar: React.FC<
   hasActiveFilters,
   onClearFilters,
 }) => {
+  const { t } = useTranslation('members');
+
   return (
     <div className="bg-white rounded-xl border border-surface-container-highest p-4 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
       {/* Search input */}
       <SearchInput
         value={searchQuery}
         onChange={onSearchChange}
-        placeholder="Search gathering by title, venue..."
+        placeholder={t(
+          'members:attendance.searchPlaceholder',
+          'Search gathering by title, venue...',
+        )}
       />
 
       {/* Filter controls */}
@@ -91,7 +97,7 @@ export const AttendanceFiltersToolbar: React.FC<
             className="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container rounded-md border border-surface-container-highest text-outline hover:text-error text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <ArrowCounterClockwise size={14} weight="bold" />
-            <span>Clear Filters</span>
+            <span>{t('common:clearFilters', 'Clear Filters')}</span>
           </button>
         )}
       </div>

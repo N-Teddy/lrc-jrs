@@ -311,7 +311,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                   : 'text-outline hover:text-on-surface'
               }`}
             >
-              All Time
+              {t('common:allTime', 'All Time')}
             </button>
           </div>
 
@@ -417,10 +417,12 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
               onClick={handleClear}
               className="text-outline hover:text-primary-container font-semibold transition-colors cursor-pointer"
             >
-              Reset to All
+              {t('common:resetToAll', 'Reset to All')}
             </button>
             <span className="text-outline text-[10px]">
-              {isFiltered ? 'Filter active' : 'Showing all time'}
+              {isFiltered
+                ? t('common:filterActive', 'Filter active')
+                : t('common:showingAllTime', 'Showing all time')}
             </span>
           </div>
         </div>

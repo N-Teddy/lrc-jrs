@@ -238,7 +238,7 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-on-surface">
-                  JR Member
+                  {t('members:modal.roleJrMember', 'JR Member')}
                 </span>
                 <input
                   type="radio"
@@ -266,10 +266,12 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-on-surface">PC</span>
+                  <span className="text-xs font-bold text-on-surface">
+                    {t('members:modal.rolePc', 'PC')}
+                  </span>
                   {isPcQuotaFull && (
                     <span className="px-1.5 py-0.2 rounded bg-peach-container text-on-peach-container text-[9px] font-bold">
-                      Full
+                      {t('members:modal.quotaFull', 'Full')}
                     </span>
                   )}
                 </div>

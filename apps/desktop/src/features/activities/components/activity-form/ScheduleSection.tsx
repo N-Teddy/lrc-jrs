@@ -28,7 +28,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
       <div className="flex items-center gap-2">
         <span className="w-2 h-2 rounded-full bg-primary-container" />
         <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-          Schedule & Timing
+          {t('activities:form.scheduleTiming', 'Schedule & Timing')}
         </span>
       </div>
 
@@ -43,14 +43,19 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
               weight="bold"
               className="text-primary-container"
             />
-            <span>Start Date & Time</span>
+            <span>
+              {t('activities:form.startDateTime', 'Start Date & Time')}
+            </span>
             <span className="text-primary-container">*</span>
           </label>
           <DateTimePicker
             id="activity-start-date"
             value={startDate}
             onChange={onStartDateChange}
-            placeholder="Select start date & time"
+            placeholder={t(
+              'activities:form.selectStart',
+              'Select start date & time',
+            )}
             minDate={minAllowedScheduleDate}
           />
         </div>
@@ -61,14 +66,19 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
             className="font-bold text-on-surface flex items-center gap-1.5 text-xs"
           >
             <Clock size={14} weight="bold" className="text-outline" />
-            <span>End Date & Time</span>
-            <span className="text-outline font-normal">(Optional)</span>
+            <span>{t('activities:form.endDateTime', 'End Date & Time')}</span>
+            <span className="text-outline font-normal">
+              {t('common:optionalShort', '(Optional)')}
+            </span>
           </label>
           <DateTimePicker
             id="activity-end-date"
             value={endDate}
             onChange={onEndDateChange}
-            placeholder="Select end date & time"
+            placeholder={t(
+              'activities:form.selectEnd',
+              'Select end date & time',
+            )}
             minDate={
               startDate ? startDate.split('T')[0] : minAllowedScheduleDate
             }

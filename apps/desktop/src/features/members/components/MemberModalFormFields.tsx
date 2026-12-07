@@ -64,7 +64,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
             {formData.avatarPreview ? (
               <img
                 src={formData.avatarPreview}
-                alt="Avatar preview"
+                alt={t('members:form.avatarPreview', 'Avatar preview')}
                 className="w-full h-full object-cover"
               />
             ) : (
@@ -269,7 +269,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
                 height="12"
                 viewBox="0 0 18 12"
                 className="rounded-sm shrink-0 shadow-2xs"
-                aria-label="Cameroon"
+                aria-label={t('members:form.cameroonFlag', 'Cameroon')}
               >
                 <rect width="6" height="12" fill={colors.flagGreen} />
                 <rect x="6" width="6" height="12" fill={colors.flagRed} />
@@ -292,7 +292,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
                 const formatted = formatCameroonPhoneInput(e.target.value);
                 onChange('phoneDigits', formatted);
               }}
-              placeholder="6xx xx xx xx"
+              placeholder={t('members:form.phonePlaceholder', '6xx xx xx xx')}
               className="flex-1 h-full px-3 text-xs text-on-surface outline-none bg-transparent"
             />
           </div>

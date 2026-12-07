@@ -85,7 +85,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
         type="button"
         onClick={onToggle}
         className="w-6 h-6 rounded-md hover:bg-[#eddcd5] text-outline hover:text-primary-container flex items-center justify-center transition-colors cursor-pointer"
-        aria-label="Activity Actions"
+        aria-label={t('activities:actions.menuLabel', 'Activity Actions')}
       >
         <DotsThreeVertical size={16} weight="bold" />
       </button>

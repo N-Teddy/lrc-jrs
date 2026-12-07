@@ -269,8 +269,10 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
           <div className="p-3.5 bg-error-container border border-peach-border rounded-md text-error flex items-center gap-2.5 font-semibold">
             <WarningCircle size={20} weight="fill" className="shrink-0" />
             <span>
-              This activity has already taken place and is marked as Completed.
-              Completed activities cannot be modified.
+              {t(
+                'activities:form.completedLocked',
+                'This activity has already taken place and is marked as Completed. Completed activities cannot be modified.',
+              )}
             </span>
           </div>
         )}
@@ -304,7 +306,10 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Monthly Coordination Meeting & Workshop"
+              placeholder={t(
+                'activities:form.titlePlaceholder',
+                'e.g. Monthly Coordination Meeting & Workshop',
+              )}
               className="w-full h-10 px-3.5 bg-surface-container-low focus:bg-white text-xs text-on-surface rounded-md border border-surface-container-highest focus:border-primary-container outline-none transition-all font-medium"
             />
           </div>
@@ -340,7 +345,7 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
                   weight="fill"
                   className="text-brand-secondary"
                 />
-                <span>Host Town Hub</span>
+                <span>{t('activities:form.hostTown', 'Host Town Hub')}</span>
                 <span className="text-primary-container">*</span>
               </label>
               <CustomSelect<string>
@@ -385,18 +390,28 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
               className="flex items-center gap-1.5 text-xs font-bold text-primary-container"
             >
               <Info size={16} weight="bold" />
-              <span>Documented Change Reason (Audit Log) *</span>
+              <span>
+                {t(
+                  'activities:form.changeReason',
+                  'Documented Change Reason (Audit Log) *',
+                )}
+              </span>
             </label>
             <p className="text-[11px] text-outline">
-              Required by Inter-Hub audit standards. State why the dates,
-              status, or scope were altered.
+              {t(
+                'activities:form.changeReasonDesc',
+                'Required by Inter-Hub audit standards. State why the dates, status, or scope were altered.',
+              )}
             </p>
             <input
               id="activity-change-reason-input"
               type="text"
               value={changeReason}
               onChange={(e) => setChangeReason(e.target.value)}
-              placeholder="e.g. Rescheduled due to diocesan retreat."
+              placeholder={t(
+                'activities:form.changeReasonPlaceholder',
+                'e.g. Rescheduled due to diocesan retreat.',
+              )}
               className="w-full h-10 px-3.5 rounded-md bg-white border border-surface-container-highest focus:border-primary-container text-xs outline-none transition-all font-medium mt-1"
             />
           </div>

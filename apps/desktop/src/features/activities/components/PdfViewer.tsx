@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import {
   CaretLeft,
   CaretRight,
@@ -24,6 +25,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
   onLoaded,
   onError,
 }) => {
+  const { t } = useTranslation('activities');
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -120,7 +122,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
           <WarningCircle size={24} weight="fill" />
         </div>
         <h4 className="text-sm font-bold text-on-surface">
-          Unable to render PDF document
+          {t('activities:pdf.renderError', 'Unable to render PDF document')}
         </h4>
         <p className="text-xs text-outline">{loadError}</p>
       </div>
@@ -141,7 +143,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             disabled={currentPage <= 1 || isRendering}
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
-            title="Previous Page"
+            title={t('activities:pdf.prevPage', 'Previous Page')}
           >
             <CaretLeft size={16} weight="bold" />
           </button>
@@ -153,7 +155,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             disabled={currentPage >= totalPages || isRendering}
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
-            title="Next Page"
+            title={t('activities:pdf.nextPage', 'Next Page')}
           >
             <CaretRight size={16} weight="bold" />
           </button>
@@ -166,7 +168,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             disabled={scale <= 0.6 || isRendering}
             onClick={() => setScale((s) => Math.max(0.6, s - 0.2))}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
-            title="Zoom Out"
+            title={t('activities:pdf.zoomOut', 'Zoom Out')}
           >
             <MagnifyingGlassMinus size={16} weight="bold" />
           </button>
@@ -178,7 +180,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             disabled={scale >= 2.4 || isRendering}
             onClick={() => setScale((s) => Math.min(2.4, s + 0.2))}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
-            title="Zoom In"
+            title={t('activities:pdf.zoomIn', 'Zoom In')}
           >
             <MagnifyingGlassPlus size={16} weight="bold" />
           </button>

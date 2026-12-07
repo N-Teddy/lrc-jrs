@@ -145,11 +145,14 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
   const outgoingOptions: SelectOption[] = [
     {
       value: '',
-      label: 'None / Appoint Additional PC (if town quota has room)',
+      label: t(
+        'access:modals.noOutgoingOption',
+        'None / Appoint Additional PC (if town quota has room)',
+      ),
     },
     ...activePcs.map((pc) => ({
       value: pc.id,
-      label: `${pc.fullName} (Active PC)`,
+      label: `${pc.fullName} (${t('access:modals.activePcSuffix', 'Active PC')})`,
     })),
   ];
 
@@ -195,11 +198,13 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
           </div>
           <div>
             <h2 className="text-base font-bold text-on-surface">
-              Transition Town PC Leadership
+              {t('access:modals.title', 'Transition Town PC Leadership')}
             </h2>
             <p className="text-xs text-outline mt-0.5">
-              Appoint a new Program Coordinator and adjust the outgoing
-              coordinator's permissions.
+              {t(
+                'access:modals.subtitle',
+                "Appoint a new Program Coordinator and adjust the outgoing coordinator's permissions.",
+              )}
             </p>
           </div>
         </div>
@@ -223,7 +228,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
             htmlFor="target-town-select"
             className="text-xs font-bold text-on-surface-variant"
           >
-            Community Hub / Town
+            {t('access:modals.fieldHub', 'Community Hub / Town')}
           </label>
           {isAP ? (
             <CustomSelect
@@ -235,14 +240,20 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                 setNewPcId('');
               }}
               options={townOptions}
-              placeholder="Select community hub..."
+              placeholder={t(
+                'access:modals.selectHub',
+                'Select community hub...',
+              )}
               variant="form"
               size="sm"
               className="w-full"
             />
           ) : (
             <div className="p-2.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface flex items-center justify-between">
-              <span>{currentTown?.name || 'Current Town'}</span>
+              <span>
+                {currentTown?.name ||
+                  t('access:modals.currentTown', 'Current Town')}
+              </span>
               <span className="font-mono text-[10px] text-outline">
                 {currentTown?.code}
               </span>
@@ -255,17 +266,25 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-outline uppercase tracking-wider flex items-center gap-1.5">
               <ArrowsLeftRight size={14} className="text-primary-container" />
-              Outgoing Coordinator (Stepping Down)
+              {t(
+                'access:modals.fieldOutgoingPc',
+                'Outgoing Coordinator (Stepping Down)',
+              )}
             </span>
             <span className="text-[11px] text-outline">
-              Active PCs: {activePcs.length} / 2
+              {t('access:modals.activePcsCount', {
+                count: activePcs.length,
+                defaultValue: 'Active PCs: {{count}} / 2',
+              })}
             </span>
           </div>
 
           {activePcs.length === 0 ? (
             <p className="text-xs text-outline italic py-1">
-              This town currently has no active Contact Persons. You can appoint
-              one directly.
+              {t(
+                'access:pcModal.noActivePcs',
+                'This town currently has no active Contact Persons. You can appoint one directly.',
+              )}
             </p>
           ) : (
             <div className="flex flex-col gap-2">
@@ -274,7 +293,10 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                 value={outgoingPcId}
                 onChange={(val) => setOutgoingPcId(val)}
                 options={outgoingOptions}
-                placeholder="Select outgoing coordinator..."
+                placeholder={t(
+                  'access:modals.selectOutgoingPc',
+                  'Select outgoing coordinator...',
+                )}
                 variant="form"
                 size="sm"
                 className="w-full"
@@ -298,11 +320,16 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                     <div className="flex flex-col">
                       <span className="text-xs font-bold text-on-surface flex items-center gap-1.5">
                         <Users size={14} className="text-brand-secondary" />
-                        Demote to Regular Member (Keep App Access)
+                        {t(
+                          'access:modals.dispositionDemote',
+                          'Demote to Regular Member (Keep App Access)',
+                        )}
                       </span>
                       <span className="text-[11px] text-outline mt-0.5">
-                        Remains an active member of this town and keeps login
-                        credentials to browse activities.
+                        {t(
+                          'access:modals.dispositionDemoteDesc',
+                          'Remains an active member of this town and keeps login credentials to browse activities.',
+                        )}
                       </span>
                     </div>
                   </label>
@@ -318,11 +345,16 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                     <div className="flex flex-col">
                       <span className="text-xs font-bold text-error flex items-center gap-1.5">
                         <Prohibit size={14} />
-                        Revoke App Access Completely
+                        {t(
+                          'access:modals.dispositionRevoke',
+                          'Revoke App Access Completely',
+                        )}
                       </span>
                       <span className="text-[11px] text-outline mt-0.5">
-                        Demotes to member and immediately suspends portal login
-                        access and invalidates tokens.
+                        {t(
+                          'access:modals.dispositionRevokeDesc',
+                          'Demotes to member and immediately suspends portal login access and invalidates tokens.',
+                        )}
                       </span>
                     </div>
                   </label>
@@ -337,10 +369,13 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-outline uppercase tracking-wider flex items-center gap-1.5">
               <Crown size={14} className="text-primary-container" />
-              New Program Coordinator (To Appoint)
+              {t(
+                'access:modals.fieldNewPc',
+                'New Program Coordinator (To Appoint)',
+              )}
             </span>
             <span className="text-[10px] font-bold text-brand-secondary bg-brand-secondary-subtle px-2 py-0.5 rounded-sm border border-secondary-container">
-              Eligible Age: 18 - 30 yrs
+              {t('access:modals.eligibleAge', 'Eligible Age: 18 - 30 yrs')}
             </span>
           </div>
 
@@ -354,7 +389,10 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
               type="text"
               value={candidateSearch}
               onChange={(e) => setCandidateSearch(e.target.value)}
-              placeholder="Search eligible members by name or phone..."
+              placeholder={t(
+                'access:modals.searchCandidates',
+                'Search eligible members by name or phone...',
+              )}
               className="w-full pl-8.5 pr-8 py-1.5 rounded-lg bg-surface-container-low focus:bg-white border border-surface-container-highest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 text-xs text-on-surface placeholder:text-outline transition-all"
             />
             {candidateSearch && (
@@ -372,11 +410,18 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
           <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-1">
             {candidateMembers.length === 0 ? (
               <div className="py-6 text-center text-xs text-outline">
-                No members aged 18-30 found in this hub eligible for promotion.
+                {t(
+                  'access:pcModal.noCandidates',
+                  'No members aged 18-30 found in this hub eligible for promotion.',
+                )}
               </div>
             ) : filteredCandidates.length === 0 ? (
               <div className="py-6 text-center text-xs text-outline">
-                No eligible candidates match "{candidateSearch}".
+                {t(
+                  'access:pcModal.noMatch',
+                  'No eligible candidates match "{{query}}".',
+                  { query: candidateSearch },
+                )}
               </div>
             ) : (
               filteredCandidates.map((member) => {
@@ -422,7 +467,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                       </span>
                       {member.account?.hasAppAccess && (
                         <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-semibold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
-                          App Access
+                          {t('access:modals.appAccessBadge', 'App Access')}
                         </span>
                       )}
                     </div>
@@ -453,7 +498,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-secondary-container text-success-text">
-                  Selected Candidate
+                  {t('access:modals.selectedCandidate', 'Selected Candidate')}
                 </span>
                 <button
                   type="button"
@@ -462,7 +507,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                     setNewPcId('');
                   }}
                   className="p-1 rounded text-outline hover:text-error cursor-pointer"
-                  title="Clear selection"
+                  title={t('common:clearSelection', 'Clear selection')}
                 >
                   <X size={14} />
                 </button>
@@ -513,7 +558,9 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
             ) : (
               <>
                 <Crown size={15} weight="bold" />
-                <span>Transfer Leadership</span>
+                <span>
+                  {t('access:modals.transferLeadership', 'Transfer Leadership')}
+                </span>
               </>
             )}
           </button>

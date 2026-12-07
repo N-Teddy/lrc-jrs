@@ -97,7 +97,9 @@ export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
                   className="text-[11px] text-on-surface-variant bg-surface-container-low/70 px-2.5 py-1.5 rounded border border-surface-container line-clamp-2 leading-relaxed"
                   title={g.guestInfo.notes}
                 >
-                  <span className="font-semibold text-outline">Note: </span>
+                  <span className="font-semibold text-outline">
+                    {t('activities:roster.note', 'Note:')}
+                  </span>
                   {g.guestInfo.notes}
                 </div>
               )}

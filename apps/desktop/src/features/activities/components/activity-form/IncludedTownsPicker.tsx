@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { ITown } from '@jrs/shared';
 import { Buildings, Check, CheckCircle } from '@phosphor-icons/react';
 import type React from 'react';
@@ -15,6 +16,7 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
   includedTownIds,
   setIncludedTownIds,
 }) => {
+  const { t } = useTranslation('activities');
   return (
     <div className="sm:col-span-2 rounded-lg border border-[#e8dfd8] bg-gradient-to-br from-[#faf8f6] via-[#fdfcfb] to-[#f7f2ef] p-4 sm:p-4.5 flex flex-col gap-3 shadow-2xs">
       {/* Header Row */}
@@ -26,7 +28,10 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
               <span className="font-bold text-xs text-on-surface">
-                Associated Participating Towns
+                {t(
+                  'activities:form.participatingTowns',
+                  'Associated Participating Towns',
+                )}
               </span>
               {includedTownIds.length > 0 ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-brand-secondary-subtle text-success-text border border-secondary-container animate-in fade-in zoom-in-95 duration-150">
@@ -40,12 +45,15 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
                 </span>
               ) : (
                 <span className="text-[10px] font-semibold text-outline bg-white border border-surface-container-highest px-1.5 py-0.5 rounded-md">
-                  Optional
+                  {t('common:optional', 'Optional')}
                 </span>
               )}
             </div>
             <span className="text-[11px] text-outline">
-              Allow other town chapters to view and participate in this event
+              {t(
+                'activities:form.participatingTownsDesc',
+                'Allow other town chapters to view and participate in this event',
+              )}
             </span>
           </div>
         </div>
@@ -61,7 +69,7 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
               }
               className="px-2 py-1 rounded text-[11px] font-bold text-primary-container hover:bg-on-primary-container transition-colors cursor-pointer"
             >
-              Select all
+              {t('common:selectAll', 'Select all')}
             </button>
             <span className="text-surface-container-highest">·</span>
             <button
@@ -70,7 +78,7 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
               disabled={includedTownIds.length === 0}
               className="px-2 py-1 rounded text-[11px] font-medium text-outline hover:bg-surface-container-low disabled:opacity-40 disabled:hover:bg-transparent transition-colors cursor-pointer"
             >
-              Clear
+              {t('common:clear', 'Clear')}
             </button>
           </div>
         )}
@@ -138,7 +146,10 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
 
         {towns.filter((t) => t.id !== hostTownId).length === 0 && (
           <div className="col-span-full py-4 text-center text-xs text-outline italic bg-white/60 rounded-md border border-dashed border-[#e8dfd8]">
-            No additional towns available to include.
+            {t(
+              'activities:form.noAdditionalTowns',
+              'No additional towns available to include.',
+            )}
           </div>
         )}
       </div>
@@ -152,7 +163,12 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
             className="text-brand-secondary shrink-0 mt-0.5"
           />
           <div className="flex flex-col text-xs text-success-text leading-relaxed">
-            <span className="font-bold">Inter-Town Visibility Activated</span>
+            <span className="font-bold">
+              {t(
+                'activities:form.interTownActivated',
+                'Inter-Town Visibility Activated',
+              )}
+            </span>
             <span className="text-brand-secondary text-[11px]">
               Members in{' '}
               <strong>
@@ -161,8 +177,10 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
                   .map((t) => t.name)
                   .join(', ')}
               </strong>{' '}
-              will see this event directly within their local town calendar.
-              Their Contact Persons (PC) will receive inter-town reminders.
+              {t(
+                'activities:form.interTownDesc',
+                'will see this event directly within their local town calendar. Their Contact Persons (PC) will receive inter-town reminders.',
+              )}
             </span>
           </div>
         </div>

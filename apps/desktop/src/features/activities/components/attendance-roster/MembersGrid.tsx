@@ -34,11 +34,14 @@ export const MembersGrid: React.FC<MembersGridProps> = ({
     <div className="p-4">
       {isMembersLoading || isAttendanceLoading ? (
         <div className="p-12 text-center text-xs text-outline animate-pulse">
-          Loading member roster...
+          {t('activities:roster.loadingMembers', 'Loading member roster...')}
         </div>
       ) : filteredMembers.length === 0 ? (
         <div className="p-12 text-center text-xs text-outline">
-          No members found matching your search.
+          {t(
+            'activities:roster.noMembers',
+            'No members found matching your search.',
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-4 gap-3.5">

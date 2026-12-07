@@ -348,7 +348,7 @@ export const BirthdayCelebrationOverlay: React.FC<
               onClick={onClose}
               className="px-4 py-2 rounded-sm bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low transition-colors cursor-pointer"
             >
-              Plus tard
+              {t('dashboard:celebration.later', 'Plus tard')}
             </button>
 
             {whatsappUrl && (

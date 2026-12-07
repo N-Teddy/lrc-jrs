@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import type { IRegistrationLink } from '@jrs/shared';
 import { Check, Copy, Hash, Trash, WhatsappLogo } from '@phosphor-icons/react';
 import type React from 'react';
@@ -23,6 +24,8 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
   onShareWhatsApp,
   onDeactivate,
 }) => {
+  const { t } = useTranslation('members');
+
   return (
     <div
       className={`p-3.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${
@@ -43,13 +46,25 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
                 : 'bg-secondary-container text-success-text border border-success-border'
             }`}
           >
-            {isExpired ? 'Expired' : 'Active'}
+            {isExpired
+              ? t('members:intakeLinks.expired', 'Expired')
+              : t('members:intakeLinks.active', 'Active')}
           </span>
         </div>
         <div className="flex items-center gap-2 text-[11px] text-outline flex-wrap mt-0.5">
-          <span>Expires: {formatDate(link.expiresAt)}</span>
+          <span>
+            {t('members:intakeLinks.expires', {
+              date: formatDate(link.expiresAt),
+              defaultValue: 'Expires: {{date}}',
+            })}
+          </span>
           <span>•</span>
-          <span>{link.usageCount ?? 0} submissions</span>
+          <span>
+            {t('members:intakeLinks.submissions', {
+              count: link.usageCount ?? 0,
+              defaultValue: '{{count}} submissions',
+            })}
+          </span>
         </div>
       </div>
 
@@ -60,7 +75,10 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
               type="button"
               onClick={() => onCopyLink(link.token, link.id)}
               className="px-2.5 py-1.5 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-xs font-bold text-on-surface-variant flex items-center gap-1 cursor-pointer transition-colors"
-              title="Copy invitation link"
+              title={t(
+                'members:intakeLinks.copyLinkTitle',
+                'Copy invitation link',
+              )}
             >
               {copiedItem?.id === link.id && copiedItem?.type === 'link' ? (
                 <Check size={13} className="text-success-text" />
@@ -69,8 +87,8 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
               )}
               <span>
                 {copiedItem?.id === link.id && copiedItem?.type === 'link'
-                  ? 'Copied Link'
-                  : 'Copy Link'}
+                  ? t('members:intakeLinks.copiedLink', 'Copied Link')
+                  : t('members:intakeLinks.copyLink', 'Copy Link')}
               </span>
             </button>
 
@@ -78,7 +96,10 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
               type="button"
               onClick={() => onCopyCode(link.token, link.id)}
               className="px-2.5 py-1.5 rounded-md bg-white hover:bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface-variant flex items-center gap-1 cursor-pointer transition-colors"
-              title="Copy invitation code"
+              title={t(
+                'members:intakeLinks.copyCodeTitle',
+                'Copy invitation code',
+              )}
             >
               {copiedItem?.id === link.id && copiedItem?.type === 'code' ? (
                 <Check size={13} className="text-success-text" />
@@ -87,8 +108,8 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
               )}
               <span>
                 {copiedItem?.id === link.id && copiedItem?.type === 'code'
-                  ? 'Copied Code'
-                  : 'Copy Code'}
+                  ? t('members:intakeLinks.copiedCode', 'Copied Code')
+                  : t('members:intakeLinks.copyCode', 'Copy Code')}
               </span>
             </button>
 
@@ -96,10 +117,13 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
               type="button"
               onClick={() => onShareWhatsApp(link)}
               className="px-2.5 py-1.5 rounded-md bg-whatsapp/10 hover:bg-whatsapp/20 border border-whatsapp/30 text-whatsapp-dark text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
-              title="Share via WhatsApp"
+              title={t(
+                'members:intakeLinks.shareWhatsappTitle',
+                'Share via WhatsApp',
+              )}
             >
               <WhatsappLogo size={14} weight="fill" />
-              <span>Share</span>
+              <span>{t('members:intakeLinks.share', 'Share')}</span>
             </button>
           </>
         )}
@@ -108,7 +132,7 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
             type="button"
             onClick={() => onDeactivate(link.id)}
             className="p-1.5 rounded-md hover:bg-error-container text-outline hover:text-error cursor-pointer transition-colors"
-            title="Deactivate link"
+            title={t('members:intakeLinks.deactivateTitle', 'Deactivate link')}
           >
             <Trash size={15} />
           </button>

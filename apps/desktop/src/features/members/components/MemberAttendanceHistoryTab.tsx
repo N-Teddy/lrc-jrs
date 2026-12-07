@@ -263,18 +263,23 @@ export const MemberAttendanceHistoryTab: React.FC<
           <WarningCircle size={24} weight="bold" />
         </div>
         <h4 className="text-sm font-bold text-on-surface mb-1">
-          Unable to Load Attendance History
+          {t(
+            'members:attendance.loadErrorTitle',
+            'Unable to Load Attendance History',
+          )}
         </h4>
         <p className="text-xs text-outline mb-4 max-w-md">
-          Could not retrieve gathering attendance records for this member from
-          the community registry.
+          {t(
+            'members:attendance.loadErrorDesc',
+            'Could not retrieve gathering attendance records for this member from the community registry.',
+          )}
         </p>
         <button
           type="button"
           onClick={() => refetch()}
           className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface border border-surface-container-highest transition-colors cursor-pointer"
         >
-          Try Again
+          {t('common:tryAgain', 'Try Again')}
         </button>
       </div>
     );

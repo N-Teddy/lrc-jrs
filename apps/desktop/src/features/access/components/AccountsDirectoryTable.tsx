@@ -233,7 +233,10 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                             href={`https://wa.me/${cleanDigits}`}
                             target="_blank"
                             rel="noreferrer"
-                            title="Verified WhatsApp Contact"
+                            title={t(
+                              'access:table.verifiedWhatsapp',
+                              'Verified WhatsApp Contact',
+                            )}
                             className="p-0.5 rounded text-success-text hover:opacity-85"
                           >
                             <ChatCircleText size={14} weight="fill" />
@@ -382,7 +385,9 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                 className="w-full px-3 py-2 text-left text-xs text-primary-container hover:bg-on-primary-container flex items-center gap-2 font-medium cursor-pointer"
                               >
                                 <Crown size={14} weight="bold" />
-                                <span>Change Town PC</span>
+                                <span>
+                                  {t('access:changeTownPc', 'Change Town PC')}
+                                </span>
                               </button>
                             )}
 

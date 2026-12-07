@@ -385,7 +385,10 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                   onChange={(e) =>
                     setPhoneNumber(formatCameroonPhoneInput(e.target.value))
                   }
-                  placeholder="6xx xx xx xx"
+                  placeholder={t(
+                    'members:intake.phonePlaceholder',
+                    '6xx xx xx xx',
+                  )}
                   required
                   className="flex-1 h-full px-3 text-xs font-mono font-medium text-on-surface outline-none bg-transparent placeholder:text-outline"
                 />
@@ -400,7 +403,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               >
                 {t('members:intake.editEmail', 'Email Address')}{' '}
                 <span className="text-outline font-normal text-[11px]">
-                  (Optional)
+                  {t('common:optional', '(Optional)')}
                 </span>
               </label>
               <div className="relative">
@@ -413,7 +416,10 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
+                  placeholder={t(
+                    'members:intake.emailPlaceholder',
+                    'name@example.com',
+                  )}
                   className="w-full h-10 pl-9 pr-3.5 rounded-md border border-[#ded5d0] bg-white text-xs font-medium text-on-surface placeholder:text-outline outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all"
                 />
               </div>
@@ -510,7 +516,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 'Verification / Audit Note',
               )}{' '}
               <span className="text-outline font-normal text-[11px]">
-                (Optional)
+                {t('common:optional', '(Optional)')}
               </span>
             </label>
             <input

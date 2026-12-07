@@ -1,4 +1,4 @@
-import { useLanguage } from '@jrs/client-core';
+import { useLanguage, useTranslation } from '@jrs/client-core';
 import { Translate } from '@phosphor-icons/react';
 import type React from 'react';
 import { tauriStoreAdapter } from '../storage/tauri-store.adapter';
@@ -15,6 +15,7 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
   size = 'md',
 }) => {
   const { currentLanguage, setLanguage } = useLanguage(tauriStoreAdapter);
+  const { t } = useTranslation();
   const isFrench = currentLanguage?.startsWith('fr');
 
   if (size === 'sm') {
@@ -35,8 +36,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
               ? 'bg-primary-container text-white shadow-xs'
               : 'text-outline hover:text-on-surface hover:bg-surface-container-low'
           }`}
-          title="Switch to English"
-          aria-label="Switch to English"
+          title={t('common:switchToEnglish', 'Switch to English')}
+          aria-label={t('common:switchToEnglish', 'Switch to English')}
         >
           EN
         </button>
@@ -48,8 +49,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
               ? 'bg-primary-container text-white shadow-xs'
               : 'text-outline hover:text-on-surface hover:bg-surface-container-low'
           }`}
-          title="Passer en Français"
-          aria-label="Passer en Français"
+          title={t('common:switchToFrench', 'Passer en Français')}
+          aria-label={t('common:switchToFrench', 'Passer en Français')}
         >
           FR
         </button>
@@ -74,8 +75,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
             ? 'bg-primary-container text-white shadow-xs'
             : 'text-outline hover:text-on-surface hover:bg-surface-container-low'
         }`}
-        title="Switch to English"
-        aria-label="Switch to English"
+        title={t('common:switchToEnglish', 'Switch to English')}
+        aria-label={t('common:switchToEnglish', 'Switch to English')}
       >
         EN
       </button>
@@ -87,8 +88,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
             ? 'bg-primary-container text-white shadow-xs'
             : 'text-outline hover:text-on-surface hover:bg-surface-container-low'
         }`}
-        title="Passer en Français"
-        aria-label="Passer en Français"
+        title={t('common:switchToFrench', 'Passer en Français')}
+        aria-label={t('common:switchToFrench', 'Passer en Français')}
       >
         FR
       </button>
