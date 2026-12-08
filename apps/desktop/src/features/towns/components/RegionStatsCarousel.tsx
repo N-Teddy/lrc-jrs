@@ -130,10 +130,12 @@ function RegionSlide({
   towns,
   regionName,
   isSelected,
+  isActive,
 }: {
   towns: ITown[];
   regionName: string;
   isSelected: boolean;
+  isActive: boolean;
 }) {
   const { t } = useTranslation();
   const now = new Date();
@@ -142,7 +144,9 @@ function RegionSlide({
 
   return (
     <div
-      className={`mx-1.5 w-[290px] shrink-0 rounded-sm border p-4 shadow-sm transition-all duration-300 ${
+      className={`mx-1.5 w-[290px] shrink-0 origin-center rounded-sm border p-4 shadow-sm transition-all duration-300 ${
+        isActive ? 'scale-100' : 'scale-[0.93] opacity-80'
+      } ${
         isSelected
           ? 'border-primary-container/50 bg-white shadow-md'
           : 'border-surface-container-highest bg-white/90'
@@ -255,7 +259,7 @@ export const RegionStatsCarousel: React.FC<RegionStatsCarouselProps> = ({
           name: isFrench ? cfg.displayNameFr : cfg.displayNameEn,
           towns: isoToTowns[iso] || [],
         };
-      }),
+      }).filter((region) => region.towns.length > 0),
     [isoToTowns, isFrench],
   );
 
@@ -287,8 +291,10 @@ export const RegionStatsCarousel: React.FC<RegionStatsCarouselProps> = ({
     }
   }, [emblaApi, selectedIso, regions]);
 
+  if (regions.length === 0) return null;
+
   return (
-    <div className="absolute left-6 top-1/2 z-20 hidden w-[330px] -translate-y-1/2 flex-col gap-2 md:flex lg:left-8">
+    <div className="absolute right-6 top-1/2 z-20 hidden w-[330px] -translate-y-1/2 flex-col gap-2 md:flex lg:right-8">
       <div className="rounded-sm border border-surface-container-highest bg-white/80 p-3 shadow-xl backdrop-blur-md">
         <div className="mb-2 flex items-center justify-between px-1">
           <span className="text-[10px] font-bold uppercase tracking-wider text-outline">
@@ -318,12 +324,13 @@ export const RegionStatsCarousel: React.FC<RegionStatsCarouselProps> = ({
 
         <div className="overflow-hidden" ref={emblaRef}>
           <div className="flex">
-            {regions.map((region) => (
+            {regions.map((region, index) => (
               <RegionSlide
                 key={region.iso}
                 towns={region.towns}
                 regionName={region.name}
                 isSelected={region.iso === selectedIso}
+                isActive={index === selectedIndex}
               />
             ))}
           </div>

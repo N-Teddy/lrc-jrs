@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { IAuthUser, ITown } from '@jrs/shared';
 import { ArrowRight, MapPin, SignOut } from '@phosphor-icons/react';
 import type React from 'react';
+import { useState } from 'react';
 import {
   ComposableMap,
   Geographies,
@@ -10,6 +11,7 @@ import {
 } from 'react-simple-maps';
 import cameroonGeo from '../../../assets/geo/cameroon-regions.json';
 import { Button } from '../../../components/Button';
+import { ConfirmDestructiveDialog } from '../../../components/ConfirmDestructiveDialog';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { colors } from '../../../constants/colors';
 import {
@@ -30,6 +32,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const isFrench = i18n.language?.startsWith('fr');
+  const [isSignOutConfirmOpen, setIsSignOutConfirmOpen] = useState(false);
   const {
     signOut,
     availableTowns,
@@ -110,7 +113,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
         <Button
           variant="custom"
           type="button"
-          onClick={() => signOut()}
+          onClick={() => setIsSignOutConfirmOpen(true)}
           className="flex h-10 cursor-pointer items-center gap-2 rounded-sm border border-peach-border bg-on-primary-container px-3.5 text-xs font-bold text-error shadow-xs backdrop-blur-md transition hover:bg-error-container"
           title={t('common:signOut')}
         >
@@ -384,6 +387,17 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
           <p className="mt-1 text-xs">{t('towns:clickHighlighted')}</p>
         </div>
       )}
+
+      {/* Sign Out Confirmation */}
+      <ConfirmDestructiveDialog
+        isOpen={isSignOutConfirmOpen}
+        onClose={() => setIsSignOutConfirmOpen(false)}
+        onConfirm={signOut}
+        isConfirming={false}
+        title={t('common:signOut')}
+        subtitle={t('common:confirmLogoutDesc')}
+        message={t('common:logoutConfirmBody')}
+      />
     </div>
   );
 };
