@@ -12,6 +12,7 @@ import {
 import type React from 'react';
 import { useState } from 'react';
 import { AppModal } from '../../components/AppModal';
+import { Button } from '../../components/Button';
 import { formatLongDate } from '../../shared/dates';
 import type { useAppUpdater } from './use-app-updater';
 import {
@@ -104,14 +105,15 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
           </div>
 
           {!isDownloading && !isInstalled && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={dismiss}
               className="rounded-md p-1.5 text-outline hover:bg-[#ebdcd5] hover:text-on-surface transition-colors cursor-pointer shrink-0"
               aria-label={t('common:close', 'Close')}
             >
               <X size={18} weight="bold" />
-            </button>
+            </Button>
           )}
         </div>
 
@@ -130,7 +132,8 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
               const isCurrent = cleanCurrent === cleanEntry;
 
               return (
-                <button
+                <Button
+                  variant="custom"
                   key={entry.version}
                   type="button"
                   onClick={() => setSelectedVersion(entry.version)}
@@ -146,7 +149,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                       {t('dashboard:whatsNewModal.current', 'Current')}
                     </span>
                   )}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -329,7 +332,8 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
       <div className="flex items-center justify-between border-t border-surface-container-highest bg-[#faf8f6] px-5 sm:px-6 py-4 shrink-0">
         <div>
           {!hasUpdate && !isDownloading && !isInstalled && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => checkForUpdates(true)}
               disabled={isChecking}
@@ -352,41 +356,40 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                       'Check for updates',
                     )}
               </span>
-            </button>
+            </Button>
           )}
         </div>
 
         <div className="flex items-center gap-3">
           {hasUpdate && !isDownloading && !isInstalled && (
             <>
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={dismiss}
                 className="px-4 py-2 text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-[#ebdcd5] rounded-md transition-colors cursor-pointer"
               >
                 {t('dashboard:whatsNewModal.remindLater', 'Remind Me Later')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
                 type="button"
                 onClick={startUpdate}
-                className="flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-primary-container hover:bg-[#a0431f] active:bg-[#883818] rounded-md shadow-xs shadow-primary-container/30 transition-all cursor-pointer"
+                className="shadow-primary-container/30"
               >
                 <DownloadSimple size={16} weight="bold" />
                 <span>
                   {t('dashboard:whatsNewModal.updateNow', 'Install Update Now')}
                 </span>
-              </button>
+              </Button>
             </>
           )}
 
           {!hasUpdate && !isDownloading && !isInstalled && (
-            <button
-              type="button"
-              onClick={dismiss}
-              className="px-5 py-2 text-xs font-bold text-on-surface bg-white border border-surface-container-highest hover:bg-surface-container-low rounded-md shadow-2xs transition-all cursor-pointer"
-            >
+            <Button variant="outline" size="md" type="button" onClick={dismiss}>
               {t('dashboard:whatsNewModal.close', 'Got It, Close')}
-            </button>
+            </Button>
           )}
 
           {isDownloading && (
@@ -399,13 +402,14 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
           )}
 
           {isInstalled && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={dismiss}
               className="px-5 py-2 text-xs font-bold text-white bg-brand-secondary hover:bg-[#3d5a45] rounded-md shadow-xs transition-all cursor-pointer"
             >
               {t('dashboard:whatsNewModal.close', 'Got It, Close')}
-            </button>
+            </Button>
           )}
         </div>
       </div>

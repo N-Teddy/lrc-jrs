@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { IDashboardKpis } from '@jrs/shared';
 import { CheckCircle, PencilSimple } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 
 interface QuotaProgressCardProps {
   kpis: IDashboardKpis;
@@ -32,7 +33,8 @@ export const QuotaProgressCard: React.FC<QuotaProgressCardProps> = ({
         </div>
 
         {onManageMembers && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onManageMembers}
             className="w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors cursor-pointer border border-slate-100"
@@ -42,7 +44,7 @@ export const QuotaProgressCard: React.FC<QuotaProgressCardProps> = ({
             )}
           >
             <PencilSimple size={14} weight="bold" />
-          </button>
+          </Button>
         )}
       </div>
 

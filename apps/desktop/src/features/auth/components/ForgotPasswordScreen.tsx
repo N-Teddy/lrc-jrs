@@ -12,6 +12,7 @@ import {
   WarningCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { useForgotPassword } from '../hooks/use-forgot-password';
 
@@ -50,14 +51,15 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
         <div className="rounded-2xl border border-surface-container-highest bg-white p-6 sm:p-10 shadow-sm flex flex-col gap-7">
           {/* Top Navigation */}
           <div className="flex items-center justify-between">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={onBackToSignIn}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-on-surface-variant transition hover:text-primary"
             >
               <ArrowLeft size={18} weight="bold" />
               <span>{t('auth:forgotPassword.backToSignIn')}</span>
-            </button>
+            </Button>
             <LanguageToggle />
           </div>
 
@@ -130,10 +132,12 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
             </div>
 
             {/* Submit CTA */}
-            <button
+            <Button
+              variant="primary"
+              size="lg"
               type="submit"
               disabled={isPending || !identifier.trim()}
-              className="w-full h-12 bg-primary-container text-white text-sm font-semibold rounded-xl flex items-center justify-center gap-2 transition hover:bg-primary active:scale-[0.99] shadow-sm disabled:cursor-not-allowed disabled:opacity-50 mt-2"
+              className="w-full mt-2"
             >
               {isPending ? (
                 <>
@@ -146,7 +150,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
                   <ArrowRight size={18} weight="bold" />
                 </>
               )}
-            </button>
+            </Button>
           </form>
 
           {/* Supportive Leadership Assistance */}

@@ -1,6 +1,7 @@
 import { useTranslation } from '@jrs/client-core';
 import { ArrowRight, Sparkle } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 
 interface PastoralTipCardProps {
   onOpenAction?: () => void;
@@ -48,7 +49,8 @@ export const PastoralTipCard: React.FC<PastoralTipCardProps> = ({
       </div>
 
       <div className="pt-3">
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onOpenAction}
           className="inline-flex items-center gap-1.5 text-xs font-black text-emerald-800 hover:text-emerald-900 group cursor-pointer"
@@ -59,7 +61,7 @@ export const PastoralTipCard: React.FC<PastoralTipCardProps> = ({
             weight="bold"
             className="transition-transform group-hover:translate-x-1"
           />
-        </button>
+        </Button>
       </div>
     </div>
   );

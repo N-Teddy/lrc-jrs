@@ -15,6 +15,7 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import type React from 'react';
 import emptyDriveJpg from '../../../../assets/illustrations/empty-drive.jpg';
 import { EmptyState } from '../../../../components';
+import { Button } from '../../../../components/Button';
 import { formatDate } from '../../../../shared/dates';
 
 interface ActivityReportsTabProps {
@@ -69,7 +70,8 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
         </div>
 
         {isPrivileged && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onUploadReport()}
             className="px-4 py-2.5 rounded-md bg-primary-container hover:bg-brand-primary-hover text-xs font-bold text-white transition-all flex items-center gap-2 shadow-2xs cursor-pointer self-start sm:self-auto"
@@ -86,7 +88,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                     'Upload Reports',
                   )}
             </span>
-          </button>
+          </Button>
         )}
       </div>
 
@@ -165,7 +167,8 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     {isPrivileged && (
-                      <button
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() => onDeleteReport(rep)}
                         className="p-1.5 rounded-md text-error/70 hover:text-error hover:bg-error-container/40 transition-colors cursor-pointer"
@@ -175,7 +178,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                         )}
                       >
                         <Trash size={15} />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -223,7 +226,8 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
               </div>
 
               <div className="flex items-center gap-2 pt-3 border-t border-surface-container">
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => onPreviewFile(rep)}
                   className="flex-1 py-2 px-3.5 rounded-md bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
@@ -235,9 +239,10 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                       'Preview File',
                     )}
                   </span>
-                </button>
+                </Button>
                 {rep.webViewLink && (
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={() => {
                       const target = rep.webViewLink;
@@ -253,7 +258,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                     )}
                   >
                     <ArrowSquareOut size={16} />
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

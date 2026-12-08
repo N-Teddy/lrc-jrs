@@ -16,6 +16,7 @@ import {
   WhatsappLogo,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { useVerifyOtp } from '../hooks/use-verify-otp';
 
@@ -68,7 +69,8 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
         <div className="rounded-2xl border border-surface-container-highest bg-white p-6 sm:p-10 shadow-sm flex flex-col gap-6 transition-all">
           {/* Top Navigation Inside Card */}
           <div className="flex items-center justify-between">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={onBackToChangeContact}
               className="group flex items-center gap-1.5 text-sm font-semibold text-on-surface-variant transition hover:text-primary"
@@ -79,7 +81,7 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
                 className="transition-transform group-hover:-translate-x-0.5"
               />
               <span>{t('auth:verifyOtp.changeContact')}</span>
-            </button>
+            </Button>
             <LanguageToggle />
           </div>
 
@@ -120,14 +122,15 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
                 </span>
               </div>
             </div>
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={onBackToChangeContact}
               title={t('auth:verifyOtp.changeContact')}
               className="p-1.5 rounded-lg text-outline hover:text-primary hover:bg-surface-container transition"
             >
               <PencilSimple size={18} weight="bold" />
-            </button>
+            </Button>
           </div>
 
           {/* Expiration Countdown Widget */}
@@ -244,11 +247,13 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
 
             {/* Primary Submit Button or Request New Code button */}
             {isLockedOut || isTimerExpired ? (
-              <button
+              <Button
+                variant="primary"
+                size="lg"
                 type="button"
                 onClick={handleResendCode}
                 disabled={isResendPending}
-                className="w-full py-3.5 px-6 rounded-xl bg-primary-container text-white text-sm font-bold shadow-sm hover:bg-primary active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full"
               >
                 {isResendPending ? (
                   <>
@@ -261,12 +266,14 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
                     <span>{t('auth:verifyOtp.requestFreshCode')}</span>
                   </>
                 )}
-              </button>
+              </Button>
             ) : (
-              <button
+              <Button
+                variant="primary"
+                size="lg"
                 type="submit"
                 disabled={!isFormComplete || isVerifyPending}
-                className="w-full py-3.5 px-6 rounded-xl bg-primary-container text-white text-sm font-bold shadow-sm hover:bg-primary active:scale-[0.99] transition flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                className="w-full"
               >
                 {isVerifyPending ? (
                   <>
@@ -279,7 +286,7 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
                     <ArrowRight size={18} weight="bold" />
                   </>
                 )}
-              </button>
+              </Button>
             )}
           </form>
 
@@ -289,7 +296,8 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
               {t('auth:verifyOtp.didNotReceive')}
             </p>
             <div className="flex items-center gap-2 text-xs">
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={handleResendCode}
                 disabled={isResendPending}
@@ -297,15 +305,16 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
               >
                 <ArrowsClockwise size={14} weight="bold" />
                 <span>{t('auth:verifyOtp.resendCode')}</span>
-              </button>
+              </Button>
               <span className="text-outline">•</span>
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={handleResendCode}
                 className="text-on-surface-variant hover:text-on-surface hover:underline cursor-pointer"
               >
                 {t('auth:verifyOtp.tryAlternate')}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

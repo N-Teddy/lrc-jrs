@@ -16,6 +16,7 @@ import type React from 'react';
 import { useMemo, useState } from 'react';
 import emptyIntakeSvg from '../../../assets/illustrations/empty-intake.svg';
 import { EmptyState } from '../../../components';
+import { Button } from '../../../components/Button';
 import { SortOrder } from '../../../constants/enums';
 import { matchesSearch, useFilterState } from '../../../shared/filtering';
 import { EditApproveIntakeModal } from './EditApproveIntakeModal';
@@ -221,13 +222,14 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
             <Warning size={20} weight="fill" className="shrink-0" />
             <span>{actionError}</span>
           </div>
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => setActionError(null)}
             className="p-1 hover:bg-peach-border/30 rounded text-error cursor-pointer"
           >
             <X size={15} />
-          </button>
+          </Button>
         </div>
       )}
 
@@ -243,13 +245,14 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
             <CheckCircle size={20} weight="fill" className="shrink-0" />
             <span>{feedbackMessage.text}</span>
           </div>
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => setFeedbackMessage(null)}
             className="p-1 hover:bg-black/5 rounded cursor-pointer"
           >
             <X size={15} />
-          </button>
+          </Button>
         </div>
       )}
 

@@ -12,6 +12,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { UserAvatar } from '../../../components';
+import { Button } from '../../../components/Button';
 
 interface PermissionsMatrixViewProps {
   members: IUser[];
@@ -299,7 +300,8 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
                     </div>
 
                     {isCurrentUserAp && (
-                      <button
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() => onOpenScopeModal(m)}
                         className="px-3 py-1.5 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-xs font-bold text-on-surface-variant flex items-center gap-1.5 cursor-pointer"
@@ -308,7 +310,7 @@ export const PermissionsMatrixView: React.FC<PermissionsMatrixViewProps> = ({
                         <span>
                           {t('access:permissions.editScopes', 'Edit Scopes')}
                         </span>
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>

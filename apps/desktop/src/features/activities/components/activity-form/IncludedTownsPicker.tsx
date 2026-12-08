@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { ITown } from '@jrs/shared';
 import { Buildings, Check, CheckCircle } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 
 interface IncludedTownsPickerProps {
   towns: ITown[];
@@ -60,7 +61,8 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
 
         {towns.filter((t) => t.id !== hostTownId).length > 0 && (
           <div className="flex items-center gap-1.5 bg-white border border-surface-container-highest rounded-md p-0.5 shadow-2xs">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() =>
                 setIncludedTownIds(
@@ -70,16 +72,17 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
               className="px-2 py-1 rounded text-[11px] font-bold text-primary-container hover:bg-on-primary-container transition-colors cursor-pointer"
             >
               {t('common:selectAll', 'Select all')}
-            </button>
+            </Button>
             <span className="text-surface-container-highest">·</span>
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => setIncludedTownIds([])}
               disabled={includedTownIds.length === 0}
               className="px-2 py-1 rounded text-[11px] font-medium text-outline hover:bg-surface-container-low disabled:opacity-40 disabled:hover:bg-transparent transition-colors cursor-pointer"
             >
               {t('common:clear', 'Clear')}
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -91,7 +94,8 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
           .map((t) => {
             const isSelected = includedTownIds.includes(t.id);
             return (
-              <button
+              <Button
+                variant="custom"
                 key={t.id}
                 type="button"
                 onClick={() => {
@@ -140,7 +144,7 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
                 >
                   {t.code}
                 </span>
-              </button>
+              </Button>
             );
           })}
 

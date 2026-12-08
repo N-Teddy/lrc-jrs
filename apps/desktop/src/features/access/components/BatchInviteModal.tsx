@@ -14,6 +14,7 @@ import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { UserAvatar } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
 interface BatchInviteModalProps {
@@ -149,13 +150,14 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
             </p>
           </div>
         </div>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={handleClose}
           className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest/80 flex items-center justify-center text-outline hover:text-on-surface cursor-pointer transition-colors"
         >
           <X size={16} />
-        </button>
+        </Button>
       </div>
 
       {/* Channel Selector */}
@@ -164,7 +166,8 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
           {t('access:modals.selectChannel', 'Dispatch Channel')}
         </span>
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => setChannel('whatsapp')}
             className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md border text-xs font-bold transition-all cursor-pointer ${
@@ -177,8 +180,9 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
             <span>
               {t('access:modals.channelWhatsapp', 'WhatsApp Direct Message')}
             </span>
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="custom"
             type="button"
             onClick={() => setChannel('email')}
             className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-md border text-xs font-bold transition-all cursor-pointer ${
@@ -189,7 +193,7 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
           >
             <EnvelopeSimple size={16} weight="fill" />
             <span>{t('access:modals.channelEmail', 'Email Address')}</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -211,14 +215,15 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
             className="w-full h-11 pl-10 pr-10 rounded-lg bg-surface-container-low/70 focus:bg-white border border-surface-container-highest/80 focus:border-primary-container focus:ring-2 focus:ring-primary-container/15 text-xs sm:text-sm font-medium text-on-surface placeholder:text-outline transition-all outline-none"
           />
           {search && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => setSearch('')}
               className="absolute right-3 text-outline hover:text-on-surface p-1 rounded cursor-pointer transition-colors"
               title={t('common:clearSearch', 'Clear search')}
             >
               <X size={15} />
-            </button>
+            </Button>
           )}
         </div>
 
@@ -242,7 +247,8 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
             </span>
           </div>
           {members.length > 0 && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={toggleSelectAllCurrent}
               className="font-bold text-primary-container hover:underline cursor-pointer flex items-center gap-1.5"
@@ -263,7 +269,7 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
                   </span>
                 </>
               )}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -343,18 +349,21 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
           {t('access:modals.codeExpires', 'Temporary code expires in 48h')}
         </span>
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
+            size="md"
             type="button"
             onClick={handleClose}
-            className="px-4 py-2 rounded-md bg-white border border-surface-container-highest/80 text-xs font-bold text-on-surface-variant hover:bg-surface-container cursor-pointer transition-colors"
+            className="border-surface-container-highest/80"
           >
             {t('common:cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
             type="button"
             disabled={isSending || selectedIds.length === 0}
             onClick={handleSend}
-            className="px-5 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 flex items-center gap-2 cursor-pointer active:scale-[0.98]"
           >
             <PaperPlaneTilt size={15} weight="bold" />
             <span>
@@ -362,7 +371,7 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
                 ? 'Dispatching...'
                 : `Dispatch ${selectedIds.length} Invites`}
             </span>
-          </button>
+          </Button>
         </div>
       </div>
     </AppModal>

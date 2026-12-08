@@ -1,6 +1,7 @@
 import { CircleNotch, FolderPlus, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { CustomSelect } from '../../../../components';
+import { Button } from '../../../../components/Button';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
 
 interface FolderModalProps {
@@ -40,13 +41,14 @@ export const FolderModal: React.FC<FolderModalProps> = ({ explorer }) => {
                     : t('drive:renameFolderTitle', 'Rename Folder')}
                 </h3>
               </div>
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => setFolderModalState(null)}
                 className="w-7 h-7 rounded-md bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
               >
                 <X size={14} />
-              </button>
+              </Button>
             </div>
 
             <form
@@ -98,23 +100,25 @@ export const FolderModal: React.FC<FolderModalProps> = ({ explorer }) => {
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container">
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => setFolderModalState(null)}
                   className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
                 >
                   {t('common:cancel', 'Cancel')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
                   type="submit"
                   disabled={isFolderSubmitting || !folderNameInput.trim()}
-                  className="px-5 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                 >
                   {isFolderSubmitting && (
                     <CircleNotch size={14} className="animate-spin" />
                   )}
                   <span>{t('drive:saveFolder', 'Save Folder')}</span>
-                </button>
+                </Button>
               </div>
             </form>
           </div>

@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { IActivityReport } from '@jrs/shared';
 import { ArrowSquareOut, Trash, WarningCircle } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import { formatDate } from '../../../../shared/dates';
 import { getFileIcon } from './report-upload.utils';
 
@@ -80,7 +81,8 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
                 </a>
               )}
               {isPrivileged && (
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => onRequestDelete(rep)}
                   className="w-7 h-7 rounded-md bg-error-container/50 hover:bg-error-container text-error flex items-center justify-center transition-colors cursor-pointer"
@@ -90,7 +92,7 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
                   )}
                 >
                   <Trash size={13} />
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -116,23 +118,25 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
             )}
           </p>
           <div className="flex items-center justify-end gap-2 pt-1">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={onCancelDelete}
               className="px-3 py-1 rounded-md text-xs font-bold text-on-surface-variant hover:bg-white transition-colors cursor-pointer"
             >
               {t('activities:reportsModal.cancel', 'Cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="danger"
+              size="md"
               type="button"
               onClick={onConfirmDelete}
               disabled={isDeleting}
-              className="px-3 py-1 rounded-md bg-error text-white text-xs font-bold hover:bg-on-error-container transition-colors cursor-pointer shadow-2xs"
             >
               {isDeleting
                 ? t('activities:reportsModal.deleting', 'Deleting...')
                 : t('activities:reportsModal.confirmDelete', 'Confirm Delete')}
-            </button>
+            </Button>
           </div>
         </div>
       )}

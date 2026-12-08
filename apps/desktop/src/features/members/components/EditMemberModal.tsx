@@ -5,6 +5,7 @@ import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SelectOption } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 import { formatCameroonPhoneInput } from '../../../shared/formatting';
 import {
   type MemberModalFormData,
@@ -237,13 +238,14 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
             </p>
           </div>
         </div>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onClose}
           className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
         >
           <X size={18} />
-        </button>
+        </Button>
       </div>
 
       {/* Form Body */}
@@ -271,25 +273,27 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
 
         {/* Actions */}
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-surface-container">
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
             className="px-4 py-2 rounded-md border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"
           >
             {t('common:cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
             type="submit"
             disabled={isSubmitting || !isDirty}
-            className="px-5 py-2 bg-primary-container hover:bg-brand-primary-hover text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
             {isSubmitting ? (
               <span>{t('members:modal.saving')}</span>
             ) : (
               <span>{t('members:modal.saveChanges')}</span>
             )}
-          </button>
+          </Button>
         </div>
       </form>
     </AppModal>

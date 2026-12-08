@@ -11,6 +11,7 @@ import {
 import type React from 'react';
 import { useState } from 'react';
 import appErrorSvg from '../assets/illustrations/app-error.svg';
+import { Button } from './Button';
 
 export interface AppCrashFallbackProps {
   error: Error | null;
@@ -104,28 +105,31 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
 
       {/* Action Buttons */}
       <div className="flex flex-wrap items-center justify-center gap-3 mb-6">
-        <button
-          type="button"
+        <Button
+          variant="primary"
+          size="lg"
           onClick={handleReload}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-primary-container hover:bg-primary text-white text-xs font-bold transition-all shadow-xs hover:shadow-sm cursor-pointer"
+          className="hover:bg-primary hover:shadow-sm"
         >
           <ArrowClockwise size={16} weight="bold" />
           <span>{t('crash:reload', 'Reload Application')}</span>
-        </button>
+        </Button>
 
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="lg"
           onClick={handleReturnHome}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-white hover:bg-surface-container-low text-on-surface border border-surface-container-highest text-xs font-bold transition-all shadow-2xs hover:shadow-xs cursor-pointer"
+          className="shadow-2xs hover:shadow-xs"
         >
           <House size={16} weight="bold" />
           <span>{t('crash:returnHome', 'Return to Sign-In')}</span>
-        </button>
+        </Button>
       </div>
 
       {/* Diagnostic Details Toggle */}
       <div className="w-full max-w-xl flex flex-col items-center">
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={() => setShowDetails((prev) => !prev)}
           className="inline-flex items-center gap-1.5 text-xs text-outline hover:text-on-surface font-medium transition-colors cursor-pointer mb-2"
@@ -140,7 +144,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
           ) : (
             <CaretDown size={13} weight="bold" />
           )}
-        </button>
+        </Button>
 
         {showDetails && (
           <div className="w-full bg-[#2a211d] text-surface-container-low rounded-sm p-4 border border-[#433027] shadow-md animate-in fade-in slide-in-from-top-2 duration-150">
@@ -148,7 +152,8 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
               <span className="font-mono font-bold">
                 {error?.name || 'Error'}
               </span>
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={handleCopyDiagnostics}
                 className="inline-flex items-center gap-1 text-[11px] text-peach-border-strong hover:text-white transition-colors cursor-pointer"
@@ -170,7 +175,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
                     <span>{t('crash:copyDetails', 'Copy Details')}</span>
                   </>
                 )}
-              </button>
+              </Button>
             </div>
             <pre className="text-[11px] font-mono text-surface-container-highest overflow-x-auto max-h-48 whitespace-pre-wrap select-text leading-relaxed">
               {diagnosticText}

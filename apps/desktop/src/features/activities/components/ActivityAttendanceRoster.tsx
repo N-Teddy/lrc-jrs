@@ -1,6 +1,7 @@
 import type { IActivity } from '@jrs/shared';
 import { Buildings, Lock, LockOpen, XCircle } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 import { formatDateTime } from '../../../shared/dates';
 import { useAttendanceRoster } from '../hooks/use-attendance-roster';
 import { ActivitySummaryBanner } from './attendance-roster/ActivitySummaryBanner';
@@ -137,7 +138,8 @@ export const ActivityAttendanceRoster: React.FC<
             </div>
           </div>
           {isCurrentUserAp && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => setIsUnlockModalOpen(true)}
               disabled={unlockMutation.isPending}
@@ -147,7 +149,7 @@ export const ActivityAttendanceRoster: React.FC<
               <span>
                 {t('activities:roster.unlockAp', 'Unlock (AP Override)')}
               </span>
-            </button>
+            </Button>
           )}
         </div>
       )}

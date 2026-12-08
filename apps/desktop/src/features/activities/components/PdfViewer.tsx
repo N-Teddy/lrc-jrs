@@ -10,6 +10,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Button } from '../../../components/Button';
 
 // Configure PDF.js worker via Vite asset URL
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
@@ -138,7 +139,8 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
       <div className="sticky top-0 z-20 px-4 py-2 bg-on-surface/90 backdrop-blur-md border-b border-white/10 flex items-center justify-between gap-3 text-white">
         {/* Page Navigation */}
         <div className="flex items-center gap-1.5">
-          <button
+          <Button
+            variant="custom"
             type="button"
             disabled={currentPage <= 1 || isRendering}
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
@@ -146,11 +148,12 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             title={t('activities:pdf.prevPage', 'Previous Page')}
           >
             <CaretLeft size={16} weight="bold" />
-          </button>
+          </Button>
           <span className="text-xs font-semibold px-2 text-white/90">
             Page {currentPage} / {totalPages}
           </span>
-          <button
+          <Button
+            variant="custom"
             type="button"
             disabled={currentPage >= totalPages || isRendering}
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
@@ -158,12 +161,13 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             title={t('activities:pdf.nextPage', 'Next Page')}
           >
             <CaretRight size={16} weight="bold" />
-          </button>
+          </Button>
         </div>
 
         {/* Zoom Controls */}
         <div className="flex items-center gap-1.5">
-          <button
+          <Button
+            variant="custom"
             type="button"
             disabled={scale <= 0.6 || isRendering}
             onClick={() => setScale((s) => Math.max(0.6, s - 0.2))}
@@ -171,11 +175,12 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             title={t('activities:pdf.zoomOut', 'Zoom Out')}
           >
             <MagnifyingGlassMinus size={16} weight="bold" />
-          </button>
+          </Button>
           <span className="text-xs font-mono px-2 text-white/80">
             {Math.round(scale * 100)}%
           </span>
-          <button
+          <Button
+            variant="custom"
             type="button"
             disabled={scale >= 2.4 || isRendering}
             onClick={() => setScale((s) => Math.min(2.4, s + 0.2))}
@@ -183,7 +188,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             title={t('activities:pdf.zoomIn', 'Zoom In')}
           >
             <MagnifyingGlassPlus size={16} weight="bold" />
-          </button>
+          </Button>
         </div>
       </div>
 

@@ -9,6 +9,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
+import { Button } from '../../../../components/Button';
 import {
   formatDate,
   formatLongDate,
@@ -136,7 +137,8 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
                   )}
                 </div>
                 {member.phoneNumber && (
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={handleCopyPhone}
                     className="text-outline hover:text-primary-container transition-colors cursor-pointer shrink-0"
@@ -155,7 +157,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
                     ) : (
                       <Copy size={14} />
                     )}
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -169,7 +171,8 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
                   {member.email || t('common:none', 'None')}
                 </span>
                 {member.email && (
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={handleCopyEmail}
                     className="text-outline hover:text-primary-container transition-colors cursor-pointer"
@@ -180,7 +183,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
                     }
                   >
                     <Copy size={14} />
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -251,14 +254,15 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
             </div>
 
             {canManageMember && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => onManageAccess(member)}
                 className="w-full mt-2 py-2.5 px-4 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-primary-container text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Key size={16} />
                 <span>{t('members:table.manageAccess')}</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>

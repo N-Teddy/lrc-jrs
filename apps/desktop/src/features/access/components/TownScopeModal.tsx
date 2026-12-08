@@ -14,6 +14,7 @@ import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { UserAvatar } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
 interface TownScopeModalProps {
@@ -132,13 +133,14 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
             </p>
           </div>
         </div>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onClose}
           className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
         >
           <X size={16} />
-        </button>
+        </Button>
       </div>
 
       {/* Member Profile Strip */}
@@ -238,7 +240,8 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
               )}
             </span>
             {filteredExternalTowns.length > 0 && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={toggleSelectAllFiltered}
                 className="text-xs font-bold text-primary-container hover:underline cursor-pointer flex items-center gap-1.5"
@@ -261,7 +264,7 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
                     </span>
                   </>
                 )}
-              </button>
+              </Button>
             )}
           </div>
 
@@ -282,13 +285,14 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
               className="w-full pl-8.5 pr-8 py-1.5 rounded-lg bg-surface-container-low focus:bg-white border border-surface-container-highest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 text-xs text-on-surface placeholder:text-outline transition-all"
             />
             {searchQuery && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => setSearchQuery('')}
                 className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 rounded cursor-pointer"
               >
                 <X size={13} />
-              </button>
+              </Button>
             )}
           </div>
 
@@ -364,23 +368,20 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
           )}
         </span>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-md bg-white border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container cursor-pointer"
-          >
+          <Button variant="outline" size="md" type="button" onClick={onClose}>
             {t('common:cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
             type="button"
             disabled={isSaving}
             onClick={handleSave}
-            className="px-5 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer"
           >
             {isSaving
               ? t('common:loading')
               : t('access:modals.saveScopes', 'Save Scope Permissions')}
-          </button>
+          </Button>
         </div>
       </div>
     </AppModal>

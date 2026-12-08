@@ -7,6 +7,7 @@ import {
   type SelectOption,
   UserAvatar,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import { DatePicker, MonthYearPicker } from '../../../components/date-picker';
 import { colors } from '../../../constants/colors';
 import { formatCameroonPhoneInput } from '../../../shared/formatting';
@@ -108,7 +109,8 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               className="hidden"
               id="member-avatar-input"
             />
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className="px-2.5 py-1 rounded-md bg-white border border-surface-container-highest hover:bg-on-primary-container hover:border-primary-container text-on-surface hover:text-primary-container text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer"
@@ -121,16 +123,17 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
                     ? t('members:modal.avatarUpload', 'Upload Photo')
                     : t('members:modal.avatarUploadNew', 'Upload New Photo')}
               </span>
-            </button>
+            </Button>
             {formData.avatarFile && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={onRemoveAvatar}
                 className="px-2.5 py-1 rounded-md bg-error-container hover:bg-peach-border text-error text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer"
               >
                 <Trash size={13} weight="bold" />
                 <span>{t('members:modal.avatarReset', 'Reset')}</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -170,7 +173,8 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2 h-10">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onChange('gender', 'MALE')}
               className={`flex items-center justify-center gap-2 rounded-md text-xs font-bold border transition-all cursor-pointer ${
@@ -180,8 +184,9 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               }`}
             >
               {t('members:modal.male', 'Male')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onChange('gender', 'FEMALE')}
               className={`flex items-center justify-center gap-2 rounded-md text-xs font-bold border transition-all cursor-pointer ${
@@ -191,7 +196,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               }`}
             >
               {t('members:modal.female', 'Female')}
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -351,7 +356,8 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
             {t('members:modal.preferredLanguage', 'Preferred Language')}
           </span>
           <div className="flex items-center gap-2 h-10">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onChange('preferredLanguage', 'fr')}
               className={`flex-1 h-full flex items-center justify-center gap-1.5 rounded-md border text-xs font-bold transition-all cursor-pointer ${
@@ -361,8 +367,9 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               }`}
             >
               <span>🇫🇷 Français</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onChange('preferredLanguage', 'en')}
               className={`flex-1 h-full flex items-center justify-center gap-1.5 rounded-md border text-xs font-bold transition-all cursor-pointer ${
@@ -372,7 +379,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               }`}
             >
               <span>🇬🇧 English</span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>

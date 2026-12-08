@@ -19,6 +19,7 @@ import {
   UserAvatar,
 } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
 interface TransferTownModalProps {
@@ -134,13 +135,14 @@ export const TransferTownModal: React.FC<TransferTownModalProps> = ({
             </p>
           </div>
         </div>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onClose}
           className="p-1.5 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface transition-colors cursor-pointer"
         >
           <X size={18} weight="bold" />
-        </button>
+        </Button>
       </div>
 
       {/* Error Alert */}
@@ -287,18 +289,20 @@ export const TransferTownModal: React.FC<TransferTownModalProps> = ({
 
         {/* Action Buttons */}
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-surface-container">
-          <button
+          <Button
+            variant="outline"
+            size="md"
             type="button"
             onClick={onClose}
             disabled={transferMutation.isPending}
-            className="px-4 py-2.5 rounded-md bg-white border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-all cursor-pointer disabled:opacity-50"
           >
             {t('members:intake.cancel', 'Cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
             type="submit"
             disabled={!toTownId || transferMutation.isPending}
-            className="px-5 py-2.5 rounded-md bg-primary-container hover:bg-[#9c421f] text-xs font-bold text-white transition-all flex items-center gap-2 shadow-2xs cursor-pointer disabled:opacity-50"
           >
             {transferMutation.isPending ? (
               <>
@@ -321,7 +325,7 @@ export const TransferTownModal: React.FC<TransferTownModalProps> = ({
                 </span>
               </>
             )}
-          </button>
+          </Button>
         </div>
       </form>
     </AppModal>

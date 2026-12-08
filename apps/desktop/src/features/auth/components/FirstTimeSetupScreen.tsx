@@ -13,6 +13,7 @@ import {
   XCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { useFirstTimeSetup } from '../hooks/use-first-time-setup';
 import { PasswordRequirements } from './PasswordRequirements';
@@ -59,14 +60,15 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
       <div className="w-full max-w-[580px] rounded-2xl border border-[#ece5dd] bg-white p-8 sm:12 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
         {/* Top Bar: Back Action, Language Switcher & Session Timer Widget */}
         <div className="mb-7 flex items-center justify-between">
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onCancel}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted transition hover:text-text-primary"
           >
             <ArrowLeft size={16} />
             <span>{t('auth:setup.backToSignIn')}</span>
-          </button>
+          </Button>
 
           <div className="flex items-center gap-3">
             <LanguageToggle />
@@ -118,13 +120,14 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
             <p className="mt-1 text-xs text-text-muted">
               {t('auth:setup.sessionTimedOutDesc')}
             </p>
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={onCancel}
               className="mt-3 rounded-lg bg-brand-tertiary px-4 py-2 text-xs font-bold text-white transition hover:bg-tertiary"
             >
               {t('auth:setup.signInAgain')}
-            </button>
+            </Button>
           </div>
         )}
 
@@ -175,7 +178,8 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
                   placeholder={t('auth:setup.newPasswordPlaceholder')}
                   className="w-full rounded-xl border border-border-subtle bg-white py-3 pl-11 pr-11 text-sm text-text-primary placeholder-text-subtle transition focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/20 disabled:cursor-not-allowed disabled:bg-surface-muted"
                 />
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={toggleShowPassword}
                   className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-text-subtle hover:text-text-primary"
@@ -186,7 +190,7 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
                   ) : (
                     <Eye size={18} weight="bold" />
                   )}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -237,7 +241,8 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
                         className="text-brand-tertiary"
                       />
                     ))}
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={toggleShowConfirmPassword}
                     className="ml-2 text-text-subtle hover:text-text-primary"
@@ -248,7 +253,7 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
                     ) : (
                       <Eye size={18} weight="bold" />
                     )}
-                  </button>
+                  </Button>
                 </div>
               </div>
               {confirmPassword.length > 0 && !passwordsMatch && (
@@ -259,10 +264,12 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
             </div>
 
             {/* Submit Action */}
-            <button
+            <Button
+              variant="primary"
+              size="lg"
               type="submit"
               disabled={isSubmitDisabled}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary-container px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-primary-hover active:bg-[#8e3b1b] disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full"
             >
               {isLoading ? (
                 <>
@@ -272,7 +279,7 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
               ) : (
                 <span>{t('auth:setup.submitButton')}</span>
               )}
-            </button>
+            </Button>
 
             <p className="text-center text-[11px] leading-relaxed text-text-subtle">
               {t('auth:setup.notice')}

@@ -3,6 +3,7 @@ import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useClickOutside } from '../../hooks/use-click-outside';
+import { Button } from '../Button';
 import {
   formatDisplayMonthYear,
   getMonthNamesShort,
@@ -120,25 +121,27 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
         >
           {/* Year Navigation */}
           <div className="flex items-center justify-between mb-3 pb-2 border-b border-surface-container">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => setViewYear((y) => y - 1)}
               className="w-7 h-7 rounded-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
               title={isFrench ? 'Année précédente' : 'Previous Year'}
             >
               <CaretLeft size={14} weight="bold" />
-            </button>
+            </Button>
             <span className="text-sm font-bold text-on-surface">
               {viewYear}
             </span>
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => setViewYear((y) => y + 1)}
               className="w-7 h-7 rounded-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
               title={isFrench ? 'Année suivante' : 'Next Year'}
             >
               <CaretRight size={14} weight="bold" />
-            </button>
+            </Button>
           </div>
 
           {/* 12 Months Grid */}
@@ -151,7 +154,8 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
                 currentNow.getMonth() === idx;
 
               return (
-                <button
+                <Button
+                  variant="custom"
                   key={mShort}
                   type="button"
                   onClick={() => handleSelectMonth(idx)}
@@ -164,14 +168,15 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
                   }`}
                 >
                   {mShort}
-                </button>
+                </Button>
               );
             })}
           </div>
 
           {/* Quick bar */}
           <div className="mt-3 pt-2 border-t border-surface-container flex items-center justify-between text-[11px]">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => {
                 onChange(currentNowStr);
@@ -180,9 +185,10 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
               className="font-bold text-primary-container hover:underline cursor-pointer"
             >
               {isFrench ? 'Ce mois-ci' : 'This Month'}
-            </button>
+            </Button>
             {value && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => {
                   onChange('');
@@ -191,7 +197,7 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
                 className="font-medium text-outline hover:text-on-surface cursor-pointer"
               >
                 {isFrench ? 'Effacer' : 'Clear'}
-              </button>
+              </Button>
             )}
           </div>
         </div>

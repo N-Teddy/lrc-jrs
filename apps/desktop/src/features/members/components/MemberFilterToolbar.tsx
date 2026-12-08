@@ -14,6 +14,7 @@ import {
   type SelectOption,
   ViewModeSwitcher,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import {
   TableGridViewMode,
   ViewMode,
@@ -86,7 +87,8 @@ export const MemberFilterToolbar: React.FC<MemberFilterToolbarProps> = ({
             <div className="flex items-center gap-2">
               {/* Reviews Queue Button if any pending */}
               {pendingReviewsCount > 0 && onOpenPendingReviewsModal && (
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={onOpenPendingReviewsModal}
                   className="h-10 flex items-center gap-1.5 px-3 bg-on-primary-container hover:bg-[#ffe5dc] text-primary-container border border-peach-container rounded-md text-xs font-bold transition-all cursor-pointer shadow-2xs"
@@ -100,18 +102,19 @@ export const MemberFilterToolbar: React.FC<MemberFilterToolbarProps> = ({
                   <span className="w-5 h-5 rounded-full bg-primary-container text-white text-[10px] flex items-center justify-center font-bold">
                     {pendingReviewsCount}
                   </span>
-                </button>
+                </Button>
               )}
 
               {/* Direct Member Registration Modal */}
-              <button
+              <Button
+                variant="primary"
+                size="md"
                 type="button"
                 onClick={onOpenRegisterModal}
-                className="h-10 flex items-center gap-2 px-4 bg-primary-container hover:bg-brand-primary-hover text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer"
               >
                 <UserPlus size={18} weight="bold" />
                 <span>{t('members:registerMember')}</span>
-              </button>
+              </Button>
             </div>
           )}
         </>
@@ -133,7 +136,8 @@ export const MemberFilterToolbar: React.FC<MemberFilterToolbarProps> = ({
       />
 
       {/* 18–30 JR Toggle Pill */}
-      <button
+      <Button
+        variant="custom"
         type="button"
         onClick={onToggleJrOnly}
         className={`h-10 flex items-center gap-1.5 px-3.5 rounded-md text-xs font-bold transition-all cursor-pointer border ${
@@ -144,7 +148,7 @@ export const MemberFilterToolbar: React.FC<MemberFilterToolbarProps> = ({
       >
         {isJrOnly && <Check size={14} weight="bold" />}
         <span>{t('members:filters.jrEligibleOnly')}</span>
-      </button>
+      </Button>
     </FilterToolbar>
   );
 };

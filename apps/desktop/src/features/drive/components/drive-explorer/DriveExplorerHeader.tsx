@@ -5,6 +5,7 @@ import {
   HardDrives,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
 
 interface DriveExplorerHeaderProps {
@@ -55,11 +56,12 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
 
         {/* Quick Actions (Upload, New Folder, Refresh) */}
         <div className="flex items-center gap-2.5 flex-wrap">
-          <button
+          <Button
+            variant="outline"
+            size="md"
             type="button"
             onClick={handleRefreshSync}
             disabled={isRefreshing}
-            className="h-10 px-3.5 rounded-lg bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface-variant text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer disabled:opacity-60"
             title={t('drive:refreshTitle', 'Refresh Google Drive catalog')}
           >
             <ArrowsClockwise
@@ -67,27 +69,29 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
               className={`${isRefreshing ? 'animate-spin text-primary-container' : ''}`}
             />
             <span>{t('drive:refresh', 'Refresh')}</span>
-          </button>
+          </Button>
 
           {isPrivileged && (
             <>
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => handleOpenCreateFolderModal()}
                 className="h-10 px-3.5 rounded-lg bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface-variant text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer"
               >
                 <FolderSimplePlus size={16} weight="bold" />
                 <span>{t('drive:newFolder', 'New Folder')}</span>
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => handleOpenUploadModal()}
                 className="h-10 px-4 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
               >
                 <CloudArrowUp size={18} weight="bold" />
                 <span>{t('drive:uploadDocuments', 'Upload Documents')}</span>
-              </button>
+              </Button>
             </>
           )}
         </div>

@@ -1,6 +1,7 @@
 import { useTranslation } from '@jrs/client-core';
 import { Clock, Plus, ShieldCheck } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 
 interface CreateLinkFormProps {
   expiresInHours: number;
@@ -79,7 +80,8 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
           ].map((preset) => {
             const isSelected = expiresInHours === preset.hours;
             return (
-              <button
+              <Button
+                variant="custom"
                 key={preset.hours}
                 type="button"
                 onClick={() => onExpiresInHoursChange(preset.hours)}
@@ -111,7 +113,7 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
                     {t('members:intakeLinks.recommended', 'Rec')}
                   </span>
                 )}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -119,18 +121,15 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
 
       {/* Submit Button */}
       <div className="pt-3 flex items-center justify-end gap-3 border-t border-surface-container">
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onClose}
           className="px-4 py-2 rounded-md border border-surface-container-highest text-xs font-bold text-outline hover:text-on-surface-variant hover:bg-surface-container-low transition-all cursor-pointer"
         >
           {t('common:cancel', 'Cancel')}
-        </button>
-        <button
-          type="submit"
-          disabled={isPending}
-          className="px-5 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
-        >
+        </Button>
+        <Button variant="primary" size="md" type="submit" disabled={isPending}>
           <Plus size={16} weight="bold" />
           <span>
             {isPending
@@ -140,7 +139,7 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
                   'Generate Invitation Link',
                 )}
           </span>
-        </button>
+        </Button>
       </div>
     </form>
   );

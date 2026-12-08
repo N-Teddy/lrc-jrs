@@ -11,6 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useRef } from 'react';
+import { Button } from '../../../components/Button';
 import { useHubSwitcher } from '../hooks/use-hub-switcher';
 
 interface HubSwitcherPopoverProps {
@@ -100,13 +101,15 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
                 count: availableTowns.length,
               })}
             </span>
-            <button
+            <Button
+              variant="outline"
+              size="md"
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-md bg-white border border-surface-container-highest text-outline hover:text-on-surface hover:border-primary-container flex items-center justify-center transition cursor-pointer shadow-2xs"
+              className="text-outline hover:text-on-surface hover:border-primary-container"
             >
               <X size={15} weight="bold" />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -127,13 +130,14 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
               className="w-full pl-9 pr-8 py-2 bg-surface-container-low border border-surface-container-highest rounded-md text-xs text-on-surface placeholder:text-outline outline-none transition focus:bg-white focus:border-primary-container focus:ring-2 focus:ring-primary-container/15"
             />
             {searchQuery && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => setSearchQuery('')}
                 className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 rounded cursor-pointer"
               >
                 <X size={13} weight="bold" />
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -243,7 +247,8 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
 
         {/* Footer Actions */}
         <div className="p-4 bg-surface-container-low border-t border-surface-container-highest flex flex-col gap-2.5">
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => {
               onClose();
@@ -257,7 +262,7 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
               className="text-primary-container"
             />
             <span>{t('dashboard:hubSwitcher.openMapView')}</span>
-          </button>
+          </Button>
 
           <div className="flex items-center justify-between text-[11px] text-outline px-1">
             <span className="flex items-center gap-1.5">

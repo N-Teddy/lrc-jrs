@@ -10,6 +10,7 @@ import {
   XCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 
 export interface ActivityActionMenuProps {
   activity: IActivity;
@@ -81,14 +82,15 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
         isOpen ? 'z-30' : ''
       }`}
     >
-      <button
+      <Button
+        variant="custom"
         type="button"
         onClick={onToggle}
         className="w-6 h-6 rounded-md hover:bg-[#eddcd5] text-outline hover:text-primary-container flex items-center justify-center transition-colors cursor-pointer"
         aria-label={t('activities:actions.menuLabel', 'Activity Actions')}
       >
         <DotsThreeVertical size={16} weight="bold" />
-      </button>
+      </Button>
 
       {isOpen && (
         <div
@@ -100,7 +102,8 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
           onMouseLeave={onClose}
         >
           {/* Activity Details Action */}
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => {
               onClose();
@@ -110,10 +113,11 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
           >
             <Eye size={14} weight="bold" className="text-primary-container" />
             <span>{t('activities:card.details', 'Details')}</span>
-          </button>
+          </Button>
 
           {canManageActivity && !isCompleted && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => {
                 onClose();
@@ -125,14 +129,15 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
               <span>
                 {t('activities:editOrReschedule', 'Edit / Reschedule')}
               </span>
-            </button>
+            </Button>
           )}
 
           {canManageActivity &&
             !isCompleted &&
             !isCancelled &&
             onCancelActivity && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => {
                   onClose();
@@ -144,11 +149,12 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
                 <span>
                   {t('activities:detail.cancelActivity', 'Cancel Activity')}
                 </span>
-              </button>
+              </Button>
             )}
 
           {canManageActivity && isCancelled && onUndoCancelActivity && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => {
                 onClose();
@@ -160,10 +166,11 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
               <span>
                 {t('activities:detail.restoreActivity', 'Restore Activity')}
               </span>
-            </button>
+            </Button>
           )}
 
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => {
               onClose();
@@ -177,14 +184,15 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
                 count: historyCount,
               })}
             </span>
-          </button>
+          </Button>
 
           {/* Delete action is forbidden before start date per item 3 */}
           {canManageActivity &&
             isPrivileged &&
             isDayOfActivityOrLater &&
             onDeleteActivity && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => {
                   onClose();
@@ -194,7 +202,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
               >
                 <Trash size={14} weight="bold" />
                 <span>{t('activities:actions.delete')}</span>
-              </button>
+              </Button>
             )}
         </div>
       )}

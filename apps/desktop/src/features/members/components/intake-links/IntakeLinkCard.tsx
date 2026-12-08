@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { IRegistrationLink } from '@jrs/shared';
 import { Check, Copy, Hash, Trash, WhatsappLogo } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import { formatDate } from '../../../../shared/dates';
 import type { CopiedItem } from './intake-links.utils';
 
@@ -71,7 +72,8 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
       <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto flex-wrap">
         {!isExpired && (
           <>
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onCopyLink(link.token, link.id)}
               className="px-2.5 py-1.5 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-xs font-bold text-on-surface-variant flex items-center gap-1 cursor-pointer transition-colors"
@@ -90,9 +92,10 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
                   ? t('members:intakeLinks.copiedLink', 'Copied Link')
                   : t('members:intakeLinks.copyLink', 'Copy Link')}
               </span>
-            </button>
+            </Button>
 
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onCopyCode(link.token, link.id)}
               className="px-2.5 py-1.5 rounded-md bg-white hover:bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface-variant flex items-center gap-1 cursor-pointer transition-colors"
@@ -111,9 +114,10 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
                   ? t('members:intakeLinks.copiedCode', 'Copied Code')
                   : t('members:intakeLinks.copyCode', 'Copy Code')}
               </span>
-            </button>
+            </Button>
 
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onShareWhatsApp(link)}
               className="px-2.5 py-1.5 rounded-md bg-whatsapp/10 hover:bg-whatsapp/20 border border-whatsapp/30 text-whatsapp-dark text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
@@ -124,18 +128,19 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
             >
               <WhatsappLogo size={14} weight="fill" />
               <span>{t('members:intakeLinks.share', 'Share')}</span>
-            </button>
+            </Button>
           </>
         )}
         {!isExpired && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onDeactivate(link.id)}
             className="p-1.5 rounded-md hover:bg-error-container text-outline hover:text-error cursor-pointer transition-colors"
             title={t('members:intakeLinks.deactivateTitle', 'Deactivate link')}
           >
             <Trash size={15} />
-          </button>
+          </Button>
         )}
       </div>
     </div>

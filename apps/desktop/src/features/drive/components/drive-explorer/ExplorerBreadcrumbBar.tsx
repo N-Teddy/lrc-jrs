@@ -7,6 +7,7 @@ import {
   HardDrives,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
 
 interface ExplorerBreadcrumbBarProps {
@@ -33,7 +34,8 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
       {/* Left: Up button + Breadcrumb Trail */}
       <div className="flex items-center gap-2 flex-wrap min-w-0">
         {selectedFolderId !== 'ALL' && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => {
               const current = folderDetailMap.get(selectedFolderId);
@@ -53,7 +55,7 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
           >
             <ArrowLeft size={13} weight="bold" />
             <span>{t('drive:upOneLevel', 'Up')}</span>
-          </button>
+          </Button>
         )}
 
         {/* Breadcrumb Trail */}
@@ -71,7 +73,8 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
                     className="text-border-strong shrink-0"
                   />
                 )}
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => setSelectedFolderId(crumb.id)}
                   className={`px-2 py-1 rounded-md transition-all flex items-center gap-1.5 cursor-pointer ${
@@ -94,7 +97,7 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
                     />
                   )}
                   <span className="truncate max-w-[180px]">{crumb.name}</span>
-                </button>
+                </Button>
               </div>
             );
           })}
@@ -105,7 +108,8 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
       <div className="flex items-center gap-2 shrink-0">
         {isPrivileged && (
           <>
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => handleOpenCreateFolderModal()}
               className="h-8 px-2.5 rounded-lg bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface-variant text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
@@ -117,9 +121,10 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
                 className="text-primary-container"
               />
               <span>{t('drive:newFolder', 'New Folder')}</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => handleOpenUploadModal()}
               className="h-8 px-3 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
@@ -127,7 +132,7 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
             >
               <CloudArrowUp size={15} weight="bold" />
               <span>{t('common:upload', 'Upload')}</span>
-            </button>
+            </Button>
           </>
         )}
       </div>

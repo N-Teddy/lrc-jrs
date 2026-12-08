@@ -11,6 +11,7 @@ import { motion } from 'motion/react';
 import type React from 'react';
 import { useEffect, useState } from 'react';
 import { AppCrashFallback } from '../../../components';
+import { Button } from '../../../components/Button';
 import { desktopConfig } from '../../../config';
 import { ActivitySubTab, MemberSubTab } from '../../../constants/enums';
 import { APP_VERSION } from '../../../constants/version';
@@ -246,14 +247,15 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               </div>
 
               {user.homeTownId && (
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => setActiveTownId(user.homeTownId)}
                   className="px-4 py-2 rounded-lg bg-white hover:bg-[#fff9c4] text-[#7a5500] border border-[#ffd54f] text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowUUpLeft size={16} weight="bold" />
                   <span>{t('dashboard:returnToMyHub')}</span>
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -344,7 +346,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           {/* Right: Build Metadata + Connected Session Duration */}
           <div className="flex items-center gap-3 font-mono text-[11px] text-outline shrink-0">
             {desktopConfig.isDev && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => setShowDevErrorPreview(true)}
                 className="px-2 py-0.5 rounded-sm bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-sans text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1 mr-1"
@@ -352,7 +355,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               >
                 <Bug size={12} weight="bold" />
                 <span>DEV: Review Error Page</span>
-              </button>
+              </Button>
             )}
             <span className="font-sans font-medium text-on-surface-variant">
               {t('dashboard:footer.connectedDuration', {

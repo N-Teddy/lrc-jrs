@@ -7,6 +7,7 @@ import {
   ShieldCheck,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import { formatCameroonPhone } from '../../../../shared/formatting';
 import { getRoleDisplayInfo } from '../../utils/member-ui.utils';
 
@@ -130,14 +131,15 @@ export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
 
             {canManageMember && (
               <div className="flex items-center gap-3 pt-3 border-t border-surface-container">
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => onManageAccess(member)}
                   className="flex-1 py-2.5 px-4 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                 >
                   <Key size={16} />
                   <span>{t('members:detail.manageAccessAction')}</span>
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -163,14 +165,15 @@ export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
                   </div>
                 </div>
                 {canManageMember && (
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={() => onChangePc()}
                     className="py-2 px-3.5 rounded-md bg-white border border-peach-border-strong text-primary-container hover:bg-on-primary-container text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-2xs"
                   >
                     <ArrowsLeftRight size={15} weight="bold" />
                     <span>{t('members:detail.transferPcLeadership')}</span>
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>

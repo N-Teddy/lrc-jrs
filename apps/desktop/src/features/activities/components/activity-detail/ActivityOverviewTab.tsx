@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { IActivity } from '@jrs/shared';
 import { Info, Lock, LockOpen, WarningCircle } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 
 interface ActivityOverviewTabProps {
   activity: IActivity;
@@ -156,7 +157,8 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
           <div className="flex items-center gap-2">
             {isLocked
               ? isCurrentUserAp && (
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={() => onLockPromptChange(true)}
                     className="px-3.5 py-1.5 rounded-md bg-white border border-warning-border text-xs font-bold text-on-peach-container hover:bg-[#fffbf0] transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
@@ -168,10 +170,11 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
                         'Unlock (AP Override)',
                       )}
                     </span>
-                  </button>
+                  </Button>
                 )
               : isPrivileged && (
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={() => onLockPromptChange(true)}
                     className="px-4 py-2 rounded-md bg-success-text hover:bg-[#233f2c] text-xs font-bold text-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
@@ -183,7 +186,7 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
                         'Finalize & Lock Attendance',
                       )}
                     </span>
-                  </button>
+                  </Button>
                 )}
           </div>
         </div>
@@ -211,13 +214,14 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
                     )}
               </span>
             </h4>
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onLockPromptChange(false)}
               className="text-outline hover:text-on-surface text-xs cursor-pointer"
             >
               {t('common:cancel', 'Cancel')}
-            </button>
+            </Button>
           </div>
           <p className="text-xs text-on-surface-variant">
             {isLocked
@@ -248,7 +252,8 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
               }
               className="flex-1 px-3.5 py-2 text-xs rounded-md bg-surface-container-low border border-surface-container-highest focus:outline-none focus:border-primary-container"
             />
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={onToggleLock}
               disabled={isLockPending}
@@ -267,7 +272,7 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
                     'activities:detail.lockPrompt.confirmLock',
                     'Confirm & Seal',
                   )}
-            </button>
+            </Button>
           </div>
         </div>
       )}

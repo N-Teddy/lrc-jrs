@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import { Warning, X, XCircle } from '@phosphor-icons/react';
 import type React from 'react';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 
 interface CancelActivityModalProps {
   isOpen: boolean;
@@ -47,14 +48,15 @@ export const CancelActivityModal: React.FC<CancelActivityModalProps> = ({
             </p>
           </div>
         </div>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onClose}
           disabled={isLoading}
           className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer disabled:opacity-50"
         >
           <X size={16} />
-        </button>
+        </Button>
       </div>
 
       {/* Body */}
@@ -74,19 +76,21 @@ export const CancelActivityModal: React.FC<CancelActivityModalProps> = ({
 
       {/* Footer Actions */}
       <div className="px-6 py-4 bg-surface-container-low border-t border-surface-container-highest flex items-center justify-end gap-2.5 rounded-b-xl">
-        <button
+        <Button
+          variant="outline"
+          size="md"
           type="button"
           onClick={onClose}
           disabled={isLoading}
-          className="px-4 py-2 rounded-md bg-white border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer disabled:opacity-50"
         >
           {t('common:cancel', 'Cancel')}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="danger"
+          size="md"
           type="button"
           onClick={onConfirm}
           disabled={isLoading}
-          className="px-4 py-2 rounded-md bg-error hover:bg-on-error-container text-white text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
         >
           {isLoading ? (
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -96,7 +100,7 @@ export const CancelActivityModal: React.FC<CancelActivityModalProps> = ({
           <span>
             {t('activities:detail.confirmCancelAction', 'Cancel Activity')}
           </span>
-        </button>
+        </Button>
       </div>
     </AppModal>
   );

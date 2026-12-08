@@ -4,6 +4,7 @@ import { CheckCircle, Clock, MapPin } from '@phosphor-icons/react';
 import type React from 'react';
 import emptyAttendanceSvg from '../../../../assets/illustrations/empty-attendance.svg';
 import { EmptyState, PaginationControl } from '../../../../components';
+import { Button } from '../../../../components/Button';
 import { formatDate, formatTime } from '../../../../shared/dates';
 import { getActivityTypeConfig } from '../../../activities/utils/activity-ui.utils';
 import {
@@ -64,13 +65,14 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
             <span className="font-bold text-primary-container font-mono">
               {selectedHubFilter}
             </span>
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={onClearHubFilter}
               className="text-error hover:underline cursor-pointer"
             >
               {t('common:clear', '(Clear)')}
-            </button>
+            </Button>
           </div>
         )}
       </div>

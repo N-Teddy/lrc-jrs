@@ -21,6 +21,7 @@ import {
   useState,
 } from 'react';
 import appIcon from '../../../assets/app-icon.jpg';
+import { Button } from '../../../components/Button';
 import { desktopConfig } from '../../../config';
 import { colors } from '../../../constants/colors';
 import type { DashboardTabId } from '../hooks/use-dashboard-layout';
@@ -182,14 +183,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
 
             {!isCollapsed && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={onToggleCollapse}
                 className="p-1.5 rounded-md text-outline hover:bg-surface-container-low hover:text-on-surface transition cursor-pointer"
                 title={t('navigation:collapseSidebar')}
               >
                 <SidebarSimple size={18} weight="bold" />
-              </button>
+              </Button>
             )}
           </div>
 
@@ -197,13 +199,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="p-3 border-b border-surface-container-highest/60">
             {isCollapsed ? (
               <div className="relative group flex justify-center">
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={onOpenHubSwitcher}
                   className="w-11 h-11 rounded-md bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-primary-container hover:bg-peach-container transition cursor-pointer"
                 >
                   <MapPin size={20} weight="fill" />
-                </button>
+                </Button>
                 <div className="absolute left-[78px] top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none">
                   <div className="bg-on-surface text-white text-xs px-3 py-1.5 rounded-md shadow-lg whitespace-nowrap">
                     {activeTown
@@ -232,13 +235,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </div>
                 </div>
 
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={onOpenHubSwitcher}
                   className="px-2.5 py-1 rounded-md bg-white text-primary-container text-[11px] font-bold border border-surface-container-highest hover:bg-peach-container transition cursor-pointer shrink-0"
                 >
                   {t('common:switch')} ▾
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -429,25 +433,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="p-3 border-t border-surface-container-highest flex flex-col gap-2.5">
           {isCollapsed ? (
             <div className="flex flex-col items-center gap-2">
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={onToggleCollapse}
                 className="w-11 h-9 rounded-md bg-surface-container-low text-on-surface-variant hover:bg-white hover:text-on-surface transition flex items-center justify-center cursor-pointer"
                 title={t('navigation:expandSidebar')}
               >
                 <SidebarSimple size={17} weight="bold" />
-              </button>
+              </Button>
 
               {/* Red Log Out Button for Collapsed Mode */}
               <div className="relative group w-full flex justify-center">
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => setIsLogoutModalOpen(true)}
                   className="w-11 h-11 rounded-md bg-error-container text-error hover:bg-peach-border transition flex items-center justify-center cursor-pointer shadow-xs"
                   title={t('common:logOut')}
                 >
                   <SignOut size={20} weight="bold" />
-                </button>
+                </Button>
                 <div className="absolute left-[78px] bottom-0 hidden group-hover:flex items-center z-50 pointer-events-none">
                   <div className="bg-on-surface text-white text-xs px-3 py-1.5 rounded-md shadow-lg whitespace-nowrap">
                     {t('common:logOut')}
@@ -457,14 +463,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           ) : (
             /* Red Log Out Button with Icon and Name (User name pill removed per backlog) */
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => setIsLogoutModalOpen(true)}
               className="w-full flex items-center justify-center gap-2.5 py-2.5 px-3.5 rounded-md bg-error-container text-error hover:bg-peach-border font-bold text-xs transition cursor-pointer shadow-xs"
             >
               <SignOut size={17} weight="bold" />
               <span>{t('common:logOut')}</span>
-            </button>
+            </Button>
           )}
         </div>
       </aside>
@@ -491,13 +498,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   </p>
                 </div>
               </div>
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => setIsLogoutModalOpen(false)}
                 className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
               >
                 <X size={16} />
-              </button>
+              </Button>
             </div>
 
             {/* Body */}
@@ -512,14 +520,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
             {/* Footer Actions */}
             <div className="px-6 py-4 bg-surface-container-low border-t border-surface-container-highest flex items-center justify-end gap-2.5 rounded-b-xl">
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => setIsLogoutModalOpen(false)}
                 className="px-4 py-2 rounded-md bg-white border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer"
               >
                 {t('common:cancel')}
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => {
                   setIsLogoutModalOpen(false);
@@ -529,7 +539,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               >
                 <SignOut size={15} weight="bold" />
                 <span>{t('common:logOut')}</span>
-              </button>
+              </Button>
             </div>
           </div>
         </div>

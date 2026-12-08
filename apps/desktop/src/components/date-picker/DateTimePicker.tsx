@@ -3,6 +3,7 @@ import { Clock } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useClickOutside } from '../../hooks/use-click-outside';
+import { Button } from '../Button';
 import { CustomSelect } from '../CustomSelect';
 import { DatePicker } from './DatePicker';
 import {
@@ -185,13 +186,14 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
           </div>
 
           <div className="mt-3 flex items-center justify-end">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => setIsOpen(false)}
               className="px-3.5 py-1.5 bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold rounded-sm shadow-xs cursor-pointer"
             >
               {isFrench ? 'Terminé' : 'Done'}
-            </button>
+            </Button>
           </div>
         </div>
       )}

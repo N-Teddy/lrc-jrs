@@ -11,6 +11,7 @@ import type React from 'react';
 import { useMemo } from 'react';
 import emptyAccessSvg from '../../../assets/illustrations/empty-access.svg';
 import { EmptyState, UserAvatar } from '../../../components';
+import { Button } from '../../../components/Button';
 import { formatDate } from '../../../shared/dates';
 
 interface SecurityAuditFeedViewProps {
@@ -210,13 +211,14 @@ export const SecurityAuditFeedView: React.FC<SecurityAuditFeedViewProps> = ({
                         ? formatDate(ev.timestamp)
                         : ev.timestamp}
                     </span>
-                    <button
+                    <Button
+                      variant="custom"
                       type="button"
                       onClick={() => onOpenManageAccess(ev.member)}
                       className="px-2.5 py-1 rounded-md bg-white border border-surface-container-highest text-[11px] font-bold text-on-surface-variant hover:bg-surface-container cursor-pointer"
                     >
                       {t('access:auditFeed.manage', 'Manage')}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>

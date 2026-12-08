@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import { CloudArrowUp, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { useRef } from 'react';
+import { Button } from '../../../../components/Button';
 import { getFileIcon } from './report-upload.utils';
 
 interface ReportFileDropzoneProps {
@@ -135,7 +136,8 @@ export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
                     </span>
                   </div>
                 </div>
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -144,7 +146,7 @@ export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
                   className="w-6 h-6 rounded-md bg-surface-container-low hover:bg-error-container text-outline hover:text-error flex items-center justify-center cursor-pointer transition-colors"
                 >
                   <X size={12} />
-                </button>
+                </Button>
               </div>
             ))}
           </div>

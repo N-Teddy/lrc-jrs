@@ -26,6 +26,7 @@ import {
   UserAvatar,
 } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import { calculateAge } from '../../members/utils/member-ui.utils';
 
@@ -208,13 +209,14 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
             </p>
           </div>
         </div>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onClose}
           className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
         >
           <X size={16} />
-        </button>
+        </Button>
       </div>
 
       {/* Content Form */}
@@ -396,13 +398,14 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
               className="w-full pl-8.5 pr-8 py-1.5 rounded-lg bg-surface-container-low focus:bg-white border border-surface-container-highest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 text-xs text-on-surface placeholder:text-outline transition-all"
             />
             {candidateSearch && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => setCandidateSearch('')}
                 className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 rounded cursor-pointer"
               >
                 <X size={13} />
-              </button>
+              </Button>
             )}
           </div>
 
@@ -500,7 +503,8 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                 <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-secondary-container text-success-text">
                   {t('access:modals.selectedCandidate', 'Selected Candidate')}
                 </span>
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -510,7 +514,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                   title={t('common:clearSelection', 'Clear selection')}
                 >
                   <X size={14} />
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -541,17 +545,19 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
 
         {/* Action Buttons */}
         <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container shrink-0">
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onClose}
             className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-xs font-bold text-on-surface-variant cursor-pointer"
           >
             {t('common:cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
             type="submit"
             disabled={changeTownPcMutation.isPending || !newPcId}
-            className="px-5 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-2"
           >
             {changeTownPcMutation.isPending ? (
               <span>{t('common:loading')}</span>
@@ -563,7 +569,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                 </span>
               </>
             )}
-          </button>
+          </Button>
         </div>
       </form>
     </AppModal>

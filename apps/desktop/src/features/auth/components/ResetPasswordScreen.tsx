@@ -13,6 +13,7 @@ import {
   XCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { useResetPassword } from '../hooks/use-reset-password';
 import { PasswordRequirements } from './PasswordRequirements';
@@ -57,14 +58,15 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
         <div className="rounded-2xl border border-surface-container-highest bg-white p-6 sm:p-10 shadow-sm flex flex-col gap-6">
           {/* Top Bar */}
           <div className="flex items-center justify-between">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={onBackToSignIn}
               className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-on-surface-variant transition hover:text-primary"
             >
               <ArrowLeft size={16} weight="bold" />
               <span>{t('auth:resetPassword.backToSignIn')}</span>
-            </button>
+            </Button>
             <div className="flex items-center gap-3">
               <LanguageToggle />
               <div
@@ -112,13 +114,15 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
               <p className="mt-1 text-on-surface-variant">
                 {t('auth:resetPassword.tokenExpiredDesc')}
               </p>
-              <button
+              <Button
+                variant="primary"
+                size="md"
                 type="button"
                 onClick={onBackToSignIn}
-                className="mt-3 rounded-lg bg-primary-container px-4 py-2 font-bold text-white transition hover:bg-primary"
+                className="mt-3"
               >
                 {t('auth:resetPassword.restartFlow')}
-              </button>
+              </Button>
             </div>
           )}
 
@@ -148,14 +152,16 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
                   {t('auth:resetPassword.successDesc')}
                 </p>
               </div>
-              <button
+              <Button
+                variant="primary"
+                size="lg"
                 type="button"
                 onClick={onPasswordResetComplete}
-                className="w-full max-w-xs h-12 rounded-xl bg-primary-container text-white font-semibold text-sm shadow-sm hover:bg-primary transition-all flex items-center justify-center gap-2 mt-2"
+                className="w-full max-w-xs mt-2"
               >
                 <span>{t('auth:resetPassword.signInHub')}</span>
                 <ArrowRight size={18} weight="bold" />
-              </button>
+              </Button>
             </div>
           ) : (
             /* Reset Password Form */
@@ -183,7 +189,8 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
                     placeholder={t('auth:resetPassword.newPasswordPlaceholder')}
                     className="w-full h-12 pl-11 pr-11 rounded-xl bg-surface-container-low text-sm text-on-surface placeholder-outline border border-surface-container-highest outline-none focus:bg-white focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container transition"
                   />
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={toggleShowPassword}
                     className="absolute right-3.5 text-outline hover:text-on-surface transition"
@@ -194,7 +201,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
                     ) : (
                       <Eye size={18} weight="bold" />
                     )}
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -246,7 +253,8 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
                           className="text-error"
                         />
                       ))}
-                    <button
+                    <Button
+                      variant="custom"
                       type="button"
                       onClick={toggleShowConfirmPassword}
                       className="ml-1 text-outline hover:text-on-surface transition"
@@ -257,7 +265,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
                       ) : (
                         <Eye size={18} weight="bold" />
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </div>
                 {confirmPassword.length > 0 && !passwordsMatch && (
@@ -268,10 +276,12 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
               </div>
 
               {/* Submit CTA */}
-              <button
+              <Button
+                variant="primary"
+                size="lg"
                 type="submit"
                 disabled={isSubmitDisabled}
-                className="w-full h-12 rounded-xl bg-primary-container text-white text-sm font-semibold shadow-sm hover:bg-primary active:scale-[0.99] transition flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50 mt-2"
+                className="w-full mt-2"
               >
                 {isPending ? (
                   <>
@@ -284,7 +294,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
                     <ArrowRight size={18} weight="bold" />
                   </>
                 )}
-              </button>
+              </Button>
             </form>
           )}
         </div>

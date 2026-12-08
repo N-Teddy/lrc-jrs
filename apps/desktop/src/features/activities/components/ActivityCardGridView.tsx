@@ -23,6 +23,7 @@ import {
   EmptyState,
   PaginationControl,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import {
   formatActivityDateRange,
   getActivityStatusConfig,
@@ -364,7 +365,8 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                   {canWrite &&
                     activity.status !== ActivityStatus.COMPLETED &&
                     new Date(activity.endDate).getTime() >= Date.now() && (
-                      <button
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
@@ -374,9 +376,10 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                         title={t('common:edit', 'Edit')}
                       >
                         <PencilSimple size={14} weight="bold" />
-                      </button>
+                      </Button>
                     )}
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -386,7 +389,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                   >
                     <span>{t('activities:card.details', 'Details')}</span>
                     <ArrowRight size={12} weight="bold" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>

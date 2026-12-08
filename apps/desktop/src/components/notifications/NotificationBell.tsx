@@ -14,6 +14,7 @@ import { Bell } from '@phosphor-icons/react';
 import { AnimatePresence } from 'motion/react';
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Button } from '../Button';
 import { NotificationBellPanel } from './NotificationBellPanel';
 import { triggerNativeDesktopNotification } from './notification-bell.utils';
 
@@ -137,7 +138,8 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
   return (
     <div ref={dropdownRef} className="relative">
       {/* 1. Header Notification Launcher Button: crisp rounded-lg style */}
-      <button
+      <Button
+        variant="custom"
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={`relative h-10 w-10 flex items-center justify-center rounded-lg border transition-all cursor-pointer ${
@@ -159,7 +161,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             </span>
           </span>
         )}
-      </button>
+      </Button>
 
       {/* 2. Redesigned Creative Notification Dropdown: crisp rounded-lg, sanctuary aesthetic */}
       <AnimatePresence>

@@ -3,6 +3,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { ITown } from '@jrs/shared';
 import { Buildings, CaretRight, Check, Clock } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../Button';
 import { formatRelativeTime, getVisualConfig } from './notification-bell.utils';
 
 interface NotificationBellItemProps {
@@ -118,7 +119,8 @@ export const NotificationBellItem: React.FC<NotificationBellItemProps> = ({
             </span>
 
             {!item.read && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={(e) => onQuickMarkRead(e, item._id)}
                 className="text-[11px] font-bold text-outline hover:text-on-surface px-2 py-0.5 rounded hover:bg-surface-container-low transition flex items-center gap-1 cursor-pointer"
@@ -126,7 +128,7 @@ export const NotificationBellItem: React.FC<NotificationBellItemProps> = ({
               >
                 <Check size={12} weight="bold" />
                 <span>{t('notifications:markRead', 'Mark read')}</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>

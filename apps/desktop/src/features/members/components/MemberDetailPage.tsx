@@ -10,6 +10,7 @@ import { ArrowLeft, User } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { MemberDetailSkeleton } from '../../../components';
+import { Button } from '../../../components/Button';
 import { MemberDetailTab } from '../../../constants/enums';
 import { ChangeTownPcModal } from '../../access/components/ChangeTownPcModal';
 import { MemberAttendanceHistoryTab } from './MemberAttendanceHistoryTab';
@@ -99,13 +100,14 @@ export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
             'The requested member could not be retrieved from the active registry.',
           )}
         </p>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onBack}
           className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface transition-colors cursor-pointer"
         >
           {t('members:detail.backToMembers')}
-        </button>
+        </Button>
       </div>
     );
   }
@@ -114,14 +116,15 @@ export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
     <div className="flex flex-col gap-6">
       {/* 1. Breadcrumb Bar */}
       <div className="flex items-center gap-2 text-xs text-outline">
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onBack}
           className="flex items-center gap-1.5 font-bold text-primary-container hover:underline cursor-pointer"
         >
           <ArrowLeft size={16} weight="bold" />
           <span>{t('members:detail.backToMembers')}</span>
-        </button>
+        </Button>
         <span>/</span>
         <span className="font-semibold text-on-surface truncate">
           {member.fullName}

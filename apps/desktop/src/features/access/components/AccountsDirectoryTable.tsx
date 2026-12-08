@@ -22,6 +22,7 @@ import {
   TableSkeleton,
   UserAvatar,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import {
   formatCameroonPhone,
   getCleanDigitsForWhatsApp,
@@ -318,7 +319,8 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                         className={`relative ${openMenuId === m.id ? 'z-30' : ''}`}
                         ref={openMenuId === m.id ? menuRef : undefined}
                       >
-                        <button
+                        <Button
+                          variant="custom"
                           type="button"
                           onClick={() =>
                             setOpenMenuId(openMenuId === m.id ? null : m.id)
@@ -326,7 +328,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                           className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <DotsThreeVertical size={16} weight="bold" />
-                        </button>
+                        </Button>
 
                         {openMenuId === m.id && (
                           <div
@@ -336,7 +338,8 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                 : 'top-full mt-1 origin-top-right'
                             } w-48 bg-white rounded-xl border border-surface-container-highest shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
                           >
-                            <button
+                            <Button
+                              variant="custom"
                               type="button"
                               onClick={() => {
                                 setOpenMenuId(null);
@@ -356,9 +359,10 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                       'Manage Credentials',
                                     )}
                               </span>
-                            </button>
+                            </Button>
 
-                            <button
+                            <Button
+                              variant="custom"
                               type="button"
                               onClick={() => {
                                 setOpenMenuId(null);
@@ -373,10 +377,11 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                   'Cross-Hub Scopes',
                                 )}
                               </span>
-                            </button>
+                            </Button>
 
                             {onOpenChangePc && m.role === 'PC' && (
-                              <button
+                              <Button
+                                variant="custom"
                                 type="button"
                                 onClick={() => {
                                   setOpenMenuId(null);
@@ -388,10 +393,11 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                 <span>
                                   {t('access:changeTownPc', 'Change Town PC')}
                                 </span>
-                              </button>
+                              </Button>
                             )}
 
-                            <button
+                            <Button
+                              variant="custom"
                               type="button"
                               onClick={() => {
                                 setOpenMenuId(null);
@@ -403,12 +409,13 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                               <span>
                                 {t('members:table.viewProfile', 'View Profile')}
                               </span>
-                            </button>
+                            </Button>
 
                             {isCurrentUserAp && (
                               <>
                                 <div className="my-1 border-t border-surface-container" />
-                                <button
+                                <Button
+                                  variant="custom"
                                   type="button"
                                   onClick={() => {
                                     setOpenMenuId(null);
@@ -432,7 +439,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                           'Reactivate Access',
                                         )}
                                   </span>
-                                </button>
+                                </Button>
                               </>
                             )}
                           </div>

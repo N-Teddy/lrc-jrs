@@ -3,6 +3,7 @@ import type { IAttendanceTrendPoint, IDashboardKpis } from '@jrs/shared';
 import { TrendUp } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
+import { Button } from '../../../components/Button';
 import { formatDate } from '../../../shared/dates';
 
 interface DashboardHeroChartCardProps {
@@ -65,7 +66,8 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
         {/* Right Controls: Period Filter & Legend */}
         <div className="flex flex-col sm:items-end gap-2.5">
           <div className="flex items-center bg-slate-50 p-1 rounded-sm border border-slate-150 text-xs font-bold">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onPeriodChange('month')}
               className={`px-3 py-1 rounded-sm transition-all cursor-pointer ${
@@ -75,8 +77,9 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
               }`}
             >
               {t('dashboard:hero.periodWeek', '7j / Mois')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onPeriodChange('quarter')}
               className={`px-3 py-1 rounded-sm transition-all cursor-pointer ${
@@ -86,8 +89,9 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
               }`}
             >
               {t('dashboard:hero.periodQuarter', 'Trimestre')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onPeriodChange('year')}
               className={`px-3 py-1 rounded-sm transition-all cursor-pointer ${
@@ -100,7 +104,7 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
                 year: 2026,
                 defaultValue: 'Année {{year}}',
               })}
-            </button>
+            </Button>
           </div>
 
           {/* Color Legend */}

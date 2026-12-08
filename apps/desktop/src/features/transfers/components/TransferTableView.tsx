@@ -19,6 +19,7 @@ import {
   TableSkeleton,
   UserAvatar,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import {
   formatTransferDate,
@@ -281,7 +282,8 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                       }`}
                       ref={openMenuId === item.id ? menuRef : undefined}
                     >
-                      <button
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() =>
                           setOpenMenuId(openMenuId === item.id ? null : item.id)
@@ -290,7 +292,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                         title={t('common:actions', 'Actions')}
                       >
                         <DotsThreeVertical size={16} weight="bold" />
-                      </button>
+                      </Button>
 
                       {openMenuId === item.id && (
                         <div
@@ -300,7 +302,8 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                               : 'top-full mt-1 origin-top-right'
                           } w-44 bg-white rounded-xl border border-surface-container-highest shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
                         >
-                          <button
+                          <Button
+                            variant="custom"
                             type="button"
                             onClick={() => {
                               setOpenMenuId(null);
@@ -312,8 +315,9 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                             <span>
                               {t('transfers:card.viewMember', 'View Profile')}
                             </span>
-                          </button>
-                          <button
+                          </Button>
+                          <Button
+                            variant="custom"
                             type="button"
                             onClick={(e) => {
                               handleCopyPhone(item.id, item.memberPhone, e);
@@ -339,7 +343,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                                 </span>
                               </>
                             )}
-                          </button>
+                          </Button>
                         </div>
                       )}
                     </div>

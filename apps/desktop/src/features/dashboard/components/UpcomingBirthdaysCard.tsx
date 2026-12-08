@@ -8,6 +8,7 @@ import {
   WhatsappLogo,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 import { UserAvatar } from '../../../components/UserAvatar';
 import { formatDate } from '../../../shared/dates';
 
@@ -88,7 +89,8 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                   })}
             </span>
           </div>
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => {
               const celebrant = birthdays.find((b) => b.isToday);
@@ -100,7 +102,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
           >
             <Confetti size={14} weight="bold" />
             <span>{t('dashboard:birthdays.celebrate', 'Fêter 🎉')}</span>
-          </button>
+          </Button>
         </div>
       )}
 
@@ -122,7 +124,8 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
             {birthdays.map((b) => {
               const firstName = b.fullName.split(' ')[0];
               return (
-                <button
+                <Button
+                  variant="custom"
                   key={`strip-${b.id}`}
                   type="button"
                   onClick={() => onTriggerCelebration?.(b)}
@@ -153,7 +156,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                   <span className="text-[11px] font-bold text-slate-700 group-hover:text-emerald-700 truncate max-w-[56px] text-center">
                     {firstName}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -278,7 +281,8 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                 {/* Quick Actions */}
                 <div className="flex items-center gap-1 shrink-0">
                   {b.isToday && onTriggerCelebration && (
-                    <button
+                    <Button
+                      variant="custom"
                       type="button"
                       onClick={() => onTriggerCelebration(b)}
                       className="px-2.5 py-1 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
@@ -291,7 +295,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                       <span className="hidden sm:inline">
                         {t('dashboard:birthdays.celebrateCta', 'Célébrer')}
                       </span>
-                    </button>
+                    </Button>
                   )}
 
                   {whatsappUrl && (

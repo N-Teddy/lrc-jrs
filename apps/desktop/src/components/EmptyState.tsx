@@ -1,4 +1,5 @@
 import type React from 'react';
+import { Button } from './Button';
 
 export interface EmptyStateAction {
   label: string;
@@ -98,25 +99,27 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       {(primaryAction || secondaryAction) && (
         <div className="flex flex-wrap items-center justify-center gap-3">
           {primaryAction && (
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="lg"
               onClick={primaryAction.onClick}
-              className="px-5 py-2.5 rounded-sm bg-primary-container hover:bg-brand-primary-hover active:scale-[0.98] text-white text-xs sm:text-sm font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer"
+              className="text-xs sm:text-sm"
             >
               {primaryAction.icon}
               <span>{primaryAction.label}</span>
-            </button>
+            </Button>
           )}
 
           {secondaryAction && (
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="lg"
               onClick={secondaryAction.onClick}
-              className="px-5 py-2.5 rounded-sm bg-white hover:bg-surface-container-low active:scale-[0.98] text-on-surface-variant hover:text-on-surface text-xs sm:text-sm font-bold transition-all border border-surface-container-highest shadow-2xs flex items-center gap-2 cursor-pointer"
+              className="text-xs sm:text-sm shadow-2xs"
             >
               {secondaryAction.icon}
               <span>{secondaryAction.label}</span>
-            </button>
+            </Button>
           )}
         </div>
       )}

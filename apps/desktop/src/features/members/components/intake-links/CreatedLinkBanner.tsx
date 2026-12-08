@@ -8,6 +8,7 @@ import {
   WhatsappLogo,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import type { CopiedItem } from './intake-links.utils';
 
 interface CreatedLinkBannerProps {
@@ -49,7 +50,8 @@ export const CreatedLinkBanner: React.FC<CreatedLinkBannerProps> = ({
             {link.token}
           </span>
         </div>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={() => onCopyLink(link.token, 'new-link')}
           className="px-3 py-1.5 rounded-md bg-primary-container text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-brand-primary-hover transition-colors"
@@ -65,8 +67,9 @@ export const CreatedLinkBanner: React.FC<CreatedLinkBannerProps> = ({
               <span>{t('members:intakeLinks.copyLink', 'Copy Link')}</span>
             </>
           )}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="custom"
           type="button"
           onClick={() => onCopyCode(link.token, 'new-code')}
           className="px-3 py-1.5 rounded-md bg-white border border-surface-container-highest text-on-surface-variant text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-surface-container-low transition-colors"
@@ -82,16 +85,18 @@ export const CreatedLinkBanner: React.FC<CreatedLinkBannerProps> = ({
               <span>{t('members:intakeLinks.copyCode', 'Copy Code')}</span>
             </>
           )}
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="custom"
           type="button"
           onClick={() => onShareWhatsApp(link)}
           className="px-3 py-1.5 rounded-md bg-whatsapp text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer hover:bg-[#20ba5a] transition-colors"
         >
           <WhatsappLogo size={15} weight="fill" />
           <span>WhatsApp</span>
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="custom"
           type="button"
           onClick={() => onPreview(link.token)}
           className="px-2.5 py-1.5 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-outline hover:text-on-surface text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
@@ -102,7 +107,7 @@ export const CreatedLinkBanner: React.FC<CreatedLinkBannerProps> = ({
         >
           <ArrowSquareOut size={15} />
           <span>{t('members:intakeLinks.preview', 'Preview')}</span>
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -23,6 +23,7 @@ import {
   TableSkeleton,
   UserAvatar,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import { MemberDetailTab } from '../../../constants/enums';
 import {
   formatCameroonPhone,
@@ -280,7 +281,8 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                           <Phone size={13} className="text-outline shrink-0" />
                           <span className="font-bold">{formattedPhone}</span>
                           <div className="flex items-center gap-0.5 ml-0.5">
-                            <button
+                            <Button
+                              variant="custom"
                               type="button"
                               onClick={(e) =>
                                 handleCopyPhone(m.id, m.phoneNumber, e)
@@ -301,7 +303,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                               ) : (
                                 <Copy size={12} />
                               )}
-                            </button>
+                            </Button>
                             {m.isWhatsappVerified && (
                               <a
                                 href={`https://wa.me/${cleanDigits}`}
@@ -335,7 +337,8 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                           <span className="truncate max-w-[170px] hover:text-on-surface transition-colors font-sans">
                             {m.email}
                           </span>
-                          <button
+                          <Button
+                            variant="custom"
                             type="button"
                             onClick={(e) => {
                               if (m.email) {
@@ -358,7 +361,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                             ) : (
                               <Copy size={12} />
                             )}
-                          </button>
+                          </Button>
                         </div>
                       )}
                     </div>
@@ -373,7 +376,8 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                       className={`relative inline-flex items-center justify-end ${openMenuId === m.id ? 'z-30' : ''}`}
                       ref={openMenuId === m.id ? menuRef : undefined}
                     >
-                      <button
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() =>
                           setOpenMenuId(openMenuId === m.id ? null : m.id)
@@ -382,7 +386,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                         title={t('common:actions', 'Actions')}
                       >
                         <DotsThreeVertical size={16} weight="bold" />
-                      </button>
+                      </Button>
 
                       {openMenuId === m.id && (
                         <div
@@ -393,7 +397,8 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                           } w-48 bg-white rounded-xl border border-surface-container-highest shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
                         >
                           {/* View Profile */}
-                          <button
+                          <Button
+                            variant="custom"
                             type="button"
                             onClick={() => {
                               setOpenMenuId(null);
@@ -405,12 +410,13 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                             <span>
                               {t('members:table.viewProfile', 'View Profile')}
                             </span>
-                          </button>
+                          </Button>
 
                           {canWrite && (
                             <>
                               {/* Edit Record */}
-                              <button
+                              <Button
+                                variant="custom"
                                 type="button"
                                 onClick={() => {
                                   setOpenMenuId(null);
@@ -425,10 +431,11 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                                 <span>
                                   {t('members:table.editRecord', 'Edit Member')}
                                 </span>
-                              </button>
+                              </Button>
 
                               {/* Manage Access */}
-                              <button
+                              <Button
+                                variant="custom"
                                 type="button"
                                 onClick={() => {
                                   setOpenMenuId(null);
@@ -443,13 +450,14 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                                     'Manage Access',
                                   )}
                                 </span>
-                              </button>
+                              </Button>
 
                               {/* Deactivate Member */}
                               {isCurrentUserAp && onDeleteMember && (
                                 <>
                                   <div className="my-1 border-t border-surface-container" />
-                                  <button
+                                  <Button
+                                    variant="custom"
                                     type="button"
                                     onClick={() => {
                                       setOpenMenuId(null);
@@ -464,7 +472,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                                         'Deactivate Member',
                                       )}
                                     </span>
-                                  </button>
+                                  </Button>
                                 </>
                               )}
                             </>

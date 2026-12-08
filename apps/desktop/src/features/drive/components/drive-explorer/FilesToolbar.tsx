@@ -6,6 +6,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { ViewModeSwitcher } from '../../../../components';
+import { Button } from '../../../../components/Button';
 import {
   DriveSortBy,
   FileTypeFilter,
@@ -54,13 +55,14 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
           className="w-full h-9 pl-9 pr-8 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface placeholder:text-outline outline-none focus:border-primary-container"
         />
         {searchTerm && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => setSearchTerm('')}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface"
           >
             <X size={14} />
-          </button>
+          </Button>
         )}
       </div>
 
@@ -75,7 +77,8 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
             FileTypeFilter.Sheet,
             FileTypeFilter.Image,
           ].map((type) => (
-            <button
+            <Button
+              variant="custom"
               key={type}
               type="button"
               onClick={() => setFileTypeFilter(type)}
@@ -86,7 +89,7 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
               }`}
             >
               {type}
-            </button>
+            </Button>
           ))}
         </div>
 

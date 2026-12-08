@@ -8,6 +8,7 @@ import {
   type SelectOption,
   ViewModeSwitcher,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import {
   DirectionFilter,
   TableGridViewMode,
@@ -89,16 +90,17 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
 
           {/* Initiate Transfer Button (When write access exists) */}
           {canWrite && (
-            <button
+            <Button
+              variant="primary"
+              size="md"
               type="button"
               onClick={onOpenTransferModal}
-              className="h-10 flex items-center gap-2 px-4 bg-primary-container hover:bg-brand-primary-hover text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer"
             >
               <ArrowsLeftRight size={18} weight="bold" />
               <span>
                 {t('transfers:initiateTransfer', 'Initiate Transfer')}
               </span>
-            </button>
+            </Button>
           )}
         </>
       }

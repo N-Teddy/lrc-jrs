@@ -1,6 +1,7 @@
 import { useTranslation } from '@jrs/client-core';
 import { CalendarBlank, X } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../Button';
 
 export interface PickerTriggerProps {
   inputId?: string;
@@ -60,7 +61,8 @@ export const PickerTrigger: React.FC<PickerTriggerProps> = ({
       </span>
       <div className="flex items-center gap-1.5 text-outline shrink-0">
         {hasValue && !disabled && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={(e) => {
               e.stopPropagation();
@@ -70,7 +72,7 @@ export const PickerTrigger: React.FC<PickerTriggerProps> = ({
             title={t('common:clear')}
           >
             <X size={12} />
-          </button>
+          </Button>
         )}
         {icon ?? (
           <CalendarBlank

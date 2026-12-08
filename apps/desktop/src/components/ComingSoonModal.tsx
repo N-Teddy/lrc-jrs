@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import { RocketLaunch, Sparkle, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { AppModal } from './AppModal';
+import { Button } from './Button';
 
 export interface ComingSoonModalProps {
   isOpen: boolean;
@@ -31,14 +32,16 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
     >
       {/* Top Decorative Header */}
       <div className="relative px-6 pt-7 pb-5 bg-gradient-to-b from-surface-container-low via-[#fff5f2] to-white border-b border-surface-container flex flex-col items-center text-center">
-        <button
+        <Button
+          variant="outline"
+          size="md"
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/80 hover:bg-white border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-all cursor-pointer shadow-2xs"
+          className="absolute top-4 right-4 bg-white/80 text-outline hover:text-on-surface"
           aria-label={t('common:close')}
         >
           <X size={15} weight="bold" />
-        </button>
+        </Button>
 
         {/* Glowing Icon Badge */}
         <div className="relative mb-3">
@@ -92,13 +95,9 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
         </div>
 
         <div className="pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full h-10 rounded-sm bg-primary-container hover:bg-brand-primary-hover active:scale-[0.99] text-white text-xs font-bold shadow-xs transition-all cursor-pointer flex items-center justify-center"
-          >
+          <Button variant="primary" onClick={onClose} className="w-full">
             {t('common:close', 'Got It')}
-          </button>
+          </Button>
         </div>
       </div>
     </AppModal>

@@ -16,6 +16,7 @@ import {
   type SelectOption,
   ViewModeSwitcher,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import { ViewMode } from '../../../constants/enums/view-mode';
 
 interface ActivityFilterToolbarProps {
@@ -141,14 +142,15 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
 
           {/* Planifier une activité / Create Activity Button (Only when write access exists) */}
           {canWrite && (
-            <button
+            <Button
+              variant="primary"
+              size="md"
               type="button"
               onClick={onOpenCreateModal}
-              className="h-10 flex items-center gap-2 px-4 bg-primary-container hover:bg-brand-primary-hover text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all cursor-pointer"
             >
               <Calendar size={18} weight="bold" />
               <span>{t('activities:createActivity')}</span>
-            </button>
+            </Button>
           )}
         </>
       }
@@ -190,14 +192,15 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
 
       {/* Clear Filters Button */}
       {hasActiveFilters && (
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onClearFilters}
           className="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container rounded-md border border-surface-container-highest text-outline hover:text-primary-container text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           <ArrowCounterClockwise size={14} weight="bold" />
           <span>{t('activities:filters.clear')}</span>
-        </button>
+        </Button>
       )}
     </FilterToolbar>
   );

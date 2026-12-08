@@ -1,6 +1,7 @@
 import { CircleNotch, CloudArrowUp, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { CustomSelect } from '../../../../components';
+import { Button } from '../../../../components/Button';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
 
 interface UploadFilesModalProps {
@@ -48,13 +49,14 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   </p>
                 </div>
               </div>
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => setIsUploadModalOpen(false)}
                 className="w-7 h-7 rounded-md bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
               >
                 <X size={14} />
-              </button>
+              </Button>
             </div>
 
             <form
@@ -139,7 +141,8 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                         <span className="truncate font-medium text-on-surface">
                           {file.name}
                         </span>
-                        <button
+                        <Button
+                          variant="custom"
                           type="button"
                           onClick={() =>
                             setUploadFiles((prev) =>
@@ -149,7 +152,7 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                           className="text-outline hover:text-error ml-2"
                         >
                           <X size={13} />
-                        </button>
+                        </Button>
                       </div>
                     ))}
                   </div>
@@ -181,17 +184,19 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container">
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => setIsUploadModalOpen(false)}
                   className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
                 >
                   {t('common:cancel', 'Cancel')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
                   type="submit"
                   disabled={isUploading || uploadFiles.length === 0}
-                  className="px-5 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 cursor-pointer flex items-center gap-1.5"
                 >
                   {isUploading ? (
                     <CircleNotch size={14} className="animate-spin" />
@@ -199,7 +204,7 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                     <CloudArrowUp size={15} weight="bold" />
                   )}
                   <span>{t('drive:uploadNow', 'Upload Now')}</span>
-                </button>
+                </Button>
               </div>
             </form>
           </div>
