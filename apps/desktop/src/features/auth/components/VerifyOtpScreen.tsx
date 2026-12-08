@@ -103,7 +103,7 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
           </div>
 
           {/* Masked Channel Destination Banner */}
-          <div className="rounded-md bg-surface-container-low p-3.5 flex items-center justify-between border border-surface-container-highest">
+          <div className="rounded-md bg-surface-container-low p-3.5 flex items-center justify-between border border-surface-container-highest transition-colors hover:bg-surface-container">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-secondary-container text-secondary flex items-center justify-center shrink-0">
                 {identifier.includes('@') ? (
@@ -128,7 +128,7 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
               type="button"
               onClick={onBackToChangeContact}
               title={t('auth:verifyOtp.changeContact')}
-              className="p-1.5 rounded-lg text-outline hover:text-primary hover:bg-surface-container transition"
+              className="p-1.5 rounded-sm text-outline hover:text-primary hover:bg-surface-container-high transition"
             >
               <PencilSimple size={18} weight="bold" />
             </Button>
@@ -137,7 +137,7 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
           {/* Expiration Countdown Widget */}
           <div className="flex items-center justify-center">
             <div
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-sm text-xs font-semibold transition ${
                 isTimerExpired
                   ? 'bg-error-container text-on-error-container'
                   : secondsRemaining < 120
@@ -214,14 +214,14 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
                     disabled={isLockedOut || isTimerExpired || isVerifyPending}
                     onChange={(e) => handleCellChange(i, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(i, e)}
-                    className="w-12 h-14 sm:w-14 sm:h-16 text-center text-2xl font-bold text-on-surface bg-surface-container-low rounded-xl transition outline-none focus:bg-white focus:ring-2 focus:ring-primary-container border border-surface-container-highest shadow-xs disabled:cursor-not-allowed disabled:bg-surface-muted"
+                    className="w-12 h-14 sm:w-14 sm:h-16 text-center text-2xl font-bold text-on-surface bg-surface-container-low rounded-sm transition outline-none focus:bg-white focus:ring-2 focus:ring-primary-container border border-surface-container-highest shadow-xs disabled:cursor-not-allowed disabled:bg-surface-muted"
                   />
                 ))}
               </div>
 
               {/* Lockout Overlay */}
               {isLockedOut && (
-                <div className="absolute inset-0 bg-surface-container-highest/80 rounded-xl flex items-center justify-center z-10 backdrop-blur-[1px]">
+                <div className="absolute inset-0 bg-surface-container-highest/80 rounded-sm flex items-center justify-center z-10 backdrop-blur-[1px]">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white text-on-error-container rounded-full shadow-sm text-xs font-bold border border-error-container">
                     <Lock size={14} weight="bold" />
                     <span>{t('auth:verifyOtp.inputLocked')}</span>
