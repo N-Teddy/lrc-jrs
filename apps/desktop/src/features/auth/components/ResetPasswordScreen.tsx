@@ -72,41 +72,45 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
           </div>
 
           {/* Header */}
-          <div className="flex flex-col items-center text-center gap-2">
-            <div className="w-16 h-16 rounded-xl bg-surface-container-low text-primary-container flex items-center justify-center shadow-xs">
-              <Key size={32} weight="fill" />
+          {!isSuccess && (
+            <div className="flex flex-col items-center text-center gap-2">
+              <div className="w-16 h-16 rounded-xl bg-surface-container-low text-primary-container flex items-center justify-center shadow-xs">
+                <Key size={32} weight="fill" />
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">
+                {t('auth:resetPassword.title')}
+              </h1>
+              <p className="text-sm text-on-surface-variant max-w-md">
+                <Trans
+                  i18nKey="auth:resetPassword.subtitle"
+                  values={{ identifier }}
+                  components={{ 1: <strong className="text-on-surface" /> }}
+                />
+              </p>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-on-surface">
-              {t('auth:resetPassword.title')}
-            </h1>
-            <p className="text-sm text-on-surface-variant max-w-md">
-              <Trans
-                i18nKey="auth:resetPassword.subtitle"
-                values={{ identifier }}
-                components={{ 1: <strong className="text-on-surface" /> }}
-              />
-            </p>
-          </div>
+          )}
 
           {/* Expiration Countdown Widget */}
-          <div className="flex items-center justify-center -mt-2">
-            <div
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-semibold transition ${
-                isTimerExpired
-                  ? 'bg-error-container text-on-error-container'
-                  : 'bg-surface-container-low text-on-surface-variant'
-              }`}
-            >
-              <Clock size={14} weight="bold" />
-              <span>
-                {isTimerExpired
-                  ? t('auth:resetPassword.tokenExpired')
-                  : t('auth:resetPassword.timeRemaining', {
-                      time: formattedTime,
-                    })}
-              </span>
+          {!isSuccess && (
+            <div className="flex items-center justify-center -mt-2">
+              <div
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-semibold transition ${
+                  isTimerExpired
+                    ? 'bg-error-container text-on-error-container'
+                    : 'bg-surface-container-low text-on-surface-variant'
+                }`}
+              >
+                <Clock size={14} weight="bold" />
+                <span>
+                  {isTimerExpired
+                    ? t('auth:resetPassword.tokenExpired')
+                    : t('auth:resetPassword.timeRemaining', {
+                        time: formattedTime,
+                      })}
+                </span>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Expired Token Notice */}
           {isTimerExpired && (

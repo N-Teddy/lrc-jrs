@@ -174,7 +174,7 @@
       "restartFlow": "Recommencer la vérification",
       "successTitle": "Mot de passe réinitialisé avec succès !",
       "successDesc": "Vos identifiants ont été mis à jour en toute sécurité. Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.",
-      "signInHub": "Se connecter au centre de communauté",
+      "signInHub": "Se connecter",
       "newPasswordLabel": "Nouveau mot de passe",
       "newPasswordPlaceholder": "Minimum 8 caractères",
       "confirmPasswordLabel": "Confirmer le nouveau mot de passe",
