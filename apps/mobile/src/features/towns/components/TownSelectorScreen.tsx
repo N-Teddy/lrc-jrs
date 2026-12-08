@@ -1,14 +1,26 @@
 import { useTranslation } from '@jrs/client-core';
 import type { IAuthUser, ITown } from '@jrs/shared';
-import { ArrowRight, Globe, MapPin, SignOut } from 'phosphor-react-native';
-import React from 'react';
+import {
+  ArrowRight,
+  CaretLeft,
+  CaretRight,
+  Check,
+  Globe,
+  MapPin,
+  SignOut,
+  UsersThree,
+} from 'phosphor-react-native';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   ActivityIndicator,
-  ScrollView,
+  FlatList,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   StatusBar,
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,12 +33,87 @@ interface TownSelectorScreenProps {
   onTownSelected: (town: ITown) => void;
 }
 
+const RADIUS_SM = 8;
+const CAROUSEL_GAP = 12;
+
+interface TownStatCardProps {
+  town: ITown;
+  width: number;
+  isSelected: boolean;
+  isFrench: boolean;
+  onSelect: (town: ITown) => void;
+}
+
+const TownStatCard = React.memo(
+  ({ town, width, isSelected, isFrench, onSelect }: TownStatCardProps) => (
+    <TouchableOpacity
+      style={[styles.townCard, { width }, isSelected && styles.townCardActive]}
+      onPress={() => onSelect(town)}
+      activeOpacity={0.82}
+      accessibilityRole="button"
+      accessibilityLabel={`${town.name}, ${town.activePcCount} ${
+        isFrench ? 'PC actifs' : 'active PCs'
+      }`}
+      accessibilityState={{ selected: isSelected }}
+    >
+      <View style={styles.townCardTopRow}>
+        <View style={[styles.townIcon, isSelected && styles.townIconActive]}>
+          <MapPin
+            size={20}
+            weight={isSelected ? 'fill' : 'bold'}
+            color={isSelected ? colors.onPrimary : colors.primary}
+          />
+        </View>
+        <View style={styles.townIdentity}>
+          <Text style={styles.townName} numberOfLines={1}>
+            {town.name}
+          </Text>
+          <Text style={styles.townCode}>{town.code}</Text>
+        </View>
+        {isSelected && (
+          <View style={styles.selectedBadge}>
+            <Check size={14} color={colors.onPrimary} weight="bold" />
+            <Text style={styles.selectedBadgeText}>
+              {isFrench ? 'Choisie' : 'Selected'}
+            </Text>
+          </View>
+        )}
+      </View>
+
+      <View style={styles.statRow}>
+        <View style={styles.statIcon}>
+          <UsersThree size={18} color={colors.secondary} weight="bold" />
+        </View>
+        <View style={styles.statCopy}>
+          <Text style={styles.statValue}>{town.activePcCount}</Text>
+          <Text style={styles.statLabel}>
+            {isFrench ? 'PC actifs' : 'Active PCs'}
+          </Text>
+        </View>
+        <Text style={styles.cardActionLabel} numberOfLines={1}>
+          {isSelected
+            ? isFrench
+              ? 'Pr\u00eate \u00e0 entrer'
+              : 'Ready to enter'
+            : isFrench
+              ? 'Voir la ville'
+              : 'View town'}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  ),
+);
+
+TownStatCard.displayName = 'TownStatCard';
+
 export const TownSelectorScreen: React.FC<TownSelectorScreenProps> = ({
   user,
   onTownSelected,
 }) => {
   const { i18n } = useTranslation();
   const isFrench = i18n.language?.startsWith('fr');
+  const { width: screenWidth } = useWindowDimensions();
+  const carouselRef = useRef<FlatList<ITown>>(null);
 
   const {
     signOut,
@@ -36,6 +123,26 @@ export const TownSelectorScreen: React.FC<TownSelectorScreenProps> = ({
     handleSelectTown,
     handleConfirmAndEnter,
   } = useTownSelector({ user, onTownSelected });
+
+  const townCardWidth = Math.min(Math.max(screenWidth - 72, 232), 292);
+  const selectedTownIndex = useMemo(
+    () =>
+      Math.max(
+        availableTowns.findIndex((town) => town.id === selectedTown?.id),
+        0,
+      ),
+    [availableTowns, selectedTown?.id],
+  );
+
+  useEffect(() => {
+    if (!selectedTown || availableTowns.length < 2) return;
+
+    carouselRef.current?.scrollToIndex({
+      index: selectedTownIndex,
+      animated: true,
+      viewPosition: 0,
+    });
+  }, [availableTowns.length, selectedTown, selectedTownIndex]);
 
   const toggleLanguage = () => {
     const nextLang = isFrench ? 'en' : 'fr';
@@ -51,9 +158,43 @@ export const TownSelectorScreen: React.FC<TownSelectorScreenProps> = ({
     }
   };
 
+  const selectTownAtIndex = useCallback(
+    (index: number) => {
+      const town = availableTowns[index];
+      if (!town) return;
+      handleSelectTown(town);
+    },
+    [availableTowns, handleSelectTown],
+  );
+
+  const handleCarouselScrollEnd = (
+    event: NativeSyntheticEvent<NativeScrollEvent>,
+  ) => {
+    const nextIndex = Math.max(
+      0,
+      Math.round(
+        event.nativeEvent.contentOffset.x / (townCardWidth + CAROUSEL_GAP),
+      ),
+    );
+    selectTownAtIndex(Math.min(nextIndex, availableTowns.length - 1));
+  };
+
+  const renderTownCard = useCallback(
+    ({ item: town }: { item: ITown }) => (
+      <TownStatCard
+        town={town}
+        width={townCardWidth}
+        isSelected={selectedTown?.id === town.id}
+        isFrench={isFrench}
+        onSelect={handleSelectTown}
+      />
+    ),
+    [handleSelectTown, isFrench, selectedTown?.id, townCardWidth],
+  );
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FAF8F5" />
+      <StatusBar barStyle="dark-content" />
 
       {/* Minimal Top Header */}
       <View style={styles.header}>
@@ -81,6 +222,10 @@ export const TownSelectorScreen: React.FC<TownSelectorScreenProps> = ({
             style={styles.headerBtn}
             onPress={toggleLanguage}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={
+              isFrench ? 'Passer en anglais' : 'Switch to French'
+            }
           >
             <Globe size={16} color={colors.textSecondary} weight="bold" />
             <Text style={styles.headerBtnText}>{isFrench ? 'FR' : 'EN'}</Text>
@@ -90,6 +235,8 @@ export const TownSelectorScreen: React.FC<TownSelectorScreenProps> = ({
             style={[styles.headerBtn, styles.signOutBtn]}
             onPress={() => signOut()}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={isFrench ? 'Se d\u00e9connecter' : 'Sign out'}
           >
             <SignOut size={16} color={colors.error} weight="bold" />
           </TouchableOpacity>
@@ -108,36 +255,87 @@ export const TownSelectorScreen: React.FC<TownSelectorScreenProps> = ({
         </Text>
       </View>
 
-      {/* Quick Town Pills */}
-      <View style={styles.pillsWrapper}>
-        <ScrollView
+      {/* Town Stats Carousel */}
+      <View style={styles.carouselSection}>
+        <View style={styles.carouselHeader}>
+          <View>
+            <Text style={styles.carouselEyebrow}>
+              {isFrench ? 'VILLES DISPONIBLES' : 'AVAILABLE TOWNS'}
+            </Text>
+            <Text style={styles.carouselHint}>
+              {isFrench
+                ? 'Balayez pour parcourir les villes'
+                : 'Swipe to browse regional hubs'}
+            </Text>
+          </View>
+
+          <View style={styles.carouselControls}>
+            <Text style={styles.carouselCount}>
+              {availableTowns.length > 0 ? selectedTownIndex + 1 : 0}/
+              {availableTowns.length}
+            </Text>
+            <TouchableOpacity
+              style={[
+                styles.carouselButton,
+                selectedTownIndex === 0 && styles.carouselButtonDisabled,
+              ]}
+              onPress={() => selectTownAtIndex(selectedTownIndex - 1)}
+              disabled={selectedTownIndex === 0}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={
+                isFrench ? 'Ville pr\u00e9c\u00e9dente' : 'Previous town'
+              }
+              accessibilityState={{ disabled: selectedTownIndex === 0 }}
+            >
+              <CaretLeft size={17} color={colors.text} weight="bold" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.carouselButton,
+                selectedTownIndex >= availableTowns.length - 1 &&
+                  styles.carouselButtonDisabled,
+              ]}
+              onPress={() => selectTownAtIndex(selectedTownIndex + 1)}
+              disabled={selectedTownIndex >= availableTowns.length - 1}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={isFrench ? 'Ville suivante' : 'Next town'}
+              accessibilityState={{
+                disabled: selectedTownIndex >= availableTowns.length - 1,
+              }}
+            >
+              <CaretRight size={17} color={colors.text} weight="bold" />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <FlatList
+          ref={carouselRef}
+          data={availableTowns}
           horizontal
+          keyExtractor={(town) => town.id}
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.pillsScroll}
-        >
-          {availableTowns.map((town) => {
-            const isSelected = selectedTown?.id === town.id;
-            return (
-              <TouchableOpacity
-                key={town.id}
-                style={[styles.pill, isSelected && styles.pillActive]}
-                onPress={() => handleTownPress(town)}
-                activeOpacity={0.8}
-              >
-                <MapPin
-                  size={14}
-                  weight={isSelected ? 'fill' : 'bold'}
-                  color={isSelected ? '#FFFFFF' : colors.primary}
-                />
-                <Text
-                  style={[styles.pillText, isSelected && styles.pillTextActive]}
-                >
-                  {town.name}
-                </Text>
-              </TouchableOpacity>
-            );
+          snapToInterval={townCardWidth + CAROUSEL_GAP}
+          snapToAlignment="start"
+          decelerationRate="fast"
+          disableIntervalMomentum
+          onMomentumScrollEnd={handleCarouselScrollEnd}
+          contentContainerStyle={styles.carouselContent}
+          ItemSeparatorComponent={() => <View style={styles.carouselGap} />}
+          getItemLayout={(_, index) => ({
+            length: townCardWidth + CAROUSEL_GAP,
+            offset: (townCardWidth + CAROUSEL_GAP) * index,
+            index,
           })}
-        </ScrollView>
+          onScrollToIndexFailed={({ index }) => {
+            carouselRef.current?.scrollToOffset({
+              offset: index * (townCardWidth + CAROUSEL_GAP),
+              animated: true,
+            });
+          }}
+          renderItem={renderTownCard}
+        />
       </View>
 
       {/* Map View */}
@@ -159,6 +357,15 @@ export const TownSelectorScreen: React.FC<TownSelectorScreenProps> = ({
           onPress={() => handleConfirmAndEnter()}
           disabled={!selectedTown || isEntering}
           activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel={
+            selectedTown
+              ? `${isFrench ? 'Entrer \u00e0' : 'Enter'} ${selectedTown.name}`
+              : isFrench
+                ? 'S\u00e9lectionnez une ville'
+                : 'Select a town'
+          }
+          accessibilityState={{ disabled: !selectedTown || isEntering }}
         >
           {isEntering ? (
             <ActivityIndicator color="#FFFFFF" size="small" />
@@ -201,7 +408,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: RADIUS_SM,
     backgroundColor: colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
@@ -234,9 +441,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: colors.cardBorder,
-    borderRadius: 20,
+    borderRadius: RADIUS_SM,
+    minHeight: 44,
+    minWidth: 44,
+    justifyContent: 'center',
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 8,
   },
   headerBtnText: {
     fontSize: 11,
@@ -263,40 +473,160 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginTop: 2,
   },
-  pillsWrapper: {
-    paddingVertical: 8,
+  carouselSection: {
+    paddingTop: 12,
+    paddingBottom: 6,
   },
-  pillsScroll: {
-    paddingHorizontal: 18,
-    gap: 8,
-  },
-  pill: {
+  carouselHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FFFFFF',
+    justifyContent: 'space-between',
+    paddingHorizontal: 18,
+    marginBottom: 10,
+  },
+  carouselEyebrow: {
+    color: colors.primary,
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 0.9,
+  },
+  carouselHint: {
+    color: colors.textMuted,
+    fontSize: 11,
+    marginTop: 2,
+  },
+  carouselControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  carouselCount: {
+    color: colors.textSecondary,
+    fontSize: 11,
+    fontWeight: '800',
+    marginRight: 2,
+  },
+  carouselButton: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.cardBorder,
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 3,
-    elevation: 1,
+    borderRadius: RADIUS_SM,
   },
-  pillActive: {
+  carouselButtonDisabled: {
+    opacity: 0.35,
+  },
+  carouselContent: {
+    paddingHorizontal: 18,
+  },
+  carouselGap: {
+    width: CAROUSEL_GAP,
+  },
+  townCard: {
+    minHeight: 126,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
+    borderRadius: RADIUS_SM,
+    padding: 14,
+    justifyContent: 'space-between',
+  },
+  townCardActive: {
+    borderColor: colors.primary,
+    borderWidth: 2,
+    backgroundColor: colors.primaryLight,
+  },
+  townCardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minWidth: 0,
+  },
+  townIcon: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: RADIUS_SM,
+    backgroundColor: colors.primaryLight,
+    borderWidth: 1,
+    borderColor: colors.primaryBorder,
+  },
+  townIconActive: {
     backgroundColor: colors.primary,
-    borderColor: colors.primaryPressed,
+    borderColor: colors.primary,
   },
-  pillText: {
-    fontSize: 13,
-    fontWeight: '700',
+  townIdentity: {
+    flex: 1,
+    minWidth: 0,
+    marginLeft: 10,
+  },
+  townName: {
+    fontSize: 16,
+    fontWeight: '900',
     color: colors.text,
   },
-  pillTextActive: {
-    color: '#FFFFFF',
+  townCode: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: colors.textMuted,
+    letterSpacing: 0.8,
+    marginTop: 2,
+  },
+  selectedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 7,
+    minHeight: 28,
+    borderRadius: RADIUS_SM,
+    backgroundColor: colors.primary,
+  },
+  selectedBadgeText: {
+    color: colors.onPrimary,
+    fontSize: 9,
+    fontWeight: '900',
+  },
+  statRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+  },
+  statIcon: {
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: RADIUS_SM,
+    backgroundColor: colors.successLight,
+  },
+  statCopy: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 5,
+    marginLeft: 8,
+  },
+  statValue: {
+    color: colors.text,
+    fontSize: 18,
+    fontWeight: '900',
+  },
+  statLabel: {
+    color: colors.textSecondary,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  cardActionLabel: {
+    flexShrink: 1,
+    color: colors.primary,
+    fontSize: 10,
+    fontWeight: '900',
+    marginLeft: 'auto',
   },
   mapContainer: {
     flex: 1,
@@ -311,7 +641,7 @@ const styles = StyleSheet.create({
   },
   enterButton: {
     backgroundColor: colors.primary,
-    borderRadius: 16,
+    borderRadius: RADIUS_SM,
     paddingVertical: 15,
     paddingHorizontal: 20,
     flexDirection: 'row',
