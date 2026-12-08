@@ -17,6 +17,7 @@ import type React from 'react';
 import appLogo from '../../../assets/app-logo.jpg';
 import fellowshipHero from '../../../assets/fellowship-hero.jpg';
 import { Button } from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { desktopConfig } from '../../../config';
 import { APP_VERSION } from '../../../constants/version';
@@ -163,7 +164,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       <At size={18} weight="bold" />
                     )}
                   </div>
-                  <input
+                  <Input
+                    variant="default"
+                    size="lg"
                     id="identifier"
                     type="text"
                     required
@@ -171,7 +174,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     placeholder={t('auth:login.identifierPlaceholder')}
-                    className="w-full h-11 rounded-md border border-surface-container-highest bg-surface-container-low pl-10 pr-3.5 text-xs text-on-surface placeholder-outline transition focus:bg-white focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/15"
+                    className="pl-10 pr-3.5 placeholder-outline"
                   />
                 </div>
                 <p className="mt-1 text-[11px] text-outline">
@@ -202,7 +205,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-outline">
                     <Lock size={18} weight="bold" />
                   </div>
-                  <input
+                  <Input
+                    variant="default"
+                    size="lg"
                     id="password"
                     type={showPassword ? 'text' : 'password'}
                     required
@@ -210,7 +215,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={t('auth:login.passwordPlaceholder')}
-                    className="w-full h-11 rounded-md border border-surface-container-highest bg-surface-container-low pl-10 pr-11 text-xs text-on-surface placeholder-outline transition focus:bg-white focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/15"
+                    className="pl-10 pr-11 placeholder-outline"
                   />
                   <Button
                     variant="custom"

@@ -17,6 +17,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { useVerifyOtp } from '../hooks/use-verify-otp';
 
@@ -199,7 +200,8 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
                 onPaste={handlePaste}
               >
                 {digits.map((digit, i) => (
-                  <input
+                  <Input
+                    variant="custom"
                     key={i}
                     ref={(el) => {
                       inputRefs.current[i] = el;

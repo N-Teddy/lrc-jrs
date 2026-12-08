@@ -2,6 +2,7 @@ import { CircleNotch, FolderPlus, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { CustomSelect } from '../../../../components';
 import { Button } from '../../../../components/Button';
+import { Input } from '../../../../components/Input';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
 
 interface FolderModalProps {
@@ -86,7 +87,9 @@ export const FolderModal: React.FC<FolderModalProps> = ({ explorer }) => {
                 >
                   {t('drive:folderName', 'Folder Name')}
                 </label>
-                <input
+                <Input
+                  variant="default"
+                  size="sm"
                   id="folder-name-input"
                   type="text"
                   value={folderNameInput}
@@ -95,7 +98,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({ explorer }) => {
                     'drive:folderNamePlaceholder',
                     'e.g. 2026 Retreats',
                   )}
-                  className="h-9 px-3 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface outline-none focus:border-primary-container"
+                  className="bg-surface-container-low"
                 />
               </div>
 

@@ -10,6 +10,7 @@ import {
 } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
+import { Textarea } from '../../../components/Textarea';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
 interface InitiateTransferModalProps {
@@ -247,7 +248,8 @@ export const InitiateTransferModal: React.FC<InitiateTransferModalProps> = ({
               {t('transfers:modal.optional', '(Optional)')}
             </span>
           </label>
-          <textarea
+          <Textarea
+            variant="default"
             id="initiate-transfer-reason"
             value={transferReason}
             onChange={(e) => setTransferReason(e.target.value)}
@@ -256,7 +258,7 @@ export const InitiateTransferModal: React.FC<InitiateTransferModalProps> = ({
               'e.g. Relocated to Douala for university studies or career transition...',
             )}
             rows={3}
-            className="w-full p-3 rounded-md bg-surface-container-low/40 border border-surface-container-highest text-xs text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:bg-white transition-all shadow-2xs resize-none"
+            className="bg-surface-container-low/40"
           />
         </div>
 

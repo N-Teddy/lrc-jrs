@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { useForgotPassword } from '../hooks/use-forgot-password';
 
@@ -116,14 +117,16 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
                     <At size={20} weight="bold" />
                   )}
                 </div>
-                <input
+                <Input
+                  variant="default"
+                  size="lg"
                   id="reset-identifier"
                   type="text"
                   autoComplete="username"
                   value={identifier}
                   onChange={(e) => handleIdentifierChange(e.target.value)}
                   placeholder={t('auth:forgotPassword.identifierPlaceholder')}
-                  className="w-full h-12 pl-11 pr-4 bg-surface-container-low text-on-surface placeholder-outline rounded-xl text-sm transition-all outline-none focus:bg-white focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container border border-surface-container-highest"
+                  className="pl-11 pr-4 placeholder-outline"
                 />
               </div>
               <p className="text-xs text-outline">

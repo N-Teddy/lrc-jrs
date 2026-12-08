@@ -9,6 +9,7 @@ import {
 } from '../../../components';
 import { Button } from '../../../components/Button';
 import { DatePicker, MonthYearPicker } from '../../../components/date-picker';
+import { Input } from '../../../components/Input';
 import { colors } from '../../../constants/colors';
 import { formatCameroonPhoneInput } from '../../../shared/formatting';
 import { calculateAge, getAgeCategory } from '../utils/member-ui.utils';
@@ -151,13 +152,15 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               <span className="text-primary-container">*</span>
             </label>
           </div>
-          <input
+          <Input
+            variant="default"
+            size="md"
             id="member-fullName"
             type="text"
             required
             value={formData.fullName}
             onChange={(e) => onChange('fullName', e.target.value)}
-            className="h-10 w-full bg-surface-container-low focus:bg-white text-xs text-on-surface px-3.5 rounded-md border border-surface-container-highest focus:border-primary-container outline-none transition-all"
+            className="h-10 bg-surface-container-low px-3.5"
             placeholder={t(
               'members:modal.fullNamePlaceholder',
               "e.g. Samuel Eto'o Junior",
@@ -288,7 +291,8 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
                 +237
               </span>
             </div>
-            <input
+            <Input
+              variant="custom"
               id="member-phone"
               type="tel"
               required
@@ -298,7 +302,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
                 onChange('phoneDigits', formatted);
               }}
               placeholder={t('members:form.phonePlaceholder', '6xx xx xx xx')}
-              className="flex-1 h-full px-3 text-xs text-on-surface outline-none bg-transparent"
+              className="flex-1 h-full"
             />
           </div>
         </div>
@@ -315,7 +319,9 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               )}
             </label>
           </div>
-          <input
+          <Input
+            variant="default"
+            size="md"
             id="member-email"
             type="email"
             value={formData.email}
@@ -324,7 +330,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               'members:modal.emailPlaceholder',
               'member@example.com',
             )}
-            className="h-10 w-full bg-surface-container-low focus:bg-white text-xs text-on-surface px-3.5 rounded-md border border-surface-container-highest focus:border-primary-container outline-none transition-all"
+            className="h-10 bg-surface-container-low px-3.5"
           />
         </div>
       </div>

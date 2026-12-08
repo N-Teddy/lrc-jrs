@@ -27,6 +27,7 @@ import {
 } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import { calculateAge } from '../../members/utils/member-ui.utils';
 
@@ -387,7 +388,8 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
               size={15}
               className="absolute left-3 text-outline pointer-events-none"
             />
-            <input
+            <Input
+              variant="custom"
               type="text"
               value={candidateSearch}
               onChange={(e) => setCandidateSearch(e.target.value)}

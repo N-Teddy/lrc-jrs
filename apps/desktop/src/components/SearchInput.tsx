@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import { MagnifyingGlass, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from './Button';
+import { Input } from './Input';
 
 export interface SearchInputProps {
   value: string;
@@ -43,7 +44,8 @@ export const SearchInput: React.FC<SearchInputProps> = ({
           className="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline"
           weight="bold"
         />
-        <input
+        <Input
+          variant="custom"
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -74,7 +76,8 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         className="text-outline shrink-0"
         weight="bold"
       />
-      <input
+      <Input
+        variant="custom"
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}

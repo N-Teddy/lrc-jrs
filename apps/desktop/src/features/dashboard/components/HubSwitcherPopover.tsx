@@ -12,6 +12,7 @@ import {
 import type React from 'react';
 import { useEffect, useRef } from 'react';
 import { Button } from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import { useHubSwitcher } from '../hooks/use-hub-switcher';
 
 interface HubSwitcherPopoverProps {
@@ -121,13 +122,15 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
               className="absolute left-3 text-outline"
               weight="bold"
             />
-            <input
+            <Input
+              variant="default"
+              size="md"
               ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('dashboard:hubSwitcher.searchPlaceholder')}
-              className="w-full pl-9 pr-8 py-2 bg-surface-container-low border border-surface-container-highest rounded-md text-xs text-on-surface placeholder:text-outline outline-none transition focus:bg-white focus:border-primary-container focus:ring-2 focus:ring-primary-container/15"
+              className="pl-9 pr-8"
             />
             {searchQuery && (
               <Button
