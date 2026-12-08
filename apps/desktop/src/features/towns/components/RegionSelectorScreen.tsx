@@ -17,6 +17,7 @@ import {
   CAMEROON_TOWNS_CONFIG,
 } from '../config/cameroon-map.config';
 import { useRegionSelector } from '../hooks/use-region-selector';
+import { RegionStatsCarousel } from './RegionStatsCarousel';
 
 interface RegionSelectorScreenProps {
   user: IAuthUser;
@@ -117,6 +118,13 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
           <span>{t('common:signOut')}</span>
         </Button>
       </div>
+
+      {/* Left Side Regional Stats Carousel */}
+      <RegionStatsCarousel
+        isoToTowns={isoToTowns}
+        selectedIso={selectedIso}
+        isFrench={isFrench}
+      />
 
       {/* Main Expansive Center Map Canvas */}
       <div className="relative flex h-full w-full flex-1 items-center justify-center p-4 sm:p-6 lg:p-8">
