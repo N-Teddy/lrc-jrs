@@ -1,7 +1,7 @@
 import {
   type IDriveFileVaultItem,
   type IDriveFolderOption,
-  useActivitiesQuery,
+  useAllActivitiesQuery,
   useAuth,
   useDriveFilesQuery,
   useDriveFoldersQuery,
@@ -65,8 +65,7 @@ export function useDriveExplorerData() {
     refetch: refetchDriveFiles,
   } = useDriveFilesQuery();
 
-  const { data: activitiesResponse } = useActivitiesQuery({
-    limit: 150,
+  const { data: activitiesResponse } = useAllActivitiesQuery({
     townId: activeTown?.id,
   });
 

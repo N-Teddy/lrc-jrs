@@ -21,6 +21,41 @@ export function useActivitiesQuery(query?: IActivityQueryDto) {
   });
 }
 
+/**
+ * Hook to query ALL activities matching filters by paging through results.
+ * Use for vault/report lookups that need the complete list; the server
+ * caps `limit` at 100 per request.
+ */
+export function useAllActivitiesQuery(
+  query?: Omit<IActivityQueryDto, 'page' | 'limit'>,
+) {
+  const http = useHttp();
+  return useQuery({
+    queryKey: queryKeys.activities.list({ ...query, all: true }),
+    queryFn: async () => {
+      const fetchPage = (page: number) =>
+        http.get<IPaginatedActivitiesResponse>('/activities', {
+          params: { ...query, page, limit: 100 } as Record<string, any>,
+        });
+      const first = await fetchPage(1);
+      if (first.totalPages <= 1) return first;
+      const rest = await Promise.all(
+        Array.from({ length: first.totalPages - 1 }, (_, i) =>
+          fetchPage(i + 2),
+        ),
+      );
+      const items = [first, ...rest].flatMap((r) => r.items);
+      return {
+        items,
+        total: first.total,
+        page: 1,
+        limit: items.length,
+        totalPages: 1,
+      };
+    },
+  });
+}
+
 export function useActivityStatsQuery(params?: {
   townId?: string;
   year?: number;
