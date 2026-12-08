@@ -174,7 +174,7 @@
       "restartFlow": "Restart Verification Flow",
       "successTitle": "Password Successfully Reset!",
       "successDesc": "Your credentials have been safely updated. You can now sign in using your new password.",
-      "signInHub": "Sign In to Community Hub",
+      "signInHub": "Sign In",
       "newPasswordLabel": "New Password",
       "newPasswordPlaceholder": "Minimum 8 characters",
       "confirmPasswordLabel": "Confirm New Password",
