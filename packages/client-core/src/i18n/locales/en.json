@@ -168,7 +168,7 @@
       "tokenExpired": "Token Expired",
       "timeRemaining": "{{time}} remaining",
       "title": "Set New Password",
-      "subtitle": "Create a fresh, secure password for <1>{{identifier}}</1>. All previous active sessions will be safely terminated.",
+      "subtitle": "Create a fresh, secure password for <1>{{identifier}}</1>.",
       "tokenExpiredTitle": "Reset Session Timed Out",
       "tokenExpiredDesc": "For your safety, password reset tokens expire after 15 minutes.",
       "restartFlow": "Restart Verification Flow",

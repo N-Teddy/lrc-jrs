@@ -168,7 +168,7 @@
       "tokenExpired": "Jeton expiré",
       "timeRemaining": "{{time}} restant",
       "title": "Définir un nouveau mot de passe",
-      "subtitle": "Créez un nouveau mot de passe sécurisé pour <1>{{identifier}}</1>. Toutes les sessions actives précédentes seront fermées par sécurité.",
+      "subtitle": "Créez un nouveau mot de passe sécurisé pour <1>{{identifier}}</1>.",
       "tokenExpiredTitle": "Session de réinitialisation expirée",
       "tokenExpiredDesc": "Pour votre sécurité, les jetons de réinitialisation de mot de passe expirent après 15 minutes.",
       "restartFlow": "Recommencer la vérification",
