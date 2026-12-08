@@ -74,7 +74,7 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
               variant="custom"
               type="button"
               onClick={onBackToChangeContact}
-              className="group flex items-center gap-1.5 text-sm font-semibold text-on-surface-variant transition hover:text-primary"
+              className="group flex items-center gap-1.5 text-sm font-semibold text-on-surface-variant transition hover:text-primary hover:underline underline-offset-4"
             >
               <ArrowLeft
                 size={18}
