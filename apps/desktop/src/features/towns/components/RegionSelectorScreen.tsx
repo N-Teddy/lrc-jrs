@@ -99,7 +99,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
       <div className="absolute top-6 right-8 z-20 flex items-center gap-3">
         <LanguageToggle size="md" />
 
-        <div className="h-10 flex items-center gap-2.5 rounded-lg border border-surface-container-highest bg-white/90 px-3.5 text-xs shadow-xs backdrop-blur-md">
+        <div className="flex h-10 items-center gap-2.5 rounded-sm border border-surface-container-highest bg-white/90 px-3.5 text-xs shadow-xs backdrop-blur-md">
           <span className="rounded bg-brand-secondary-subtle px-2 py-0.5 text-[11px] font-bold text-brand-secondary">
             {user.role}
           </span>
@@ -110,7 +110,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
           variant="custom"
           type="button"
           onClick={() => signOut()}
-          className="h-10 flex cursor-pointer items-center gap-2 rounded-lg border border-peach-border bg-on-primary-container px-3.5 text-xs font-bold text-error shadow-xs backdrop-blur-md transition hover:bg-error-container"
+          className="flex h-10 cursor-pointer items-center gap-2 rounded-sm border border-peach-border bg-on-primary-container px-3.5 text-xs font-bold text-error shadow-xs backdrop-blur-md transition hover:bg-error-container"
           title={t('common:signOut')}
         >
           <SignOut size={16} weight="bold" />
