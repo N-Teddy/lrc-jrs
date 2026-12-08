@@ -77,7 +77,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         </div>
 
         <div className="mx-auto w-full max-w-xl py-8">
-          <div className="bg-white rounded-2xl border border-surface-container-highest p-6 sm:p-10 shadow-sm flex flex-col">
+          <div className="bg-white rounded-md border border-surface-container-highest p-6 sm:p-10 shadow-sm flex flex-col">
             {/* Brand Logo & Header */}
             <div className="mb-7">
               <div className="mb-5 flex items-center justify-between">

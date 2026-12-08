@@ -56,7 +56,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-surface p-4 sm:p-6 lg:p-8">
       <div className="w-full max-w-xl mx-auto flex flex-col gap-6">
-        <div className="rounded-2xl border border-surface-container-highest bg-white p-6 sm:p-10 shadow-sm flex flex-col gap-6">
+        <div className="rounded-md border border-surface-container-highest bg-white p-6 sm:p-10 shadow-sm flex flex-col gap-6">
           {/* Top Bar */}
           <div className="flex items-center justify-between">
             <Button
