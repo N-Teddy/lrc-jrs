@@ -19,6 +19,7 @@ import {
   UserAvatar,
 } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 import { formatDate } from '../../../shared/dates';
 import {
   extractCameroonLocalDigits,
@@ -203,14 +204,15 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
           </div>
         </div>
 
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onClose}
           className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer shrink-0"
           aria-label={t('common:close', 'Close')}
         >
           <X size={18} />
-        </button>
+        </Button>
       </div>
 
       {/* Modal Scrollable Body */}
@@ -271,7 +273,8 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 <span className="text-primary-container">*</span>
               </span>
               <div className="grid grid-cols-2 gap-2 h-10">
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => setGender('MALE')}
                   className={`flex items-center justify-center gap-2 rounded-md border text-xs font-bold transition-all cursor-pointer ${
@@ -282,8 +285,9 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 >
                   <GenderMale size={16} weight="bold" />
                   <span>{t('members:intake.filterMale', 'Male')}</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => setGender('FEMALE')}
                   className={`flex items-center justify-center gap-2 rounded-md border text-xs font-bold transition-all cursor-pointer ${
@@ -294,7 +298,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 >
                   <GenderFemale size={16} weight="bold" />
                   <span>{t('members:intake.filterFemale', 'Female')}</span>
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -545,18 +549,20 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
           </span>
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-            <button
+            <Button
+              variant="outline"
+              size="md"
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-md bg-white border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer"
             >
               {t('common:cancel', 'Cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
               type="submit"
               disabled={isSubmitting || !fullName.trim() || !phoneNumber.trim()}
-              className="px-5 py-2.5 rounded-lg bg-primary-container hover:bg-primary text-white text-xs font-bold shadow-md transition-all cursor-pointer disabled:opacity-50 flex items-center gap-2"
             >
               {isSubmitting ? (
                 <>
@@ -576,7 +582,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                   </span>
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </form>

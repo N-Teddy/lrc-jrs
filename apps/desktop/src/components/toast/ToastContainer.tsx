@@ -9,6 +9,7 @@ import {
 } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import type React from 'react';
+import { Button } from '../Button';
 
 const TOAST_CONFIG: Record<
   ToastType,
@@ -206,7 +207,8 @@ export const ToastItemComponent: React.FC<{
           </p>
 
           {item.action && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => {
                 item.action?.onClick();
@@ -215,19 +217,20 @@ export const ToastItemComponent: React.FC<{
               className="mt-2 inline-flex items-center text-xs font-bold text-primary-container hover:text-[#963711] hover:underline cursor-pointer transition-colors"
             >
               {item.action.label}
-            </button>
+            </Button>
           )}
         </div>
 
         {/* Close Button */}
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={() => onDismiss(item.id)}
           className="shrink-0 p-1 rounded-sm text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
           aria-label={t('common:toast.dismiss', 'Dismiss notification')}
         >
           <X size={15} weight="bold" />
-        </button>
+        </Button>
       </div>
 
       {/* Animated countdown progress bar */}

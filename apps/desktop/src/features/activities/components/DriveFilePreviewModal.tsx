@@ -16,6 +16,7 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 import { desktopConfig } from '../../../config';
 import { formatDate } from '../../../shared/dates';
 import { PdfViewer } from './PdfViewer';
@@ -188,7 +189,8 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
 
         {/* Quick Actions */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => handleOpenExternal(downloadUrl)}
             className="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -198,9 +200,10 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
             <span className="hidden sm:inline">
               {t('activities:preview.download', 'Download')}
             </span>
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => handleOpenExternal(driveWebUrl)}
             className="px-3 py-1.5 rounded-lg bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
@@ -213,25 +216,27 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
             <span className="hidden sm:inline">
               {t('activities:preview.openInBrowser', 'Open in Browser')}
             </span>
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => setIsFullscreen(!isFullscreen)}
             className="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface-variant transition-colors cursor-pointer hidden md:flex items-center justify-center"
             title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
           >
             <Eye size={15} weight="bold" />
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-lg border border-surface-container-highest text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors flex items-center justify-center cursor-pointer ml-1"
             title={t('activities:preview.closeTitle', 'Close Preview (ESC)')}
           >
             <X size={16} weight="bold" />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -246,13 +251,14 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
           </span>
         </div>
 
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={() => handleOpenExternal(driveWebUrl)}
           className="text-primary-container font-bold hover:underline cursor-pointer shrink-0"
         >
           {t('activities:preview.openInChrome', 'Open in Chrome/Browser →')}
-        </button>
+        </Button>
       </div>
 
       {/* Preview Frame Container */}
@@ -326,7 +332,8 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
             )}
 
             <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => handleOpenExternal(driveWebUrl)}
                 className="w-full py-2.5 px-4 rounded-xl bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
@@ -335,9 +342,10 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
                 <span>
                   {t('activities:preview.openInBrowser', 'Open in Browser')}
                 </span>
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => handleOpenExternal(downloadUrl)}
                 className="w-full py-2.5 px-4 rounded-xl bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
@@ -346,11 +354,12 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
                 <span>
                   {t('activities:preview.downloadFile', 'Download File')}
                 </span>
-              </button>
+              </Button>
             </div>
 
             {hasError && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => {
                   setHasError(false);
@@ -360,7 +369,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
               >
                 <ArrowsClockwise size={14} />
                 <span>{t('activities:preview.retry', 'Retry Preview')}</span>
-              </button>
+              </Button>
             )}
           </div>
         )}

@@ -11,6 +11,7 @@ import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { CustomSelect, type SelectOption } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 import { ExistingReportsSection } from './activity-report-upload/ExistingReportsSection';
 import { ReportFileDropzone } from './activity-report-upload/ReportFileDropzone';
 import {
@@ -165,13 +166,14 @@ export const ActivityReportUploadModal: React.FC<
             </p>
           </div>
         </div>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onClose}
           className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer transition-colors"
         >
           <X size={16} />
-        </button>
+        </Button>
       </div>
 
       <div className="flex-1 overflow-y-auto">
@@ -263,17 +265,19 @@ export const ActivityReportUploadModal: React.FC<
 
           {/* Footer actions */}
           <div className="flex items-center justify-end gap-3 pt-2">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={onClose}
               className="px-4 py-2.5 rounded-md border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"
             >
               {t('common:cancel', 'Cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
               type="submit"
               disabled={uploadMutation.isPending || selectedFiles.length === 0}
-              className="px-5 py-2.5 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 cursor-pointer"
             >
               <UploadSimple size={16} weight="bold" />
               <span>
@@ -289,7 +293,7 @@ export const ActivityReportUploadModal: React.FC<
                         'Upload to Google Drive',
                       )}
               </span>
-            </button>
+            </Button>
           </div>
         </form>
       </div>

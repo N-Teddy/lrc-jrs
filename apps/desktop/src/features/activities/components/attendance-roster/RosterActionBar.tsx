@@ -1,5 +1,6 @@
 import { ArrowLeft, FloppyDisk, Lock, LockOpen } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import type { useAttendanceRoster } from '../../hooks/use-attendance-roster';
 
 type RosterState = ReturnType<typeof useAttendanceRoster>;
@@ -42,7 +43,8 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
       className={`flex items-center ${embedded ? 'justify-end' : 'justify-between'} gap-4`}
     >
       {!embedded && onBack && (
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onBack}
           className="inline-flex items-center gap-2 text-xs font-bold text-outline hover:text-primary-container transition-colors cursor-pointer group"
@@ -53,7 +55,7 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
             className="group-hover:-translate-x-1 transition-transform"
           />
           <span>{t('attendance:backToActivities')}</span>
-        </button>
+        </Button>
       )}
 
       <div className="flex items-center gap-2.5">
@@ -66,7 +68,8 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
           <>
             {/* Timing Guard Demo Simulation Toggle */}
             {!actuallyStarted && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => setSimulatedUnlocked(!simulatedUnlocked)}
                 className="px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-semibold text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -93,14 +96,15 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
                     ? t('activities:roster.simUnlocked', 'Simulating: Unlocked')
                     : t('activities:roster.simulateUnlock', 'Simulate Unlock')}
                 </span>
-              </button>
+              </Button>
             )}
 
             {/* Lock / Unlock Attendance Button */}
             {!isCancelled &&
               (isAttendanceLocked
                 ? isCurrentUserAp && (
-                    <button
+                    <Button
+                      variant="custom"
                       type="button"
                       onClick={() => setIsUnlockModalOpen(true)}
                       disabled={unlockMutation.isPending}
@@ -113,12 +117,13 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
                           'Unlock (AP Override)',
                         )}
                       </span>
-                    </button>
+                    </Button>
                   )
                 : !isScheduled &&
                   isUnlocked &&
                   isPrivileged && (
-                    <button
+                    <Button
+                      variant="custom"
                       type="button"
                       onClick={() => setIsLockModalOpen(true)}
                       disabled={lockMutation.isPending}
@@ -128,19 +133,20 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
                       <span>
                         {t('activities:roster.finalizeLock', 'Finalize & Lock')}
                       </span>
-                    </button>
+                    </Button>
                   ))}
 
             {/* Primary Save Attendance Button: Hidden when locked or cancelled */}
             {!isAttendanceLocked && !isCancelled && (
-              <button
+              <Button
+                variant="primary"
+                size="md"
                 type="button"
                 onClick={handleSaveAttendance}
                 disabled={
                   !isEditable || recordAttendanceMutation.isPending || !isDirty
                 }
                 title={!isDirty ? 'No changes detected' : undefined}
-                className="px-4 py-2 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {recordAttendanceMutation.isPending ? (
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -148,7 +154,7 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
                   <FloppyDisk size={16} weight="bold" />
                 )}
                 <span>{t('attendance:markAttendance')}</span>
-              </button>
+              </Button>
             )}
           </>
         )}

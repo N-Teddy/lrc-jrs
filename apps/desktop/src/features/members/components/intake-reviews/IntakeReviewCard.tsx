@@ -11,6 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
+import { Button } from '../../../../components/Button';
 import { formatDate } from '../../../../shared/dates';
 import {
   formatCameroonPhone,
@@ -68,7 +69,8 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
                 {member.fullName}
               </span>
               {canWrite && (
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => onStartApprove(member)}
                   className="p-1 rounded text-outline hover:text-primary-container hover:bg-surface-container-low transition-colors cursor-pointer"
@@ -82,7 +84,7 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
                   )}
                 >
                   <PencilSimple size={13} weight="bold" />
-                </button>
+                </Button>
               )}
               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-on-primary-container text-primary-container border border-peach-container">
                 {t('members:intake.pendingReview', 'Pending Review')}
@@ -143,7 +145,8 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
         {/* Primary Review Action Buttons */}
         {canWrite ? (
           <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onStartReject(member)}
               className={`px-3 py-1.5 rounded-md border text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
@@ -154,9 +157,10 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
             >
               <X size={14} weight="bold" />
               <span>{t('members:intake.reject', 'Reject')}</span>
-            </button>
+            </Button>
 
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onStartApprove(member)}
               className={`px-3.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${
@@ -173,7 +177,7 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
               <span>
                 {t('members:intake.editAndApprove', 'Edit & Validate')}
               </span>
-            </button>
+            </Button>
           </div>
         ) : (
           <span className="px-2.5 py-1 rounded text-[11px] font-bold bg-surface-container-low text-outline border border-surface-container-highest self-end sm:self-center">
@@ -203,13 +207,14 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
                 defaultValue: `Reject Intake Submission for "${member.fullName}"`,
               })}
             </span>
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={onCancelAction}
               className="text-outline hover:text-on-surface cursor-pointer"
             >
               <X size={15} />
-            </button>
+            </Button>
           </div>
 
           <input
@@ -224,18 +229,20 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
           />
 
           <div className="flex items-center justify-end gap-2 pt-0.5">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={onCancelAction}
               className="px-3 py-1.5 rounded text-xs font-semibold text-outline hover:bg-black/5 cursor-pointer"
             >
               {t('members:intake.cancel', 'Cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="danger"
+              size="md"
               type="button"
               onClick={onConfirmRejection}
               disabled={isSubmitting}
-              className="px-4 py-1.5 rounded-md bg-error hover:bg-on-error-container text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5 shadow-2xs"
             >
               {isSubmitting ? (
                 <>
@@ -250,7 +257,7 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
                   </span>
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
       )}

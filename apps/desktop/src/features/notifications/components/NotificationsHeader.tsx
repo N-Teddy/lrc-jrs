@@ -1,6 +1,7 @@
 import { useTranslation } from '@jrs/client-core';
 import { ArrowsClockwise, Bell, Check, Checks } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 
 interface NotificationsHeaderProps {
   unreadCount: number;
@@ -52,11 +53,12 @@ export const NotificationsHeader: React.FC<NotificationsHeaderProps> = ({
 
       {/* Global Actions */}
       <div className="flex items-center gap-2">
-        <button
+        <Button
+          variant="outline"
+          size="md"
           type="button"
           onClick={onRefresh}
           disabled={isRefetching}
-          className="h-9 px-3 rounded-lg border border-surface-container-highest bg-white hover:bg-surface-container-low text-on-surface-variant text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs disabled:opacity-50"
           title={t('notifications:refresh', 'Refresh notifications')}
         >
           <ArrowsClockwise
@@ -67,18 +69,19 @@ export const NotificationsHeader: React.FC<NotificationsHeaderProps> = ({
           <span className="hidden sm:inline">
             {t('common:refresh', 'Refresh')}
           </span>
-        </button>
+        </Button>
 
         {unreadCount > 0 && (
-          <button
+          <Button
+            variant="primary"
+            size="md"
             type="button"
             onClick={onMarkAllRead}
             disabled={isMarkAllPending}
-            className="h-9 px-3.5 rounded-lg bg-primary-container hover:bg-[#9e3f1c] text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
           >
             <Checks size={16} weight="bold" />
             <span>{t('notifications:markAllRead', 'Mark all as read')}</span>
-          </button>
+          </Button>
         )}
       </div>
     </div>

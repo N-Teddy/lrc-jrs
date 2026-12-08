@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { IUser } from '@jrs/shared';
 import { ArrowRight, ShieldCheck } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 
 interface MemberPendingBannerProps {
   member: IUser;
@@ -46,16 +47,18 @@ export const MemberPendingBanner: React.FC<MemberPendingBannerProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <Button
+            variant="primary"
+            size="md"
             type="button"
             onClick={onBack}
-            className="px-4 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+            className="self-start sm:self-auto"
           >
             <span>
               {t('members:intake.goToReviewQueue', 'Go to Review Queue')}
             </span>
             <ArrowRight size={14} weight="bold" />
-          </button>
+          </Button>
         </div>
       )}
     </>

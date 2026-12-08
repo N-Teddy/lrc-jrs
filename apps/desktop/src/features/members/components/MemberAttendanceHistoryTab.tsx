@@ -11,6 +11,7 @@ import { WarningCircle } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useMemo } from 'react';
 import type { SelectOption } from '../../../components';
+import { Button } from '../../../components/Button';
 import { AttendanceScopeFilter } from '../../../constants/enums';
 import { matchesSearch, useFilterState } from '../../../shared/filtering';
 import { getCleanDigitsForWhatsApp } from '../../../shared/formatting';
@@ -274,13 +275,14 @@ export const MemberAttendanceHistoryTab: React.FC<
             'Could not retrieve gathering attendance records for this member from the community registry.',
           )}
         </p>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={() => refetch()}
           className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface border border-surface-container-highest transition-colors cursor-pointer"
         >
           {t('common:tryAgain', 'Try Again')}
-        </button>
+        </Button>
       </div>
     );
   }

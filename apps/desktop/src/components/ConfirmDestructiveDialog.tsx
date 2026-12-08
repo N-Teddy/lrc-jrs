@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import { Trash, Warning, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
+import { Button } from './Button';
 
 export interface ConfirmDestructiveDialogProps {
   isOpen: boolean;
@@ -65,13 +66,15 @@ export function ConfirmDestructiveDialog({
               )}
             </div>
           </div>
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onClose}
-            className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
+            aria-label={t('common:close')}
+            className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container text-outline hover:text-on-surface"
           >
             <X size={16} />
-          </button>
+          </Button>
         </div>
 
         {/* Body */}
@@ -86,31 +89,22 @@ export function ConfirmDestructiveDialog({
 
         {/* Footer Actions */}
         <div className="px-6 py-4 bg-surface-container-low border-t border-surface-container-highest flex items-center justify-end gap-2.5 rounded-b-xl">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={onClose}
-            className="px-4 py-2 rounded-md bg-white border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer"
-          >
+          <Button variant="outline" size="sm" disabled={busy} onClick={onClose}>
             {t('common:cancel')}
-          </button>
-          <button
-            type="button"
-            disabled={busy}
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            loading={busy}
             onClick={handleConfirm}
-            className="px-4 py-2 bg-error hover:bg-on-error-container text-white rounded-md text-xs font-bold shadow-xs active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer flex items-center gap-2"
           >
-            {busy ? (
-              <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-            ) : (
-              <Trash size={15} weight="bold" />
-            )}
+            {!busy && <Trash size={15} weight="bold" />}
             <span>
               {busy
                 ? (confirmingLabel ?? t('common:confirming', 'Confirming...'))
                 : (confirmLabel ?? t('common:confirm'))}
             </span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>

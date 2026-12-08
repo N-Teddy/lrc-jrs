@@ -1,6 +1,7 @@
 import { useTranslation } from '@jrs/client-core';
 import { X } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import type { useAttendanceRoster } from '../../hooks/use-attendance-roster';
 
 type RosterState = ReturnType<typeof useAttendanceRoster>;
@@ -29,13 +30,14 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({ roster }) => {
           <h3 className="font-bold text-base text-on-surface">
             {t('attendance:guest.addGuest')}
           </h3>
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => setIsAddGuestModalOpen(false)}
             className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
           >
             <X size={16} />
-          </button>
+          </Button>
         </div>
 
         <form
@@ -118,19 +120,17 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({ roster }) => {
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-surface-container">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => setIsAddGuestModalOpen(false)}
               className="px-4 py-2 rounded-lg bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
             >
               {t('common:cancel')}
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white font-bold text-xs shadow-xs cursor-pointer"
-            >
+            </Button>
+            <Button variant="primary" size="md" type="submit">
               {t('attendance:guest.confirmAdd')}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

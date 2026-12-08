@@ -20,6 +20,7 @@ import {
   PaginationControl,
   TableSkeleton,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import {
   formatActivityDateRange,
   getActivityStatusConfig,
@@ -229,13 +230,14 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
                         <TypeIcon size={18} weight="duotone" />
                       </div>
                       <div className="flex flex-col justify-center min-w-0 max-w-sm">
-                        <button
+                        <Button
+                          variant="custom"
                           type="button"
                           onClick={() => onViewDetails(activity)}
                           className="font-bold text-sm text-on-surface group-hover:text-primary-container transition-colors leading-snug truncate text-left cursor-pointer"
                         >
                           {activity.title}
-                        </button>
+                        </Button>
                         {isParticipating && (
                           <div className="flex items-center mt-1">
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-bold border bg-brand-secondary-subtle text-brand-secondary border-secondary-container">

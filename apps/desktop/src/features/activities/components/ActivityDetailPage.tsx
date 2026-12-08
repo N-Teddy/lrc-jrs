@@ -24,6 +24,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
+import { Button } from '../../../components/Button';
 import { ActivityDetailTab } from '../../../constants/enums';
 import {
   formatActivityDateRange,
@@ -262,7 +263,8 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
     <div className="w-full flex flex-col gap-6 animate-in fade-in duration-200">
       {/* 1. Top Navigation & Breadcrumbs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onBack}
           className="inline-flex items-center gap-2 text-xs font-bold text-outline hover:text-on-surface transition-colors cursor-pointer self-start"
@@ -271,11 +273,12 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           <span>
             {t('activities:detail.backToActivities', 'Back to Activities')}
           </span>
-        </button>
+        </Button>
 
         <div className="flex items-center gap-2 self-end sm:self-auto">
           {canManageActivity && !isFinished && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onEditActivity(activity)}
               className="px-3.5 py-1.5 rounded-md bg-white border border-surface-container-highest hover:bg-surface-container-low text-xs font-bold text-on-surface transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
@@ -284,11 +287,12 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               <span>
                 {t('activities:detail.editActivity', 'Edit Activity')}
               </span>
-            </button>
+            </Button>
           )}
 
           {canManageActivity && !isCompleted && !isCancelled && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={handleCancelActivity}
               className="px-3.5 py-1.5 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-xs font-bold text-error transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
@@ -297,11 +301,12 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               <span>
                 {t('activities:detail.cancelActivity', 'Cancel Activity')}
               </span>
-            </button>
+            </Button>
           )}
 
           {canManageActivity && isCancelled && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={handleUndoCancel}
               className="px-3.5 py-1.5 rounded-md bg-white border border-secondary-container hover:bg-brand-secondary-subtle text-xs font-bold text-brand-secondary transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
@@ -310,7 +315,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               <span>
                 {t('activities:detail.restoreActivity', 'Restore Activity')}
               </span>
-            </button>
+            </Button>
           )}
 
           {/* Delete action is forbidden before activity start date per item 3 */}
@@ -318,14 +323,15 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             isPrivileged &&
             isDayOfActivityOrLater &&
             onDeleteActivity && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => onDeleteActivity(activity)}
                 className="px-3.5 py-1.5 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-xs font-bold text-error transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
                 <Trash size={14} weight="bold" />
                 <span>{t('common:delete', 'Delete')}</span>
-              </button>
+              </Button>
             )}
         </div>
       </div>
@@ -343,7 +349,8 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             </span>
           </div>
           {canManageActivity && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={handleUndoCancel}
               className="px-3.5 py-1.5 rounded-md bg-white border border-error-container text-error font-bold hover:bg-error-container transition-colors cursor-pointer self-start sm:self-auto flex items-center gap-1.5"
@@ -355,7 +362,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                   'Undo Cancel & Restore',
                 )}
               </span>
-            </button>
+            </Button>
           )}
         </div>
       )}

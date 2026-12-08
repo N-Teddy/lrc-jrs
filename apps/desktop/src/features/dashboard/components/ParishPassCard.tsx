@@ -10,6 +10,7 @@ import {
   WhatsappLogo,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 
 interface ParishPassCardProps {
   user: IAuthUser;
@@ -57,14 +58,15 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
             {t('dashboard:pass.subtitle', 'Accréditation & Actions rapides')}
           </p>
         </div>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onOpenRegisterMember}
           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors cursor-pointer border border-emerald-100/60"
         >
           <Plus size={12} weight="bold" />
           <span>{t('dashboard:pass.register', 'Inscrire')}</span>
-        </button>
+        </Button>
       </div>
 
       {/* The Modern Digital Card (Matching the green card mockup in Reference) */}
@@ -139,7 +141,8 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
       {/* Quick Action Buttons Row (Inspired by Top up / Send / Request / History / More) */}
       <div className="grid grid-cols-5 gap-2 pt-1">
         {/* 1. Présence QR */}
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onOpenAttendance}
           className="flex flex-col items-center gap-1.5 group cursor-pointer"
@@ -154,10 +157,11 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
             {t('dashboard:pass.attendance', 'Présence')}
           </span>
-        </button>
+        </Button>
 
         {/* 2. Sceller */}
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onOpenLockRegister}
           className="flex flex-col items-center gap-1.5 group cursor-pointer"
@@ -172,10 +176,11 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
             {t('dashboard:pass.lock', 'Sceller')}
           </span>
-        </button>
+        </Button>
 
         {/* 3. Rapport Drive */}
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onOpenDrive}
           className="flex flex-col items-center gap-1.5 group cursor-pointer"
@@ -190,10 +195,11 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
             {t('dashboard:pass.reports', 'Rapports')}
           </span>
-        </button>
+        </Button>
 
         {/* 4. Inscrire Membre */}
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onOpenRegisterMember}
           className="flex flex-col items-center gap-1.5 group cursor-pointer"
@@ -208,10 +214,11 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
             {t('dashboard:pass.addMember', 'Inscrire')}
           </span>
-        </button>
+        </Button>
 
         {/* 5. Broadcast WhatsApp / Plus */}
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onOpenBroadcastModal}
           className="flex flex-col items-center gap-1.5 group cursor-pointer"
@@ -226,7 +233,7 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
             {t('dashboard:pass.message', 'Message')}
           </span>
-        </button>
+        </Button>
       </div>
     </div>
   );

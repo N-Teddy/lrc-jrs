@@ -6,6 +6,7 @@ import {
   SearchInput,
   type SelectOption,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import { NotificationCategoryFilter } from '../../../constants/enums';
 
 interface NotificationsFilterBarProps {
@@ -86,7 +87,8 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           {/* Unread / All Segmented Switch */}
           <div className="flex items-center p-0.5 rounded-lg bg-surface-container-low border border-surface-container-highest">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onTabChange('all')}
               className={`py-1.5 px-3 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
@@ -99,8 +101,9 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
               <span className="text-[10px] font-semibold opacity-70">
                 ({totalCount})
               </span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onTabChange('unread')}
               className={`py-1.5 px-3 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
@@ -115,7 +118,7 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
                   {unreadCount}
                 </span>
               )}
-            </button>
+            </Button>
           </div>
 
           {/* Town Selector Filter (if multiple towns exist) */}
@@ -141,7 +144,8 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
         {categoryChips.map((chip) => {
           const isSelected = selectedCategory === chip.id;
           return (
-            <button
+            <Button
+              variant="custom"
               key={chip.id}
               type="button"
               onClick={() => onCategoryChange(chip.id)}
@@ -152,7 +156,7 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
               }`}
             >
               {chip.label}
-            </button>
+            </Button>
           );
         })}
       </div>

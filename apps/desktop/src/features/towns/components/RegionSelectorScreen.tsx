@@ -9,6 +9,7 @@ import {
   Marker,
 } from 'react-simple-maps';
 import cameroonGeo from '../../../assets/geo/cameroon-regions.json';
+import { Button } from '../../../components/Button';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { colors } from '../../../constants/colors';
 import {
@@ -105,7 +106,8 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
           <span className="font-semibold text-on-surface">{user.fullName}</span>
         </div>
 
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={() => signOut()}
           className="h-10 flex cursor-pointer items-center gap-2 rounded-lg border border-peach-border bg-on-primary-container px-3.5 text-xs font-bold text-error shadow-xs backdrop-blur-md transition hover:bg-error-container"
@@ -113,7 +115,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
         >
           <SignOut size={16} weight="bold" />
           <span>{t('common:signOut')}</span>
-        </button>
+        </Button>
       </div>
 
       {/* Main Expansive Center Map Canvas */}
@@ -350,17 +352,19 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
           </div>
 
           <div className="mt-4">
-            <button
+            <Button
+              variant="primary"
+              size="lg"
               type="button"
               onClick={handleConfirmAndEnter}
               disabled={isEntering}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary-container px-5 py-3 text-sm font-bold text-white shadow-md transition hover:bg-primary active:scale-[0.99] disabled:opacity-50"
+              className="w-full"
             >
               <span>
                 {t('towns:enterWorkspace', { town: selectedTown.name })}
               </span>
               <ArrowRight size={18} weight="bold" />
-            </button>
+            </Button>
           </div>
         </div>
       ) : (

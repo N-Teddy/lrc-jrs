@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { IOperationalAlerts } from '@jrs/shared';
 import { CaretDown, TrendUp } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 import { chartColors, colors } from '../../../constants/colors';
 
 interface OperationalHealthGaugeCardProps {
@@ -117,13 +118,14 @@ export const OperationalHealthGaugeCard: React.FC<
           })}
         </span>
         {onOpenAlerts && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onOpenAlerts}
             className="text-emerald-700 hover:text-emerald-800 font-bold cursor-pointer"
           >
             {t('dashboard:health.cta', 'Traiter >')}
-          </button>
+          </Button>
         )}
       </div>
     </div>

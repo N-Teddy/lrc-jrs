@@ -7,6 +7,7 @@ import {
   SearchInput,
   type SelectOption,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import { AccountStateFilter } from '../../../constants/enums';
 
 interface AccessFilterToolbarProps {
@@ -113,26 +114,28 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
 
         {/* Change Town PC Button (AP or PC) */}
         {isPrivileged && onOpenChangePc && (
-          <button
+          <Button
+            variant="secondary"
+            size="md"
             type="button"
             onClick={onOpenChangePc}
-            className="h-10 px-4 rounded-md bg-surface-container-low hover:bg-on-primary-container border border-peach-container text-primary-container text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <Crown size={16} weight="bold" />
             <span>{t('access:changeTownPc', 'Change Town PC')}</span>
-          </button>
+          </Button>
         )}
 
         {/* Batch Invite Button (AP or PC) */}
         {isPrivileged && (
-          <button
+          <Button
+            variant="primary"
+            size="md"
             type="button"
             onClick={onOpenBatchInvite}
-            className="h-10 px-4 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
           >
             <PaperPlaneTilt size={16} weight="bold" />
             <span>{t('access:filters.batchInvite') || 'Batch Invite'}</span>
-          </button>
+          </Button>
         )}
       </div>
     </div>

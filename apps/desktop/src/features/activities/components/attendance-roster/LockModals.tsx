@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { IActivity } from '@jrs/shared';
 import { Lock, LockOpen, X } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import type { useAttendanceRoster } from '../../hooks/use-attendance-roster';
 
 type RosterState = ReturnType<typeof useAttendanceRoster>;
@@ -50,13 +51,14 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                   </p>
                 </div>
               </div>
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => setIsLockModalOpen(false)}
                 className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
               >
                 <X size={16} />
-              </button>
+              </Button>
             </div>
 
             <div className="p-6 flex flex-col gap-4">
@@ -96,14 +98,16 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
               </div>
 
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-surface-container">
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => setIsLockModalOpen(false)}
                   className="px-4 py-2 rounded-xl bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
                 >
                   {t('common:cancel', 'Cancel')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={handleConfirmLock}
                   disabled={lockMutation.isPending}
@@ -113,7 +117,7 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                   <span>
                     {lockMutation.isPending ? 'Sealing...' : 'Confirm & Lock'}
                   </span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -140,13 +144,14 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                   </p>
                 </div>
               </div>
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => setIsUnlockModalOpen(false)}
                 className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
               >
                 <X size={16} />
-              </button>
+              </Button>
             </div>
 
             <div className="p-6 flex flex-col gap-4">
@@ -179,18 +184,20 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
               </div>
 
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-surface-container">
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => setIsUnlockModalOpen(false)}
                   className="px-4 py-2 rounded-xl bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
                 >
                   {t('common:cancel', 'Cancel')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
                   type="button"
                   onClick={handleConfirmUnlock}
                   disabled={unlockMutation.isPending || !unlockReason.trim()}
-                  className="px-5 py-2 rounded-xl bg-primary-container hover:bg-brand-primary-hover text-white font-bold text-xs shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
                 >
                   <LockOpen size={14} weight="bold" />
                   <span>
@@ -198,7 +205,7 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                       ? 'Unlocking...'
                       : 'Confirm Unlock'}
                   </span>
-                </button>
+                </Button>
               </div>
             </div>
           </div>

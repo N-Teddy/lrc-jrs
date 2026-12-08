@@ -3,6 +3,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { ITown } from '@jrs/shared';
 import { Buildings, CaretRight, Check, Clock } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 import { formatRelativeTime, getVisualConfig } from './notifications.utils';
 
 interface NotificationCardProps {
@@ -122,7 +123,8 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
             )}
 
             {!item.read && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -132,7 +134,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
               >
                 <Check size={12} weight="bold" />
                 <span>{t('notifications:markRead', 'Mark read')}</span>
-              </button>
+              </Button>
             )}
           </div>
         </div>

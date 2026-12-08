@@ -1,6 +1,7 @@
 import { useTranslation } from '@jrs/client-core';
 import { ArrowsClockwise, Link, UserCheck } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 
 interface IntakeHeroCardProps {
   pendingCount: number;
@@ -51,7 +52,8 @@ export const IntakeHeroCard: React.FC<IntakeHeroCardProps> = ({
       {/* Action Controls */}
       <div className="flex items-center gap-2 shrink-0 self-start md:self-auto">
         {onOpenIntakeLinksModal && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onOpenIntakeLinksModal}
             className="h-9 px-3.5 rounded-md bg-surface-container-low hover:bg-surface-container text-on-surface-variant border border-surface-container-highest text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
@@ -62,14 +64,16 @@ export const IntakeHeroCard: React.FC<IntakeHeroCardProps> = ({
           >
             <Link size={15} weight="bold" className="text-primary-container" />
             <span>{t('members:intake.createLink', 'Create Link')}</span>
-          </button>
+          </Button>
         )}
 
-        <button
+        <Button
+          variant="outline"
+          size="md"
           type="button"
           onClick={onRefresh}
           disabled={isLoading || isRefetching}
-          className="w-9 h-9 rounded-md bg-white hover:bg-surface-container-low border border-surface-container-highest text-outline hover:text-on-surface flex items-center justify-center transition-all shadow-2xs cursor-pointer disabled:opacity-50"
+          className="text-outline hover:text-on-surface"
           title={t(
             'members:intake.refreshTitle',
             'Refresh review submissions list',
@@ -82,7 +86,7 @@ export const IntakeHeroCard: React.FC<IntakeHeroCardProps> = ({
               isRefetching ? 'animate-spin text-primary-container' : ''
             }
           />
-        </button>
+        </Button>
       </div>
     </div>
   );

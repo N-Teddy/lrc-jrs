@@ -3,6 +3,7 @@ import { AttendanceStatus, type IActivity } from '@jrs/shared';
 import { Check, Clock, MapPin, Phone } from '@phosphor-icons/react';
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
+import { Button } from '../../../../components/Button';
 import { formatTime } from '../../../../shared/dates';
 import { formatCameroonPhone } from '../../../../shared/formatting';
 import type { useAttendanceRoster } from '../../hooks/use-attendance-roster';
@@ -245,7 +246,8 @@ export const MembersGrid: React.FC<MembersGridProps> = ({
                         )}
                       </div>
 
-                      <button
+                      <Button
+                        variant="custom"
                         type="button"
                         disabled={!isUnlocked}
                         onClick={() => handleToggleMember(member, status)}
@@ -281,7 +283,7 @@ export const MembersGrid: React.FC<MembersGridProps> = ({
                                 })}
                           </span>
                         )}
-                      </button>
+                      </Button>
                     </>
                   )}
                 </div>

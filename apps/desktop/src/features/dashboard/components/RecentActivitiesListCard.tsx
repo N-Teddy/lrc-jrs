@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { IRecentActivitySummary } from '@jrs/shared';
 import { CalendarCheck, CheckCircle, Clock } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 import { chartColors } from '../../../constants/colors';
 import { formatShortDate } from '../../../shared/dates';
 import { getActivityTypeConfig } from '../../activities/utils/activity-ui.utils';
@@ -42,13 +43,14 @@ export const RecentActivitiesListCard: React.FC<
         </div>
 
         {onViewAll && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onViewAll}
             className="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50/70 hover:bg-emerald-100 px-2.5 py-1 rounded-full transition-colors cursor-pointer border border-emerald-100/50"
           >
             {t('dashboard:recentActivities.viewAll', 'Voir tout')}
-          </button>
+          </Button>
         )}
       </div>
 

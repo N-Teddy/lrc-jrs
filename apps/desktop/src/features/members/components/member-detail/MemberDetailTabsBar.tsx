@@ -6,6 +6,7 @@ import {
   Swap,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import { MemberDetailTab } from '../../../../constants/enums';
 
 interface MemberDetailTabsBarProps {
@@ -25,7 +26,8 @@ export const MemberDetailTabsBar: React.FC<MemberDetailTabsBarProps> = ({
     <>
       {/* 3. Detail Tabs Strip */}
       <div className="flex items-center justify-center gap-1.5 p-1 rounded-lg bg-surface-container-low w-fit mx-auto border border-surface-container-highest">
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={() => onChange(MemberDetailTab.Identity)}
           className={`flex items-center justify-center min-w-[140px] gap-2 px-4 py-2 rounded-md text-xs font-bold transition-all cursor-pointer ${
@@ -39,9 +41,10 @@ export const MemberDetailTabsBar: React.FC<MemberDetailTabsBarProps> = ({
             weight={activeTab === MemberDetailTab.Identity ? 'fill' : 'regular'}
           />
           <span>{t('members:detail.tabIdentity')}</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={() => onChange(MemberDetailTab.Transfers)}
           className={`flex items-center justify-center min-w-[140px] gap-2 px-4 py-2 rounded-md text-xs font-bold transition-all cursor-pointer ${
@@ -57,9 +60,10 @@ export const MemberDetailTabsBar: React.FC<MemberDetailTabsBarProps> = ({
             }
           />
           <span>{t('members:detail.tabRegistry')}</span>
-        </button>
+        </Button>
 
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={() => onChange(MemberDetailTab.Attendance)}
           className={`flex items-center justify-center min-w-[140px] gap-2 px-4 py-2 rounded-md text-xs font-bold transition-all cursor-pointer ${
@@ -75,10 +79,11 @@ export const MemberDetailTabsBar: React.FC<MemberDetailTabsBarProps> = ({
             }
           />
           <span>{t('members:detail.tabAttendance')}</span>
-        </button>
+        </Button>
 
         {hasAppAccess && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onChange(MemberDetailTab.Access)}
             className={`flex items-center justify-center min-w-[140px] gap-2 px-4 py-2 rounded-md text-xs font-bold transition-all cursor-pointer ${
@@ -92,7 +97,7 @@ export const MemberDetailTabsBar: React.FC<MemberDetailTabsBarProps> = ({
               weight={activeTab === MemberDetailTab.Access ? 'fill' : 'regular'}
             />
             <span>{t('members:detail.tabAccess')}</span>
-          </button>
+          </Button>
         )}
       </div>
     </>

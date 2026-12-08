@@ -1,6 +1,7 @@
 import type { Icon, IconWeight } from '@phosphor-icons/react';
 import type React from 'react';
 import { ViewMode } from '../constants/enums';
+import { Button } from './Button';
 
 export interface ViewModeOption<M extends string = ViewMode> {
   mode: M;
@@ -68,7 +69,8 @@ export function ViewModeSwitcher<M extends string = ViewMode>({
       {options.map(({ mode, icon: IconCmp, label }) => {
         const isActive = value === mode;
         return (
-          <button
+          <Button
+            variant="custom"
             key={mode}
             type="button"
             onClick={() => onChange(mode)}
@@ -87,7 +89,7 @@ export function ViewModeSwitcher<M extends string = ViewMode>({
                   : (inactiveIconWeight ?? styles.defaultInactiveWeight)
               }
             />
-          </button>
+          </Button>
         );
       })}
     </div>

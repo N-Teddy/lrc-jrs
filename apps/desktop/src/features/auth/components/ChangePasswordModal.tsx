@@ -14,6 +14,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 import { useChangePassword } from '../hooks/use-change-password';
 import { PasswordRequirements } from './PasswordRequirements';
 
@@ -94,13 +95,14 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
             </p>
           </div>
         </div>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={handleClose}
           className="p-1 rounded-md text-outline hover:text-on-surface hover:bg-surface-container-low transition cursor-pointer"
         >
           <X size={20} weight="bold" />
-        </button>
+        </Button>
       </div>
 
       {/* Success Toast */}
@@ -157,7 +159,8 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
               placeholder={t('auth:changePassword.currentPasswordPlaceholder')}
               className="w-full rounded-md border border-surface-container-highest bg-surface-container-low py-3 pl-11 pr-11 text-sm text-on-surface placeholder-outline outline-none focus:bg-white focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition"
             />
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={toggleShowCurrentPassword}
               className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-outline hover:text-on-surface"
@@ -168,7 +171,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
               ) : (
                 <Eye size={18} weight="bold" />
               )}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -193,7 +196,8 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
               placeholder={t('auth:changePassword.newPasswordPlaceholder')}
               className="w-full rounded-md border border-surface-container-highest bg-surface-container-low py-3 pl-11 pr-11 text-sm text-on-surface placeholder-outline outline-none focus:bg-white focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 transition"
             />
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={toggleShowNewPassword}
               className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-outline hover:text-on-surface"
@@ -204,7 +208,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
               ) : (
                 <Eye size={18} weight="bold" />
               )}
-            </button>
+            </Button>
           </div>
 
           {/* Reused Warning */}
@@ -262,7 +266,8 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                 ) : (
                   <XCircle size={18} weight="fill" className="text-error" />
                 ))}
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={toggleShowConfirmPassword}
                 className="ml-1 text-outline hover:text-on-surface"
@@ -273,7 +278,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                 ) : (
                   <Eye size={18} weight="bold" />
                 )}
-              </button>
+              </Button>
             </div>
           </div>
           {confirmPassword.length > 0 && !passwordsMatch && (
@@ -285,17 +290,20 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 
         {/* Actions */}
         <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-3 border-t border-surface-container-low">
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={handleClose}
             className="w-full sm:w-auto px-5 py-2.5 rounded-md border border-surface-container-highest bg-surface-container-low text-xs font-semibold text-on-surface-variant hover:bg-surface-container transition cursor-pointer"
           >
             {t('common:cancel')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
             type="submit"
             disabled={isSubmitDisabled}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-md bg-primary-container text-white text-xs font-bold shadow-sm hover:bg-primary active:scale-[0.99] transition flex items-center justify-center gap-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="w-full sm:w-auto"
           >
             {isPending ? (
               <>
@@ -308,7 +316,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
                 <span>{t('auth:changePassword.updatePassword')}</span>
               </>
             )}
-          </button>
+          </Button>
         </div>
       </form>
     </AppModal>

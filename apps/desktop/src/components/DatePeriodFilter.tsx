@@ -11,6 +11,7 @@ import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PeriodMode } from '../constants/enums';
 import { formatDate } from '../shared/dates';
+import { Button } from './Button';
 
 export interface DatePeriodFilterProps {
   year: number | undefined;
@@ -219,7 +220,8 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
             : 'bg-surface-container-low hover:bg-surface-container border-surface-container-highest text-on-surface'
         }`}
       >
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={handleToggle}
           className="flex items-center gap-2 min-w-0 flex-1 h-full cursor-pointer focus:outline-hidden text-left"
@@ -238,20 +240,22 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
           <span className="truncate max-w-[125px] sm:max-w-[170px]">
             {label}
           </span>
-        </button>
+        </Button>
 
         <div className="flex items-center gap-1 ml-1.5 shrink-0">
           {isFiltered && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={handleClear}
               title={t('common:clearPeriodFilter')}
               className="w-4 h-4 rounded-full hover:bg-primary-container/15 flex items-center justify-center text-primary-container cursor-pointer"
             >
               <X size={11} weight="bold" />
-            </button>
+            </Button>
           )}
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={handleToggle}
             tabIndex={-1}
@@ -265,7 +269,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                 isOpen ? 'rotate-180' : ''
               }`}
             />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -280,7 +284,8 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
         >
           {/* Header Segmented Control */}
           <div className="grid grid-cols-3 p-1 bg-surface-container-low rounded-md border border-surface-container-highest/80 text-[11px] font-bold">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => setActiveTab(PeriodMode.Month)}
               className={`py-1.5 px-2 rounded-md transition-all cursor-pointer text-center ${
@@ -290,8 +295,9 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
               }`}
             >
               Month
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="custom"
               type="button"
               onClick={() => setActiveTab(PeriodMode.Year)}
               className={`py-1.5 px-2 rounded-md transition-all cursor-pointer text-center ${
@@ -301,8 +307,9 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
               }`}
             >
               Year
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="custom"
               type="button"
               onClick={handleClear}
               className={`py-1.5 px-2 rounded-md transition-all cursor-pointer text-center ${
@@ -312,7 +319,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
               }`}
             >
               {t('common:allTime', 'All Time')}
-            </button>
+            </Button>
           </div>
 
           {/* TAB 1: Month Selection with Year Stepper */}
@@ -320,14 +327,15 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
             <div className="flex flex-col gap-2.5">
               {/* Year Navigator */}
               <div className="flex items-center justify-between px-1 py-1 rounded-md bg-[#fdfbf9] border border-surface-container-highest/60">
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={handlePrevYear}
                   className="w-7 h-7 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface flex items-center justify-center transition-colors cursor-pointer"
                   title={t('common:previousYear')}
                 >
                   <CaretLeft size={14} weight="bold" />
-                </button>
+                </Button>
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs font-extrabold text-on-surface">
                     {viewYear}
@@ -336,14 +344,15 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                     <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
                   )}
                 </div>
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={handleNextYear}
                   className="w-7 h-7 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface flex items-center justify-center transition-colors cursor-pointer"
                   title={t('common:nextYear')}
                 >
                   <CaretRight size={14} weight="bold" />
-                </button>
+                </Button>
               </div>
 
               {/* 12 Months Grid (4 columns x 3 rows) */}
@@ -351,7 +360,8 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                 {months.map((m) => {
                   const isSelected = year === viewYear && month === m.monthNum;
                   return (
-                    <button
+                    <Button
+                      variant="custom"
                       key={m.monthNum}
                       type="button"
                       onClick={() => handleSelectMonth(m.monthNum)}
@@ -362,7 +372,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                       }`}
                     >
                       {m.short}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -381,7 +391,8 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                 {availableYears.map((y) => {
                   const isSelected = year === y && month === undefined;
                   return (
-                    <button
+                    <Button
+                      variant="custom"
                       key={y}
                       type="button"
                       onClick={() => handleSelectYearOnly(y)}
@@ -403,7 +414,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                           All
                         </span>
                       )}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -412,13 +423,14 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
 
           {/* Quick Footer / Reset */}
           <div className="flex items-center justify-between pt-2 border-t border-surface-container text-[11px]">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={handleClear}
               className="text-outline hover:text-primary-container font-semibold transition-colors cursor-pointer"
             >
               {t('common:resetToAll', 'Reset to All')}
-            </button>
+            </Button>
             <span className="text-outline text-[10px]">
               {isFiltered
                 ? t('common:filterActive', 'Filter active')

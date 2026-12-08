@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { Gender } from '@jrs/shared';
 import type React from 'react';
 import { SearchInput } from '../../../../components';
+import { Button } from '../../../../components/Button';
 import { SortOrder } from '../../../../constants/enums';
 
 interface IntakeFilterToolbarProps {
@@ -40,7 +41,8 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
       <div className="flex items-center gap-2 flex-wrap justify-between sm:justify-end">
         {/* Gender Filter Pills */}
         <div className="flex items-center p-1 bg-surface-container-low rounded-md border border-surface-container-highest text-xs font-semibold text-outline">
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onGenderChange('ALL')}
             className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
@@ -50,8 +52,9 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
             }`}
           >
             {t('members:intake.filterAll', 'All')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onGenderChange('MALE')}
             className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
@@ -61,8 +64,9 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
             }`}
           >
             {t('members:intake.filterMale', 'Male')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onGenderChange('FEMALE')}
             className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
@@ -72,12 +76,13 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
             }`}
           >
             {t('members:intake.filterFemale', 'Female')}
-          </button>
+          </Button>
         </div>
 
         {/* Sort Order Selector */}
         <div className="flex items-center p-1 bg-surface-container-low rounded-md border border-surface-container-highest text-xs font-semibold text-outline">
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onSortChange(SortOrder.Newest)}
             className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
@@ -87,8 +92,9 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
             }`}
           >
             {t('members:intake.sortNewest', 'Newest')}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onSortChange(SortOrder.Oldest)}
             className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
@@ -98,7 +104,7 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
             }`}
           >
             {t('members:intake.sortOldest', 'Oldest')}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

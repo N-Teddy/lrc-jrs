@@ -12,6 +12,7 @@ import {
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityCalendarSkeleton } from '../../../components';
+import { Button } from '../../../components/Button';
 import {
   buildMonthGrid,
   formatDate,
@@ -158,30 +159,35 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
+            size="md"
             type="button"
             onClick={handleToday}
-            className="px-3 py-1.5 rounded-md bg-white border border-surface-container-highest text-xs font-bold text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
           >
             {t('activities:calendar.today', 'Today')}
-          </button>
+          </Button>
           <div className="flex items-center gap-1">
-            <button
+            <Button
+              variant="outline"
+              size="md"
               type="button"
               onClick={handlePrevMonth}
-              className="p-1.5 rounded-md bg-white border border-surface-container-highest text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
+              className="p-1.5 hover:text-on-surface"
               title={t('activities:calendar.prevMonth', 'Previous Month')}
             >
               <CaretLeft size={16} weight="bold" />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
+              size="md"
               type="button"
               onClick={handleNextMonth}
-              className="p-1.5 rounded-md bg-white border border-surface-container-highest text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
+              className="p-1.5 hover:text-on-surface"
               title={t('activities:calendar.nextMonth', 'Next Month')}
             >
               <CaretRight size={16} weight="bold" />
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -243,7 +249,8 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                   const time = formatActivityTime(act.startDate);
 
                   return (
-                    <button
+                    <Button
+                      variant="custom"
                       key={act.id}
                       type="button"
                       onClick={() => setActiveActivityModal(act)}
@@ -254,7 +261,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                         {time}
                       </span>
                       <span className="truncate">{act.title}</span>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -336,13 +343,14 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                       {activeActivityModal.title}
                     </h3>
                   </div>
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={() => setActiveActivityModal(null)}
                     className="p-1 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface cursor-pointer"
                   >
                     ✕
-                  </button>
+                  </Button>
                 </div>
 
                 {activeActivityModal.notes && (
@@ -371,7 +379,8 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 pt-3 border-t border-surface-container-highest">
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={() => {
                       const act = activeActivityModal;
@@ -382,13 +391,14 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                   >
                     <Eye size={16} weight="bold" />
                     <span>{t('activities:card.details', 'Details')}</span>
-                  </button>
+                  </Button>
 
                   {canWrite &&
                     activeActivityModal.status !== ActivityStatus.COMPLETED &&
                     new Date(activeActivityModal.endDate).getTime() >=
                       Date.now() && (
-                      <button
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() => {
                           const act = activeActivityModal;
@@ -399,7 +409,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                       >
                         <PencilSimple size={15} weight="bold" />
                         <span>{t('common:edit', 'Edit')}</span>
-                      </button>
+                      </Button>
                     )}
                 </div>
               </div>

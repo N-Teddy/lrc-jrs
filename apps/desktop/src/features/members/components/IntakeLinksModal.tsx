@@ -9,6 +9,7 @@ import { Link, Plus, ShareNetwork, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 import { SegmentedTabs } from '../../../components/SegmentedTabs';
 import { CreatedLinkBanner } from './intake-links/CreatedLinkBanner';
 import { CreateLinkForm } from './intake-links/CreateLinkForm';
@@ -144,13 +145,14 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
             </p>
           </div>
         </div>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onClose}
           className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
         >
           <X size={16} />
-        </button>
+        </Button>
       </div>
 
       {/* Centralized & Redesigned Tab Switcher */}

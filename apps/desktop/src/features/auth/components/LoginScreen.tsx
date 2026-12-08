@@ -16,6 +16,7 @@ import {
 import type React from 'react';
 import appLogo from '../../../assets/app-logo.jpg';
 import fellowshipHero from '../../../assets/fellowship-hero.jpg';
+import { Button } from '../../../components/Button';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { desktopConfig } from '../../../config';
 import { APP_VERSION } from '../../../constants/version';
@@ -127,13 +128,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   <div className="flex-1">
                     <p className="font-semibold">{errorMessage}</p>
                     {isTempExpired && (
-                      <button
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() => onForgotPasswordClick?.(identifier)}
                         className="mt-1 inline-flex items-center text-xs font-bold underline hover:text-error"
                       >
                         {t('auth:login.resetNow')}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -187,13 +189,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     {t('auth:login.passwordLabel')}{' '}
                     <span className="text-primary-container">*</span>
                   </label>
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={() => onForgotPasswordClick?.(identifier)}
                     className="text-xs font-semibold text-primary-container transition hover:text-primary"
                   >
                     {t('auth:login.forgotPassword')}
-                  </button>
+                  </Button>
                 </div>
                 <div className="relative mt-1.5">
                   <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-outline">
@@ -209,7 +212,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     placeholder={t('auth:login.passwordPlaceholder')}
                     className="w-full h-11 rounded-md border border-surface-container-highest bg-surface-container-low pl-10 pr-11 text-xs text-on-surface placeholder-outline transition focus:bg-white focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/15"
                   />
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={toggleShowPassword}
                     className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-outline hover:text-on-surface"
@@ -220,7 +224,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     ) : (
                       <Eye size={18} weight="bold" />
                     )}
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -254,10 +258,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
               {/* Primary Action Button: "Sign In →" */}
               <div className="pt-2">
-                <button
+                <Button
+                  variant="primary"
+                  size="lg"
                   type="submit"
                   disabled={isLoading || !identifier.trim() || !password}
-                  className="flex w-full h-11 items-center justify-center gap-2 rounded-md bg-primary-container px-5 text-xs font-bold text-white shadow-xs transition hover:bg-primary active:bg-on-peach-container disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                  className="w-full"
                 >
                   {isLoading ? (
                     <>
@@ -270,7 +276,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       <ArrowRight size={18} weight="bold" />
                     </>
                   )}
-                </button>
+                </Button>
               </div>
             </form>
           </div>

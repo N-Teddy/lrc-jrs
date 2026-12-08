@@ -20,6 +20,7 @@ import { useState } from 'react';
 import emptyIntakeSvg from '../../../assets/illustrations/empty-intake.svg';
 import { EmptyState, UserAvatar } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 import { formatDate } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import { EditApproveIntakeModal } from './EditApproveIntakeModal';
@@ -153,13 +154,14 @@ export const PendingIntakeReviewsModal: React.FC<
               </p>
             </div>
           </div>
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
           >
             <X size={18} />
-          </button>
+          </Button>
         </div>
 
         {/* Modal Body */}
@@ -218,7 +220,8 @@ export const PendingIntakeReviewsModal: React.FC<
                           <span className="text-sm font-bold text-on-surface">
                             {member.fullName}
                           </span>
-                          <button
+                          <Button
+                            variant="custom"
                             type="button"
                             onClick={() => handleStartApprove(member)}
                             className="p-1 -ml-1 rounded text-outline hover:text-success-text hover:bg-[#eaf4ec] transition-colors cursor-pointer"
@@ -228,7 +231,7 @@ export const PendingIntakeReviewsModal: React.FC<
                             )}
                           >
                             <PencilSimple size={13} weight="bold" />
-                          </button>
+                          </Button>
                           <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-on-primary-container text-primary-container border border-peach-container">
                             {t(
                               'members:intake.pendingReview',
@@ -275,7 +278,8 @@ export const PendingIntakeReviewsModal: React.FC<
 
                     {/* Action Buttons */}
                     <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                      <button
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() => {
                           setRejectingMember(member);
@@ -286,9 +290,10 @@ export const PendingIntakeReviewsModal: React.FC<
                       >
                         <X size={14} weight="bold" />
                         <span>{t('members:intake.reject', 'Reject')}</span>
-                      </button>
+                      </Button>
 
-                      <button
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() => handleStartApprove(member)}
                         className="px-3.5 py-1.5 rounded-md bg-success-text hover:bg-[#223d2b] text-white text-xs font-bold shadow-2xs transition-all cursor-pointer flex items-center gap-1.5"
@@ -297,7 +302,7 @@ export const PendingIntakeReviewsModal: React.FC<
                         <span>
                           {t('members:intake.editAndApprove', 'Edit & Approve')}
                         </span>
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 );
@@ -316,13 +321,14 @@ export const PendingIntakeReviewsModal: React.FC<
                     defaultValue: `Reject Submission for "${rejectingMember.fullName}"`,
                   })}
                 </span>
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => setRejectingMember(null)}
                   className="text-outline hover:text-on-surface cursor-pointer"
                 >
                   <X size={15} />
-                </button>
+                </Button>
               </div>
 
               <input
@@ -337,23 +343,25 @@ export const PendingIntakeReviewsModal: React.FC<
               />
 
               <div className="flex items-center justify-end gap-2 pt-1">
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => setRejectingMember(null)}
                   className="px-3 py-1.5 rounded text-xs font-semibold text-outline hover:bg-black/5 cursor-pointer"
                 >
                   {t('members:intake.cancel', 'Cancel')}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="danger"
+                  size="md"
                   type="button"
                   onClick={handleConfirmRejection}
                   disabled={reviewMutation.isPending}
-                  className="px-4 py-1.5 rounded bg-error hover:bg-on-error-container text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {reviewMutation.isPending
                     ? t('members:intake.rejecting', 'Rejecting...')
                     : t('members:intake.confirmRejection', 'Confirm Rejection')}
-                </button>
+                </Button>
               </div>
             </div>
           )}

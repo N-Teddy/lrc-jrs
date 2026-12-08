@@ -1,6 +1,7 @@
 import { useTranslation } from '@jrs/client-core';
 import { MagnifyingGlass, Plus } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import type { useAttendanceRoster } from '../../hooks/use-attendance-roster';
 
 type RosterState = ReturnType<typeof useAttendanceRoster>;
@@ -56,7 +57,8 @@ export const RosterToolbar: React.FC<RosterToolbarProps> = ({ roster }) => {
 
           {canWrite && !isAttendanceLocked && !isCancelled && (
             <div className="flex items-center gap-2">
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={handleMarkAllPresent}
                 disabled={!isUnlocked}
@@ -65,9 +67,10 @@ export const RosterToolbar: React.FC<RosterToolbarProps> = ({ roster }) => {
                 {t('attendance:markAllPresent', {
                   defaultValue: isFrench ? 'Tous présents' : 'Mark All Present',
                 })}
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={handleClearAll}
                 disabled={!isUnlocked}
@@ -76,7 +79,7 @@ export const RosterToolbar: React.FC<RosterToolbarProps> = ({ roster }) => {
                 {t('attendance:clearAll', {
                   defaultValue: isFrench ? 'Tout effacer' : 'Clear All',
                 })}
-              </button>
+              </Button>
             </div>
           )}
         </div>
@@ -92,7 +95,8 @@ export const RosterToolbar: React.FC<RosterToolbarProps> = ({ roster }) => {
                 : `${displayedGuests.length} guests recorded`}
           </span>
           {canWrite && !isAttendanceLocked && !isCancelled && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => setIsAddGuestModalOpen(true)}
               disabled={!isUnlocked}
@@ -100,7 +104,7 @@ export const RosterToolbar: React.FC<RosterToolbarProps> = ({ roster }) => {
             >
               <Plus size={16} weight="bold" />
               <span>{t('attendance:guest.addGuest')}</span>
-            </button>
+            </Button>
           )}
         </div>
       )}

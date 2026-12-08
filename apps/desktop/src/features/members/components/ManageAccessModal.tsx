@@ -13,6 +13,7 @@ import {
 } from '@phosphor-icons/react';
 import React, { useEffect, useState } from 'react';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
 interface ManageAccessModalProps {
@@ -116,13 +117,14 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
             </p>
           </div>
         </div>
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onClose}
           className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
         >
           <X size={18} />
-        </button>
+        </Button>
       </div>
 
       {/* Content Body */}
@@ -165,7 +167,8 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                 <span className="font-mono font-bold text-on-surface">
                   {formatCameroonPhone(member.phoneNumber)}
                 </span>
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => {
                     navigator.clipboard.writeText(member.phoneNumber);
@@ -177,7 +180,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                   className="p-1 rounded text-outline hover:text-primary-container hover:bg-on-primary-container transition-colors cursor-pointer"
                 >
                   <Copy size={13} weight="bold" />
-                </button>
+                </Button>
               </div>
             </div>
             <div>
@@ -189,7 +192,8 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                   {member.email || t('members:accessModal.none', 'None')}
                 </span>
                 {member.email && (
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={() => {
                       if (member.email) {
@@ -203,7 +207,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                     className="p-1 rounded text-outline hover:text-primary-container hover:bg-on-primary-container transition-colors cursor-pointer shrink-0"
                   >
                     <Copy size={13} weight="bold" />
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -239,7 +243,8 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                 )}
               </span>
               <div className="grid grid-cols-2 gap-2">
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => setPreferredLanguage('fr')}
                   className={`py-1.5 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
@@ -250,8 +255,9 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                 >
                   <span>🇫🇷</span>
                   <span>{t('members:accessModal.french', 'Français')}</span>
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => setPreferredLanguage('en')}
                   className={`py-1.5 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
@@ -262,12 +268,13 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                 >
                   <span>🇬🇧</span>
                   <span>{t('members:accessModal.english', 'English')}</span>
-                </button>
+                </Button>
               </div>
             </div>
 
             <div className="flex items-center gap-2 mt-2">
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() =>
                   member.isWhatsappVerified && setInviteChannel('whatsapp')
@@ -281,8 +288,9 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
               >
                 <ChatCircleText size={16} weight="fill" />
                 WhatsApp
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => member.email && setInviteChannel('email')}
                 disabled={!member.email}
@@ -294,16 +302,18 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
               >
                 <EnvelopeSimple size={16} weight="fill" />
                 Email
-              </button>
+              </Button>
             </div>
 
-            <button
+            <Button
+              variant="primary"
+              size="md"
               type="button"
               disabled={
                 isSubmitting || (!member.isWhatsappVerified && !member.email)
               }
               onClick={handleInviteToApp}
-              className="w-full mt-2 py-2 px-4 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full mt-2"
             >
               <PaperPlaneTilt size={16} weight="bold" />
               <span>
@@ -311,7 +321,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                   ? t('members:accessModal.sending', 'Sending...')
                   : t('members:accessModal.sendInvitation', 'Send Invitation')}
               </span>
-            </button>
+            </Button>
           </div>
         ) : (
           <>
@@ -348,7 +358,8 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                     )}
                   </span>
                   <div className="flex items-center gap-1.5">
-                    <button
+                    <Button
+                      variant="custom"
                       type="button"
                       onClick={() => setPreferredLanguage('fr')}
                       className={`px-2.5 py-1 rounded text-xs font-semibold border transition-all cursor-pointer ${
@@ -358,8 +369,9 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                       }`}
                     >
                       🇫🇷 FR
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="custom"
                       type="button"
                       onClick={() => setPreferredLanguage('en')}
                       className={`px-2.5 py-1 rounded text-xs font-semibold border transition-all cursor-pointer ${
@@ -369,15 +381,17 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                       }`}
                     >
                       🇬🇧 EN
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
-                <button
+                <Button
+                  variant="primary"
+                  size="md"
                   type="button"
                   disabled={isSubmitting}
                   onClick={handleResendCredentials}
-                  className="w-full py-2 px-4 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full"
                 >
                   <PaperPlaneTilt size={16} weight="bold" />
                   <span>
@@ -391,7 +405,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                           'Resend Temporary Password',
                         )}
                   </span>
-                </button>
+                </Button>
               </div>
             )}
 
@@ -422,7 +436,8 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                   </p>
                 </div>
               </div>
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 disabled={isSubmitting}
                 onClick={handleToggleActive}
@@ -440,7 +455,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                         'Reactivate Access',
                       )}
                 </span>
-              </button>
+              </Button>
             </div>
           </>
         )}
@@ -448,13 +463,9 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
 
       {/* Modal Footer */}
       <div className="p-4 bg-surface-container-low border-t border-surface-container-highest flex justify-end">
-        <button
-          type="button"
-          onClick={onClose}
-          className="px-4 py-2 rounded-md bg-white border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer"
-        >
+        <Button variant="outline" size="md" type="button" onClick={onClose}>
           {t('common:close', 'Close')}
-        </button>
+        </Button>
       </div>
     </AppModal>
   );

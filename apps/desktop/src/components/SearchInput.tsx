@@ -1,6 +1,7 @@
 import { useTranslation } from '@jrs/client-core';
 import { MagnifyingGlass, X } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from './Button';
 
 export interface SearchInputProps {
   value: string;
@@ -51,13 +52,14 @@ export const SearchInput: React.FC<SearchInputProps> = ({
           className={`w-full h-9 pl-9 pr-8 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface placeholder:text-outline outline-none transition focus:bg-white focus:border-primary-container ${inputClassName}`}
         />
         {value && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onChange('')}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-outline hover:text-on-surface rounded cursor-pointer"
           >
             <X size={12} weight="bold" />
-          </button>
+          </Button>
         )}
       </div>
     );
@@ -81,14 +83,15 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         className={`${BOX_INPUT} ${inputClassName}`}
       />
       {value && (
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={() => onChange('')}
           className={`${BOX_CLEAR} ${size === 'sm' ? 'right-2' : 'right-2.5'}`}
           title={t('common:clearSearch')}
         >
           <X size={14} weight="bold" />
-        </button>
+        </Button>
       )}
     </div>
   );

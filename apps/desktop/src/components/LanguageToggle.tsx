@@ -2,6 +2,7 @@ import { useLanguage, useTranslation } from '@jrs/client-core';
 import { Translate } from '@phosphor-icons/react';
 import type React from 'react';
 import { tauriStoreAdapter } from '../storage/tauri-store.adapter';
+import { Button } from './Button';
 
 interface LanguageToggleProps {
   className?: string;
@@ -28,7 +29,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
             <Translate size={14} weight="bold" />
           </div>
         )}
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={() => setLanguage('en')}
           className={`px-2 py-1 text-[11px] font-bold rounded-sm transition cursor-pointer ${
@@ -40,8 +42,9 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
           aria-label={t('common:switchToEnglish', 'Switch to English')}
         >
           EN
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="custom"
           type="button"
           onClick={() => setLanguage('fr')}
           className={`px-2 py-1 text-[11px] font-bold rounded-sm transition cursor-pointer ${
@@ -53,7 +56,7 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
           aria-label={t('common:switchToFrench', 'Passer en Français')}
         >
           FR
-        </button>
+        </Button>
       </div>
     );
   }
@@ -67,7 +70,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
           <Translate size={16} weight="bold" />
         </div>
       )}
-      <button
+      <Button
+        variant="custom"
         type="button"
         onClick={() => setLanguage('en')}
         className={`h-full min-w-[42px] px-3.5 flex items-center justify-center text-xs font-bold rounded-sm transition cursor-pointer ${
@@ -79,8 +83,9 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
         aria-label={t('common:switchToEnglish', 'Switch to English')}
       >
         EN
-      </button>
-      <button
+      </Button>
+      <Button
+        variant="custom"
         type="button"
         onClick={() => setLanguage('fr')}
         className={`h-full min-w-[42px] px-3.5 flex items-center justify-center text-xs font-bold rounded-sm transition cursor-pointer ${
@@ -92,7 +97,7 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
         aria-label={t('common:switchToFrench', 'Passer en Français')}
       >
         FR
-      </button>
+      </Button>
     </div>
   );
 };

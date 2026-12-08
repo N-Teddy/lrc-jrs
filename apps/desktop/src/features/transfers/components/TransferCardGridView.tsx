@@ -16,6 +16,7 @@ import {
   PaginationControl,
   UserAvatar,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import {
   formatTransferDate,
@@ -209,7 +210,8 @@ export const TransferCardGridView: React.FC<TransferCardGridViewProps> = ({
                   <span className="truncate">{item.transferredBy}</span>
                 </div>
 
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -219,7 +221,7 @@ export const TransferCardGridView: React.FC<TransferCardGridViewProps> = ({
                 >
                   <span>{t('transfers:card.viewMember', 'Profile')}</span>
                   <ArrowRight size={12} weight="bold" />
-                </button>
+                </Button>
               </div>
             </article>
           );

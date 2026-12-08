@@ -8,6 +8,7 @@ import {
   SearchInput,
   type SelectOption,
 } from '../../../../components';
+import { Button } from '../../../../components/Button';
 import { AttendanceScopeFilter } from '../../../../constants/enums';
 
 interface AttendanceFiltersToolbarProps {
@@ -91,14 +92,15 @@ export const AttendanceFiltersToolbar: React.FC<
 
         {/* Reset button if active */}
         {hasActiveFilters && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onClearFilters}
             className="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container rounded-md border border-surface-container-highest text-outline hover:text-error text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <ArrowCounterClockwise size={14} weight="bold" />
             <span>{t('common:clearFilters', 'Clear Filters')}</span>
-          </button>
+          </Button>
         )}
       </div>
     </div>

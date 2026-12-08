@@ -2,6 +2,7 @@ import { CaretDown, Check } from '@phosphor-icons/react';
 import type React from 'react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Button } from './Button';
 
 export interface SelectOption<T = string> {
   value: T;
@@ -200,7 +201,8 @@ export function CustomSelect<T extends string = string>({
         const isSelected = option.value === value;
         const level = option.level || 0;
         return (
-          <button
+          <Button
+            variant="custom"
             type="button"
             key={option.value}
             role="option"
@@ -254,7 +256,7 @@ export function CustomSelect<T extends string = string>({
                 className="text-primary-container shrink-0"
               />
             )}
-          </button>
+          </Button>
         );
       })}
     </div>
@@ -266,7 +268,8 @@ export function CustomSelect<T extends string = string>({
       className={`relative inline-block text-left select-none ${className}`}
     >
       {/* Trigger Button */}
-      <button
+      <Button
+        variant="custom"
         id={selectId}
         type="button"
         disabled={disabled}
@@ -300,7 +303,7 @@ export function CustomSelect<T extends string = string>({
             isOpen ? 'rotate-180 text-primary-container' : ''
           }`}
         />
-      </button>
+      </Button>
 
       {/* Dropdown Popover */}
       {isOpen &&

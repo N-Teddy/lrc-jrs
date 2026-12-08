@@ -8,6 +8,7 @@ import {
   ShieldCheck,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 import { chartColors, colors } from '../../../constants/colors';
 
 interface OperationalAlertsFeedCardProps {
@@ -226,13 +227,14 @@ export const OperationalAlertsFeedCard: React.FC<
               {t('dashboard:alerts.recentTransfers', 'Derniers Transferts')}
             </span>
             {onNavigateToTransfers && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={onNavigateToTransfers}
                 className="text-primary-container hover:underline normal-case cursor-pointer text-xs"
               >
                 {t('dashboard:alerts.manage', 'Gérer')}
-              </button>
+              </Button>
             )}
           </div>
 

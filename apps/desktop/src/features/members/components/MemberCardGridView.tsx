@@ -22,6 +22,7 @@ import {
   GenderIcon,
   UserAvatar,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import { MemberDetailTab } from '../../../constants/enums';
 import { formatDate } from '../../../shared/dates';
 import {
@@ -200,7 +201,8 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                     onClick={(e) => e.stopPropagation()}
                     ref={openMenuId === m.id ? menuRef : undefined}
                   >
-                    <button
+                    <Button
+                      variant="custom"
                       type="button"
                       onClick={() =>
                         setOpenMenuId(openMenuId === m.id ? null : m.id)
@@ -209,13 +211,14 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                       className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <DotsThreeVertical size={16} weight="bold" />
-                    </button>
+                    </Button>
 
                     {openMenuId === m.id && (
                       <div className="absolute right-0 top-full mt-1 w-44 bg-white rounded-lg border border-surface-container-highest shadow-lg py-1 z-30 flex flex-col animate-in fade-in zoom-in-95 duration-100">
                         {canWrite && (
                           <>
-                            <button
+                            <Button
+                              variant="custom"
                               type="button"
                               onClick={() => {
                                 setOpenMenuId(null);
@@ -229,9 +232,10 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                                 className="text-outline"
                               />
                               <span>{t('members:table.editRecord')}</span>
-                            </button>
+                            </Button>
 
-                            <button
+                            <Button
+                              variant="custom"
                               type="button"
                               onClick={() => {
                                 setOpenMenuId(null);
@@ -245,12 +249,13 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                                 className="text-outline"
                               />
                               <span>{t('members:table.manageAccess')}</span>
-                            </button>
+                            </Button>
 
                             {isCurrentUserAp && onDeleteMember && (
                               <>
                                 <div className="my-1 border-t border-surface-container" />
-                                <button
+                                <Button
+                                  variant="custom"
                                   type="button"
                                   onClick={() => {
                                     setOpenMenuId(null);
@@ -262,12 +267,13 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                                   <span>
                                     {t('members:table.deactivateMember')}
                                   </span>
-                                </button>
+                                </Button>
                               </>
                             )}
                           </>
                         )}
-                        <button
+                        <Button
+                          variant="custom"
                           type="button"
                           onClick={() => {
                             setOpenMenuId(null);
@@ -281,7 +287,7 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                             className="text-outline"
                           />
                           <span>{t('common:details', 'Details')}</span>
-                        </button>
+                        </Button>
                       </div>
                     )}
                   </div>
@@ -358,7 +364,8 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   {canWrite && (
-                    <button
+                    <Button
+                      variant="custom"
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -368,9 +375,10 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                       title={t('common:edit', 'Edit')}
                     >
                       <PencilSimple size={14} weight="bold" />
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -380,7 +388,7 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                   >
                     <span>{t('common:details', 'Details')}</span>
                     <ArrowRight size={12} weight="bold" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             </article>
@@ -396,25 +404,27 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
               `Showing ${members.length} of ${total} registered members`}
           </div>
           <div className="flex items-center gap-1">
-            <button
+            <Button
+              variant="custom"
               type="button"
               disabled={page <= 1}
               onClick={() => onPageChange(page - 1)}
               className="px-2.5 py-1 rounded-md bg-surface-container-low border border-surface-container-highest text-on-surface font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {t('common:prev') || 'Prev'}
-            </button>
+            </Button>
             <span className="px-3 py-1 font-bold text-on-surface">
               {page} / {totalPages}
             </span>
-            <button
+            <Button
+              variant="custom"
               type="button"
               disabled={page >= totalPages}
               onClick={() => onPageChange(page + 1)}
               className="px-2.5 py-1 rounded-md bg-surface-container-low border border-surface-container-highest text-on-surface font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {t('common:next') || 'Next'}
-            </button>
+            </Button>
           </div>
         </div>
       )}

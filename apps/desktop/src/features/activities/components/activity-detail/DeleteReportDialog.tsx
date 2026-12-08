@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import type { IActivityReport } from '@jrs/shared';
 import { Trash, X } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 
 interface DeleteReportDialogProps {
   report: IActivityReport;
@@ -38,13 +39,14 @@ export const DeleteReportDialog: React.FC<DeleteReportDialogProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onClose()}
             className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
           >
             <X size={16} />
-          </button>
+          </Button>
         </div>
 
         <div className="p-6 flex flex-col gap-4">
@@ -56,18 +58,20 @@ export const DeleteReportDialog: React.FC<DeleteReportDialogProps> = ({
           </p>
 
           <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-surface-container">
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onClose()}
               className="px-4 py-2 rounded-md bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
             >
               {t('common:cancel', 'Cancel')}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="danger"
+              size="md"
               type="button"
               onClick={onConfirm}
               disabled={isPending}
-              className="px-5 py-2 rounded-md bg-error hover:bg-on-error-container text-white font-bold text-xs shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
             >
               <Trash size={14} weight="bold" />
               <span>
@@ -81,7 +85,7 @@ export const DeleteReportDialog: React.FC<DeleteReportDialogProps> = ({
                       'Confirm Delete',
                     )}
               </span>
-            </button>
+            </Button>
           </div>
         </div>
       </div>

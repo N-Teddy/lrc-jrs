@@ -11,6 +11,7 @@ import {
   XCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import type {
   formatActivityDateRange,
   getActivityStatusConfig,
@@ -206,7 +207,8 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
             </span>
           </div>
         ) : (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onTrackAttendance}
             disabled={isLocked && !isCurrentUserAp}
@@ -238,11 +240,12 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
                   : t('activities:detail.attendanceSealed', 'Attendance Sealed')
                 : t('activities:detail.trackAttendance', 'Track Attendance')}
             </span>
-          </button>
+          </Button>
         )}
 
         {canShowReportUi && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onUploadReport}
             className="h-11 px-4 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
@@ -260,7 +263,7 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
                   })
                 : t('activities:detail.uploadReport', 'Upload Report')}
             </span>
-          </button>
+          </Button>
         )}
       </div>
     </section>

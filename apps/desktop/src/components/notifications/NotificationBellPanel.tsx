@@ -14,6 +14,7 @@ import {
 import { motion } from 'motion/react';
 import type React from 'react';
 import emptyNotificationsImg from '../../assets/illustrations/empty-notifications.jpg';
+import { Button } from '../Button';
 import { NotificationBellItem } from './NotificationBellItem';
 
 interface NotificationBellPanelProps {
@@ -87,7 +88,8 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
 
         <div className="flex items-center gap-1.5">
           {unreadCount > 0 && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={onMarkAllRead}
               disabled={isMarkAllPending}
@@ -102,24 +104,26 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
               <span className="hidden sm:inline">
                 {t('notifications:markRead', 'Mark read')}
               </span>
-            </button>
+            </Button>
           )}
 
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onClose}
             className="h-7 w-7 rounded-md text-outline hover:text-on-surface hover:bg-surface-container-low transition flex items-center justify-center cursor-pointer"
             aria-label={t('notifications:closeNotifications')}
           >
             <X size={15} weight="bold" />
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Segmented Filter Pills */}
       <div className="px-3 py-2 bg-[#faf7f4] border-b border-[#f2eae5] flex items-center justify-between gap-2">
         <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#eee6e0] border border-[#e4d8d0] w-full">
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onTabChange('all')}
             className={`flex-1 py-1 px-3 rounded-md text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
@@ -138,9 +142,10 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
             >
               {totalCount}
             </span>
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onTabChange('unread')}
             className={`flex-1 py-1 px-3 rounded-md text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
@@ -155,7 +160,7 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
                 {unreadCount}
               </span>
             )}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -248,10 +253,12 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
         </div>
 
         {/* Dedicated "See all" redirect button */}
-        <button
+        <Button
+          variant="primary"
+          size="md"
           type="button"
           onClick={onSeeAll}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary-container hover:bg-[#9e3f1c] text-white text-xs font-bold transition-all shadow-2xs cursor-pointer group"
+          className="group"
         >
           <span>{t('notifications:seeAll', 'See all')}</span>
           <ArrowRight
@@ -259,7 +266,7 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
             weight="bold"
             className="transition-transform group-hover:translate-x-0.5"
           />
-        </button>
+        </Button>
       </div>
     </motion.div>
   );

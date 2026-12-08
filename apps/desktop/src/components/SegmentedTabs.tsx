@@ -1,5 +1,6 @@
 import type { Icon, IconWeight } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from './Button';
 
 export interface SegmentedTabBadge {
   content: React.ReactNode;
@@ -69,7 +70,8 @@ export function SegmentedTabs<M extends string = string>({
         const isActive = tab.id === activeId;
         const IconCmp = tab.icon;
         return (
-          <button
+          <Button
+            variant="custom"
             key={tab.id}
             type="button"
             disabled={tab.disabled}
@@ -100,7 +102,7 @@ export function SegmentedTabs<M extends string = string>({
                 {tab.badge.content}
               </span>
             )}
-          </button>
+          </Button>
         );
       })}
     </div>

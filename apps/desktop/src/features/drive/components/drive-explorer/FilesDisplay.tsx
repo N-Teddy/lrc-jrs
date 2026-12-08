@@ -12,6 +12,7 @@ import type React from 'react';
 import Skeleton from 'react-loading-skeleton';
 import emptyDriveImg from '../../../../assets/illustrations/empty-drive.jpg';
 import { AppSkeletonTheme, EmptyState } from '../../../../components';
+import { Button } from '../../../../components/Button';
 import { FileTypeFilter, ViewMode } from '../../../../constants/enums';
 import { formatDate } from '../../../../shared/dates';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
@@ -90,14 +91,15 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
               )}
             </p>
             {isPrivileged && (
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => handleOpenUploadModal()}
                 className="mt-2 h-8 px-3.5 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <UploadSimple size={14} weight="bold" />
                 <span>{t('drive:uploadHere', 'Upload Document Here')}</span>
-              </button>
+              </Button>
             )}
           </div>
         ) : (
@@ -201,17 +203,19 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                   </span>
 
                   <div className="flex items-center gap-1">
-                    <button
+                    <Button
+                      variant="custom"
                       type="button"
                       onClick={() => handlePreview(report)}
                       className="p-1.5 rounded-md hover:bg-surface-container-low text-outline hover:text-primary-container transition-colors cursor-pointer"
                       title={t('drive:previewDocTitle', 'Preview document')}
                     >
                       <Eye size={16} weight="bold" />
-                    </button>
+                    </Button>
 
                     {report.webViewLink && (
-                      <button
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() => {
                           if (report.webViewLink) {
@@ -225,18 +229,19 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                         )}
                       >
                         <ArrowSquareOut size={16} weight="bold" />
-                      </button>
+                      </Button>
                     )}
 
                     {isPrivileged && (
-                      <button
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() => setDeleteFileTarget(report)}
                         className="p-1.5 rounded-md hover:bg-error-container/50 text-outline hover:text-error transition-colors cursor-pointer"
                         title={t('drive:deleteDocTitle', 'Delete document')}
                       >
                         <Trash size={16} weight="bold" />
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -320,16 +325,18 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
 
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <button
+                        <Button
+                          variant="custom"
                           type="button"
                           onClick={() => handlePreview(report)}
                           className="p-1 rounded text-outline hover:text-primary-container"
                           title={t('drive:previewTitle', 'Preview')}
                         >
                           <Eye size={15} />
-                        </button>
+                        </Button>
                         {report.webViewLink && (
-                          <button
+                          <Button
+                            variant="custom"
                             type="button"
                             onClick={() => {
                               if (report.webViewLink) {
@@ -340,17 +347,18 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                             title={t('drive:openLinkTitle', 'Open Link')}
                           >
                             <ArrowSquareOut size={15} />
-                          </button>
+                          </Button>
                         )}
                         {isPrivileged && (
-                          <button
+                          <Button
+                            variant="custom"
                             type="button"
                             onClick={() => setDeleteFileTarget(report)}
                             className="p-1 rounded text-outline hover:text-error"
                             title={t('drive:deleteTitle', 'Delete')}
                           >
                             <Trash size={15} />
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </td>

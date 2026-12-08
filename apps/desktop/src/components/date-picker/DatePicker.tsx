@@ -3,6 +3,7 @@ import { CaretDown, CaretLeft, CaretRight } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useClickOutside } from '../../hooks/use-click-outside';
+import { Button } from '../Button';
 import {
   formatDateString,
   formatDisplayDate,
@@ -184,7 +185,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           {/* Header */}
           <div className="flex items-center justify-between mb-3 pb-2 border-b border-surface-container">
             <div className="flex items-center gap-1">
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() =>
                   setViewMode(viewMode === 'months' ? 'days' : 'months')
@@ -193,8 +195,9 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               >
                 <span>{monthNames[viewMonth]}</span>
                 <CaretDown size={11} weight="bold" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() =>
                   setViewMode(viewMode === 'years' ? 'days' : 'years')
@@ -203,26 +206,28 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               >
                 <span>{viewYear}</span>
                 <CaretDown size={11} weight="bold" />
-              </button>
+              </Button>
             </div>
 
             <div className="flex items-center gap-1">
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={handlePrevMonth}
                 className="w-7 h-7 rounded-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
                 title={isFrench ? 'Mois précédent' : 'Previous month'}
               >
                 <CaretLeft size={14} weight="bold" />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="custom"
                 type="button"
                 onClick={handleNextMonth}
                 className="w-7 h-7 rounded-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
                 title={isFrench ? 'Mois suivant' : 'Next month'}
               >
                 <CaretRight size={14} weight="bold" />
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -232,7 +237,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               {monthNamesShort.map((mName, idx) => {
                 const isSelected = viewMonth === idx;
                 return (
-                  <button
+                  <Button
+                    variant="custom"
                     key={mName}
                     type="button"
                     onClick={() => {
@@ -246,7 +252,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     }`}
                   >
                     {mName}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -258,7 +264,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               {yearOptions.map((y) => {
                 const isSelected = viewYear === y;
                 return (
-                  <button
+                  <Button
+                    variant="custom"
                     key={y}
                     type="button"
                     onClick={() => {
@@ -272,7 +279,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     }`}
                   >
                     {y}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -320,7 +327,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   );
 
                   return (
-                    <button
+                    <Button
+                      variant="custom"
                       key={`curr-${day}`}
                       type="button"
                       disabled={isDisabled}
@@ -339,14 +347,15 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                       {isToday && !isSelected && (
                         <span className="absolute bottom-1 w-1 h-1 rounded-full bg-primary-container" />
                       )}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
 
               {/* Bottom Quick Bar */}
               <div className="mt-3 pt-2 border-t border-surface-container flex items-center justify-between text-[11px]">
-                <button
+                <Button
+                  variant="custom"
                   type="button"
                   onClick={() => {
                     const now = new Date();
@@ -357,9 +366,10 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   className="font-bold text-primary-container hover:underline cursor-pointer"
                 >
                   {isFrench ? "Aujourd'hui" : 'Today'}
-                </button>
+                </Button>
                 {value && (
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={() => {
                       onChange('');
@@ -368,7 +378,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     className="font-medium text-outline hover:text-on-surface cursor-pointer"
                   >
                     {isFrench ? 'Effacer' : 'Clear'}
-                  </button>
+                  </Button>
                 )}
               </div>
             </>

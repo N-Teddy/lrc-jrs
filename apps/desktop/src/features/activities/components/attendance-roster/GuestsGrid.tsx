@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import { Clock, Phone, Trash } from '@phosphor-icons/react';
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
+import { Button } from '../../../../components/Button';
 import { formatTime } from '../../../../shared/dates';
 import { formatCameroonPhone } from '../../../../shared/formatting';
 import type { useAttendanceRoster } from '../../hooks/use-attendance-roster';
@@ -79,7 +80,8 @@ export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
                 </div>
 
                 {canWrite && !isAttendanceLocked && !isCancelled && (
-                  <button
+                  <Button
+                    variant="custom"
                     type="button"
                     onClick={() => handleRemoveGuest(g.id)}
                     disabled={!isUnlocked}
@@ -87,7 +89,7 @@ export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
                     title={isFrench ? 'Supprimer cet invité' : 'Remove guest'}
                   >
                     <Trash size={14} weight="bold" />
-                  </button>
+                  </Button>
                 )}
               </div>
 

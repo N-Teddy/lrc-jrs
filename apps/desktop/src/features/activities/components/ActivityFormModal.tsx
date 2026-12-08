@@ -16,6 +16,7 @@ import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { CustomSelect, type SelectOption } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 import {
   computeActivityStatus,
   getMinAllowedScheduleDate,
@@ -251,13 +252,14 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
           </div>
         </div>
 
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={onClose}
           className="w-8 h-8 rounded-md bg-surface-container-low text-outline hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors cursor-pointer"
         >
           <X size={16} />
-        </button>
+        </Button>
       </div>
 
       {/* Scrollable Form Body */}
@@ -419,16 +421,19 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
 
         {/* Action Buttons */}
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-surface-container">
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
             className="px-4 py-2 rounded-md border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"
           >
             {t('common:cancel')}
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="primary"
+            size="md"
             type="submit"
             disabled={isSubmitting || isCompleted || (isEditing && !isDirty)}
             title={
@@ -438,7 +443,6 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
                   ? 'No changes detected'
                   : undefined
             }
-            className="px-5 py-2 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white font-bold text-xs shadow-xs active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -447,7 +451,7 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
                 {isEditing ? 'Save & Reschedule' : 'Schedule Activity'}
               </span>
             )}
-          </button>
+          </Button>
         </div>
       </form>
     </AppModal>

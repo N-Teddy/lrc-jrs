@@ -8,6 +8,7 @@ import {
   XCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import type { getEngagementConfig } from './attendance-history.utils';
 
 interface AttendanceKpiGridProps {
@@ -167,7 +168,8 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
             history.visitedHubs.map((hub) => {
               const isSelected = selectedHubFilter === hub.townId;
               return (
-                <button
+                <Button
+                  variant="custom"
                   key={hub.townId}
                   type="button"
                   onClick={() =>
@@ -185,7 +187,7 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
                 >
                   <span>{hub.townCode}</span>
                   <span className="opacity-75">({hub.visitCount})</span>
-                </button>
+                </Button>
               );
             })
           ) : (

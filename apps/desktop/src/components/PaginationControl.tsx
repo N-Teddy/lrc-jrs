@@ -1,5 +1,6 @@
 import { useTranslation } from '@jrs/client-core';
 import type React from 'react';
+import { Button } from './Button';
 
 export interface PaginationControlProps {
   page: number;
@@ -27,25 +28,25 @@ export const PaginationControl: React.FC<PaginationControlProps> = ({
 
   return (
     <div className={`flex items-center gap-1 ${className}`.trim()}>
-      <button
-        type="button"
+      <Button
+        variant="custom"
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
         className={`px-2.5 py-1 rounded-sm ${btnBg} border border-surface-container-highest text-on-surface font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer`}
       >
         {t('common:prev') || 'Prev'}
-      </button>
+      </Button>
       <span className="px-3 py-1 font-bold text-on-surface">
         {page} / {totalPages}
       </span>
-      <button
-        type="button"
+      <Button
+        variant="custom"
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
         className={`px-2.5 py-1 rounded-sm ${btnBg} border border-surface-container-highest text-on-surface font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer`}
       >
         {t('common:next') || 'Next'}
-      </button>
+      </Button>
     </div>
   );
 };

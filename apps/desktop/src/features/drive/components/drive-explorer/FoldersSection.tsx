@@ -8,6 +8,7 @@ import {
 import type React from 'react';
 import Skeleton from 'react-loading-skeleton';
 import { AppSkeletonTheme } from '../../../../components';
+import { Button } from '../../../../components/Button';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
 
 interface FoldersSectionProps {
@@ -102,30 +103,33 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
                       onClick={(e) => e.stopPropagation()}
                       className="flex items-center gap-0.5 shrink-0 ml-1 opacity-0 group-hover:opacity-100 transition-opacity"
                     >
-                      <button
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() => handleOpenCreateFolderModal(sub.id)}
                         className="p-1 rounded text-outline hover:text-primary-container hover:bg-surface-container-low transition-colors cursor-pointer"
                         title={t('drive:addSubfolder', 'Add subfolder')}
                       >
                         <FolderPlus size={13} weight="bold" />
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() => handleOpenRenameFolderModal(sub)}
                         className="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
                         title={t('drive:renameFolder', 'Rename folder')}
                       >
                         <PencilSimple size={13} weight="bold" />
-                      </button>
-                      <button
+                      </Button>
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() => setDeleteFolderTarget(sub)}
                         className="p-1 rounded text-outline hover:text-error hover:bg-[#fff0ed] transition-colors cursor-pointer"
                         title={t('drive:deleteFolderTitle', 'Delete folder')}
                       >
                         <Trash size={13} weight="bold" />
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>

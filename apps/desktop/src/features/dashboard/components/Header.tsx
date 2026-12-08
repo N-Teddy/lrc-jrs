@@ -15,6 +15,7 @@ import {
   NotificationBell,
   UserAvatar,
 } from '../../../components';
+import { Button } from '../../../components/Button';
 import { desktopConfig } from '../../../config';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import { formatDashboardDate } from '../utils/dashboard.utils';
@@ -84,14 +85,15 @@ export const Header: React.FC<HeaderProps> = ({
       {/* 1. Left: Breadcrumbs / Title */}
       <div className="flex items-center gap-3 shrink-0">
         {isSidebarCollapsed && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={onToggleSidebar}
             className="p-1.5 rounded-md text-outline hover:bg-surface-container-low hover:text-on-surface transition cursor-pointer"
             title={t('navigation:expandSidebar')}
           >
             <SidebarSimple size={18} weight="bold" />
-          </button>
+          </Button>
         )}
 
         <div className="flex flex-col">
@@ -148,7 +150,8 @@ export const Header: React.FC<HeaderProps> = ({
         <LanguageToggle size="md" />
 
         <div ref={profileMenuRef} className="relative">
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
             className="h-10 flex items-center gap-2.5 px-3 rounded-lg border border-surface-container-highest bg-white hover:bg-surface-container-low transition cursor-pointer relative"
@@ -183,7 +186,7 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             <CaretDown size={12} weight="bold" className="text-outline ml-1" />
-          </button>
+          </Button>
 
           {/* Profile Dropdown Menu */}
           {isProfileMenuOpen && (
@@ -217,7 +220,8 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
 
               {/* What's New & Release Updates */}
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => {
                   setIsProfileMenuOpen(false);
@@ -238,9 +242,10 @@ export const Header: React.FC<HeaderProps> = ({
                     {t('dashboard:updateBadge', 'Update')}
                   </span>
                 )}
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => {
                   setIsProfileMenuOpen(false);
@@ -250,9 +255,10 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <Key size={15} weight="bold" />
                 <span>{t('dashboard:changePassword')}</span>
-              </button>
+              </Button>
 
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => {
                   setIsProfileMenuOpen(false);
@@ -262,7 +268,7 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <SignOut size={15} weight="bold" />
                 <span>{t('common:logOut')}</span>
-              </button>
+              </Button>
             </div>
           )}
         </div>

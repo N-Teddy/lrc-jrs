@@ -11,6 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
+import { Button } from '../../../../components/Button';
 import { getCleanDigitsForWhatsApp } from '../../../../shared/formatting';
 import { calculateAge, getRoleDisplayInfo } from '../../utils/member-ui.utils';
 
@@ -116,22 +117,24 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
 
           {/* Edit Profile */}
           {canManageMember && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onEdit(member)}
               className="flex items-center gap-2 px-3.5 py-2 rounded-md bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface text-xs font-bold transition-colors cursor-pointer"
             >
               <PencilSimple size={16} />
               <span>{t('common:edit')}</span>
-            </button>
+            </Button>
           )}
 
           {/* Transfer Hub */}
           {canManageMember && (
-            <button
+            <Button
+              variant="outline"
+              size="md"
               type="button"
               onClick={onTransferHub}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-md bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface text-xs font-bold transition-colors cursor-pointer"
             >
               <ArrowsLeftRight
                 size={16}
@@ -139,31 +142,33 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
                 className="text-primary-container"
               />
               <span>{t('members:detail.transferHub')}</span>
-            </button>
+            </Button>
           )}
 
           {/* Manage Access */}
           {canManageMember && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onManageAccess(member)}
               className="flex items-center gap-2 px-3.5 py-2 rounded-md bg-on-primary-container hover:bg-peach-container border border-peach-border-strong text-primary-container text-xs font-bold transition-colors cursor-pointer shadow-2xs"
             >
               <Key size={16} weight="bold" />
               <span>{t('members:table.manageAccess')}</span>
-            </button>
+            </Button>
           )}
 
           {/* Deactivate (AP Only & canManageMember) */}
           {canManageMember && isAp && onDelete && (
-            <button
+            <Button
+              variant="custom"
               type="button"
               onClick={() => onDelete(member)}
               title={t('members:table.deactivateMember')}
               className="w-9 h-9 rounded-md hover:bg-error-container text-outline hover:text-error flex items-center justify-center transition-colors cursor-pointer"
             >
               <Trash size={18} />
-            </button>
+            </Button>
           )}
         </div>
       </section>

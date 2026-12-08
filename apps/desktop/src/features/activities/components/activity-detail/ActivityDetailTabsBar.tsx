@@ -6,6 +6,7 @@ import {
   UserCheck,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../../components/Button';
 import { ActivityDetailTab } from '../../../../constants/enums';
 
 interface ActivityDetailTabsBarProps {
@@ -32,7 +33,8 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
   return (
     <div className="flex justify-center w-full">
       <div className="inline-flex p-1 rounded-lg bg-surface-container-low border border-surface-container-highest shadow-2xs gap-1">
-        <button
+        <Button
+          variant="custom"
           type="button"
           onClick={() => onTabChange(ActivityDetailTab.Overview)}
           className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
@@ -43,11 +45,12 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
         >
           <Info size={15} weight="bold" />
           <span>{t('activities:detail.tabs.overview', 'Overview')}</span>
-        </button>
+        </Button>
 
         {/* Attendance tab ONLY appears on or after the day of the activity */}
         {isDayOfActivityOrLater && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onTabChange(ActivityDetailTab.Attendance)}
             className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
@@ -63,12 +66,13 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
                 defaultValue: `Attendance (${totalPresent})`,
               })}
             </span>
-          </button>
+          </Button>
         )}
 
         {/* Strictly conditional Report Tab - ONLY visible if activity completed, past, and has reports */}
         {canShowReportTab && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onTabChange(ActivityDetailTab.Report)}
             className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
@@ -84,11 +88,12 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
                 defaultValue: `Activity Reports (${reportsCount})`,
               })}
             </span>
-          </button>
+          </Button>
         )}
 
         {historyCount > 0 && (
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onTabChange(ActivityDetailTab.History)}
             className={`px-4 py-2 rounded-md text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
@@ -104,7 +109,7 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
                 defaultValue: `Audit History (${historyCount})`,
               })}
             </span>
-          </button>
+          </Button>
         )}
       </div>
     </div>

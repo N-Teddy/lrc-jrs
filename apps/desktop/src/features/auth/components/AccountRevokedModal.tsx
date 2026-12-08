@@ -7,6 +7,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { AppModal } from '../../../components/AppModal';
+import { Button } from '../../../components/Button';
 
 interface AccountRevokedModalProps {
   isOpen: boolean;
@@ -69,14 +70,16 @@ export const AccountRevokedModal: React.FC<AccountRevokedModalProps> = ({
       </div>
 
       {/* Action Button */}
-      <button
+      <Button
+        variant="primary"
+        size="lg"
         type="button"
         onClick={onAcknowledge}
-        className="w-full py-3 px-6 rounded-md bg-primary-container text-white text-sm font-semibold shadow-md hover:bg-primary active:scale-[0.99] transition flex items-center justify-center gap-2 mt-1 cursor-pointer"
+        className="w-full mt-1"
       >
         <SignOut size={18} weight="bold" />
         <span>{t('auth:accountRevoked.returnToSignIn')}</span>
-      </button>
+      </Button>
     </AppModal>
   );
 };

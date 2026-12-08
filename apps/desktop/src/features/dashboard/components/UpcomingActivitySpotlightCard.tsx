@@ -8,6 +8,7 @@ import {
   Sparkle,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { Button } from '../../../components/Button';
 import { colors } from '../../../constants/colors';
 import { formatDate, formatTime } from '../../../shared/dates';
 import { getActivityTypeConfig } from '../../activities/utils/activity-ui.utils';
@@ -52,15 +53,17 @@ export const UpcomingActivitySpotlightCard: React.FC<
             </div>
           </div>
           {onCreateActivity && (
-            <button
+            <Button
+              variant="primary"
+              size="md"
               type="button"
               onClick={onCreateActivity}
-              className="h-9 px-4 rounded-sm bg-primary-container hover:bg-brand-primary-hover text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 shrink-0 self-start sm:self-auto cursor-pointer"
+              className="self-start sm:self-auto"
             >
               <span>
                 {t('dashboard:upcoming.createCta', '+ Programmer une activité')}
               </span>
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -165,7 +168,8 @@ export const UpcomingActivitySpotlightCard: React.FC<
 
         {/* Right Side: CTA Button */}
         <div className="shrink-0 flex items-center">
-          <button
+          <Button
+            variant="custom"
             type="button"
             onClick={() => onOpenActivity?.(activity.id)}
             className="h-10 px-5 rounded-sm bg-primary-container hover:bg-brand-primary-hover text-white font-bold text-xs shadow-xs transition-all flex items-center gap-2 cursor-pointer group"
@@ -176,7 +180,7 @@ export const UpcomingActivitySpotlightCard: React.FC<
               weight="bold"
               className="group-hover:translate-x-0.5 transition-transform"
             />
-          </button>
+          </Button>
         </div>
       </div>
     </div>
