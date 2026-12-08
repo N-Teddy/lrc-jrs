@@ -101,7 +101,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             </div>
 
             {/* First-time logging in info box */}
-            <div className="mb-6 rounded-xl border border-[#eddcd4] bg-surface-container-low p-4 text-xs text-on-surface-variant">
+            <div className="mb-6 rounded-md border border-[#eddcd4] bg-surface-container-low p-4 text-xs text-on-surface-variant">
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-primary">
                   <Info size={17} weight="bold" />
@@ -119,7 +119,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
             {/* Error Notification */}
             {errorMessage && (
-              <div className="mb-5 rounded-lg border border-error/20 bg-error-container p-3.5 text-xs text-on-error-container">
+              <div className="mb-5 rounded-md border border-error/20 bg-error-container p-3.5 text-xs text-on-error-container">
                 <div className="flex items-start gap-2.5">
                   <WarningCircle
                     size={18}

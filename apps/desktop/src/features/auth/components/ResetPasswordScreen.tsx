@@ -108,7 +108,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
 
           {/* Expired Token Notice */}
           {isTimerExpired && (
-            <div className="rounded-xl border border-error/20 bg-error-container p-4 text-center text-xs text-on-error-container">
+            <div className="rounded-md border border-error/20 bg-error-container p-4 text-center text-xs text-on-error-container">
               <p className="font-bold">
                 {t('auth:resetPassword.tokenExpiredTitle')}
               </p>
@@ -129,7 +129,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
 
           {/* Error Notice */}
           {errorMessage && (
-            <div className="rounded-xl border border-error/20 bg-error-container p-4 text-xs sm:text-sm text-on-error-container flex items-start gap-2.5">
+            <div className="rounded-md border border-error/20 bg-error-container p-4 text-xs sm:text-sm text-on-error-container flex items-start gap-2.5">
               <WarningCircle
                 size={18}
                 weight="fill"
@@ -141,7 +141,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
 
           {/* Success State */}
           {isSuccess ? (
-            <div className="rounded-xl border border-brand-secondary/20 bg-brand-secondary-subtle p-8 text-center flex flex-col items-center gap-4 animate-fadeIn">
+            <div className="rounded-md border border-brand-secondary/20 bg-brand-secondary-subtle p-8 text-center flex flex-col items-center gap-4 animate-fadeIn">
               <div className="w-16 h-16 rounded-xl bg-secondary-container text-secondary flex items-center justify-center shadow-xs">
                 <CheckCircle size={36} weight="fill" />
               </div>
@@ -209,7 +209,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
               </div>
 
               {/* Requirements Checklist */}
-              <div className="rounded-xl border border-surface-container-highest bg-surface-container-low p-4">
+              <div className="rounded-md border border-surface-container-highest bg-surface-container-low p-4">
                 <span className="block text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant mb-2.5">
                   {t('auth:rules.securityRequirements')}
                 </span>

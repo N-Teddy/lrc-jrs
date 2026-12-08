@@ -84,7 +84,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
 
           {/* Error Message */}
           {errorMessage && (
-            <div className="rounded-xl border border-error/20 bg-error-container p-4 text-xs sm:text-sm text-on-error-container flex items-start gap-2.5">
+            <div className="rounded-md border border-error/20 bg-error-container p-4 text-xs sm:text-sm text-on-error-container flex items-start gap-2.5">
               <WarningCircle
                 size={20}
                 weight="fill"
@@ -157,7 +157,7 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
           </form>
 
           {/* Supportive Leadership Assistance */}
-          <div className="flex flex-col sm:flex-row items-center justify-center text-center gap-2 pt-3 bg-surface-container-low/70 rounded-xl p-3.5 border border-surface-container-highest">
+          <div className="flex flex-col sm:flex-row items-center justify-center text-center gap-2 pt-3 bg-surface-container-low/70 rounded-md p-3.5 border border-surface-container-highest">
             <Headset size={20} weight="bold" className="text-outline" />
             <span className="text-xs text-on-surface-variant">
               {t('auth:forgotPassword.havingTrouble')}

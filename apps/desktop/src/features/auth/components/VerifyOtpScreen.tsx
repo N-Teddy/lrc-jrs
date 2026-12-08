@@ -103,7 +103,7 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
           </div>
 
           {/* Masked Channel Destination Banner */}
-          <div className="rounded-xl bg-surface-container-low p-3.5 flex items-center justify-between border border-surface-container-highest">
+          <div className="rounded-md bg-surface-container-low p-3.5 flex items-center justify-between border border-surface-container-highest">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-secondary-container text-secondary flex items-center justify-center shrink-0">
                 {identifier.includes('@') ? (
@@ -167,7 +167,7 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
 
           {/* Error Notice */}
           {errorMessage && (
-            <div className="rounded-xl border border-error/20 bg-error-container p-3.5 text-xs text-on-error-container flex items-start gap-2.5">
+            <div className="rounded-md border border-error/20 bg-error-container p-3.5 text-xs text-on-error-container flex items-start gap-2.5">
               <WarningCircle
                 size={18}
                 weight="fill"
@@ -181,7 +181,7 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
 
           {/* Resend Notice */}
           {resendNotice && (
-            <div className="rounded-xl border border-secondary/20 bg-secondary-container p-3 text-xs text-[#00210e] flex items-center gap-2 font-medium">
+            <div className="rounded-md border border-secondary/20 bg-secondary-container p-3 text-xs text-[#00210e] flex items-center gap-2 font-medium">
               <CheckCircle
                 size={18}
                 weight="fill"
@@ -322,7 +322,7 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
         </div>
 
         {/* Support Card */}
-        <div className="w-full p-3.5 rounded-xl bg-surface-container-low border border-surface-container-highest flex items-center justify-between">
+        <div className="w-full p-3.5 rounded-md bg-surface-container-low border border-surface-container-highest flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-primary shadow-xs">
               <Headset size={18} weight="bold" />

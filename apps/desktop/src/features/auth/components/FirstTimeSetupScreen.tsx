@@ -111,7 +111,7 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
 
         {/* Timer Expired Warning */}
         {isTimerExpired && (
-          <div className="mb-6 rounded-xl border border-brand-tertiary/20 bg-brand-tertiary-subtle p-4 text-center text-sm text-brand-tertiary">
+          <div className="mb-6 rounded-md border border-brand-tertiary/20 bg-brand-tertiary-subtle p-4 text-center text-sm text-brand-tertiary">
             <Warning
               size={24}
               weight="fill"
@@ -134,14 +134,14 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
 
         {/* Error Notification */}
         {errorMessage && (
-          <div className="mb-5 rounded-xl border border-brand-tertiary/20 bg-brand-tertiary-subtle p-3.5 text-xs text-brand-tertiary">
+          <div className="mb-5 rounded-md border border-brand-tertiary/20 bg-brand-tertiary-subtle p-3.5 text-xs text-brand-tertiary">
             <p className="font-medium">{errorMessage}</p>
           </div>
         )}
 
         {/* Success Confirmation */}
         {isSuccess ? (
-          <div className="rounded-xl border border-brand-secondary/20 bg-brand-secondary-subtle p-6 text-center">
+          <div className="rounded-md border border-brand-secondary/20 bg-brand-secondary-subtle p-6 text-center">
             <CheckCircle
               size={42}
               weight="fill"
@@ -198,7 +198,7 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
             </div>
 
             {/* Live Requirements Checklist */}
-            <div className="rounded-xl border border-border-subtle bg-surface-canvas p-3.5">
+            <div className="rounded-md border border-border-subtle bg-surface-canvas p-3.5">
               <span className="block text-[11px] font-semibold uppercase tracking-wider text-text-muted">
                 {t('auth:rules.securityRequirements')}
               </span>
