@@ -7,6 +7,7 @@ import {
 import type React from 'react';
 import { ViewModeSwitcher } from '../../../../components';
 import { Button } from '../../../../components/Button';
+import { Input } from '../../../../components/Input';
 import {
   DriveSortBy,
   FileTypeFilter,
@@ -44,7 +45,9 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
           size={16}
           className="absolute left-3 top-1/2 -translate-y-1/2 text-outline"
         />
-        <input
+        <Input
+          variant="default"
+          size="sm"
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -52,7 +55,7 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
             'drive:filters.searchPlaceholder',
             'Search documents by name, author, activity...',
           )}
-          className="w-full h-9 pl-9 pr-8 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface placeholder:text-outline outline-none focus:border-primary-container"
+          className="pl-9 pr-8"
         />
         {searchTerm && (
           <Button

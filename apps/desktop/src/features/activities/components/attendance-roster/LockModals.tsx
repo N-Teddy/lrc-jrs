@@ -3,6 +3,8 @@ import type { IActivity } from '@jrs/shared';
 import { Lock, LockOpen, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../../components/Button';
+import { Input } from '../../../../components/Input';
+import { Textarea } from '../../../../components/Textarea';
 import type { useAttendanceRoster } from '../../hooks/use-attendance-roster';
 
 type RosterState = ReturnType<typeof useAttendanceRoster>;
@@ -84,7 +86,9 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                     'Closing Notes or Summary (Optional)',
                   )}
                 </label>
-                <input
+                <Input
+                  variant="default"
+                  size="md"
                   id="lock-notes-input"
                   type="text"
                   value={lockReason}
@@ -93,7 +97,7 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                     'activities:roster.notesPlaceholder',
                     'e.g. Roll call finalized by coordinator',
                   )}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low/60 border border-surface-container-highest text-xs text-on-surface focus:outline-none focus:border-primary-container"
+                  className="px-3.5 py-2.5 bg-surface-container-low/60"
                 />
               </div>
 
@@ -170,7 +174,8 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                   Administrative Justification{' '}
                   <span className="text-error">*</span>
                 </label>
-                <textarea
+                <Textarea
+                  variant="default"
                   id="unlock-reason-input"
                   rows={3}
                   value={unlockReason}
@@ -179,7 +184,7 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                     'activities:roster.justificationPlaceholder',
                     'Provide detailed justification (e.g. Correcting late attendance recorded in error)...',
                   )}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low/60 border border-surface-container-highest text-xs text-on-surface focus:outline-none focus:border-primary-container resize-none"
+                  className="px-3.5 py-2.5 bg-surface-container-low/60"
                 />
               </div>
 

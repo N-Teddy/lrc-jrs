@@ -14,6 +14,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { useResetPassword } from '../hooks/use-reset-password';
 import { PasswordRequirements } from './PasswordRequirements';
@@ -179,7 +180,9 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
                   <div className="pointer-events-none absolute left-3.5 text-outline">
                     <LockKey size={18} weight="bold" />
                   </div>
-                  <input
+                  <Input
+                    variant="default"
+                    size="lg"
                     id="reset-new-password"
                     type={showPassword ? 'text' : 'password'}
                     required
@@ -187,7 +190,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder={t('auth:resetPassword.newPasswordPlaceholder')}
-                    className="w-full h-12 pl-11 pr-11 rounded-xl bg-surface-container-low text-sm text-on-surface placeholder-outline border border-surface-container-highest outline-none focus:bg-white focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container transition"
+                    className="pl-11 pr-11 placeholder-outline"
                   />
                   <Button
                     variant="custom"
@@ -226,7 +229,9 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
                   <div className="pointer-events-none absolute left-3.5 text-outline">
                     <LockKey size={18} weight="bold" />
                   </div>
-                  <input
+                  <Input
+                    variant="default"
+                    size="lg"
                     id="reset-confirm-password"
                     type={showConfirmPassword ? 'text' : 'password'}
                     required
@@ -236,7 +241,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
                     placeholder={t(
                       'auth:resetPassword.confirmPasswordPlaceholder',
                     )}
-                    className="w-full h-12 pl-11 pr-11 rounded-xl bg-surface-container-low text-sm text-on-surface placeholder-outline border border-surface-container-highest outline-none focus:bg-white focus:ring-2 focus:ring-primary-container/20 focus:border-primary-container transition"
+                    className="pl-11 pr-11 placeholder-outline"
                   />
                   <div className="absolute right-3.5 flex items-center gap-1">
                     {confirmPassword.length > 0 &&

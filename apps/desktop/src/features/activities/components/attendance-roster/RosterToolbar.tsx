@@ -2,6 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import { MagnifyingGlass, Plus } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../../components/Button';
+import { Input } from '../../../../components/Input';
 import type { useAttendanceRoster } from '../../hooks/use-attendance-roster';
 
 type RosterState = ReturnType<typeof useAttendanceRoster>;
@@ -38,7 +39,9 @@ export const RosterToolbar: React.FC<RosterToolbarProps> = ({ roster }) => {
               weight="bold"
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline"
             />
-            <input
+            <Input
+              variant="default"
+              size="md"
               type="text"
               value={memberSearch}
               onChange={(e) => setMemberSearch(e.target.value)}
@@ -46,7 +49,7 @@ export const RosterToolbar: React.FC<RosterToolbarProps> = ({ roster }) => {
                 'activities:roster.searchPlaceholder',
                 'Search by name, phone, or region across all hubs...',
               )}
-              className="h-10 w-full pl-9 pr-3.5 bg-white rounded-lg text-xs text-on-surface outline-none border border-surface-container-highest focus:border-primary-container"
+              className="pl-9 pr-3.5"
             />
             {isSearchingGlobal && (
               <div className="absolute right-3 top-1/2 -translate-y-1/2">

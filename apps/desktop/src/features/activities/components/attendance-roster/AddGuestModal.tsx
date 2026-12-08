@@ -2,6 +2,8 @@ import { useTranslation } from '@jrs/client-core';
 import { X } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../../components/Button';
+import { Input } from '../../../../components/Input';
+import { Textarea } from '../../../../components/Textarea';
 import type { useAttendanceRoster } from '../../hooks/use-attendance-roster';
 
 type RosterState = ReturnType<typeof useAttendanceRoster>;
@@ -52,7 +54,9 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({ roster }) => {
               {t('attendance:guest.fullName')}{' '}
               <span className="text-primary-container">*</span>
             </label>
-            <input
+            <Input
+              variant="default"
+              size="md"
               id="guest-fullname-input"
               type="text"
               required
@@ -62,7 +66,7 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({ roster }) => {
                 'activities:roster.guestNamePlaceholder',
                 'e.g. Marie Claire Fotso',
               )}
-              className="w-full h-10 px-3.5 bg-surface-container-low focus:bg-white text-xs rounded-lg border border-surface-container-highest focus:border-primary-container outline-none"
+              className="h-10 px-3.5 bg-surface-container-low"
             />
           </div>
 
@@ -84,7 +88,8 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({ roster }) => {
                   🇨🇲 +237
                 </span>
               </div>
-              <input
+              <Input
+                variant="custom"
                 id="guest-phone-input"
                 type="tel"
                 value={guestPhone}
@@ -94,7 +99,7 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({ roster }) => {
                   '6xx xx xx xx',
                 )}
                 maxLength={14}
-                className="flex-1 h-full px-3 text-xs text-on-surface outline-none bg-transparent font-mono"
+                className="flex-1 h-full font-mono"
               />
             </div>
           </div>
@@ -106,7 +111,8 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({ roster }) => {
             >
               {t('attendance:guest.notes')}
             </label>
-            <textarea
+            <Textarea
+              variant="default"
               id="guest-notes-input"
               rows={2}
               value={guestNotes}
@@ -115,7 +121,7 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({ roster }) => {
                 'activities:roster.guestNotesPlaceholder',
                 'Invited by, visitor background...',
               )}
-              className="w-full p-3 bg-surface-container-low focus:bg-white text-xs rounded-lg border border-surface-container-highest focus:border-primary-container outline-none resize-none"
+              className="bg-surface-container-low"
             />
           </div>
 

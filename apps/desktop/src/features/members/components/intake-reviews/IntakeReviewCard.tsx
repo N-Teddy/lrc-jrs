@@ -12,6 +12,7 @@ import {
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
 import { Button } from '../../../../components/Button';
+import { Input } from '../../../../components/Input';
 import { formatDate } from '../../../../shared/dates';
 import {
   formatCameroonPhone,
@@ -217,7 +218,9 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
             </Button>
           </div>
 
-          <input
+          <Input
+            variant="default"
+            size="sm"
             type="text"
             value={reviewNotes}
             onChange={(e) => onReviewNotesChange(e.target.value)}
@@ -225,7 +228,7 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
               'members:intake.rejectNotesPlaceholder',
               'Reason for rejection (e.g. Duplicate entry, unreachable phone number)',
             )}
-            className="h-9 px-3 rounded-md bg-white border border-peach-border text-xs text-on-surface placeholder:text-outline outline-none"
+            className="bg-white"
           />
 
           <div className="flex items-center justify-end gap-2 pt-0.5">

@@ -14,6 +14,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { useFirstTimeSetup } from '../hooks/use-first-time-setup';
 import { PasswordRequirements } from './PasswordRequirements';
@@ -168,7 +169,9 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-text-subtle">
                   <LockKey size={18} weight="bold" />
                 </div>
-                <input
+                <Input
+                  variant="default"
+                  size="lg"
                   id="new-password"
                   type={showPassword ? 'text' : 'password'}
                   required
@@ -176,7 +179,7 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder={t('auth:setup.newPasswordPlaceholder')}
-                  className="w-full rounded-xl border border-border-subtle bg-white py-3 pl-11 pr-11 text-sm text-text-primary placeholder-text-subtle transition focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/20 disabled:cursor-not-allowed disabled:bg-surface-muted"
+                  className="pl-11 pr-11 placeholder-text-subtle disabled:cursor-not-allowed disabled:bg-surface-muted"
                 />
                 <Button
                   variant="custom"
@@ -216,7 +219,9 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-text-subtle">
                   <LockKey size={18} weight="bold" />
                 </div>
-                <input
+                <Input
+                  variant="default"
+                  size="lg"
                   id="confirm-password"
                   type={showConfirmPassword ? 'text' : 'password'}
                   required
@@ -224,7 +229,7 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder={t('auth:setup.confirmPasswordPlaceholder')}
-                  className="w-full rounded-xl border border-border-subtle bg-white py-3 pl-11 pr-11 text-sm text-text-primary placeholder-text-subtle transition focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/20 disabled:cursor-not-allowed disabled:bg-surface-muted"
+                  className="pl-11 pr-11 placeholder-text-subtle disabled:cursor-not-allowed disabled:bg-surface-muted"
                 />
                 <div className="absolute inset-y-0 right-0 flex items-center pr-3.5">
                   {confirmPassword.length > 0 &&

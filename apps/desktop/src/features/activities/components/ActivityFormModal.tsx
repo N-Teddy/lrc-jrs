@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CustomSelect, type SelectOption } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import {
   computeActivityStatus,
   getMinAllowedScheduleDate,
@@ -301,7 +302,9 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
                 {title.length} / 80 characters
               </span>
             </div>
-            <input
+            <Input
+              variant="default"
+              size="md"
               id="activity-title-input"
               type="text"
               maxLength={80}
@@ -312,7 +315,7 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
                 'activities:form.titlePlaceholder',
                 'e.g. Monthly Coordination Meeting & Workshop',
               )}
-              className="w-full h-10 px-3.5 bg-surface-container-low focus:bg-white text-xs text-on-surface rounded-md border border-surface-container-highest focus:border-primary-container outline-none transition-all font-medium"
+              className="h-10 px-3.5 bg-surface-container-low"
             />
           </div>
 
@@ -405,7 +408,9 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
                 'Required by Inter-Hub audit standards. State why the dates, status, or scope were altered.',
               )}
             </p>
-            <input
+            <Input
+              variant="default"
+              size="md"
               id="activity-change-reason-input"
               type="text"
               value={changeReason}
@@ -414,7 +419,7 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
                 'activities:form.changeReasonPlaceholder',
                 'e.g. Rescheduled due to diocesan retreat.',
               )}
-              className="w-full h-10 px-3.5 rounded-md bg-white border border-surface-container-highest focus:border-primary-container text-xs outline-none transition-all font-medium mt-1"
+              className="mt-1"
             />
           </div>
         )}

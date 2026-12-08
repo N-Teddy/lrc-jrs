@@ -2,6 +2,7 @@ import { CircleNotch, CloudArrowUp, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { CustomSelect } from '../../../../components';
 import { Button } from '../../../../components/Button';
+import { Textarea } from '../../../../components/Textarea';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
 
 interface UploadFilesModalProps {
@@ -170,7 +171,8 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                     'Summary / Archival Notes (Optional)',
                   )}
                 </label>
-                <textarea
+                <Textarea
+                  variant="default"
                   id="upload-summary-input"
                   value={uploadSummary}
                   onChange={(e) => setUploadSummary(e.target.value)}
@@ -179,7 +181,7 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                     'e.g. Minutes and resolutions from the national leadership retreat...',
                   )}
                   rows={2}
-                  className="p-2.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface placeholder:text-outline outline-none focus:border-primary-container"
+                  className="p-2.5 bg-surface-container-low"
                 />
               </div>
 

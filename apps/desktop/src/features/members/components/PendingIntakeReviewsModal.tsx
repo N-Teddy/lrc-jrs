@@ -21,6 +21,7 @@ import emptyIntakeSvg from '../../../assets/illustrations/empty-intake.svg';
 import { EmptyState, UserAvatar } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import { formatDate } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import { EditApproveIntakeModal } from './EditApproveIntakeModal';
@@ -331,7 +332,9 @@ export const PendingIntakeReviewsModal: React.FC<
                 </Button>
               </div>
 
-              <input
+              <Input
+                variant="default"
+                size="sm"
                 type="text"
                 value={reviewNotes}
                 onChange={(e) => setReviewNotes(e.target.value)}
@@ -339,7 +342,7 @@ export const PendingIntakeReviewsModal: React.FC<
                   'members:intake.rejectNotesPlaceholder',
                   'Reason for rejection (e.g. Invalid phone number, duplicate)',
                 )}
-                className="h-9 px-3 rounded-md bg-white border border-peach-border text-xs text-on-surface outline-none"
+                className="bg-white"
               />
 
               <div className="flex items-center justify-end gap-2 pt-1">

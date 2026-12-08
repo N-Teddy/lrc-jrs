@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CustomSelect, type SelectOption } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
+import { Textarea } from '../../../components/Textarea';
 import { ExistingReportsSection } from './activity-report-upload/ExistingReportsSection';
 import { ReportFileDropzone } from './activity-report-upload/ReportFileDropzone';
 import {
@@ -250,7 +251,8 @@ export const ActivityReportUploadModal: React.FC<
                 'Community Session Notes / Summary (Optional)',
               )}
             </label>
-            <textarea
+            <Textarea
+              variant="default"
               id="activity-report-summary-input"
               rows={2}
               value={summary}
@@ -259,7 +261,7 @@ export const ActivityReportUploadModal: React.FC<
                 'activities:reportsModal.sessionNotesPlaceholder',
                 'Record activity outcomes, key milestones, or notes for these reports...',
               )}
-              className="w-full px-3.5 py-2.5 rounded-md bg-surface-container-low/50 border border-surface-container-highest text-xs text-on-surface focus:outline-none focus:border-primary-container transition-colors resize-none placeholder:text-[#a08a82]"
+              className="px-3.5 py-2.5 bg-surface-container-low/50"
             />
           </div>
 

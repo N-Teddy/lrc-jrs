@@ -20,6 +20,7 @@ import {
 } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
+import { Textarea } from '../../../components/Textarea';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
 interface TransferTownModalProps {
@@ -259,7 +260,8 @@ export const TransferTownModal: React.FC<TransferTownModalProps> = ({
               {t('members:transferModal.optional', '(Optional)')}
             </span>
           </label>
-          <textarea
+          <Textarea
+            variant="default"
             id="transfer-reason"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -268,7 +270,7 @@ export const TransferTownModal: React.FC<TransferTownModalProps> = ({
               'e.g. Relocated to Douala for university studies, professional employment, or family relocation...',
             )}
             rows={3}
-            className="w-full p-3 rounded-md bg-surface-container-low/40 border border-surface-container-highest text-xs text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:bg-white transition-all shadow-2xs resize-none"
+            className="bg-surface-container-low/40"
           />
         </div>
 

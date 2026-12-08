@@ -20,6 +20,7 @@ import {
 } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import { formatDate } from '../../../shared/dates';
 import {
   extractCameroonLocalDigits,
@@ -251,7 +252,9 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                   size={16}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-outline"
                 />
-                <input
+                <Input
+                  variant="default"
+                  size="md"
                   id="intake-full-name"
                   type="text"
                   value={fullName}
@@ -261,7 +264,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                     'Member full name',
                   )}
                   required
-                  className="w-full h-10 pl-9 pr-3.5 rounded-md border border-[#ded5d0] bg-white text-xs font-medium text-on-surface placeholder:text-outline outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all"
+                  className="pl-9 pr-3.5"
                 />
               </div>
             </div>
@@ -382,7 +385,8 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                     🇨🇲 +237
                   </span>
                 </div>
-                <input
+                <Input
+                  variant="custom"
                   id="intake-phone"
                   type="tel"
                   value={phoneNumber}
@@ -394,7 +398,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                     '6xx xx xx xx',
                   )}
                   required
-                  className="flex-1 h-full px-3 text-xs font-mono font-medium text-on-surface outline-none bg-transparent placeholder:text-outline"
+                  className="flex-1 h-full font-mono"
                 />
               </div>
             </div>
@@ -415,7 +419,9 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                   size={16}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-outline"
                 />
-                <input
+                <Input
+                  variant="default"
+                  size="md"
                   id="intake-email"
                   type="email"
                   value={email}
@@ -424,7 +430,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                     'members:intake.emailPlaceholder',
                     'name@example.com',
                   )}
-                  className="w-full h-10 pl-9 pr-3.5 rounded-md border border-[#ded5d0] bg-white text-xs font-medium text-on-surface placeholder:text-outline outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all"
+                  className="pl-9 pr-3.5"
                 />
               </div>
             </div>
@@ -523,7 +529,9 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 {t('common:optional', '(Optional)')}
               </span>
             </label>
-            <input
+            <Input
+              variant="default"
+              size="md"
               id="intake-review-notes"
               type="text"
               value={reviewNotes}
@@ -532,7 +540,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 'members:intake.notesPlaceholder',
                 'e.g. Identity verified via WhatsApp call with member',
               )}
-              className="w-full h-10 px-3.5 rounded-md border border-[#ded5d0] bg-white text-xs text-on-surface placeholder:text-outline outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all"
+              className="h-10 px-3.5 bg-white"
             />
           </div>
         </div>

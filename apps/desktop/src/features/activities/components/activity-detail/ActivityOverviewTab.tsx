@@ -3,6 +3,7 @@ import type { IActivity } from '@jrs/shared';
 import { Info, Lock, LockOpen, WarningCircle } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../../components/Button';
+import { Input } from '../../../../components/Input';
 
 interface ActivityOverviewTabProps {
   activity: IActivity;
@@ -235,7 +236,9 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
                 )}
           </p>
           <div className="flex items-center gap-2">
-            <input
+            <Input
+              variant="default"
+              size="md"
               type="text"
               value={lockReason}
               onChange={(e) => onLockReasonChange(e.target.value)}
@@ -250,7 +253,7 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
                       'Notes (Optional)...',
                     )
               }
-              className="flex-1 px-3.5 py-2 text-xs rounded-md bg-surface-container-low border border-surface-container-highest focus:outline-none focus:border-primary-container"
+              className="flex-1"
             />
             <Button
               variant="custom"

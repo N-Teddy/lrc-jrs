@@ -15,6 +15,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { UserAvatar } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
 interface BatchInviteModalProps {
@@ -204,7 +205,9 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
             size={18}
             className="absolute left-3.5 text-outline pointer-events-none"
           />
-          <input
+          <Input
+            variant="default"
+            size="lg"
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -212,7 +215,7 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
               'access:modals.searchMembersPlaceholder',
               'Search offline members by name, phone number, or hub...',
             )}
-            className="w-full h-11 pl-10 pr-10 rounded-lg bg-surface-container-low/70 focus:bg-white border border-surface-container-highest/80 focus:border-primary-container focus:ring-2 focus:ring-primary-container/15 text-xs sm:text-sm font-medium text-on-surface placeholder:text-outline transition-all outline-none"
+            className="pl-10 pr-10 sm:text-sm"
           />
           {search && (
             <Button

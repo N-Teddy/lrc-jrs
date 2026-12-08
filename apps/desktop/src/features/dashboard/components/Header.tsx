@@ -16,6 +16,7 @@ import {
   UserAvatar,
 } from '../../../components';
 import { Button } from '../../../components/Button';
+import { Input } from '../../../components/Input';
 import { desktopConfig } from '../../../config';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import { formatDashboardDate } from '../utils/dashboard.utils';
@@ -130,10 +131,12 @@ export const Header: React.FC<HeaderProps> = ({
             className="absolute left-3.5 text-outline"
             weight="bold"
           />
-          <input
+          <Input
+            variant="default"
+            size="md"
             type="text"
             placeholder={t('dashboard:searchPlaceholder')}
-            className="w-full h-10 pl-10 pr-12 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface placeholder:text-outline outline-none transition focus:bg-white focus:border-primary-container"
+            className="pl-10 pr-12"
           />
           <kbd className="absolute right-3 px-1.5 py-0.5 rounded bg-white text-[10px] font-mono text-outline border border-surface-container-highest shadow-2xs pointer-events-none">
             ⌘K
