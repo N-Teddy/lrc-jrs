@@ -11,6 +11,7 @@ import { type Model, Types } from 'mongoose';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   AccountStatus,
+  IntakeStatus,
   Town,
   type TownDocument,
   User,
@@ -183,6 +184,7 @@ export class MemberQueryService {
         .countDocuments({
           ...filter,
           'account.status': AccountStatus.PENDING_ACTIVATION,
+          intakeStatus: { $ne: IntakeStatus.PENDING_REVIEW },
         })
         .exec(),
     ]);

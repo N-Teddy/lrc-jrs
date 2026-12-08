@@ -1,5 +1,6 @@
 import {
   toast,
+  useAllMembersQuery,
   useAttendanceQuery,
   useAuth,
   useLockAttendanceMutation,
@@ -137,10 +138,8 @@ export function useAttendanceRoster(activity: IActivity) {
         .join(',')
     : undefined;
 
-  const { data: membersData, isLoading: isMembersLoading } = useMembersQuery(
-    isInterTown
-      ? { townIds: rosterTownIds, limit: 300 }
-      : { townId: activity.townId, limit: 150 },
+  const { data: membersData, isLoading: isMembersLoading } = useAllMembersQuery(
+    isInterTown ? { townIds: rosterTownIds } : { townId: activity.townId },
   );
 
   // 2. Global search across all regions when searching

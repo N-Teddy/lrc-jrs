@@ -1,7 +1,7 @@
 import {
+  useAllMembersQuery,
   useAuth,
   useDeleteMemberMutation,
-  useMembersQuery,
   useTownContext,
   useTownsQuery,
   useTranslation,
@@ -43,9 +43,7 @@ export const TransfersFeature: React.FC = () => {
 
   // Load all members to aggregate transfer history records
   const { data: membersResponse, isLoading: isMembersLoading } =
-    useMembersQuery({
-      limit: 500,
-    });
+    useAllMembersQuery();
 
   const members: IUser[] = useMemo(() => {
     return membersResponse?.items || [];

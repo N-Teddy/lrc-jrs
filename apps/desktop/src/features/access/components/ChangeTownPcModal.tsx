@@ -1,8 +1,8 @@
 import {
   toast,
+  useAllMembersQuery,
   useAuth,
   useChangeTownPcMutation,
-  useMembersQuery,
   useTownContext,
   useTownsQuery,
   useTranslation,
@@ -70,10 +70,9 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
   const changeTownPcMutation = useChangeTownPcMutation();
 
   // Query all members in selected town to find candidates & active PCs
-  const { data: townMembersResponse } = useMembersQuery(
+  const { data: townMembersResponse } = useAllMembersQuery(
     {
       townId: selectedTownId || undefined,
-      limit: 150,
     },
     { enabled: !!selectedTownId },
   );

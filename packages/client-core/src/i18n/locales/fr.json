@@ -246,7 +246,7 @@
     "regionalHub": "Centre Régional",
     "code": "Code",
     "regionStats": {
-      "title": "Aperçu régional",
+      "title": "Aperçu des villes",
       "regionLabel": "Région",
       "hubCount": "{{count}} centre(s)",
       "members": "Membres",

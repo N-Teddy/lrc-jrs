@@ -246,7 +246,7 @@
     "regionalHub": "Regional Hub",
     "code": "Code",
     "regionStats": {
-      "title": "Regional Overview",
+      "title": "Town Overview",
       "regionLabel": "Region",
       "hubCount": "{{count}} hub(s)",
       "members": "Members",

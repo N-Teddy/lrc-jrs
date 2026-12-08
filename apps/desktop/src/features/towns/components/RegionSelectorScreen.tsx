@@ -19,7 +19,7 @@ import {
   CAMEROON_TOWNS_CONFIG,
 } from '../config/cameroon-map.config';
 import { useRegionSelector } from '../hooks/use-region-selector';
-import { RegionStatsCarousel } from './RegionStatsCarousel';
+import { TownStatsCarousel } from './TownStatsCarousel';
 
 interface RegionSelectorScreenProps {
   user: IAuthUser;
@@ -123,8 +123,10 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
       </div>
 
       {/* Left Side Regional Stats Carousel */}
-      <RegionStatsCarousel
-        isoToTowns={isoToTowns}
+      <TownStatsCarousel
+        towns={availableTowns}
+        townToIsoMap={townToIsoMap}
+        selectedTownId={selectedTown?.id ?? null}
         selectedIso={selectedIso}
         isFrench={isFrench}
       />
