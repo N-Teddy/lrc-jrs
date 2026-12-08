@@ -245,6 +245,17 @@
     "hub": "Centre",
     "regionalHub": "Centre Régional",
     "code": "Code",
+    "regionStats": {
+      "title": "Aperçu régional",
+      "regionLabel": "Région",
+      "hubCount": "{{count}} centre(s)",
+      "members": "Membres",
+      "jrs": "JRs",
+      "pcs": "PCs",
+      "activitiesMonth": "Activités du mois",
+      "noHubDesc": "Aucun centre actif dans cette région pour le moment.",
+      "pendingActivations": "{{count}} activation(s) en attente"
+    },
     "regions": {
       "CM-LT": "Région du Littoral",
       "CM-CE": "Région du Centre",

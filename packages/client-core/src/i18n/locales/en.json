@@ -245,6 +245,17 @@
     "hub": "Hub",
     "regionalHub": "Regional Hub",
     "code": "Code",
+    "regionStats": {
+      "title": "Regional Overview",
+      "regionLabel": "Region",
+      "hubCount": "{{count}} hub(s)",
+      "members": "Members",
+      "jrs": "JRs",
+      "pcs": "PCs",
+      "activitiesMonth": "Activities",
+      "noHubDesc": "No active hub in this region yet.",
+      "pendingActivations": "{{count}} pending activation(s)"
+    },
     "regions": {
       "CM-LT": "Littoral Region",
       "CM-CE": "Centre Region",
