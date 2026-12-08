@@ -63,30 +63,12 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
               variant="custom"
               type="button"
               onClick={onBackToSignIn}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-on-surface-variant transition hover:text-primary"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-on-surface-variant transition hover:text-primary hover:underline underline-offset-4"
             >
               <ArrowLeft size={16} weight="bold" />
               <span>{t('auth:resetPassword.backToSignIn')}</span>
             </Button>
-            <div className="flex items-center gap-3">
-              <LanguageToggle />
-              <div
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                  isTimerExpired
-                    ? 'bg-error-container text-on-error-container'
-                    : 'bg-surface-container-low text-on-surface-variant'
-                }`}
-              >
-                <Clock size={14} weight="bold" />
-                <span>
-                  {isTimerExpired
-                    ? t('auth:resetPassword.tokenExpired')
-                    : t('auth:resetPassword.timeRemaining', {
-                        time: formattedTime,
-                      })}
-                </span>
-              </div>
-            </div>
+            <LanguageToggle />
           </div>
 
           {/* Header */}
@@ -104,6 +86,26 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
                 components={{ 1: <strong className="text-on-surface" /> }}
               />
             </p>
+          </div>
+
+          {/* Expiration Countdown Widget */}
+          <div className="flex items-center justify-center -mt-2">
+            <div
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-semibold transition ${
+                isTimerExpired
+                  ? 'bg-error-container text-on-error-container'
+                  : 'bg-surface-container-low text-on-surface-variant'
+              }`}
+            >
+              <Clock size={14} weight="bold" />
+              <span>
+                {isTimerExpired
+                  ? t('auth:resetPassword.tokenExpired')
+                  : t('auth:resetPassword.timeRemaining', {
+                      time: formattedTime,
+                    })}
+              </span>
+            </div>
           </div>
 
           {/* Expired Token Notice */}
