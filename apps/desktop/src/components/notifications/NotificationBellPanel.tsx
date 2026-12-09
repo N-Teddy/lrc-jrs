@@ -58,12 +58,12 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 6, scale: 0.98 }}
       transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-      className="absolute right-0 top-12 z-50 w-[420px] sm:w-[460px] rounded-md bg-white/98 backdrop-blur-xl border border-surface-container-highest shadow-[0_20px_50px_-10px_rgba(30,27,25,0.18)] overflow-hidden flex flex-col"
+      className="absolute right-0 top-12 z-50 flex w-[440px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-sm border border-surface-container-highest border-t-2 border-t-primary-container bg-white/98 shadow-[0_24px_60px_-16px_rgba(44,31,25,0.28)] backdrop-blur-xl"
     >
       {/* Header Toolbar */}
-      <div className="p-3.5 border-b border-[#f2eae5] bg-gradient-to-b from-[#fffbf9] to-white flex items-center justify-between">
+      <div className="flex items-center justify-between border-b border-surface-container-highest bg-white px-4 py-3.5">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#fff5f0] text-primary-container border border-peach-subtle flex items-center justify-center shadow-2xs">
+          <div className="flex h-9 w-9 items-center justify-center rounded-sm border border-peach-border bg-on-primary-container text-primary-container shadow-2xs">
             <Bell size={17} weight="fill" />
           </div>
           <div>
@@ -72,12 +72,12 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
                 {t('notifications:title', 'Notifications')}
               </h3>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 rounded-md bg-on-primary-container text-primary-container border border-peach-subtle text-[10px] font-bold">
+                <span className="rounded-sm bg-primary-container px-1.5 py-0.5 text-[10px] font-extrabold text-white">
                   {unreadCount} {t('notifications:unread', 'unread')}
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-outline font-medium leading-none mt-0.5">
+            <p className="mt-0.5 text-[11px] font-medium leading-none text-outline">
               {t(
                 'notifications:centerSubtitle',
                 'Hub activities & team alerts',
@@ -93,7 +93,7 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
               type="button"
               onClick={onMarkAllRead}
               disabled={isMarkAllPending}
-              className="h-7 px-2.5 rounded-md bg-surface-container-low hover:bg-[#f2e6e0] text-primary-container text-xs font-bold transition flex items-center gap-1 cursor-pointer disabled:opacity-50 border border-[#ecdcd4] shadow-2xs"
+              className="flex h-8 cursor-pointer items-center gap-1.5 rounded-sm border border-peach-border bg-on-primary-container px-2.5 text-[11px] font-bold text-primary-container transition hover:bg-peach-container disabled:opacity-50"
               title={t('notifications:markAllRead', 'Mark all as read')}
             >
               {isMarkAllPending ? (
@@ -111,7 +111,7 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
             variant="custom"
             type="button"
             onClick={onClose}
-            className="h-7 w-7 rounded-md text-outline hover:text-on-surface hover:bg-surface-container-low transition flex items-center justify-center cursor-pointer"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-transparent text-outline transition hover:border-surface-container-highest hover:bg-surface-container-low hover:text-on-surface"
             aria-label={t('notifications:closeNotifications')}
           >
             <X size={15} weight="bold" />
@@ -119,14 +119,14 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
         </div>
       </div>
 
-      {/* Segmented Filter Pills */}
-      <div className="px-3 py-2 bg-[#faf7f4] border-b border-[#f2eae5] flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#eee6e0] border border-[#e4d8d0] w-full">
+      {/* Segmented filter */}
+      <div className="flex items-center justify-between gap-2 border-b border-surface-container-highest bg-surface-container-low/70 px-4 py-2.5">
+        <div className="flex w-full items-center gap-1 rounded-sm border border-surface-container-highest bg-surface-container p-0.5">
           <Button
             variant="custom"
             type="button"
             onClick={() => onTabChange('all')}
-            className={`flex-1 py-1 px-3 rounded-md text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-bold transition-all ${
               activeTab === 'all'
                 ? 'bg-white text-on-surface shadow-2xs'
                 : 'text-outline hover:text-on-surface'
@@ -134,7 +134,7 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
           >
             <span>{t('notifications:all', 'All')}</span>
             <span
-              className={`px-1.5 py-0.2 rounded-md text-[10px] font-bold ${
+              className={`rounded-sm px-1.5 py-0.2 text-[10px] font-bold ${
                 activeTab === 'all'
                   ? 'bg-surface-container-low text-primary-container'
                   : 'bg-[#e2d5cd] text-[#6e5851]'
@@ -148,7 +148,7 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
             variant="custom"
             type="button"
             onClick={() => onTabChange('unread')}
-            className={`flex-1 py-1 px-3 rounded-md text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-bold transition-all ${
               activeTab === 'unread'
                 ? 'bg-white text-primary-container shadow-2xs'
                 : 'text-outline hover:text-on-surface'
@@ -156,7 +156,7 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
           >
             <span>{t('notifications:unread', 'Unread')}</span>
             {unreadCount > 0 && (
-              <span className="px-1.5 py-0.2 rounded-md bg-primary-container text-white text-[10px] font-bold">
+              <span className="rounded-sm bg-primary-container px-1.5 py-0.2 text-[10px] font-bold text-white">
                 {unreadCount}
               </span>
             )}
@@ -165,20 +165,20 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
       </div>
 
       {/* Notification Scrollable Feed */}
-      <div className="max-h-[390px] overflow-y-auto p-2 space-y-1.5 divide-y-0 scrollbar-thin scrollbar-thumb-surface-container-highest">
+      <div className="max-h-[420px] space-y-2 overflow-y-auto bg-surface-container-low/35 p-2.5 scrollbar-thin scrollbar-thumb-surface-container-highest">
         {isLoading ? (
           /* Shimmer rows */
           <div className="space-y-2 p-2">
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="p-3.5 rounded-lg bg-white border border-[#f0eae6] flex items-start gap-3 animate-pulse"
+                className="flex animate-pulse items-start gap-3 rounded-sm border border-surface-container-highest bg-white p-3.5"
               >
-                <div className="w-9 h-9 rounded-lg bg-[#f2ede9] shrink-0" />
+                <div className="h-9 w-9 shrink-0 rounded-sm bg-surface-container-highest" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-3.5 bg-[#f2ede9] rounded w-2/3" />
-                  <div className="h-3 bg-[#f7f2ef] rounded w-full" />
-                  <div className="h-3 bg-[#f7f2ef] rounded w-1/3" />
+                  <div className="h-3.5 w-2/3 rounded-sm bg-[#f2ede9]" />
+                  <div className="h-3 w-full rounded-sm bg-[#f7f2ef]" />
+                  <div className="h-3 w-1/3 rounded-sm bg-[#f7f2ef]" />
                 </div>
               </div>
             ))}
@@ -186,11 +186,11 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
         ) : notifications.length === 0 ? (
           /* Empty State */
           <div className="py-10 px-6 text-center flex flex-col items-center justify-center">
-            <div className="w-20 h-20 rounded-2xl bg-surface-container-low/70 p-1.5 flex items-center justify-center mb-3">
+            <div className="mb-3 flex h-20 w-20 items-center justify-center rounded-sm border border-surface-container-highest bg-white p-1.5">
               <img
                 src={emptyNotificationsImg}
                 alt={t('notifications:noNotifications')}
-                className="w-full h-full object-contain rounded-xl select-none pointer-events-none drop-shadow-2xs"
+                className="pointer-events-none h-full w-full select-none rounded-sm object-contain drop-shadow-2xs"
                 loading="lazy"
               />
             </div>
@@ -225,8 +225,8 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
         )}
       </div>
 
-      {/* Bottom Footer Bar: Live indicator + Creative "See all" redirect button */}
-      <div className="p-3 bg-[#faf7f4] border-t border-[#f2eae5] flex items-center justify-between text-[11px] text-outline">
+      {/* Footer */}
+      <div className="flex items-center justify-between border-t border-surface-container-highest bg-white px-4 py-2.5 text-[11px] text-outline">
         <div className="flex items-center gap-1.5 font-medium">
           {socketStatus === 'connected' ? (
             <>
@@ -252,13 +252,11 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
           )}
         </div>
 
-        {/* Dedicated "See all" redirect button */}
         <Button
-          variant="primary"
-          size="md"
+          variant="custom"
           type="button"
           onClick={onSeeAll}
-          className="group"
+          className="group flex h-8 cursor-pointer items-center gap-1.5 rounded-sm bg-primary-container px-3 text-[11px] font-bold text-white shadow-xs transition hover:bg-primary-container/90"
         >
           <span>{t('notifications:seeAll', 'See all')}</span>
           <ArrowRight

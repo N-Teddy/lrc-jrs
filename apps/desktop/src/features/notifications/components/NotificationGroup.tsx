@@ -18,15 +18,15 @@ export const NotificationGroup: React.FC<NotificationGroupProps> = ({
   onMarkRead,
 }) => {
   return (
-    <div className="space-y-2.5">
-      <div className="flex items-center gap-2 px-1">
-        <span className="text-xs font-black text-on-surface-variant uppercase tracking-wider">
+    <section className="space-y-2.5">
+      <div className="flex items-center gap-2 px-0.5">
+        <span className="text-[10px] font-black uppercase tracking-[0.14em] text-on-surface-variant">
           {group.label}
         </span>
-        <span className="text-[10px] font-bold text-outline bg-surface-container-low px-2 py-0.5 rounded-md border border-surface-container-highest">
+        <span className="rounded-sm border border-surface-container-highest bg-white px-1.5 py-0.5 text-[10px] font-bold text-outline">
           {group.items.length}
         </span>
-        <div className="flex-1 h-px bg-[#f0eae6]" />
+        <div className="h-px flex-1 bg-surface-container-highest" />
       </div>
 
       <div className="space-y-2">
@@ -40,6 +40,6 @@ export const NotificationGroup: React.FC<NotificationGroupProps> = ({
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 };

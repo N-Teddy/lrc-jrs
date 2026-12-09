@@ -41,21 +41,21 @@ export const NotificationBellItem: React.FC<NotificationBellItemProps> = ({
   return (
     <div
       onClick={() => onClick(item)}
-      className={`group relative p-3 rounded-lg border transition-all cursor-pointer overflow-hidden ${
+      className={`group relative cursor-pointer overflow-hidden rounded-sm border p-3.5 outline-none transition-all focus-visible:ring-2 focus-visible:ring-primary-container/30 ${
         item.read
-          ? 'bg-white hover:bg-[#fffcf9] border-[#f0eae6] hover:border-[#dbcac2] shadow-2xs'
-          : 'bg-[#fffcf9] hover:bg-white border-[#fbd4c6] shadow-xs hover:border-[#f9beaa]'
+          ? 'border-surface-container-highest bg-white hover:border-peach-border hover:bg-white'
+          : 'border-peach-border bg-[#fffaf7] shadow-[0_3px_12px_rgba(112,68,48,0.07)] hover:border-primary-container/45 hover:bg-white'
       }`}
     >
       {/* Left accent bar for unread items */}
       {!item.read && (
-        <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary-container rounded-l-lg" />
+        <div className="absolute bottom-0 left-0 top-0 w-1 bg-primary-container" />
       )}
 
       <div className="flex items-start gap-3">
         {/* Categorized Visual Avatar */}
         <div
-          className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${visuals.badgeBg} ${visuals.badgeText} ${visuals.badgeBorder} shadow-2xs mt-0.5`}
+          className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border ${visuals.badgeBg} ${visuals.badgeText} ${visuals.badgeBorder}`}
         >
           {visuals.icon}
         </div>
@@ -66,13 +66,13 @@ export const NotificationBellItem: React.FC<NotificationBellItemProps> = ({
           <div className="flex items-center justify-between gap-2 mb-1">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span
-                className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold border tracking-wider uppercase ${visuals.badgeBg} ${visuals.badgeText} ${visuals.badgeBorder}`}
+                className={`rounded-sm border px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.12em] ${visuals.badgeBg} ${visuals.badgeText} ${visuals.badgeBorder}`}
               >
                 {visuals.categoryLabel}
               </span>
 
               {itemTown && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-surface-container-low text-outline text-[10px] font-semibold border border-[#ecdcd4]">
+                <span className="inline-flex items-center gap-1 rounded-sm bg-surface-container-low px-1.5 py-0.5 text-[10px] font-semibold text-outline">
                   <Buildings size={11} weight="bold" />
                   <span>{itemTown.name}</span>
                 </span>
@@ -93,7 +93,7 @@ export const NotificationBellItem: React.FC<NotificationBellItemProps> = ({
 
           {/* Title */}
           <h4
-            className={`text-xs mb-0.5 leading-snug line-clamp-1 ${
+            className={`mb-1 line-clamp-1 text-[13px] leading-snug ${
               item.read
                 ? 'font-semibold text-on-surface'
                 : 'font-bold text-on-surface'
@@ -103,34 +103,40 @@ export const NotificationBellItem: React.FC<NotificationBellItemProps> = ({
           </h4>
 
           {/* Body */}
-          <p className="text-xs text-on-surface-variant line-clamp-2 leading-relaxed">
+          <p className="line-clamp-2 text-[11px] leading-[1.55] text-on-surface-variant">
             {body}
           </p>
 
-          {/* Footer Action Preview */}
-          <div className="mt-2 pt-1.5 border-t border-[#f7f0ec] flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-primary-container flex items-center gap-1 group-hover:underline">
-              <span>{t('notifications:viewDetails', 'Details')}</span>
-              <CaretRight
-                size={12}
-                weight="bold"
-                className="transition-transform group-hover:translate-x-0.5"
-              />
-            </span>
+          {/* Footer actions */}
+          {(item.resource || !item.read) && (
+            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-surface-container pt-2">
+              {item.resource ? (
+                <span className="flex items-center gap-1 text-[11px] font-bold text-primary-container group-hover:underline">
+                  <span>{t('notifications:viewDetails', 'Details')}</span>
+                  <CaretRight
+                    size={12}
+                    weight="bold"
+                    className="transition-transform group-hover:translate-x-0.5"
+                  />
+                </span>
+              ) : (
+                <span />
+              )}
 
-            {!item.read && (
-              <Button
-                variant="custom"
-                type="button"
-                onClick={(e) => onQuickMarkRead(e, item._id)}
-                className="text-[11px] font-bold text-outline hover:text-on-surface px-2 py-0.5 rounded hover:bg-surface-container-low transition flex items-center gap-1 cursor-pointer"
-                title={t('notifications:markRead', 'Mark as read')}
-              >
-                <Check size={12} weight="bold" />
-                <span>{t('notifications:markRead', 'Mark read')}</span>
-              </Button>
-            )}
-          </div>
+              {!item.read && (
+                <Button
+                  variant="custom"
+                  type="button"
+                  onClick={(e) => onQuickMarkRead(e, item._id)}
+                  className="flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 text-[10px] font-bold text-outline transition hover:bg-surface-container-low hover:text-on-surface"
+                  title={t('notifications:markRead', 'Mark as read')}
+                >
+                  <Check size={12} weight="bold" />
+                  <span>{t('notifications:markRead', 'Mark read')}</span>
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

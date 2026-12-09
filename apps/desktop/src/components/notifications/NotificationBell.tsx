@@ -137,12 +137,12 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
 
   return (
     <div ref={dropdownRef} className="relative">
-      {/* 1. Header Notification Launcher Button: crisp rounded-lg style */}
+      {/* Header notification launcher */}
       <Button
         variant="custom"
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`relative h-10 w-10 flex items-center justify-center rounded-lg border transition-all cursor-pointer ${
+        className={`relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm border transition-all ${
           isOpen
             ? 'border-primary-container bg-[#fff5f0] text-primary-container ring-2 ring-primary-container/20 shadow-xs'
             : 'border-surface-container-highest bg-white hover:bg-surface-container-low hover:border-[#dbcac2] text-on-surface-variant shadow-2xs'
@@ -163,7 +163,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
         )}
       </Button>
 
-      {/* 2. Redesigned Creative Notification Dropdown: crisp rounded-lg, sanctuary aesthetic */}
+      {/* Notification dropdown */}
       <AnimatePresence>
         {isOpen && (
           <NotificationBellPanel
