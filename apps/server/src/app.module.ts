@@ -23,6 +23,7 @@ import { GoogleDriveDocumentStorage } from './modules/media/providers/google-dri
 import { LocalImageStorage } from './modules/media/providers/local/local-image.storage';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { RegistrationLinksModule } from './modules/registration-links/registration-links.module';
+import { SearchModule } from './modules/search/search.module';
 import { TownsModule } from './modules/towns/towns.module';
 import { UsersModule } from './modules/users/users.module';
 import { SharedModule } from './shared/shared.module';
@@ -49,6 +50,7 @@ const imageProvider =
     DashboardModule,
     AuthModule,
     RegistrationLinksModule,
+    SearchModule,
     NotificationsModule,
     HealthModule,
   ],

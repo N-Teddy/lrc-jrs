@@ -92,6 +92,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(
     null,
   );
+  const [intakeSearch, setIntakeSearch] = useState('');
+  const [transferSearch, setTransferSearch] = useState('');
 
   const tabTitle =
     activeTab === 'dashboard'
@@ -99,6 +101,20 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       : t(`navigation:${activeTab}`);
 
   const [navNonce, setNavNonce] = useState(0);
+
+  const handleNavigateToSection = (tab: typeof activeTab) => {
+    if (tab === 'members') {
+      setSelectedMemberId(null);
+      setMemberSubTab(MemberSubTab.Directory);
+      setIntakeSearch('');
+    } else if (tab === 'activities') {
+      setSelectedActivityId(null);
+      setActivitySubTab(undefined);
+    } else if (tab === 'transfers') {
+      setTransferSearch('');
+    }
+    setActiveTab(tab);
+  };
 
   const handleNavigateToResource = (resource: NotificationResource) => {
     setNavNonce((n) => n + 1);
@@ -149,6 +165,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
       case 'INTAKE':
         setSelectedMemberId(null);
+        setIntakeSearch(
+          typeof resource.metadata?.searchTerm === 'string'
+            ? resource.metadata.searchTerm
+            : '',
+        );
         setMemberSubTab(MemberSubTab.Reviews);
         setActiveTab('members');
         queryClient.invalidateQueries({
@@ -157,6 +178,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         break;
 
       case 'TOWN_TRANSFER':
+        setTransferSearch(
+          typeof resource.metadata?.searchTerm === 'string'
+            ? resource.metadata.searchTerm
+            : '',
+        );
         setActiveTab('transfers');
         break;
 
@@ -205,6 +231,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         title={tabTitle}
         hasUpdate={hasUpdate}
         onOpenWhatsNew={onOpenWhatsNew}
+        onNavigateToSection={handleNavigateToSection}
       />
 
       {/* 3. Main Workspace Area */}
@@ -275,6 +302,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 key={`members-${selectedMemberId || 'all'}-${navNonce}`}
                 initialSubTab={memberSubTab}
                 initialMemberId={selectedMemberId}
+                initialIntakeSearch={intakeSearch}
               />
             ) : activeTab === 'activities' ? (
               <ActivitiesFeature
@@ -290,7 +318,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             ) : activeTab === 'reports' ? (
               <DriveExplorerFeature />
             ) : activeTab === 'transfers' ? (
-              <TransfersFeature />
+              <TransfersFeature initialSearch={transferSearch} />
             ) : activeTab === 'notifications' ? (
               <NotificationsFeature
                 onNavigateToResource={handleNavigateToResource}
