@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   CaretLeft,
   CaretRight,
+  ChartBar,
   MapPin,
   Student,
   UserCircleGear,
@@ -72,6 +73,15 @@ function useTownStats(town: ITown): TownStats {
   };
 }
 
+function LoadingValue() {
+  return (
+    <span
+      className="block h-6 w-12 animate-pulse rounded-sm bg-surface-container-highest"
+      aria-hidden="true"
+    />
+  );
+}
+
 function StatItem({
   icon: IconCmp,
   label,
@@ -84,22 +94,22 @@ function StatItem({
   accentClass?: string;
 }) {
   return (
-    <div className="flex items-center gap-3 rounded-sm border border-surface-container-highest/70 bg-surface-container-low/60 px-3.5 py-3">
-      <div
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-sm ${
-          accentClass ??
-          'border border-peach-container bg-white text-primary-container'
-        }`}
-      >
-        <IconCmp size={20} weight="bold" />
-      </div>
-      <div className="flex min-w-0 flex-col">
-        <span className="truncate text-[10px] font-bold uppercase tracking-wider text-outline">
+    <div className="group relative min-h-24 overflow-hidden rounded-sm border border-surface-container-highest/70 bg-white px-3.5 py-3.5 shadow-[0_1px_2px_rgba(62,42,34,0.04)] transition-colors hover:border-peach-border">
+      <div className="flex items-start justify-between gap-3">
+        <span className="min-w-0 pt-0.5 text-[10px] font-bold uppercase leading-4 tracking-[0.12em] text-outline">
           {label}
         </span>
-        <span className="text-xl font-extrabold leading-tight text-on-surface">
-          {value}
-        </span>
+        <div
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-sm ${
+            accentClass ??
+            'border border-peach-container bg-white text-primary-container'
+          }`}
+        >
+          <IconCmp size={17} weight="bold" />
+        </div>
+      </div>
+      <div className="mt-2 text-2xl font-black leading-none tracking-tight text-on-surface">
+        {value}
       </div>
     </div>
   );
@@ -110,77 +120,112 @@ function TownSlide({
   regionName,
   isSelected,
   isActive,
+  orbitOffset,
 }: {
   town: ITown;
   regionName: string;
   isSelected: boolean;
   isActive: boolean;
+  orbitOffset: number;
 }) {
   const { t } = useTranslation();
   const stats = useTownStats(town);
+  const loadingValue = stats.isLoading ? <LoadingValue /> : null;
+  const orbitDistance = Math.min(Math.abs(orbitOffset), 2);
+  const orbitDirection = Math.sign(orbitOffset);
+  const orbitStyle: React.CSSProperties = {
+    opacity: orbitDistance === 0 ? 1 : 1 - orbitDistance * 0.28,
+    transform: `translateY(${orbitDistance * 12}px) translateZ(${-orbitDistance * 90}px) rotateY(${-orbitDirection * orbitDistance * 18}deg) scale(${1 - orbitDistance * 0.08})`,
+    transformOrigin:
+      orbitDirection < 0
+        ? 'right center'
+        : orbitDirection > 0
+          ? 'left center'
+          : 'center center',
+    zIndex: 10 - orbitDistance,
+  };
 
   return (
     <div
-      className={`mx-2 w-[320px] shrink-0 origin-center rounded-sm border p-5 shadow-sm transition-all duration-300 sm:w-[350px] ${
-        isActive ? 'scale-100' : 'scale-[0.93] opacity-80'
-      } ${
-        isSelected
-          ? 'border-primary-container/50 bg-white shadow-lg'
-          : 'border-surface-container-highest bg-white/90'
-      }`}
+      className="min-w-0 flex-[0_0_72%] px-2 transition-[transform,opacity] duration-500 ease-out"
+      style={orbitStyle}
+      aria-hidden={!isActive}
     >
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col">
-          <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-outline">
-            <MapPin size={11} weight="bold" />
-            {regionName}
-          </span>
-          <h3 className="mt-0.5 truncate text-lg font-extrabold text-on-surface">
-            {town.name}
-          </h3>
+      <article
+        className={`overflow-hidden rounded-sm border bg-white shadow-[0_14px_35px_rgba(62,42,34,0.08)] transition-colors ${
+          isSelected
+            ? 'border-primary-container/40'
+            : 'border-surface-container-highest'
+        }`}
+      >
+        <div className="relative overflow-hidden border-b border-surface-container-highest bg-gradient-to-br from-white via-white to-peach-container/60 px-5 py-4">
+          <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full border-[18px] border-primary-container/[0.06]" />
+          <div className="relative flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-outline">
+                <MapPin
+                  size={12}
+                  weight="fill"
+                  className="text-primary-container"
+                />
+                {regionName}
+              </span>
+              <h3 className="mt-1 truncate text-[22px] font-black tracking-tight text-on-surface">
+                {town.name}
+              </h3>
+              {isSelected && (
+                <span className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-secondary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-secondary shadow-[0_0_0_3px_rgba(37,145,107,0.12)]" />
+                  {t('towns:activeWorkspace')}
+                </span>
+              )}
+            </div>
+            <span className="relative shrink-0 rounded-sm border border-peach-border bg-white/80 px-2.5 py-1.5 font-mono text-xs font-extrabold tracking-wider text-primary-container shadow-sm">
+              {town.code}
+            </span>
+          </div>
         </div>
-        <span className="shrink-0 rounded-sm border border-surface-container-highest bg-surface-container-low px-2 py-1 font-mono text-[11px] font-bold text-primary-container">
-          {town.code}
-        </span>
-      </div>
 
-      {/* Stats grid */}
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        <StatItem
-          icon={Users}
-          label={t('towns:regionStats.members')}
-          value={stats.isLoading ? '—' : stats.totalMembers}
-        />
-        <StatItem
-          icon={Student}
-          label={t('towns:regionStats.jrs')}
-          value={stats.isLoading ? '—' : stats.activeJrCount}
-          accentClass="border-brand-secondary/20 bg-brand-secondary-subtle text-brand-secondary"
-        />
-        <StatItem
-          icon={UserCircleGear}
-          label={t('towns:regionStats.pcs')}
-          value={stats.isLoading ? '—' : stats.activePcCount}
-          accentClass="border-peach-border bg-peach-container text-on-peach-container"
-        />
-        <StatItem
-          icon={CalendarCheck}
-          label={t('towns:regionStats.activitiesMonth')}
-          value={stats.isLoading ? '—' : stats.activitiesThisMonth}
-          accentClass="border-surface-container-highest bg-surface-container text-on-surface-variant"
-        />
-      </div>
+        <div className="bg-surface-container-low/50 p-3.5">
+          <div className="grid grid-cols-2 gap-2.5">
+            <StatItem
+              icon={Users}
+              label={t('towns:regionStats.members')}
+              value={loadingValue ?? stats.totalMembers}
+            />
+            <StatItem
+              icon={Student}
+              label={t('towns:regionStats.jrs')}
+              value={loadingValue ?? stats.activeJrCount}
+              accentClass="border border-brand-secondary/20 bg-brand-secondary-subtle text-brand-secondary"
+            />
+            <StatItem
+              icon={UserCircleGear}
+              label={t('towns:regionStats.pcs')}
+              value={loadingValue ?? stats.activePcCount}
+              accentClass="border border-peach-border bg-peach-container text-on-peach-container"
+            />
+            <StatItem
+              icon={CalendarCheck}
+              label={t('towns:regionStats.activitiesMonth')}
+              value={loadingValue ?? stats.activitiesThisMonth}
+              accentClass="border border-surface-container-highest bg-surface-container text-on-surface-variant"
+            />
+          </div>
 
-      {/* Pending activations footer */}
-      {stats.pendingActivationCount > 0 && (
-        <div className="mt-3 flex items-center gap-1.5 rounded-sm border border-amber-300/60 bg-amber-50 px-3 py-2 text-[11px] font-bold text-amber-800">
-          <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500" />
-          {t('towns:regionStats.pendingActivations', {
-            count: stats.pendingActivationCount,
-          })}
+          {stats.pendingActivationCount > 0 && (
+            <div className="mt-2.5 flex items-center gap-2 rounded-sm border border-amber-300/60 bg-amber-50 px-3 py-2.5 text-[11px] font-bold text-amber-900">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
+              </span>
+              {t('towns:regionStats.pendingActivations', {
+                count: stats.pendingActivationCount,
+              })}
+            </div>
+          )}
         </div>
-      )}
+      </article>
     </div>
   );
 }
@@ -194,8 +239,9 @@ export const TownStatsCarousel: React.FC<TownStatsCarouselProps> = ({
 }) => {
   const { t } = useTranslation();
   const [emblaRef, emblaApi] = useEmblaCarousel({
-    align: 'start',
-    containScroll: 'trimSnaps',
+    align: 'center',
+    containScroll: false,
+    loop: true,
   });
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
@@ -240,37 +286,51 @@ export const TownStatsCarousel: React.FC<TownStatsCarouselProps> = ({
     };
   }, [emblaApi]);
 
-  // Keep carousel in sync with the selected map region/town
+  // Keep carousel in sync with the selected map region/town.
   useEffect(() => {
     if (!emblaApi) return;
-    let idx = -1;
+    let index = -1;
     if (selectedTownId) {
-      idx = slides.findIndex((s) => s.town.id === selectedTownId);
+      index = slides.findIndex((slide) => slide.town.id === selectedTownId);
     }
-    if (idx < 0 && selectedIso) {
-      idx = slides.findIndex((s) => s.iso === selectedIso);
+    if (index < 0 && selectedIso) {
+      index = slides.findIndex((slide) => slide.iso === selectedIso);
     }
-    if (idx >= 0 && idx !== emblaApi.selectedScrollSnap()) {
-      emblaApi.scrollTo(idx);
+    if (index >= 0 && index !== emblaApi.selectedScrollSnap()) {
+      emblaApi.scrollTo(index);
     }
   }, [emblaApi, selectedTownId, selectedIso, slides]);
 
   if (slides.length === 0) return null;
 
   return (
-    <div className="absolute right-6 top-1/2 z-20 hidden w-[360px] -translate-y-1/2 flex-col gap-2 md:flex lg:right-8">
-      <div className="rounded-sm border border-surface-container-highest bg-white/80 p-3 shadow-xl backdrop-blur-md">
-        <div className="mb-2 flex items-center justify-between px-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-outline">
-            {t('towns:regionStats.title')}
-          </span>
-          <div className="flex items-center gap-1">
+    <aside
+      className="absolute left-5 top-1/2 z-20 hidden w-[min(680px,64vw)] -translate-y-1/2 md:block lg:left-8 lg:w-[min(720px,58vw)]"
+      aria-label={t('towns:regionStats.title')}
+    >
+      <div className="rounded-sm border border-white/80 bg-white/75 p-3 shadow-[0_24px_70px_rgba(62,42,34,0.16)] ring-1 ring-surface-container-highest/70 backdrop-blur-xl">
+        <div className="flex items-center justify-between gap-3 px-2 pb-3 pt-1">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-primary-container text-white shadow-sm">
+              <ChartBar size={17} weight="bold" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="truncate text-xs font-extrabold text-on-surface">
+                {t('towns:regionStats.title')}
+              </h2>
+              <p className="mt-0.5 text-[10px] font-semibold tabular-nums text-outline">
+                {String(selectedIndex + 1).padStart(2, '0')} /{' '}
+                {String(slides.length).padStart(2, '0')}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={scrollPrev}
               disabled={!canScrollPrev}
               aria-label={t('common:previous', 'Previous')}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-outline transition hover:bg-surface-container hover:text-on-surface disabled:opacity-30"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-surface-container-highest bg-white text-outline shadow-sm transition hover:border-peach-border hover:text-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container disabled:cursor-not-allowed disabled:opacity-35"
             >
               <CaretLeft size={16} weight="bold" />
             </button>
@@ -279,15 +339,18 @@ export const TownStatsCarousel: React.FC<TownStatsCarouselProps> = ({
               onClick={scrollNext}
               disabled={!canScrollNext}
               aria-label={t('common:next', 'Next')}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-outline transition hover:bg-surface-container hover:text-on-surface disabled:opacity-30"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-surface-container-highest bg-white text-outline shadow-sm transition hover:border-peach-border hover:text-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container disabled:cursor-not-allowed disabled:opacity-35"
             >
               <CaretRight size={16} weight="bold" />
             </button>
           </div>
         </div>
 
-        <div className="overflow-hidden py-1" ref={emblaRef}>
-          <div className="flex">
+        <div
+          className="overflow-hidden [perspective:1200px] [perspective-origin:center_center]"
+          ref={emblaRef}
+        >
+          <div className="flex py-3 [transform-style:preserve-3d]">
             {slides.map((slide, index) => (
               <TownSlide
                 key={slide.town.id}
@@ -295,28 +358,12 @@ export const TownStatsCarousel: React.FC<TownStatsCarouselProps> = ({
                 regionName={slide.regionName}
                 isSelected={slide.town.id === selectedTownId}
                 isActive={index === selectedIndex}
+                orbitOffset={index - selectedIndex}
               />
             ))}
           </div>
         </div>
-
-        {/* Dots */}
-        <div className="mt-2 flex items-center justify-center gap-1.5">
-          {slides.map((slide, i) => (
-            <button
-              key={slide.town.id}
-              type="button"
-              onClick={() => emblaApi?.scrollTo(i)}
-              aria-label={slide.town.name}
-              className={`h-1.5 cursor-pointer rounded-full transition-all ${
-                i === selectedIndex
-                  ? 'w-5 bg-primary-container'
-                  : 'w-1.5 bg-surface-container-highest hover:bg-outline'
-              }`}
-            />
-          ))}
-        </div>
       </div>
-    </div>
+    </aside>
   );
 };
