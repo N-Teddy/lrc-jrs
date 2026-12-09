@@ -41,21 +41,21 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
   return (
     <div
       onClick={() => onClick(item)}
-      className={`group relative p-4 rounded-lg border transition-all cursor-pointer ${
+      className={`group relative cursor-pointer overflow-hidden rounded-sm border p-4 outline-none transition-all focus-visible:ring-2 focus-visible:ring-primary-container/30 ${
         item.read
-          ? 'bg-white hover:bg-[#fffcf9] border-surface-container-highest hover:border-[#dbcac2] shadow-2xs hover:shadow-xs'
-          : 'bg-[#fffcf9] hover:bg-white border-[#f8c4b2] shadow-xs hover:border-primary-container/60 hover:shadow-sm'
+          ? 'border-surface-container-highest bg-white hover:border-peach-border hover:shadow-xs'
+          : 'border-peach-border bg-[#fffaf7] shadow-[0_4px_16px_rgba(112,68,48,0.08)] hover:border-primary-container/50 hover:bg-white hover:shadow-sm'
       }`}
     >
       {/* Left vertical terracotta highlight indicator for unread notifications */}
       {!item.read && (
-        <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary-container rounded-l-lg" />
+        <div className="absolute bottom-0 left-0 top-0 w-1 bg-primary-container" />
       )}
 
       <div className="flex items-start gap-3.5">
         {/* Visual Category Badge */}
         <div
-          className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border ${visuals.badgeBg} ${visuals.badgeText} ${visuals.badgeBorder} shadow-2xs mt-0.5`}
+          className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border ${visuals.badgeBg} ${visuals.badgeText} ${visuals.badgeBorder}`}
         >
           {visuals.icon}
         </div>
@@ -66,13 +66,13 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
           <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span
-                className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${visuals.badgeBg} ${visuals.badgeText} ${visuals.badgeBorder}`}
+                className={`rounded-sm border px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-[0.12em] ${visuals.badgeBg} ${visuals.badgeText} ${visuals.badgeBorder}`}
               >
                 {visuals.categoryLabel}
               </span>
 
               {itemTown && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container-low text-on-surface-variant text-[10px] font-semibold border border-surface-container-highest">
+                <span className="inline-flex items-center gap-1 rounded-sm bg-surface-container-low px-2 py-0.5 text-[10px] font-semibold text-on-surface-variant">
                   <Buildings size={12} weight="bold" />
                   <span>{itemTown.name}</span>
                 </span>
@@ -93,7 +93,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
 
           {/* Title */}
           <h4
-            className={`text-sm leading-snug ${
+            className={`text-[14px] leading-snug tracking-[-0.01em] ${
               item.read
                 ? 'font-semibold text-on-surface'
                 : 'font-bold text-on-surface'
@@ -103,40 +103,42 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
           </h4>
 
           {/* Body */}
-          <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
+          <p className="mt-1.5 max-w-4xl text-xs leading-relaxed text-on-surface-variant">
             {body}
           </p>
 
-          {/* Footer Action Strip */}
-          <div className="mt-3 pt-2.5 border-t border-surface-container flex items-center justify-between gap-3 flex-wrap">
-            {item.resource ? (
-              <span className="text-xs font-bold text-primary-container flex items-center gap-1 group-hover:underline">
-                <span>{t('notifications:viewDetails', 'View details')}</span>
-                <CaretRight
-                  size={13}
-                  weight="bold"
-                  className="transition-transform group-hover:translate-x-0.5"
-                />
-              </span>
-            ) : (
-              <span />
-            )}
+          {/* Footer actions */}
+          {(item.resource || !item.read) && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-surface-container pt-2.5">
+              {item.resource ? (
+                <span className="flex items-center gap-1 text-xs font-bold text-primary-container group-hover:underline">
+                  <span>{t('notifications:viewDetails', 'View details')}</span>
+                  <CaretRight
+                    size={13}
+                    weight="bold"
+                    className="transition-transform group-hover:translate-x-0.5"
+                  />
+                </span>
+              ) : (
+                <span />
+              )}
 
-            {!item.read && (
-              <Button
-                variant="custom"
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onMarkRead(item._id);
-                }}
-                className="h-7 px-2.5 rounded-md bg-surface-container-low hover:bg-[#f2e6e0] text-on-surface-variant hover:text-on-surface border border-surface-container-highest text-xs font-semibold transition flex items-center gap-1 cursor-pointer"
-              >
-                <Check size={12} weight="bold" />
-                <span>{t('notifications:markRead', 'Mark read')}</span>
-              </Button>
-            )}
-          </div>
+              {!item.read && (
+                <Button
+                  variant="custom"
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onMarkRead(item._id);
+                  }}
+                  className="flex h-7 cursor-pointer items-center gap-1 rounded-sm border border-surface-container-highest bg-white px-2.5 text-[11px] font-semibold text-on-surface-variant transition hover:border-peach-border hover:bg-surface-container-low hover:text-on-surface"
+                >
+                  <Check size={12} weight="bold" />
+                  <span>{t('notifications:markRead', 'Mark read')}</span>
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

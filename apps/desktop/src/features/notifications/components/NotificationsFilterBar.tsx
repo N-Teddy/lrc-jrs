@@ -71,7 +71,7 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
   ];
 
   return (
-    <div className="rounded-lg bg-white border border-surface-container-highest p-4 shadow-xs space-y-3.5">
+    <div className="space-y-3.5 rounded-sm border border-surface-container-highest bg-white p-4 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Search Box */}
         <SearchInput
@@ -86,12 +86,12 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Unread / All Segmented Switch */}
-          <div className="flex items-center p-0.5 rounded-lg bg-surface-container-low border border-surface-container-highest">
+          <div className="flex items-center rounded-sm border border-surface-container-highest bg-surface-container-low p-0.5">
             <Button
               variant="custom"
               type="button"
               onClick={() => onTabChange('all')}
-              className={`py-1.5 px-3 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+              className={`flex cursor-pointer items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-bold transition ${
                 activeTab === 'all'
                   ? 'bg-white text-on-surface shadow-2xs'
                   : 'text-outline hover:text-on-surface'
@@ -106,7 +106,7 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
               variant="custom"
               type="button"
               onClick={() => onTabChange('unread')}
-              className={`py-1.5 px-3 rounded-md text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+              className={`flex cursor-pointer items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-bold transition ${
                 activeTab === 'unread'
                   ? 'bg-white text-primary-container shadow-2xs'
                   : 'text-outline hover:text-on-surface'
@@ -114,7 +114,7 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
             >
               <span>{t('notifications:unread', 'Unread')}</span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.2 rounded-md bg-primary-container text-white text-[10px] font-bold">
+                <span className="rounded-sm bg-primary-container px-1.5 py-0.2 text-[10px] font-bold text-white">
                   {unreadCount}
                 </span>
               )}
@@ -149,7 +149,7 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
               key={chip.id}
               type="button"
               onClick={() => onCategoryChange(chip.id)}
-              className={`px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer shrink-0 ${
+              className={`shrink-0 cursor-pointer rounded-sm px-3 py-1 text-xs font-bold transition-all ${
                 isSelected
                   ? 'bg-primary-container text-white shadow-2xs'
                   : 'bg-surface-container-low hover:bg-[#f2e6e0] text-on-surface-variant border border-surface-container-highest'

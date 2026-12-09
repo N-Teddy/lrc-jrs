@@ -23,7 +23,7 @@ export const NotificationsHeader: React.FC<NotificationsHeaderProps> = ({
   return (
     <div className="relative rounded-sm bg-white border border-surface-container-highest p-6 shadow-xs overflow-hidden flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-3.5">
-        <div className="w-12 h-12 rounded-lg bg-[#fff5f0] border border-peach-subtle text-primary-container flex items-center justify-center shrink-0 shadow-2xs">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-peach-subtle bg-[#fff5f0] text-primary-container shadow-2xs">
           <Bell size={24} weight="duotone" />
         </div>
         <div>
