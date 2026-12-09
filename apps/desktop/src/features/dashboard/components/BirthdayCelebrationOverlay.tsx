@@ -1,14 +1,9 @@
 import { useTranslation } from '@jrs/client-core';
 import type { IUpcomingBirthday } from '@jrs/shared';
-import {
-  Cake,
-  Confetti,
-  Sparkle,
-  WhatsappLogo,
-  X,
-} from '@phosphor-icons/react';
+import { Cake, Confetti, WhatsappLogo, X } from '@phosphor-icons/react';
+import { Fireworks } from 'fireworks-js';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { UserAvatar } from '../../../components/UserAvatar';
 import { chartColors, colors } from '../../../constants/colors';
@@ -49,6 +44,26 @@ export const BirthdayCelebrationOverlay: React.FC<
   const { t } = useTranslation();
 
   const [animationKey, setAnimationKey] = useState(0);
+  const fireworksContainerRef = useRef<HTMLDivElement>(null);
+
+  // Fireworks layer — (re)starts whenever the overlay opens or replays
+  // biome-ignore lint/correctness/useExhaustiveDependencies: animationKey intentionally restarts the show
+  useEffect(() => {
+    if (!isOpen) return;
+    const container = fireworksContainerRef.current;
+    if (!container) return;
+
+    const fireworks = new Fireworks(container, {
+      hue: { min: 0, max: 360 },
+      intensity: 35,
+      particles: 70,
+    });
+    fireworks.start();
+
+    return () => {
+      fireworks.stop(true);
+    };
+  }, [isOpen, animationKey]);
 
   // Generate randomized balloons
   // biome-ignore lint/correctness/useExhaustiveDependencies: animationKey is an intentional trigger to regenerate randomized positions
@@ -137,6 +152,12 @@ export const BirthdayCelebrationOverlay: React.FC<
         onClick={onClose}
       />
 
+      {/* Fireworks Layer */}
+      <div
+        ref={fireworksContainerRef}
+        className="absolute inset-0 pointer-events-none z-10"
+      />
+
       {/* Floating Balloons Layer (Ascending from bottom) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {balloons.map((b) => (
@@ -213,51 +234,30 @@ export const BirthdayCelebrationOverlay: React.FC<
       {/* Android Celebration Banner Card (Centered / Lower Third) */}
       <div className="absolute inset-x-4 bottom-8 sm:bottom-12 flex justify-center pointer-events-none">
         <div className="pointer-events-auto w-full max-w-lg bg-white/95 backdrop-blur-md rounded-sm border-2 border-primary-container/25 shadow-2xl p-5 sm:p-6 flex flex-col gap-4 animate-in slide-in-from-bottom-8 duration-500">
-          {/* Top Bar with Badges and Close Button */}
-          <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-on-primary-container text-primary-container text-xs font-bold border border-peach-container shadow-2xs">
-              <Sparkle
-                size={14}
-                weight="fill"
-                className="animate-spin text-primary-container"
-              />
-              <span>
-                {isSelfCelebrant
-                  ? t(
-                      'dashboard:celebration.selfTitle',
-                      '🎉 Joyeux Anniversaire à Vous !',
-                    )
-                  : t(
-                      'dashboard:celebration.communityTitle',
-                      '🎂 Anniversaire Communautaire',
-                    )}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <Button
-                variant="custom"
-                type="button"
-                onClick={handleReplay}
-                className="px-2.5 py-1 rounded-sm text-[11px] font-bold text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors flex items-center gap-1 cursor-pointer"
-                title={t(
-                  'dashboard:celebration.replayTitle',
-                  'Rejouer l’animation de fête',
-                )}
-              >
-                <Confetti size={14} weight="bold" />
-                <span>{t('dashboard:celebration.replay', 'Rejouer')}</span>
-              </Button>
-              <Button
-                variant="custom"
-                type="button"
-                onClick={onClose}
-                className="w-7 h-7 rounded-sm text-outline hover:text-on-surface hover:bg-surface-container-low flex items-center justify-center transition-colors cursor-pointer"
-                title={t('common:close', 'Fermer')}
-              >
-                <X size={16} weight="bold" />
-              </Button>
-            </div>
+          {/* Top Bar with action buttons */}
+          <div className="flex items-center justify-end gap-1.5">
+            <Button
+              variant="custom"
+              type="button"
+              onClick={handleReplay}
+              className="flex cursor-pointer items-center gap-1 rounded-sm px-2.5 py-1 text-[11px] font-bold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary-container"
+              title={t(
+                'dashboard:celebration.replayTitle',
+                'Rejouer l’animation de fête',
+              )}
+            >
+              <Confetti size={14} weight="bold" />
+              <span>{t('dashboard:celebration.replay', 'Rejouer')}</span>
+            </Button>
+            <Button
+              variant="custom"
+              type="button"
+              onClick={onClose}
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-outline transition-colors hover:bg-surface-container-low hover:text-on-surface"
+              title={t('common:close', 'Fermer')}
+            >
+              <X size={16} weight="bold" />
+            </Button>
           </div>
 
           {/* Celebrant Profile & Greeting */}
@@ -346,10 +346,6 @@ export const BirthdayCelebrationOverlay: React.FC<
 
           {/* Action Buttons */}
           <div className="flex items-center justify-end gap-2.5 pt-1 border-t border-surface-container">
-            <Button variant="outline" size="md" type="button" onClick={onClose}>
-              {t('dashboard:celebration.later', 'Plus tard')}
-            </Button>
-
             {whatsappUrl && (
               <a
                 href={whatsappUrl}
