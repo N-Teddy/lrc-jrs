@@ -24,7 +24,8 @@ interface E2EFixtures {
 }
 
 export const test = base.extend<E2EFixtures>({
-  api: async (_fixtures, use) => {
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature requires a destructured first argument
+  api: async ({}, use) => {
     const api = await createApiContext();
     await use(api);
     await api.dispose();
@@ -34,7 +35,8 @@ export const test = base.extend<E2EFixtures>({
     await use(new AuthClient(api));
   },
 
-  captures: async (_fixtures, use) => {
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature requires a destructured first argument
+  captures: async ({}, use) => {
     const captures = new CaptureClient(env.MOCK_BASE_URL);
     await captures.clear().catch(() => {});
     await use(captures);
