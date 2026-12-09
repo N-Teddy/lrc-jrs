@@ -99,7 +99,7 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
   }, []);
 
   const search = useGlobalSearchQuery(
-    { q: debouncedQuery, townId: activeTown?.id ?? '', limit: 5 },
+    { q: debouncedQuery, townId: activeTown?.id ?? '', limit: 8 },
     { enabled: isOpen },
   );
 
@@ -245,28 +245,30 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
         <div
           id="header-global-search-results"
           role="listbox"
-          className="absolute left-0 right-0 top-12 z-50 max-h-[min(70vh,560px)] overflow-y-auto rounded-sm border border-surface-container-highest bg-white p-2 shadow-xl"
+          className="absolute left-1/2 top-12 z-50 w-[min(1040px,calc(100vw-96px))] max-h-[calc(100vh-88px)] -translate-x-1/2 overflow-y-auto rounded-sm border border-surface-container-highest bg-white p-3 shadow-xl"
         >
           {pageShortcuts.length > 0 && (
             <SearchSectionLabel label={t('common:navigation', 'Navigation')} />
           )}
-          {pageShortcuts.map((page, index) => {
-            const Icon = page.icon;
-            return (
-              <SearchRow
-                key={page.id}
-                active={activeIndex === index}
-                icon={<Icon size={17} weight="duotone" />}
-                title={page.label}
-                subtitle={t('common:openPage', 'Open page')}
-                onMouseEnter={() => setActiveIndex(index)}
-                onClick={() => {
-                  onNavigateToSection?.(page.id);
-                  closeAndClear();
-                }}
-              />
-            );
-          })}
+          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+            {pageShortcuts.map((page, index) => {
+              const Icon = page.icon;
+              return (
+                <SearchRow
+                  key={page.id}
+                  active={activeIndex === index}
+                  icon={<Icon size={17} weight="duotone" />}
+                  title={page.label}
+                  subtitle={t('common:openPage', 'Open page')}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onClick={() => {
+                    onNavigateToSection?.(page.id);
+                    closeAndClear();
+                  }}
+                />
+              );
+            })}
+          </div>
 
           {query.trim().length === 1 && (
             <p className="px-3 py-4 text-center text-xs text-outline">
@@ -298,35 +300,39 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
             </div>
           )}
 
-          {!isWaiting &&
-            !search.isLoading &&
-            !search.isError &&
-            search.data?.groups.map((group) => (
-              <div key={group.type}>
-                <SearchSectionLabel
-                  label={t(
-                    `dashboard:searchGroups.${group.type}`,
-                    group.type.replace('_', ' '),
-                  )}
-                  count={group.total}
-                />
-                {group.results.map((result) => {
-                  const index = optionIndex++;
-                  const Icon = resultIcons[result.type];
-                  return (
-                    <SearchRow
-                      key={`${result.type}:${result.id}`}
-                      active={activeIndex === index}
-                      icon={<Icon size={17} weight="duotone" />}
-                      title={result.title}
-                      subtitle={result.subtitle}
-                      onMouseEnter={() => setActiveIndex(index)}
-                      onClick={() => openResult(result)}
-                    />
-                  );
-                })}
-              </div>
-            ))}
+          {!isWaiting && !search.isLoading && !search.isError && (
+            <div className="mt-2 grid grid-cols-1 items-start gap-2 lg:grid-cols-2 xl:grid-cols-3">
+              {search.data?.groups.map((group) => (
+                <div
+                  key={group.type}
+                  className="rounded-sm border border-surface-container-highest bg-surface-container-low/35 p-1"
+                >
+                  <SearchSectionLabel
+                    label={t(
+                      `dashboard:searchGroups.${group.type}`,
+                      group.type.replace('_', ' '),
+                    )}
+                    count={group.total}
+                  />
+                  {group.results.map((result) => {
+                    const index = optionIndex++;
+                    const Icon = resultIcons[result.type];
+                    return (
+                      <SearchRow
+                        key={`${result.type}:${result.id}`}
+                        active={activeIndex === index}
+                        icon={<Icon size={17} weight="duotone" />}
+                        title={result.title}
+                        subtitle={result.subtitle}
+                        onMouseEnter={() => setActiveIndex(index)}
+                        onClick={() => openResult(result)}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          )}
 
           {query.trim().length >= 2 &&
             !isWaiting &&
