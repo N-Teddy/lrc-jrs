@@ -4,6 +4,7 @@ import { env } from '../config/env';
 import { createApiContext } from '../platform/api-client';
 import { AuthClient } from '../platform/auth';
 import { CaptureClient } from '../platform/channels/capture';
+import { UsersClient } from '../platform/users';
 import type { PrincipalKey } from './principals';
 import { PRINCIPALS } from './principals';
 
@@ -21,6 +22,8 @@ interface E2EFixtures {
   auth: AuthClient;
   /** Capture client for the mock gateway (WhatsApp/Expo/SMTP). */
   captures: CaptureClient;
+  /** Client for /api/users/* endpoints. */
+  users: UsersClient;
 }
 
 export const test = base.extend<E2EFixtures>({
@@ -33,6 +36,10 @@ export const test = base.extend<E2EFixtures>({
 
   auth: async ({ api }, use) => {
     await use(new AuthClient(api));
+  },
+
+  users: async ({ api }, use) => {
+    await use(new UsersClient(api));
   },
 
   // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature requires a destructured first argument
@@ -72,6 +79,7 @@ export {
   listTowns,
   requireTownByCode,
 } from '../platform/towns';
+export { UsersClient } from '../platform/users';
 export type { Principal, PrincipalKey } from './principals';
 export {
   getPrincipal,

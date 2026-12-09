@@ -16,12 +16,8 @@ export function extractOtp(text: string): string {
   return match[1];
 }
 
-/**
- * Extracts the 6-digit OTP from a captured SMTP message. Handles plain,
- * quoted-printable and base64 bodies since nodemailer picks the transfer
- * encoding.
- */
-export function extractOtpFromEmail(email: CapturedEmail): string {
+/** Decodes a captured SMTP message into searchable text candidates. */
+export function emailTextCandidates(email: CapturedEmail): string[] {
   const candidates = [email.raw];
 
   // Quoted-printable: unfold soft line breaks, then decode =XX escapes.
@@ -40,8 +36,16 @@ export function extractOtpFromEmail(email: CapturedEmail): string {
       Buffer.from(block[1].replace(/\s/g, ''), 'base64').toString('utf8'),
     );
   }
+  return candidates;
+}
 
-  for (const candidate of candidates) {
+/**
+ * Extracts the 6-digit OTP from a captured SMTP message. Handles plain,
+ * quoted-printable and base64 bodies since nodemailer picks the transfer
+ * encoding.
+ */
+export function extractOtpFromEmail(email: CapturedEmail): string {
+  for (const candidate of emailTextCandidates(email)) {
     const match = candidate.match(/\b(\d{6})\b/);
     if (match) return match[1];
   }
