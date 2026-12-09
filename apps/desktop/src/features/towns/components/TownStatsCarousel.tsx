@@ -115,6 +115,22 @@ function StatItem({
   );
 }
 
+function getCircularOffset(
+  index: number,
+  selectedIndex: number,
+  slideCount: number,
+) {
+  if (slideCount <= 1) return 0;
+
+  let offset = index - selectedIndex;
+  const halfwayPoint = slideCount / 2;
+
+  if (offset > halfwayPoint) offset -= slideCount;
+  if (offset < -halfwayPoint) offset += slideCount;
+
+  return offset;
+}
+
 function TownSlide({
   town,
   regionName,
@@ -142,90 +158,90 @@ function TownSlide({
         : orbitDirection > 0
           ? 'left center'
           : 'center center',
-    zIndex: 10 - orbitDistance,
   };
 
   return (
-    <div
-      className="min-w-0 flex-[0_0_72%] px-2 transition-[transform,opacity] duration-500 ease-out"
-      style={orbitStyle}
-      aria-hidden={!isActive}
-    >
-      <article
-        className={`overflow-hidden rounded-sm border bg-white shadow-[0_14px_35px_rgba(62,42,34,0.08)] transition-colors ${
-          isSelected
-            ? 'border-primary-container/40'
-            : 'border-surface-container-highest'
-        }`}
+    <div className="min-w-0 flex-[0_0_72%] px-2" aria-hidden={!isActive}>
+      <div
+        className="transition-[transform,opacity] duration-500 ease-out [transform-style:preserve-3d]"
+        style={orbitStyle}
       >
-        <div className="relative overflow-hidden border-b border-surface-container-highest bg-gradient-to-br from-white via-white to-peach-container/60 px-5 py-4">
-          <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full border-[18px] border-primary-container/[0.06]" />
-          <div className="relative flex items-start justify-between gap-4">
-            <div className="min-w-0">
-              <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-outline">
-                <MapPin
-                  size={12}
-                  weight="fill"
-                  className="text-primary-container"
-                />
-                {regionName}
-              </span>
-              <h3 className="mt-1 truncate text-[22px] font-black tracking-tight text-on-surface">
-                {town.name}
-              </h3>
-              {isSelected && (
-                <span className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-secondary">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand-secondary shadow-[0_0_0_3px_rgba(37,145,107,0.12)]" />
-                  {t('towns:activeWorkspace')}
+        <article
+          className={`overflow-hidden rounded-sm border bg-white shadow-[0_14px_35px_rgba(62,42,34,0.08)] transition-colors ${
+            isSelected
+              ? 'border-primary-container/40'
+              : 'border-surface-container-highest'
+          }`}
+        >
+          <div className="relative overflow-hidden border-b border-surface-container-highest bg-gradient-to-br from-white via-white to-peach-container/60 px-5 py-4">
+            <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full border-[18px] border-primary-container/[0.06]" />
+            <div className="relative flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-outline">
+                  <MapPin
+                    size={12}
+                    weight="fill"
+                    className="text-primary-container"
+                  />
+                  {regionName}
                 </span>
-              )}
-            </div>
-            <span className="relative shrink-0 rounded-sm border border-peach-border bg-white/80 px-2.5 py-1.5 font-mono text-xs font-extrabold tracking-wider text-primary-container shadow-sm">
-              {town.code}
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-surface-container-low/50 p-3.5">
-          <div className="grid grid-cols-2 gap-2.5">
-            <StatItem
-              icon={Users}
-              label={t('towns:regionStats.members')}
-              value={loadingValue ?? stats.totalMembers}
-            />
-            <StatItem
-              icon={Student}
-              label={t('towns:regionStats.jrs')}
-              value={loadingValue ?? stats.activeJrCount}
-              accentClass="border border-brand-secondary/20 bg-brand-secondary-subtle text-brand-secondary"
-            />
-            <StatItem
-              icon={UserCircleGear}
-              label={t('towns:regionStats.pcs')}
-              value={loadingValue ?? stats.activePcCount}
-              accentClass="border border-peach-border bg-peach-container text-on-peach-container"
-            />
-            <StatItem
-              icon={CalendarCheck}
-              label={t('towns:regionStats.activitiesMonth')}
-              value={loadingValue ?? stats.activitiesThisMonth}
-              accentClass="border border-surface-container-highest bg-surface-container text-on-surface-variant"
-            />
-          </div>
-
-          {stats.pendingActivationCount > 0 && (
-            <div className="mt-2.5 flex items-center gap-2 rounded-sm border border-amber-300/60 bg-amber-50 px-3 py-2.5 text-[11px] font-bold text-amber-900">
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
+                <h3 className="mt-1 truncate text-[22px] font-black tracking-tight text-on-surface">
+                  {town.name}
+                </h3>
+                {isSelected && (
+                  <span className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-secondary">
+                    <span className="h-1.5 w-1.5 rounded-full bg-brand-secondary shadow-[0_0_0_3px_rgba(37,145,107,0.12)]" />
+                    {t('towns:activeWorkspace')}
+                  </span>
+                )}
+              </div>
+              <span className="relative shrink-0 rounded-sm border border-peach-border bg-white/80 px-2.5 py-1.5 font-mono text-xs font-extrabold tracking-wider text-primary-container shadow-sm">
+                {town.code}
               </span>
-              {t('towns:regionStats.pendingActivations', {
-                count: stats.pendingActivationCount,
-              })}
             </div>
-          )}
-        </div>
-      </article>
+          </div>
+
+          <div className="bg-surface-container-low/50 p-3.5">
+            <div className="grid grid-cols-2 gap-2.5">
+              <StatItem
+                icon={Users}
+                label={t('towns:regionStats.members')}
+                value={loadingValue ?? stats.totalMembers}
+              />
+              <StatItem
+                icon={Student}
+                label={t('towns:regionStats.jrs')}
+                value={loadingValue ?? stats.activeJrCount}
+                accentClass="border border-brand-secondary/20 bg-brand-secondary-subtle text-brand-secondary"
+              />
+              <StatItem
+                icon={UserCircleGear}
+                label={t('towns:regionStats.pcs')}
+                value={loadingValue ?? stats.activePcCount}
+                accentClass="border border-peach-border bg-peach-container text-on-peach-container"
+              />
+              <StatItem
+                icon={CalendarCheck}
+                label={t('towns:regionStats.activitiesMonth')}
+                value={loadingValue ?? stats.activitiesThisMonth}
+                accentClass="border border-surface-container-highest bg-surface-container text-on-surface-variant"
+              />
+            </div>
+
+            {stats.pendingActivationCount > 0 && (
+              <div className="mt-2.5 flex items-center gap-2 rounded-sm border border-amber-300/60 bg-amber-50 px-3 py-2.5 text-[11px] font-bold text-amber-900">
+                <span className="relative flex h-2 w-2 shrink-0">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
+                </span>
+                {t('towns:regionStats.pendingActivations', {
+                  count: stats.pendingActivationCount,
+                })}
+              </div>
+            )}
+          </div>
+        </article>
+      </div>
     </div>
   );
 }
@@ -358,7 +374,11 @@ export const TownStatsCarousel: React.FC<TownStatsCarouselProps> = ({
                 regionName={slide.regionName}
                 isSelected={slide.town.id === selectedTownId}
                 isActive={index === selectedIndex}
-                orbitOffset={index - selectedIndex}
+                orbitOffset={getCircularOffset(
+                  index,
+                  selectedIndex,
+                  slides.length,
+                )}
               />
             ))}
           </div>
