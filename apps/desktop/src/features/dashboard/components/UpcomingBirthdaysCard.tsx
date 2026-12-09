@@ -21,11 +21,13 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
   birthdays,
   onTriggerCelebration,
 }) => {
-  const currentMonthName = formatDate(new Date(), {
-    locale: 'fr-FR',
+  const { t, i18n } = useTranslation();
+  const today = new Date();
+  const locale = i18n.language?.startsWith('fr') ? 'fr-FR' : 'en-US';
+  const currentMonthName = formatDate(today, {
+    locale,
     month: 'long',
   });
-  const { t } = useTranslation();
 
   const capitalizedMonth =
     currentMonthName.charAt(0).toUpperCase() + currentMonthName.slice(1);
@@ -55,7 +57,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
             <p className="text-[11px] text-slate-400 font-medium capitalize">
               {t('dashboard:birthdays.monthLine', {
                 month: capitalizedMonth,
-                year: 2026,
+                year: today.getFullYear(),
                 count: birthdays.length,
                 defaultValue: '{{month}} {{year}} • {{count}} célébrant(s)',
               })}
