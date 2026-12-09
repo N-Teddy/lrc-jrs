@@ -37,7 +37,7 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
     hoveredIndex !== null && trend[hoveredIndex] ? trend[hoveredIndex] : null;
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 flex flex-col justify-between transition-all hover:border-slate-200">
+    <div className="bg-white rounded-sm border border-slate-100 shadow-sm p-6 flex flex-col justify-between transition-all hover:border-slate-200">
       {/* Top Header Row: Main Metric & Period Toggles */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-slate-100">
         <div>
@@ -130,7 +130,7 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
         {/* Modern Bar Chart Container (8 cols) */}
         <div className="lg:col-span-8 flex flex-col justify-between min-h-[220px]">
           {trend.length === 0 ? (
-            <div className="py-16 text-center text-xs text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
+            <div className="py-16 text-center text-xs text-slate-400 bg-slate-50/50 rounded-sm border border-dashed border-slate-200">
               Aucune donnée de présence pour cette période.
             </div>
           ) : (
@@ -138,7 +138,7 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
               {/* Floating Tooltip Card */}
               {hoveredPoint && (
                 <div
-                  className="absolute z-20 pointer-events-none bg-white p-3 rounded-2xl border border-slate-100 shadow-lg -top-4 transition-all duration-150 animate-in fade-in zoom-in-95"
+                  className="absolute z-20 pointer-events-none bg-white p-3 rounded-sm border border-slate-100 shadow-lg -top-4 transition-all duration-150 animate-in fade-in zoom-in-95"
                   style={{
                     left: `${Math.min(75, Math.max(10, ((hoveredIndex ?? 0) / (trend.length - 1 || 1)) * 80))}%`,
                   }}
@@ -212,7 +212,7 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
                       className="flex-1 flex flex-col items-center gap-2 h-full justify-end cursor-pointer group"
                     >
                       {/* Pillar Background Bar (Light Gray) with Colored Stacks */}
-                      <div className="relative w-full max-w-[48px] h-36 rounded-2xl bg-slate-100/90 group-hover:bg-slate-150 transition-colors flex flex-col justify-end p-1 overflow-hidden">
+                      <div className="relative w-full max-w-[48px] h-36 rounded-sm bg-slate-100/90 group-hover:bg-slate-150 transition-colors flex flex-col justify-end p-1 overflow-hidden">
                         {/* Guest Layer (Amber) */}
                         {guestHeightPct > 0 && (
                           <div
@@ -248,7 +248,7 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
         </div>
 
         {/* Right KPI Stack (4 cols - Matching Total Income / Expenses / Saved Balance in Reference) */}
-        <div className="lg:col-span-4 flex flex-col justify-between gap-4 p-4 rounded-2xl bg-slate-50/70 border border-slate-100">
+        <div className="lg:col-span-4 flex flex-col justify-between gap-4 p-4 rounded-sm bg-slate-50/70 border border-slate-100">
           {/* Metric 1: Total Membres */}
           <div className="flex flex-col">
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">

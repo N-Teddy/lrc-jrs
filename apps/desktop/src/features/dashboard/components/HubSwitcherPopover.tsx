@@ -79,11 +79,11 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
       <div className="fixed inset-0" onClick={onClose} />
 
       {/* Centered Modal Card */}
-      <div className="relative w-full max-w-lg bg-white rounded-md shadow-2xl border border-surface-container-highest overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-150 z-10">
+      <div className="relative w-full max-w-lg bg-white rounded-sm shadow-2xl border border-surface-container-highest overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-150 z-10">
         {/* Header */}
         <div className="px-5 py-4 bg-gradient-to-r from-[#faf6f4] to-surface-container-low border-b border-surface-container-highest flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-white border border-peach-container text-primary-container flex items-center justify-center shadow-xs">
+            <div className="w-10 h-10 rounded-sm bg-white border border-peach-container text-primary-container flex items-center justify-center shadow-xs">
               <Compass size={22} weight="duotone" />
             </div>
             <div>
@@ -147,7 +147,7 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
 
         {/* Current Active Hub Banner */}
         {currentTown && !searchQuery && (
-          <div className="mx-5 mt-3 px-3 py-2 rounded-lg bg-brand-secondary-subtle border border-secondary-container flex items-center justify-between text-xs">
+          <div className="mx-5 mt-3 px-3 py-2 rounded-sm bg-brand-secondary-subtle border border-secondary-container flex items-center justify-between text-xs">
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-brand-secondary animate-pulse shrink-0" />
               <span className="text-success-text font-semibold truncate">
@@ -177,7 +177,7 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
                   await selectTown(town.id);
                   onClose();
                 }}
-                className={`group flex items-center justify-between p-3 rounded-lg cursor-pointer transition-all ${
+                className={`group flex items-center justify-between p-3 rounded-sm cursor-pointer transition-all ${
                   isCurrent
                     ? 'bg-on-primary-container border border-peach-border-strong shadow-xs'
                     : 'bg-white border border-surface-container-highest hover:border-primary-container/50 hover:bg-[#faf6f4] hover:shadow-xs'
@@ -185,7 +185,7 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-mono font-bold shrink-0 shadow-2xs ${
+                    className={`w-9 h-9 rounded-sm flex items-center justify-center text-xs font-mono font-bold shrink-0 shadow-2xs ${
                       isCurrent
                         ? 'bg-primary-container text-white shadow-xs'
                         : 'bg-surface-container-low text-on-surface-variant border border-surface-container-highest group-hover:bg-white group-hover:text-primary-container'
@@ -217,11 +217,11 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
 
                 <div className="shrink-0 ml-3">
                   {isCurrent ? (
-                    <div className="w-6 h-6 rounded-md bg-primary-container text-white flex items-center justify-center shadow-2xs">
+                    <div className="w-6 h-6 rounded-sm bg-primary-container text-white flex items-center justify-center shadow-2xs">
                       <Check size={14} weight="bold" />
                     </div>
                   ) : (
-                    <div className="w-6 h-6 rounded-md flex items-center justify-center text-outline group-hover:text-primary-container group-hover:bg-white transition-colors">
+                    <div className="w-6 h-6 rounded-sm flex items-center justify-center text-outline group-hover:text-primary-container group-hover:bg-white transition-colors">
                       <CaretRight size={14} weight="bold" />
                     </div>
                   )}
@@ -257,7 +257,7 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
               onClose();
               onOpenMapView();
             }}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-md bg-white text-on-surface text-xs font-bold border border-surface-container-highest shadow-xs hover:border-primary-container hover:text-primary-container hover:bg-[#fff9f7] transition cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-sm bg-white text-on-surface text-xs font-bold border border-surface-container-highest shadow-xs hover:border-primary-container hover:text-primary-container hover:bg-[#fff9f7] transition cursor-pointer"
           >
             <MapTrifold
               size={17}

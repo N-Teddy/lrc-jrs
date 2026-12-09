@@ -35,11 +35,11 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
   const todayCount = birthdays.filter((b) => b.isToday).length;
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-slate-200">
+    <div className="bg-white rounded-sm border border-slate-100 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-slate-200">
       {/* 1. Header with Badge */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100/70 shrink-0">
+          <div className="w-9 h-9 rounded-sm bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100/70 shrink-0">
             <Cake size={19} weight="duotone" />
           </div>
           <div>
@@ -72,7 +72,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
 
       {/* 2. Birthday Today Celebration Banner */}
       {todayCount > 0 && onTriggerCelebration && (
-        <div className="mt-3 p-3 rounded-2xl bg-gradient-to-r from-emerald-50 via-lime-50 to-emerald-50 border border-emerald-200/80 flex items-center justify-between gap-2 shadow-2xs">
+        <div className="mt-3 p-3 rounded-sm bg-gradient-to-r from-emerald-50 via-lime-50 to-emerald-50 border border-emerald-200/80 flex items-center justify-between gap-2 shadow-2xs">
           <div className="flex items-center gap-2 min-w-0">
             <Sparkle
               size={18}
@@ -168,8 +168,8 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
       {/* 4. Detailed Celebrants List Container */}
       <div className="py-2 flex flex-col gap-2 flex-1 overflow-y-auto max-h-[250px] pr-1">
         {birthdays.length === 0 ? (
-          <div className="py-8 px-4 text-center text-xs text-slate-400 flex flex-col items-center justify-center gap-2.5 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100">
+          <div className="py-8 px-4 text-center text-xs text-slate-400 flex flex-col items-center justify-center gap-2.5 bg-slate-50/70 rounded-sm border border-dashed border-slate-200">
+            <div className="w-12 h-12 rounded-sm bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100">
               <Gift size={24} weight="duotone" />
             </div>
             <div>
@@ -198,7 +198,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
             return (
               <div
                 key={b.id}
-                className={`p-2.5 rounded-2xl border transition-all flex items-center justify-between gap-2.5 ${
+                className={`p-2.5 rounded-sm border transition-all flex items-center justify-between gap-2.5 ${
                   b.isToday
                     ? 'bg-emerald-50/60 border-emerald-200 ring-1 ring-emerald-500/20 shadow-xs'
                     : 'bg-slate-50/50 border-slate-100 hover:bg-slate-50 hover:border-slate-200'

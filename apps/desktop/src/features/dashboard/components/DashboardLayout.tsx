@@ -218,7 +218,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           {!isViewingHomeTown && activeTown && (
             <div className="mb-4 px-5 py-3 rounded-sm bg-warning-subtle border-2 border-warning-border shadow-xs flex flex-wrap items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200 shrink-0">
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-lg bg-[#ffecb3] border border-[#ffd54f] flex items-center justify-center text-[#b78103] shrink-0">
+                <div className="w-10 h-10 rounded-sm bg-[#ffecb3] border border-[#ffd54f] flex items-center justify-center text-[#b78103] shrink-0">
                   <Buildings size={22} weight="duotone" />
                 </div>
                 <div className="flex flex-col">
@@ -251,7 +251,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                   variant="custom"
                   type="button"
                   onClick={() => setActiveTownId(user.homeTownId)}
-                  className="px-4 py-2 rounded-lg bg-white hover:bg-[#fff9c4] text-[#7a5500] border border-[#ffd54f] text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-sm bg-white hover:bg-[#fff9c4] text-[#7a5500] border border-[#ffd54f] text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <ArrowUUpLeft size={16} weight="bold" />
                   <span>{t('dashboard:returnToMyHub')}</span>

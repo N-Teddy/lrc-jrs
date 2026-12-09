@@ -212,7 +212,7 @@ export const BirthdayCelebrationOverlay: React.FC<
 
       {/* Android Celebration Banner Card (Centered / Lower Third) */}
       <div className="absolute inset-x-4 bottom-8 sm:bottom-12 flex justify-center pointer-events-none">
-        <div className="pointer-events-auto w-full max-w-lg bg-white/95 backdrop-blur-md rounded-2xl border-2 border-primary-container/25 shadow-2xl p-5 sm:p-6 flex flex-col gap-4 animate-in slide-in-from-bottom-8 duration-500">
+        <div className="pointer-events-auto w-full max-w-lg bg-white/95 backdrop-blur-md rounded-sm border-2 border-primary-container/25 shadow-2xl p-5 sm:p-6 flex flex-col gap-4 animate-in slide-in-from-bottom-8 duration-500">
           {/* Top Bar with Badges and Close Button */}
           <div className="flex items-center justify-between gap-3">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-on-primary-container text-primary-container text-xs font-bold border border-peach-container shadow-2xs">
@@ -239,7 +239,7 @@ export const BirthdayCelebrationOverlay: React.FC<
                 variant="custom"
                 type="button"
                 onClick={handleReplay}
-                className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors flex items-center gap-1 cursor-pointer"
+                className="px-2.5 py-1 rounded-sm text-[11px] font-bold text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors flex items-center gap-1 cursor-pointer"
                 title={t(
                   'dashboard:celebration.replayTitle',
                   'Rejouer l’animation de fête',
@@ -252,7 +252,7 @@ export const BirthdayCelebrationOverlay: React.FC<
                 variant="custom"
                 type="button"
                 onClick={onClose}
-                className="w-7 h-7 rounded-lg text-outline hover:text-on-surface hover:bg-surface-container-low flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-sm text-outline hover:text-on-surface hover:bg-surface-container-low flex items-center justify-center transition-colors cursor-pointer"
                 title={t('common:close', 'Fermer')}
               >
                 <X size={16} weight="bold" />

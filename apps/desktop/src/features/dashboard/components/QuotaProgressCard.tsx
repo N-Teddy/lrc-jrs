@@ -20,7 +20,7 @@ export const QuotaProgressCard: React.FC<QuotaProgressCardProps> = ({
   const pct = Math.min(100, Math.round((activeCount / targetQuota) * 100));
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-slate-200">
+    <div className="bg-white rounded-sm border border-slate-100 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-slate-200">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
