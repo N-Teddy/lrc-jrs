@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
+import { AppConfigService } from '../../core/config/config.service';
 import { PhoneSanitizer } from '../../core/utils/phone-sanitizer.util';
 import { MediaService } from '../../modules/media/media.service';
 import { AccountPersistenceService } from '../../modules/users/services/account-persistence.service';
@@ -15,6 +16,7 @@ export class ProductionInitService implements OnApplicationBootstrap {
   private readonly logger = new Logger(ProductionInitService.name);
 
   constructor(
+    private readonly configService: AppConfigService,
     private readonly townsSeeder: TownsSeeder,
     private readonly usersSeeder: UsersSeeder,
     private readonly usersService: AccountPersistenceService,
@@ -25,6 +27,13 @@ export class ProductionInitService implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap() {
+    if (this.configService.app.e2eMode) {
+      this.logger.log(
+        'E2E_MODE enabled — skipping production auto-initialization.',
+      );
+      return;
+    }
+
     try {
       this.logger.log('🔍 Checking database initialization status...');
 

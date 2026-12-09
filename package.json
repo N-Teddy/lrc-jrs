@@ -19,6 +19,7 @@
     "mongo:start": "cmd /c start-mongo.bat",
     "mongo:stop": "cmd /c stop-mongo.bat",
     "intake": "pnpm --filter @jrs/intake dev",
+    "test:e2e": "pnpm --filter @jrs/e2e test",
     "maildev": "maildev",
     "prepare": "husky"
   },

@@ -68,3 +68,9 @@ uploads
 .env.*.local
 coverage
 graphify-out/
+
+# E2E test artifacts
+apps/e2e/playwright-report/
+apps/e2e/test-results/
+apps/e2e/blob-report/
+apps/server/uploads-e2e/

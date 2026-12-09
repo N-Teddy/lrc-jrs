@@ -76,6 +76,7 @@ export class UsersSeeder {
       clean?: boolean;
       mode?: 'dev' | 'prod';
       defaultPassword?: string;
+      users?: SeedUserData[];
     } = {},
   ): Promise<SeededUserSummary[]> {
     if (options.clean) {
@@ -86,18 +87,17 @@ export class UsersSeeder {
     }
 
     const isProd = options.mode === 'prod';
-    const primaryUsers: SeedUserData[] = isProd
-      ? [SEED_PROD_PC_USER]
-      : [
-          ...SEED_ADMIN_USERS,
-          ...SEED_PC_USERS,
-          SEED_PROD_PC_USER,
-          ...SEED_MEMBER_USERS,
-        ];
-
-    const usersToSeed: SeedUserData[] = isProd
-      ? [SEED_PROD_PC_USER]
-      : [...primaryUsers, ...SEED_MEMBERS_NO_APP_ACCESS];
+    const usersToSeed: SeedUserData[] =
+      options.users ??
+      (isProd
+        ? [SEED_PROD_PC_USER]
+        : [
+            ...SEED_ADMIN_USERS,
+            ...SEED_PC_USERS,
+            SEED_PROD_PC_USER,
+            ...SEED_MEMBER_USERS,
+            ...SEED_MEMBERS_NO_APP_ACCESS,
+          ]);
 
     const summaries: SeededUserSummary[] = [];
 

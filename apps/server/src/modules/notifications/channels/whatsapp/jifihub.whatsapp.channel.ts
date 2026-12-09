@@ -102,8 +102,11 @@ export class JifiHubWhatsAppChannel implements IWhatsAppChannel, OnModuleInit {
       return false;
     }
 
-    const isProduction = this.configService.app.nodeEnv === 'production';
-    if (!isProduction) {
+    const mode = this.configService.whatsapp.deliveryMode;
+    const shouldDeliver =
+      mode === 'live' ||
+      (mode === 'auto' && this.configService.app.nodeEnv === 'production');
+    if (!shouldDeliver) {
       this.logger.log(
         `[DEV MODE] WhatsApp message suppressed for ${PhoneSanitizer.maskPhoneNumber(sanitized)}:\n${text}`,
       );

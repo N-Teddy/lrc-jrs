@@ -1,5 +1,6 @@
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import axios from 'axios';
+import { AppConfigService } from '../../../../core/config/config.service';
 import { ChannelRegistryService } from '../../channel-registry.service';
 import type {
   ChannelPayload,
@@ -38,10 +39,15 @@ export class ExpoPushChannel implements INotificationChannel, OnModuleInit {
   readonly type = 'push' as const;
 
   private readonly logger = new Logger(ExpoPushChannel.name);
-  private readonly expoApiUrl = 'https://exp.host/--/api/v2/push/send';
+  private readonly expoApiUrl: string;
   private invalidTokenHandler?: InvalidTokenHandler;
 
-  constructor(private readonly registry: ChannelRegistryService) {}
+  constructor(
+    private readonly registry: ChannelRegistryService,
+    configService: AppConfigService,
+  ) {
+    this.expoApiUrl = configService.push.expoApiUrl;
+  }
 
   onModuleInit(): void {
     this.registry.register(this);

@@ -16,6 +16,7 @@
     "seed:transfers": "ts-node -r tsconfig-paths/register src/database/seeds/seed-transfers.ts",
     "seed:avatars": "ts-node -r tsconfig-paths/register src/database/seeds/generate-user-avatars.ts",
     "seed:attendance": "ts-node -r tsconfig-paths/register src/database/seeds/assign-past-attendance.ts",
+    "seed:e2e": "ts-node -r tsconfig-paths/register src/database/seeds/seed-e2e.ts",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",

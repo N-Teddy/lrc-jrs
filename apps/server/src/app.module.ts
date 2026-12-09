@@ -21,6 +21,7 @@ import { MediaModule } from './modules/media/media.module';
 import { CloudinaryImageStorage } from './modules/media/providers/cloudinary/cloudinary-image.storage';
 import { GoogleDriveDocumentStorage } from './modules/media/providers/google-drive/google-drive-document.storage';
 import { LocalImageStorage } from './modules/media/providers/local/local-image.storage';
+import { MemoryDocumentStorage } from './modules/media/providers/memory/memory-document.storage';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { RegistrationLinksModule } from './modules/registration-links/registration-links.module';
 import { SearchModule } from './modules/search/search.module';
@@ -33,6 +34,11 @@ const imageProvider =
     ? LocalImageStorage
     : CloudinaryImageStorage;
 
+const documentProvider =
+  process.env.MEDIA_DOCUMENT_PROVIDER === 'memory'
+    ? MemoryDocumentStorage
+    : GoogleDriveDocumentStorage;
+
 @Module({
   imports: [
     AppConfigModule,
@@ -41,7 +47,7 @@ const imageProvider =
     DatabaseModule,
     MediaModule.register({
       imageProvider,
-      documentProvider: GoogleDriveDocumentStorage,
+      documentProvider,
     }),
     SharedModule,
     TownsModule,

@@ -31,6 +31,10 @@ export class AppConfigService {
     return this.config.whatsapp;
   }
 
+  get push() {
+    return this.config.push;
+  }
+
   get googleDrive() {
     return this.config.googleDrive;
   }
