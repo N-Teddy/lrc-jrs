@@ -1,6 +1,7 @@
 import type { APIRequestContext } from '@playwright/test';
 import { test as base, expect, request } from '@playwright/test';
 import { env } from '../config/env';
+import { ActivitiesClient } from '../platform/activities';
 import { createApiContext } from '../platform/api-client';
 import { AuthClient } from '../platform/auth';
 import { CaptureClient } from '../platform/channels/capture';
@@ -24,6 +25,8 @@ interface E2EFixtures {
   captures: CaptureClient;
   /** Client for /api/users/* endpoints. */
   users: UsersClient;
+  /** Client for /api/activities/* endpoints (CRUD, attendance, reports, drive). */
+  activities: ActivitiesClient;
 }
 
 export const test = base.extend<E2EFixtures>({
@@ -42,6 +45,10 @@ export const test = base.extend<E2EFixtures>({
     await use(new UsersClient(api));
   },
 
+  activities: async ({ api }, use) => {
+    await use(new ActivitiesClient(api));
+  },
+
   // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature requires a destructured first argument
   captures: async ({}, use) => {
     const captures = new CaptureClient(env.MOCK_BASE_URL);
@@ -51,6 +58,7 @@ export const test = base.extend<E2EFixtures>({
   },
 });
 
+export { ActivitiesClient } from '../platform/activities';
 export { apiPath, createApiContext, originUrl } from '../platform/api-client';
 export {
   expectAppError,

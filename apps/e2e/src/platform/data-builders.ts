@@ -105,12 +105,17 @@ export function buildMemberAttendanceEntry(
   memberId: string,
   status: 'PRESENT' | 'ABSENT' = 'PRESENT',
 ): Record<string, unknown> {
-  return { type: 'MEMBER', memberId, status };
+  return { attendeeType: 'MEMBER', memberId, status };
 }
 
 export function buildGuestAttendanceEntry(
   fullName: string,
   status: 'PRESENT' | 'ABSENT' = 'PRESENT',
+  extra: { phoneNumber?: string; notes?: string } = {},
 ): Record<string, unknown> {
-  return { type: 'GUEST', fullName, status };
+  return {
+    attendeeType: 'GUEST',
+    guestInfo: { fullName, ...extra },
+    status,
+  };
 }
