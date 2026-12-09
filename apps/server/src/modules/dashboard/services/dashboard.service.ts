@@ -78,8 +78,9 @@ export class DashboardService {
     }
 
     if (period === 'quarter') {
-      const currentQuarter = Math.floor(now.getMonth() / 3);
-      const startMonth = currentQuarter * 3;
+      const month = targetMonth || now.getMonth() + 1;
+      const selectedQuarter = Math.floor((month - 1) / 3);
+      const startMonth = selectedQuarter * 3;
       const startDate = new Date(Date.UTC(year, startMonth, 1, 0, 0, 0));
       const endDate = new Date(Date.UTC(year, startMonth + 3, 1, 0, 0, 0));
       return { startDate, endDate };
@@ -127,7 +128,7 @@ export class DashboardService {
     const { startDate, endDate } = this.computeDateRange(
       period,
       params.year || now.getFullYear(),
-      params.month || (period === 'month' ? now.getMonth() + 1 : undefined),
+      params.month || now.getMonth() + 1,
     );
 
     // 3. User Filter
@@ -190,6 +191,7 @@ export class DashboardService {
       this.activityModel
         .find({
           isDeleted: false,
+          startDate: { $gte: startDate, $lt: endDate },
           endDate: { $lt: now },
           status: { $ne: ActivityStatus.CANCELLED },
           ...(townScopeOr ?? {}),

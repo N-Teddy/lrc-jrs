@@ -4,6 +4,7 @@ export * from './components/ActivityBreakdownCard';
 export * from './components/ActivityTypeBreakdownCard';
 export * from './components/AttendanceTrendCard';
 export * from './components/BirthdayCelebrationOverlay';
+export * from './components/DashboardDateFilter';
 export * from './components/DashboardHeroChartCard';
 export * from './components/DashboardKpiBanner';
 export * from './components/DashboardLayout';
