@@ -302,6 +302,17 @@
       "apply": "Apply"
     },
     "searchPlaceholder": "Search members, activities, registries...",
+    "searchMinChars": "Type at least 2 characters to search records.",
+    "searchError": "Search could not be completed.",
+    "noSearchResults": "No matching records found",
+    "searchGroups": {
+      "MEMBER": "Members",
+      "ACTIVITY": "Activities",
+      "INTAKE": "Pending registrations",
+      "ATTENDANCE": "Attendance & guests",
+      "REPORT": "Reports",
+      "TOWN_TRANSFER": "Town transfers"
+    },
     "accessRole": "{{role}} Access",
     "hubPrefix": "Hub: {{name}}",
     "changePassword": "Change Password",

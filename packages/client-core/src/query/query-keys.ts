@@ -41,4 +41,8 @@ export const queryKeys = {
   dashboard: {
     overview: (params?: unknown) => ['dashboard', 'overview', params] as const,
   },
+  search: {
+    all: ['search'] as const,
+    global: (query?: unknown) => ['search', 'global', query] as const,
+  },
 };

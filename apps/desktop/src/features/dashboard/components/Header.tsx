@@ -3,7 +3,6 @@ import { useAuth, useTownContext, useTranslation } from '@jrs/client-core';
 import {
   CaretDown,
   Key,
-  MagnifyingGlass,
   SidebarSimple,
   SignOut,
   Sparkle,
@@ -16,10 +15,11 @@ import {
   UserAvatar,
 } from '../../../components';
 import { Button } from '../../../components/Button';
-import { Input } from '../../../components/Input';
 import { desktopConfig } from '../../../config';
 import { formatCameroonPhone } from '../../../shared/formatting';
+import type { DashboardTabId } from '../hooks/use-dashboard-layout';
 import { formatDashboardDate } from '../utils/dashboard.utils';
+import { HeaderGlobalSearch } from './HeaderGlobalSearch';
 
 interface HeaderProps {
   isSidebarCollapsed: boolean;
@@ -30,6 +30,7 @@ interface HeaderProps {
   title?: string;
   hasUpdate?: boolean;
   onOpenWhatsNew?: () => void;
+  onNavigateToSection?: (tab: DashboardTabId) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -41,6 +42,7 @@ export const Header: React.FC<HeaderProps> = ({
   title = 'Dashboard Overview',
   hasUpdate = false,
   onOpenWhatsNew,
+  onNavigateToSection,
 }) => {
   const { t, i18n } = useTranslation();
   const { user, signOut } = useAuth();
@@ -125,23 +127,11 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* 2. Middle: Large Centered Search Bar */}
       <div className="flex-1 flex justify-center max-w-xl mx-auto px-2">
-        <div className="relative flex items-center w-full max-w-lg">
-          <MagnifyingGlass
-            size={18}
-            className="absolute left-3.5 text-outline"
-            weight="bold"
-          />
-          <Input
-            variant="default"
-            size="md"
-            type="text"
-            placeholder={t('dashboard:searchPlaceholder')}
-            className="pl-10 pr-12"
-          />
-          <kbd className="absolute right-3 px-1.5 py-0.5 rounded bg-white text-[10px] font-mono text-outline border border-surface-container-highest shadow-2xs pointer-events-none">
-            ⌘K
-          </kbd>
-        </div>
+        <HeaderGlobalSearch
+          key={activeTown?.id ?? 'no-town'}
+          onNavigateToResource={onNavigateToResource}
+          onNavigateToSection={onNavigateToSection}
+        />
       </div>
 
       {/* 3. Right: Notification Bell, Language Switcher & User Profile Button */}

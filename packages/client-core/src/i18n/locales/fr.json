@@ -302,6 +302,17 @@
       "apply": "Appliquer"
     },
     "searchPlaceholder": "Rechercher des membres, activités, registres...",
+    "searchMinChars": "Saisissez au moins 2 caractères pour rechercher des dossiers.",
+    "searchError": "La recherche n’a pas pu être effectuée.",
+    "noSearchResults": "Aucun résultat correspondant",
+    "searchGroups": {
+      "MEMBER": "Membres",
+      "ACTIVITY": "Activités",
+      "INTAKE": "Inscriptions en attente",
+      "ATTENDANCE": "Présences et invités",
+      "REPORT": "Rapports",
+      "TOWN_TRANSFER": "Transferts de ville"
+    },
     "accessRole": "Accès {{role}}",
     "hubPrefix": "Centre : {{name}}",
     "changePassword": "Changer de mot de passe",

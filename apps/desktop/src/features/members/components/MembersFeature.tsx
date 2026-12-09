@@ -45,11 +45,13 @@ import { RegisterMemberModal } from './RegisterMemberModal';
 export interface MembersFeatureProps {
   initialSubTab?: MemberSubTab;
   initialMemberId?: string | null;
+  initialIntakeSearch?: string;
 }
 
 export const MembersFeature: React.FC<MembersFeatureProps> = ({
   initialSubTab = MemberSubTab.Directory,
   initialMemberId,
+  initialIntakeSearch,
 }) => {
   const { t } = useTranslation(['members', 'access', 'common']);
   const { user } = useAuth();
@@ -344,6 +346,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
             <IntakeReviewsTab
               activeTownId={activeTownId || undefined}
               activeTownName={activeTown ? activeTown.name : 'Hub'}
+              initialSearch={initialIntakeSearch}
               onOpenIntakeLinksModal={() => setIsIntakeLinksModalOpen(true)}
             />
           )}

@@ -10,7 +10,7 @@ import {
 } from '@jrs/client-core';
 import type { IUpdateMemberDto, IUser } from '@jrs/shared';
 import type React from 'react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '../../components/PageHeader';
 import {
   DirectionFilter,
@@ -35,7 +35,13 @@ import {
 import { TransferTableView } from './components/TransferTableView';
 import type { IFlattenedTransferRecord } from './utils/transfer-ui.utils';
 
-export const TransfersFeature: React.FC = () => {
+export interface TransfersFeatureProps {
+  initialSearch?: string;
+}
+
+export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
+  initialSearch,
+}) => {
   const { t } = useTranslation(['transfers', 'common']);
   const { user } = useAuth();
   const { activeTown, canWrite } = useTownContext();
@@ -77,6 +83,9 @@ export const TransfersFeature: React.FC = () => {
     viewMode: ViewMode.Table,
   });
   const { townFilter, directionFilter } = filters;
+  useEffect(() => {
+    if (initialSearch) setSearch(initialSearch);
+  }, [initialSearch, setSearch]);
   const limit = viewMode === ViewMode.Grid ? 12 : 10;
 
   const hasActiveFilters = Boolean(

@@ -13,7 +13,7 @@ import {
   X,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import emptyIntakeSvg from '../../../assets/illustrations/empty-intake.svg';
 import { EmptyState } from '../../../components';
 import { Button } from '../../../components/Button';
@@ -28,12 +28,14 @@ export interface IntakeReviewsTabProps {
   activeTownId?: string;
   activeTownName: string;
   onOpenIntakeLinksModal?: () => void;
+  initialSearch?: string;
 }
 
 export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
   activeTownId,
   activeTownName,
   onOpenIntakeLinksModal,
+  initialSearch,
 }) => {
   const { t } = useTranslation();
   const { canWrite, availableTowns } = useTownContext();
@@ -59,6 +61,9 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
   });
   const setGenderFilter = (v: 'ALL' | Gender) =>
     setGenderFilterWrapped('genderFilter', v);
+  useEffect(() => {
+    if (initialSearch) setSearchQuery(initialSearch);
+  }, [initialSearch, setSearchQuery]);
   const [sortOrder, setSortOrder] = useState<SortOrder>(SortOrder.Newest);
 
   // Action State
