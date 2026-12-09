@@ -102,11 +102,11 @@ export const DemographicsDistributionCard: React.FC<
     activeGroupIndex !== null ? ageGroups[activeGroupIndex] : null;
 
   return (
-    <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
+    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-surface-container">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-on-primary-container text-primary-container flex items-center justify-center border border-peach-container">
+          <div className="w-8 h-8 rounded-sm bg-on-primary-container text-primary-container flex items-center justify-center border border-peach-container">
             <GenderIntersex size={18} weight="duotone" />
           </div>
           <div>

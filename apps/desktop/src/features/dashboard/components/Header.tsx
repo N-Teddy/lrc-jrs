@@ -90,7 +90,7 @@ export const Header: React.FC<HeaderProps> = ({
             variant="custom"
             type="button"
             onClick={onToggleSidebar}
-            className="p-1.5 rounded-md text-outline hover:bg-surface-container-low hover:text-on-surface transition cursor-pointer"
+            className="p-1.5 rounded-sm text-outline hover:bg-surface-container-low hover:text-on-surface transition cursor-pointer"
             title={t('navigation:expandSidebar')}
           >
             <SidebarSimple size={18} weight="bold" />
@@ -157,7 +157,7 @@ export const Header: React.FC<HeaderProps> = ({
             variant="custom"
             type="button"
             onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-            className="h-10 flex items-center gap-2.5 px-3 rounded-lg border border-surface-container-highest bg-white hover:bg-surface-container-low transition cursor-pointer relative"
+            className="h-10 flex items-center gap-2.5 px-3 rounded-sm border border-surface-container-highest bg-white hover:bg-surface-container-low transition cursor-pointer relative"
           >
             <div className="relative">
               <UserAvatar
@@ -193,7 +193,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Profile Dropdown Menu */}
           {isProfileMenuOpen && (
-            <div className="absolute right-0 top-12 z-40 w-64 rounded-md bg-white border border-surface-container-highest shadow-xl p-2 animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 top-12 z-40 w-64 rounded-sm bg-white border border-surface-container-highest shadow-xl p-2 animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-center gap-3 px-2 py-2 border-b border-surface-container-highest mb-1">
                 <UserAvatar
                   avatarUrl={user?.avatarUrl}
@@ -230,7 +230,7 @@ export const Header: React.FC<HeaderProps> = ({
                   setIsProfileMenuOpen(false);
                   onOpenWhatsNew?.();
                 }}
-                className="w-full flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition cursor-pointer"
+                className="w-full flex items-center justify-between px-3 py-2 rounded-sm text-xs font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition cursor-pointer"
               >
                 <div className="flex items-center gap-2">
                   <Sparkle
@@ -254,7 +254,7 @@ export const Header: React.FC<HeaderProps> = ({
                   setIsProfileMenuOpen(false);
                   onOpenChangePassword();
                 }}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-xs font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition cursor-pointer"
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-sm text-xs font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition cursor-pointer"
               >
                 <Key size={15} weight="bold" />
                 <span>{t('dashboard:changePassword')}</span>
@@ -267,7 +267,7 @@ export const Header: React.FC<HeaderProps> = ({
                   setIsProfileMenuOpen(false);
                   signOut();
                 }}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-xs font-bold text-error hover:bg-error-container transition cursor-pointer"
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-sm text-xs font-bold text-error hover:bg-error-container transition cursor-pointer"
               >
                 <SignOut size={15} weight="bold" />
                 <span>{t('common:logOut')}</span>

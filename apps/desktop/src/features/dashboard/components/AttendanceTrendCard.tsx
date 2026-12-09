@@ -88,11 +88,11 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
   const hoveredPoint = hoveredIndex !== null ? trend[hoveredIndex] : null;
 
   return (
-    <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
+    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-surface-container gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-brand-secondary-subtle text-brand-secondary flex items-center justify-center border border-secondary-container">
+          <div className="w-8 h-8 rounded-sm bg-brand-secondary-subtle text-brand-secondary flex items-center justify-center border border-secondary-container">
             <ChartLineUp size={18} weight="duotone" />
           </div>
           <div>

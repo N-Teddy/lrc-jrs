@@ -49,7 +49,7 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
       {/* 1. Community Members Card with Proportional Segment Meter */}
-      <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-4 flex flex-col justify-between transition-all hover:border-border-strong hover:shadow-2xs">
+      <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-4 flex flex-col justify-between transition-all hover:border-border-strong hover:shadow-2xs">
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
@@ -107,7 +107,7 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
       </div>
 
       {/* 2. Turnout Rate with Radial Donut Gauge */}
-      <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-4 flex flex-col justify-between transition-all hover:border-border-strong hover:shadow-2xs">
+      <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-4 flex flex-col justify-between transition-all hover:border-border-strong hover:shadow-2xs">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
@@ -175,7 +175,7 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
       </div>
 
       {/* 3. External Reach & Guests with Circular Reach Gauge */}
-      <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-4 flex flex-col justify-between transition-all hover:border-border-strong hover:shadow-2xs">
+      <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-4 flex flex-col justify-between transition-all hover:border-border-strong hover:shadow-2xs">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
@@ -238,7 +238,7 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
       </div>
 
       {/* 4. Upcoming Activities with Dial Meter */}
-      <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-4 flex flex-col justify-between transition-all hover:border-border-strong hover:shadow-2xs">
+      <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-4 flex flex-col justify-between transition-all hover:border-border-strong hover:shadow-2xs">
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-[11px] font-bold text-outline uppercase tracking-wider">

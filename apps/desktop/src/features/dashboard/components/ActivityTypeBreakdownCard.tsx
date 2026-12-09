@@ -60,11 +60,11 @@ export const ActivityTypeBreakdownCard: React.FC<
     hoveredType !== null ? slices.find((s) => s.type === hoveredType) : null;
 
   return (
-    <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
+    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-surface-container">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-surface-container-low text-primary-container flex items-center justify-center border border-surface-container-highest">
+          <div className="w-8 h-8 rounded-sm bg-surface-container-low text-primary-container flex items-center justify-center border border-surface-container-highest">
             <SquaresFour size={18} weight="duotone" />
           </div>
           <div>

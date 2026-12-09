@@ -19,11 +19,11 @@ export const RecentActivitiesListCard: React.FC<
 > = ({ activities, onSelectActivity, onViewAll }) => {
   const { t } = useTranslation();
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-slate-200">
+    <div className="bg-white rounded-sm border border-slate-100 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-slate-200">
       {/* Header (Matching Transaction History in Reference Image) */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100/70 shrink-0">
+          <div className="w-9 h-9 rounded-sm bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-100/70 shrink-0">
             <CalendarCheck size={19} weight="duotone" />
           </div>
           <div>
@@ -74,12 +74,12 @@ export const RecentActivitiesListCard: React.FC<
               <div
                 key={act.id}
                 onClick={() => onSelectActivity?.(act.id)}
-                className="p-3 rounded-2xl border border-slate-100/80 bg-slate-50/40 hover:bg-slate-50 hover:border-slate-200 transition-all flex items-center justify-between gap-3 cursor-pointer group"
+                className="p-3 rounded-sm border border-slate-100/80 bg-slate-50/40 hover:bg-slate-50 hover:border-slate-200 transition-all flex items-center justify-between gap-3 cursor-pointer group"
               >
                 {/* Left: Circular Category Icon & Title */}
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-xs"
+                    className="w-10 h-10 rounded-sm flex items-center justify-center text-white shrink-0 shadow-xs"
                     style={{ backgroundColor: color }}
                   >
                     <CalendarCheck size={18} weight="bold" />
@@ -113,14 +113,14 @@ export const RecentActivitiesListCard: React.FC<
                   </span>
                   <div className="flex items-center gap-1.5">
                     {act.isAttendanceLocked ? (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-md">
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-sm">
                         <CheckCircle size={10} weight="fill" />
                         <span>
                           {t('dashboard:recentActivities.sealed', 'Scellé')}
                         </span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded-md">
+                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded-sm">
                         <Clock size={10} weight="bold" />
                         <span>
                           {t(

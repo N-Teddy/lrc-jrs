@@ -63,7 +63,7 @@ export const GoalsTrackerCard: React.FC<GoalsTrackerCardProps> = ({
   ];
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-slate-200">
+    <div className="bg-white rounded-sm border border-slate-100 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-slate-200">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -99,7 +99,7 @@ export const GoalsTrackerCard: React.FC<GoalsTrackerCardProps> = ({
               <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   <div
-                    className="w-6 h-6 rounded-lg flex items-center justify-center text-white shrink-0 shadow-2xs"
+                    className="w-6 h-6 rounded-sm flex items-center justify-center text-white shrink-0 shadow-2xs"
                     style={{ backgroundColor: g.color }}
                   >
                     <Icon size={13} weight="bold" />

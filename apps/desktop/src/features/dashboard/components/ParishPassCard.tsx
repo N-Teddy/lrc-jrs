@@ -47,7 +47,7 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
         : t('dashboard:pass.roleMember', 'MEMBRE RELAIS');
 
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-5 flex flex-col gap-4">
+    <div className="bg-white rounded-sm border border-slate-100 shadow-sm p-5 flex flex-col gap-4">
       {/* Card Header with '+ Carte' action */}
       <div className="flex items-center justify-between">
         <div>
@@ -70,7 +70,7 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
       </div>
 
       {/* The Modern Digital Card (Matching the green card mockup in Reference) */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#74c343] via-[#65b236] to-[#4c9225] p-5 text-white shadow-md shadow-emerald-500/15 flex flex-col justify-between min-h-[175px] transition-transform hover:scale-[1.01]">
+      <div className="relative overflow-hidden rounded-sm bg-gradient-to-br from-[#74c343] via-[#65b236] to-[#4c9225] p-5 text-white shadow-md shadow-emerald-500/15 flex flex-col justify-between min-h-[175px] transition-transform hover:scale-[1.01]">
         {/* Subtle Decorative Background Shapes */}
         <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 blur-xl pointer-events-none" />
         <div className="absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-black/10 blur-lg pointer-events-none" />
@@ -99,7 +99,7 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/20 backdrop-blur-xs text-[10px] font-black uppercase tracking-wider text-white border border-white/20">
+          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-sm bg-white/20 backdrop-blur-xs text-[10px] font-black uppercase tracking-wider text-white border border-white/20">
             <span>2026</span>
           </div>
         </div>
@@ -107,7 +107,7 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
         {/* Card Middle: EMV Chip Mockup & Masked Code */}
         <div className="my-2 relative z-10 flex items-center gap-3">
           {/* Metallic Chip */}
-          <div className="w-8 h-6 rounded-md bg-gradient-to-tr from-amber-200 via-amber-100 to-amber-300 border border-amber-400/40 shadow-2xs flex items-center justify-center">
+          <div className="w-8 h-6 rounded-sm bg-gradient-to-tr from-amber-200 via-amber-100 to-amber-300 border border-amber-400/40 shadow-2xs flex items-center justify-center">
             <div className="w-4 h-3 border border-amber-500/30 rounded-xs" />
           </div>
 
@@ -151,7 +151,7 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
             'Consulter et saisir les présences',
           )}
         >
-          <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 group-hover:text-emerald-700 transition-all shadow-2xs">
+          <div className="w-11 h-11 rounded-sm bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 group-hover:text-emerald-700 transition-all shadow-2xs">
             <QrCode size={19} weight="duotone" />
           </div>
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
@@ -170,7 +170,7 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
             'Vérifier et sceller les registres',
           )}
         >
-          <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-amber-50 group-hover:border-amber-200 group-hover:text-amber-700 transition-all shadow-2xs">
+          <div className="w-11 h-11 rounded-sm bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-amber-50 group-hover:border-amber-200 group-hover:text-amber-700 transition-all shadow-2xs">
             <LockSimple size={19} weight="duotone" />
           </div>
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
@@ -189,7 +189,7 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
             'Dépôt et accès aux rapports Drive',
           )}
         >
-          <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-blue-50 group-hover:border-blue-200 group-hover:text-blue-700 transition-all shadow-2xs">
+          <div className="w-11 h-11 rounded-sm bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-blue-50 group-hover:border-blue-200 group-hover:text-blue-700 transition-all shadow-2xs">
             <FileArrowUp size={19} weight="duotone" />
           </div>
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
@@ -208,7 +208,7 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
             'Ajouter un nouveau membre dans le pôle',
           )}
         >
-          <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 group-hover:text-emerald-700 transition-all shadow-2xs">
+          <div className="w-11 h-11 rounded-sm bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 group-hover:text-emerald-700 transition-all shadow-2xs">
             <UserPlus size={19} weight="duotone" />
           </div>
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">
@@ -227,7 +227,7 @@ export const ParishPassCard: React.FC<ParishPassCardProps> = ({
             'Communiquer avec la communauté',
           )}
         >
-          <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 group-hover:text-whatsapp transition-all shadow-2xs">
+          <div className="w-11 h-11 rounded-sm bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-emerald-50 group-hover:border-emerald-200 group-hover:text-whatsapp transition-all shadow-2xs">
             <WhatsappLogo size={19} weight="duotone" />
           </div>
           <span className="text-[10px] font-bold text-slate-600 group-hover:text-slate-900 transition-colors">

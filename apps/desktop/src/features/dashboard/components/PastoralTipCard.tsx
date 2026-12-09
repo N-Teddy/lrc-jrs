@@ -13,7 +13,7 @@ export const PastoralTipCard: React.FC<PastoralTipCardProps> = ({
   const { t } = useTranslation();
 
   return (
-    <div className="relative overflow-hidden bg-gradient-to-br from-[#f1f9ec] via-[#f7fcf5] to-[#edf7e8] rounded-3xl border border-emerald-100/70 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-emerald-200">
+    <div className="relative overflow-hidden bg-gradient-to-br from-[#f1f9ec] via-[#f7fcf5] to-[#edf7e8] rounded-sm border border-emerald-100/70 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-emerald-200">
       {/* Subtle Pattern Grid / Mosaic in background (matching reference design) */}
       <div className="absolute right-0 top-0 bottom-0 w-28 opacity-25 pointer-events-none flex flex-wrap gap-1 p-3">
         {Array.from({ length: 24 }).map((_, i) => (

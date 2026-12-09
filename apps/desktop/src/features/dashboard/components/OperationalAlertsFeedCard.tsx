@@ -46,11 +46,11 @@ export const OperationalAlertsFeedCard: React.FC<
   const arcOffset = arcLength - (healthScore / 100) * arcLength;
 
   return (
-    <div className="bg-white rounded-2xl border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
+    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-surface-container">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-on-primary-container text-primary-container flex items-center justify-center border border-peach-container">
+          <div className="w-8 h-8 rounded-sm bg-on-primary-container text-primary-container flex items-center justify-center border border-peach-container">
             <BellSimpleRinging size={18} weight="duotone" />
           </div>
           <div>
@@ -258,7 +258,7 @@ export const OperationalAlertsFeedCard: React.FC<
               return (
                 <div
                   key={tr.id}
-                  className="flex items-center justify-between gap-2 text-xs text-on-surface-variant p-1.5 rounded-lg hover:bg-surface-container-low transition-colors"
+                  className="flex items-center justify-between gap-2 text-xs text-on-surface-variant p-1.5 rounded-sm hover:bg-surface-container-low transition-colors"
                 >
                   <div className="flex items-center gap-1.5 min-w-0 flex-1 truncate">
                     <ArrowsLeftRight
@@ -271,14 +271,14 @@ export const OperationalAlertsFeedCard: React.FC<
                   </div>
                   <div className="flex items-center gap-1 text-[10px] font-semibold shrink-0">
                     <span
-                      className="bg-surface-container px-2 py-0.5 rounded-md text-on-surface-variant truncate max-w-[80px]"
+                      className="bg-surface-container px-2 py-0.5 rounded-sm text-on-surface-variant truncate max-w-[80px]"
                       title={cleanFrom}
                     >
                       {cleanFrom}
                     </span>
                     <span className="text-outline">→</span>
                     <span
-                      className="bg-on-primary-container text-primary-container px-2 py-0.5 rounded-md font-bold truncate max-w-[80px]"
+                      className="bg-on-primary-container text-primary-container px-2 py-0.5 rounded-sm font-bold truncate max-w-[80px]"
                       title={cleanTo}
                     >
                       {cleanTo}
