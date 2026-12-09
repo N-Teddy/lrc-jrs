@@ -5,6 +5,7 @@ export type AppConfig = {
     port: number;
     nodeEnv: 'development' | 'production' | 'test';
     apiPrefix: string;
+    e2eMode: boolean;
   };
   database: {
     uri: string;
@@ -24,6 +25,10 @@ export type AppConfig = {
   whatsapp: {
     apiBaseUrl: string;
     apiKey: string;
+    deliveryMode: 'auto' | 'live' | 'suppress';
+  };
+  push: {
+    expoApiUrl: string;
   };
   googleDrive: {
     clientEmail: string;
@@ -34,6 +39,7 @@ export type AppConfig = {
     uploadDir: string | null;
     appUrl: string | null;
     avatarStyle: string;
+    documentProvider: 'google-drive' | 'memory';
     cloudinary: {
       cloudName: string | null;
       apiKey: string | null;
@@ -86,6 +92,7 @@ export function loadConfig(
       port: parseInt(optionalVar(env, 'PORT') ?? '3000', 10),
       nodeEnv,
       apiPrefix: optionalVar(env, 'API_PREFIX') ?? 'api',
+      e2eMode: optionalVar(env, 'E2E_MODE') === 'true',
     },
     database: {
       uri: requireVar(env, 'MONGODB_URI'),
@@ -105,6 +112,13 @@ export function loadConfig(
     whatsapp: {
       apiBaseUrl: requireVar(env, 'WHATSAPP_API_BASE_URL'),
       apiKey: requireVar(env, 'WHATSAPP_API_KEY'),
+      deliveryMode: (optionalVar(env, 'WHATSAPP_DELIVERY_MODE') ??
+        'auto') as AppConfig['whatsapp']['deliveryMode'],
+    },
+    push: {
+      expoApiUrl:
+        optionalVar(env, 'EXPO_PUSH_API_URL') ??
+        'https://exp.host/--/api/v2/push/send',
     },
     googleDrive: {
       clientEmail: requireVar(env, 'GOOGLE_DRIVE_CLIENT_EMAIL'),
@@ -116,6 +130,10 @@ export function loadConfig(
       appUrl:
         optionalVar(env, 'APP_URL') ?? optionalVar(env, 'RENDER_EXTERNAL_URL'),
       avatarStyle: optionalVar(env, 'MEDIA_AVATAR_STYLE') ?? 'avataaars',
+      documentProvider:
+        optionalVar(env, 'MEDIA_DOCUMENT_PROVIDER') === 'memory'
+          ? 'memory'
+          : 'google-drive',
       cloudinary: {
         cloudName: cloudinaryVar('CLOUDINARY_CLOUD_NAME'),
         apiKey: cloudinaryVar('CLOUDINARY_API_KEY'),

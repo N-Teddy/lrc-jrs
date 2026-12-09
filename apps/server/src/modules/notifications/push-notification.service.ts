@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
+import { AppConfigService } from '../../core/config/config.service';
 
 export interface ExpoPushMessage {
   to: string | string[];
@@ -28,7 +29,11 @@ export interface ExpoPushTicket {
 @Injectable()
 export class PushNotificationService {
   private readonly logger = new Logger(PushNotificationService.name);
-  private readonly expoApiUrl = 'https://exp.host/--/api/v2/push/send';
+  private readonly expoApiUrl: string;
+
+  constructor(configService: AppConfigService) {
+    this.expoApiUrl = configService.push.expoApiUrl;
+  }
 
   /**
    * Send push notifications to Expo push tokens in batches of up to 100
