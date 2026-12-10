@@ -13,6 +13,7 @@ import {
 } from './features/auth';
 import { DashboardLayout } from './features/dashboard';
 import { useDesktopPreferences } from './features/settings/preferences';
+import { useDesktopTheme } from './features/settings/theme';
 import { RegionSelectorScreen } from './features/towns';
 import { UpdateModal, useAppUpdater } from './features/updater';
 import { useDesktopAppFlow } from './hooks/use-desktop-app-flow';
@@ -49,6 +50,7 @@ function LoadingScreen() {
 
 export function AppRouter() {
   const preferences = useDesktopPreferences();
+  useDesktopTheme(preferences.theme);
   useEffect(() => {
     document.documentElement.classList.toggle(
       'reduce-motion',
