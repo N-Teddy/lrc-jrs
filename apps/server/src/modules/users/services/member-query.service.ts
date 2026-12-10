@@ -183,8 +183,15 @@ export class MemberQueryService {
       this.userModel
         .countDocuments({
           ...filter,
-          'account.status': AccountStatus.PENDING_ACTIVATION,
-          intakeStatus: { $ne: IntakeStatus.PENDING_REVIEW },
+          $or: [
+            { intakeStatus: IntakeStatus.PENDING_REVIEW },
+            {
+              'account.status': AccountStatus.PENDING_ACTIVATION,
+              intakeStatus: {
+                $nin: [IntakeStatus.PENDING_REVIEW, IntakeStatus.REJECTED],
+              },
+            },
+          ],
         })
         .exec(),
     ]);
