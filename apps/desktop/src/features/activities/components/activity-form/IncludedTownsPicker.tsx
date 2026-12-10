@@ -35,7 +35,7 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
                 )}
               </span>
               {includedTownIds.length > 0 ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-brand-secondary-subtle text-success-text border border-secondary-container animate-in fade-in zoom-in-95 duration-150">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[10px] font-bold bg-brand-secondary-subtle text-success-text border border-secondary-container animate-in fade-in zoom-in-95 duration-150">
                   <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary" />
                   <span>
                     {includedTownIds.length}{' '}
@@ -45,7 +45,7 @@ export const IncludedTownsPicker: React.FC<IncludedTownsPickerProps> = ({
                   </span>
                 </span>
               ) : (
-                <span className="text-[10px] font-semibold text-outline bg-white border border-surface-container-highest px-1.5 py-0.5 rounded-md">
+                <span className="text-[10px] font-semibold text-outline bg-white border border-surface-container-highest px-1.5 py-0.5 rounded-sm">
                   {t('common:optional', 'Optional')}
                 </span>
               )}

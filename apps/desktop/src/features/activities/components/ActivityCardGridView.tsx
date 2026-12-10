@@ -289,7 +289,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                 {!isParticipating &&
                   (activity.includedTownIds?.length ?? 0) > 0 && (
                     <div className="flex items-center">
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium border bg-surface-container-low text-primary-container border-surface-container-highest">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-medium border bg-surface-container-low text-primary-container border-surface-container-highest">
                         <Buildings size={11} weight="duotone" />
                         <span>
                           +{activity.includedTownIds?.length}{' '}
