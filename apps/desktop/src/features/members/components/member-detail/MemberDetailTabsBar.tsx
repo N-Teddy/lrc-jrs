@@ -6,7 +6,10 @@ import {
   Swap,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { Button } from '../../../../components/Button';
+import {
+  type SegmentedTab,
+  SegmentedTabs,
+} from '../../../../components/SegmentedTabs';
 import { MemberDetailTab } from '../../../../constants/enums';
 
 interface MemberDetailTabsBarProps {
@@ -22,84 +25,59 @@ export const MemberDetailTabsBar: React.FC<MemberDetailTabsBarProps> = ({
 }) => {
   const { t } = useTranslation();
 
+  const tabs: SegmentedTab<MemberDetailTab>[] = [
+    {
+      id: MemberDetailTab.Identity,
+      label: t('members:detail.tabIdentity'),
+      icon: IdentificationCard,
+      iconSize: 18,
+      activeIconWeight: 'fill',
+      inactiveIconWeight: 'regular',
+      className: 'min-w-[140px] justify-center',
+    },
+    {
+      id: MemberDetailTab.Transfers,
+      label: t('members:detail.tabRegistry'),
+      icon: Swap,
+      iconSize: 18,
+      activeIconWeight: 'bold',
+      inactiveIconWeight: 'regular',
+      className: 'min-w-[140px] justify-center',
+    },
+    {
+      id: MemberDetailTab.Attendance,
+      label: t('members:detail.tabAttendance'),
+      icon: CalendarCheck,
+      iconSize: 18,
+      activeIconWeight: 'bold',
+      inactiveIconWeight: 'regular',
+      className: 'min-w-[140px] justify-center',
+    },
+    ...(hasAppAccess
+      ? [
+          {
+            id: MemberDetailTab.Access,
+            label: t('members:detail.tabAccess'),
+            icon: ShieldCheck,
+            iconSize: 18,
+            activeIconWeight: 'fill' as const,
+            inactiveIconWeight: 'regular' as const,
+            className: 'min-w-[140px] justify-center',
+          },
+        ]
+      : []),
+  ];
+
   return (
-    <>
+    <div className="flex justify-center w-full">
       {/* 3. Detail Tabs Strip */}
-      <div className="flex items-center justify-center gap-1.5 p-1 rounded-lg bg-surface-container-low w-fit mx-auto border border-surface-container-highest">
-        <Button
-          variant="custom"
-          type="button"
-          onClick={() => onChange(MemberDetailTab.Identity)}
-          className={`flex items-center justify-center min-w-[140px] gap-2 px-4 py-2 rounded-md text-xs font-bold transition-all cursor-pointer ${
-            activeTab === MemberDetailTab.Identity
-              ? 'bg-white text-primary-container shadow-xs border border-surface-container-highest'
-              : 'text-outline hover:text-on-surface-variant hover:bg-surface-container border border-transparent'
-          }`}
-        >
-          <IdentificationCard
-            size={18}
-            weight={activeTab === MemberDetailTab.Identity ? 'fill' : 'regular'}
-          />
-          <span>{t('members:detail.tabIdentity')}</span>
-        </Button>
-
-        <Button
-          variant="custom"
-          type="button"
-          onClick={() => onChange(MemberDetailTab.Transfers)}
-          className={`flex items-center justify-center min-w-[140px] gap-2 px-4 py-2 rounded-md text-xs font-bold transition-all cursor-pointer ${
-            activeTab === MemberDetailTab.Transfers
-              ? 'bg-white text-primary-container shadow-xs border border-surface-container-highest'
-              : 'text-outline hover:text-on-surface-variant hover:bg-surface-container border border-transparent'
-          }`}
-        >
-          <Swap
-            size={18}
-            weight={
-              activeTab === MemberDetailTab.Transfers ? 'bold' : 'regular'
-            }
-          />
-          <span>{t('members:detail.tabRegistry')}</span>
-        </Button>
-
-        <Button
-          variant="custom"
-          type="button"
-          onClick={() => onChange(MemberDetailTab.Attendance)}
-          className={`flex items-center justify-center min-w-[140px] gap-2 px-4 py-2 rounded-md text-xs font-bold transition-all cursor-pointer ${
-            activeTab === MemberDetailTab.Attendance
-              ? 'bg-white text-primary-container shadow-xs border border-surface-container-highest'
-              : 'text-outline hover:text-on-surface-variant hover:bg-surface-container border border-transparent'
-          }`}
-        >
-          <CalendarCheck
-            size={18}
-            weight={
-              activeTab === MemberDetailTab.Attendance ? 'bold' : 'regular'
-            }
-          />
-          <span>{t('members:detail.tabAttendance')}</span>
-        </Button>
-
-        {hasAppAccess && (
-          <Button
-            variant="custom"
-            type="button"
-            onClick={() => onChange(MemberDetailTab.Access)}
-            className={`flex items-center justify-center min-w-[140px] gap-2 px-4 py-2 rounded-md text-xs font-bold transition-all cursor-pointer ${
-              activeTab === MemberDetailTab.Access
-                ? 'bg-white text-primary-container shadow-xs border border-surface-container-highest'
-                : 'text-outline hover:text-on-surface-variant hover:bg-surface-container border border-transparent'
-            }`}
-          >
-            <ShieldCheck
-              size={18}
-              weight={activeTab === MemberDetailTab.Access ? 'fill' : 'regular'}
-            />
-            <span>{t('members:detail.tabAccess')}</span>
-          </Button>
-        )}
-      </div>
-    </>
+      <SegmentedTabs
+        tabs={tabs}
+        activeId={activeTab}
+        onChange={onChange}
+        size="lg"
+        containerClassName="w-fit p-1 rounded-sm border-surface-container-highest"
+      />
+    </div>
   );
 };

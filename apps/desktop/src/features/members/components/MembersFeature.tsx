@@ -247,7 +247,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                 activeId={activeSubTab}
                 onChange={setActiveSubTab}
                 size="sm"
-                containerClassName="border-surface-container-highest p-1 rounded-lg self-start sm:self-auto shadow-2xs flex-wrap"
+                containerClassName="border-surface-container-highest p-1 rounded-sm self-start sm:self-auto shadow-2xs flex-wrap"
               />
             }
           />

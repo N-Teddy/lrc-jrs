@@ -50,7 +50,7 @@ export const RosterTabsBar: React.FC<RosterTabsBarProps> = ({ roster }) => {
         activeId={activeTab}
         onChange={setActiveTab}
         size="lg"
-        containerClassName="inline-flex items-center border-surface-container-highest p-1.5 rounded-xl shadow-xs"
+        containerClassName="inline-flex items-center border-surface-container-highest p-1.5 rounded-sm shadow-xs"
         inactiveClassName="text-on-surface-variant hover:text-on-surface hover:bg-white/50 border border-transparent"
       />
     </div>
