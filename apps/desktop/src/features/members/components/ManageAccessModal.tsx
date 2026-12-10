@@ -100,12 +100,12 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       overlayClassName="fixed inset-0 z-50 bg-text-primary/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
-      panelClassName="relative w-full max-w-[560px] my-auto bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden"
+      panelClassName="relative w-full max-w-[728px] my-auto bg-white rounded-sm border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden"
     >
       {/* Header */}
       <div className="p-6 pb-4 flex items-start justify-between border-b border-surface-container">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-lg bg-on-primary-container border border-peach-container flex items-center justify-center text-primary-container shrink-0">
+          <div className="w-11 h-11 rounded-sm bg-on-primary-container border border-peach-container flex items-center justify-center text-primary-container shrink-0">
             <Key size={24} weight="duotone" />
           </div>
           <div className="flex flex-col">
@@ -121,7 +121,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
           variant="custom"
           type="button"
           onClick={onClose}
-          className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-sm bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
         >
           <X size={18} />
         </Button>
@@ -130,7 +130,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
       {/* Content Body */}
       <div className="p-6 flex flex-col gap-4">
         {/* Account Status Card */}
-        <div className="p-4 rounded-xl bg-surface-container-low border border-surface-container-highest flex flex-col gap-3">
+        <div className="p-4 rounded-sm bg-surface-container-low border border-surface-container-highest flex flex-col gap-3">
           <div className="flex items-center justify-between pb-2 border-b border-surface-container-highest">
             <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
               {t('members:accessModal.accountStatus', 'Account Status')}
@@ -177,7 +177,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                     );
                   }}
                   title={t('common:copy', 'Copy')}
-                  className="p-1 rounded text-outline hover:text-primary-container hover:bg-on-primary-container transition-colors cursor-pointer"
+                  className="p-1 rounded-sm text-outline hover:text-primary-container hover:bg-on-primary-container transition-colors cursor-pointer"
                 >
                   <Copy size={13} weight="bold" />
                 </Button>
@@ -204,7 +204,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                       }
                     }}
                     title={t('common:copy', 'Copy')}
-                    className="p-1 rounded text-outline hover:text-primary-container hover:bg-on-primary-container transition-colors cursor-pointer shrink-0"
+                    className="p-1 rounded-sm text-outline hover:text-primary-container hover:bg-on-primary-container transition-colors cursor-pointer shrink-0"
                   >
                     <Copy size={13} weight="bold" />
                   </Button>
@@ -215,9 +215,9 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
         </div>
 
         {!hasAppAccess ? (
-          <div className="p-4 rounded-xl bg-white border border-surface-container-highest flex flex-col gap-3 shadow-2xs">
+          <div className="p-4 rounded-sm bg-white border border-surface-container-highest flex flex-col gap-3 shadow-2xs">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-primary-container shrink-0">
+              <div className="w-9 h-9 rounded-sm bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-primary-container shrink-0">
                 <PaperPlaneTilt size={20} weight="duotone" />
               </div>
               <div className="flex flex-col">
@@ -247,7 +247,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                   variant="custom"
                   type="button"
                   onClick={() => setPreferredLanguage('fr')}
-                  className={`py-1.5 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
+                  className={`py-1.5 px-3 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
                     preferredLanguage === 'fr'
                       ? 'bg-on-primary-container text-primary-container border-peach-container'
                       : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest'
@@ -260,7 +260,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                   variant="custom"
                   type="button"
                   onClick={() => setPreferredLanguage('en')}
-                  className={`py-1.5 px-3 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
+                  className={`py-1.5 px-3 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
                     preferredLanguage === 'en'
                       ? 'bg-on-primary-container text-primary-container border-peach-container'
                       : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest'
@@ -280,7 +280,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                   member.isWhatsappVerified && setInviteChannel('whatsapp')
                 }
                 disabled={!member.isWhatsappVerified}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-xs font-bold transition-all border ${
+                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-sm text-xs font-bold transition-all border ${
                   inviteChannel === 'whatsapp'
                     ? 'bg-secondary-container text-success-text border-success-border'
                     : 'bg-surface-container-low text-outline border-surface-container-highest opacity-60'
@@ -294,7 +294,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                 type="button"
                 onClick={() => member.email && setInviteChannel('email')}
                 disabled={!member.email}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-md text-xs font-bold transition-all border ${
+                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-sm text-xs font-bold transition-all border ${
                   inviteChannel === 'email'
                     ? 'bg-on-primary-container text-primary-container border-peach-container'
                     : 'bg-surface-container-low text-outline border-surface-container-highest opacity-60'
@@ -327,9 +327,9 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
           <>
             {/* Action 1: Resend Temporary Password (Only if temp password is still active) */}
             {isTemporaryPassword && (
-              <div className="p-4 rounded-xl bg-white border border-surface-container-highest flex flex-col gap-3 shadow-2xs">
+              <div className="p-4 rounded-sm bg-white border border-surface-container-highest flex flex-col gap-3 shadow-2xs">
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-primary-container shrink-0">
+                  <div className="w-9 h-9 rounded-sm bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-primary-container shrink-0">
                     <LockKey size={20} weight="duotone" />
                   </div>
                   <div className="flex flex-col">
@@ -362,7 +362,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                       variant="custom"
                       type="button"
                       onClick={() => setPreferredLanguage('fr')}
-                      className={`px-2.5 py-1 rounded text-xs font-semibold border transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-sm text-xs font-semibold border transition-all cursor-pointer ${
                         preferredLanguage === 'fr'
                           ? 'bg-on-primary-container text-primary-container border-peach-container'
                           : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest'
@@ -374,7 +374,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                       variant="custom"
                       type="button"
                       onClick={() => setPreferredLanguage('en')}
-                      className={`px-2.5 py-1 rounded text-xs font-semibold border transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-sm text-xs font-semibold border transition-all cursor-pointer ${
                         preferredLanguage === 'en'
                           ? 'bg-on-primary-container text-primary-container border-peach-container'
                           : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest'
@@ -410,10 +410,10 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
             )}
 
             {/* Action 2: Suspend / Reactivate */}
-            <div className="p-4 rounded-xl bg-white border border-surface-container-highest flex flex-col gap-3 shadow-2xs">
+            <div className="p-4 rounded-sm bg-white border border-surface-container-highest flex flex-col gap-3 shadow-2xs">
               <div className="flex items-start gap-3">
                 <div
-                  className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${
+                  className={`w-9 h-9 rounded-sm border flex items-center justify-center shrink-0 ${
                     !isRevoked
                       ? 'bg-error-container text-error border-peach-border'
                       : 'bg-secondary-container text-success-text border-success-border'
@@ -441,7 +441,7 @@ export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
                 type="button"
                 disabled={isSubmitting}
                 onClick={handleToggleActive}
-                className={`w-full py-2 px-4 rounded-md text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 border ${
+                className={`w-full py-2 px-4 rounded-sm text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 border ${
                   !isRevoked
                     ? 'bg-white hover:bg-error-container text-error border-peach-border'
                     : 'bg-brand-secondary hover:bg-[#3d5b45] text-white border-brand-secondary'

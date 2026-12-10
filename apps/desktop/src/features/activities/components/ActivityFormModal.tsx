@@ -266,7 +266,7 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
       {/* Scrollable Form Body */}
       <form
         onSubmit={handleSubmit}
-        className="overflow-y-auto p-7 pb-28 flex flex-col gap-6 text-xs text-on-surface"
+        className="overflow-y-auto p-7 flex flex-col gap-6 text-xs text-on-surface"
       >
         {isCompleted && (
           <div className="p-3.5 bg-error-container border border-peach-border rounded-md text-error flex items-center gap-2.5 font-semibold">
