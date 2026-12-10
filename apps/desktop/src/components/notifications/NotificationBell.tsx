@@ -14,6 +14,7 @@ import { Bell } from '@phosphor-icons/react';
 import { AnimatePresence } from 'motion/react';
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { getDesktopPreferences } from '../../features/settings/preferences';
 import { Button } from '../Button';
 import { NotificationBellPanel } from './NotificationBellPanel';
 import { triggerNativeDesktopNotification } from './notification-bell.utils';
@@ -56,13 +57,16 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
       });
 
       // Always dispatch native OS push notification
-      await triggerNativeDesktopNotification(title, body);
+      const preferences = getDesktopPreferences();
+      if (preferences.desktopNotifications)
+        await triggerNativeDesktopNotification(title, body);
 
       // In-app toast feedback
-      toast.info(body, {
-        title,
-        duration: 5000,
-      });
+      if (preferences.notificationPopups)
+        toast.info(body, {
+          title,
+          duration: 5000,
+        });
     },
     [t],
   );

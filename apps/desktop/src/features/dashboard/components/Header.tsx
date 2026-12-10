@@ -2,6 +2,7 @@ import type { NotificationResource } from '@jrs/client-core';
 import { useAuth, useTownContext, useTranslation } from '@jrs/client-core';
 import {
   CaretDown,
+  Gear,
   Key,
   SidebarSimple,
   SignOut,
@@ -212,6 +213,18 @@ export const Header: React.FC<HeaderProps> = ({
                 </div>
               </div>
 
+              <Button
+                variant="custom"
+                type="button"
+                onClick={() => {
+                  setIsProfileMenuOpen(false);
+                  onNavigateToSection?.('settings');
+                }}
+                className="w-full flex items-center gap-2 px-3 py-2 text-xs hover:bg-surface-container-low"
+              >
+                <Gear size={15} />
+                <span>{t('common:settings.title')}</span>
+              </Button>
               {/* What's New & Release Updates */}
               <Button
                 variant="custom"

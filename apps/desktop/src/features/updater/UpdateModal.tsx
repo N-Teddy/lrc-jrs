@@ -31,6 +31,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
   const {
     isOpen,
     isChecking,
+    error,
     isDownloading,
     isInstalled,
     downloadProgress,
@@ -169,7 +170,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                   v{availableUpdate?.version} Update Available
                 </span>
               </div>
-            ) : (
+            ) : !error && !isChecking && updater.lastCheckedAt ? (
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-secondary-subtle border border-[#d2e0d5] text-success-text font-semibold text-xs">
                 <Check
                   size={14}
@@ -183,7 +184,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                   )}
                 </span>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
       </div>
@@ -328,6 +329,14 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
         )}
       </div>
 
+      {error && (
+        <div
+          role="alert"
+          className="mx-6 mb-4 rounded-md border border-error bg-error-container p-3 text-sm text-on-error-container"
+        >
+          {error}
+        </div>
+      )}
       {/* Footer Actions (Light & Clean) */}
       <div className="flex items-center justify-between border-t border-surface-container-highest bg-[#faf8f6] px-5 sm:px-6 py-4 shrink-0">
         <div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getDesktopPreferences } from '../../settings/preferences';
 
 export type DashboardTabId =
   | 'dashboard'
@@ -7,9 +8,11 @@ export type DashboardTabId =
   | 'transfers'
   | 'access'
   | 'reports'
-  | 'notifications';
+  | 'notifications'
+  | 'settings';
 
 const TAB_TITLES: Record<DashboardTabId, string> = {
+  settings: 'Settings',
   dashboard: 'Dashboard Overview',
   members: 'Members & Directory',
   activities: 'Activities & Calendar',
@@ -21,7 +24,9 @@ const TAB_TITLES: Record<DashboardTabId, string> = {
 
 export function useDashboardLayout() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [activeTab, setActiveTab] = useState<DashboardTabId>('dashboard');
+  const [activeTab, setActiveTab] = useState<DashboardTabId>(
+    () => getDesktopPreferences().startupPage,
+  );
   const [isHubSwitcherOpen, setIsHubSwitcherOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
 
