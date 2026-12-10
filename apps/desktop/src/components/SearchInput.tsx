@@ -18,7 +18,7 @@ export interface SearchInputProps {
 }
 
 const BOX_SHELL =
-  'relative flex items-center gap-2.5 px-3.5 rounded-md bg-surface-container-low border border-surface-container-highest focus-within:ring-2 focus-within:ring-primary-container/20 focus-within:border-primary-container focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial';
+  'relative flex items-center gap-2.5 px-3.5 rounded-sm bg-surface-container-low border border-surface-container-highest focus-within:ring-2 focus-within:ring-primary-container/20 focus-within:border-primary-container focus-within:bg-white transition-all w-full sm:w-80 md:w-96 flex-initial';
 const BOX_INPUT =
   'bg-transparent text-xs text-on-surface placeholder:text-outline outline-none w-full pr-6';
 const BOX_CLEAR =
@@ -51,7 +51,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           aria-label={ariaLabel}
-          className={`w-full h-9 pl-9 pr-8 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface placeholder:text-outline outline-none transition focus:bg-white focus:border-primary-container ${inputClassName}`}
+          className={`w-full h-10 pl-9 pr-8 rounded-sm bg-surface-container-low border border-surface-container-highest text-xs text-on-surface placeholder:text-outline outline-none transition focus:bg-white focus:border-primary-container ${inputClassName}`}
         />
         {value && (
           <Button

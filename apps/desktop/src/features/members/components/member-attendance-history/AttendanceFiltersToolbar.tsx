@@ -49,7 +49,7 @@ export const AttendanceFiltersToolbar: React.FC<
   const { t } = useTranslation('members');
 
   return (
-    <div className="bg-white rounded-xl border border-surface-container-highest p-4 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+    <div className="bg-white rounded-sm border border-surface-container-highest p-4 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
       {/* Search input */}
       <SearchInput
         value={searchQuery}
@@ -96,7 +96,7 @@ export const AttendanceFiltersToolbar: React.FC<
             variant="custom"
             type="button"
             onClick={onClearFilters}
-            className="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container rounded-md border border-surface-container-highest text-outline hover:text-error text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container rounded-sm border border-surface-container-highest text-outline hover:text-error text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <ArrowCounterClockwise size={14} weight="bold" />
             <span>{t('common:clearFilters', 'Clear Filters')}</span>

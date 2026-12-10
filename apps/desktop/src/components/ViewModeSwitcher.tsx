@@ -27,9 +27,9 @@ export interface ViewModeSwitcherProps<M extends string = ViewMode> {
 
 const VARIANT_STYLES = {
   toolbar: {
-    container: 'h-10 flex items-center gap-1 p-1 rounded-md',
+    container: 'h-10 flex items-center gap-1 p-1 rounded-sm',
     button:
-      'w-8 h-8 rounded-md flex items-center justify-center transition-all cursor-pointer',
+      'w-8 h-8 rounded-sm flex items-center justify-center transition-all cursor-pointer',
     active: 'bg-white text-primary-container shadow-xs font-bold',
     inactive: 'text-outline hover:text-on-surface',
     defaultIconSize: 18,
@@ -37,8 +37,8 @@ const VARIANT_STYLES = {
     defaultInactiveWeight: 'regular' as IconWeight,
   },
   compact: {
-    container: 'flex items-center gap-1 p-1 rounded-lg',
-    button: 'p-1.5 rounded transition-colors cursor-pointer',
+    container: 'flex items-center gap-1 p-1 rounded-sm',
+    button: 'p-1.5 rounded-sm transition-colors cursor-pointer',
     active: 'bg-white text-primary-container shadow-2xs',
     inactive: 'text-outline hover:text-on-surface',
     defaultIconSize: 16,

@@ -214,7 +214,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
     <div ref={containerRef} className={`relative inline-block ${className}`}>
       {/* Trigger Capsule */}
       <div
-        className={`flex items-center justify-between rounded-md border transition-all select-none font-medium ${sizeClasses} ${
+        className={`flex items-center justify-between rounded-sm border transition-all select-none font-medium ${sizeClasses} ${
           isFiltered
             ? 'bg-[#fff5f2] border-primary-container/40 text-primary-container shadow-2xs font-semibold'
             : 'bg-surface-container-low hover:bg-surface-container border-surface-container-highest text-on-surface'

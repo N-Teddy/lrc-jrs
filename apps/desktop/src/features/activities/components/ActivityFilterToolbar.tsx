@@ -196,7 +196,7 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
           variant="custom"
           type="button"
           onClick={onClearFilters}
-          className="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container rounded-md border border-surface-container-highest text-outline hover:text-primary-container text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+          className="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container rounded-sm border border-surface-container-highest text-outline hover:text-primary-container text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           <ArrowCounterClockwise size={14} weight="bold" />
           <span>{t('activities:filters.clear')}</span>
