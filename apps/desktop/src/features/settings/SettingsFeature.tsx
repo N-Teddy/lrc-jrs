@@ -7,10 +7,9 @@ import {
   Globe,
   Key,
   Monitor,
-  Moon,
   Palette,
   ShieldCheck,
-  Sun,
+  X,
 } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
@@ -63,9 +62,11 @@ function SettingRow({
 export function SettingsFeature({
   onChangePassword,
   onOpenUpdates,
+  onClose,
 }: {
   onChangePassword: () => void;
   onOpenUpdates?: () => void;
+  onClose: () => void;
 }) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -73,6 +74,9 @@ export function SettingsFeature({
   const preferences = useDesktopPreferences();
   const [section, setSection] = useState<Section>('general');
   const [zoom, setZoom] = useState(getInitialZoom);
+  const [selectContainer, setSelectContainer] = useState<HTMLDivElement | null>(
+    null,
+  );
   useEffect(() => {
     const handler = (event: Event) => {
       const value: unknown = (event as CustomEvent<unknown>).detail;
@@ -122,22 +126,35 @@ export function SettingsFeature({
     sections.find((item) => item.id === section) ?? sections[0];
   const Icon = activeSection.icon;
   return (
-    <div className="flex h-[calc(100dvh-192px)] min-h-[360px] max-w-6xl flex-col gap-5">
-      <div className="flex shrink-0 items-center justify-between gap-4">
+    <div ref={setSelectContainer} className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 items-center justify-between gap-4 border-b border-surface-container-highest px-6 py-5">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">
+          <h2
+            id="settings-dialog-title"
+            className="text-xl font-bold tracking-tight"
+          >
             {t('common:settings.title')}
           </h2>
           <p className="mt-1 text-xs text-on-surface-variant">
             {t('common:settings.subtitle')}
           </p>
         </div>
-        <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-success-border/40 bg-brand-secondary-subtle px-3 py-1.5 text-[11px] font-semibold text-success-text">
-          <CheckCircle size={14} weight="fill" />
-          {t('common:settings.autoSave')}
-        </span>
+        <div className="flex items-center gap-4">
+          <span className="flex shrink-0 items-center gap-1.5 rounded-full border border-success-border/40 bg-brand-secondary-subtle px-3 py-1.5 text-[11px] font-semibold text-success-text">
+            <CheckCircle size={14} weight="fill" />
+            {t('common:settings.autoSave')}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onClose}
+            aria-label={t('common:close')}
+          >
+            <X size={18} />
+          </Button>
+        </div>
       </div>
-      <div className="flex min-h-0 flex-1 overflow-hidden rounded-xl border border-surface-container-highest bg-surface-container-lowest shadow-sm">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         <nav
           aria-label={t('common:settings.sections')}
           className="flex w-48 shrink-0 flex-col border-r border-surface-container-highest bg-surface-container-low/50 p-3 lg:w-56"
@@ -196,6 +213,7 @@ export function SettingsFeature({
                 description={t('common:settings.languageHint')}
               >
                 <CustomSelect
+                  portalContainer={selectContainer}
                   className="w-48"
                   ariaLabel={t('common:settings.language')}
                   value={currentLanguage.startsWith('fr') ? 'fr' : 'en'}
@@ -215,6 +233,7 @@ export function SettingsFeature({
                 description={t('common:settings.startupPageHint')}
               >
                 <CustomSelect
+                  portalContainer={selectContainer}
                   className="w-48"
                   ariaLabel={t('common:settings.startupPage')}
                   value={preferences.startupPage}
@@ -246,58 +265,11 @@ export function SettingsFeature({
           {section === 'appearance' && (
             <>
               <SettingRow
-                title={t('common:settings.theme')}
-                description={t('common:settings.themeHint')}
-              >
-                <CustomSelect
-                  className="w-48"
-                  ariaLabel={t('common:settings.theme')}
-                  value={preferences.theme}
-                  onChange={(value) => save({ theme: value })}
-                  options={[
-                    {
-                      value: 'system',
-                      label: t('common:settings.system'),
-                      icon: Monitor,
-                    },
-                    {
-                      value: 'light',
-                      label: t('common:settings.light'),
-                      icon: Sun,
-                    },
-                    {
-                      value: 'dark',
-                      label: t('common:settings.dark'),
-                      icon: Moon,
-                    },
-                  ]}
-                />
-              </SettingRow>
-              <div
-                aria-hidden="true"
-                className="settings-theme-preview my-3 grid grid-cols-2 gap-3 rounded-lg bg-surface-container-low p-3"
-              >
-                {(['light', 'dark'] as const).map((mode) => (
-                  <div
-                    key={mode}
-                    className={`theme-preview-${mode} rounded-md border p-3`}
-                  >
-                    <div className="preview-accent mb-2 h-1.5 w-12 rounded-full" />
-                    <div className="flex gap-2">
-                      <div className="preview-track h-12 w-8 rounded" />
-                      <div className="preview-card flex-1 rounded border p-2">
-                        <div className="preview-track h-1 w-3/4 rounded" />
-                        <div className="preview-track mt-2 h-1 w-1/2 rounded" />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <SettingRow
                 title={t('common:settings.zoom')}
                 description={t('common:settings.zoomHint')}
               >
                 <CustomSelect
+                  portalContainer={selectContainer}
                   className="w-48"
                   ariaLabel={t('common:settings.zoom')}
                   value={String(zoom)}

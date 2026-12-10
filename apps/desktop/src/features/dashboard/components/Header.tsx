@@ -26,6 +26,7 @@ interface HeaderProps {
   isSidebarCollapsed: boolean;
   onToggleSidebar: () => void;
   onOpenChangePassword: () => void;
+  onOpenSettings: () => void;
   onNavigateToResource?: (resource: NotificationResource) => void;
   onOpenNotificationsPage?: () => void;
   title?: string;
@@ -38,6 +39,7 @@ export const Header: React.FC<HeaderProps> = ({
   isSidebarCollapsed,
   onToggleSidebar,
   onOpenChangePassword,
+  onOpenSettings,
   onNavigateToResource,
   onOpenNotificationsPage,
   title = 'Dashboard Overview',
@@ -218,7 +220,8 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => {
                   setIsProfileMenuOpen(false);
-                  onNavigateToSection?.('settings');
+                  profileMenuRef.current?.querySelector('button')?.focus();
+                  onOpenSettings();
                 }}
                 className="w-full flex items-center gap-2 px-3 py-2 text-xs hover:bg-surface-container-low"
               >

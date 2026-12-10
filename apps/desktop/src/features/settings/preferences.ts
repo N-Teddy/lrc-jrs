@@ -8,7 +8,6 @@ export const startupPages = [
   'notifications',
 ] as const;
 export interface DesktopPreferences {
-  theme: 'light' | 'dark' | 'system';
   startupPage: (typeof startupPages)[number];
   desktopNotifications: boolean;
   notificationPopups: boolean;
@@ -16,7 +15,6 @@ export interface DesktopPreferences {
   automaticUpdates: boolean;
 }
 export const defaultPreferences: DesktopPreferences = {
-  theme: 'system',
   startupPage: 'dashboard',
   desktopNotifications: true,
   notificationPopups: true,
@@ -30,7 +28,6 @@ export function parsePreferences(raw: string | null): DesktopPreferences {
     if (!value || typeof value !== 'object') return { ...defaultPreferences };
     const p = value as Record<string, unknown>;
     return {
-      theme: p.theme === 'light' || p.theme === 'dark' ? p.theme : 'system',
       startupPage:
         startupPages.find((page) => page === p.startupPage) ?? 'dashboard',
       desktopNotifications:
