@@ -289,12 +289,12 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
           );
           return (
             <div className="fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-              <div className="bg-white rounded-xl border border-surface-container-highest shadow-xl max-w-md w-full p-6 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-150">
+              <div className="bg-white rounded-sm border border-surface-container-highest shadow-xl max-w-[627px] w-full p-6 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border w-fit ${modalTypeConfig.badgeBg} ${modalTypeConfig.badgeText} ${modalTypeConfig.badgeBorder}`}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[10px] font-bold border w-fit ${modalTypeConfig.badgeBg} ${modalTypeConfig.badgeText} ${modalTypeConfig.badgeBorder}`}
                       >
                         <ModalTypeIcon size={12} weight="bold" />
                         <span>{modalTypeConfig.label}</span>
@@ -302,7 +302,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
 
                       {/* Inter-villes / Participating Towns Chip */}
                       {isParticipating && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold border bg-brand-secondary-subtle text-brand-secondary border-secondary-container">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-bold border bg-brand-secondary-subtle text-brand-secondary border-secondary-container">
                           <Buildings size={11} weight="bold" />
                           <span>
                             {t(
@@ -321,7 +321,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                       {!isParticipating &&
                         (activeActivityModal.includedTownIds?.length ?? 0) >
                           0 && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium border bg-surface-container-low text-primary-container border-surface-container-highest">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-medium border bg-surface-container-low text-primary-container border-surface-container-highest">
                             <Buildings size={11} weight="duotone" />
                             <span>
                               +{activeActivityModal.includedTownIds?.length}{' '}
@@ -347,14 +347,14 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                     variant="custom"
                     type="button"
                     onClick={() => setActiveActivityModal(null)}
-                    className="p-1 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface cursor-pointer"
+                    className="p-1 rounded-sm hover:bg-surface-container-low text-outline hover:text-on-surface cursor-pointer"
                   >
                     ✕
                   </Button>
                 </div>
 
                 {activeActivityModal.notes && (
-                  <p className="text-xs text-on-surface-variant bg-surface-container-low p-3 rounded-md border border-surface-container-highest">
+                  <p className="text-xs text-on-surface-variant bg-surface-container-low p-3 rounded-sm border border-surface-container-highest">
                     {activeActivityModal.notes}
                   </p>
                 )}
@@ -387,7 +387,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                       setActiveActivityModal(null);
                       onViewDetails(act);
                     }}
-                    className="flex-1 py-2 px-3 rounded-md bg-primary-container text-white hover:bg-brand-primary-hover font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="flex-1 py-2 px-3 rounded-sm bg-primary-container text-white hover:bg-brand-primary-hover font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Eye size={16} weight="bold" />
                     <span>{t('activities:card.details', 'Details')}</span>
@@ -405,7 +405,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                           setActiveActivityModal(null);
                           onEditActivity(act);
                         }}
-                        className="py-2 px-3 rounded-md bg-surface-container-low border border-surface-container-highest text-on-surface-variant hover:text-on-surface font-bold text-xs transition-colors cursor-pointer flex items-center gap-1"
+                        className="py-2 px-3 rounded-sm bg-surface-container-low border border-surface-container-highest text-on-surface-variant hover:text-on-surface font-bold text-xs transition-colors cursor-pointer flex items-center gap-1"
                       >
                         <PencilSimple size={15} weight="bold" />
                         <span>{t('common:edit', 'Edit')}</span>

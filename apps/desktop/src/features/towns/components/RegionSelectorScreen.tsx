@@ -82,7 +82,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
             )}
           </div>
           {hoveredInfo.hasHub && (
-            <span className="text-[9px] bg-primary-container text-white px-1.5 py-0.5 rounded font-bold uppercase ml-1">
+            <span className="text-[9px] bg-primary-container text-white px-1.5 py-0.5 rounded-sm font-bold uppercase ml-1">
               {t('towns:activeHub')}
             </span>
           )}
@@ -354,7 +354,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
                 {selectedTown.name}
               </h2>
             </div>
-            <span className="rounded-md border border-surface-container-highest bg-surface-container-low px-2.5 py-1 font-mono text-xs font-bold text-primary-container">
+            <span className="rounded-sm border border-surface-container-highest bg-surface-container-low px-2.5 py-1 font-mono text-xs font-bold text-primary-container">
               {selectedTown.code}
             </span>
           </div>

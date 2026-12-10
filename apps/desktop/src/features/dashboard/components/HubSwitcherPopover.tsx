@@ -97,7 +97,7 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded-full bg-white border border-surface-container-highest text-brand-secondary text-[11px] font-bold shadow-2xs">
+            <span className="px-2.5 py-1 rounded-sm bg-white border border-surface-container-highest text-brand-secondary text-[11px] font-bold shadow-2xs">
               {t('dashboard:hubSwitcher.activeCount', {
                 count: availableTowns.length,
               })}
