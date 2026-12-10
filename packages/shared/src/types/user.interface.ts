@@ -152,6 +152,7 @@ export interface IMemberStats {
   activeJrCount: number;
   activePcCount: number;
   appAccessCount: number;
+  /** Pending intake reviews plus enabled, non-revoked accounts awaiting activation or first-time setup. */
   pendingActivationCount: number;
 }
 
