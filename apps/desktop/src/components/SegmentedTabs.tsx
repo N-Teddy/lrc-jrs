@@ -20,13 +20,15 @@ export interface SegmentedTab<M extends string = string> {
   /** Optional count/status badge rendered inside the tab button. */
   badge?: SegmentedTabBadge;
   disabled?: boolean;
+  /** Extra classes appended to the tab button (e.g. min-width, justify-center). */
+  className?: string;
 }
 
 export interface SegmentedTabsProps<M extends string = string> {
   tabs: SegmentedTab<M>[];
   activeId: M;
   onChange: (id: M) => void;
-  /** 'sm' = px-3.5 py-1.5 rounded-md; 'md' = px-4 py-1.5 rounded-md; 'lg' = px-5 py-2 rounded-lg. */
+  /** 'sm' = px-3.5 py-1.5; 'md' = px-4 py-1.5; 'lg' = px-5 py-2. All rounded-sm. */
   size?: 'sm' | 'md' | 'lg';
   /**
    * Extra classes for the segmented container. The base provides only
@@ -39,9 +41,9 @@ export interface SegmentedTabsProps<M extends string = string> {
 }
 
 const SIZE_STYLES = {
-  sm: 'px-3.5 py-1.5 rounded-md',
-  md: 'px-4 py-1.5 rounded-md',
-  lg: 'px-5 py-2 rounded-lg',
+  sm: 'px-3.5 py-1.5 rounded-sm',
+  md: 'px-4 py-1.5 rounded-sm',
+  lg: 'px-5 py-2 rounded-sm',
 } as const;
 
 const DEFAULT_ACTIVE =
@@ -78,7 +80,7 @@ export function SegmentedTabs<M extends string = string>({
             onClick={() => onChange(tab.id)}
             className={`flex items-center gap-2 ${SIZE_STYLES[size]} text-xs font-bold transition-all cursor-pointer ${
               isActive ? activeClassName : inactiveClassName
-            } ${tab.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+            } ${tab.disabled ? 'opacity-50 cursor-not-allowed' : ''} ${tab.className ?? ''}`}
           >
             {IconCmp && (
               <IconCmp

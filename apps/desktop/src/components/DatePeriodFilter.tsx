@@ -283,12 +283,12 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
           } top-full mt-1.5 z-50 w-72 max-w-[calc(100vw-2rem)] bg-white rounded-md border border-surface-container-highest shadow-xl p-3.5 flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-100`}
         >
           {/* Header Segmented Control */}
-          <div className="grid grid-cols-3 p-1 bg-surface-container-low rounded-md border border-surface-container-highest/80 text-[11px] font-bold">
+          <div className="grid grid-cols-3 p-1 bg-surface-container-low rounded-sm border border-surface-container-highest/80 text-[11px] font-bold">
             <Button
               variant="custom"
               type="button"
               onClick={() => setActiveTab(PeriodMode.Month)}
-              className={`py-1.5 px-2 rounded-md transition-all cursor-pointer text-center ${
+              className={`py-1.5 px-2 rounded-sm transition-all cursor-pointer text-center ${
                 activeTab === PeriodMode.Month
                   ? 'bg-white text-primary-container shadow-2xs font-extrabold'
                   : 'text-outline hover:text-on-surface'
@@ -300,7 +300,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
               variant="custom"
               type="button"
               onClick={() => setActiveTab(PeriodMode.Year)}
-              className={`py-1.5 px-2 rounded-md transition-all cursor-pointer text-center ${
+              className={`py-1.5 px-2 rounded-sm transition-all cursor-pointer text-center ${
                 activeTab === PeriodMode.Year
                   ? 'bg-white text-primary-container shadow-2xs font-extrabold'
                   : 'text-outline hover:text-on-surface'
@@ -312,7 +312,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
               variant="custom"
               type="button"
               onClick={handleClear}
-              className={`py-1.5 px-2 rounded-md transition-all cursor-pointer text-center ${
+              className={`py-1.5 px-2 rounded-sm transition-all cursor-pointer text-center ${
                 !isFiltered
                   ? 'bg-white text-primary-container shadow-2xs font-extrabold'
                   : 'text-outline hover:text-on-surface'

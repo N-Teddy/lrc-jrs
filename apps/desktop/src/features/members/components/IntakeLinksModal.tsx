@@ -185,7 +185,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
             if (id === 'create') setCreatedSuccessLink(null);
           }}
           size="md"
-          containerClassName="inline-flex items-center border-surface-container-highest/80 p-1 rounded-lg"
+          containerClassName="inline-flex items-center border-surface-container-highest/80 p-1 rounded-sm"
           activeClassName="bg-white text-primary-container shadow-xs"
           inactiveClassName="text-outline hover:text-on-surface-variant"
         />
