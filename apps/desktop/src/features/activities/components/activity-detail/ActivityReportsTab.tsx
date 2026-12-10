@@ -230,7 +230,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                   variant="custom"
                   type="button"
                   onClick={() => onPreviewFile(rep)}
-                  className="flex-1 py-2 px-3.5 rounded-md bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
+                  className="h-9 flex-1 px-3.5 rounded-sm bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
                 >
                   <Eye size={15} weight="bold" />
                   <span>
@@ -251,7 +251,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                         window.open(target, '_blank', 'noopener,noreferrer');
                       });
                     }}
-                    className="p-2 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface transition-all flex items-center justify-center shadow-2xs cursor-pointer"
+                    className="h-9 w-9 rounded-sm bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface transition-all flex items-center justify-center shadow-2xs cursor-pointer"
                     title={t(
                       'activities:detail.reportsTab.openInDriveTooltip',
                       'Open in Google Drive (External Browser)',

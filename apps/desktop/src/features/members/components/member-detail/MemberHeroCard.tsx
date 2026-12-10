@@ -108,7 +108,7 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
               href={`https://wa.me/${cleanDigits}`}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 px-3.5 py-2 rounded-md bg-secondary-container hover:bg-success-border text-success-text text-xs font-bold transition-colors cursor-pointer shadow-2xs"
+              className="flex items-center gap-2 h-10 px-4 rounded-sm bg-secondary-container hover:bg-success-border text-success-text text-xs font-bold transition-colors cursor-pointer shadow-2xs"
             >
               <WhatsappLogo size={18} weight="fill" />
               <span>WhatsApp</span>
@@ -121,7 +121,7 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
               variant="custom"
               type="button"
               onClick={() => onEdit(member)}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-md bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface text-xs font-bold transition-colors cursor-pointer"
+              className="flex items-center gap-2 h-10 px-4 rounded-sm bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface text-xs font-bold transition-colors cursor-pointer"
             >
               <PencilSimple size={16} />
               <span>{t('common:edit')}</span>
@@ -151,7 +151,7 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
               variant="custom"
               type="button"
               onClick={() => onManageAccess(member)}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-md bg-on-primary-container hover:bg-peach-container border border-peach-border-strong text-primary-container text-xs font-bold transition-colors cursor-pointer shadow-2xs"
+              className="flex items-center gap-2 h-10 px-4 rounded-sm bg-on-primary-container hover:bg-peach-container border border-peach-border-strong text-primary-container text-xs font-bold transition-colors cursor-pointer shadow-2xs"
             >
               <Key size={16} weight="bold" />
               <span>{t('members:table.manageAccess')}</span>
@@ -165,7 +165,7 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
               type="button"
               onClick={() => onDelete(member)}
               title={t('members:table.deactivateMember')}
-              className="w-9 h-9 rounded-md hover:bg-error-container text-outline hover:text-error flex items-center justify-center transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-sm hover:bg-error-container text-outline hover:text-error flex items-center justify-center transition-colors cursor-pointer"
             >
               <Trash size={18} />
             </Button>

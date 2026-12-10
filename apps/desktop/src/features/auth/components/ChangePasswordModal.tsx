@@ -301,7 +301,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
             variant="custom"
             type="button"
             onClick={handleClose}
-            className="w-full sm:w-auto px-5 py-2.5 rounded-md border border-surface-container-highest bg-surface-container-low text-xs font-semibold text-on-surface-variant hover:bg-surface-container transition cursor-pointer"
+            className="w-full sm:w-auto h-10 px-5 rounded-sm border border-surface-container-highest bg-surface-container-low text-xs font-semibold text-on-surface-variant hover:bg-surface-container transition cursor-pointer"
           >
             {t('common:cancel')}
           </Button>

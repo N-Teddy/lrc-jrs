@@ -56,7 +56,7 @@ export const IntakeHeroCard: React.FC<IntakeHeroCardProps> = ({
             variant="custom"
             type="button"
             onClick={onOpenIntakeLinksModal}
-            className="h-9 px-3.5 rounded-md bg-surface-container-low hover:bg-surface-container text-on-surface-variant border border-surface-container-highest text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+            className="h-10 px-3.5 rounded-sm bg-surface-container-low hover:bg-surface-container text-on-surface-variant border border-surface-container-highest text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
             title={t(
               'members:intake.createLinkTitle',
               'Create and manage member intake links',

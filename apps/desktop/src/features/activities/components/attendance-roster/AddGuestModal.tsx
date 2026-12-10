@@ -130,7 +130,7 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({ roster }) => {
               variant="custom"
               type="button"
               onClick={() => setIsAddGuestModalOpen(false)}
-              className="px-4 py-2 rounded-lg bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
+              className="h-10 px-4 rounded-sm bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
             >
               {t('common:cancel')}
             </Button>

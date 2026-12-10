@@ -125,7 +125,7 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
           variant="custom"
           type="button"
           onClick={onClose}
-          className="px-4 py-2 rounded-md border border-surface-container-highest text-xs font-bold text-outline hover:text-on-surface-variant hover:bg-surface-container-low transition-all cursor-pointer"
+          className="h-10 px-4 rounded-sm border border-surface-container-highest text-xs font-bold text-outline hover:text-on-surface-variant hover:bg-surface-container-low transition-all cursor-pointer"
         >
           {t('common:cancel', 'Cancel')}
         </Button>

@@ -72,7 +72,7 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
                 variant="custom"
                 type="button"
                 onClick={() => setSimulatedUnlocked(!simulatedUnlocked)}
-                className="px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-semibold text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-10 px-3 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-semibold text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 transition-colors cursor-pointer"
                 title={t(
                   'activities:roster.simToggleTitle',
                   'Toggle locked simulation for testing',
@@ -108,7 +108,7 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
                       type="button"
                       onClick={() => setIsUnlockModalOpen(true)}
                       disabled={unlockMutation.isPending}
-                      className="px-3.5 py-2 rounded-lg bg-white border border-warning-border text-on-peach-container hover:bg-[#fffbf0] font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="h-10 px-3.5 rounded-lg bg-white border border-warning-border text-on-peach-container hover:bg-[#fffbf0] font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       <LockOpen size={15} weight="bold" />
                       <span>
@@ -127,7 +127,7 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
                       type="button"
                       onClick={() => setIsLockModalOpen(true)}
                       disabled={lockMutation.isPending}
-                      className="px-3.5 py-2 rounded-lg bg-success-text hover:bg-[#233f2c] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="h-10 px-3.5 rounded-lg bg-success-text hover:bg-[#233f2c] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       <Lock size={15} weight="bold" />
                       <span>
