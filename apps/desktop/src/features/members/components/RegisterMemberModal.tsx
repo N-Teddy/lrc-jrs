@@ -320,11 +320,11 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
         {/* Submit / Cancel Actions */}
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-surface-container">
           <Button
-            variant="custom"
+            variant="outline"
+            size="md"
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-md border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"
           >
             {t('common:cancel')}
           </Button>
