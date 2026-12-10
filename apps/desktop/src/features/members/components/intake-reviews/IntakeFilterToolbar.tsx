@@ -25,10 +25,9 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
   const { t } = useTranslation();
 
   return (
-    <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
       {/* Search Input */}
       <SearchInput
-        size="sm"
         value={searchQuery}
         onChange={onSearchChange}
         placeholder={t(
@@ -40,12 +39,12 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
       {/* Gender & Sort Controls */}
       <div className="flex items-center gap-2 flex-wrap justify-between sm:justify-end">
         {/* Gender Filter Pills */}
-        <div className="flex items-center p-1 bg-surface-container-low rounded-md border border-surface-container-highest text-xs font-semibold text-outline">
+        <div className="flex items-center h-10 p-1 bg-surface-container-low rounded-sm border border-surface-container-highest text-xs font-semibold text-outline">
           <Button
             variant="custom"
             type="button"
             onClick={() => onGenderChange('ALL')}
-            className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
+            className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
               genderFilter === 'ALL'
                 ? 'bg-white text-primary-container shadow-xs font-bold'
                 : 'hover:text-on-surface'
@@ -57,7 +56,7 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
             variant="custom"
             type="button"
             onClick={() => onGenderChange('MALE')}
-            className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
+            className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
               genderFilter === 'MALE'
                 ? 'bg-white text-primary-container shadow-xs font-bold'
                 : 'hover:text-on-surface'
@@ -69,7 +68,7 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
             variant="custom"
             type="button"
             onClick={() => onGenderChange('FEMALE')}
-            className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
+            className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
               genderFilter === 'FEMALE'
                 ? 'bg-white text-primary-container shadow-xs font-bold'
                 : 'hover:text-on-surface'
@@ -80,12 +79,12 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
         </div>
 
         {/* Sort Order Selector */}
-        <div className="flex items-center p-1 bg-surface-container-low rounded-md border border-surface-container-highest text-xs font-semibold text-outline">
+        <div className="flex items-center h-10 p-1 bg-surface-container-low rounded-sm border border-surface-container-highest text-xs font-semibold text-outline">
           <Button
             variant="custom"
             type="button"
             onClick={() => onSortChange(SortOrder.Newest)}
-            className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
+            className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
               sortOrder === SortOrder.Newest
                 ? 'bg-white text-primary-container shadow-xs font-bold'
                 : 'hover:text-on-surface'
@@ -97,7 +96,7 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
             variant="custom"
             type="button"
             onClick={() => onSortChange(SortOrder.Oldest)}
-            className={`px-2.5 py-1 rounded transition-all cursor-pointer ${
+            className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
               sortOrder === SortOrder.Oldest
                 ? 'bg-white text-primary-container shadow-xs font-bold'
                 : 'hover:text-on-surface'

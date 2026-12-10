@@ -61,7 +61,7 @@ export const MemberFilterToolbar: React.FC<MemberFilterToolbarProps> = ({
 
   return (
     <FilterToolbar
-      className="rounded-xl"
+      className="rounded-sm"
       actions={
         <>
           {/* View Switcher */}
@@ -91,7 +91,7 @@ export const MemberFilterToolbar: React.FC<MemberFilterToolbarProps> = ({
                   variant="custom"
                   type="button"
                   onClick={onOpenPendingReviewsModal}
-                  className="h-10 flex items-center gap-1.5 px-3 bg-on-primary-container hover:bg-[#ffe5dc] text-primary-container border border-peach-container rounded-md text-xs font-bold transition-all cursor-pointer shadow-2xs"
+                  className="h-10 flex items-center gap-1.5 px-3 bg-on-primary-container hover:bg-[#ffe5dc] text-primary-container border border-peach-container rounded-sm text-xs font-bold transition-all cursor-pointer shadow-2xs"
                   title={t('members:reviews.pendingTitle', {
                     count: pendingReviewsCount,
                     defaultValue: '{{count}} submissions awaiting review',
@@ -140,7 +140,7 @@ export const MemberFilterToolbar: React.FC<MemberFilterToolbarProps> = ({
         variant="custom"
         type="button"
         onClick={onToggleJrOnly}
-        className={`h-10 flex items-center gap-1.5 px-3.5 rounded-md text-xs font-bold transition-all cursor-pointer border ${
+        className={`h-10 flex items-center gap-1.5 px-3.5 rounded-sm text-xs font-bold transition-all cursor-pointer border ${
           isJrOnly
             ? 'bg-secondary-container text-success-text border-success-border shadow-xs'
             : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest hover:bg-surface-container'

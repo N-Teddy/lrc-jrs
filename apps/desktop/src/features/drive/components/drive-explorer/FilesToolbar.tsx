@@ -38,7 +38,7 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
   } = explorer;
 
   return (
-    <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
       {/* Search Input */}
       <div className="relative flex-1">
         <MagnifyingGlass
@@ -47,7 +47,7 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
         />
         <Input
           variant="default"
-          size="sm"
+          size="md"
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -72,7 +72,7 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
       {/* Type Filter Pills & Mode Switcher */}
       <div className="flex items-center gap-2 flex-wrap">
         {/* Type Pills */}
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-surface-container-low border border-surface-container-highest">
+        <div className="flex items-center h-10 gap-1 p-1 rounded-sm bg-surface-container-low border border-surface-container-highest">
           {[
             FileTypeFilter.All,
             FileTypeFilter.Pdf,
@@ -85,7 +85,7 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
               key={type}
               type="button"
               onClick={() => setFileTypeFilter(type)}
-              className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all cursor-pointer ${
+              className={`h-full px-2.5 flex items-center rounded-sm text-[11px] font-bold transition-all cursor-pointer ${
                 fileTypeFilter === type
                   ? 'bg-white text-primary-container shadow-2xs'
                   : 'text-outline hover:text-on-surface'
@@ -98,7 +98,7 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
 
         {/* Include Subfolders Checkbox (when inside a folder that has subfolders) */}
         {selectedFolderId !== 'ALL' && directSubfolders.length > 0 && (
-          <label className="flex items-center gap-1.5 text-xs text-on-surface-variant font-semibold cursor-pointer select-none px-2 py-1 rounded-lg bg-surface-container-low border border-surface-container-highest">
+          <label className="flex items-center gap-1.5 h-10 text-xs text-on-surface-variant font-semibold cursor-pointer select-none px-3 rounded-sm bg-surface-container-low border border-surface-container-highest">
             <input
               type="checkbox"
               checked={includeSubfolders}
@@ -115,7 +115,7 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as DriveSortBy)}
-          className="h-8 px-2.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface-variant outline-none cursor-pointer"
+          className="h-10 px-2.5 rounded-sm bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface-variant outline-none cursor-pointer"
         >
           <option value={DriveSortBy.DateDesc}>
             {t('drive:sortNewest', 'Newest First')}
@@ -133,7 +133,6 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
 
         {/* View Switcher */}
         <ViewModeSwitcher<TableGridViewMode>
-          variant="compact"
           value={viewMode}
           onChange={setViewMode}
           options={[
