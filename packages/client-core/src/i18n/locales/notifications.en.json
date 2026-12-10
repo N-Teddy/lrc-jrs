@@ -125,7 +125,21 @@
     "reportWarning": {
       "title": "Activity Report Due",
       "body": "The activity report for {{name}} has not yet been submitted"
-    }
+    },
+    "createdTitle": "New Activity Added",
+    "createdBody": "{{title}} scheduled for {{date}}",
+    "updatedTitle": "Activity Updated",
+    "updatedBody": "Details for {{title}} have been updated",
+    "rescheduledBody": "{{title}} has been rescheduled to {{newDate}}",
+    "locationChangedBody": "The location for {{title}} has moved to {{newLocation}}",
+    "cancelledTitle": "Activity Cancelled",
+    "cancelledBody": "{{title}} has been cancelled",
+    "reopenedTitle": "Activity Reopened",
+    "reopenedBody": "{{title}} has been reopened",
+    "completedTitle": "Activity Concluded",
+    "completedBody": "{{title}} has concluded. Please finalize attendance and submit reports.",
+    "deletedTitle": "Activity Deleted",
+    "deletedBody": "{{title}} was deleted"
   },
   "birthday": {
     "todayTitle": "🎉 Birthday Today: {{name}} ({{age}} yrs)!",
@@ -138,5 +152,103 @@
   "viewNotifications": "View notifications",
   "closeNotifications": "Close notifications",
   "filterCategory": "Category:",
-  "refresh": "Refresh notifications"
+  "refresh": "Refresh notifications",
+  "access": {
+    "grantedTitle": "App Access Granted",
+    "grantedBody": "Your access to the LRC JRS portal is now active",
+    "revokedTitle": "App Access Revoked",
+    "revokedBody": "Your account access has been revoked by administration",
+    "revokedBroadcastTitle": "Account Access Revoked",
+    "revokedBroadcastBody": "Account access for {{name}} has been suspended.",
+    "roleChangedTitle": "Role Updated",
+    "roleChangedBody": "Your role has been updated to {{newRole}}",
+    "townScopeUpdatedTitle": "Multi-Town Jurisdiction Updated",
+    "townScopeUpdatedBody": "Your access has been updated with permissions to view additional town hubs",
+    "pcAppointedTitle": "Parish Coordinator Appointment",
+    "pcAppointedBody": "{{actor}} appointed you as Parish Coordinator for {{town}}.",
+    "pcSteppedDownTitle": "Parish Coordinator Role Ended",
+    "pcSteppedDownBody": "You are no longer the Parish Coordinator for {{town}} (updated by {{actor}}).",
+    "newPcAnnouncedTitle": "New Parish Coordinator",
+    "newPcAnnouncedBody": "Please welcome {{name}} as the new Parish Coordinator for {{town}}."
+  },
+  "attendance": {
+    "recordedTitle": "Attendance Finalized",
+    "recordedBody": "Attendance for {{title}} has been recorded ({{count}} attendees)",
+    "lockedTitle": "Attendance Locked",
+    "lockedBody": "Attendance for {{title}} has been finalized and locked",
+    "unlockedTitle": "Attendance Unlocked",
+    "unlockedBody": "Attendance for {{title}} was unlocked for modification"
+  },
+  "auth": {
+    "temporaryPasswordTitle": "Temporary Password Issued",
+    "temporaryPasswordBody": "Your temporary password has been generated. Check your email or WhatsApp for your credentials.",
+    "passwordChangedTitle": "Security Alert: Password Changed",
+    "passwordChangedBody": "The password for your account was recently updated",
+    "accountActivatedTitle": "Account Activated",
+    "accountActivatedBody": "{{name}} has completed account setup and logged in.",
+    "passwordResetTitle": "Password Reset Requested",
+    "passwordResetBody": "A password reset code was requested for your account. Check your email or WhatsApp."
+  },
+  "drive": {
+    "fileUploadedTitle": "New Vault Document",
+    "fileUploadedBody": "{{fileName}} has been uploaded for {{title}}",
+    "fileDeletedTitle": "Vault Document Removed",
+    "fileDeletedBody": "{{fileName}} was removed from {{title}}"
+  },
+  "intake": {
+    "submittedTitle": "New Member Self-Entry",
+    "submittedBody": "{{name}} submitted their member information",
+    "approvedSelfTitle": "Information Validated",
+    "approvedSelfBody": "Your member information has been verified and recorded by {{actor}}",
+    "approvedTitle": "Member Intake Approved",
+    "approvedBody": "The intake for {{name}} was approved by {{actor}}",
+    "rejectedTitle": "Member Intake Rejected",
+    "rejectedBody": "The intake for {{name}} was rejected by {{actor}}",
+    "rejectedApplicantTitle": "Membership Update",
+    "rejectedApplicantBody": "Your membership request has been reviewed. Please contact your local coordinator for more information."
+  },
+  "member": {
+    "registeredTitle": "New Member Joined",
+    "registeredBody": "{{name}} has joined {{town}}",
+    "updatedTitle": "Member Profile Updated",
+    "updatedBody": "Profile details for {{name}} have been updated",
+    "deletedTitle": "Member Removed",
+    "deletedBody": "{{name}} was removed from {{town}}",
+    "transferredSelfTitle": "Town Relocation",
+    "transferredSelfBody": "You have been transferred from {{fromTown}} to {{toTown}}",
+    "transferredTitle": "Town Relocation",
+    "transferredBody": "{{name}} was transferred from {{fromTown}} to {{toTown}}",
+    "updated": {
+      "fullNameBody": "The full name of {{name}} was updated by {{actor}}",
+      "phoneNumberBody": "The phone number of {{name}} was updated by {{actor}}",
+      "emailBody": "The email address of {{name}} was updated by {{actor}}",
+      "dateOfBirthBody": "The date of birth of {{name}} was updated by {{actor}}",
+      "roleBody": "The role of {{name}} was updated by {{actor}}",
+      "homeTownIdBody": "The home town of {{name}} was updated by {{actor}}",
+      "hasAppAccessBody": "App access for {{name}} was updated by {{actor}}",
+      "avatarUrlBody": "The avatar of {{name}} was updated by {{actor}}",
+      "genderBody": "The gender of {{name}} was updated by {{actor}}",
+      "integrationDateBody": "The integration date of {{name}} was updated by {{actor}}",
+      "preferredLanguageBody": "The preferred language of {{name}} was updated by {{actor}}",
+      "isActivePCBody": "The coordinator status of {{name}} was updated by {{actor}}"
+    }
+  },
+  "reminder": {
+    "whatsappTitle": "Activity Reminder",
+    "whatsappBody": "You have a new activity reminder.",
+    "activity2WeeksTitle": "Activity in 2 Weeks",
+    "activity2WeeksBody": "{{title}} is scheduled for {{date}} (in {{days}} days)",
+    "activity1WeekTitle": "Activity Next Week",
+    "activity1WeekBody": "{{title}} is scheduled for {{date}} (in {{days}} days)",
+    "reportWarningTitle": "Activity Report Due",
+    "reportWarningBody": "The activity report for {{title}} has not yet been submitted",
+    "monthlyDigestTitle": "Monthly Activity Schedule",
+    "monthlyDigestBody": "You have {{total}} activities this month ({{completed}} completed, {{pending}} pending)."
+  },
+  "report": {
+    "uploadedTitle": "Report Uploaded",
+    "uploadedBody": "A report for {{title}} was uploaded by {{actor}}",
+    "deletedTitle": "Report Deleted",
+    "deletedBody": "A report for {{title}} was deleted by {{actor}}"
+  }
 }
