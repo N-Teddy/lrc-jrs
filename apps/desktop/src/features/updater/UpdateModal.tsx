@@ -337,7 +337,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
               type="button"
               onClick={() => checkForUpdates(true)}
               disabled={isChecking}
-              className="flex items-center gap-2 text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-50 cursor-pointer px-3 py-1.5 rounded-md hover:bg-[#ebdcd5]"
+              className="flex items-center gap-2 h-10 text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-50 cursor-pointer px-3 rounded-sm hover:bg-[#ebdcd5]"
             >
               <ArrowClockwise
                 size={15}
@@ -367,7 +367,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                 variant="custom"
                 type="button"
                 onClick={dismiss}
-                className="px-4 py-2 text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-[#ebdcd5] rounded-md transition-colors cursor-pointer"
+                className="h-10 px-4 text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-[#ebdcd5] rounded-sm transition-colors cursor-pointer"
               >
                 {t('dashboard:whatsNewModal.remindLater', 'Remind Me Later')}
               </Button>
@@ -406,7 +406,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
               variant="custom"
               type="button"
               onClick={dismiss}
-              className="px-5 py-2 text-xs font-bold text-white bg-brand-secondary hover:bg-[#3d5a45] rounded-md shadow-xs transition-all cursor-pointer"
+              className="h-10 px-5 text-xs font-bold text-white bg-brand-secondary hover:bg-[#3d5a45] rounded-sm shadow-xs transition-all cursor-pointer"
             >
               {t('dashboard:whatsNewModal.close', 'Got It, Close')}
             </Button>

@@ -260,7 +260,7 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
               type="button"
               onClick={onToggleLock}
               disabled={isLockPending}
-              className={`px-4 py-2 rounded-md text-xs font-bold text-white transition-colors cursor-pointer shrink-0 ${
+              className={`h-10 px-4 rounded-sm text-xs font-bold text-white transition-colors cursor-pointer shrink-0 ${
                 isLocked
                   ? 'bg-primary-container hover:bg-brand-primary-hover'
                   : 'bg-success-text hover:bg-[#233f2c]'

@@ -350,7 +350,7 @@ export const PendingIntakeReviewsModal: React.FC<
                   variant="custom"
                   type="button"
                   onClick={() => setRejectingMember(null)}
-                  className="px-3 py-1.5 rounded text-xs font-semibold text-outline hover:bg-black/5 cursor-pointer"
+                  className="h-10 px-4 rounded-sm text-xs font-semibold text-outline hover:bg-black/5 cursor-pointer"
                 >
                   {t('members:intake.cancel', 'Cancel')}
                 </Button>

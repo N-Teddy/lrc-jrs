@@ -62,7 +62,7 @@ export const DeleteReportDialog: React.FC<DeleteReportDialogProps> = ({
               variant="custom"
               type="button"
               onClick={() => onClose()}
-              className="px-4 py-2 rounded-md bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
+              className="h-10 px-4 rounded-sm bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
             >
               {t('common:cancel', 'Cancel')}
             </Button>

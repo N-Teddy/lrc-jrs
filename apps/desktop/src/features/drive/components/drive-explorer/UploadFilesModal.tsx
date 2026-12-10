@@ -190,7 +190,7 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   variant="custom"
                   type="button"
                   onClick={() => setIsUploadModalOpen(false)}
-                  className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
+                  className="h-10 px-4 rounded-sm bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
                 >
                   {t('common:cancel', 'Cancel')}
                 </Button>

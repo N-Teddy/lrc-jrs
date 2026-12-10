@@ -106,7 +106,7 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                   variant="custom"
                   type="button"
                   onClick={() => setIsLockModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
+                  className="h-10 px-4 rounded-sm bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
                 >
                   {t('common:cancel', 'Cancel')}
                 </Button>
@@ -115,7 +115,7 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                   type="button"
                   onClick={handleConfirmLock}
                   disabled={lockMutation.isPending}
-                  className="px-5 py-2 rounded-xl bg-success-text hover:bg-[#233f2c] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5"
+                  className="h-10 px-5 rounded-sm bg-success-text hover:bg-[#233f2c] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5"
                 >
                   <Lock size={14} weight="bold" />
                   <span>
@@ -193,7 +193,7 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                   variant="custom"
                   type="button"
                   onClick={() => setIsUnlockModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
+                  className="h-10 px-4 rounded-sm bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
                 >
                   {t('common:cancel', 'Cancel')}
                 </Button>
