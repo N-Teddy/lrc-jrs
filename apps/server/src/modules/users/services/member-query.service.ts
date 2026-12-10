@@ -184,9 +184,19 @@ export class MemberQueryService {
         .countDocuments({
           ...filter,
           $or: [
+            // Intake reviews need approval even though app access is not granted yet.
             { intakeStatus: IntakeStatus.PENDING_REVIEW },
             {
-              'account.status': AccountStatus.PENDING_ACTIVATION,
+              // Directory-only members are not awaiting account activation.
+              // Invitations use MUST_CHANGE_PASSWORD until first-time setup.
+              'account.hasAppAccess': true,
+              'account.isAccessRevoked': { $ne: true },
+              'account.status': {
+                $in: [
+                  AccountStatus.PENDING_ACTIVATION,
+                  AccountStatus.MUST_CHANGE_PASSWORD,
+                ],
+              },
               intakeStatus: {
                 $nin: [IntakeStatus.PENDING_REVIEW, IntakeStatus.REJECTED],
               },

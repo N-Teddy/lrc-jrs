@@ -267,7 +267,7 @@ test.describe('Users — query (GET /users, /users/stats, /users/:id)', () => {
       activeJrCount: 3,
       activePcCount: 1,
       appAccessCount: DLA_USERS,
-      pendingActivationCount: 0,
+      pendingActivationCount: 1, // temp-password user is awaiting first-time setup
     });
 
     // Self-consistency: stats total equals the filtered list total.
