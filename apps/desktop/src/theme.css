@@ -1,0 +1,400 @@
+/* Theme tokens also reach portaled menus, dialogs, charts and loading states. */
+:root[data-theme="dark"] {
+  --color-surface-canvas: #191614;
+  --color-surface-card: #24201d;
+  --color-surface-muted: #2d2723;
+  --color-surface: #191614;
+  --color-surface-container-lowest: #24201d;
+  --color-surface-container-low: #29231f;
+  --color-surface-container: #332b26;
+  --color-surface-container-high: #3b312b;
+  --color-surface-container-highest: #4b3e36;
+  --color-on-surface: #f4e9e2;
+  --color-on-surface-variant: #cbbab0;
+  --color-text-primary: #f4e9e2;
+  --color-text-muted: #cbbab0;
+  --color-text-subtle: #b4a095;
+  --color-outline: #b4a095;
+  --color-outline-variant: #756055;
+  --color-border-subtle: #44382f;
+  --color-border-card: #4b3e36;
+  --color-border-strong: #756055;
+  --color-primary: #f5a680;
+  --color-brand-primary-subtle: #41291f;
+  --color-on-primary-container: #41291f;
+  --color-brand-secondary-subtle: #25372b;
+  --color-secondary: #a0c7a8;
+  --color-secondary-container: #304b38;
+  --color-brand-tertiary-subtle: #422821;
+  --color-tertiary: #ffb4a8;
+  --color-tertiary-fixed: #5c3028;
+  --color-error: #ffb4ab;
+  --color-error-container: #542722;
+  --color-on-error-container: #ffdad6;
+  --color-peach-container: #4d3023;
+  --color-on-peach-container: #ffc6a8;
+  --color-peach-subtle: #41291f;
+  --color-peach-border: #875239;
+  --color-peach-border-strong: #b47653;
+  --color-success-subtle: #25372b;
+  --color-success-border: #4b7457;
+  --color-success-text: #b6dabe;
+  --color-warning-subtle: #392f1b;
+  --color-warning-border: #78612e;
+  --color-map-fill: #43372f;
+  --color-map-stroke: #6b584b;
+  --color-map-stroke-strong: #a28069;
+  --color-map-accent-stroke: #f5a680;
+  --color-skeleton-highlight: #3b312b;
+}
+
+/* Older screens use white utility classes for cards. Keep their opacity and
+   interaction states while adapting surfaces, without changing white text. */
+@layer utilities {
+  :root[data-theme="dark"] .bg-white {
+    background-color: var(--color-surface-card);
+  }
+  :root[data-theme="dark"] .hover\:bg-white:hover {
+    background-color: var(--color-surface-card);
+  }
+  :root[data-theme="dark"] .focus-within\:bg-white:focus-within {
+    background-color: var(--color-surface-card);
+  }
+  :root[data-theme="dark"] .text-primary-container {
+    color: var(--color-primary);
+  }
+  :root[data-theme="dark"] .hover\:text-primary-container:hover {
+    color: var(--color-primary);
+  }
+  :root[data-theme="dark"] .text-brand-secondary {
+    color: var(--color-secondary);
+  }
+  :root[data-theme="dark"] :is(.text-slate-900, .text-slate-800) {
+    color: var(--color-on-surface);
+  }
+  :root[data-theme="dark"]
+    :is(.text-slate-700, .text-slate-600, .text-slate-500) {
+    color: var(--color-on-surface-variant);
+  }
+  :root[data-theme="dark"] :is(.bg-slate-50, .bg-slate-100, .bg-slate-200) {
+    background-color: var(--color-surface-container-low);
+  }
+  :root[data-theme="dark"] .bg-error {
+    background-color: #a43228;
+  }
+  :root[data-theme="dark"] .hover\:bg-on-error-container:hover {
+    background-color: #84261e;
+  }
+  :root[data-theme="dark"] .from-white {
+    --tw-gradient-from: var(--color-surface-card);
+  }
+  :root[data-theme="dark"] .via-white {
+    --tw-gradient-via: var(--color-surface-card);
+  }
+  :root[data-theme="dark"] .to-white {
+    --tw-gradient-to: var(--color-surface-card);
+  }
+}
+
+/* Fixed palettes let the light/dark previews remain recognizable in either theme. */
+.theme-preview-light {
+  background: #fff8f5;
+  border-color: #e8e1dd;
+}
+.theme-preview-light .preview-card {
+  background: #ffffff;
+  border-color: #e8e1dd;
+}
+.theme-preview-light .preview-track {
+  background: #e8e1dd;
+}
+.theme-preview-light .preview-accent {
+  background: #b85028;
+}
+.theme-preview-dark {
+  background: #191614;
+  border-color: #4b3e36;
+}
+.theme-preview-dark .preview-card {
+  background: #24201d;
+  border-color: #4b3e36;
+}
+.theme-preview-dark .preview-track {
+  background: #4b3e36;
+}
+.theme-preview-dark .preview-accent {
+  background: #f5a680;
+}
+
+@layer utilities {
+  :root[data-theme="dark"] [class~="bg-white/10"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 10%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-white/10"]:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 10%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="bg-white/20"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 20%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-white/20"]:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 20%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="bg-white/45"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 45%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-white/45"]:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 45%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="bg-white/50"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 50%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-white/50"]:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 50%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="bg-white/60"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 60%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-white/60"]:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 60%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="bg-white/75"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 75%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-white/75"]:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 75%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="bg-white/80"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 80%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-white/80"]:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 80%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="bg-white/90"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 90%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-white/90"]:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 90%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="bg-white/95"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 95%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-white/95"]:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 95%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="bg-white/98"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 98%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-white/98"]:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-card) 98%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="bg-[#faf8f5]"] {
+    background-color: var(--color-surface-container-low);
+  }
+  :root[data-theme="dark"] [class~="bg-[#faf8f5]/50"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-container-low) 50%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-[#faf8f5]"]:hover {
+    background-color: var(--color-surface-container);
+  }
+  :root[data-theme="dark"] [class~="bg-[#faf8f6]"] {
+    background-color: var(--color-surface-container-low);
+  }
+  :root[data-theme="dark"] [class~="bg-[#faf8f6]/50"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-container-low) 50%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-[#faf8f6]"]:hover {
+    background-color: var(--color-surface-container);
+  }
+  :root[data-theme="dark"] [class~="bg-[#fdfbf9]"] {
+    background-color: var(--color-surface-container-low);
+  }
+  :root[data-theme="dark"] [class~="bg-[#fdfbf9]/50"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-container-low) 50%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-[#fdfbf9]"]:hover {
+    background-color: var(--color-surface-container);
+  }
+  :root[data-theme="dark"] [class~="bg-[#fffbf9]"] {
+    background-color: var(--color-surface-container-low);
+  }
+  :root[data-theme="dark"] [class~="bg-[#fffbf9]/50"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-container-low) 50%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-[#fffbf9]"]:hover {
+    background-color: var(--color-surface-container);
+  }
+  :root[data-theme="dark"] [class~="bg-[#fffaf7]"] {
+    background-color: var(--color-surface-container-low);
+  }
+  :root[data-theme="dark"] [class~="bg-[#fffaf7]/50"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-container-low) 50%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-[#fffaf7]"]:hover {
+    background-color: var(--color-surface-container);
+  }
+  :root[data-theme="dark"] [class~="bg-[#f7f2ef]"] {
+    background-color: var(--color-surface-container-low);
+  }
+  :root[data-theme="dark"] [class~="bg-[#f7f2ef]/50"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-container-low) 50%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-[#f7f2ef]"]:hover {
+    background-color: var(--color-surface-container);
+  }
+  :root[data-theme="dark"] [class~="bg-[#f2ede9]"] {
+    background-color: var(--color-surface-container-low);
+  }
+  :root[data-theme="dark"] [class~="bg-[#f2ede9]/50"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-container-low) 50%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-[#f2ede9]"]:hover {
+    background-color: var(--color-surface-container);
+  }
+  :root[data-theme="dark"] [class~="bg-[#ebdcd5]"] {
+    background-color: var(--color-surface-container-low);
+  }
+  :root[data-theme="dark"] [class~="bg-[#ebdcd5]/50"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-container-low) 50%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-[#ebdcd5]"]:hover {
+    background-color: var(--color-surface-container);
+  }
+  :root[data-theme="dark"] [class~="bg-[#eddcd5]"] {
+    background-color: var(--color-surface-container-low);
+  }
+  :root[data-theme="dark"] [class~="bg-[#eddcd5]/50"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-container-low) 50%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-[#eddcd5]"]:hover {
+    background-color: var(--color-surface-container);
+  }
+  :root[data-theme="dark"] [class~="bg-[#ffffff]"] {
+    background-color: var(--color-surface-container-low);
+  }
+  :root[data-theme="dark"] [class~="bg-[#ffffff]/50"] {
+    background-color: color-mix(
+      in srgb,
+      var(--color-surface-container-low) 50%,
+      transparent
+    );
+  }
+  :root[data-theme="dark"] [class~="hover:bg-[#ffffff]"]:hover {
+    background-color: var(--color-surface-container);
+  }
+}

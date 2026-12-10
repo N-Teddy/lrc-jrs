@@ -1,8 +1,8 @@
 /**
  * Color constants for contexts where Tailwind theme tokens cannot be used:
  * SVG `fill`/`stroke` attributes, chart configs, inline styles, and other
- * JavaScript color values. Values mirror the `@theme` tokens in index.css —
- * keep them in sync when the palette changes.
+ * JavaScript color values. Surface and text colors reference CSS tokens so
+ * SVGs and charts follow the active theme without needing a rerender.
  */
 export const colors = {
   // Brand
@@ -16,26 +16,26 @@ export const colors = {
   tertiarySubtle: '#fbf1ef',
 
   // Surfaces
-  canvas: '#faf7f2',
-  card: '#ffffff',
-  muted: '#f3efea',
-  containerLow: '#faf2ee',
-  container: '#f4ece9',
-  containerHigh: '#eee7e3',
-  containerHighest: '#e8e1dd',
-  surface: '#fff8f5',
+  canvas: 'var(--color-surface-canvas)',
+  card: 'var(--color-surface-card)',
+  muted: 'var(--color-surface-muted)',
+  containerLow: 'var(--color-surface-container-low)',
+  container: 'var(--color-surface-container)',
+  containerHigh: 'var(--color-surface-container-high)',
+  containerHighest: 'var(--color-surface-container-highest)',
+  surface: 'var(--color-surface)',
 
   // Text & borders
-  onSurface: '#1e1b19',
-  onSurfaceVariant: '#57423b',
-  textPrimary: '#23201e',
-  textMuted: '#5c554f',
-  textSubtle: '#8c847c',
-  outline: '#8a726a',
-  outlineVariant: '#ddc0b7',
-  borderSubtle: '#e6dfd5',
-  borderCard: '#dcd4c8',
-  borderStrong: '#cfc4be',
+  onSurface: 'var(--color-on-surface)',
+  onSurfaceVariant: 'var(--color-on-surface-variant)',
+  textPrimary: 'var(--color-text-primary)',
+  textMuted: 'var(--color-text-muted)',
+  textSubtle: 'var(--color-text-subtle)',
+  outline: 'var(--color-outline)',
+  outlineVariant: 'var(--color-outline-variant)',
+  borderSubtle: 'var(--color-border-subtle)',
+  borderCard: 'var(--color-border-card)',
+  borderStrong: 'var(--color-border-strong)',
 
   // Semantic
   error: '#ba1a1a',
@@ -53,16 +53,16 @@ export const colors = {
   peachBorderStrong: '#ffb59c',
 
   // Region map (town selector)
-  mapFill: '#ebe1dc',
-  mapStroke: '#ded5d0',
-  mapStrokeStrong: '#c7b6ae',
-  mapAccentStroke: '#732402',
+  mapFill: 'var(--color-map-fill)',
+  mapStroke: 'var(--color-map-stroke)',
+  mapStrokeStrong: 'var(--color-map-stroke-strong)',
+  mapAccentStroke: 'var(--color-map-accent-stroke)',
 
   // Neutral track (gauges, sliders)
   neutralTrack: '#f1f5f9',
 
   // Skeleton shimmer
-  skeletonHighlight: '#fdfbf9',
+  skeletonHighlight: 'var(--color-skeleton-highlight)',
 
   // Stitch primary (darker brand shade)
   primaryDark: '#983912',

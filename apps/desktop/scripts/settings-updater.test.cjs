@@ -43,6 +43,13 @@ test('preferences recover from corrupt storage and reject invalid values', () =>
     },
   );
   assert.equal(preferences.getDesktopPreferences().startupPage, 'dashboard');
+  assert.equal(preferences.getDesktopPreferences().theme, 'system');
+  assert.equal(
+    preferences.parsePreferences('{"theme":"invalid"}').theme,
+    'system',
+  );
+  preferences.updateDesktopPreferences({ theme: 'dark' });
+  assert.equal(JSON.parse(stored).theme, 'dark');
   assert.equal(
     preferences.parsePreferences(
       '{"startupPage":"access","automaticUpdates":"false"}',
@@ -64,6 +71,44 @@ test('preferences recover from corrupt storage and reject invalid values', () =>
     preferences.updateDesktopPreferences({ startupPage: 'activities' }),
   );
   assert.equal(preferences.getDesktopPreferences().startupPage, 'members');
+});
+
+test('system theme follows device changes while explicit themes stay fixed', () => {
+  let cleanup;
+  const listeners = new Set();
+  const media = {
+    matches: false,
+    addEventListener: (_, listener) => listeners.add(listener),
+    removeEventListener: (_, listener) => listeners.delete(listener),
+  };
+  const root = { dataset: {}, style: {} };
+  const theme = load(
+    'features/settings/theme.ts',
+    {
+      react: {
+        useLayoutEffect: (effect) => {
+          cleanup = effect();
+        },
+      },
+    },
+    {
+      window: { matchMedia: () => media },
+      document: { documentElement: root },
+    },
+  );
+  theme.useDesktopTheme('system');
+  assert.equal(root.dataset.theme, 'light');
+  media.matches = true;
+  for (const listener of listeners) listener();
+  assert.equal(root.dataset.theme, 'dark');
+  assert.equal(root.style.colorScheme, 'dark');
+  cleanup();
+  assert.equal(listeners.size, 0);
+  theme.useDesktopTheme('light');
+  assert.equal(root.dataset.theme, 'light');
+  assert.equal(listeners.size, 0);
+  theme.applyDesktopTheme('dark');
+  assert.equal(root.dataset.theme, 'dark');
 });
 
 function updaterHarness(check, native = true) {

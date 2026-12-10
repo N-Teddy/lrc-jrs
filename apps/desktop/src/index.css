@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "react-loading-skeleton/dist/skeleton.css";
+@import "./theme.css";
 
 @font-face {
   font-family: "Plus Jakarta Sans";
@@ -96,6 +97,11 @@
 
 :root {
   --app-zoom: 1;
+  --color-map-fill: #ebe1dc;
+  --color-map-stroke: #ded5d0;
+  --color-map-stroke-strong: #c7b6ae;
+  --color-map-accent-stroke: #732402;
+  --color-skeleton-highlight: #fdfbf9;
 }
 
 html,
