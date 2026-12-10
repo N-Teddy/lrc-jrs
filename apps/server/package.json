@@ -73,7 +73,7 @@
     "jest": "^30.0.0",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2008",
-    "prettier": "^3.4.2",
+    "prettier": "^3.10.2",
     "supertest": "^7.0.0",
     "ts-jest": "^29.4.0",
     "ts-loader": "^9.5.2",
