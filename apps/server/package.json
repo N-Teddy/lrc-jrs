@@ -47,7 +47,7 @@
     "compression": "^1.8.2",
     "expo-server-sdk": "^3.7.0",
     "handlebars": "^4.7.10",
-    "mongoose": "^9.12.3",
+    "mongoose": "^9.13.2",
     "multer": "^2.5.0",
     "nodemailer": "^10.6.4",
     "passport": "^0.7.0",
