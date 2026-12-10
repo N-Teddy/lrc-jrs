@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JRS intake · Screen designs</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 40px 24px; font: 16px/1.6 system-ui, sans-serif; color: #23201e; background: #faf7f2; }
+    main { max-width: 1400px; margin: auto; }
+    h1 { letter-spacing: -.04em; margin: 0 0 8px; font-size: 36px; }
+    p { color: #5c554f; max-width: 760px; }
+    .palette { display: flex; flex-wrap: wrap; gap: 16px; margin: 24px 0 32px; }
+    .palette span { border-left: 20px solid var(--swatch); padding-left: 8px; font-size: 13px; }
+    .screens { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 28px; align-items: start; }
+    .screen { text-decoration: none; color: #23201e; font-weight: 650; font-size: 14px; }
+    .screen img { display: block; width: 100%; height: auto; border: 1px solid #e6dfd5; border-radius: 14px; margin-bottom: 12px; }
+    a:focus-visible { outline: 3px solid #486b52; outline-offset: 5px; }
+    footer { margin-top: 40px; color: #5c554f; font-size: 13px; }
+  </style>
+</head>
+<body><main>
+  <h1>A place to belong.</h1>
+  <p>Nine mobile screen concepts for the JRS member intake app, grounded in the server’s public registration contract and the desktop’s visual theme. Select any screen to view the full image.</p>
+  <div class="palette"><span style="--swatch:#b85028">Terracotta · #B85028</span><span style="--swatch:#486b52">Forest · #486B52</span><span style="--swatch:#faf7f2">Ivory · #FAF7F2</span><span style="--swatch:#23201e">Ink · #23201E</span></div>
+  <div class="screens">
+    <a class="screen" href="screens/01-invitation.png"><img src="screens/01-invitation.png" alt="Invitation code mobile mockup" loading="lazy"><span>01 · Invitation code</span></a>
+    <a class="screen" href="screens/02-welcome.png"><img src="screens/02-welcome.png" alt="Welcome mobile mockup" loading="lazy"><span>02 · Welcome</span></a>
+    <a class="screen" href="screens/03-personal-details.png"><img src="screens/03-personal-details.png" alt="Personal details mobile mockup" loading="lazy"><span>03 · Personal details</span></a>
+    <a class="screen" href="screens/04-contact-details.png"><img src="screens/04-contact-details.png" alt="Contact details mobile mockup" loading="lazy"><span>04 · Contact details</span></a>
+    <a class="screen" href="screens/05-community-details.png"><img src="screens/05-community-details.png" alt="Community details mobile mockup" loading="lazy"><span>05 · Community details</span></a>
+    <a class="screen" href="screens/06-review.png"><img src="screens/06-review.png" alt="Review mobile mockup" loading="lazy"><span>06 · Review</span></a>
+    <a class="screen" href="screens/07-confirmation.png"><img src="screens/07-confirmation.png" alt="Confirmation mobile mockup" loading="lazy"><span>07 · Confirmation</span></a>
+    <a class="screen" href="screens/08-link-unavailable.png"><img src="screens/08-link-unavailable.png" alt="Unavailable link mobile mockup" loading="lazy"><span>08 · Unavailable link</span></a>
+    <a class="screen" href="screens/09-connection-error.png"><img src="screens/09-connection-error.png" alt="Connection error mobile mockup" loading="lazy"><span>09 · Connection error</span></a>
+  </div>
+  <footer>Generated with the built-in image_gen tool. Exact prompts are saved in prompts.json. Loading, field validation, offline and submission errors are states within these screens.</footer>
+</main></body>
+</html>

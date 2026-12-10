@@ -10,6 +10,12 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["src", "tests", "playwright.config.ts"],
+  "include": [
+    "src",
+    "tests",
+    "intake",
+    "playwright.config.ts",
+    "playwright.intake.config.ts"
+  ],
   "exclude": ["node_modules"]
 }
