@@ -1,39 +1,28 @@
-import path from 'node:path';
-import tailwindcss from '@tailwindcss/vite';
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 
-export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss()],
-  resolve: {
-    dedupe: ['react', 'react-dom'],
-    alias: {
-      '@jrs/shared': path.resolve(
-        import.meta.dirname,
-        '../../packages/shared/src/index.ts',
-      ),
-      '@jrs/api-client': path.resolve(
-        import.meta.dirname,
-        '../../packages/api-client/src/index.ts',
-      ),
-    },
-  },
-  build: {
-    sourcemap: false,
-    minify: 'esbuild',
-    cssMinify: true,
-  },
-  esbuild: {
-    drop: mode === 'production' ? ['debugger'] : [],
-    legalComments: 'none',
-  },
-  server: {
-    port: 5174,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3500',
-        changeOrigin: true,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  return {
+    plugins: [react()],
+    resolve: {
+      dedupe: ['react', 'react-dom'],
+      alias: {
+        '@jrs/shared': fileURLToPath(
+          new URL('../../packages/shared/src/index.ts', import.meta.url),
+        ),
       },
     },
-  },
-}));
+    server: {
+      port: 5174,
+      strictPort: true,
+      proxy: {
+        '/api': {
+          target: env.INTAKE_API_PROXY || 'http://localhost:3000',
+          changeOrigin: true,
+        },
+      },
+    },
+  };
+});

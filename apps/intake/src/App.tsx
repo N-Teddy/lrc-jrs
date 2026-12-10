@@ -1,379 +1,638 @@
 import type { IRegistrationLinkPublicInfo } from '@jrs/shared';
-import { MagnifyingGlass, Sparkle, WarningCircle } from '@phosphor-icons/react';
-import React, { useCallback, useEffect, useState } from 'react';
-import { IntakeExpired } from './components/IntakeExpired';
-import { IntakeForm, type IntakeFormData } from './components/IntakeForm';
-import { IntakeSuccess } from './components/IntakeSuccess';
-import { LanguageToggle, useTranslation } from './i18n';
+import {
+  ArrowLeft,
+  ArrowsClockwise,
+  Check,
+  CheckCircle,
+  ClipboardText,
+  Copy,
+  LinkBreak,
+  Link as LinkIcon,
+  LockSimple,
+  MapPin,
+  UsersThree,
+  WifiSlash,
+} from '@phosphor-icons/react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import communityIllustration from './assets/community.svg';
+import { IntakeForm, Notice, PrimaryButton } from './components/IntakeForm';
+import { useLanguage } from './i18n';
+import {
+  type Draft,
+  emptyDraft,
+  extractToken,
+  type FieldErrors,
+  getInvitation,
+  IntakeError,
+  isUnavailable,
+  type Receipt,
+  routeToken,
+  type Step,
+  steps,
+  submitIntake,
+  validate,
+} from './lib/intake';
 
-export default function App() {
-  const { t } = useTranslation();
-  const [token, setToken] = useState<string>('');
-  const [loading, setLoading] = useState<boolean>(true);
-  const [submitting, setSubmitting] = useState<boolean>(false);
-  const [linkInfo, setLinkInfo] = useState<IRegistrationLinkPublicInfo | null>(
+type Status = 'loading' | 'ready' | 'unavailable' | 'connection';
+function readStep(): Step {
+  const hash = window.location.hash.slice(1);
+  return steps.includes(hash as Step) ? (hash as Step) : 'welcome';
+}
+
+export function App() {
+  const { t, language, setLanguage } = useLanguage();
+  const [token, setToken] = useState(routeToken);
+  const [code, setCode] = useState('');
+  const [codeError, setCodeError] = useState(false);
+  const [status, setStatus] = useState<Status>('loading');
+  const [reason, setReason] = useState('');
+  const [info, setInfo] = useState<IRegistrationLinkPublicInfo | null>(null);
+  const [reload, setReload] = useState(0);
+  const [step, setStep] = useState<Step>('welcome');
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
+  const [submitError, setSubmitError] = useState('');
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [copyStatus, setCopyStatus] = useState<'copied' | 'copyFailed' | null>(
     null,
   );
-  const [fetchError, setFetchError] = useState<string | null>(null);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submissionSuccess, setSubmissionSuccess] = useState<{
-    referenceCode: string;
-    fullName: string;
-  } | null>(null);
+  const [online, setOnline] = useState(navigator.onLine);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previousView = useRef('');
 
-  // Manual token input in case user opened root without path
-  const [manualTokenInput, setManualTokenInput] = useState('');
-
-  // Extract token from URL
-  const extractTokenFromUrl = useCallback(() => {
-    // 1. Check query parameter: ?token=XYZ
-    const searchParams = new URLSearchParams(window.location.search);
-    const queryToken = searchParams.get('token');
-    if (queryToken?.trim()) return queryToken.trim();
-
-    // 2. Check path pattern: /r/:token, /invite/:token, /register/:token
-    const pathname = window.location.pathname.replace(/^\/+|\/+$/g, '');
-    const segments = pathname.split('/');
-    if (
-      segments.length >= 2 &&
-      ['r', 'invite', 'register'].includes(segments[0])
-    ) {
-      return segments[1];
-    }
-    if (segments.length === 1 && segments[0].length >= 6) {
-      return segments[0];
-    }
-
-    // 3. Check hash
-    const hash = window.location.hash.replace(/^#/, '');
-    if (hash.startsWith('token=')) {
-      return hash.replace('token=', '');
-    }
-
-    return null;
+  const go = (next: Step, replace = false) => {
+    const url = `${window.location.pathname}${next === 'welcome' ? '' : `#${next}`}`;
+    window.history[replace ? 'replaceState' : 'pushState'](null, '', url);
+    setStep(next);
+    setErrors({});
+    setSubmitError('');
+  };
+  useEffect(() => {
+    // A refreshed page begins at welcome; personal data is deliberately kept in memory only.
+    if (window.location.hash)
+      window.history.replaceState(null, '', window.location.pathname);
+    const historyChanged = () => {
+      setToken(routeToken());
+      setStep(readStep());
+      setErrors({});
+      setSubmitError('');
+    };
+    const connectivity = () => setOnline(navigator.onLine);
+    window.addEventListener('popstate', historyChanged);
+    window.addEventListener('hashchange', historyChanged);
+    window.addEventListener('online', connectivity);
+    window.addEventListener('offline', connectivity);
+    return () => {
+      window.removeEventListener('popstate', historyChanged);
+      window.removeEventListener('hashchange', historyChanged);
+      window.removeEventListener('online', connectivity);
+      window.removeEventListener('offline', connectivity);
+    };
   }, []);
-
-  // Fetch Link Metadata - stable callback without language/t dependencies
-  const fetchLinkData = useCallback(async (linkToken: string) => {
-    if (!linkToken) {
-      setLoading(false);
+  const changeLanguage = (next: 'en' | 'fr') => {
+    setLanguage(next);
+    setErrors({});
+    setSubmitError('');
+  };
+  useEffect(() => {
+    // Browser history and manually edited hashes must not bypass earlier fields.
+    if (receipt) return;
+    const currentIndex = steps.indexOf(step);
+    for (const earlier of ['personal', 'contact', 'community'] as const) {
+      if (steps.indexOf(earlier) >= currentIndex) break;
+      if (Object.keys(validate(draft, earlier, t)).length) {
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}#${earlier}`,
+        );
+        setStep(earlier);
+        break;
+      }
+    }
+  }, [step, draft, t, receipt]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: The reload counter explicitly retries the same invitation.
+  useEffect(() => {
+    if (token === null) return;
+    if (!token) {
+      setReason('ERR_INTAKE_LINK_NOT_FOUND');
+      setStatus('unavailable');
       return;
     }
-
-    setLoading(true);
-    setFetchError(null);
-    setSubmitError(null);
-
-    try {
-      const apiBase =
-        (import.meta.env.VITE_API_URL as string | undefined)
-          ?.trim()
-          .replace(/\/+$/, '') || '/api';
-      const endpoint = `${apiBase}/public/registration/${encodeURIComponent(linkToken)}`;
-      const response = await fetch(endpoint);
-
-      const contentType = response.headers.get('content-type') || '';
-      let data: any = null;
-      if (contentType.includes('application/json')) {
-        data = await response.json();
-      } else {
-        const text = await response.text();
-        try {
-          data = JSON.parse(text);
-        } catch {
-          data = {
-            message: `Server error (${response.status} ${response.statusText})`,
-          };
+    const controller = new AbortController();
+    setStatus('loading');
+    setInfo(null);
+    setReason('');
+    getInvitation(
+      token,
+      AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
+    )
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        if (!result.town?.id || !result.expiresAt)
+          throw new IntakeError(502, 'ERR_INVALID_RESPONSE');
+        setInfo(result);
+        if (
+          result.isExpired ||
+          !result.isActive ||
+          new Date(result.expiresAt).getTime() <= Date.now()
+        ) {
+          setReason(
+            !result.isActive
+              ? 'ERR_INTAKE_LINK_INVALID'
+              : new Date(result.expiresAt).getTime() <= Date.now()
+                ? 'ERR_INTAKE_LINK_EXPIRED'
+                : 'ERR_INTAKE_LINK_USAGE_EXCEEDED',
+          );
+          setStatus('unavailable');
+          return;
         }
-      }
-
-      if (!response.ok) {
-        throw new Error(data?.message || 'LINK_INVALID');
-      }
-
-      setLinkInfo(data.data || data);
-    } catch (err: any) {
-      const msg =
-        err.name === 'TypeError' || err.message === 'Failed to fetch'
-          ? 'SERVER_ERROR'
-          : err.message || 'LINK_INVALID';
-      setFetchError(msg);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    const extracted = extractTokenFromUrl();
-    if (extracted) {
-      setToken(extracted);
-      fetchLinkData(extracted);
-    } else {
-      setLoading(false);
-    }
-  }, [extractTokenFromUrl, fetchLinkData]);
-
-  // Handle Form Submission
-  const handleSubmit = async (formData: IntakeFormData) => {
-    if (!token) return;
-
-    setSubmitting(true);
-    setSubmitError(null);
-
-    try {
-      const apiBase =
-        (import.meta.env.VITE_API_URL as string | undefined)
-          ?.trim()
-          .replace(/\/+$/, '') || '/api';
-      const endpoint = `${apiBase}/public/registration/${encodeURIComponent(token)}`;
-      let response: Response;
-
-      if (formData.avatarFile) {
-        // Send as FormData
-        const body = new FormData();
-        body.append('fullName', formData.fullName);
-        body.append('phoneNumber', formData.phoneNumber);
-        if (formData.email) body.append('email', formData.email);
-        body.append('dateOfBirth', formData.dateOfBirth);
-        body.append('gender', formData.gender);
-        if (formData.homeTownId) body.append('homeTownId', formData.homeTownId);
-        if (formData.integrationDate)
-          body.append('integrationDate', formData.integrationDate);
-        if (formData.intakeNote) body.append('intakeNote', formData.intakeNote);
-        body.append('avatar', formData.avatarFile);
-
-        response = await fetch(endpoint, {
-          method: 'POST',
-          body,
-        });
-      } else {
-        // Send as JSON - no avatarUrl, backend handles default avatar automatically
-        response = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            fullName: formData.fullName,
-            phoneNumber: formData.phoneNumber,
-            email: formData.email || undefined,
-            dateOfBirth: formData.dateOfBirth,
-            gender: formData.gender,
-            homeTownId: formData.homeTownId || undefined,
-            integrationDate: formData.integrationDate || undefined,
-            intakeNote: formData.intakeNote || undefined,
-          }),
-        });
-      }
-
-      const contentType = response.headers.get('content-type') || '';
-      let resData: any = null;
-      if (contentType.includes('application/json')) {
-        resData = await response.json();
-      } else {
-        const text = await response.text();
-        try {
-          resData = JSON.parse(text);
-        } catch {
-          resData = {
-            message: `Submission failed (${response.status} ${response.statusText})`,
-          };
-        }
-      }
-
-      if (!response.ok) {
-        throw new Error(resData?.message || 'CHECK_INFO');
-      }
-
-      const payload = resData.data || resData;
-      setSubmissionSuccess({
-        referenceCode:
-          payload.referenceCode || `JRS-${Date.now().toString().slice(-6)}`,
-        fullName: payload.fullName || formData.fullName,
+        setDraft((current) => ({
+          ...current,
+          homeTownId: result.availableTowns?.some(
+            (town) => town.id === current.homeTownId,
+          )
+            ? current.homeTownId
+            : result.town.id,
+        }));
+        setStatus('ready');
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        setReason(error instanceof IntakeError ? error.code : '');
+        setStatus(isUnavailable(error) ? 'unavailable' : 'connection');
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (err: any) {
-      setSubmitError(err.message || 'SUBMISSION_ERROR');
+    return () => controller.abort();
+  }, [token, reload]);
+
+  const view = `${token === null ? 'code' : receipt ? 'success' : status === 'ready' ? step : status}`;
+  useEffect(() => {
+    if (previousView.current === view) return;
+    previousView.current = view;
+    window.scrollTo({ top: 0 });
+    heading.current?.focus({ preventScroll: true });
+  }, [view]);
+
+  const openCode = (event: FormEvent) => {
+    event.preventDefault();
+    const next = extractToken(code);
+    if (!next) {
+      setCodeError(true);
+      return;
+    }
+    window.history.pushState(null, '', `/r/${encodeURIComponent(next)}`);
+    setReceipt(null);
+    setCopyStatus(null);
+    setStep('welcome');
+    setStatus('loading');
+    setToken(next);
+    setReload((value) => value + 1);
+    setCodeError(false);
+  };
+  const anotherCode = () => {
+    window.history.pushState(null, '', '/');
+    setToken(null);
+    setCode('');
+    setCodeError(false);
+    setReceipt(null);
+    setSubmitError('');
+  };
+  const update = (key: keyof Draft, value: string) => {
+    setDraft((current) => ({ ...current, [key]: value }));
+    setErrors((current) => ({ ...current, [key]: undefined }));
+    setSubmitError('');
+  };
+  const showErrors = (nextErrors: FieldErrors) => {
+    setErrors(nextErrors);
+    requestAnimationFrame(() =>
+      document.getElementById(Object.keys(nextErrors)[0])?.focus(),
+    );
+  };
+  const continueForm = async () => {
+    if (submittingRef.current) return;
+    const nextErrors = validate(draft, step, t);
+    if (Object.keys(nextErrors).length) {
+      showErrors(nextErrors);
+      return;
+    }
+    if (step !== 'review') {
+      go(steps[steps.indexOf(step) + 1]);
+      return;
+    }
+    for (const check of ['personal', 'contact', 'community'] as const) {
+      const found = validate(draft, check, t);
+      if (Object.keys(found).length) {
+        go(check);
+        showErrors(found);
+        return;
+      }
+    }
+    if (!navigator.onLine) {
+      setSubmitError(t('offlineSubmit'));
+      return;
+    }
+    if (!token) return;
+    submittingRef.current = true;
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      const result = await submitIntake(token, draft, photo);
+      setReceipt(result);
+      setDraft(emptyDraft);
+      setPhoto(null);
+      window.history.replaceState(null, '', window.location.pathname);
+    } catch (error) {
+      if (isUnavailable(error)) {
+        setReason((error as IntakeError).code);
+        setStatus('unavailable');
+      } else if (
+        error instanceof IntakeError &&
+        error.code === 'ERR_INTAKE_ALREADY_REVIEWED'
+      )
+        setSubmitError(t('alreadyPending'));
+      else if (
+        error instanceof IntakeError &&
+        error.code === 'ERR_MEMBER_ALREADY_EXISTS'
+      )
+        setSubmitError(t('alreadyMember'));
+      else if (
+        error instanceof IntakeError &&
+        error.code === 'ERR_MEMBER_AGE_INELIGIBLE'
+      ) {
+        go('personal');
+        showErrors({ dateOfBirth: t('ageError') });
+      } else
+        setSubmitError(
+          t(
+            error instanceof IntakeError && error.status < 500
+              ? 'submissionError'
+              : 'submitUnknown',
+          ),
+        );
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
-
-  // Helper for manual token submit if landed on bare root
-  const handleManualTokenSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!manualTokenInput.trim()) return;
-    const cleanToken = manualTokenInput.trim();
-    setToken(cleanToken);
-    window.history.pushState({}, '', `/r/${cleanToken}`);
-    fetchLinkData(cleanToken);
+  const copy = async () => {
+    if (!receipt) return;
+    try {
+      await navigator.clipboard.writeText(receipt.referenceCode);
+      setCopyStatus('copied');
+    } catch {
+      setCopyStatus('copyFailed');
+    }
   };
 
-  // Translated fetch error helper
-  const displayFetchError =
-    fetchError === 'SERVER_ERROR'
-      ? t('error.serverError')
-      : fetchError === 'LINK_INVALID'
-        ? t('error.linkInvalidOrExpired')
-        : fetchError;
-
-  // Translated submit error helper
-  const displaySubmitError =
-    submitError === 'SUBMISSION_ERROR'
-      ? t('error.unexpectedError')
-      : submitError === 'CHECK_INFO'
-        ? t('error.checkInformation')
-        : submitError;
-
-  const isActiveForm =
-    !loading &&
-    Boolean(token) &&
-    !displayFetchError &&
-    Boolean(linkInfo) &&
-    !linkInfo?.isExpired &&
-    !submissionSuccess;
+  const activeStep = submitting ? 'review' : step;
+  const formStep = activeStep !== 'welcome';
+  const headingText =
+    activeStep === 'personal'
+      ? t('personalTitle')
+      : activeStep === 'contact'
+        ? t('contactTitle')
+        : activeStep === 'community'
+          ? t('communityTitle')
+          : t('reviewTitle');
+  const bodyText =
+    activeStep === 'personal'
+      ? t('personalBody')
+      : activeStep === 'contact'
+        ? t('contactBody')
+        : activeStep === 'community'
+          ? t('communityBody')
+          : t('reviewBody');
+  const stepLabel =
+    activeStep === 'community'
+      ? t('yourCommunity')
+      : activeStep === 'personal'
+        ? t('personal')
+        : activeStep === 'contact'
+          ? t('contact')
+          : t('review');
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#FAF7F2] text-[#23201E] flex flex-col justify-between selection:bg-[#B85028]/20 selection:text-[#B85028]">
-      {/* Top Ambient Glow Banner */}
-      <div className="absolute top-0 inset-x-0 h-80 bg-gradient-to-b from-[#B85028]/8 via-[#B85028]/2 to-transparent pointer-events-none -z-10" />
-
-      {/* The form has its own mobile app bar. Other states keep the language
-          control visible so a link can be recovered in either language. */}
-      <header
-        className={`${isActiveForm ? 'hidden sm:block' : 'block'} w-full border-b border-[#e8e1dd] bg-white/80 backdrop-blur-md sticky top-0 z-30`}
+    <div className="app-shell">
+      <button
+        type="button"
+        className="skip-link"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
       >
-        <div className="max-w-4xl mx-auto px-4 h-12 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#b85028]" />
-            <span className="text-xs font-bold tracking-tight text-[#1e1b19] uppercase">
-              LRC JRS
-            </span>
-            <span className="text-[10px] text-[#8a726a] font-medium hidden sm:inline">
-              • {t('nav.tagline')}
-            </span>
-          </div>
-          <LanguageToggle />
-        </div>
+        {t('skipContent')}
+      </button>
+      <header className="app-header">
+        <a
+          href="/"
+          className="brand"
+          onClick={(event) => {
+            event.preventDefault();
+            if (!submitting) anotherCode();
+          }}
+          aria-label="JRS"
+        >
+          <img src="/app-icon.png" alt="" width={38} height={38} />
+          <strong>JRS</strong>
+          <span>{t('intake')}</span>
+        </a>
+        <fieldset className="language-switch" aria-label={t('language')}>
+          <button
+            type="button"
+            lang="en"
+            aria-pressed={language === 'en'}
+            onClick={() => changeLanguage('en')}
+          >
+            EN
+          </button>
+          <span aria-hidden="true">/</span>
+          <button
+            type="button"
+            lang="fr"
+            aria-pressed={language === 'fr'}
+            onClick={() => changeLanguage('fr')}
+          >
+            FR
+          </button>
+        </fieldset>
       </header>
-
-      {/* Main Container */}
-      <main className="relative z-10 flex-1 w-full max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-8 flex flex-col justify-center">
-        {/* Loading Shimmer */}
-        {loading && (
-          <div className="w-full max-w-md mx-auto py-16 text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-full border-3 border-[#B85028]/20 border-t-[#B85028] animate-spin" />
-            <p className="text-xs sm:text-sm font-semibold text-[#5C554F]">
-              {t('loading.portal')}
-            </p>
-          </div>
-        )}
-
-        {/* No Token Provided Screen */}
-        {!loading && !token && (
-          <div className="w-full max-w-md mx-auto py-8 px-1 sm:px-4 text-center">
-            <div className="relative overflow-hidden rounded-[28px] border border-white/80 bg-white/90 px-5 py-7 shadow-[0_20px_60px_rgba(67,48,39,0.12)] sm:px-8 sm:py-9">
-              <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-[#FFF2EE]" />
-              <div className="absolute -bottom-16 -left-12 h-28 w-28 rounded-full bg-[#EDF3EE]" />
-              <div className="relative">
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FFF2EE] border border-[#FFD9CD] flex items-center justify-center text-[#b85028] shadow-sm mb-5">
-                  <Sparkle weight="fill" className="w-7 h-7" />
-                </div>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-[#1e1b19] mb-2 tracking-tight text-balance">
-                  {t('noToken.title')}
-                </h2>
-                <p className="text-sm text-[#57423b] mb-6 leading-relaxed text-pretty">
-                  {t('noToken.description')}
-                </p>
-
-                <form
-                  onSubmit={handleManualTokenSubmit}
-                  className="space-y-3 text-left"
-                >
-                  <div className="relative">
-                    <MagnifyingGlass
-                      weight="bold"
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8a726a]"
-                    />
-                    <input
-                      type="text"
-                      value={manualTokenInput}
-                      onChange={(e) => setManualTokenInput(e.target.value)}
-                      placeholder={t('noToken.inputPlaceholder')}
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      className="w-full h-12 pl-10 pr-4 rounded-xl border border-[#e8e1dd] bg-[#FAF7F2] hover:bg-[#f4ece9] focus:bg-white focus:border-[#b85028] focus:ring-2 focus:ring-[#b85028]/20 outline-hidden text-sm text-[#1e1b19] transition-all"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={!manualTokenInput.trim()}
-                    className="w-full h-12 px-4 rounded-xl bg-[#b85028] hover:bg-[#a44520] text-white text-sm font-bold transition-all shadow-sm cursor-pointer disabled:opacity-50"
-                  >
-                    {t('noToken.submitButton')}
-                  </button>
-                </form>
+      <main id="main" tabIndex={-1} className={`main-content view-${view}`}>
+        {!online && !receipt && <Notice>{t('offline')}</Notice>}
+        {token === null ? (
+          <>
+            <div className="entry-intro">
+              <div className="icon-tile">
+                <LinkIcon size={30} aria-hidden="true" />
               </div>
+              <p className="eyebrow">{t('invitationLabel')}</p>
+              <h1 ref={heading} tabIndex={-1}>
+                {t('invitationTitle')}
+              </h1>
+              <p className="intro-copy">{t('invitationBody')}</p>
+            </div>
+            <form className="code-card" onSubmit={openCode} noValidate>
+              <label htmlFor="invitation-code">{t('code')}</label>
+              <input
+                id="invitation-code"
+                name="invitation-code"
+                value={code}
+                onChange={(event) => {
+                  setCode(event.target.value);
+                  setCodeError(false);
+                }}
+                autoCapitalize="none"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={t('codePlaceholder')}
+                aria-invalid={codeError || undefined}
+                aria-describedby={codeError ? 'code-error' : 'code-help'}
+              />
+              <p className="help" id="code-help">
+                {t('codeHelp')}
+              </p>
+              {codeError && (
+                <p id="code-error" role="alert" className="field-error">
+                  {t('codeError')}
+                </p>
+              )}
+              <PrimaryButton type="submit">{t('continue')}</PrimaryButton>
+            </form>
+            <p className="privacy">
+              <LockSimple size={18} aria-hidden="true" />
+              {t('privacy')}
+            </p>
+            <p className="community-footer">
+              <span />
+              {t('communityName')}
+            </p>
+          </>
+        ) : receipt ? (
+          <div className="outcome success-outcome">
+            <div className="outcome-icon success-icon">
+              <Check size={54} aria-hidden="true" />
+            </div>
+            <p className="eyebrow green">{t('received')}</p>
+            <h1 ref={heading} tabIndex={-1}>
+              {t('successTitle')}
+            </h1>
+            <p className="intro-copy">
+              {t('thanks')}, {receipt.fullName.split(' ')[0]}.{' '}
+              {t('successBody')}
+            </p>
+            <div className="reference-card">
+              <div>
+                <p className="eyebrow">{t('reference')}</p>
+                <strong>{receipt.referenceCode}</strong>
+              </div>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={t('copy')}
+                onClick={copy}
+              >
+                <Copy size={24} />
+              </button>
+            </div>
+            <p className="copy-status" role="status">
+              {copyStatus ? t(copyStatus) : ''}
+            </p>
+            <span className="status-badge">{t('pending')}</span>
+            <section className="next-steps">
+              <h2>{t('next')}</h2>
+              <ol>
+                <li>{t('nextOne')}</li>
+                <li>{t('nextTwo')}</li>
+              </ol>
+            </section>
+            <p className="outcome-footnote">{t('keepReference')}</p>
+            <p className="close-page">{t('close')}</p>
+          </div>
+        ) : status === 'loading' ? (
+          <div className="loading-outcome" role="status">
+            <span className="spinner" />
+            <h1 ref={heading} tabIndex={-1}>
+              {t('loading')}
+            </h1>
+          </div>
+        ) : status === 'unavailable' || status === 'connection' ? (
+          <div className="outcome error-outcome">
+            <div
+              className={`outcome-icon ${status === 'connection' ? 'success-icon' : ''}`}
+            >
+              {status === 'connection' ? (
+                <WifiSlash size={48} aria-hidden="true" />
+              ) : (
+                <LinkBreak size={48} aria-hidden="true" />
+              )}
+            </div>
+            <p className="eyebrow">
+              {status === 'connection' ? t('connection') : t('unavailable')}
+            </p>
+            <h1 ref={heading} tabIndex={-1}>
+              {status === 'connection'
+                ? t('connectionTitle')
+                : t('unavailableTitle')}
+            </h1>
+            <p className="intro-copy">
+              {status === 'connection'
+                ? t('connectionBody')
+                : reason === 'ERR_INTAKE_LINK_NOT_FOUND'
+                  ? t('invalidBody')
+                  : reason === 'ERR_INTAKE_LINK_EXPIRED'
+                    ? t('expiredBody')
+                    : reason === 'ERR_INTAKE_LINK_USAGE_EXCEEDED'
+                      ? t('quotaBody')
+                      : t('unavailableBody')}
+            </p>
+            {status === 'connection' ? (
+              <Notice>{t('retryInfo')}</Notice>
+            ) : (
+              <div className="recovery-card">
+                <h2>{t('newInvite')}</h2>
+                <p>{t('askLeader')}</p>
+              </div>
+            )}
+            <div className="outcome-actions">
+              {status === 'connection' ? (
+                <>
+                  <PrimaryButton
+                    onClick={() => setReload((value) => value + 1)}
+                  >
+                    <ArrowsClockwise size={20} aria-hidden="true" />
+                    {t('retry')}
+                  </PrimaryButton>
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={anotherCode}
+                  >
+                    {t('anotherCode')}
+                  </button>
+                </>
+              ) : (
+                <>
+                  <PrimaryButton onClick={anotherCode}>
+                    {t('anotherCode')}
+                  </PrimaryButton>
+                  <p className="action-hint">{t('keepOpen')}</p>
+                </>
+              )}
             </div>
           </div>
-        )}
-
-        {/* Link Not Found / Error */}
-        {!loading && token && displayFetchError && (
-          <IntakeExpired errorMessage={displayFetchError} />
-        )}
-
-        {/* Link Expired or Inactive */}
-        {!loading && token && !displayFetchError && linkInfo?.isExpired && (
-          <IntakeExpired info={linkInfo} />
-        )}
-
-        {/* Submission Success Screen */}
-        {!loading && submissionSuccess && (
-          <IntakeSuccess
-            referenceCode={submissionSuccess.referenceCode}
-            fullName={submissionSuccess.fullName}
-            townName={linkInfo?.town?.name}
-            onReset={() => {
-              setSubmissionSuccess(null);
-            }}
-          />
-        )}
-
-        {/* Active Intake Form (Native Mobile App Shell) */}
-        {!loading &&
-          token &&
-          !displayFetchError &&
-          linkInfo &&
-          !linkInfo.isExpired &&
-          !submissionSuccess && (
-            <div className="w-full max-w-md mx-auto">
-              {/* Error banner if submission failed */}
-              {displaySubmitError && (
-                <div className="mb-3 p-3 rounded-2xl bg-red-50 border border-red-200 text-red-900 text-xs flex items-start gap-2.5 shadow-xs">
-                  <WarningCircle
-                    weight="fill"
-                    className="w-4 h-4 text-red-600 shrink-0 mt-0.5"
+        ) : (
+          info &&
+          (formStep ? (
+            <>
+              <button
+                type="button"
+                className="back-button"
+                disabled={submitting}
+                onClick={() =>
+                  go(steps[Math.max(0, steps.indexOf(activeStep) - 1)])
+                }
+              >
+                <ArrowLeft size={22} aria-hidden="true" />
+                {t('back')}
+              </button>
+              <div className="progress-meta">
+                <span>
+                  {t('step')} {steps.indexOf(activeStep)} {t('of')} 4
+                </span>
+                <span>{stepLabel}</span>
+              </div>
+              <div
+                className="progress-bars"
+                role="progressbar"
+                aria-label={stepLabel}
+                aria-valuenow={steps.indexOf(activeStep)}
+                aria-valuemin={0}
+                aria-valuemax={4}
+              >
+                {[1, 2, 3, 4].map((index) => (
+                  <span
+                    key={index}
+                    className={
+                      index <= steps.indexOf(activeStep) ? 'complete' : ''
+                    }
                   />
+                ))}
+              </div>
+              <div className="form-intro">
+                <h1 ref={heading} tabIndex={-1}>
+                  {headingText}
+                </h1>
+                <p className="intro-copy">{bodyText}</p>
+              </div>
+              <IntakeForm
+                step={activeStep}
+                draft={draft}
+                update={update}
+                errors={errors}
+                info={info}
+                photo={photo}
+                setPhoto={setPhoto}
+                submitting={submitting}
+                submitError={submitError}
+                onContinue={continueForm}
+                onEdit={go}
+              />
+            </>
+          ) : (
+            <>
+              <span className="status-badge verified">
+                <CheckCircle size={18} aria-hidden="true" />
+                {t('verified')}
+              </span>
+              <div className="welcome-intro">
+                <h1 ref={heading} tabIndex={-1}>
+                  {t('welcomeTitle')}
+                </h1>
+                <p className="intro-copy">{t('welcomeBody')}</p>
+              </div>
+              <img
+                className="welcome-illustration"
+                src={communityIllustration}
+                alt=""
+                width={600}
+                height={340}
+              />
+              <section className="welcome-card">
+                <div>
+                  <MapPin size={28} aria-hidden="true" />
                   <div>
-                    <strong className="font-semibold text-red-950">
-                      {t('error.submissionError')}{' '}
-                    </strong>
-                    <span>{displaySubmitError}</span>
+                    <p className="eyebrow">{t('yourCommunity')}</p>
+                    <h2>{info.town.name}</h2>
                   </div>
                 </div>
-              )}
-
-              <IntakeForm
-                linkInfo={linkInfo}
-                townName={linkInfo.town?.name || t('expired.defaultTown')}
-                townCode={linkInfo.town?.code || 'JRS'}
-                onSubmit={handleSubmit}
-                isLoading={submitting}
-              />
-            </div>
-          )}
+                <p>{info.customMessage || t('defaultMessage')}</p>
+              </section>
+              <div className="journey">
+                <div>
+                  <UsersThree size={25} aria-hidden="true" />
+                  <span>{t('yourDetails')}</span>
+                </div>
+                <div>
+                  <MapPin size={25} aria-hidden="true" />
+                  <span>{t('yourCommunity')}</span>
+                </div>
+                <div>
+                  <ClipboardText size={25} aria-hidden="true" />
+                  <span>{t('leaderReview')}</span>
+                </div>
+              </div>
+              <div className="welcome-actions">
+                <PrimaryButton onClick={() => go('personal')}>
+                  {t('start')}
+                </PrimaryButton>
+                <p className="action-hint">{t('duration')}</p>
+              </div>
+            </>
+          ))
+        )}
       </main>
     </div>
   );

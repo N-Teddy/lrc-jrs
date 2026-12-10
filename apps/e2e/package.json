@@ -7,6 +7,7 @@
   "scripts": {
     "test": "playwright test",
     "test:ui": "playwright test --ui",
+    "test:intake": "playwright test --config playwright.intake.config.ts",
     "report": "playwright show-report",
     "check-types": "tsc --noEmit"
   },
