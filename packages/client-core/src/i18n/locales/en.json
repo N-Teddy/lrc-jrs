@@ -87,7 +87,29 @@
     "optional": "(Optional)",
     "selectAll": "Select all",
     "optionalShort": "(Optional)",
-    "tryAgain": "Try Again"
+    "tryAgain": "Try Again",
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Preferences are saved automatically on this device.",
+      "general": "General & accessibility",
+      "language": "Language",
+      "startupPage": "Startup page",
+      "zoom": "Interface zoom",
+      "reduceMotion": "Reduce animations",
+      "notifications": "Notifications",
+      "desktopNotifications": "Desktop alerts",
+      "notificationPopups": "In-app popups",
+      "notificationHint": "Alerts apply to this device. Notifications remain in your inbox. Desktop alerts require system permission.",
+      "account": "Account & security",
+      "updates": "Updates",
+      "automaticUpdates": "Check for updates on startup",
+      "openUpdates": "Version, release notes & updates",
+      "reset": "Reset desktop preferences",
+      "saveError": "Could not save preferences. Please try again.",
+      "updateUnavailable": "Update checks are available in the installed desktop application.",
+      "updateMissing": "The update manifest is unavailable. A signed desktop release must be published before updates can be checked.",
+      "updateFailed": "Could not check for updates. Check your internet connection and try again."
+    }
   },
   "auth": {
     "login": {

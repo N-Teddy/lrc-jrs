@@ -20,6 +20,7 @@ import { ChangePasswordModal } from '../../auth';
 import { DriveExplorerFeature } from '../../drive';
 import { MembersFeature } from '../../members';
 import { NotificationsFeature } from '../../notifications';
+import { SettingsFeature } from '../../settings/SettingsFeature';
 import { TransfersFeature } from '../../transfers';
 import { useDashboardLayout } from '../hooks/use-dashboard-layout';
 import { DashboardOverview } from './DashboardOverview';
@@ -98,7 +99,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const tabTitle =
     activeTab === 'dashboard'
       ? t('dashboard:overview')
-      : t(`navigation:${activeTab}`);
+      : activeTab === 'settings'
+        ? t('common:settings.title')
+        : t(`navigation:${activeTab}`);
 
   const [navNonce, setNavNonce] = useState(0);
 
@@ -297,7 +300,12 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             }}
             className="w-full"
           >
-            {activeTab === 'members' ? (
+            {activeTab === 'settings' ? (
+              <SettingsFeature
+                onChangePassword={openChangePassword}
+                onOpenUpdates={onOpenWhatsNew}
+              />
+            ) : activeTab === 'members' ? (
               <MembersFeature
                 key={`members-${selectedMemberId || 'all'}-${navNonce}`}
                 initialSubTab={memberSubTab}

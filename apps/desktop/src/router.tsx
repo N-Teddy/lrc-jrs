@@ -1,4 +1,5 @@
 import { useTranslation } from '@jrs/client-core';
+import { MotionConfig } from 'motion/react';
 import { useEffect } from 'react';
 import { ErrorBoundary, ToastContainer, ZoomIndicator } from './components';
 import { setSentryUser } from './core/sentry';
@@ -11,6 +12,7 @@ import {
   VerifyOtpScreen,
 } from './features/auth';
 import { DashboardLayout } from './features/dashboard';
+import { useDesktopPreferences } from './features/settings/preferences';
 import { RegionSelectorScreen } from './features/towns';
 import { UpdateModal, useAppUpdater } from './features/updater';
 import { useDesktopAppFlow } from './hooks/use-desktop-app-flow';
@@ -46,6 +48,13 @@ function LoadingScreen() {
 }
 
 export function AppRouter() {
+  const preferences = useDesktopPreferences();
+  useEffect(() => {
+    document.documentElement.classList.toggle(
+      'reduce-motion',
+      preferences.reduceMotion,
+    );
+  }, [preferences.reduceMotion]);
   const flow = useDesktopAppFlow();
   const updater = useAppUpdater();
   const { zoom, showIndicator } = useZoomShortcuts();
@@ -159,7 +168,11 @@ export function AppRouter() {
 
   return (
     <>
-      <ErrorBoundary>{renderRoute()}</ErrorBoundary>
+      <MotionConfig
+        reducedMotion={preferences.reduceMotion ? 'always' : 'user'}
+      >
+        <ErrorBoundary>{renderRoute()}</ErrorBoundary>
+      </MotionConfig>
 
       <SessionTerminatedModal
         isOpen={flow.isSessionTerminated}

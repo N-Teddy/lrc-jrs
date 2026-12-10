@@ -1,7 +1,8 @@
 import { ErrorService, i18n, toast } from '@jrs/client-core';
 import type { Update } from '@tauri-apps/plugin-updater';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import pkg from '../../../package.json';
+import { useDesktopPreferences } from '../settings/preferences';
 
 export const CURRENT_APP_VERSION = pkg.version;
 
@@ -18,6 +19,8 @@ export interface UpdaterStatus {
 }
 
 export function useAppUpdater() {
+  const { automaticUpdates } = useDesktopPreferences();
+  const checking = useRef(false);
   const [realVersion, setRealVersion] = useState<string>(CURRENT_APP_VERSION);
   const [status, setStatus] = useState<UpdaterStatus>({
     isChecking: false,
@@ -66,16 +69,18 @@ export function useAppUpdater() {
           ...s,
           isChecking: false,
           lastCheckedAt: new Date(),
-          error: 'Updater is only active in the desktop application.',
+          error: i18n.t('common:settings.updateUnavailable'),
         }));
       }
       return;
     }
 
+    if (checking.current) return;
+    checking.current = true;
     try {
       setStatus((s) => ({ ...s, isChecking: true, error: null }));
       const { check } = await import('@tauri-apps/plugin-updater');
-      const update = await check();
+      const update = await check({ timeout: 15000 });
 
       if (update) {
         setStatus((s) => ({
@@ -109,27 +114,19 @@ export function useAppUpdater() {
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       console.warn('[Updater] Check failed:', msg);
+      const missing = /404|Could not fetch a valid release JSON/i.test(msg);
       setStatus((s) => ({
         ...s,
         isChecking: false,
         lastCheckedAt: new Date(),
-        error: null,
+        error: i18n.t(
+          missing
+            ? 'common:settings.updateMissing'
+            : 'common:settings.updateFailed',
+        ),
       }));
-      if (manual) {
-        if (
-          msg.includes('Could not fetch a valid release JSON') ||
-          msg.includes('404')
-        ) {
-          toast.info(
-            i18n.t(
-              'dashboard:whatsNewModal.noRemoteRelease',
-              'No online release found. The build may still be compiling on GitHub, or you are already up to date.',
-            ),
-          );
-        } else {
-          ErrorService.handle(err);
-        }
-      }
+    } finally {
+      checking.current = false;
     }
   }, []);
 
@@ -200,12 +197,13 @@ export function useAppUpdater() {
 
   // Check once automatically on application launch
   useEffect(() => {
+    if (!automaticUpdates) return;
     // Delay 3 seconds after launch to let initial UI & authentication load smoothly
     const timer = setTimeout(() => {
       checkForUpdates(false);
     }, 3000);
     return () => clearTimeout(timer);
-  }, [checkForUpdates]);
+  }, [checkForUpdates, automaticUpdates]);
 
   return {
     ...status,

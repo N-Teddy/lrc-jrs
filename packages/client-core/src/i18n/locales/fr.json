@@ -87,7 +87,29 @@
     "optional": "(Facultatif)",
     "selectAll": "Tout sélectionner",
     "optionalShort": "(Facultatif)",
-    "tryAgain": "Réessayer"
+    "tryAgain": "Réessayer",
+    "settings": {
+      "title": "Paramètres",
+      "subtitle": "Les préférences sont enregistrées automatiquement sur cet appareil.",
+      "general": "Général et accessibilité",
+      "language": "Langue",
+      "startupPage": "Page au démarrage",
+      "zoom": "Zoom de l’interface",
+      "reduceMotion": "Réduire les animations",
+      "notifications": "Notifications",
+      "desktopNotifications": "Alertes du bureau",
+      "notificationPopups": "Alertes dans l’application",
+      "notificationHint": "Ces alertes concernent cet appareil. Les notifications restent dans votre boîte de réception. Les alertes du bureau nécessitent aussi une autorisation du système.",
+      "account": "Compte et sécurité",
+      "updates": "Mises à jour",
+      "automaticUpdates": "Rechercher les mises à jour au démarrage",
+      "openUpdates": "Version, nouveautés et mises à jour",
+      "reset": "Réinitialiser les préférences du bureau",
+      "saveError": "Impossible d’enregistrer les préférences. Réessayez.",
+      "updateUnavailable": "La recherche est disponible dans l’application de bureau installée.",
+      "updateMissing": "Le manifeste est indisponible. Une version de bureau signée doit être publiée.",
+      "updateFailed": "Impossible de rechercher les mises à jour. Vérifiez votre connexion et réessayez."
+    }
   },
   "auth": {
     "login": {

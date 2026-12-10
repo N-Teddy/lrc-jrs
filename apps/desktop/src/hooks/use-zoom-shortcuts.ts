@@ -137,8 +137,17 @@ export function useZoomShortcuts() {
   // Initial apply on mount to sync native webview zoom with current state
   useEffect(() => {
     void applyZoom(zoom);
+    window.dispatchEvent(new CustomEvent('jrs:zoom-changed', { detail: zoom }));
   }, [zoom]);
 
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const value: unknown = (event as CustomEvent<unknown>).detail;
+      if (typeof value === 'number' && Number.isFinite(value)) setZoom(value);
+    };
+    window.addEventListener('jrs:set-zoom', handler);
+    return () => window.removeEventListener('jrs:set-zoom', handler);
+  }, [setZoom]);
   // Register global shortcut listeners with capture: true so child elements cannot block it
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

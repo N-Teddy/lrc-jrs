@@ -3,6 +3,7 @@ import {
   ArrowsLeftRight,
   CalendarBlank,
   ChartBar,
+  Gear,
   MapPin,
   SidebarSimple,
   SignOut,
@@ -92,6 +93,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
   ];
 
+  navItems.push({
+    id: 'settings',
+    label: t('common:settings.title'),
+    icon: Gear,
+  });
   // Filter items based on user role (AP and PC have administrative rights)
   const isPrivileged = user?.role === 'AP' || user?.role === 'PC';
   const visibleNavItems = navItems.filter(
