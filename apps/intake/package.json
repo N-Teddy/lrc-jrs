@@ -10,7 +10,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource/plus-jakarta-sans": "^5.3.0",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@jrs/api-client": "workspace:*",
     "@jrs/shared": "workspace:*",
     "@phosphor-icons/react": "^2.1.7",
