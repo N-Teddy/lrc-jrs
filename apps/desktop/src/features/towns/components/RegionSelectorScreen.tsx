@@ -142,7 +142,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
             }}
             width={1000}
             height={900}
-            className="h-full w-full translate-x-[6%] object-contain drop-shadow-sm"
+            className="h-full w-full translate-x-[11%] object-contain drop-shadow-sm"
           >
             <Geographies geography={cameroonGeo as any}>
               {({ geographies }) =>

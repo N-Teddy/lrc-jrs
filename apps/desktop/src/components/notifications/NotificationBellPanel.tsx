@@ -86,37 +86,15 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {unreadCount > 0 && (
-            <Button
-              variant="custom"
-              type="button"
-              onClick={onMarkAllRead}
-              disabled={isMarkAllPending}
-              className="flex h-8 cursor-pointer items-center gap-1.5 rounded-sm border border-peach-border bg-on-primary-container px-2.5 text-[11px] font-bold text-primary-container transition hover:bg-peach-container disabled:opacity-50"
-              title={t('notifications:markAllRead', 'Mark all as read')}
-            >
-              {isMarkAllPending ? (
-                <CircleNotch size={13} className="animate-spin" />
-              ) : (
-                <Checks size={14} weight="bold" />
-              )}
-              <span className="hidden sm:inline">
-                {t('notifications:markRead', 'Mark read')}
-              </span>
-            </Button>
-          )}
-
-          <Button
-            variant="custom"
-            type="button"
-            onClick={onClose}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-transparent text-outline transition hover:border-surface-container-highest hover:bg-surface-container-low hover:text-on-surface"
-            aria-label={t('notifications:closeNotifications')}
-          >
-            <X size={15} weight="bold" />
-          </Button>
-        </div>
+        <Button
+          variant="custom"
+          type="button"
+          onClick={onClose}
+          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-transparent text-outline transition hover:border-surface-container-highest hover:bg-surface-container-low hover:text-on-surface"
+          aria-label={t('notifications:closeNotifications')}
+        >
+          <X size={15} weight="bold" />
+        </Button>
       </div>
 
       {/* Segmented filter */}
@@ -252,19 +230,39 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
           )}
         </div>
 
-        <Button
-          variant="custom"
-          type="button"
-          onClick={onSeeAll}
-          className="group flex h-8 cursor-pointer items-center gap-1.5 rounded-sm bg-primary-container px-3 text-[11px] font-bold text-white shadow-xs transition hover:bg-primary-container/90"
-        >
-          <span>{t('notifications:seeAll', 'See all')}</span>
-          <ArrowRight
-            size={13}
-            weight="bold"
-            className="transition-transform group-hover:translate-x-0.5"
-          />
-        </Button>
+        <div className="flex items-center gap-1.5">
+          {unreadCount > 0 && (
+            <Button
+              variant="custom"
+              type="button"
+              onClick={onMarkAllRead}
+              disabled={isMarkAllPending}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-peach-border bg-on-primary-container text-primary-container transition hover:bg-peach-container disabled:opacity-50"
+              title={t('notifications:markAllRead', 'Mark all as read')}
+              aria-label={t('notifications:markAllRead', 'Mark all as read')}
+            >
+              {isMarkAllPending ? (
+                <CircleNotch size={14} className="animate-spin" />
+              ) : (
+                <Checks size={15} weight="bold" />
+              )}
+            </Button>
+          )}
+
+          <Button
+            variant="custom"
+            type="button"
+            onClick={onSeeAll}
+            className="group flex h-8 cursor-pointer items-center gap-1.5 rounded-sm bg-primary-container px-3 text-[11px] font-bold text-white shadow-xs transition hover:bg-primary-container/90"
+          >
+            <span>{t('notifications:seeAll', 'See all')}</span>
+            <ArrowRight
+              size={13}
+              weight="bold"
+              className="transition-transform group-hover:translate-x-0.5"
+            />
+          </Button>
+        </div>
       </div>
     </motion.div>
   );
