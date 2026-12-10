@@ -20,7 +20,7 @@ import { ChangePasswordModal } from '../../auth';
 import { DriveExplorerFeature } from '../../drive';
 import { MembersFeature } from '../../members';
 import { NotificationsFeature } from '../../notifications';
-import { SettingsFeature } from '../../settings/SettingsFeature';
+import { SettingsModal } from '../../settings/SettingsModal';
 import { TransfersFeature } from '../../transfers';
 import { useDashboardLayout } from '../hooks/use-dashboard-layout';
 import { DashboardOverview } from './DashboardOverview';
@@ -65,6 +65,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     isChangePasswordOpen,
     openChangePassword,
     closeChangePassword,
+    isSettingsOpen,
+    openSettings,
+    closeSettings,
   } = useDashboardLayout();
 
   // Resource Navigation Deep-link States
@@ -99,9 +102,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const tabTitle =
     activeTab === 'dashboard'
       ? t('dashboard:overview')
-      : activeTab === 'settings'
-        ? t('common:settings.title')
-        : t(`navigation:${activeTab}`);
+      : t(`navigation:${activeTab}`);
 
   const [navNonce, setNavNonce] = useState(0);
 
@@ -222,6 +223,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         onOpenHubSwitcher={openHubSwitcher}
+        onOpenSettings={openSettings}
+        isSettingsOpen={isSettingsOpen}
       />
 
       {/* 2. Top Header */}
@@ -229,6 +232,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         isSidebarCollapsed={isSidebarCollapsed}
         onToggleSidebar={toggleSidebar}
         onOpenChangePassword={openChangePassword}
+        onOpenSettings={openSettings}
         onNavigateToResource={handleNavigateToResource}
         onOpenNotificationsPage={() => setActiveTab('notifications')}
         title={tabTitle}
@@ -300,12 +304,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             }}
             className="w-full"
           >
-            {activeTab === 'settings' ? (
-              <SettingsFeature
-                onChangePassword={openChangePassword}
-                onOpenUpdates={onOpenWhatsNew}
-              />
-            ) : activeTab === 'members' ? (
+            {activeTab === 'members' ? (
               <MembersFeature
                 key={`members-${selectedMemberId || 'all'}-${navNonce}`}
                 initialSubTab={memberSubTab}
@@ -412,6 +411,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         onClose={closeHubSwitcher}
         onOpenMapView={onSwitchRegion}
         isSidebarCollapsed={isSidebarCollapsed}
+      />
+
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={closeSettings}
+        onChangePassword={openChangePassword}
+        onOpenUpdates={onOpenWhatsNew}
       />
 
       {/* 5. In-App Change Password Modal */}

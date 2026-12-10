@@ -32,6 +32,8 @@ interface SidebarProps {
   activeTab: DashboardTabId;
   onSelectTab: (tab: DashboardTabId) => void;
   onOpenHubSwitcher: () => void;
+  onOpenSettings: () => void;
+  isSettingsOpen?: boolean;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -40,6 +42,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   onSelectTab,
   onOpenHubSwitcher,
+  onOpenSettings,
+  isSettingsOpen = false,
 }) => {
   const { t } = useTranslation();
   const { user, signOut } = useAuth();
@@ -433,16 +437,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="p-3 border-t border-surface-container-highest flex flex-col gap-2.5">
           <Button
             variant="custom"
-            onClick={() => onSelectTab('settings')}
+            onClick={onOpenSettings}
             aria-label={t('common:settings.title')}
-            aria-current={activeTab === 'settings' ? 'page' : undefined}
+            aria-haspopup="dialog"
+            aria-expanded={isSettingsOpen}
             title={isCollapsed ? t('common:settings.title') : undefined}
-            className={`flex h-11 items-center gap-3 rounded-sm px-3 text-xs font-bold transition-colors ${isCollapsed ? 'w-11 justify-center self-center' : 'w-full'} ${activeTab === 'settings' ? 'bg-on-primary-container text-primary-container' : 'text-on-surface-variant hover:bg-surface-container-low'}`}
+            className={`flex h-11 items-center gap-3 rounded-sm px-3 text-xs font-bold transition-colors ${isCollapsed ? 'w-11 justify-center self-center' : 'w-full'} ${isSettingsOpen ? 'bg-on-primary-container text-primary-container' : 'text-on-surface-variant hover:bg-surface-container-low'}`}
           >
-            <Gear
-              size={20}
-              weight={activeTab === 'settings' ? 'fill' : 'bold'}
-            />
+            <Gear size={20} weight={isSettingsOpen ? 'fill' : 'bold'} />
             {!isCollapsed && <span>{t('common:settings.title')}</span>}
           </Button>
           {isCollapsed ? (

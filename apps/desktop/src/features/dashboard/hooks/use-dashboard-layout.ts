@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { getDesktopPreferences } from '../../settings/preferences';
 
 export type DashboardTabId =
@@ -8,11 +8,9 @@ export type DashboardTabId =
   | 'transfers'
   | 'access'
   | 'reports'
-  | 'notifications'
-  | 'settings';
+  | 'notifications';
 
 const TAB_TITLES: Record<DashboardTabId, string> = {
-  settings: 'Settings',
   dashboard: 'Dashboard Overview',
   members: 'Members & Directory',
   activities: 'Activities & Calendar',
@@ -29,12 +27,15 @@ export function useDashboardLayout() {
   );
   const [isHubSwitcherOpen, setIsHubSwitcherOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const toggleSidebar = () => setIsSidebarCollapsed((prev) => !prev);
   const openHubSwitcher = () => setIsHubSwitcherOpen(true);
   const closeHubSwitcher = () => setIsHubSwitcherOpen(false);
   const openChangePassword = () => setIsChangePasswordOpen(true);
   const closeChangePassword = () => setIsChangePasswordOpen(false);
+  const openSettings = useCallback(() => setIsSettingsOpen(true), []);
+  const closeSettings = useCallback(() => setIsSettingsOpen(false), []);
 
   return {
     isSidebarCollapsed,
@@ -47,6 +48,9 @@ export function useDashboardLayout() {
     isChangePasswordOpen,
     openChangePassword,
     closeChangePassword,
+    isSettingsOpen,
+    openSettings,
+    closeSettings,
     currentTabTitle: TAB_TITLES[activeTab],
   };
 }

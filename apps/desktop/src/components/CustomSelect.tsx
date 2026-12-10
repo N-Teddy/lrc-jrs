@@ -29,6 +29,8 @@ export interface CustomSelectProps<T = string> {
   id?: string;
   ariaLabel?: string;
   disablePortal?: boolean;
+  /** Keep menus inside a modal's accessible dialog subtree when provided. */
+  portalContainer?: Element | null;
 }
 
 export function CustomSelect<T extends string = string>({
@@ -45,6 +47,7 @@ export function CustomSelect<T extends string = string>({
   id,
   ariaLabel,
   disablePortal = false,
+  portalContainer,
 }: CustomSelectProps<T>) {
   const generatedId = useId();
   const selectId = id || generatedId;
@@ -308,7 +311,11 @@ export function CustomSelect<T extends string = string>({
       {/* Dropdown Popover */}
       {isOpen &&
         (!disablePortal && typeof document !== 'undefined'
-          ? coords && createPortal(renderDropdownContent(), document.body)
+          ? coords &&
+            createPortal(
+              renderDropdownContent(),
+              portalContainer ?? document.body,
+            )
           : renderDropdownContent())}
     </div>
   );
