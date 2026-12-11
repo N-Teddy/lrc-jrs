@@ -311,66 +311,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             {t('activities:detail.backToActivities', 'Back to Activities')}
           </span>
         </Button>
-
-        <div className="flex items-center gap-2 self-end sm:self-auto">
-          {canManageActivity && !isFinished && (
-            <Button
-              variant="custom"
-              type="button"
-              onClick={() => onEditActivity(activity)}
-              className="px-3.5 py-1.5 rounded-md bg-white border border-surface-container-highest hover:bg-surface-container-low text-xs font-bold text-on-surface transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-            >
-              <PencilSimple size={14} weight="bold" />
-              <span>
-                {t('activities:detail.editActivity', 'Edit Activity')}
-              </span>
-            </Button>
-          )}
-
-          {canManageActivity && !isCompleted && !isCancelled && (
-            <Button
-              variant="custom"
-              type="button"
-              onClick={handleCancelActivity}
-              className="px-3.5 py-1.5 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-xs font-bold text-error transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-            >
-              <XCircle size={14} weight="bold" />
-              <span>
-                {t('activities:detail.cancelActivity', 'Cancel Activity')}
-              </span>
-            </Button>
-          )}
-
-          {canManageActivity && isCancelled && (
-            <Button
-              variant="custom"
-              type="button"
-              onClick={handleUndoCancel}
-              className="px-3.5 py-1.5 rounded-md bg-white border border-secondary-container hover:bg-brand-secondary-subtle text-xs font-bold text-brand-secondary transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-            >
-              <ArrowCounterClockwise size={14} weight="bold" />
-              <span>
-                {t('activities:detail.restoreActivity', 'Restore Activity')}
-              </span>
-            </Button>
-          )}
-
-          {/* Delete action is forbidden before activity start date per item 3 */}
-          {canManageActivity &&
-            isPrivileged &&
-            isDayOfActivityOrLater &&
-            onDeleteActivity && (
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => onDeleteActivity(activity)}
-                className="px-3.5 py-1.5 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-xs font-bold text-error transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
-              >
-                <Trash size={14} weight="bold" />
-                <span>{t('common:delete', 'Delete')}</span>
-              </Button>
-            )}
-        </div>
       </div>
 
       {/* Cancelled Alert Banner */}
@@ -420,6 +360,67 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
         isCurrentUserAp={isCurrentUserAp}
         onTrackAttendance={() => setActiveTab(ActivityDetailTab.Attendance)}
         onUploadReport={() => setIsReportModalOpen(true)}
+        actions={
+          <>
+            {canManageActivity && !isFinished && (
+              <Button
+                variant="custom"
+                type="button"
+                onClick={() => onEditActivity(activity)}
+                className="h-11 px-4 rounded-md bg-white border border-surface-container-highest hover:bg-surface-container-low text-on-surface font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+              >
+                <PencilSimple size={16} weight="bold" />
+                <span>
+                  {t('activities:detail.editActivity', 'Edit Activity')}
+                </span>
+              </Button>
+            )}
+
+            {canManageActivity && !isCompleted && !isCancelled && (
+              <Button
+                variant="custom"
+                type="button"
+                onClick={handleCancelActivity}
+                className="h-11 px-4 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-error font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+              >
+                <XCircle size={16} weight="bold" />
+                <span>
+                  {t('activities:detail.cancelActivity', 'Cancel Activity')}
+                </span>
+              </Button>
+            )}
+
+            {canManageActivity && isCancelled && (
+              <Button
+                variant="custom"
+                type="button"
+                onClick={handleUndoCancel}
+                className="h-11 px-4 rounded-md bg-white border border-secondary-container hover:bg-brand-secondary-subtle text-brand-secondary font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+              >
+                <ArrowCounterClockwise size={16} weight="bold" />
+                <span>
+                  {t('activities:detail.restoreActivity', 'Restore Activity')}
+                </span>
+              </Button>
+            )}
+
+            {/* Delete action is forbidden before activity start date per item 3 */}
+            {canManageActivity &&
+              isPrivileged &&
+              isDayOfActivityOrLater &&
+              onDeleteActivity && (
+                <Button
+                  variant="custom"
+                  type="button"
+                  onClick={() => onDeleteActivity(activity)}
+                  className="h-11 px-4 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-error font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+                >
+                  <Trash size={16} weight="bold" />
+                  <span>{t('common:delete', 'Delete')}</span>
+                </Button>
+              )}
+          </>
+        }
       />
       {canManageReservations &&
         activitySupportsReservations &&
