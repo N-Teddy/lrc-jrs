@@ -71,8 +71,6 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
     );
   };
 
-  const currentTown = availableTowns.find(isTownActive);
-
   return (
     <div className="fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
       {/* Click-outside backdrop */}
@@ -145,25 +143,6 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
           </div>
         </div>
 
-        {/* Current Active Hub Banner */}
-        {currentTown && !searchQuery && (
-          <div className="mx-5 mt-3 px-3 py-2 rounded-sm bg-brand-secondary-subtle border border-secondary-container flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full bg-brand-secondary animate-pulse shrink-0" />
-              <span className="text-success-text font-semibold truncate">
-                Active:{' '}
-                <strong className="font-bold">
-                  {currentTown.name} ({currentTown.code})
-                </strong>{' '}
-                · {getRegionName(currentTown.code, isFrench ? 'fr' : 'en')}
-              </span>
-            </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-brand-secondary shrink-0">
-              {t('dashboard:hubSwitcher.current')}
-            </span>
-          </div>
-        )}
-
         {/* Hub List */}
         <div className="p-4 overflow-y-auto space-y-2 max-h-[340px]">
           {filteredTowns.map((town) => {
@@ -199,7 +178,7 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
                         {town.name} {t('towns:hub')}
                       </span>
                       {isCurrent && (
-                        <span className="px-2 py-0.5 rounded-full bg-peach-container text-on-peach-container text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-sm bg-peach-container text-on-peach-container text-[10px] font-bold">
                           {t('dashboard:hubSwitcher.current')}
                         </span>
                       )}
