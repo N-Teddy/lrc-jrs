@@ -1,7 +1,9 @@
-import { ApiError } from '@jrs/client-core';
+import { ErrorService } from '@jrs/client-core';
 
 /**
- * Extracts a readable error message safely from an unknown error rejection.
+ * Extracts a localized, user-safe error message from an unknown error rejection.
+ * Server error codes are resolved through the errors i18n namespace via
+ * ErrorService; raw axios/technical messages never reach the UI.
  */
 export function extractAuthErrorMessage(
   error: unknown,
@@ -9,28 +11,12 @@ export function extractAuthErrorMessage(
 ): string {
   if (!error) return fallbackMessage;
 
-  if (error instanceof ApiError) {
-    return error.message || fallbackMessage;
+  try {
+    const localized = ErrorService.handle(error, { silent: true });
+    return localized || fallbackMessage;
+  } catch {
+    return fallbackMessage;
   }
-
-  if (typeof error === 'object' && error !== null) {
-    const maybeAxios = error as {
-      response?: { data?: { message?: string } };
-      message?: string;
-    };
-    if (typeof maybeAxios.response?.data?.message === 'string') {
-      return maybeAxios.response.data.message;
-    }
-    if (typeof maybeAxios.message === 'string' && maybeAxios.message.trim()) {
-      return maybeAxios.message;
-    }
-  }
-
-  if (error instanceof Error) {
-    return error.message;
-  }
-
-  return fallbackMessage;
 }
 
 /**
@@ -62,12 +48,24 @@ export function isAuthTempExpiredError(error: unknown): boolean {
   const errObj = error as {
     statusCode?: number;
     status?: number;
-    response?: { status?: number; data?: { message?: string } };
+    errorCode?: string;
+    response?: {
+      status?: number;
+      data?: { message?: string; errorCode?: string };
+    };
     message?: string;
   };
 
   const status = errObj.statusCode || errObj.status || errObj.response?.status;
+  const errorCode = errObj.errorCode || errObj.response?.data?.errorCode || '';
   const msg = errObj.response?.data?.message || errObj.message || '';
+
+  if (
+    errorCode === 'ERR_AUTH_TEMP_PASSWORD_EXPIRED' ||
+    errorCode === 'ERR_AUTH_PASSWORD_EXPIRED'
+  ) {
+    return true;
+  }
 
   return status === 401 && String(msg).toLowerCase().includes('expired');
 }

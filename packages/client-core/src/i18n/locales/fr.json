@@ -131,7 +131,13 @@
       "viewUpdates": "Voir les mises à jour",
       "resetHint": "Rétablissez les valeurs par défaut de l’apparence, des notifications, de la page au démarrage et du zoom.",
       "restore": "Rétablir les valeurs"
-    }
+    },
+    "navigation": "Navigation",
+    "openPage": "Ouvrir la page",
+    "searching": "Recherche...",
+    "retry": "Réessayer",
+    "developmentMode": "Mode développement",
+    "loadingDashboard": "Chargement du tableau de bord"
   },
   "auth": {
     "login": {
@@ -271,7 +277,27 @@
       }
     },
     "supportWhatsapp": "WhatsApp : +237 690-00-11-22",
-    "desktopEdition": "Édition Bureau"
+    "desktopEdition": "Édition Bureau",
+    "errors": {
+      "generic": "Une erreur inattendue est survenue. Veuillez réessayer.",
+      "invalidCredentials": "Identifiant ou mot de passe invalide. Veuillez vérifier vos identifiants.",
+      "tempPasswordExpired": "Votre mot de passe temporaire a expiré. Veuillez utiliser « Mot de passe oublié » ou demander une nouvelle invitation.",
+      "loginUnavailable": "Impossible de joindre le serveur d'authentification. Veuillez vérifier votre connexion.",
+      "enterAllDigits": "Veuillez saisir les 6 chiffres de votre code de vérification.",
+      "codeExpiredRequestNew": "Ce code de vérification a expiré. Veuillez en demander un nouveau ci-dessous.",
+      "maxAttemptsReached": "Nombre maximal de tentatives atteint. Par mesure de sécurité, veuillez demander un nouveau code.",
+      "incorrectCode": "Code de vérification incorrect. Veuillez vérifier et réessayer.",
+      "attemptsRemaining_one": "{{count}} tentative restante",
+      "attemptsRemaining_other": "{{count}} tentatives restantes",
+      "resendFailed": "Échec de l'envoi du code. Veuillez réessayer dans un instant.",
+      "resendSuccess": "Un nouveau code de vérification à 6 chiffres a été envoyé.",
+      "forgotEmpty": "Veuillez saisir votre numéro de téléphone ou votre adresse e-mail enregistrés.",
+      "forgotInvalid": "Veuillez saisir un numéro de téléphone valide (ex. 693087159) ou une adresse e-mail.",
+      "forgotRequestFailed": "Impossible de demander le code de réinitialisation. Veuillez réessayer.",
+      "resetFailed": "Échec de la réinitialisation du mot de passe. La session a peut-être expiré.",
+      "changeFailed": "Impossible de changer le mot de passe. Veuillez vérifier votre mot de passe actuel.",
+      "setupFailed": "Impossible de terminer la configuration. Veuillez vérifier les critères du mot de passe."
+    }
   },
   "towns": {
     "town": "Ville",
@@ -1745,7 +1771,9 @@
       "searchCandidates": "Rechercher des membres éligibles par nom ou téléphone...",
       "appAccessBadge": "Accès à l'appli",
       "selectedCandidate": "Candidat sélectionné",
-      "transferLeadership": "Transférer la direction"
+      "transferLeadership": "Transférer la direction",
+      "selectTownRequired": "Veuillez sélectionner une ville.",
+      "selectNewPcRequired": "Veuillez sélectionner un membre à promouvoir Coordinateur de Programme (PC)."
     },
     "permissions": {
       "title": "Gouvernance des Rôles & Permissions",
@@ -1990,7 +2018,9 @@
     "sortNewest": "Plus récents d'abord",
     "sortOldest": "Plus anciens d'abord",
     "sortName": "Nom (A-Z)",
-    "sortLargest": "Plus volumineux d'abord"
+    "sortLargest": "Plus volumineux d'abord",
+    "selectFilesToUpload": "Veuillez sélectionner au moins un fichier à téléverser.",
+    "folderNameEmpty": "Le nom du dossier ne peut pas être vide."
   },
   "crash": {
     "badge": "Erreur d'application",

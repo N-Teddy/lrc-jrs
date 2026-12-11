@@ -1,4 +1,4 @@
-import { useCompleteSetupMutation } from '@jrs/client-core';
+import { useCompleteSetupMutation, useTranslation } from '@jrs/client-core';
 import type React from 'react';
 import { useState } from 'react';
 import { extractAuthErrorMessage } from '../utils/auth-error.utils';
@@ -14,6 +14,7 @@ export function useFirstTimeSetup({
   setupToken,
   onSetupComplete,
 }: UseFirstTimeSetupOptions) {
+  const { t } = useTranslation();
   const completeSetupMutation = useCompleteSetupMutation();
 
   const [newPassword, setNewPassword] = useState('');
@@ -64,7 +65,10 @@ export function useFirstTimeSetup({
       setErrorMessage(
         extractAuthErrorMessage(
           err,
-          'Could not complete setup. Please check password criteria.',
+          t(
+            'auth:errors.setupFailed',
+            'Could not complete setup. Please check password criteria.',
+          ),
         ),
       );
     }

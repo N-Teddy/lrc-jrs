@@ -1,4 +1,4 @@
-import { useResetPasswordMutation } from '@jrs/client-core';
+import { useResetPasswordMutation, useTranslation } from '@jrs/client-core';
 import type React from 'react';
 import { useState } from 'react';
 import { extractAuthErrorMessage } from '../utils/auth-error.utils';
@@ -10,6 +10,7 @@ interface UseResetPasswordOptions {
 }
 
 export function useResetPassword({ resetToken }: UseResetPasswordOptions) {
+  const { t } = useTranslation();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -57,7 +58,10 @@ export function useResetPassword({ resetToken }: UseResetPasswordOptions) {
       setErrorMessage(
         extractAuthErrorMessage(
           err,
-          'Failed to reset password. The reset session may have expired.',
+          t(
+            'auth:errors.resetFailed',
+            'Failed to reset password. The reset session may have expired.',
+          ),
         ),
       );
     }
