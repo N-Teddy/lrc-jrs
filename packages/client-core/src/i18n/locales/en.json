@@ -936,6 +936,7 @@
       "manageReportsCount": "Manage Reports ({{count}})",
       "uploadReport": "Upload Report",
       "tabs": {
+        "reservations": "Reservations",
         "overview": "Overview",
         "preparation": "Checklist & Reminders",
         "preparationCount": "Checklist & Reminders ({{completed}}/{{total}})",
@@ -1028,6 +1029,29 @@
       "cancelledNoticeTitle": "Activity Cancelled",
       "confirmCancelAction": "Cancel Activity",
       "confirmCancelText": "Are you sure you want to cancel this activity? You can undo this cancellation and restore the activity at any time."
+    },
+    "reservations": {
+      "title": "Activity reservations",
+      "hint": "Share a town link. Every town uses the same reservation list.",
+      "copyTownLink": "Copy {{town}} link",
+      "createTownLink": "Create {{town}} link",
+      "rosterTitle": "Reserved people",
+      "rosterHint": "Names and profile photos of people reserved for this activity.",
+      "loading": "Loading reservations…",
+      "unavailable": "The reservation link is unavailable or has expired.",
+      "emptyTitle": "No reservations yet",
+      "emptyHint": "People reserved through the activity link will appear here.",
+      "addTitle": "Reserve someone",
+      "addHint": "Search for a member or enter a guest name.",
+      "nameLabel": "Name",
+      "namePlaceholder": "Type at least two letters to search…",
+      "memberMatches": "Matching members",
+      "searching": "Searching…",
+      "noMatches": "No matching members. The entered name will be reserved as a guest.",
+      "memberSelected": "Selected member: {{name}}",
+      "saveFailed": "Could not save the reservation. Please try again.",
+      "saving": "Saving…",
+      "save": "Save reservation"
     },
     "reminders": {
       "title": "Checklist & Activity Reminders",

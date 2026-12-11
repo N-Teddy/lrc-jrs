@@ -9,6 +9,7 @@ export enum ActivitySubView {
 export enum ActivityDetailTab {
   Overview = 'overview',
   Attendance = 'attendance',
+  Reservations = 'reservations',
   Report = 'report',
   History = 'history',
 }
