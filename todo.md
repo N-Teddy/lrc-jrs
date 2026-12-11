@@ -59,4 +59,15 @@ Analysis complete — I read all 7 services in the activity module (~3,000 lines
 
 So the service predates or bypassed the module's shared primitives — which is also why it has the `any` casts, the wrong error codes, and the silent-failure paths I flagged. If we fix it, the right move is a refactor to `VerificationService` + `QueryFilterUtil` + proper DTOs first, then the behavioral fixes (directory leak, error codes, link reactivation) on top.
 
-Want me to do that refactor plus the high-priority fixes (#1 public search leak, #8/#9 reminder bugs, #15/#16 report issues, #13 no-op event spam)?
+## Implementation status
+
+- [x] #1–7 reservation search scoping, errors, safe town resolution, link lifecycle, write integrity, name normalization, and reservation/rate limits.
+- [x] #8–12 reminder event selection, retry behavior, UTC digest dates, active coordinator filtering, and race-safe unique template seeding.
+- [x] #13–19 no-op activity events, town/time overlap validation, report timing and Drive cleanup, reservation-aware attendance, single-source lock state, and the correct lock audit event.
+- [x] #20–23 aggregated activity statistics, attendance projections, batched included-town resolution, and per-run reminder caches.
+- [x] #24–25 bounded member-history reads with truncation metadata and linear Drive-file metadata lookup.
+- [x] #26–28 typed populated reservation/attendance data, stable town ID comparisons, and shared localized activity labels/month formatting.
+- [x] #29–31 removed misleading vault events, made reminder date formatting recipient-language and UTC aware, and reused the already-loaded activity/attendance when recording attendance.
+- [x] Reservation services use the shared verification and town identifier utilities, consistent DTOs, and the standard response interceptor.
+
+The member history endpoint returns at most 500 recent attendance records and reports `totalRecords`/`isTruncated` so large histories are bounded and identifiable.

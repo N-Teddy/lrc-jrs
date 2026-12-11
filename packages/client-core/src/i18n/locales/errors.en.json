@@ -60,5 +60,12 @@
   "ERR_INTAKE_ALREADY_REVIEWED": "This registration request has already been reviewed.",
   "ERR_INTAKE_INVALID_STATUS": "This registration request is not in a reviewable state.",
   "ERR_INTAKE_TARGET_TOWN_REQUIRED": "A target town is required for this registration link.",
-  "ERR_INTAKE_EXPIRATION_INVALID": "The link expiration date is invalid."
+  "ERR_INTAKE_EXPIRATION_INVALID": "The link expiration date is invalid.",
+  "ERR_RESERVATION_LINK_NOT_FOUND": "This reservation link could not be found.",
+  "ERR_RESERVATION_LINK_EXPIRED": "This reservation link has expired.",
+  "ERR_RESERVATION_ACTIVITY_ENDED": "Reservations are closed because this activity has ended.",
+  "ERR_RESERVATION_LIMIT_REACHED": "This activity has reached its reservation limit.",
+  "ERR_ACTIVITY_NOT_COMPLETED": "Reports can only be uploaded after the activity has ended.",
+  "ERR_ATTENDANCE_ALREADY_LOCKED": "Attendance is already locked.",
+  "ERR_ATTENDANCE_NOT_LOCKED": "Attendance is not locked."
 }

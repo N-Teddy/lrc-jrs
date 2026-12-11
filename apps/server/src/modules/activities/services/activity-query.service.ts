@@ -125,6 +125,7 @@ export class ActivityQueryService {
         .populate('townId', 'name code')
         .populate('hostTownId', 'name code')
         .populate('includedTownIds', 'name code')
+        .lean()
         .exec(),
     ]);
 
@@ -132,6 +133,8 @@ export class ActivityQueryService {
     const activityIds = activities.map((a) => a._id);
     const attendanceRecords = await this.attendanceModel
       .find({ activityId: { $in: activityIds } })
+      .select('activityId attendees.attendeeType attendees.status')
+      .lean()
       .exec();
 
     const attendanceMap = new Map<
@@ -184,12 +187,6 @@ export class ActivityQueryService {
 
     const filter = this.buildAndFilter(andConditions);
 
-    const activities = await this.activityModel.find(filter).exec();
-    const totalActivities = activities.length;
-
-    let upcomingCount = 0;
-    let completedCount = 0;
-
     const typeBreakdown: Record<ActivityType, number> = {
       [ActivityType.MONTHLY_MEETING]: 0,
       [ActivityType.RECREATIONAL]: 0,
@@ -199,39 +196,81 @@ export class ActivityQueryService {
       [ActivityType.JPO]: 0,
       [ActivityType.AG]: 0,
     };
-
-    for (const act of activities) {
-      if (typeBreakdown[act.activityType] !== undefined) {
-        typeBreakdown[act.activityType]++;
-      }
-      const effectiveStatus = this.activityHelper.effectiveStatus(act);
-
-      if (effectiveStatus === ActivityStatus.SCHEDULED) {
-        upcomingCount++;
-      } else if (effectiveStatus === ActivityStatus.COMPLETED) {
-        completedCount++;
-      }
-    }
-
-    // Attendance stats
-    const activityIds = activities.map((a) => a._id);
-    const attendanceRecords = await this.attendanceModel
-      .find({ activityId: { $in: activityIds } })
+    const now = new Date();
+    const grouped = await this.activityModel
+      .aggregate([
+        { $match: filter },
+        {
+          $group: {
+            _id: '$activityType',
+            count: { $sum: 1 },
+            ids: { $push: '$_id' },
+            upcoming: {
+              $sum: {
+                $cond: [
+                  {
+                    $and: [
+                      { $ne: ['$status', ActivityStatus.CANCELLED] },
+                      { $gt: ['$startDate', now] },
+                    ],
+                  },
+                  1,
+                  0,
+                ],
+              },
+            },
+            completed: {
+              $sum: {
+                $cond: [
+                  {
+                    $and: [
+                      { $ne: ['$status', ActivityStatus.CANCELLED] },
+                      { $lt: ['$endDate', now] },
+                    ],
+                  },
+                  1,
+                  0,
+                ],
+              },
+            },
+          },
+        },
+      ])
       .exec();
+    const totalActivities = grouped.reduce((sum, row) => sum + row.count, 0);
+    const upcomingCount = grouped.reduce((sum, row) => sum + row.upcoming, 0);
+    const completedCount = grouped.reduce((sum, row) => sum + row.completed, 0);
+    const activityIds = grouped.flatMap((row) => row.ids as Types.ObjectId[]);
+    for (const row of grouped)
+      if (typeBreakdown[row._id as ActivityType] !== undefined)
+        typeBreakdown[row._id as ActivityType] = row.count;
 
-    let totalAttendance = 0;
-    let totalGuestsReached = 0;
-
-    for (const record of attendanceRecords) {
-      for (const item of record.attendees || []) {
-        if (item.status === AttendanceStatus.PRESENT) {
-          totalAttendance++;
-          if (item.attendeeType === AttendeeType.GUEST) {
-            totalGuestsReached++;
-          }
-        }
-      }
-    }
+    const [attendanceStats] = activityIds.length
+      ? await this.attendanceModel
+          .aggregate([
+            { $match: { activityId: { $in: activityIds } } },
+            { $unwind: '$attendees' },
+            { $match: { 'attendees.status': AttendanceStatus.PRESENT } },
+            {
+              $group: {
+                _id: null,
+                total: { $sum: 1 },
+                guests: {
+                  $sum: {
+                    $cond: [
+                      { $eq: ['$attendees.attendeeType', AttendeeType.GUEST] },
+                      1,
+                      0,
+                    ],
+                  },
+                },
+              },
+            },
+          ])
+          .exec()
+      : [];
+    const totalAttendance = attendanceStats?.total ?? 0;
+    const totalGuestsReached = attendanceStats?.guests ?? 0;
 
     const avgAttendanceRate =
       completedCount > 0 ? Math.round(totalAttendance / completedCount) : 0;
@@ -290,17 +329,23 @@ export class ActivityQueryService {
     );
 
     // 1. Find all attendance docs containing this member
-    const attendanceDocs = await this.attendanceModel
-      .find({ 'attendees.memberId': memberObjectId })
-      .populate({
-        path: 'activityId',
-        match: { isDeleted: false },
-        populate: [
-          { path: 'townId', select: 'name code' },
-          { path: 'hostTownId', select: 'name code' },
-        ],
-      })
-      .exec();
+    const historyFilter = { 'attendees.memberId': memberObjectId };
+    const [attendanceDocs, totalRecords] = await Promise.all([
+      this.attendanceModel
+        .find(historyFilter)
+        .sort({ recordedAt: -1 })
+        .limit(500)
+        .populate({
+          path: 'activityId',
+          match: { isDeleted: false },
+          populate: [
+            { path: 'townId', select: 'name code' },
+            { path: 'hostTownId', select: 'name code' },
+          ],
+        })
+        .exec(),
+      this.attendanceModel.countDocuments(historyFilter).exec(),
+    ]);
 
     const items: IMemberAttendanceHistoryItem[] = [];
     const visitedHubsMap = new Map<
@@ -462,6 +507,8 @@ export class ActivityQueryService {
       engagementLevel,
       recentTurnoutRatio,
       visitedHubs: Array.from(visitedHubsMap.values()),
+      totalRecords,
+      isTruncated: totalRecords > attendanceDocs.length,
       items,
     };
   }

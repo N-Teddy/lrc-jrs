@@ -10,7 +10,6 @@ import {
   type OperationResult,
   operationResult,
   SuccessCode,
-  UserRole,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -33,6 +32,14 @@ import type {
 import type { RecordAttendanceDto } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
 import { ReservationService } from './reservation.service';
+
+const normalizeAttendeeName = (value: string) =>
+  value
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
 
 @Injectable()
 export class AttendanceService {
@@ -80,7 +87,13 @@ export class AttendanceService {
     }
 
     // Process items
-    const processedAttendees: any[] = [];
+    const processedAttendees: Array<{
+      attendeeType: AttendeeType;
+      memberId?: Types.ObjectId;
+      guestInfo?: { fullName: string; phoneNumber?: string; notes?: string };
+      checkInTime: Date;
+      status: AttendanceStatus;
+    }> = [];
 
     for (const item of dto.attendees) {
       const checkInTime = item.checkInTime
@@ -129,7 +142,8 @@ export class AttendanceService {
     } else {
       attendanceDoc.recordedBy = new Types.ObjectId(currentUser.id);
       attendanceDoc.recordedAt = new Date();
-      attendanceDoc.attendees = processedAttendees as any;
+      attendanceDoc.attendees =
+        processedAttendees as unknown as typeof attendanceDoc.attendees;
     }
 
     await attendanceDoc.save();
@@ -150,27 +164,41 @@ export class AttendanceService {
       attendeeCount: processedAttendees.length,
     } satisfies AttendanceRecordedEvent);
 
-    const attendance = await this.getAttendance(activityId);
+    const attendance = await this.getAttendance(
+      activityId,
+      activity,
+      attendanceDoc,
+    );
     return operationResult(attendance, SuccessCode.ATTENDANCE_RECORDED);
   }
 
   /**
    * Retrieve attendance record for an activity with populated member details
    */
-  async getAttendance(activityId: string): Promise<IAttendance> {
-    const activity = await this.requireActivity(activityId);
+  async getAttendance(
+    activityId: string,
+    existingActivity?: ActivityDocument,
+    existingAttendance?: AttendanceDocument,
+  ): Promise<IAttendance> {
+    const activity =
+      existingActivity ?? (await this.requireActivity(activityId));
     await activity.populate([
       { path: 'townId', select: 'name code' },
       { path: 'hostTownId', select: 'name code' },
     ]);
 
-    const attendanceDoc = await this.attendanceModel
-      .findOne({ activityId: activity._id })
-      .populate({
-        path: 'attendees.memberId',
-        select: 'fullName phoneNumber email role homeTownId avatarUrl',
-      })
-      .exec();
+    const attendanceDoc = existingAttendance
+      ? await existingAttendance.populate({
+          path: 'attendees.memberId',
+          select: 'fullName phoneNumber email role homeTownId avatarUrl',
+        })
+      : await this.attendanceModel
+          .findOne({ activityId: activity._id })
+          .populate({
+            path: 'attendees.memberId',
+            select: 'fullName phoneNumber email role homeTownId avatarUrl',
+          })
+          .exec();
 
     const mappedActivity = this.activityHelper.mapActivity(activity);
 
@@ -190,14 +218,7 @@ export class AttendanceService {
             ? {
                 attendeeType: AttendeeType.MEMBER,
                 memberId: reservation.memberId,
-                member: {
-                  id: reservation.memberId,
-                  fullName: reservation.fullName,
-                  phoneNumber: '',
-                  role: UserRole.MEMBER,
-                  homeTownId: '',
-                  avatarUrl: reservation.avatarUrl,
-                } as any,
+                member: reservation.member,
                 checkInTime: reservation.reservedAt,
                 status: AttendanceStatus.ABSENT,
               }
@@ -218,7 +239,17 @@ export class AttendanceService {
 
     const attendees: IAttendanceItem[] = (attendanceDoc.attendees || []).map(
       (item) => {
-        const rawMember = item.memberId as any;
+        const rawMember = item.memberId as unknown as
+          | {
+              _id?: Types.ObjectId;
+              fullName?: string;
+              phoneNumber?: string;
+              email?: string;
+              role?: string;
+              homeTownId?: Types.ObjectId;
+              avatarUrl?: string;
+            }
+          | undefined;
         const member =
           rawMember && typeof rawMember === 'object' && rawMember.fullName
             ? {
@@ -233,7 +264,7 @@ export class AttendanceService {
             : undefined;
 
         return {
-          id: (item as any)._id?.toString(),
+          id: (item as unknown as { _id?: Types.ObjectId })._id?.toString(),
           attendeeType: item.attendeeType,
           memberId: member ? member.id : item.memberId?.toString(),
           member,
@@ -260,24 +291,21 @@ export class AttendanceService {
       attendees.filter((item) => item.memberId).map((item) => item.memberId),
     );
     const recordedNames = new Set(
-      attendees
-        .filter((item) => item.guestInfo?.fullName)
-        .map((item) => item.guestInfo?.fullName?.trim().toLowerCase()),
+      attendees.map((item) =>
+        normalizeAttendeeName(
+          item.member?.fullName ?? item.guestInfo?.fullName ?? '',
+        ),
+      ),
     );
     for (const reservation of reservations) {
+      if (recordedNames.has(normalizeAttendeeName(reservation.fullName)))
+        continue;
       if (reservation.memberId) {
         if (recordedMemberIds.has(reservation.memberId)) continue;
         attendees.push({
           attendeeType: AttendeeType.MEMBER,
           memberId: reservation.memberId,
-          member: {
-            id: reservation.memberId,
-            fullName: reservation.fullName,
-            phoneNumber: '',
-            role: UserRole.MEMBER,
-            homeTownId: '',
-            avatarUrl: reservation.avatarUrl,
-          } as any,
+          member: reservation.member,
           checkInTime: reservation.reservedAt,
           status: AttendanceStatus.ABSENT,
         });
@@ -291,6 +319,7 @@ export class AttendanceService {
           status: AttendanceStatus.ABSENT,
         });
       }
+      recordedNames.add(normalizeAttendeeName(reservation.fullName));
     }
 
     const { members: membersPresent, guests: guestsPresent } =
@@ -304,13 +333,9 @@ export class AttendanceService {
       recordedAt: attendanceDoc.recordedAt
         ? attendanceDoc.recordedAt.toISOString()
         : '',
-      isLocked: Boolean(activity.isAttendanceLocked || attendanceDoc.isLocked),
-      lockedAt: (
-        activity.attendanceLockedAt || attendanceDoc.lockedAt
-      )?.toISOString(),
-      lockedBy: (
-        activity.attendanceLockedBy || attendanceDoc.lockedBy
-      )?.toString(),
+      isLocked: Boolean(activity.isAttendanceLocked),
+      lockedAt: activity.attendanceLockedAt?.toISOString(),
+      lockedBy: activity.attendanceLockedBy?.toString(),
       lockReason: attendanceDoc.lockReason,
       attendees,
       summary: {
@@ -331,6 +356,10 @@ export class AttendanceService {
   ): Promise<OperationResult<IActivity>> {
     const activity = await this.requireActivity(activityId);
 
+    if (activity.isAttendanceLocked) {
+      throw new BadRequestAppException(ErrorCode.ATTENDANCE_ALREADY_LOCKED);
+    }
+
     if (
       activity.status === ActivityStatus.CANCELLED ||
       activity.status === ActivityStatus.SCHEDULED
@@ -344,18 +373,6 @@ export class AttendanceService {
     activity.attendanceLockedBy = new Types.ObjectId(currentUser.id);
     activity.attendanceLockedByName = currentUser.fullName;
     await activity.save();
-
-    await this.attendanceModel.updateOne(
-      { activityId: activity._id },
-      {
-        $set: {
-          isLocked: true,
-          lockedAt: now,
-          lockedBy: new Types.ObjectId(currentUser.id),
-          lockReason: reason || 'Attendance finalized and locked',
-        },
-      },
-    );
 
     const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.ATTENDANCE_LOCKED, {
@@ -382,34 +399,26 @@ export class AttendanceService {
   ): Promise<OperationResult<IActivity>> {
     const activity = await this.requireActivity(activityId);
 
+    if (!activity.isAttendanceLocked) {
+      throw new BadRequestAppException(ErrorCode.ATTENDANCE_NOT_LOCKED);
+    }
+
     activity.isAttendanceLocked = false;
     activity.attendanceLockedAt = undefined;
     activity.attendanceLockedBy = undefined;
     activity.attendanceLockedByName = undefined;
 
     activity.changeHistory.push({
-      changeType: 'STATUS_CHANGED',
+      changeType: 'ATTENDANCE_LOCK_OVERRIDE',
       changedBy: new Types.ObjectId(currentUser.id),
       changedByName: currentUser.fullName,
       changedAt: new Date(),
       previousValues: { isAttendanceLocked: true },
       newValues: { isAttendanceLocked: false },
       reason: reason || 'Attendance unlocked by AP override',
-    } as any);
+    });
 
     await activity.save();
-
-    await this.attendanceModel.updateOne(
-      { activityId: activity._id },
-      {
-        $set: {
-          isLocked: false,
-          lockedAt: null,
-          lockedBy: null,
-          lockReason: reason || 'Unlocked by AP',
-        },
-      },
-    );
 
     const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.ATTENDANCE_UNLOCKED, {

@@ -97,6 +97,11 @@ export class ActivityCommandService {
       dto.includedTownIds,
       hostTownId,
     );
+    await this.assertNoOverlappingActivity(startDate, endDate, [
+      townId,
+      hostTownId,
+      ...includedTownIds,
+    ]);
 
     const newActivity = new this.activityModel({
       title: dto.title.trim(),
@@ -247,6 +252,32 @@ export class ActivityCommandService {
       );
     }
 
+    if (
+      diff.hasChanges &&
+      (diff.categories.has('date') ||
+        diff.categories.has('location') ||
+        diff.categories.has('participants'))
+    ) {
+      await this.assertNoOverlappingActivity(
+        activity.startDate,
+        activity.endDate,
+        [
+          activity.townId,
+          activity.hostTownId,
+          ...(activity.includedTownIds ?? []),
+        ],
+        activity._id,
+      );
+    }
+
+    if (!diff.hasChanges) {
+      const outcome = resolveUpdateOutcome(activity.status, previousStatus);
+      return operationResult(
+        await this.activityQuery.findById(id),
+        outcome.successCode,
+      );
+    }
+
     // Push to change history if any audited field changed
     if (diff.hasChanges) {
       const changeType = classifyActivityChangeType(
@@ -338,15 +369,37 @@ export class ActivityCommandService {
     rawIds: string[] | undefined,
     excludeTownId: Types.ObjectId | null | undefined,
   ): Promise<Types.ObjectId[]> {
+    if (!Array.isArray(rawIds)) return [];
+    const identifiers = [
+      ...new Set(rawIds.map((id) => id.trim()).filter(Boolean)),
+    ];
+    const towns = identifiers.length
+      ? await this.townModel
+          .find({
+            $or: identifiers.map((id) => QueryFilterUtil.townIdentifier(id)),
+          })
+          .select('_id code')
+          .lean()
+          .exec()
+      : [];
+    const byId = new Map(
+      towns.map((town: any) => [
+        town._id.toString(),
+        town._id as Types.ObjectId,
+      ]),
+    );
+    const byCode = new Map(
+      towns.map((town: any) => [
+        String(town.code).toUpperCase(),
+        town._id as Types.ObjectId,
+      ]),
+    );
     const resolvedIds: Types.ObjectId[] = [];
-    if (!Array.isArray(rawIds)) return resolvedIds;
-    for (const rawId of rawIds) {
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(rawId),
-        { required: false },
-      );
-      const resolved = town?._id as Types.ObjectId | undefined;
+    for (const rawId of identifiers) {
+      const resolved =
+        Types.ObjectId.isValid(rawId) && rawId.length === 24
+          ? byId.get(rawId)
+          : byCode.get(rawId.toUpperCase());
       if (
         resolved &&
         !(excludeTownId && resolved.equals(excludeTownId)) &&
@@ -356,6 +409,35 @@ export class ActivityCommandService {
       }
     }
     return resolvedIds;
+  }
+
+  private async assertNoOverlappingActivity(
+    startDate: Date,
+    endDate: Date,
+    townIds: Types.ObjectId[],
+    excludeId?: Types.ObjectId,
+  ): Promise<void> {
+    const uniqueTownIds = [
+      ...new Map(
+        townIds.filter(Boolean).map((id) => [id.toString(), id]),
+      ).values(),
+    ];
+    const overlap = await this.activityModel
+      .exists({
+        isDeleted: false,
+        status: { $ne: ActivityStatus.CANCELLED },
+        startDate: { $lt: endDate },
+        endDate: { $gt: startDate },
+        ...(excludeId ? { _id: { $ne: excludeId } } : {}),
+        $or: [
+          { townId: { $in: uniqueTownIds } },
+          { hostTownId: { $in: uniqueTownIds } },
+          { includedTownIds: { $in: uniqueTownIds } },
+        ],
+      })
+      .exec();
+    if (overlap)
+      throw new BadRequestAppException(ErrorCode.ACTIVITY_OVERLAPPING);
   }
 
   private activityEventTownIds(activity: ActivityDocument): {

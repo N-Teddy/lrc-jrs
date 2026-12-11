@@ -1,4 +1,5 @@
 import type { ActivityType } from '../constants/activity.constant.js';
+import type { IAttendanceMemberSummary } from './attendance.interface.js';
 
 export interface IReservationPublicMember {
   id: string;
@@ -13,6 +14,7 @@ export interface IReservation {
   fullName: string;
   avatarUrl?: string;
   townName?: string;
+  member?: IAttendanceMemberSummary;
   reservedAt: string;
 }
 

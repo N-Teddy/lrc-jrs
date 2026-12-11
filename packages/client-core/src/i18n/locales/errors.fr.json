@@ -60,5 +60,12 @@
   "ERR_INTAKE_ALREADY_REVIEWED": "Cette demande d'inscription a déjà été examinée.",
   "ERR_INTAKE_INVALID_STATUS": "Cette demande d'inscription ne peut pas être examinée.",
   "ERR_INTAKE_TARGET_TOWN_REQUIRED": "Une ville cible est requise pour ce lien d'inscription.",
-  "ERR_INTAKE_EXPIRATION_INVALID": "La date d'expiration du lien est invalide."
+  "ERR_INTAKE_EXPIRATION_INVALID": "La date d'expiration du lien est invalide.",
+  "ERR_RESERVATION_LINK_NOT_FOUND": "Ce lien de réservation est introuvable.",
+  "ERR_RESERVATION_LINK_EXPIRED": "Ce lien de réservation a expiré.",
+  "ERR_RESERVATION_ACTIVITY_ENDED": "Les réservations sont closes car cette activité est terminée.",
+  "ERR_RESERVATION_LIMIT_REACHED": "Cette activité a atteint sa limite de réservations.",
+  "ERR_ACTIVITY_NOT_COMPLETED": "Les rapports ne peuvent être déposés qu'après la fin de l'activité.",
+  "ERR_ATTENDANCE_ALREADY_LOCKED": "Les présences sont déjà verrouillées.",
+  "ERR_ATTENDANCE_NOT_LOCKED": "Les présences ne sont pas verrouillées."
 }

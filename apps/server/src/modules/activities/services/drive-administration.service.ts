@@ -13,11 +13,7 @@ import { Activity, type ActivityDocument } from '../../../database/schemas';
 import { DriveFileService } from '../../media/providers/google-drive/drive-file.service';
 import { DriveFolderService } from '../../media/providers/google-drive/drive-folder.service';
 import { AppEvent } from '../../notifications/events/app.events';
-import type {
-  DriveFileDeletedEvent,
-  DriveFileUploadedEvent,
-  ReportDeletedEvent,
-} from '../../notifications/events/report.events';
+import type { ReportDeletedEvent } from '../../notifications/events/report.events';
 
 @Injectable()
 export class DriveAdministrationService {
@@ -51,6 +47,7 @@ export class DriveAdministrationService {
       .lean()
       .exec();
     const metadata = new Map<string, Record<string, unknown>>();
+    const reportByFileId = new Map<string, Record<string, unknown>>();
 
     for (const activity of activities as any[]) {
       const reports = activity.reports?.length
@@ -60,6 +57,7 @@ export class DriveAdministrationService {
           : [];
       for (const report of reports) {
         if (!report.fileId) continue;
+        reportByFileId.set(report.fileId, report);
         metadata.set(report.fileId, {
           activityId: activity._id.toString(),
           activityTitle: activity.title,
@@ -75,17 +73,10 @@ export class DriveAdministrationService {
       ...file,
       ...metadata.get(file.fileId),
     }));
+    const driveFileIds = new Set(driveFiles.map((file) => file.fileId));
     for (const [fileId, details] of metadata) {
-      if (result.some((file) => file.fileId === fileId)) continue;
-      const activity = (activities as any[]).find((item) =>
-        [...(item.reports ?? []), ...(item.report ? [item.report] : [])].some(
-          (report) => report.fileId === fileId,
-        ),
-      );
-      const report = [
-        ...(activity?.reports ?? []),
-        ...(activity?.report ? [activity.report] : []),
-      ].find((item) => item.fileId === fileId);
+      if (driveFileIds.has(fileId)) continue;
+      const report = reportByFileId.get(fileId);
       if (report) result.push({ ...report, ...details });
     }
     return result;
@@ -118,16 +109,6 @@ export class DriveAdministrationService {
         summary: summary?.trim(),
       });
     }
-    if (uploaded[0] && user.homeTownId) {
-      this.events.emit(AppEvent.DRIVE_FILE_UPLOADED, {
-        activityId: uploaded[0].fileId,
-        activityTitle: 'Vault',
-        townId: user.homeTownId,
-        fileName: uploaded[0].filename,
-        actorId: user.id,
-        actorName: user.fullName,
-      } satisfies DriveFileUploadedEvent);
-    }
     return operationResult(uploaded, SuccessCode.DRIVE_FILE_UPLOADED);
   }
 
@@ -145,27 +126,14 @@ export class DriveAdministrationService {
       await activity.save();
     }
     await this.driveFiles.deleteFile(fileId);
-    const townId = activity?.townId?.toString() || user.homeTownId;
-    if (townId) {
-      this.events.emit(
-        activity ? AppEvent.REPORT_DELETED : AppEvent.DRIVE_FILE_DELETED,
-        activity
-          ? ({
-              activityId: activity._id.toString(),
-              activityTitle: activity.title,
-              townId,
-              actorId: user.id,
-              actorName: user.fullName,
-            } satisfies ReportDeletedEvent)
-          : ({
-              activityId: fileId,
-              activityTitle: 'Vault',
-              townId,
-              fileName: fileId,
-              actorId: user.id,
-              actorName: user.fullName,
-            } satisfies DriveFileDeletedEvent),
-      );
+    if (activity) {
+      this.events.emit(AppEvent.REPORT_DELETED, {
+        activityId: activity._id.toString(),
+        activityTitle: activity.title,
+        townId: activity.townId.toString(),
+        actorId: user.id,
+        actorName: user.fullName,
+      } satisfies ReportDeletedEvent);
     }
     return operationResult(
       { success: true, fileId },
@@ -191,19 +159,8 @@ export class DriveAdministrationService {
     );
   }
 
-  async deleteFolder(folderId: string, user?: IAuthUser) {
+  async deleteFolder(folderId: string, _user?: IAuthUser) {
     const result = await this.driveFolders.deleteFolder(folderId);
-    const townId = user?.homeTownId?.toString();
-    if (user && townId) {
-      this.events.emit(AppEvent.DRIVE_FILE_DELETED, {
-        activityId: folderId,
-        activityTitle: 'Vault',
-        townId,
-        fileName: folderId,
-        actorId: user.id,
-        actorName: user.fullName,
-      } satisfies DriveFileDeletedEvent);
-    }
     return operationResult(result, SuccessCode.DRIVE_FOLDER_DELETED);
   }
 }

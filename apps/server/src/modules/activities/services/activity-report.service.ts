@@ -7,7 +7,7 @@ import {
   operationResult,
   SuccessCode,
 } from '@jrs/shared';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
@@ -24,6 +24,7 @@ import { ActivityHelper } from '../helpers/activity.helper';
 
 @Injectable()
 export class ActivityReportService {
+  private readonly logger = new Logger(ActivityReportService.name);
   constructor(
     @InjectModel(Activity.name)
     private readonly activityModel: Model<ActivityDocument>,
@@ -62,7 +63,7 @@ export class ActivityReportService {
       ActivityStatus.COMPLETED;
 
     if (!isCompleted || !isPastActivity) {
-      throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
+      throw new BadRequestAppException(ErrorCode.ACTIVITY_NOT_COMPLETED);
     }
 
     if (
@@ -89,32 +90,47 @@ export class ActivityReportService {
       activity.reports.push(activity.report as any);
     }
 
-    const sanitizedTitle = activity.title.replace(/[^a-zA-Z0-9_-]/g, '_');
-    for (const file of validFiles) {
-      const uploadResult = await this.driveFileService.uploadFile({
-        filename: `Report_${sanitizedTitle}_${Date.now()}_${file.originalname}`,
-        mimeType: file.mimetype,
-        content: file.buffer,
-        folderId: folderId?.trim() || undefined,
-      });
-
-      const reportItem = {
-        fileId: uploadResult.fileId,
-        filename: file.originalname,
-        webViewLink: uploadResult.webViewLink,
-        uploadedBy: new Types.ObjectId(currentUser.id),
-        uploadedByName: currentUser.fullName,
-        uploadedAt: new Date(),
-        summary: summary?.trim(),
-        folderId: folderId?.trim() || undefined,
-        fileSize: file.size,
-      };
-
-      activity.reports.push(reportItem as any);
-      activity.report = reportItem as any;
+    const uploadedFileIds: string[] = [];
+    try {
+      const sanitizedTitle = activity.title.replace(/[^a-zA-Z0-9_-]/g, '_');
+      for (const file of validFiles) {
+        const uploadResult = await this.driveFileService.uploadFile({
+          filename: `Report_${sanitizedTitle}_${Date.now()}_${file.originalname}`,
+          mimeType: file.mimetype,
+          content: file.buffer,
+          folderId: folderId?.trim() || undefined,
+        });
+        uploadedFileIds.push(uploadResult.fileId);
+        const reportItem = {
+          fileId: uploadResult.fileId,
+          filename: file.originalname,
+          webViewLink: uploadResult.webViewLink,
+          uploadedBy: new Types.ObjectId(currentUser.id),
+          uploadedByName: currentUser.fullName,
+          uploadedAt: new Date(),
+          summary: summary?.trim(),
+          folderId: folderId?.trim() || undefined,
+          fileSize: file.size,
+        };
+        activity.reports.push(reportItem as any);
+        activity.report = reportItem as any;
+      }
+      await activity.save();
+    } catch (error) {
+      await Promise.all(
+        uploadedFileIds.map(async (fileId) => {
+          try {
+            await this.driveFileService.deleteFile(fileId);
+          } catch (cleanupError) {
+            this.logger.error(
+              `Failed to clean up orphan report ${fileId}`,
+              cleanupError,
+            );
+          }
+        }),
+      );
+      throw error;
     }
-
-    await activity.save();
 
     const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.REPORT_UPLOADED, {
@@ -149,9 +165,9 @@ export class ActivityReportService {
       },
     );
 
+    const filesToDelete: string[] = [];
     if (fileId) {
-      // Delete specific file from Google Drive
-      await this.driveFileService.deleteFile(fileId);
+      filesToDelete.push(fileId);
 
       // Remove from reports array
       activity.reports = (activity.reports || []).filter(
@@ -169,16 +185,29 @@ export class ActivityReportService {
       // Bulk delete all reports for this activity
       if (activity.reports?.length) {
         for (const rep of activity.reports) {
-          if (rep.fileId) await this.driveFileService.deleteFile(rep.fileId);
+          if (rep.fileId) filesToDelete.push(rep.fileId);
         }
       } else if (activity.report?.fileId) {
-        await this.driveFileService.deleteFile(activity.report.fileId);
+        filesToDelete.push(activity.report.fileId);
       }
       activity.reports = [];
       activity.report = undefined;
     }
 
     await activity.save();
+
+    await Promise.all(
+      filesToDelete.map(async (driveFileId) => {
+        try {
+          await this.driveFileService.deleteFile(driveFileId);
+        } catch (error) {
+          this.logger.error(
+            `Report ${driveFileId} was removed from activity metadata but could not be deleted from Drive`,
+            error,
+          );
+        }
+      }),
+    );
 
     const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.REPORT_DELETED, {
