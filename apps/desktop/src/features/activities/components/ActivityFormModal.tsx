@@ -39,6 +39,7 @@ interface ActivityFormModalProps {
     startDate: string;
     endDate?: string;
     townId: string;
+    hostTownId?: string;
     includedTownIds?: string[];
     notes?: string;
     status?: ActivityStatus;
@@ -203,6 +204,7 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
         title: title.trim(),
         activityType,
         townId,
+        ...(!isEditing ? { hostTownId: townId } : {}),
         includedTownIds: includedTownIds.filter((id) => id !== townId),
         startDate: startIso,
         endDate: endIso,
