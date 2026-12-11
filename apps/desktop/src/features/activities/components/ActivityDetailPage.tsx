@@ -47,6 +47,7 @@ import { ActivityDetailTabsBar } from './activity-detail/ActivityDetailTabsBar';
 import { ActivityHeroBanner } from './activity-detail/ActivityHeroBanner';
 import { ActivityOverviewTab } from './activity-detail/ActivityOverviewTab';
 import { ActivityReportsTab } from './activity-detail/ActivityReportsTab';
+import { ActivityReservationsTab } from './activity-detail/ActivityReservationsTab';
 import { DeleteReportDialog } from './activity-detail/DeleteReportDialog';
 import { CancelActivityModal } from './CancelActivityModal';
 import { DriveFilePreviewModal } from './DriveFilePreviewModal';
@@ -109,6 +110,16 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   const activitySupportsReservations =
     reservationSettings.data?.activityTypes.includes(activity.activityType) ??
     false;
+  const reservationLink = reservationLinksQuery.data?.find(
+    (link) => link.isActive && new Date(link.expiresAt).getTime() > Date.now(),
+  );
+  const canShowReservationsTab = Boolean(
+    canManageReservations &&
+      activitySupportsReservations &&
+      reservationLink &&
+      activity.status !== ActivityStatus.CANCELLED &&
+      new Date(activity.endDate).getTime() > Date.now(),
+  );
 
   const [activeTabState, setActiveTab] =
     useState<ActivityDetailTab>(initialTab);
@@ -188,6 +199,8 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   const activeTab =
     (!isDayOfActivityOrLater &&
       activeTabState === ActivityDetailTab.Attendance) ||
+    (activeTabState === ActivityDetailTab.Reservations &&
+      !canShowReservationsTab) ||
     (activeTabState === ActivityDetailTab.History && history.length === 0) ||
     (activeTabState === ActivityDetailTab.Report && !canShowReportTab)
       ? ActivityDetailTab.Overview
@@ -490,6 +503,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
         onTabChange={setActiveTab}
         isDayOfActivityOrLater={isDayOfActivityOrLater}
         canShowReportTab={canShowReportTab}
+        canShowReservationsTab={canShowReservationsTab}
         reportsCount={reports.length}
         totalPresent={summary.totalPresent}
         historyCount={history.length}
@@ -525,6 +539,15 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           embedded={true}
         />
       )}
+
+      {canShowReservationsTab &&
+        activeTab === ActivityDetailTab.Reservations &&
+        reservationLink && (
+          <ActivityReservationsTab
+            activityId={activity.id}
+            token={reservationLink.token}
+          />
+        )}
 
       {/* TAB 3: ACTIVITY REPORTS (STRICTLY IF COMPLETED & PAST) */}
       {canShowReportUi && activeTab === ActivityDetailTab.Report && (

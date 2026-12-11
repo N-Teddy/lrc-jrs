@@ -4,6 +4,7 @@ import {
   HardDrives,
   Info,
   UserCheck,
+  UsersThree,
 } from '@phosphor-icons/react';
 import type React from 'react';
 import {
@@ -20,6 +21,7 @@ interface ActivityDetailTabsBarProps {
   reportsCount: number;
   totalPresent: number;
   historyCount: number;
+  canShowReservationsTab: boolean;
 }
 
 export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
@@ -30,6 +32,7 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
   reportsCount,
   totalPresent,
   historyCount,
+  canShowReservationsTab,
 }) => {
   const { t } = useTranslation();
 
@@ -52,6 +55,18 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
               defaultValue: `Attendance (${totalPresent})`,
             }),
             icon: UserCheck,
+            iconSize: 15,
+            activeIconWeight: 'bold' as const,
+            inactiveIconWeight: 'bold' as const,
+          },
+        ]
+      : []),
+    ...(canShowReservationsTab
+      ? [
+          {
+            id: ActivityDetailTab.Reservations,
+            label: t('activities:detail.tabs.reservations', 'Reservations'),
+            icon: UsersThree,
             iconSize: 15,
             activeIconWeight: 'bold' as const,
             inactiveIconWeight: 'bold' as const,

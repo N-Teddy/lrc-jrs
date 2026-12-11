@@ -936,6 +936,7 @@
       "manageReportsCount": "Gérer les rapports ({{count}})",
       "uploadReport": "Téléverser un rapport",
       "tabs": {
+        "reservations": "R\u00e9servations",
         "overview": "Aperçu",
         "preparation": "Directives & Rappels",
         "preparationCount": "Directives & Rappels ({{completed}}/{{total}})",
@@ -1028,6 +1029,29 @@
       "cancelledNoticeTitle": "Activité annulée",
       "confirmCancelAction": "Annuler l'activité",
       "confirmCancelText": "Êtes-vous sûr de vouloir annuler cette activité ? Vous pouvez annuler cette action et restaurer l'activité à tout moment."
+    },
+    "reservations": {
+      "title": "R\u00e9servations de l'activit\u00e9",
+      "hint": "Partagez le lien de votre ville. Toutes les villes utilisent la m\u00eame liste.",
+      "copyTownLink": "Copier le lien de {{town}}",
+      "createTownLink": "Cr\u00e9er le lien de {{town}}",
+      "rosterTitle": "Personnes inscrites",
+      "rosterHint": "Noms et photos de profil des personnes inscrites \u00e0 cette activit\u00e9.",
+      "loading": "Chargement des r\u00e9servations…",
+      "unavailable": "Le lien de r\u00e9servation est indisponible ou a expir\u00e9.",
+      "emptyTitle": "Aucune r\u00e9servation pour le moment",
+      "emptyHint": "Les personnes inscrites via le lien de l'activit\u00e9 appara\u00eetront ici.",
+      "addTitle": "Inscrire une personne",
+      "addHint": "Recherchez un membre ou saisissez le nom d'un invit\u00e9.",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Saisissez au moins deux lettres pour rechercher…",
+      "memberMatches": "Membres correspondants",
+      "searching": "Recherche…",
+      "noMatches": "Aucun membre correspondant. Le nom saisi sera inscrit comme invit\u00e9.",
+      "memberSelected": "Membre s\u00e9lectionn\u00e9 : {{name}}",
+      "saveFailed": "Impossible d'enregistrer la r\u00e9servation. R\u00e9essayez.",
+      "saving": "Enregistrement…",
+      "save": "Enregistrer la r\u00e9servation"
     },
     "reminders": {
       "title": "Directives & Rappels d'Activité",

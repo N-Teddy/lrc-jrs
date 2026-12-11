@@ -37,6 +37,10 @@ export const queryKeys = {
     settings: ['reservations', 'settings'] as const,
     links: (activityId: string) =>
       ['reservations', 'links', activityId] as const,
+    roster: (activityId: string) =>
+      ['reservations', 'roster', activityId] as const,
+    memberSearch: (activityId: string, query: string) =>
+      ['reservations', 'member-search', activityId, query] as const,
   },
   notifications: {
     all: ['notifications'] as const,
