@@ -1673,6 +1673,10 @@
       "activeHub": "Active Hub",
       "active": "Active",
       "enrollmentDesc": "Formally registered into the Cameroon Youth Community roll under active coordination and administrative supervision."
+    },
+    "gender": {
+      "male": "Male",
+      "female": "Female"
     }
   },
   "access": {

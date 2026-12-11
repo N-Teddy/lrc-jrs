@@ -1673,6 +1673,10 @@
       "activeHub": "Hub actif",
       "active": "Actif",
       "enrollmentDesc": "Formellement inscrit au registre de la Communauté de Jeunesse du Cameroun sous coordination et supervision administrative actives."
+    },
+    "gender": {
+      "male": "Homme",
+      "female": "Femme"
     }
   },
   "access": {
