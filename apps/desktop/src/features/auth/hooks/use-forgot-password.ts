@@ -1,4 +1,4 @@
-import { useForgotPasswordMutation } from '@jrs/client-core';
+import { useForgotPasswordMutation, useTranslation } from '@jrs/client-core';
 import type React from 'react';
 import { useState } from 'react';
 import { extractAuthErrorMessage } from '../utils/auth-error.utils';
@@ -21,6 +21,7 @@ export function useForgotPassword({
   initialIdentifier = '',
   onCodeSent,
 }: UseForgotPasswordOptions) {
+  const { t } = useTranslation();
   const [identifier, setIdentifier] = useState(initialIdentifier);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -42,14 +43,20 @@ export function useForgotPassword({
 
     if (!cleanId) {
       setErrorMessage(
-        'Please enter your registered phone number or email address.',
+        t(
+          'auth:errors.forgotEmpty',
+          'Please enter your registered phone number or email address.',
+        ),
       );
       return;
     }
 
     if (!isValidIdentifier(cleanId)) {
       setErrorMessage(
-        'Please enter a valid phone number (e.g. 693087159) or email address.',
+        t(
+          'auth:errors.forgotInvalid',
+          'Please enter a valid phone number (e.g. 693087159) or email address.',
+        ),
       );
       return;
     }
@@ -68,7 +75,10 @@ export function useForgotPassword({
     } catch (err: unknown) {
       const message = extractAuthErrorMessage(
         err,
-        'Unable to request reset code. Please try again.',
+        t(
+          'auth:errors.forgotRequestFailed',
+          'Unable to request reset code. Please try again.',
+        ),
       );
       setErrorMessage(message);
     }

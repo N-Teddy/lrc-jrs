@@ -131,7 +131,13 @@
       "viewUpdates": "View updates",
       "resetHint": "Restore appearance, notifications, startup page, and zoom defaults.",
       "restore": "Restore defaults"
-    }
+    },
+    "navigation": "Navigation",
+    "openPage": "Open page",
+    "searching": "Searching...",
+    "retry": "Retry",
+    "developmentMode": "Development Mode",
+    "loadingDashboard": "Loading dashboard"
   },
   "auth": {
     "login": {
@@ -271,7 +277,27 @@
       }
     },
     "supportWhatsapp": "WhatsApp: +237 690-00-11-22",
-    "desktopEdition": "Desktop Edition"
+    "desktopEdition": "Desktop Edition",
+    "errors": {
+      "generic": "An unexpected error occurred. Please try again.",
+      "invalidCredentials": "Invalid identifier or password. Please verify your credentials.",
+      "tempPasswordExpired": "Your temporary password has expired. Please use Forgot Password or request a new invitation.",
+      "loginUnavailable": "Unable to connect to the authentication server. Please check your network.",
+      "enterAllDigits": "Please enter all 6 digits of your verification code.",
+      "codeExpiredRequestNew": "This verification code has expired. Please request a new code below.",
+      "maxAttemptsReached": "Maximum verification attempts reached. For security, please request a fresh code.",
+      "incorrectCode": "Incorrect verification code. Please check and try again.",
+      "attemptsRemaining_one": "{{count}} attempt remaining",
+      "attemptsRemaining_other": "{{count}} attempts remaining",
+      "resendFailed": "Failed to resend code. Please try again shortly.",
+      "resendSuccess": "A new 6-digit verification code has been dispatched.",
+      "forgotEmpty": "Please enter your registered phone number or email address.",
+      "forgotInvalid": "Please enter a valid phone number (e.g. 693087159) or email address.",
+      "forgotRequestFailed": "Unable to request reset code. Please try again.",
+      "resetFailed": "Failed to reset password. The reset session may have expired.",
+      "changeFailed": "Could not change password. Please check your current password.",
+      "setupFailed": "Could not complete setup. Please check password criteria."
+    }
   },
   "towns": {
     "town": "Town",
@@ -1745,7 +1771,9 @@
       "searchCandidates": "Search eligible members by name or phone...",
       "appAccessBadge": "App Access",
       "selectedCandidate": "Selected Candidate",
-      "transferLeadership": "Transfer Leadership"
+      "transferLeadership": "Transfer Leadership",
+      "selectTownRequired": "Please select a town hub.",
+      "selectNewPcRequired": "Please select a member to promote to Program Coordinator (PC)."
     },
     "permissions": {
       "title": "Role & Hierarchy Governance",
@@ -1990,7 +2018,9 @@
     "sortNewest": "Newest First",
     "sortOldest": "Oldest First",
     "sortName": "Name (A-Z)",
-    "sortLargest": "Largest First"
+    "sortLargest": "Largest First",
+    "selectFilesToUpload": "Please select at least one file to upload.",
+    "folderNameEmpty": "Folder name cannot be empty."
   },
   "crash": {
     "badge": "Application Error",

@@ -82,7 +82,10 @@ export function useLogin({ onRequiresPasswordChange }: UseLoginOptions) {
       } else if (isAuthTempExpiredError(err)) {
         setIsTempExpired(true);
         setErrorMessage(
-          'Your temporary password has expired. Please use Forgot Password or request a new invitation.',
+          t(
+            'auth:errors.tempPasswordExpired',
+            'Your temporary password has expired. Please use Forgot Password or request a new invitation.',
+          ),
         );
       } else {
         const errorObj = err as {
@@ -97,13 +100,19 @@ export function useLogin({ onRequiresPasswordChange }: UseLoginOptions) {
 
         if (status === 401) {
           setErrorMessage(
-            'Invalid identifier or password. Please verify your credentials.',
+            t(
+              'auth:errors.invalidCredentials',
+              'Invalid identifier or password. Please verify your credentials.',
+            ),
           );
         } else {
           setErrorMessage(
             extractAuthErrorMessage(
               err,
-              'Unable to connect to the authentication server. Please check your network.',
+              t(
+                'auth:errors.loginUnavailable',
+                'Unable to connect to the authentication server. Please check your network.',
+              ),
             ),
           );
         }

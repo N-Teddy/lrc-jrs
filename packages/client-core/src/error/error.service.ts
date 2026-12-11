@@ -242,16 +242,20 @@ export class ErrorService {
       ErrorService.extractErrorInfo(error);
 
     let localizedMessage = options?.customMessage;
+    let hasErrorCodeTranslation = false;
 
     if (!localizedMessage) {
       if (errorCode) {
         // Look up translation in errors namespace
-        const translation = i18n.t(`errors:${errorCode}`, {
-          defaultValue: message,
-          ...(details || {}),
-        });
-        localizedMessage =
-          translation !== `errors:${errorCode}` ? translation : message;
+        const key = `errors:${errorCode}`;
+        if (i18n.exists(key)) {
+          localizedMessage = i18n.t(key, {
+            ...(details || {}),
+          });
+          hasErrorCodeTranslation = true;
+        } else {
+          localizedMessage = message;
+        }
       }
 
       // Safeguard: Never display raw technical error messages in the user toast
@@ -271,8 +275,9 @@ export class ErrorService {
           defaultValue: 'A server error occurred. Please try again later.',
         });
       } else if (
-        ErrorService.isTechnicalOrValidationJargon(localizedMessage) ||
-        statusCode === 400
+        !hasErrorCodeTranslation &&
+        (ErrorService.isTechnicalOrValidationJargon(localizedMessage) ||
+          statusCode === 400)
       ) {
         const lower = (localizedMessage || '').toLowerCase();
         if (lower.includes('attendance')) {

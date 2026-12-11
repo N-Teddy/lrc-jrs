@@ -103,14 +103,8 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
 
     try {
       await deactivateLinkMutation.mutateAsync(linkId);
-    } catch (err: any) {
-      alert(
-        err?.message ||
-          t(
-            'members:intakeLinks.deactivateError',
-            'Failed to deactivate link.',
-          ),
-      );
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 

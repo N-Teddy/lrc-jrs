@@ -1,5 +1,6 @@
 import {
   useForgotPasswordMutation,
+  useTranslation,
   useVerifyResetCodeMutation,
 } from '@jrs/client-core';
 import type React from 'react';
@@ -21,6 +22,7 @@ export function useVerifyOtp({
   initialCode,
   onCodeVerified,
 }: UseVerifyOtpOptions) {
+  const { t } = useTranslation();
   const [digits, setDigits] = useState<string[]>(() => {
     if (initialCode && /^\d+$/.test(initialCode)) {
       const arr = initialCode.slice(0, 6).split('');
@@ -114,12 +116,20 @@ export function useVerifyOtp({
     const fullCode = digits.join('');
 
     if (fullCode.length < 6) {
-      setErrorMessage('Please enter all 6 digits of your verification code.');
+      setErrorMessage(
+        t(
+          'auth:errors.enterAllDigits',
+          'Please enter all 6 digits of your verification code.',
+        ),
+      );
       return;
     }
     if (isTimerExpired) {
       setErrorMessage(
-        'This verification code has expired. Please request a new code below.',
+        t(
+          'auth:errors.codeExpiredRequestNew',
+          'This verification code has expired. Please request a new code below.',
+        ),
       );
       return;
     }
@@ -145,15 +155,21 @@ export function useVerifyOtp({
       if (remaining <= 0) {
         setIsLockedOut(true);
         setErrorMessage(
-          'Maximum verification attempts reached. For security, please request a fresh code.',
+          t(
+            'auth:errors.maxAttemptsReached',
+            'Maximum verification attempts reached. For security, please request a fresh code.',
+          ),
         );
       } else {
         const serverMsg = extractAuthErrorMessage(
           err,
-          'Incorrect verification code. Please check and try again.',
+          t(
+            'auth:errors.incorrectCode',
+            'Incorrect verification code. Please check and try again.',
+          ),
         );
         setErrorMessage(
-          `${serverMsg} (${remaining} attempt${remaining === 1 ? '' : 's'} remaining)`,
+          `${serverMsg} (${t('auth:errors.attemptsRemaining', { count: remaining })})`,
         );
       }
     }
@@ -171,10 +187,20 @@ export function useVerifyOtp({
       resetTimer(10 * 60);
       setAttemptsRemaining(5);
       setIsLockedOut(false);
-      setResendNotice('A new 6-digit verification code has been dispatched.');
+      setResendNotice(
+        t(
+          'auth:errors.resendSuccess',
+          'A new 6-digit verification code has been dispatched.',
+        ),
+      );
       inputRefs.current[0]?.focus();
     } catch (_err) {
-      setErrorMessage('Failed to resend code. Please try again shortly.');
+      setErrorMessage(
+        t(
+          'auth:errors.resendFailed',
+          'Failed to resend code. Please try again shortly.',
+        ),
+      );
     }
   };
 

@@ -160,12 +160,17 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTownId) {
-      toast.error('Please select a town hub.');
+      toast.error(
+        t('access:modals.selectTownRequired', 'Please select a town hub.'),
+      );
       return;
     }
     if (!newPcId) {
       toast.error(
-        'Please select a member to promote to Program Coordinator (PC).',
+        t(
+          'access:modals.selectNewPcRequired',
+          'Please select a member to promote to Program Coordinator (PC).',
+        ),
       );
       return;
     }

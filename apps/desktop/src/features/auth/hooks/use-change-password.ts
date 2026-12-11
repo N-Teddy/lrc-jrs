@@ -1,4 +1,4 @@
-import { useChangePasswordMutation } from '@jrs/client-core';
+import { useChangePasswordMutation, useTranslation } from '@jrs/client-core';
 import type React from 'react';
 import { useState } from 'react';
 import { extractAuthErrorMessage } from '../utils/auth-error.utils';
@@ -16,6 +16,7 @@ export function useChangePassword({
   onClose,
   onSuccess,
 }: UseChangePasswordOptions) {
+  const { t } = useTranslation();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -93,7 +94,10 @@ export function useChangePassword({
       setErrorMessage(
         extractAuthErrorMessage(
           err,
-          'Could not change password. Please check your current password.',
+          t(
+            'auth:errors.changeFailed',
+            'Could not change password. Please check your current password.',
+          ),
         ),
       );
     }

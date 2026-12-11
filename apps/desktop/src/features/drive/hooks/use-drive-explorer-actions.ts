@@ -5,6 +5,7 @@ import {
   useDeleteDriveFileMutation,
   useDeleteDriveFolderMutation,
   useRenameDriveFolderMutation,
+  useTranslation,
   useUploadStandaloneDriveFilesMutation,
 } from '@jrs/client-core';
 import { openUrl } from '@tauri-apps/plugin-opener';
@@ -14,6 +15,7 @@ import type { IDriveFilePreview } from '../../activities/components/DriveFilePre
 import type { DriveExplorerData } from './use-drive-explorer-data';
 
 export function useDriveExplorerActions(data: DriveExplorerData) {
+  const { t } = useTranslation();
   const {
     selectedFolderId,
     setSelectedFolderId,
@@ -140,7 +142,12 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
   const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (uploadFiles.length === 0) {
-      toast.error('Please select at least one file to upload.');
+      toast.error(
+        t(
+          'drive:selectFilesToUpload',
+          'Please select at least one file to upload.',
+        ),
+      );
       return;
     }
 
@@ -174,7 +181,7 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
     e.preventDefault();
     const name = folderNameInput.trim();
     if (!name) {
-      toast.error('Folder name cannot be empty.');
+      toast.error(t('drive:folderNameEmpty', 'Folder name cannot be empty.'));
       return;
     }
 
@@ -217,12 +224,8 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
         setSelectedFolderId('ALL');
       }
       setDeleteFolderTarget(null);
-    } catch (err: any) {
-      alert(
-        err?.response?.data?.message ||
-          err?.message ||
-          'Failed to delete folder.',
-      );
+    } catch {
+      // HttpService displays the localized API error.
     } finally {
       setIsDeletingFolder(false);
     }
@@ -235,12 +238,8 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
     try {
       await deleteFileMutation.mutateAsync(deleteFileTarget.fileId);
       setDeleteFileTarget(null);
-    } catch (err: any) {
-      alert(
-        err?.response?.data?.message ||
-          err?.message ||
-          'Failed to delete file.',
-      );
+    } catch {
+      // HttpService displays the localized API error.
     } finally {
       setIsDeletingFile(false);
     }
