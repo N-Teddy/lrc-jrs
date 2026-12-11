@@ -55,6 +55,10 @@ type PopulatedReservationEntry = {
   normalizedName?: string;
   reservedAt?: Date;
 };
+type ReservationMemberSearchRecord = Pick<User, 'fullName' | 'avatarUrl'> & {
+  _id: Types.ObjectId;
+  homeTownId?: { name?: string };
+};
 
 @Injectable()
 export class ReservationService {
@@ -247,11 +251,7 @@ export class ReservationService {
       .limit(10)
       .populate('homeTownId', 'name')
       .lean()
-      .exec()) as unknown as Array<
-      Pick<User, '_id' | 'fullName' | 'avatarUrl' | 'homeTownId'> & {
-        homeTownId?: { name?: string };
-      }
-    >;
+      .exec()) as unknown as ReservationMemberSearchRecord[];
     return members.map((member) => ({
       id: String(member._id),
       fullName: member.fullName,
@@ -406,11 +406,15 @@ export class ReservationService {
     } | null;
     return (doc?.reservations ?? []).map((entry, index) => {
       const member =
-        entry.memberId && '_id' in entry.memberId ? entry.memberId : undefined;
+        entry.memberId && !(entry.memberId instanceof Types.ObjectId)
+          ? entry.memberId
+          : undefined;
       const town =
-        entry.townId && 'name' in entry.townId ? entry.townId : undefined;
+        entry.townId && !(entry.townId instanceof Types.ObjectId)
+          ? entry.townId
+          : undefined;
       const memberTown =
-        member?.homeTownId && 'name' in member.homeTownId
+        member?.homeTownId && !(member.homeTownId instanceof Types.ObjectId)
           ? member.homeTownId
           : undefined;
       return {
@@ -432,7 +436,9 @@ export class ReservationService {
               role: member.role,
               homeTownId:
                 memberTown?._id?.toString() ??
-                (member.homeTownId as Types.ObjectId | undefined)?.toString() ??
+                (member.homeTownId instanceof Types.ObjectId
+                  ? member.homeTownId.toString()
+                  : '') ??
                 '',
               avatarUrl: member.avatarUrl,
             }
@@ -458,11 +464,15 @@ export class ReservationService {
     } | null;
     return (doc?.reservations ?? []).map((entry, index) => {
       const member =
-        entry.memberId && '_id' in entry.memberId ? entry.memberId : undefined;
+        entry.memberId && !(entry.memberId instanceof Types.ObjectId)
+          ? entry.memberId
+          : undefined;
       const town =
-        entry.townId && 'name' in entry.townId ? entry.townId : undefined;
+        entry.townId && !(entry.townId instanceof Types.ObjectId)
+          ? entry.townId
+          : undefined;
       const memberTown =
-        member?.homeTownId && 'name' in member.homeTownId
+        member?.homeTownId && !(member.homeTownId instanceof Types.ObjectId)
           ? member.homeTownId
           : undefined;
       return {
