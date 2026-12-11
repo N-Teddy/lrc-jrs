@@ -24,3 +24,22 @@ export enum AttendanceStatus {
   PRESENT = 'PRESENT',
   ABSENT = 'ABSENT',
 }
+
+export const ACTIVITY_TYPE_LABELS: Record<
+  ActivityType,
+  { en: string; fr: string }
+> = {
+  [ActivityType.MONTHLY_MEETING]: {
+    en: 'Monthly Meeting',
+    fr: 'Réunion Mensuelle',
+  },
+  [ActivityType.SERVICE]: { en: 'Service', fr: 'Service' },
+  [ActivityType.CAUSERIE]: { en: 'Educational Talk', fr: 'Causerie Éducative' },
+  [ActivityType.CONFERENCE]: { en: 'Conference', fr: 'Conférence' },
+  [ActivityType.RECREATIONAL]: {
+    en: 'Recreational Activity',
+    fr: 'Activité Récréative',
+  },
+  [ActivityType.AG]: { en: 'General Assembly', fr: 'Assemblée Générale' },
+  [ActivityType.JPO]: { en: 'Open House Day', fr: 'Journée Portes Ouvertes' },
+};

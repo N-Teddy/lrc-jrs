@@ -332,7 +332,7 @@ export const MemberAttendanceHistoryTab: React.FC<
       {/* 4. Gatherings Chronological History Table */}
       <AttendanceHistoryTable
         filteredItems={filteredItems}
-        totalRecords={history.items.length}
+        totalRecords={history.totalRecords ?? history.items.length}
         paginatedItems={paginatedItems}
         page={page}
         totalPages={totalPages}

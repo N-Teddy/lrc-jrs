@@ -104,5 +104,7 @@ export interface IMemberAttendanceHistoryResponse {
   engagementLevel: MemberEngagementLevel;
   recentTurnoutRatio: string;
   visitedHubs: IMemberVisitedHub[];
+  totalRecords: number;
+  isTruncated: boolean;
   items: IMemberAttendanceHistoryItem[];
 }

@@ -1,5 +1,6 @@
 import {
   ACTIVITY_RULES,
+  ACTIVITY_TYPE_LABELS,
   ActivityStatus,
   ActivityType,
   DateUtil,
@@ -299,55 +300,11 @@ const DEFAULT_TEMPLATES: Array<{
   },
 ];
 
-const ACTIVITY_LABELS_FR: Record<ActivityType, string> = {
-  [ActivityType.MONTHLY_MEETING]: 'Réunion Mensuelle',
-  [ActivityType.SERVICE]: 'Service',
-  [ActivityType.CAUSERIE]: 'Causerie Éducative',
-  [ActivityType.CONFERENCE]: 'Conférence',
-  [ActivityType.RECREATIONAL]: 'Activité Récréative',
-  [ActivityType.AG]: 'Assemblée Générale',
-  [ActivityType.JPO]: 'Journée Portes Ouvertes',
-};
-
-const ACTIVITY_LABELS_EN: Record<ActivityType, string> = {
-  [ActivityType.MONTHLY_MEETING]: 'Monthly Meeting',
-  [ActivityType.SERVICE]: 'Service',
-  [ActivityType.CAUSERIE]: 'Educational Talk',
-  [ActivityType.CONFERENCE]: 'Conference',
-  [ActivityType.RECREATIONAL]: 'Recreational Activity',
-  [ActivityType.AG]: 'General Assembly',
-  [ActivityType.JPO]: 'Open House Day',
-};
-
-const MONTH_NAMES_FR = [
-  'Janvier',
-  'Février',
-  'Mars',
-  'Avril',
-  'Mai',
-  'Juin',
-  'Juillet',
-  'Août',
-  'Septembre',
-  'Octobre',
-  'Novembre',
-  'Décembre',
-];
-
-const MONTH_NAMES_EN = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
+interface ReminderRunCache {
+  towns: Map<string, Promise<TownDocument | null>>;
+  coordinators: Map<string, Promise<UserDocument[]>>;
+  templates: Map<string, Promise<ActivityReminderTemplateDocument | null>>;
+}
 
 @Injectable()
 export class ActivityReminderService implements OnModuleInit {
@@ -375,17 +332,25 @@ export class ActivityReminderService implements OnModuleInit {
    */
   async seedDefaultTemplates(): Promise<void> {
     for (const def of DEFAULT_TEMPLATES) {
-      const exists = await this.templateModel.exists({
-        activityType: def.activityType,
-      });
-      if (!exists) {
-        await this.templateModel.create({
-          activityType: def.activityType,
-          items: def.items,
-          customInstructionsFr: def.customInstructionsFr,
-          customInstructionsEn: def.customInstructionsEn,
-        });
-        this.logger.log(`Seeded checklist template for ${def.activityType}`);
+      try {
+        const seeded = await this.templateModel
+          .updateOne(
+            { activityType: def.activityType },
+            {
+              $setOnInsert: {
+                activityType: def.activityType,
+                items: def.items,
+                customInstructionsFr: def.customInstructionsFr,
+                customInstructionsEn: def.customInstructionsEn,
+              },
+            },
+            { upsert: true },
+          )
+          .exec();
+        if (seeded.upsertedCount)
+          this.logger.log(`Seeded checklist template for ${def.activityType}`);
+      } catch (error) {
+        if ((error as { code?: number })?.code !== 11000) throw error;
       }
     }
   }
@@ -569,8 +534,17 @@ export class ActivityReminderService implements OnModuleInit {
       Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59, 999),
     );
 
-    const monthNameFr = MONTH_NAMES_FR[now.getUTCMonth()];
-    const monthNameEn = MONTH_NAMES_EN[now.getUTCMonth()];
+    const monthDate = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
+    );
+    const monthNameFr = new Intl.DateTimeFormat('fr-FR', {
+      month: 'long',
+      timeZone: 'UTC',
+    }).format(monthDate);
+    const monthNameEn = new Intl.DateTimeFormat('en-US', {
+      month: 'long',
+      timeZone: 'UTC',
+    }).format(monthDate);
     const yearStr = now.getUTCFullYear().toString();
 
     // Fetch all scheduled activities in this month
@@ -611,7 +585,7 @@ export class ActivityReminderService implements OnModuleInit {
       if (townPcs.length === 0) continue;
 
       // 1. Dispatch In-App + push Notification via event
-      const digestYear = new Date().getFullYear();
+      const digestYear = now.getUTCFullYear();
       const completed = townActivities.filter(
         (a) => a.status === ActivityStatus.COMPLETED,
       ).length;
@@ -645,8 +619,8 @@ export class ActivityReminderService implements OnModuleInit {
           dateFormatted: this.formatDate(act.startDate, lang),
           typeLabel:
             lang === 'en'
-              ? ACTIVITY_LABELS_EN[act.activityType] || act.activityType
-              : ACTIVITY_LABELS_FR[act.activityType] || act.activityType,
+              ? ACTIVITY_TYPE_LABELS[act.activityType].en
+              : ACTIVITY_TYPE_LABELS[act.activityType].fr,
         }));
 
         this.emitWhatsAppReminder(pc.phoneNumber, lang, templatePath, {
@@ -678,6 +652,11 @@ export class ActivityReminderService implements OnModuleInit {
     milestone: '2_WEEKS' | '1_WEEK',
     appUrl: string,
   ): Promise<number> {
+    const cache: ReminderRunCache = {
+      towns: new Map(),
+      coordinators: new Map(),
+      templates: new Map(),
+    };
     const targetStart = DateUtil.addDays(now, windowDays - 1);
     targetStart.setUTCHours(12, 0, 0, 0);
     const targetEnd = DateUtil.addDays(now, windowDays + 1);
@@ -698,6 +677,7 @@ export class ActivityReminderService implements OnModuleInit {
         act,
         milestone,
         appUrl,
+        cache,
       );
       if (sent) {
         await this.activityModel.updateOne(
@@ -718,12 +698,17 @@ export class ActivityReminderService implements OnModuleInit {
     activity: ActivityDocument,
     milestone: '2_WEEKS' | '1_WEEK',
     appUrl: string,
+    cache: ReminderRunCache,
   ): Promise<boolean> {
     const hostTownId = this.hostTownRef(activity);
-    const town = await this.townModel.findById(hostTownId).exec();
+    const townKey = hostTownId.toString();
+    if (!cache.towns.has(townKey))
+      cache.towns.set(townKey, this.townModel.findById(hostTownId).exec());
+    const town = await cache.towns.get(townKey)!;
     const hostTownName = town?.name || '';
     const townIdStr = hostTownId.toString();
-    const townPcs = await this.getTownCoordinators(hostTownId);
+    const townPcs = await this.getTownCoordinators(hostTownId, cache);
+    let recipientCount = townPcs.length;
 
     if (townPcs.length === 0) {
       this.logger.warn(
@@ -732,10 +717,14 @@ export class ActivityReminderService implements OnModuleInit {
     }
 
     // Resolve template checklist for host town
-    const template = await this.templateModel
-      .findOne({ activityType: activity.activityType })
-      .lean()
-      .exec();
+    if (!cache.templates.has(activity.activityType))
+      cache.templates.set(
+        activity.activityType,
+        this.templateModel
+          .findOne({ activityType: activity.activityType })
+          .exec(),
+      );
+    const template = await cache.templates.get(activity.activityType);
 
     // 1. Send in-app + push notification to host town PCs via event
     for (const pc of townPcs) {
@@ -780,8 +769,8 @@ export class ActivityReminderService implements OnModuleInit {
 
       const typeLabel =
         lang === 'en'
-          ? ACTIVITY_LABELS_EN[activity.activityType] || activity.activityType
-          : ACTIVITY_LABELS_FR[activity.activityType] || activity.activityType;
+          ? ACTIVITY_TYPE_LABELS[activity.activityType].en
+          : ACTIVITY_TYPE_LABELS[activity.activityType].fr;
 
       this.emitWhatsAppReminder(pc.phoneNumber, lang, templateFile, {
         userName: pc.fullName,
@@ -803,20 +792,29 @@ export class ActivityReminderService implements OnModuleInit {
         const incTownIdStr = incTownId.toString();
         if (incTownIdStr === townIdStr) continue;
 
-        const participatingPcs = await this.getTownCoordinators(incTownId);
+        const participatingPcs = await this.getTownCoordinators(
+          incTownId,
+          cache,
+        );
+        recipientCount += participatingPcs.length;
 
         // In-app + push notification for participating town PCs via event
         for (const pc of participatingPcs) {
-          this.eventEmitter.emit(AppEvent.REMINDER_ACTIVITY_1_WEEK, {
-            activityId: activity._id.toString(),
-            activityTitle: activity.title,
-            hostTownId: incTownIdStr,
-            hostPcId: pc._id.toString(),
-            hostPcPhone: pc.phoneNumber,
-            hostPcLocale: (pc.preferredLanguage as 'fr' | 'en') ?? 'fr',
-            daysUntil: milestone === '2_WEEKS' ? 14 : 7,
-            scheduledDate: this.formatDate(activity.startDate, 'fr'),
-          } satisfies ActivityReminderEvent);
+          this.eventEmitter.emit(
+            milestone === '2_WEEKS'
+              ? AppEvent.REMINDER_ACTIVITY_2_WEEKS
+              : AppEvent.REMINDER_ACTIVITY_1_WEEK,
+            {
+              activityId: activity._id.toString(),
+              activityTitle: activity.title,
+              hostTownId: incTownIdStr,
+              hostPcId: pc._id.toString(),
+              hostPcPhone: pc.phoneNumber,
+              hostPcLocale: (pc.preferredLanguage as 'fr' | 'en') ?? 'fr',
+              daysUntil: milestone === '2_WEEKS' ? 14 : 7,
+              scheduledDate: this.formatDate(activity.startDate, 'fr'),
+            } satisfies ActivityReminderEvent,
+          );
         }
 
         // WhatsApp notification for participating town PCs
@@ -829,10 +827,8 @@ export class ActivityReminderService implements OnModuleInit {
 
           const typeLabel =
             lang === 'en'
-              ? ACTIVITY_LABELS_EN[activity.activityType] ||
-                activity.activityType
-              : ACTIVITY_LABELS_FR[activity.activityType] ||
-                activity.activityType;
+              ? ACTIVITY_TYPE_LABELS[activity.activityType].en
+              : ACTIVITY_TYPE_LABELS[activity.activityType].fr;
 
           this.emitWhatsAppReminder(pc.phoneNumber, lang, templateFile, {
             userName: pc.fullName,
@@ -849,7 +845,7 @@ export class ActivityReminderService implements OnModuleInit {
       }
     }
 
-    return true;
+    return recipientCount > 0;
   }
 
   private async sendReportUploadWarning(
@@ -897,13 +893,21 @@ export class ActivityReminderService implements OnModuleInit {
 
   private async getTownCoordinators(
     townId: Types.ObjectId,
+    cache?: ReminderRunCache,
   ): Promise<UserDocument[]> {
-    return this.userModel
+    const key = townId.toString();
+    if (cache?.coordinators.has(key)) return cache.coordinators.get(key)!;
+    const query = this.userModel
       .find({
         homeTownId: townId,
-        $or: [{ role: UserRole.PC }, { isActivePC: true }],
+        role: UserRole.PC,
+        isActivePC: true,
+        'account.isAccessRevoked': { $ne: true },
+        'account.hasAppAccess': true,
       })
       .exec();
+    cache?.coordinators.set(key, query);
+    return query;
   }
 
   private emitWhatsAppReminder(
@@ -929,6 +933,7 @@ export class ActivityReminderService implements OnModuleInit {
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
+      timeZone: 'UTC',
     };
     return d.toLocaleDateString(lang === 'en' ? 'en-US' : 'fr-FR', options);
   }
