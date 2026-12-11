@@ -207,12 +207,12 @@ export class ReservationService {
   }
 
   async searchMembers(token: string, query: string) {
-    await this.requireUsableLink(token);
+    const { link, activity } = await this.requireUsableLink(token);
     const term = query.trim();
     if (term.length < 2) return [];
     const members = await this.userModel
       .find({
-        isDeleted: false,
+        homeTownId: { $in: this.participatingTownIds(link, activity) },
         fullName: {
           $regex: term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
           $options: 'i',
@@ -235,7 +235,7 @@ export class ReservationService {
     token: string,
     input: { memberId?: string; fullName?: string },
   ) {
-    const link = await this.requireUsableLink(token);
+    const { link, activity } = await this.requireUsableLink(token);
     const fullName = input.fullName?.trim();
     if (input.memberId && !Types.ObjectId.isValid(input.memberId))
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
@@ -247,6 +247,15 @@ export class ReservationService {
         notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
         invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
       });
+      const memberTownId = member.homeTownId?.toString();
+      if (
+        memberTownId &&
+        !this.participatingTownIds(link, activity).some(
+          (id) => id.toString() === memberTownId,
+        )
+      ) {
+        throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+      }
     }
     const name = member?.fullName ?? fullName;
     if (!name) throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
@@ -343,6 +352,22 @@ export class ReservationService {
     }));
   }
 
+  private participatingTownIds(
+    link: ActivityReservationLinkDocument,
+    activity: ActivityDocument,
+  ): Types.ObjectId[] {
+    const ids = new Map<string, Types.ObjectId>();
+    for (const id of [
+      link.townId,
+      activity.hostTownId,
+      activity.townId,
+      ...(activity.includedTownIds ?? []),
+    ]) {
+      if (id) ids.set(id.toString(), id as Types.ObjectId);
+    }
+    return [...ids.values()];
+  }
+
   private async requireUsableLink(token: string) {
     const link = await this.linkModel.findOne({ token }).exec();
     if (!link?.isActive || link.expiresAt <= new Date())
@@ -360,6 +385,6 @@ export class ReservationService {
       activity.status === ActivityStatus.CANCELLED
     )
       throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
-    return link;
+    return { link, activity };
   }
 }
