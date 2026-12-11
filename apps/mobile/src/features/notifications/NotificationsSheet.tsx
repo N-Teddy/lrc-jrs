@@ -209,9 +209,7 @@ export const NotificationsSheet: React.FC<NotificationsSheetProps> = ({
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerTitleRow}>
-            <Text style={styles.headerTitle}>
-              {t('notifications:centerTitle')}
-            </Text>
+            <Text style={styles.headerTitle}>{t('notifications:title')}</Text>
             {unreadCount > 0 && (
               <View style={styles.countBadge}>
                 <Text style={styles.countBadgeText}>{unreadCount}</Text>
@@ -258,7 +256,7 @@ export const NotificationsSheet: React.FC<NotificationsSheetProps> = ({
                 filter === 'all' && styles.filterTabTextActive,
               ]}
             >
-              {t('notifications:tabAll')}
+              {t('notifications:all')}
             </Text>
           </TouchableOpacity>
 
@@ -275,7 +273,7 @@ export const NotificationsSheet: React.FC<NotificationsSheetProps> = ({
                 filter === 'unread' && styles.filterTabTextActive,
               ]}
             >
-              {t('notifications:tabUnread')}
+              {t('notifications:unread')}
               {unreadCount > 0 ? ` (${unreadCount})` : ''}
             </Text>
           </TouchableOpacity>
@@ -293,7 +291,7 @@ export const NotificationsSheet: React.FC<NotificationsSheetProps> = ({
             </View>
             <Text style={styles.emptyTitle}>{t('notifications:empty')}</Text>
             <Text style={styles.emptySubtitle}>
-              {t('notifications:emptyPrompt')}
+              {t('notifications:emptySubtitle')}
             </Text>
           </View>
         ) : (

@@ -35,11 +35,12 @@ interface DashboardOverviewProps {
 }
 
 function DashboardSkeleton() {
+  const { t } = useTranslation();
   return (
     <div
       className="animate-pulse space-y-4"
       role="status"
-      aria-label="Loading dashboard"
+      aria-label={t('common:loadingDashboard', 'Loading dashboard')}
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {['members', 'attendance', 'activities', 'guests'].map((key) => (
