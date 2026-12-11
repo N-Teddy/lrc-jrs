@@ -29,7 +29,7 @@ export function useUpdateReservationSettingsMutation() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (activityTypes: ActivityType[]) =>
-      http.put<IReservationEligibilitySettings>('/reservation-settings', {
+      http.patch<IReservationEligibilitySettings>('/reservation-settings', {
         activityTypes,
       }),
     onSuccess: () =>

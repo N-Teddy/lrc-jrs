@@ -16,6 +16,7 @@ import {
   BadRequestAppException,
   NotFoundAppException,
 } from '../../../core/exceptions/app.exception';
+import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   Activity,
   type ActivityDocument,
@@ -30,6 +31,7 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import { VerificationService } from '../../../shared/verification.service';
 import type {
   CreateReservationLinkDto,
   UpdateReservationSettingsDto,
@@ -48,6 +50,7 @@ export class ReservationService {
     private readonly settingsModel: Model<ReservationSettingsDocument>,
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
+    private readonly verify: VerificationService,
   ) {}
 
   async getSettings(): Promise<IReservationEligibilitySettings> {
@@ -72,10 +75,15 @@ export class ReservationService {
   }
 
   async createLink(dto: CreateReservationLinkDto, user: IAuthUser) {
-    const activity = await this.activityModel
-      .findOne({ _id: dto.activityId, isDeleted: false })
-      .exec();
-    if (!activity) throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND);
+    const activity = await this.verify.requireById(
+      this.activityModel,
+      dto.activityId,
+      {
+        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
+        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
+        filter: { isDeleted: false },
+      },
+    );
     const eligible = await this.getSettings();
     if (
       !eligible.activityTypes.includes(activity.activityType) ||
@@ -83,7 +91,17 @@ export class ReservationService {
       activity.endDate <= new Date()
     )
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
-    const townId = new Types.ObjectId(dto.townId);
+    const town = await this.verify.require(
+      this.townModel,
+      QueryFilterUtil.townIdentifier(dto.townId),
+      {
+        errorFactory: () =>
+          new NotFoundAppException(ErrorCode.TOWN_NOT_FOUND, {
+            id: dto.townId,
+          }),
+      },
+    );
+    const townId = town._id as Types.ObjectId;
     const allowedTownIds = [
       activity.hostTownId,
       activity.townId,
@@ -91,8 +109,6 @@ export class ReservationService {
     ].map(String);
     if (!allowedTownIds.includes(String(townId)))
       throw new BadRequestAppException(ErrorCode.FORBIDDEN);
-    const town = await this.townModel.findById(townId).exec();
-    if (!town) throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
     const link = await this.linkModel
       .findOneAndUpdate(
         { activityId: activity._id, townId },
@@ -121,10 +137,15 @@ export class ReservationService {
   }
 
   async getTownLinks(activityId: string, user: IAuthUser) {
-    const activity = await this.activityModel
-      .findOne({ _id: activityId, isDeleted: false })
-      .exec();
-    if (!activity) throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND);
+    const activity = await this.verify.requireById(
+      this.activityModel,
+      activityId,
+      {
+        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
+        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
+        filter: { isDeleted: false },
+      },
+    );
     const links = await this.linkModel
       .find({ activityId: activity._id })
       .populate('townId', 'name code')
@@ -133,27 +154,37 @@ export class ReservationService {
       .filter(
         (link) =>
           user.role === UserRole.AP ||
-          String((link.townId as any)?._id) === String(user.homeTownId),
+          String((link.townId as { _id?: Types.ObjectId })?._id) ===
+            String(user.homeTownId),
       )
-      .map((link) => ({
-        id: link._id.toString(),
-        token: link.token,
-        activityId,
-        townId: (link.townId as any)?._id?.toString(),
-        townName: (link.townId as any)?.name,
-        expiresAt: link.expiresAt.toISOString(),
-        isActive: link.isActive,
-      }));
+      .map((link) => {
+        const town = link.townId as
+          | { _id?: Types.ObjectId; name?: string }
+          | undefined;
+        return {
+          id: link._id.toString(),
+          token: link.token,
+          activityId,
+          townId: town?._id?.toString(),
+          townName: town?.name,
+          expiresAt: link.expiresAt.toISOString(),
+          isActive: link.isActive,
+        };
+      });
   }
 
   async getPublicInfo(token: string): Promise<IReservationPublicInfo> {
     const link = await this.linkModel.findOne({ token }).exec();
     if (!link) throw new NotFoundAppException(ErrorCode.INTAKE_LINK_NOT_FOUND);
-    const activity = await this.activityModel
-      .findOne({ _id: link.activityId, isDeleted: false })
-      .populate('townId', 'name')
-      .exec();
-    if (!activity) throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND);
+    const activity = await this.verify.requireById(
+      this.activityModel,
+      link.activityId,
+      {
+        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
+        filter: { isDeleted: false },
+      },
+    );
+    await activity.populate('townId', 'name');
     const expired =
       !link.isActive ||
       link.expiresAt <= new Date() ||
@@ -167,7 +198,7 @@ export class ReservationService {
       activityType: activity.activityType,
       startDate: activity.startDate.toISOString(),
       endDate: activity.endDate.toISOString(),
-      townName: (activity.townId as any)?.name ?? '',
+      townName: (activity.townId as unknown as { name?: string })?.name ?? '',
       expiresAt: link.expiresAt.toISOString(),
       isExpired: expired,
       isActive: link.isActive,
@@ -212,11 +243,10 @@ export class ReservationService {
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
     let member: any;
     if (input.memberId) {
-      member = await this.userModel
-        .findOne({ _id: input.memberId, isDeleted: false })
-        .select('fullName')
-        .exec();
-      if (!member) throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+      member = await this.verify.requireById(this.userModel, input.memberId, {
+        notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
+        invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
+      });
     }
     const name = member?.fullName ?? fullName;
     if (!name) throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
@@ -317,11 +347,15 @@ export class ReservationService {
     const link = await this.linkModel.findOne({ token }).exec();
     if (!link?.isActive || link.expiresAt <= new Date())
       throw new NotFoundAppException(ErrorCode.INTAKE_LINK_NOT_FOUND);
-    const activity = await this.activityModel
-      .findOne({ _id: link.activityId, isDeleted: false })
-      .exec();
+    const activity = await this.verify.requireById(
+      this.activityModel,
+      link.activityId,
+      {
+        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
+        filter: { isDeleted: false },
+      },
+    );
     if (
-      !activity ||
       activity.endDate <= new Date() ||
       activity.status === ActivityStatus.CANCELLED
     )
