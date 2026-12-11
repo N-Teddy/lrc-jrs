@@ -161,7 +161,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {desktopConfig.isDev && (
                   <span
                     className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-white shadow-2xs"
-                    title="Development Mode"
+                    title={t('common:developmentMode', 'Development Mode')}
                   />
                 )}
               </div>
