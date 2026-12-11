@@ -6,6 +6,7 @@ export * from './dashboard.interface.js';
 export * from './notification.interface.js';
 export * from './operation-result.interface.js';
 export * from './registration-link.interface.js';
+export * from './reservation.interface.js';
 export * from './search.interface.js';
 export * from './town.interface.js';
 export * from './user.interface.js';

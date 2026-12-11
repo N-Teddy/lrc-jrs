@@ -1,8 +1,11 @@
 import {
+  useActivityReservationLinksQuery,
   useAttendanceQuery,
   useAuth,
+  useCreateActivityReservationLinkMutation,
   useDeleteActivityReportMutation,
   useLockAttendanceMutation,
+  useReservationSettingsQuery,
   useTownContext,
   useTranslation,
   useUnlockAttendanceMutation,
@@ -18,6 +21,8 @@ import {
 import {
   ArrowCounterClockwise,
   ArrowLeft,
+  ClipboardText,
+  LinkSimple,
   PencilSimple,
   Trash,
   XCircle,
@@ -26,6 +31,10 @@ import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { ActivityDetailTab } from '../../../constants/enums';
+import {
+  copyTextToClipboard,
+  getPublicLinkUrl,
+} from '../../members/components/intake-links/intake-links.utils';
 import {
   formatActivityDateRange,
   getActivityStatusConfig,
@@ -72,6 +81,34 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       activity.includedTownIds?.includes(activeTownId),
   );
   const canManageActivity = canWrite && (isHostTown || isPrivileged);
+  const townIdsForReservation = [
+    activity.hostTownId || activity.townId,
+    ...(activity.includedTownIds ?? []),
+  ];
+  const canManageReservations = Boolean(
+    user?.role === 'AP' ||
+      (user?.role === 'PC' &&
+        activeTownId &&
+        String(user.homeTownId) === activeTownId &&
+        townIdsForReservation.includes(activeTownId)),
+  );
+  const reservationTownIds =
+    user?.role === 'AP'
+      ? townIdsForReservation
+      : activeTownId
+        ? [activeTownId]
+        : [];
+  const reservationLinksQuery = useActivityReservationLinksQuery(
+    activity.id,
+    canManageReservations,
+  );
+  const createReservationLink = useCreateActivityReservationLinkMutation(
+    activity.id,
+  );
+  const reservationSettings = useReservationSettingsQuery();
+  const activitySupportsReservations =
+    reservationSettings.data?.activityTypes.includes(activity.activityType) ??
+    false;
 
   const [activeTabState, setActiveTab] =
     useState<ActivityDetailTab>(initialTab);
@@ -384,6 +421,67 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
         onTrackAttendance={() => setActiveTab(ActivityDetailTab.Attendance)}
         onUploadReport={() => setIsReportModalOpen(true)}
       />
+      {canManageReservations &&
+        activitySupportsReservations &&
+        !isCancelled &&
+        new Date(activity.endDate) > new Date() && (
+          <section className="rounded-xl border border-surface-container-highest bg-white p-4 shadow-xs">
+            <h3 className="text-sm font-bold text-on-surface">
+              {t('activities:reservations.title', 'Activity reservations')}
+            </h3>
+            <p className="mt-1 text-xs text-on-surface-variant">
+              {t(
+                'activities:reservations.hint',
+                'Share a town link. Every town uses the same reservation list.',
+              )}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {reservationTownIds.map((townId) => {
+                const link = reservationLinksQuery.data?.find(
+                  (item) => item.townId === townId,
+                );
+                const townName =
+                  link?.townName ??
+                  (townId === activity.hostTownId
+                    ? activity.hostTown?.name
+                    : activity.includedTowns?.find((town) => town.id === townId)
+                        ?.name) ??
+                  activity.town?.name ??
+                  townId;
+                return link ? (
+                  <Button
+                    key={townId}
+                    variant="custom"
+                    onClick={() =>
+                      copyTextToClipboard(getPublicLinkUrl(link.token))
+                    }
+                    className="inline-flex items-center gap-2 rounded-md border border-surface-container-highest px-3 py-2 text-xs font-semibold"
+                  >
+                    <ClipboardText size={15} />{' '}
+                    {t('activities:reservations.copyTownLink', {
+                      town: townName,
+                      defaultValue: 'Copy {{town}} link',
+                    })}
+                  </Button>
+                ) : (
+                  <Button
+                    key={townId}
+                    variant="custom"
+                    disabled={createReservationLink.isPending}
+                    onClick={() => createReservationLink.mutate(townId)}
+                    className="inline-flex items-center gap-2 rounded-md bg-brand-primary px-3 py-2 text-xs font-semibold text-white"
+                  >
+                    <LinkSimple size={15} />{' '}
+                    {t('activities:reservations.createTownLink', {
+                      town: townName,
+                      defaultValue: 'Create {{town}} link',
+                    })}
+                  </Button>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
       {/* 3. Centralized Segmented Pill Tab Bar */}
       <ActivityDetailTabsBar

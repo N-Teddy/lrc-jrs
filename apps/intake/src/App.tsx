@@ -16,6 +16,7 @@ import {
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import communityIllustration from './assets/community.svg';
 import { IntakeForm, Notice, PrimaryButton } from './components/IntakeForm';
+import { ReservationFlow } from './components/ReservationFlow';
 import { useLanguage } from './i18n';
 import {
   type Draft,
@@ -47,6 +48,7 @@ export function App() {
   const [status, setStatus] = useState<Status>('loading');
   const [reason, setReason] = useState('');
   const [info, setInfo] = useState<IRegistrationLinkPublicInfo | null>(null);
+  const [reservationToken, setReservationToken] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
   const [step, setStep] = useState<Step>('welcome');
   const [draft, setDraft] = useState<Draft>(emptyDraft);
@@ -125,6 +127,7 @@ export function App() {
     const controller = new AbortController();
     setStatus('loading');
     setInfo(null);
+    setReservationToken(null);
     setReason('');
     getInvitation(
       token,
@@ -162,13 +165,56 @@ export function App() {
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
-        setReason(error instanceof IntakeError ? error.code : '');
+        const intakeError = error instanceof IntakeError ? error : null;
+        if (
+          intakeError &&
+          (intakeError.status === 404 ||
+            intakeError.code === 'ERR_INTAKE_LINK_NOT_FOUND')
+        ) {
+          const apiBase = (import.meta.env.VITE_API_URL || '/api').replace(
+            /\/+$/,
+            '',
+          );
+          fetch(`${apiBase}/public/reservations/${encodeURIComponent(token)}`, {
+            signal: AbortSignal.any([
+              controller.signal,
+              AbortSignal.timeout(30000),
+            ]),
+            headers: { Accept: 'application/json' },
+          })
+            .then(async (response) => {
+              const body = await response.json().catch(() => null);
+              if (!response.ok)
+                throw new IntakeError(
+                  response.status,
+                  body?.errorCode || 'ERR_RESERVATION_LINK_NOT_FOUND',
+                );
+              const reservation = body.data ?? body;
+              if (!reservation?.activityId)
+                throw new IntakeError(502, 'ERR_INVALID_RESPONSE');
+              setReservationToken(token);
+              setStatus('ready');
+            })
+            .catch((reservationError: unknown) => {
+              if (controller.signal.aborted) return;
+              setReason(
+                reservationError instanceof IntakeError
+                  ? reservationError.code
+                  : '',
+              );
+              setStatus(
+                isUnavailable(reservationError) ? 'unavailable' : 'connection',
+              );
+            });
+          return;
+        }
+        setReason(intakeError?.code || '');
         setStatus(isUnavailable(error) ? 'unavailable' : 'connection');
       });
     return () => controller.abort();
   }, [token, reload]);
 
-  const view = `${token === null ? 'code' : receipt ? 'success' : status === 'ready' ? step : status}`;
+  const view = `${token === null ? 'code' : reservationToken ? 'reservation' : receipt ? 'success' : status === 'ready' ? step : status}`;
   useEffect(() => {
     if (previousView.current === view) return;
     previousView.current = view;
@@ -338,7 +384,7 @@ export function App() {
         >
           <img src="/app-icon.png" alt="" width={38} height={38} />
           <strong>JRS</strong>
-          <span>{t('intake')}</span>
+          <span>JRS Connect</span>
         </a>
         <fieldset className="language-switch" aria-label={t('language')}>
           <button
@@ -362,7 +408,9 @@ export function App() {
       </header>
       <main id="main" tabIndex={-1} className={`main-content view-${view}`}>
         {!online && !receipt && <Notice>{t('offline')}</Notice>}
-        {token === null ? (
+        {reservationToken ? (
+          <ReservationFlow token={reservationToken} onClose={anotherCode} />
+        ) : token === null ? (
           <>
             <div className="entry-intro">
               <div className="icon-tile">

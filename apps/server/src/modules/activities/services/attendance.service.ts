@@ -1,5 +1,6 @@
 import {
   ActivityStatus,
+  AttendanceStatus,
   AttendeeType,
   ErrorCode,
   type IActivity,
@@ -9,6 +10,7 @@ import {
   type OperationResult,
   operationResult,
   SuccessCode,
+  UserRole,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -30,6 +32,7 @@ import type {
 } from '../../notifications/events/attendance.events';
 import type { RecordAttendanceDto } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
+import { ReservationService } from './reservation.service';
 
 @Injectable()
 export class AttendanceService {
@@ -41,6 +44,7 @@ export class AttendanceService {
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
     private readonly activityHelper: ActivityHelper,
+    private readonly reservationService: ReservationService,
   ) {}
 
   async recordAttendance(
@@ -171,13 +175,39 @@ export class AttendanceService {
     const mappedActivity = this.activityHelper.mapActivity(activity);
 
     if (!attendanceDoc) {
+      const reservations =
+        await this.reservationService.getAttendanceReservations(
+          activity._id.toString(),
+        );
       return {
         id: '',
         activityId: activity._id.toString(),
         activity: mappedActivity,
         recordedBy: '',
         recordedAt: '',
-        attendees: [],
+        attendees: reservations.map((reservation) =>
+          reservation.memberId
+            ? {
+                attendeeType: AttendeeType.MEMBER,
+                memberId: reservation.memberId,
+                member: {
+                  id: reservation.memberId,
+                  fullName: reservation.fullName,
+                  phoneNumber: '',
+                  role: UserRole.MEMBER,
+                  homeTownId: '',
+                  avatarUrl: reservation.avatarUrl,
+                } as any,
+                checkInTime: reservation.reservedAt,
+                status: AttendanceStatus.ABSENT,
+              }
+            : {
+                attendeeType: AttendeeType.GUEST,
+                guestInfo: { fullName: reservation.fullName },
+                checkInTime: reservation.reservedAt,
+                status: AttendanceStatus.ABSENT,
+              },
+        ),
         summary: {
           totalPresent: 0,
           membersPresent: 0,
@@ -221,6 +251,47 @@ export class AttendanceService {
         };
       },
     );
+
+    const reservations =
+      await this.reservationService.getAttendanceReservations(
+        activity._id.toString(),
+      );
+    const recordedMemberIds = new Set(
+      attendees.filter((item) => item.memberId).map((item) => item.memberId),
+    );
+    const recordedNames = new Set(
+      attendees
+        .filter((item) => item.guestInfo?.fullName)
+        .map((item) => item.guestInfo?.fullName?.trim().toLowerCase()),
+    );
+    for (const reservation of reservations) {
+      if (reservation.memberId) {
+        if (recordedMemberIds.has(reservation.memberId)) continue;
+        attendees.push({
+          attendeeType: AttendeeType.MEMBER,
+          memberId: reservation.memberId,
+          member: {
+            id: reservation.memberId,
+            fullName: reservation.fullName,
+            phoneNumber: '',
+            role: UserRole.MEMBER,
+            homeTownId: '',
+            avatarUrl: reservation.avatarUrl,
+          } as any,
+          checkInTime: reservation.reservedAt,
+          status: AttendanceStatus.ABSENT,
+        });
+      } else if (
+        !recordedNames.has(reservation.fullName.trim().toLowerCase())
+      ) {
+        attendees.push({
+          attendeeType: AttendeeType.GUEST,
+          guestInfo: { fullName: reservation.fullName },
+          checkInTime: reservation.reservedAt,
+          status: AttendanceStatus.ABSENT,
+        });
+      }
+    }
 
     const { members: membersPresent, guests: guestsPresent } =
       this.activityHelper.countPresentByType(attendanceDoc.attendees);
