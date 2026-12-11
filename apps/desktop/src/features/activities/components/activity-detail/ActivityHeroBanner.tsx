@@ -11,6 +11,7 @@ import {
   XCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import type { ReactNode } from 'react';
 import { Button } from '../../../../components/Button';
 import type {
   formatActivityDateRange,
@@ -33,6 +34,7 @@ interface ActivityHeroBannerProps {
   isCurrentUserAp: boolean;
   onTrackAttendance: () => void;
   onUploadReport: () => void;
+  actions?: ReactNode;
 }
 
 export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
@@ -50,6 +52,7 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
   isCurrentUserAp,
   onTrackAttendance,
   onUploadReport,
+  actions,
 }) => {
   const { t } = useTranslation();
 
@@ -265,6 +268,8 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
             </span>
           </Button>
         )}
+
+        {actions}
       </div>
     </section>
   );
