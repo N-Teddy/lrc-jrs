@@ -10,6 +10,7 @@ import {
   type OperationResult,
   operationResult,
   SuccessCode,
+  UserRole,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -245,7 +246,7 @@ export class AttendanceService {
               fullName?: string;
               phoneNumber?: string;
               email?: string;
-              role?: string;
+              role?: UserRole;
               homeTownId?: Types.ObjectId;
               avatarUrl?: string;
             }
@@ -255,9 +256,9 @@ export class AttendanceService {
             ? {
                 id: rawMember._id?.toString() || '',
                 fullName: rawMember.fullName,
-                phoneNumber: rawMember.phoneNumber,
+                phoneNumber: rawMember.phoneNumber ?? '',
                 email: rawMember.email,
-                role: rawMember.role,
+                role: rawMember.role ?? UserRole.MEMBER,
                 homeTownId: rawMember.homeTownId?.toString() || '',
                 avatarUrl: rawMember.avatarUrl,
               }

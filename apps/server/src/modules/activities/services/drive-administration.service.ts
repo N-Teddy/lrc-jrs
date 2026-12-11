@@ -12,6 +12,7 @@ import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { Activity, type ActivityDocument } from '../../../database/schemas';
 import { DriveFileService } from '../../media/providers/google-drive/drive-file.service';
 import { DriveFolderService } from '../../media/providers/google-drive/drive-folder.service';
+import type { IDriveFileItem } from '../../media/providers/google-drive/google-drive.types';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { ReportDeletedEvent } from '../../notifications/events/report.events';
 
@@ -69,15 +70,23 @@ export class DriveAdministrationService {
       }
     }
 
-    const result = driveFiles.map((file) => ({
-      ...file,
-      ...metadata.get(file.fileId),
-    }));
+    const result: Array<IDriveFileItem & Record<string, unknown>> =
+      driveFiles.map((file) => ({
+        ...file,
+        ...metadata.get(file.fileId),
+      }));
     const driveFileIds = new Set(driveFiles.map((file) => file.fileId));
     for (const [fileId, details] of metadata) {
       if (driveFileIds.has(fileId)) continue;
       const report = reportByFileId.get(fileId);
-      if (report) result.push({ ...report, ...details });
+      if (report && typeof report.filename === 'string') {
+        result.push({
+          ...report,
+          ...details,
+          fileId,
+          filename: report.filename,
+        } as IDriveFileItem & Record<string, unknown>);
+      }
     }
     return result;
   }
