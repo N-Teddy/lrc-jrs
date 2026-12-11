@@ -316,7 +316,6 @@ export function SettingsFeature({
                           setReservationTypes(
                             reservationSettings.data?.activityTypes ?? [],
                           );
-                          toast.error(t('common:settings.saveError'));
                         },
                       });
                     }}
