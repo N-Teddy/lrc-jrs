@@ -7,7 +7,7 @@ import {
 } from 'react';
 
 const en = {
-  intake: 'Member intake',
+  intake: 'JRS Connect',
   language: 'Choose language',
   back: 'Back',
   continue: 'Continue',
@@ -16,10 +16,10 @@ const en = {
   edit: 'Edit',
   remove: 'Remove',
   required: 'Required',
-  invitationLabel: 'Your community starts here',
-  invitationTitle: 'A place to belong.',
+  invitationLabel: 'Registration and activity reservations',
+  invitationTitle: 'Connect with your community.',
   invitationBody:
-    'Enter the invitation code shared by your community leader to get started.',
+    'Open the link shared by your community leader to register as a member or reserve your place at an activity.',
   code: 'Invitation code',
   codePlaceholder: 'Paste your code or invitation link',
   codeHelp: 'You can also open the invitation link you received.',
@@ -141,7 +141,7 @@ const en = {
 
 type Key = keyof typeof en;
 const fr: Record<Key, string> = {
-  intake: 'Inscription membre',
+  intake: 'JRS Connect',
   language: 'Choisir la langue',
   back: 'Retour',
   continue: 'Continuer',

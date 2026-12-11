@@ -1,7 +1,16 @@
-import { toast, useAuth, useLanguage, useTranslation } from '@jrs/client-core';
+import {
+  toast,
+  useAuth,
+  useLanguage,
+  useReservationSettingsQuery,
+  useTranslation,
+  useUpdateReservationSettingsMutation,
+} from '@jrs/client-core';
+import { ActivityType } from '@jrs/shared';
 import {
   ArrowClockwise,
   Bell,
+  CalendarCheck,
   CheckCircle,
   Gear,
   Globe,
@@ -28,6 +37,7 @@ import {
 
 const sections = [
   { id: 'general', icon: Gear },
+  { id: 'reservations', icon: CalendarCheck },
   { id: 'appearance', icon: Palette },
   { id: 'notifications', icon: Bell },
   { id: 'account', icon: ShieldCheck },
@@ -70,6 +80,17 @@ export function SettingsFeature({
 }) {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const canManageReservationSettings =
+    user?.role === 'AP' || user?.role === 'PC';
+  const reservationSettings = useReservationSettingsQuery(
+    canManageReservationSettings,
+  );
+  const updateReservationSettings = useUpdateReservationSettingsMutation();
+  const [reservationTypes, setReservationTypes] = useState<ActivityType[]>([]);
+  useEffect(() => {
+    if (reservationSettings.data)
+      setReservationTypes(reservationSettings.data.activityTypes);
+  }, [reservationSettings.data]);
   const { currentLanguage, setLanguage } = useLanguage(tauriStoreAdapter);
   const preferences = useDesktopPreferences();
   const [section, setSection] = useState<Section>('general');
@@ -122,8 +143,11 @@ export function SettingsFeature({
       </button>
     </SettingRow>
   );
+  const visibleSections = sections.filter(
+    (item) => item.id !== 'reservations' || canManageReservationSettings,
+  );
   const activeSection =
-    sections.find((item) => item.id === section) ?? sections[0];
+    visibleSections.find((item) => item.id === section) ?? visibleSections[0];
   const Icon = activeSection.icon;
   return (
     <div ref={setSelectContainer} className="flex h-full min-h-0 flex-col">
@@ -163,7 +187,7 @@ export function SettingsFeature({
             {t('common:settings.preferences')}
           </span>
           <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
-            {sections.map((item) => {
+            {visibleSections.map((item) => {
               const ItemIcon = item.icon;
               return (
                 <button
@@ -260,6 +284,47 @@ export function SettingsFeature({
                   {t('common:settings.restore')}
                 </Button>
               </SettingRow>
+            </>
+          )}
+          {section === 'reservations' && (
+            <>
+              <p className="mt-4 text-xs text-on-surface-variant">
+                {t(
+                  'activities:reservations.settingsHint',
+                  'Choose which activity types can accept reservations.',
+                )}
+              </p>
+              {Object.values(ActivityType).map((type) => (
+                <SettingRow
+                  key={type}
+                  title={t(`activities:types.${type}`, type)}
+                >
+                  <input
+                    type="checkbox"
+                    checked={reservationTypes.includes(type)}
+                    disabled={
+                      reservationSettings.isLoading ||
+                      updateReservationSettings.isPending
+                    }
+                    onChange={(event) => {
+                      const next = event.target.checked
+                        ? [...reservationTypes, type]
+                        : reservationTypes.filter((value) => value !== type);
+                      setReservationTypes(next);
+                      updateReservationSettings.mutate(next, {
+                        onError: () => {
+                          setReservationTypes(
+                            reservationSettings.data?.activityTypes ?? [],
+                          );
+                          toast.error(t('common:settings.saveError'));
+                        },
+                      });
+                    }}
+                    aria-label={t(`activities:types.${type}`, type)}
+                    className="h-5 w-5 accent-primary"
+                  />
+                </SettingRow>
+              ))}
             </>
           )}
           {section === 'appearance' && (

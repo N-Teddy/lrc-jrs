@@ -33,6 +33,11 @@ export const queryKeys = {
     pendingReviews: (townId?: string) =>
       ['registration-links', 'pending-reviews', townId] as const,
   },
+  reservations: {
+    settings: ['reservations', 'settings'] as const,
+    links: (activityId: string) =>
+      ['reservations', 'links', activityId] as const,
+  },
   notifications: {
     all: ['notifications'] as const,
     list: (query?: unknown) => ['notifications', 'list', query] as const,

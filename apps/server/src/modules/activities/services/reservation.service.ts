@@ -1,0 +1,331 @@
+import { randomBytes } from 'node:crypto';
+import {
+  ActivityStatus,
+  ActivityType,
+  ErrorCode,
+  type IAuthUser,
+  type IReservation,
+  type IReservationEligibilitySettings,
+  type IReservationPublicInfo,
+  UserRole,
+} from '@jrs/shared';
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { type Model, Types } from 'mongoose';
+import {
+  BadRequestAppException,
+  NotFoundAppException,
+} from '../../../core/exceptions/app.exception';
+import {
+  Activity,
+  type ActivityDocument,
+  ActivityReservation,
+  type ActivityReservationDocument,
+  ActivityReservationLink,
+  type ActivityReservationLinkDocument,
+  ReservationSettings,
+  type ReservationSettingsDocument,
+  Town,
+  type TownDocument,
+  User,
+  type UserDocument,
+} from '../../../database/schemas';
+import type {
+  CreateReservationLinkDto,
+  UpdateReservationSettingsDto,
+} from '../dto';
+
+@Injectable()
+export class ReservationService {
+  constructor(
+    @InjectModel(Activity.name)
+    private readonly activityModel: Model<ActivityDocument>,
+    @InjectModel(ActivityReservation.name)
+    private readonly reservationModel: Model<ActivityReservationDocument>,
+    @InjectModel(ActivityReservationLink.name)
+    private readonly linkModel: Model<ActivityReservationLinkDocument>,
+    @InjectModel(ReservationSettings.name)
+    private readonly settingsModel: Model<ReservationSettingsDocument>,
+    @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
+    @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
+  ) {}
+
+  async getSettings(): Promise<IReservationEligibilitySettings> {
+    const settings = await this.settingsModel.findOne().exec();
+    return {
+      activityTypes: settings?.activityTypes ?? [
+        ActivityType.CONFERENCE,
+        ActivityType.RECREATIONAL,
+      ],
+    };
+  }
+
+  async updateSettings(dto: UpdateReservationSettingsDto) {
+    const settings = await this.settingsModel
+      .findOneAndUpdate(
+        {},
+        { $set: { activityTypes: dto.activityTypes } },
+        { new: true, upsert: true, setDefaultsOnInsert: true },
+      )
+      .exec();
+    return { activityTypes: settings.activityTypes };
+  }
+
+  async createLink(dto: CreateReservationLinkDto, user: IAuthUser) {
+    const activity = await this.activityModel
+      .findOne({ _id: dto.activityId, isDeleted: false })
+      .exec();
+    if (!activity) throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND);
+    const eligible = await this.getSettings();
+    if (
+      !eligible.activityTypes.includes(activity.activityType) ||
+      activity.status === ActivityStatus.CANCELLED ||
+      activity.endDate <= new Date()
+    )
+      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+    const townId = new Types.ObjectId(dto.townId);
+    const allowedTownIds = [
+      activity.hostTownId,
+      activity.townId,
+      ...(activity.includedTownIds ?? []),
+    ].map(String);
+    if (!allowedTownIds.includes(String(townId)))
+      throw new BadRequestAppException(ErrorCode.FORBIDDEN);
+    const town = await this.townModel.findById(townId).exec();
+    if (!town) throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+    const link = await this.linkModel
+      .findOneAndUpdate(
+        { activityId: activity._id, townId },
+        {
+          $setOnInsert: {
+            token: randomBytes(24).toString('base64url'),
+            activityId: activity._id,
+            townId,
+            createdBy: new Types.ObjectId(user.id),
+            expiresAt: activity.endDate,
+            isActive: true,
+          },
+        },
+        { new: true, upsert: true, setDefaultsOnInsert: true },
+      )
+      .exec();
+    return {
+      id: link._id.toString(),
+      token: link.token,
+      activityId: activity._id.toString(),
+      townId: town._id.toString(),
+      townName: town.name,
+      expiresAt: link.expiresAt.toISOString(),
+      isActive: link.isActive,
+    };
+  }
+
+  async getTownLinks(activityId: string, user: IAuthUser) {
+    const activity = await this.activityModel
+      .findOne({ _id: activityId, isDeleted: false })
+      .exec();
+    if (!activity) throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND);
+    const links = await this.linkModel
+      .find({ activityId: activity._id })
+      .populate('townId', 'name code')
+      .exec();
+    return links
+      .filter(
+        (link) =>
+          user.role === UserRole.AP ||
+          String((link.townId as any)?._id) === String(user.homeTownId),
+      )
+      .map((link) => ({
+        id: link._id.toString(),
+        token: link.token,
+        activityId,
+        townId: (link.townId as any)?._id?.toString(),
+        townName: (link.townId as any)?.name,
+        expiresAt: link.expiresAt.toISOString(),
+        isActive: link.isActive,
+      }));
+  }
+
+  async getPublicInfo(token: string): Promise<IReservationPublicInfo> {
+    const link = await this.linkModel.findOne({ token }).exec();
+    if (!link) throw new NotFoundAppException(ErrorCode.INTAKE_LINK_NOT_FOUND);
+    const activity = await this.activityModel
+      .findOne({ _id: link.activityId, isDeleted: false })
+      .populate('townId', 'name')
+      .exec();
+    if (!activity) throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND);
+    const expired =
+      !link.isActive ||
+      link.expiresAt <= new Date() ||
+      activity.endDate <= new Date() ||
+      activity.status === ActivityStatus.CANCELLED;
+    return {
+      token,
+      title: activity.title,
+      activityId: activity._id.toString(),
+      activityTitle: activity.title,
+      activityType: activity.activityType,
+      startDate: activity.startDate.toISOString(),
+      endDate: activity.endDate.toISOString(),
+      townName: (activity.townId as any)?.name ?? '',
+      expiresAt: link.expiresAt.toISOString(),
+      isExpired: expired,
+      isActive: link.isActive,
+      reservations: expired ? [] : await this.publicRoster(activity._id),
+    };
+  }
+
+  async searchMembers(token: string, query: string) {
+    await this.requireUsableLink(token);
+    const term = query.trim();
+    if (term.length < 2) return [];
+    const members = await this.userModel
+      .find({
+        isDeleted: false,
+        fullName: {
+          $regex: term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+          $options: 'i',
+        },
+      })
+      .select('fullName avatarUrl homeTownId')
+      .limit(10)
+      .populate('homeTownId', 'name')
+      .lean()
+      .exec();
+    return members.map((member: any) => ({
+      id: String(member._id),
+      fullName: member.fullName,
+      avatarUrl: member.avatarUrl,
+      townName: member.homeTownId?.name,
+    }));
+  }
+
+  async reserve(
+    token: string,
+    input: { memberId?: string; fullName?: string },
+  ) {
+    const link = await this.requireUsableLink(token);
+    const fullName = input.fullName?.trim();
+    if (input.memberId && !Types.ObjectId.isValid(input.memberId))
+      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+    if (!input.memberId && !fullName)
+      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+    let member: any;
+    if (input.memberId) {
+      member = await this.userModel
+        .findOne({ _id: input.memberId, isDeleted: false })
+        .select('fullName')
+        .exec();
+      if (!member) throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+    }
+    const name = member?.fullName ?? fullName;
+    if (!name) throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+    const normalized = name
+      .normalize('NFKD')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+    let reservationDoc = await this.reservationModel
+      .findOne({ activityId: link.activityId })
+      .exec();
+    if (!reservationDoc) {
+      try {
+        reservationDoc = await this.reservationModel.create({
+          activityId: link.activityId,
+          reservations: [],
+        });
+      } catch (error) {
+        if ((error as any)?.code !== 11000) throw error;
+        reservationDoc = await this.reservationModel
+          .findOne({ activityId: link.activityId })
+          .exec();
+      }
+    }
+    const existing = reservationDoc?.reservations.find(
+      (entry: any) =>
+        entry.normalizedName === normalized ||
+        (member && entry.memberId?.toString() === member._id.toString()),
+    );
+    if (!existing && reservationDoc) {
+      await this.reservationModel
+        .updateOne(
+          {
+            activityId: link.activityId,
+            reservations: {
+              $not: {
+                $elemMatch: member
+                  ? {
+                      $or: [
+                        { memberId: member._id },
+                        { normalizedName: normalized },
+                      ],
+                    }
+                  : { normalizedName: normalized },
+              },
+            },
+          },
+          {
+            $push: {
+              reservations: {
+                ...(member ? { memberId: member._id } : {}),
+                fullName: name,
+                normalizedName: normalized,
+                townId: member?.homeTownId ?? link.townId,
+                reservedAt: new Date(),
+              },
+            },
+          },
+        )
+        .exec();
+    }
+    return {
+      success: true,
+      fullName: name,
+      reservations: await this.publicRoster(link.activityId),
+    };
+  }
+
+  async getAttendanceReservations(activityId: string): Promise<IReservation[]> {
+    if (!Types.ObjectId.isValid(activityId)) return [];
+    return this.publicRoster(new Types.ObjectId(activityId));
+  }
+
+  private async publicRoster(
+    activityId: Types.ObjectId,
+  ): Promise<IReservation[]> {
+    const doc = await this.reservationModel
+      .findOne({ activityId })
+      .populate({
+        path: 'reservations.memberId',
+        select: 'avatarUrl homeTownId',
+        populate: { path: 'homeTownId', select: 'name' },
+      })
+      .populate({ path: 'reservations.townId', select: 'name' })
+      .lean()
+      .exec();
+    return (doc?.reservations ?? []).map((entry: any, index: number) => ({
+      id: entry._id?.toString() ?? String(index),
+      memberId: entry.memberId?._id?.toString(),
+      fullName: entry.fullName,
+      avatarUrl: entry.memberId?.avatarUrl,
+      townName: entry.memberId?.homeTownId?.name ?? entry.townId?.name,
+      reservedAt: entry.reservedAt?.toISOString?.() ?? '',
+    }));
+  }
+
+  private async requireUsableLink(token: string) {
+    const link = await this.linkModel.findOne({ token }).exec();
+    if (!link?.isActive || link.expiresAt <= new Date())
+      throw new NotFoundAppException(ErrorCode.INTAKE_LINK_NOT_FOUND);
+    const activity = await this.activityModel
+      .findOne({ _id: link.activityId, isDeleted: false })
+      .exec();
+    if (
+      !activity ||
+      activity.endDate <= new Date() ||
+      activity.status === ActivityStatus.CANCELLED
+    )
+      throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
+    return link;
+  }
+}
