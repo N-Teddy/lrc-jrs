@@ -40,7 +40,7 @@ export class ReservationController {
 
   @Patch('reservation-settings')
   @ApiBearerAuth()
-  @Authorize({ roles: [UserRole.AP, UserRole.PC], action: 'write' })
+  @Authorize({ roles: [UserRole.AP], action: 'write' })
   updateSettings(@Body() dto: UpdateReservationSettingsDto) {
     return this.reservations.updateSettings(dto);
   }
