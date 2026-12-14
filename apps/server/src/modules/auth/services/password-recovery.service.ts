@@ -10,6 +10,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import type { Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
+import { assertStrongPassword } from '../../../core/utils/password-policy.util';
 import {
   AccountStatus,
   User,
@@ -125,6 +126,7 @@ export class PasswordRecoveryService {
    * Finalizes password reset using the verified resetToken.
    */
   async resetPassword(resetPasswordDto: ResetPasswordDto) {
+    assertStrongPassword(resetPasswordDto.newPassword);
     const resetRecord = await this.passwordResetTokens.requireValid(
       resetPasswordDto.resetToken,
     );

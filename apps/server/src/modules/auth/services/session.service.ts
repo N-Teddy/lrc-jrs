@@ -9,6 +9,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import { UnauthorizedAppException } from '../../../core/exceptions/app.exception';
+import { assertStrongPassword } from '../../../core/utils/password-policy.util';
 import {
   AccountStatus,
   User,
@@ -114,6 +115,7 @@ export class SessionService {
    * Sets permanent password when user logs in with temporary password.
    */
   async completeSetup(userId: string, completeSetupDto: CompleteSetupDto) {
+    assertStrongPassword(completeSetupDto.newPassword);
     const user = await this.verify.requireById(this.userModel, userId, {
       errorFactory: (params) =>
         new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND, params),

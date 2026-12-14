@@ -7,6 +7,7 @@ import {
   BadRequestAppException,
   UnauthorizedAppException,
 } from '../../../core/exceptions/app.exception';
+import { assertStrongPassword } from '../../../core/utils/password-policy.util';
 import { User, type UserDocument } from '../../../database/schemas';
 import { SecretType, TokenService } from '../../../shared/token';
 import { VerificationService } from '../../../shared/verification.service';
@@ -30,6 +31,7 @@ export class PasswordManagementService {
    * Changes the authenticated user's permanent password after verifying the current one.
    */
   async changePassword(userId: string, changePasswordDto: ChangePasswordDto) {
+    assertStrongPassword(changePasswordDto.newPassword);
     const user = await this.verify.requireById(this.userModel, userId, {
       errorFactory: () =>
         new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND),

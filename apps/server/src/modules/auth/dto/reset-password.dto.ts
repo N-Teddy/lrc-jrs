@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsNotEmpty, IsString } from 'class-validator';
+import { IsStrongPassword } from '../../../core/utils/password-policy.util';
 
 export class ResetPasswordDto {
   @ApiProperty({
@@ -11,11 +12,11 @@ export class ResetPasswordDto {
   resetToken: string;
 
   @ApiProperty({
-    example: 'MyNewSecurePassword2026!',
+    example: 'Cobalt#7',
     description: 'New permanent password',
   })
   @IsNotEmpty()
   @IsString()
-  @MinLength(8)
+  @IsStrongPassword()
   newPassword: string;
 }
