@@ -6,7 +6,17 @@ import {
   requireTownByCode,
   test,
 } from '../../src/fixtures';
-import { createActivity, inProgressDates } from './helpers';
+import {
+  cleanupAllActivities,
+  createActivity,
+  inProgressDates,
+} from './helpers';
+
+// The server rejects overlapping activity windows per town — remove all
+// test-created activities after each test so later creates never collide.
+test.afterEach(async ({ auth, activities }) => {
+  await cleanupAllActivities(auth, activities);
+});
 
 test.describe('Activities — delete (DELETE /activities/:id)', () => {
   test('soft-deletes an activity and hides it everywhere', async ({

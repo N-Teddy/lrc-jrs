@@ -5,6 +5,7 @@ import { ActivitiesClient } from '../platform/activities';
 import { createApiContext } from '../platform/api-client';
 import { AuthClient } from '../platform/auth';
 import { CaptureClient } from '../platform/channels/capture';
+import { RegistrationLinksClient } from '../platform/registration-links';
 import { UsersClient } from '../platform/users';
 import type { PrincipalKey } from './principals';
 import { PRINCIPALS } from './principals';
@@ -27,6 +28,8 @@ interface E2EFixtures {
   users: UsersClient;
   /** Client for /api/activities/* endpoints (CRUD, attendance, reports, drive). */
   activities: ActivitiesClient;
+  /** Client for /api/registration-links/* and /api/public/registration/*. */
+  registrationLinks: RegistrationLinksClient;
 }
 
 export const test = base.extend<E2EFixtures>({
@@ -47,6 +50,10 @@ export const test = base.extend<E2EFixtures>({
 
   activities: async ({ api }, use) => {
     await use(new ActivitiesClient(api));
+  },
+
+  registrationLinks: async ({ api }, use) => {
+    await use(new RegistrationLinksClient(api));
   },
 
   // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature requires a destructured first argument
@@ -81,6 +88,7 @@ export {
   findRouteCase,
   ROUTE_PERMISSION_MATRIX,
 } from '../platform/permissions';
+export { RegistrationLinksClient } from '../platform/registration-links';
 export type { TownRef } from '../platform/towns';
 export {
   findTownByCode,

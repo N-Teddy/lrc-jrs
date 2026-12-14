@@ -262,12 +262,20 @@ test.describe('Users — query (GET /users, /users/stats, /users/:id)', () => {
     const dla = await expectSuccessResponse(
       await users.stats(session.accessToken, { townId: 'DLA' }),
     );
+    // The temp-password user counts as pending activation only while it still
+    // holds its temporary password — 01-auth's complete-setup test converts
+    // it to ACTIVE when the full suite runs first.
+    const tempLogin = await auth.login(
+      PRINCIPALS.tempPassword.identifier,
+      PRINCIPALS.tempPassword.password,
+    );
+    const tempStillPending = tempLogin.status === 200;
     expect(dla.data).toMatchObject({
       totalMembers: DLA_USERS,
       activeJrCount: 3,
       activePcCount: 1,
       appAccessCount: DLA_USERS,
-      pendingActivationCount: 1, // temp-password user is awaiting first-time setup
+      pendingActivationCount: tempStillPending ? 1 : 0,
     });
 
     // Self-consistency: stats total equals the filtered list total.

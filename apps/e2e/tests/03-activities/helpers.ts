@@ -1,7 +1,10 @@
 import {
   type ActivitiesClient,
+  type AuthClient,
   buildActivityPayload,
   expectSuccessResponse,
+  loginAs,
+  readJson,
 } from '../../src/fixtures';
 import type { ActivityPayloadOverrides } from '../../src/platform/data-builders';
 
@@ -46,6 +49,50 @@ export function rejectedPastMonthStart(): string {
   return new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1),
   ).toISOString();
+}
+
+let defaultSlot = 0;
+
+/**
+ * Default dates for createActivity: a unique future slot per call so
+ * activities created in the same test never trip ERR_ACTIVITY_OVERLAPPING
+ * (the server rejects overlapping windows that share a town).
+ */
+function uniqueDefaultDates(): ActivityDates {
+  defaultSlot += 1;
+  const start = Date.now() + (21 + defaultSlot) * DAY_MS;
+  return {
+    startDate: new Date(start).toISOString(),
+    endDate: new Date(start + 3 * HOUR_MS).toISOString(),
+  };
+}
+
+let cachedApToken: string | undefined;
+
+/**
+ * Deletes every activity in the database. The E2E seed creates towns and
+ * users only, so anything listed is test-created. Call from test.afterEach —
+ * the server's overlap check (added after the suite was written) makes
+ * leftover activities collide with later creates.
+ */
+export async function cleanupAllActivities(
+  auth: AuthClient,
+  activities: ActivitiesClient,
+): Promise<void> {
+  cachedApToken ??= (await loginAs(auth, 'ap')).accessToken;
+  // Re-fetch page 1 until empty — deletions shift pagination.
+  for (let i = 0; i < 10; i++) {
+    const response = await activities.list(cachedApToken, {
+      limit: 100,
+      page: 1,
+    });
+    const body = await readJson(response);
+    const items: Array<{ id: string }> = body?.data?.items ?? [];
+    if (items.length === 0) return;
+    for (const item of items) {
+      await activities.remove(cachedApToken, item.id).catch(() => {});
+    }
+  }
 }
 
 export interface TownSummary {
@@ -98,7 +145,7 @@ export async function createActivity(
                 3 * HOUR_MS,
             ).toISOString(),
         }
-      : scheduledDates();
+      : uniqueDefaultDates();
   const response = await activities.create(
     token,
     buildActivityPayload(townId, { ...dates, ...overrides }),
