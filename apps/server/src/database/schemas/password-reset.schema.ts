@@ -19,7 +19,7 @@ export class PasswordResetToken extends BaseDocument {
   expiresAt: Date;
 
   @Prop({ index: true })
-  resetToken?: string; // High-entropy 64-char token issued upon code verification
+  resetTokenHash?: string; // SHA-256 digest of the high-entropy reset token
 
   @Prop({ type: Date })
   resetTokenExpiresAt?: Date;

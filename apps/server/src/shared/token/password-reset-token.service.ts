@@ -1,5 +1,6 @@
+import { createHash } from 'node:crypto';
 import { AUTH_LIFETIMES, DateUtil, ErrorCode } from '@jrs/shared';
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../core/exceptions/app.exception';
@@ -11,6 +12,8 @@ import { TokenService } from './token.service';
 import { SecretType } from './token.types';
 
 const MAX_RESET_CODE_ATTEMPTS = 5;
+const MAX_RESET_CODES_PER_HOUR = 3;
+const RESET_CODE_WINDOW_MS = 60 * 60 * 1000;
 
 @Injectable()
 export class PasswordResetTokenService {
@@ -21,6 +24,16 @@ export class PasswordResetTokenService {
   ) {}
 
   async createCode(userId: Types.ObjectId, plainCode: string): Promise<void> {
+    const recentRequests = await this.resetTokenModel.countDocuments({
+      userId,
+      createdAt: { $gt: new Date(Date.now() - RESET_CODE_WINDOW_MS) },
+    });
+    if (recentRequests >= MAX_RESET_CODES_PER_HOUR) {
+      throw new HttpException(
+        'Too many reset code requests. Please try again later.',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
     await this.resetTokenModel.updateMany(
       { userId, used: false },
       { used: true },
@@ -39,41 +52,69 @@ export class PasswordResetTokenService {
 
   async verifyCode(userId: Types.ObjectId, plainCode: string): Promise<string> {
     const record = await this.resetTokenModel
-      .findOne({
-        userId,
-        used: false,
-        expiresAt: { $gt: DateUtil.now() },
-      })
+      .findOneAndUpdate(
+        {
+          userId,
+          used: false,
+          expiresAt: { $gt: DateUtil.now() },
+          attempts: { $lt: MAX_RESET_CODE_ATTEMPTS },
+        },
+        { $inc: { attempts: 1 } },
+        { new: true },
+      )
       .sort({ createdAt: -1 });
 
     if (!record) {
+      await this.resetTokenModel.updateMany(
+        {
+          userId,
+          used: false,
+          expiresAt: { $gt: DateUtil.now() },
+          attempts: { $gte: MAX_RESET_CODE_ATTEMPTS },
+        },
+        { $set: { used: true } },
+      );
+      const exhausted = await this.resetTokenModel.exists({
+        userId,
+        attempts: { $gte: MAX_RESET_CODE_ATTEMPTS },
+      });
+      if (exhausted) {
+        throw new BadRequestAppException(ErrorCode.AUTH_TOO_MANY_ATTEMPTS);
+      }
       throw this.invalidCode();
     }
-    if (record.attempts >= MAX_RESET_CODE_ATTEMPTS) {
-      record.used = true;
-      await record.save();
-      throw new BadRequestAppException(ErrorCode.AUTH_TOO_MANY_ATTEMPTS);
-    }
 
-    record.attempts += 1;
     if (!(await this.tokens.matchesSecret(plainCode, record.codeHash))) {
-      await record.save();
+      if (record.attempts >= MAX_RESET_CODE_ATTEMPTS) {
+        await this.resetTokenModel.updateOne(
+          { _id: record._id, used: false },
+          { $set: { used: true } },
+        );
+      }
       throw this.invalidCode();
     }
 
     const resetToken = this.tokens.generateOpaqueToken();
-    record.resetToken = resetToken;
-    record.resetTokenExpiresAt = DateUtil.addMinutes(
-      DateUtil.now(),
-      AUTH_LIFETIMES.PASSWORD_RESET_TOKEN_MINUTES,
+    const resetTokenHash = this.hashResetToken(resetToken);
+    const updated = await this.resetTokenModel.updateOne(
+      { _id: record._id, used: false },
+      {
+        $set: {
+          resetTokenHash,
+          resetTokenExpiresAt: DateUtil.addMinutes(
+            DateUtil.now(),
+            AUTH_LIFETIMES.PASSWORD_RESET_TOKEN_MINUTES,
+          ),
+        },
+      },
     );
-    await record.save();
+    if (!updated.modifiedCount) throw this.invalidCode();
     return resetToken;
   }
 
   async requireValid(resetToken: string): Promise<PasswordResetTokenDocument> {
     const record = await this.resetTokenModel.findOne({
-      resetToken,
+      resetTokenHash: this.hashResetToken(resetToken),
       used: false,
       resetTokenExpiresAt: { $gt: DateUtil.now() },
     });
@@ -84,8 +125,22 @@ export class PasswordResetTokenService {
   }
 
   async consume(record: PasswordResetTokenDocument): Promise<void> {
-    record.used = true;
-    await record.save();
+    const consumed = await this.resetTokenModel.updateOne(
+      {
+        _id: record._id,
+        used: false,
+        resetTokenHash: record.resetTokenHash,
+        resetTokenExpiresAt: { $gt: DateUtil.now() },
+      },
+      { $set: { used: true } },
+    );
+    if (!consumed.modifiedCount) {
+      throw new BadRequestAppException(ErrorCode.AUTH_RESET_SESSION_INVALID);
+    }
+  }
+
+  private hashResetToken(resetToken: string): string {
+    return createHash('sha256').update(resetToken).digest('hex');
   }
 
   private invalidCode(): BadRequestAppException {

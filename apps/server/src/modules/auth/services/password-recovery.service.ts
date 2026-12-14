@@ -155,6 +155,8 @@ export class PasswordRecoveryService {
       },
     );
 
+    await this.passwordResetTokens.consume(resetRecord);
+
     const newHash = await this.tokenService.hashSecret(
       resetPasswordDto.newPassword,
       SecretType.PASSWORD,
@@ -167,8 +169,6 @@ export class PasswordRecoveryService {
       user.account.status = AccountStatus.ACTIVE;
     }
     await user.save();
-
-    await this.passwordResetTokens.consume(resetRecord);
 
     // Revoke all existing sessions for security
     await this.tokenService.revokeAllForUser(user._id as Types.ObjectId);
