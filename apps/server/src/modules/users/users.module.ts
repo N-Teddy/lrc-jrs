@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Town, TownSchema, User, UserSchema } from '../../database/schemas';
+import { TokenModule } from '../../shared/token';
 import { MemberAccessController } from './controllers/member-access.controller';
 import { MemberCommandController } from './controllers/member-command.controller';
 import { MemberQueryController } from './controllers/member-query.controller';
@@ -19,6 +20,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
 
 @Module({
   imports: [
+    TokenModule,
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: Town.name, schema: TownSchema },

@@ -26,6 +26,7 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import { TokenService } from '../../../shared/token/token.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { MediaService } from '../../media/media.service';
 import { AppEvent } from '../../notifications/events/app.events';
@@ -36,6 +37,10 @@ import type {
 } from '../../notifications/events/user.events';
 import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';
 import type { CreateMemberDto, UpdateMemberDto } from '../dto';
+import {
+  assertCanChangeMemberContact,
+  assertCanManageMember,
+} from '../helpers/member-authorization.helper';
 import { UserHelper } from '../helpers/user.helper';
 
 @Injectable()
@@ -48,6 +53,7 @@ export class MemberCommandService {
     private readonly whatsAppContacts: WhatsAppContactVerifierService,
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
+    private readonly tokenService: TokenService,
   ) {}
 
   async createMember(
@@ -212,30 +218,44 @@ export class MemberCommandService {
       invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
 
+    assertCanManageMember(currentUser, user);
+
+    const sanitizedPhone =
+      dto.phoneNumber !== undefined
+        ? PhoneSanitizer.toInternationalDigits(dto.phoneNumber)
+        : user.phoneNumber;
+    const normalizedEmail =
+      dto.email !== undefined
+        ? dto.email.trim().toLowerCase() || undefined
+        : user.email;
+    const contactChanged =
+      sanitizedPhone !== user.phoneNumber || normalizedEmail !== user.email;
+    if (contactChanged) {
+      assertCanChangeMemberContact(currentUser, user._id.toString());
+    }
+
     // Check phone uniqueness if modified
-    if (dto.phoneNumber) {
-      const sanitized = PhoneSanitizer.toInternationalDigits(dto.phoneNumber);
-      if (sanitized && sanitized !== user.phoneNumber) {
+    if (dto.phoneNumber !== undefined) {
+      if (sanitizedPhone && sanitizedPhone !== user.phoneNumber) {
         await this.verify.assertUnique(
           this.userModel,
-          { phoneNumber: sanitized, _id: { $ne: user._id } },
+          { phoneNumber: sanitizedPhone, _id: { $ne: user._id } },
           ErrorCode.MEMBER_ALREADY_EXISTS,
         );
-        user.phoneNumber = sanitized;
+        user.phoneNumber = sanitizedPhone;
       }
     }
 
     // Check email uniqueness if modified
     if (dto.email !== undefined) {
-      const normEmail = dto.email ? dto.email.trim().toLowerCase() : undefined;
-      if (normEmail && normEmail !== user.email) {
+      if (normalizedEmail && normalizedEmail !== user.email) {
         await this.verify.assertUnique(
           this.userModel,
-          { email: normEmail, _id: { $ne: user._id } },
+          { email: normalizedEmail, _id: { $ne: user._id } },
           ErrorCode.MEMBER_ALREADY_EXISTS,
         );
       }
-      user.email = normEmail || undefined;
+      user.email = normalizedEmail;
     }
 
     if (dto.fullName) {
@@ -279,7 +299,11 @@ export class MemberCommandService {
       }
     }
 
+    if (contactChanged) user.lastLogoutAt = new Date();
     const saved = await user.save();
+    if (contactChanged) {
+      await this.tokenService.revokeAllForUser(user._id);
+    }
 
     // Recalculate town PC count
     if (user.homeTownId) {

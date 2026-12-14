@@ -28,6 +28,7 @@ import type {
   UserTownScopeUpdatedEvent,
 } from '../../notifications/events/user.events';
 import type { UpdateAccessDto } from '../dto';
+import { assertCanManageMemberAccess } from '../helpers/member-authorization.helper';
 import { UserHelper } from '../helpers/user.helper';
 
 @Injectable()
@@ -42,12 +43,13 @@ export class MemberAccessService {
   async updateAccess(
     id: string,
     dto: UpdateAccessDto,
-    _currentUser: IAuthUser,
+    currentUser: IAuthUser,
   ): Promise<OperationResult<IUser>> {
     const user = await this.verify.requireById(this.userModel, id, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
       invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
+    assertCanManageMemberAccess(currentUser, user);
 
     let accessGranted = false;
     let accessRevoked = false;
@@ -136,23 +138,23 @@ export class MemberAccessService {
         userId: user._id.toString(),
         memberName: user.fullName,
         townId: user.homeTownId?.toString() ?? '',
-        actorId: _currentUser.id,
-        actorName: _currentUser.fullName,
+        actorId: currentUser.id,
+        actorName: currentUser.fullName,
       } satisfies UserAccessGrantedEvent);
     } else if (accessRevoked) {
       this.eventEmitter.emit(AppEvent.USER_ACCESS_REVOKED, {
         userId: user._id.toString(),
         memberName: user.fullName,
         townId: user.homeTownId?.toString() ?? '',
-        actorId: _currentUser.id,
-        actorName: _currentUser.fullName,
+        actorId: currentUser.id,
+        actorName: currentUser.fullName,
       } satisfies UserAccessRevokedEvent);
     } else if (dto.allowedReadTownIds !== undefined) {
       this.eventEmitter.emit(AppEvent.USER_TOWN_SCOPE_UPDATED, {
         userId: user._id.toString(),
         memberName: user.fullName,
         townId: user.homeTownId?.toString() ?? '',
-        actorId: _currentUser.id,
+        actorId: currentUser.id,
       } satisfies UserTownScopeUpdatedEvent);
     }
 
