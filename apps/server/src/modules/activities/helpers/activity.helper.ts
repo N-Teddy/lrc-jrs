@@ -257,7 +257,6 @@ export class ActivityHelper {
       attendanceLockedByName: doc.attendanceLockedByName,
       report: latestReport,
       reports,
-      remindersSent: doc.remindersSent || [],
       createdBy: doc.createdBy?.toString() || '',
       createdAt: doc.createdAt
         ? doc.createdAt.toISOString()

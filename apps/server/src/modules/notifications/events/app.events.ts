@@ -37,7 +37,6 @@ export const AppEvent = {
   // Reports
   REPORT_UPLOADED: 'report.uploaded',
   REPORT_DELETED: 'report.deleted',
-  REPORT_UPLOAD_WARNING: 'report.upload_warning',
 
   // Drive files
   DRIVE_FILE_UPLOADED: 'drive.file_uploaded',
@@ -50,13 +49,8 @@ export const AppEvent = {
   REGISTRATION_LINK_DEACTIVATED: 'registration_link.deactivated',
 
   // Scheduled reminders (cron-triggered)
-  REMINDER_ACTIVITY_2_WEEKS: 'reminder.activity_2_weeks',
-  REMINDER_ACTIVITY_1_WEEK: 'reminder.activity_1_week',
-  REMINDER_REPORT_MISSING: 'reminder.report_missing',
-  REMINDER_MONTHLY_DIGEST: 'reminder.monthly_digest',
   REMINDER_BIRTHDAY_TODAY: 'reminder.birthday_today',
   REMINDER_BIRTHDAY_UPCOMING: 'reminder.birthday_upcoming',
-  REMINDER_WHATSAPP_REQUESTED: 'reminder.whatsapp_requested',
 
   // System
   SYSTEM_ANNOUNCEMENT: 'system.announcement',

@@ -2,8 +2,6 @@ import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import {
   Activity,
-  ActivityReminderTemplate,
-  ActivityReminderTemplateSchema,
   ActivityReservation,
   ActivityReservationLink,
   ActivityReservationLinkSchema,
@@ -27,7 +25,6 @@ import { ReservationController } from './controllers/reservation.controller';
 import { ActivityHelper } from './helpers/activity.helper';
 import { ActivityCommandService } from './services/activity-command.service';
 import { ActivityQueryService } from './services/activity-query.service';
-import { ActivityReminderService } from './services/activity-reminder.service';
 import { ActivityReportService } from './services/activity-report.service';
 import { AttendanceService } from './services/attendance.service';
 import { DriveAdministrationService } from './services/drive-administration.service';
@@ -43,10 +40,6 @@ import { ReservationService } from './services/reservation.service';
         schema: ActivityReservationLinkSchema,
       },
       { name: ReservationSettings.name, schema: ReservationSettingsSchema },
-      {
-        name: ActivityReminderTemplate.name,
-        schema: ActivityReminderTemplateSchema,
-      },
       { name: Attendance.name, schema: AttendanceSchema },
       { name: Town.name, schema: TownSchema },
       { name: User.name, schema: UserSchema },
@@ -66,7 +59,6 @@ import { ReservationService } from './services/reservation.service';
     AttendanceService,
     ReservationService,
     ActivityReportService,
-    ActivityReminderService,
     DriveAdministrationService,
     ActivityHelper,
   ],

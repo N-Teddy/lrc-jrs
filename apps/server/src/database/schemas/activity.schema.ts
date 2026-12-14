@@ -156,9 +156,6 @@ export class Activity extends BaseDocument {
   @Prop({ type: [ActivityReportSchema], default: [] })
   reports: ActivityReport[];
 
-  @Prop({ type: [String], default: [] })
-  remindersSent: string[];
-
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', required: true })
   createdBy: Types.ObjectId;
 

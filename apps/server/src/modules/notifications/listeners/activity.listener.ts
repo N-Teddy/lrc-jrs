@@ -7,7 +7,6 @@ import type {
   ActivityDeletedEvent,
   ActivityReopenedEvent,
   ActivityUpdatedEvent,
-  MonthlyDigestEvent,
   SystemAnnouncementEvent,
 } from '../events/activity.events';
 import { AppEvent } from '../events/app.events';
@@ -189,26 +188,6 @@ export class ActivityNotificationListener {
       bodyKey: event.bodyKey,
       bodyParams: event.bodyParams,
       resource: { entityType: 'SYSTEM' },
-    });
-  }
-
-  @OnAppEvent(AppEvent.REMINDER_MONTHLY_DIGEST)
-  async onMonthlyDigest(event: MonthlyDigestEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app'],
-      recipientIds: [event.pcId],
-      level: 'INFO',
-      action: 'MONTHLY_ACTIVITIES_DIGEST',
-      titleKey: 'notifications:reminder.monthlyDigestTitle',
-      bodyKey: 'notifications:reminder.monthlyDigestBody',
-      bodyParams: {
-        month: event.month,
-        year: event.year,
-        total: event.activitiesCount,
-        completed: event.completedCount,
-        pending: event.pendingCount,
-      },
-      resource: { entityType: 'ACTIVITY', townId: event.townId },
     });
   }
 }

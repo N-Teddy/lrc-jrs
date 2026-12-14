@@ -6,7 +6,6 @@ import {
 import { ActivityStatus, type IActivity } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
-  Bell,
   Buildings,
   CalendarBlank,
   Clock,
@@ -326,34 +325,6 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
                         />
                         {statusConfig.label}
                       </span>
-
-                      {activity.remindersSent?.includes('1_WEEK') ? (
-                        <span
-                          title={t(
-                            'activities:reminders.d7Title',
-                            '7-Day Final Call (D-7)',
-                          )}
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[9px] font-bold bg-brand-secondary-subtle text-brand-secondary border border-secondary-container"
-                        >
-                          <Bell size={10} weight="fill" />
-                          <span>
-                            {t('activities:reminders.d7Pill', 'D-7 Sent')}
-                          </span>
-                        </span>
-                      ) : activity.remindersSent?.includes('2_WEEKS') ? (
-                        <span
-                          title={t(
-                            'activities:reminders.d14Title',
-                            '14-Day Advance Notice (D-14)',
-                          )}
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[9px] font-bold bg-[#fff0eb] text-primary-container border border-peach-subtle"
-                        >
-                          <Bell size={10} weight="fill" />
-                          <span>
-                            {t('activities:reminders.d14Pill', 'D-14 Sent')}
-                          </span>
-                        </span>
-                      ) : null}
                     </div>
                   </td>
 

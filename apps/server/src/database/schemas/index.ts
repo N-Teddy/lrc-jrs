@@ -1,5 +1,4 @@
 export * from './activity.schema';
-export * from './activity-reminder-template.schema';
 export * from './activity-reservation.schema';
 export * from './activity-reservation-link.schema';
 export * from './attendance.schema';

@@ -418,7 +418,6 @@ test.describe('Activities — query (GET /activities*)', () => {
     expect(activity.title).toBe('E2E Detail Activity');
     expect(activity.notes).toBe('detail notes');
     expect(activity.createdBy).toBeTruthy();
-    expect(activity).toHaveProperty('remindersSent');
     expect(activity).toHaveProperty('isAttendanceLocked');
     expect(activity.status).toBe('SCHEDULED');
 

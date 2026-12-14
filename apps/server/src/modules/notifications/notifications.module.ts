@@ -27,7 +27,6 @@ import { AttendanceNotificationListener } from './listeners/attendance.listener'
 // Listeners
 import { AuthNotificationListener } from './listeners/auth.listener';
 import { IntakeNotificationListener } from './listeners/intake.listener';
-import { ReminderNotificationListener } from './listeners/reminder.listener';
 import { ReportNotificationListener } from './listeners/report.listener';
 import { UserNotificationListener } from './listeners/user.listener';
 // Core services
@@ -80,7 +79,6 @@ import { WhatsAppContactVerifierService } from './whatsapp-contact-verifier.serv
     AttendanceNotificationListener,
     ReportNotificationListener,
     IntakeNotificationListener,
-    ReminderNotificationListener,
   ],
   exports: [
     NotificationDispatchService,
