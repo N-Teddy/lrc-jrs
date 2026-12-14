@@ -20,7 +20,7 @@ export class NodemailerEmailChannel implements IEmailChannel, OnModuleInit {
     private readonly configService: AppConfigService,
     private readonly registry: ChannelRegistryService,
   ) {
-    const { nodeEnv, port } = configService.app;
+    const { nodeEnv } = configService.app;
     const {
       host,
       port: smtpPort,
@@ -152,9 +152,7 @@ export class NodemailerEmailChannel implements IEmailChannel, OnModuleInit {
     html: string;
   }): Promise<boolean> {
     if (!this.transporter) {
-      this.logger.log(
-        `[STUB EMAIL] To: ${options.to} | Subject: ${options.subject}`,
-      );
+      this.logger.log('[STUB EMAIL] Message suppressed');
       return true;
     }
 
@@ -165,11 +163,10 @@ export class NodemailerEmailChannel implements IEmailChannel, OnModuleInit {
         subject: options.subject,
         html: options.html,
       });
-      this.logger.log(`Email dispatched to ${options.to}`);
+      this.logger.log('Email dispatched');
       return true;
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      this.logger.error(`Email dispatch failed for ${options.to}: ${msg}`);
+    } catch {
+      this.logger.error('Email dispatch failed');
       return false;
     }
   }

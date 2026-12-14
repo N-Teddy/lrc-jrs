@@ -17,8 +17,9 @@ export class LoggingInterceptor implements NestInterceptor {
     const ctx = context.switchToHttp();
     const req = ctx.getRequest<Request>();
     const method = req.method;
-    const url = req.originalUrl || req.url;
-    const ip = req.ip || req.socket.remoteAddress;
+    const url = req.route?.path
+      ? `${req.baseUrl}${req.route.path}`
+      : 'unmatched';
     const startTime = Date.now();
 
     return next.handle().pipe(
@@ -26,9 +27,7 @@ export class LoggingInterceptor implements NestInterceptor {
         const res = ctx.getResponse<Response>();
         const statusCode = res.statusCode;
         const duration = Date.now() - startTime;
-        this.logger.log(
-          `[${method}] ${url} ${statusCode} - ${duration}ms (IP: ${ip})`,
-        );
+        this.logger.log(`[${method}] ${url} ${statusCode} - ${duration}ms`);
       }),
     );
   }

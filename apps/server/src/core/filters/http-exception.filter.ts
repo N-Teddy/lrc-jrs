@@ -71,42 +71,19 @@ export class HttpExceptionFilter implements ExceptionFilter {
       error: errorName,
       message: errorMessage,
       details,
-      path: request.url,
+      path: request.route?.path ?? 'unmatched',
       timestamp: new Date().toISOString(),
     };
 
     if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
       this.logger.error(
-        `[${request.method}] ${request.url} - ${status} (${errorCode})`,
-        exception.stack,
+        `[${request.method}] ${request.route?.path ?? 'unmatched'} - ${status} (${errorCode})`,
       );
 
       // Report internal server errors (500+) to Sentry
-      const user = (
-        request as unknown as {
-          user?: {
-            userId?: string;
-            role?: string;
-            townCode?: string;
-            email?: string;
-          };
-        }
-      ).user;
       SentryService.captureException(exception, {
         method: request.method,
-        url: request.url,
-        ip: request.ip,
-        body: request.body,
-        params: request.params,
-        query: request.query as Record<string, unknown>,
-        user: user
-          ? {
-              userId: user.userId,
-              role: user.role,
-              townCode: user.townCode,
-              email: user.email,
-            }
-          : undefined,
+        path: request.route?.path ?? 'unmatched',
         extra: {
           errorCode,
           errorName,
@@ -114,7 +91,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       });
     } else {
       this.logger.warn(
-        `[${request.method}] ${request.url} - ${status} (${errorCode}): ${JSON.stringify(errorMessage)}`,
+        `[${request.method}] ${request.route?.path ?? 'unmatched'} - ${status} (${errorCode})`,
       );
     }
 

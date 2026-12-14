@@ -84,10 +84,9 @@ export class JifiHubWhatsAppChannel implements IWhatsAppChannel, OnModuleInit {
         },
       );
       return response.data?.data?.exists === true;
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
+    } catch {
       this.logger.warn(
-        `WhatsApp contact check failed for ${PhoneSanitizer.maskPhoneNumber(sanitized)}: ${msg}`,
+        `WhatsApp contact check failed for ${PhoneSanitizer.maskPhoneNumber(sanitized)}`,
       );
       return false;
     }
@@ -108,7 +107,7 @@ export class JifiHubWhatsAppChannel implements IWhatsAppChannel, OnModuleInit {
       (mode === 'auto' && this.configService.app.nodeEnv === 'production');
     if (!shouldDeliver) {
       this.logger.log(
-        `[DEV MODE] WhatsApp message suppressed for ${PhoneSanitizer.maskPhoneNumber(sanitized)}:\n${text}`,
+        `[DEV MODE] WhatsApp message suppressed for ${PhoneSanitizer.maskPhoneNumber(sanitized)}`,
       );
       return true;
     }
@@ -134,28 +133,12 @@ export class JifiHubWhatsAppChannel implements IWhatsAppChannel, OnModuleInit {
         this.logger.log(
           `WhatsApp message dispatched to ${PhoneSanitizer.maskPhoneNumber(sanitized)}`,
         );
-      } else {
-        this.logger.warn(
-          `WhatsApp dispatch returned failure: ${JSON.stringify(response.data)}`,
-        );
       }
       return ok;
     } catch (err: unknown) {
-      const error = err as {
-        message?: string;
-        response?: { data?: unknown; status?: number };
-      };
-      let details = '';
-      if (
-        typeof error.response?.data === 'string' &&
-        error.response.data.includes('<html')
-      ) {
-        details = ' (Blocked by Cloudflare Bot Protection)';
-      } else if (error.response?.data) {
-        details = ` (Details: ${JSON.stringify(error.response.data)})`;
-      }
+      const error = err as { response?: { status?: number } };
       this.logger.error(
-        `WhatsApp dispatch failed for ${PhoneSanitizer.maskPhoneNumber(sanitized)}: ${error.message ?? 'Unknown error'}${details}`,
+        `WhatsApp dispatch failed for ${PhoneSanitizer.maskPhoneNumber(sanitized)}${error.response?.status ? ` (HTTP ${error.response.status})` : ''}`,
       );
       return false;
     }

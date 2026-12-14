@@ -79,12 +79,20 @@ export class SentryService {
         tracesSampleRate: 0.1, // Sample 10% of transactions to respect free tier
         attachStacktrace: true,
         beforeSend(event) {
-          // Automatic data scrubbing for sensitive credentials & PII
-          if (event.request?.headers) {
-            delete event.request.headers.authorization;
-            delete event.request.headers.cookie;
-            delete event.request.headers['x-auth-token'];
+          // Request data can contain credentials and personal information.
+          delete event.request;
+          delete event.user;
+          delete event.breadcrumbs;
+          if (event.contexts) delete event.contexts.request;
+          for (const value of event.exception?.values ?? []) {
+            value.value = '[redacted]';
           }
+          if (event.message) event.message = '[redacted]';
+          if (event.extra)
+            event.extra = SentryService.sanitize(event.extra) as Record<
+              string,
+              unknown
+            >;
           return event;
         },
       });
@@ -111,7 +119,7 @@ export class SentryService {
     }
 
     const SENSITIVE_KEY_REGEX =
-      /password|token|secret|authorization|cookie|otp|pin|credentials/i;
+      /password|token|secret|authorization|cookie|otp|pin|credential|verification.?code|reset.?code|phone|email|birth|address|full.?name/i;
     const sanitized: Record<string, unknown> = {};
 
     for (const [key, value] of Object.entries(
@@ -142,39 +150,13 @@ export class SentryService {
 
     try {
       return Sentry.captureException(exception, (scope) => {
-        if (context?.user) {
-          scope.setUser({
-            id: context.user.userId,
-            email: context.user.email,
-            role: context.user.role,
-            townCode: context.user.townCode,
-          } as Sentry.User);
-        }
-
-        if (context?.method && (context?.url || context?.path)) {
+        if (context?.method) {
           scope.setTag('http.method', context.method);
-          scope.setTag('http.url', context.url || context.path);
-        }
-
-        if (context?.user?.role) {
-          scope.setTag('user.role', context.user.role);
-        }
-        if (context?.user?.townCode) {
-          scope.setTag('user.town', context.user.townCode);
-        }
-
-        if (context?.body) {
-          scope.setExtra('request.body', SentryService.sanitize(context.body));
-        }
-        if (context?.params) {
-          scope.setExtra('request.params', context.params);
-        }
-        if (context?.query) {
-          scope.setExtra('request.query', context.query);
+          if (context.path) scope.setTag('http.route', context.path);
         }
         if (context?.extra) {
           for (const [k, v] of Object.entries(context.extra)) {
-            scope.setExtra(k, v);
+            scope.setExtra(k, SentryService.sanitize(v));
           }
         }
 
@@ -199,7 +181,7 @@ export class SentryService {
     try {
       return Sentry.captureMessage(message, {
         level,
-        extra,
+        extra: SentryService.sanitize(extra) as Record<string, unknown>,
       });
     } catch {
       return undefined;

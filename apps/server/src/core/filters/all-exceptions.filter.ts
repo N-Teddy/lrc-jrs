@@ -39,45 +39,17 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     if (status === HttpStatus.INTERNAL_SERVER_ERROR) {
       this.logger.error(
-        `Unhandled error at [${request.method}] ${request.url}`,
-        exception instanceof Error
-          ? exception.stack
-          : JSON.stringify(exception),
+        `Unhandled error at [${request.method}] ${request.route?.path ?? 'unmatched'}`,
       );
 
       // Report unhandled backend crash to Sentry
-      const user = (
-        request as unknown as {
-          user?: {
-            userId?: string;
-            role?: string;
-            townCode?: string;
-            email?: string;
-          };
-        }
-      ).user;
       SentryService.captureException(exception, {
         method: request.method,
-        url: request.url,
-        ip: request.ip,
-        body: request.body,
-        params: request.params,
-        query: request.query as Record<string, unknown>,
-        user: user
-          ? {
-              userId: user.userId,
-              role: user.role,
-              townCode: user.townCode,
-              email: user.email,
-            }
-          : undefined,
+        path: request.route?.path ?? 'unmatched',
       });
     } else {
       this.logger.warn(
-        `Mongoose validation error at [${request.method}] ${request.url}`,
-        exception instanceof Error
-          ? exception.message
-          : JSON.stringify(exception),
+        `Mongoose validation error at [${request.method}] ${request.route?.path ?? 'unmatched'}`,
       );
     }
 
@@ -91,7 +63,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
         this.appConfig.app.nodeEnv === 'production'
           ? 'Internal server error'
           : message,
-      path: request.url,
+      path: request.route?.path ?? 'unmatched',
       timestamp: new Date().toISOString(),
     };
 
