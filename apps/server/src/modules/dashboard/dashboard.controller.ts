@@ -47,7 +47,8 @@ export class DashboardController {
     @Query('year') year?: string,
     @Query('month') month?: string,
   ): Promise<IDashboardOverviewDto> {
-    const effectiveTown = townId || xTownId || currentUser.homeTownId;
+    const effectiveTown =
+      townId || xTownId || currentUser.homeTownId?.toString();
     const parsedYear = year ? Number.parseInt(year, 10) : undefined;
     const parsedMonth = month ? Number.parseInt(month, 10) : undefined;
 
@@ -59,7 +60,7 @@ export class DashboardController {
         month: parsedMonth,
       },
       currentUser.role,
-      currentUser.homeTownId,
+      currentUser.homeTownId?.toString(),
     );
   }
 }

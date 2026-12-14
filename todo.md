@@ -65,7 +65,7 @@ Tasks are grouped by estimated implementation difficulty.
 
 ### Dashboard overview error
 
-- Fix the dashboard overview error: `requestedTown?.trim is not a function` in `DashboardService.getOverview`.
+- ~~Fix the dashboard overview error: `requestedTown?.trim is not a function` in `DashboardService.getOverview`.~~ Done — `homeTownId` arrives as an ObjectId from the JWT user doc; it's now coerced to a string in the controller and normalized defensively in the service.
 
   ```text
   [Nest] ERROR [AllExceptions] Unhandled error at [GET] /api/dashboard/overview?period=month&year=2026&month=12

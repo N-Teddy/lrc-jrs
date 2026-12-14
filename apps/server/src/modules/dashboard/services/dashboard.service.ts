@@ -102,7 +102,9 @@ export class DashboardService {
     // 1. Resolve effective town
     const requestedTown =
       params.townId || (userRole === UserRole.AP ? undefined : userHomeTownId);
-    const normalizedTown = requestedTown?.trim().toLowerCase();
+    const normalizedTown = requestedTown
+      ? String(requestedTown).trim().toLowerCase()
+      : undefined;
     const town =
       requestedTown && normalizedTown !== 'all' && normalizedTown !== 'national'
         ? await this.verify.require(
