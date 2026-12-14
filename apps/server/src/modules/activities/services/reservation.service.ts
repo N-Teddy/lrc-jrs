@@ -92,7 +92,11 @@ export class ReservationService {
       .findOneAndUpdate(
         {},
         { $set: { activityTypes: dto.activityTypes } },
-        { new: true, upsert: true, setDefaultsOnInsert: true },
+        {
+          returnDocument: 'after',
+          upsert: true,
+          setDefaultsOnInsert: true,
+        },
       )
       .exec();
     return { activityTypes: settings.activityTypes };
@@ -148,7 +152,11 @@ export class ReservationService {
             createdBy: new Types.ObjectId(user.id),
           },
         },
-        { new: true, upsert: true, setDefaultsOnInsert: true },
+        {
+          returnDocument: 'after',
+          upsert: true,
+          setDefaultsOnInsert: true,
+        },
       )
       .exec();
     return {

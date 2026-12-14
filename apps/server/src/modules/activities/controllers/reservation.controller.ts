@@ -5,8 +5,8 @@ import {
   Get,
   HttpException,
   Param,
+  Patch,
   Post,
-  Put,
   Query,
   Req,
 } from '@nestjs/common';
@@ -38,7 +38,7 @@ export class ReservationController {
     return this.reservations.getSettings();
   }
 
-  @Put('reservation-settings')
+  @Patch('reservation-settings')
   @ApiBearerAuth()
   @Authorize({ roles: [UserRole.AP, UserRole.PC], action: 'write' })
   updateSettings(@Body() dto: UpdateReservationSettingsDto) {

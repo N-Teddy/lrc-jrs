@@ -33,7 +33,7 @@ Tasks are grouped by estimated implementation difficulty.
 
 ### Reservation settings
 
-- Fix the repeated `PATCH /api/reservation-settings` 404 errors (`Cannot PATCH /api/reservation-settings`).
+- ~~Fix the repeated `PATCH /api/reservation-settings` 404 errors (`Cannot PATCH /api/reservation-settings`).~~ Done — the client now sends `PUT`, matching the backend route.
 
   ```text
   [Nest] WARN [HttpException] [PATCH] /api/reservation-settings - 404 (ERR_NOT_FOUND): "Cannot PATCH /api/reservation-settings"
