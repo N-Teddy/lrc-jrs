@@ -17,6 +17,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Public } from '../../../core/decorators/public.decorator';
+import { AVATAR_UPLOAD_LIMITS } from '../../media/upload-limits';
 import { PublicSubmitMemberDto } from '../dto';
 import { PublicRegistrationService } from '../services/public-registration.service';
 
@@ -42,7 +43,7 @@ export class PublicRegistrationController {
 
   @Post(':token')
   @HttpCode(HttpStatus.CREATED)
-  @UseInterceptors(FileInterceptor('avatar'))
+  @UseInterceptors(FileInterceptor('avatar', { limits: AVATAR_UPLOAD_LIMITS }))
   @ApiConsumes('multipart/form-data', 'application/json')
   @ApiOperation({
     summary: 'Submit member intake registration via public link',

@@ -23,6 +23,7 @@ import {
 import type { Response } from 'express';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
 import { Roles } from '../../../core/decorators/roles.decorator';
+import { REPORT_UPLOAD_LIMITS } from '../../media/upload-limits';
 import { DriveAdministrationService } from '../services/drive-administration.service';
 
 @ApiTags('Drive Administration')
@@ -52,7 +53,7 @@ export class DriveAdministrationController {
   @Post('drive-upload')
   @Roles(UserRole.AP, UserRole.PC)
   @HttpCode(HttpStatus.OK)
-  @UseInterceptors(AnyFilesInterceptor())
+  @UseInterceptors(AnyFilesInterceptor({ limits: REPORT_UPLOAD_LIMITS }))
   @ApiConsumes('multipart/form-data')
   uploadFiles(
     @UploadedFiles() files: Express.Multer.File[],

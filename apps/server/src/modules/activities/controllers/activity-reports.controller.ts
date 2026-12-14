@@ -21,6 +21,7 @@ import {
 } from '@nestjs/swagger';
 import { Authorize } from '../../../core/decorators/authorize.decorator';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
+import { REPORT_UPLOAD_LIMITS } from '../../media/upload-limits';
 import { ActivityReportService } from '../services/activity-report.service';
 
 @ApiTags('Activity Reports')
@@ -36,7 +37,7 @@ export class ActivityReportsController {
     resource: { type: 'activity', param: 'id' },
   })
   @HttpCode(HttpStatus.OK)
-  @UseInterceptors(AnyFilesInterceptor())
+  @UseInterceptors(AnyFilesInterceptor({ limits: REPORT_UPLOAD_LIMITS }))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary:

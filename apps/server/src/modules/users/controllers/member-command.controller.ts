@@ -22,6 +22,7 @@ import {
 } from '@nestjs/swagger';
 import { Authorize } from '../../../core/decorators/authorize.decorator';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
+import { AVATAR_UPLOAD_LIMITS } from '../../media/upload-limits';
 import { CreateMemberDto, UpdateMemberDto } from '../dto';
 import { MemberCommandService } from '../services/member-command.service';
 
@@ -39,10 +40,13 @@ export class MemberCommandController {
   })
   @HttpCode(HttpStatus.CREATED)
   @UseInterceptors(
-    FileFieldsInterceptor([
-      { name: 'avatar', maxCount: 1 },
-      { name: 'image', maxCount: 1 },
-    ]),
+    FileFieldsInterceptor(
+      [
+        { name: 'avatar', maxCount: 1 },
+        { name: 'image', maxCount: 1 },
+      ],
+      { limits: AVATAR_UPLOAD_LIMITS },
+    ),
   )
   @ApiConsumes('multipart/form-data', 'application/json')
   @ApiOperation({
@@ -84,10 +88,13 @@ export class MemberCommandController {
     resource: { type: 'member', param: 'id' },
   })
   @UseInterceptors(
-    FileFieldsInterceptor([
-      { name: 'avatar', maxCount: 1 },
-      { name: 'image', maxCount: 1 },
-    ]),
+    FileFieldsInterceptor(
+      [
+        { name: 'avatar', maxCount: 1 },
+        { name: 'image', maxCount: 1 },
+      ],
+      { limits: AVATAR_UPLOAD_LIMITS },
+    ),
   )
   @ApiConsumes('multipart/form-data', 'application/json')
   @ApiOperation({
