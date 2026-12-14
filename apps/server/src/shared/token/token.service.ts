@@ -182,11 +182,32 @@ export class TokenService {
     const subject = await validateSubject(storedToken.userId);
     const replacement = this.generateOpaqueToken();
     const replacementHash = this.digestOpaqueToken(replacement);
-    storedToken.isRevoked = true;
-    storedToken.replacedByTokenHash = replacementHash;
-    await storedToken.save();
+    const claimed = await this.refreshTokenModel.findOneAndUpdate(
+      {
+        _id: storedToken._id,
+        isRevoked: false,
+        expiresAt: { $gt: DateUtil.now() },
+      },
+      {
+        $set: {
+          isRevoked: true,
+          replacedByTokenHash: replacementHash,
+        },
+      },
+      { new: true },
+    );
+    if (!claimed) {
+      const latest = await this.refreshTokenModel.findById(storedToken._id);
+      if (latest?.isRevoked) {
+        this.logger.warn(
+          `Refresh token reuse detected for user ${latest.userId}`,
+        );
+        await this.revokeAllForUser(latest.userId);
+      }
+      throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
+    }
     await this.refreshTokenModel.create({
-      userId: storedToken.userId,
+      userId: claimed.userId,
       tokenHash: replacementHash,
       expiresAt: DateUtil.addDays(
         DateUtil.now(),
@@ -195,7 +216,7 @@ export class TokenService {
       isRevoked: false,
     });
     return {
-      userId: storedToken.userId,
+      userId: claimed.userId,
       refreshToken: replacement,
       subject,
     };
