@@ -32,6 +32,7 @@ interface SidebarProps {
   activeTab: DashboardTabId;
   onSelectTab: (tab: DashboardTabId) => void;
   onOpenHubSwitcher: () => void;
+  hasMultiTownAccess: boolean;
   onOpenSettings: () => void;
   isSettingsOpen?: boolean;
 }
@@ -42,6 +43,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   onSelectTab,
   onOpenHubSwitcher,
+  hasMultiTownAccess,
   onOpenSettings,
   isSettingsOpen = false,
 }) => {
@@ -200,56 +202,58 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
 
           {/* Active Hub Scope Card */}
-          <div className="p-3 border-b border-surface-container-highest/60">
-            {isCollapsed ? (
-              <div className="relative group flex justify-center">
-                <Button
-                  variant="custom"
-                  type="button"
-                  onClick={onOpenHubSwitcher}
-                  className="w-11 h-11 rounded-sm bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-primary-container hover:bg-peach-container transition cursor-pointer"
-                >
-                  <MapPin size={20} weight="fill" />
-                </Button>
-                <div className="absolute left-[78px] top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none">
-                  <div className="bg-on-surface text-white text-xs px-3 py-1.5 rounded-sm shadow-lg whitespace-nowrap">
-                    {activeTown
-                      ? `${activeTown.name} ${t('towns:hub')} (${activeTown.code})`
-                      : t('towns:activeHub')}
+          {hasMultiTownAccess && (
+            <div className="p-3 border-b border-surface-container-highest/60">
+              {isCollapsed ? (
+                <div className="relative group flex justify-center">
+                  <Button
+                    variant="custom"
+                    type="button"
+                    onClick={onOpenHubSwitcher}
+                    className="w-11 h-11 rounded-sm bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-primary-container hover:bg-peach-container transition cursor-pointer"
+                  >
+                    <MapPin size={20} weight="fill" />
+                  </Button>
+                  <div className="absolute left-[78px] top-1/2 -translate-y-1/2 hidden group-hover:flex items-center z-50 pointer-events-none">
+                    <div className="bg-on-surface text-white text-xs px-3 py-1.5 rounded-sm shadow-lg whitespace-nowrap">
+                      {activeTown
+                        ? `${activeTown.name} ${t('towns:hub')} (${activeTown.code})`
+                        : t('towns:activeHub')}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <div className="rounded-sm border border-surface-container-highest bg-surface-container-low p-2.5 flex items-center justify-between">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-sm bg-white border border-surface-container-highest text-primary-container flex items-center justify-center shrink-0">
-                    <MapPin size={15} weight="fill" />
+              ) : (
+                <div className="rounded-sm border border-surface-container-highest bg-surface-container-low p-2.5 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 rounded-sm bg-white border border-surface-container-highest text-primary-container flex items-center justify-center shrink-0">
+                      <MapPin size={15} weight="fill" />
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-xs font-bold text-on-surface truncate">
+                        {activeTown
+                          ? `${activeTown.name} ${t('towns:hub')}`
+                          : t('towns:regionalHub')}
+                      </span>
+                      <span className="text-[10px] text-outline font-mono">
+                        {activeTown
+                          ? `${t('towns:code')}: ${activeTown.code}`
+                          : 'Cameroon'}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-xs font-bold text-on-surface truncate">
-                      {activeTown
-                        ? `${activeTown.name} ${t('towns:hub')}`
-                        : t('towns:regionalHub')}
-                    </span>
-                    <span className="text-[10px] text-outline font-mono">
-                      {activeTown
-                        ? `${t('towns:code')}: ${activeTown.code}`
-                        : 'Cameroon'}
-                    </span>
-                  </div>
-                </div>
 
-                <Button
-                  variant="custom"
-                  type="button"
-                  onClick={onOpenHubSwitcher}
-                  className="px-2.5 py-1 rounded-sm bg-white text-primary-container text-[11px] font-bold border border-surface-container-highest hover:bg-peach-container transition cursor-pointer shrink-0"
-                >
-                  {t('common:switch')} ▾
-                </Button>
-              </div>
-            )}
-          </div>
+                  <Button
+                    variant="custom"
+                    type="button"
+                    onClick={onOpenHubSwitcher}
+                    className="px-2.5 py-1 rounded-sm bg-white text-primary-container text-[11px] font-bold border border-surface-container-highest hover:bg-peach-container transition cursor-pointer shrink-0"
+                  >
+                    {t('common:switch')} ▾
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Navigation Items with Fluid Sliding Merged Active Tab & Concave Curve Scoops */}
           <nav

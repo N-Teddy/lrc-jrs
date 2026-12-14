@@ -34,6 +34,7 @@ interface TownSwitcherSubPanelProps {
   user: IAuthUser | null;
   activeTown: ITown | null;
   availableTowns: ITown[];
+  accessibleTowns: ITown[];
   onBack: () => void;
   onSelectTown: (townId: string) => void;
   onOpenMap?: () => void;
@@ -44,6 +45,7 @@ export const TownSwitcherSubPanel: React.FC<TownSwitcherSubPanelProps> = ({
   user,
   activeTown,
   availableTowns,
+  accessibleTowns,
   onBack,
   onSelectTown,
   onOpenMap,
@@ -124,7 +126,7 @@ export const TownSwitcherSubPanel: React.FC<TownSwitcherSubPanelProps> = ({
           </View>
 
           {/* Regional Map Trigger Button */}
-          {onOpenMap && (
+          {onOpenMap && accessibleTowns.length > 1 && (
             <TouchableOpacity
               style={styles.mapTriggerBtn}
               onPress={onOpenMap}
@@ -178,6 +180,9 @@ export const TownSwitcherSubPanel: React.FC<TownSwitcherSubPanelProps> = ({
               };
 
               const isHomeTown = isMatch(user?.homeTownId);
+              const canAccess = accessibleTowns.some(
+                (accessibleTown) => accessibleTown.id === town.id,
+              );
               // Active if matches activeTown OR on initial login fallback to user's homeTown
               const isActive = activeTown
                 ? isMatch(activeTown.id) || isMatch(activeTown.code)
@@ -198,13 +203,23 @@ export const TownSwitcherSubPanel: React.FC<TownSwitcherSubPanelProps> = ({
                 badgeBg = colors.primaryFixed;
                 badgeColor = colors.onPrimaryFixedVariant;
               }
+              if (!canAccess) {
+                badgeText = isFrench ? 'Non autorisÃ©' : 'No access';
+                badgeBg = colors.surfaceContainerHigh;
+                badgeColor = colors.outline;
+              }
 
               const pcCount = town.activePcCount ?? 1;
 
               return (
                 <TouchableOpacity
                   key={town.id}
-                  style={[styles.townCard, isActive && styles.townCardActive]}
+                  disabled={!canAccess}
+                  style={[
+                    styles.townCard,
+                    isActive && styles.townCardActive,
+                    !canAccess && styles.townCardDisabled,
+                  ]}
                   onPress={() => onSelectTown(town.id)}
                   activeOpacity={0.75}
                 >
@@ -425,6 +440,9 @@ const styles = StyleSheet.create({
   townCardActive: {
     backgroundColor: colors.surfaceContainerHigh,
     borderColor: colors.primary,
+  },
+  townCardDisabled: {
+    opacity: 0.45,
   },
   radioIndicator: {
     width: 24,

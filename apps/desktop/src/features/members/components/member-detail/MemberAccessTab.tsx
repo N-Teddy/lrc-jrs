@@ -30,6 +30,16 @@ export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
   const hasAppAccess = member.account?.hasAppAccess ?? false;
   const isRevoked = member.account?.isAccessRevoked ?? false;
   const roleInfo = getRoleDisplayInfo(member.role);
+  const allowedTownIds =
+    member.role === 'AP'
+      ? towns.map((town) => town.id)
+      : Array.from(
+          new Set(
+            [member.homeTownId, ...(member.account?.allowedReadTownIds || [])]
+              .filter(Boolean)
+              .map(String),
+          ),
+        );
 
   return (
     <div className="flex flex-col gap-6 animate-in fade-in duration-200">
@@ -186,18 +196,17 @@ export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
             <div className="flex items-center gap-2.5">
               <ShieldCheck size={20} className="text-primary-container" />
               <h4 className="text-xs font-bold text-on-surface uppercase tracking-wider">
-                {t('members:detail.crossHubScopes')}
+                {t('members:detail.accessibleTowns')}
               </h4>
             </div>
             <p className="text-xs text-outline leading-relaxed">
-              {t('members:detail.crossHubScopesDesc')}
+              {t('members:detail.accessibleTownsDesc')}
             </p>
 
             <div className="flex flex-wrap gap-1.5 pt-2 border-t border-surface-container">
-              {member.account?.allowedReadTownIds &&
-              member.account.allowedReadTownIds.length > 0 ? (
-                member.account.allowedReadTownIds.map((id) => {
-                  const town = towns.find((t) => t.id === id);
+              {allowedTownIds.length > 0 ? (
+                allowedTownIds.map((id) => {
+                  const town = towns.find((t) => t.id === String(id));
                   return (
                     <span
                       key={id}

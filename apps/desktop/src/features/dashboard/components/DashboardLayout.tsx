@@ -39,6 +39,7 @@ interface DashboardLayoutProps {
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   user,
   onSwitchRegion,
+  hasMultiTownAccess,
   hasUpdate,
   onOpenWhatsNew,
 }) => {
@@ -223,6 +224,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         onOpenHubSwitcher={openHubSwitcher}
+        hasMultiTownAccess={hasMultiTownAccess}
         onOpenSettings={openSettings}
         isSettingsOpen={isSettingsOpen}
       />
@@ -410,6 +412,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         isOpen={isHubSwitcherOpen}
         onClose={closeHubSwitcher}
         onOpenMapView={onSwitchRegion}
+        hasMultiTownAccess={hasMultiTownAccess}
         isSidebarCollapsed={isSidebarCollapsed}
       />
 

@@ -44,7 +44,8 @@ export const MainAppTabBar: React.FC<MainAppTabBarProps> = ({
   hasMultiTownAccess = false,
 }) => {
   const { user, signOut } = useAuth();
-  const { activeTown, availableTowns, setActiveTownId } = useTownContext();
+  const { activeTown, availableTowns, accessibleTowns, setActiveTownId } =
+    useTownContext();
   const { i18n } = useTranslation();
   const isFrench = i18n.language?.startsWith('fr');
   const insets = useSafeAreaInsets();
@@ -119,7 +120,10 @@ export const MainAppTabBar: React.FC<MainAppTabBarProps> = ({
           t.id === resource.townId ||
           t.code?.toLowerCase() === resource.townId?.toLowerCase(),
       );
-      if (townTarget) {
+      if (
+        townTarget &&
+        accessibleTowns.some((town) => town.id === townTarget.id)
+      ) {
         void setActiveTownId(townTarget.id);
       }
     }
@@ -333,6 +337,7 @@ export const MainAppTabBar: React.FC<MainAppTabBarProps> = ({
         user={user}
         activeTown={activeTown}
         availableTowns={availableTowns}
+        accessibleTowns={accessibleTowns}
         pendingReviewsCount={pendingReviewsCount}
         onClose={closeSidebar}
         onSelectTown={handleSelectTownFromSidebar}

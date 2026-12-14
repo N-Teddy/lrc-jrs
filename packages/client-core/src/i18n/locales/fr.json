@@ -1579,6 +1579,8 @@
       "transferPcLeadership": "Transférer la responsabilité de PC",
       "crossHubScopes": "Périmètres de lecture inter-centres",
       "crossHubScopesDesc": "Centres externes que ce membre est autorisé à consulter en lecture seule.",
+      "accessibleTowns": "Villes accessibles",
+      "accessibleTownsDesc": "Villes auxquelles ce compte peut accéder. Les comptes AP ont accès à toutes les villes.",
       "homeHubOnly": "Centre principal uniquement ({{name}})",
       "active": "Actif",
       "suspended": "Suspendu",

@@ -1579,6 +1579,8 @@
       "transferPcLeadership": "Transfer PC Leadership",
       "crossHubScopes": "Cross-Hub Read Scopes",
       "crossHubScopesDesc": "External community hubs this member is permitted to inspect in read-only mode.",
+      "accessibleTowns": "Accessible Towns",
+      "accessibleTownsDesc": "Towns this account can access. AP accounts have access to all towns.",
       "homeHubOnly": "Home hub only ({{name}})",
       "active": "Active",
       "suspended": "Suspended",

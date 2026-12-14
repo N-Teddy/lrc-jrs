@@ -19,6 +19,7 @@ interface HubSwitcherPopoverProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenMapView: () => void;
+  hasMultiTownAccess: boolean;
   isSidebarCollapsed?: boolean;
 }
 
@@ -26,6 +27,7 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
   isOpen,
   onClose,
   onOpenMapView,
+  hasMultiTownAccess,
 }) => {
   const { t, i18n } = useTranslation();
   const isFrench = i18n.language?.startsWith('fr');
@@ -33,6 +35,7 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
   const { user } = useAuth();
   const {
     availableTowns,
+    accessibleTowns,
     activeTownId,
     searchQuery,
     setSearchQuery,
@@ -60,7 +63,9 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !hasMultiTownAccess) return null;
+
+  const accessibleTownIds = new Set(accessibleTowns.map((town) => town.id));
 
   const isTownActive = (t: { id: string; code?: string }) => {
     const targetIdOrCode = activeTownId || user?.homeTownId;
@@ -147,19 +152,24 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
         <div className="p-4 overflow-y-auto space-y-2 max-h-[340px]">
           {filteredTowns.map((town) => {
             const isCurrent = isTownActive(town);
+            const canSelect = accessibleTownIds.has(town.id);
             const regionName = getRegionName(town.code, isFrench ? 'fr' : 'en');
 
             return (
-              <div
+              <button
+                type="button"
                 key={town.id}
+                disabled={!canSelect}
                 onClick={async () => {
                   await selectTown(town.id);
                   onClose();
                 }}
-                className={`group flex items-center justify-between p-3 rounded-sm cursor-pointer transition-all ${
-                  isCurrent
-                    ? 'bg-on-primary-container border border-peach-border-strong shadow-xs'
-                    : 'bg-white border border-surface-container-highest hover:border-primary-container/50 hover:bg-[#faf6f4] hover:shadow-xs'
+                className={`group flex w-full items-center justify-between p-3 text-left rounded-sm cursor-pointer transition-all ${
+                  !canSelect
+                    ? 'cursor-not-allowed bg-surface-container-low border border-surface-container-highest opacity-50'
+                    : isCurrent
+                      ? 'bg-on-primary-container border border-peach-border-strong shadow-xs'
+                      : 'bg-white border border-surface-container-highest hover:border-primary-container/50 hover:bg-[#faf6f4] hover:shadow-xs'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -205,7 +215,7 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
                     </div>
                   )}
                 </div>
-              </div>
+              </button>
             );
           })}
 
@@ -228,38 +238,40 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 bg-surface-container-low border-t border-surface-container-highest flex flex-col gap-2.5">
-          <Button
-            variant="custom"
-            type="button"
-            onClick={() => {
-              onClose();
-              onOpenMapView();
-            }}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-sm bg-white text-on-surface text-xs font-bold border border-surface-container-highest shadow-xs hover:border-primary-container hover:text-primary-container hover:bg-[#fff9f7] transition cursor-pointer"
-          >
-            <MapTrifold
-              size={17}
-              weight="duotone"
-              className="text-primary-container"
-            />
-            <span>{t('dashboard:hubSwitcher.openMapView')}</span>
-          </Button>
-
-          <div className="flex items-center justify-between text-[11px] text-outline px-1">
-            <span className="flex items-center gap-1.5">
-              <Sparkle
-                size={12}
-                weight="fill"
+        {hasMultiTownAccess && (
+          <div className="p-4 bg-surface-container-low border-t border-surface-container-highest flex flex-col gap-2.5">
+            <Button
+              variant="custom"
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenMapView();
+              }}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-sm bg-white text-on-surface text-xs font-bold border border-surface-container-highest shadow-xs hover:border-primary-container hover:text-primary-container hover:bg-[#fff9f7] transition cursor-pointer"
+            >
+              <MapTrifold
+                size={17}
+                weight="duotone"
                 className="text-primary-container"
               />
-              <span>{t('common:appName')} Hub</span>
-            </span>
-            <span className="font-mono text-[10px]">
-              {t('dashboard:hubSwitcher.tenRegionsScope')}
-            </span>
+              <span>{t('dashboard:hubSwitcher.openMapView')}</span>
+            </Button>
+
+            <div className="flex items-center justify-between text-[11px] text-outline px-1">
+              <span className="flex items-center gap-1.5">
+                <Sparkle
+                  size={12}
+                  weight="fill"
+                  className="text-primary-container"
+                />
+                <span>{t('common:appName')} Hub</span>
+              </span>
+              <span className="font-mono text-[10px]">
+                {t('dashboard:hubSwitcher.tenRegionsScope')}
+              </span>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

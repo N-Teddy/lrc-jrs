@@ -36,6 +36,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
   const {
     signOut,
     availableTowns,
+    accessibleTownIds,
     selectedTown,
     hoveredIso,
     setHoveredIso,
@@ -125,6 +126,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
       {/* Left Side Regional Stats Carousel */}
       <TownStatsCarousel
         towns={availableTowns}
+        accessibleTownIds={accessibleTownIds}
         townToIsoMap={townToIsoMap}
         selectedTownId={selectedTown?.id ?? null}
         selectedIso={selectedIso}
@@ -149,7 +151,11 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
                 geographies.map((geo) => {
                   const iso = geo.properties?.shapeISO || '';
                   const townsInRegion = isoToTowns[iso] || [];
+                  const selectableTowns = townsInRegion.filter((town) =>
+                    accessibleTownIds.has(town.id),
+                  );
                   const hasTown = townsInRegion.length > 0;
+                  const hasAccessibleTown = selectableTowns.length > 0;
                   const isSelected = selectedIso === iso;
                   const isHovered = hoveredIso === iso;
                   const regionConfig = CAMEROON_REGIONS[iso];
@@ -169,7 +175,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
                     fillColor = isHovered ? colors.primaryDark : colors.primary;
                     strokeColor = colors.mapAccentStroke;
                     strokeWidth = 2.2;
-                  } else if (hasTown) {
+                  } else if (hasAccessibleTown) {
                     fillColor = isHovered
                       ? colors.peachContainer
                       : colors.secondarySubtle;
@@ -196,7 +202,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
                         setHoveredInfo({
                           title: regionName,
                           subtitle,
-                          hasHub: hasTown,
+                          hasHub: hasAccessibleTown,
                           x: e.clientX,
                           y: e.clientY,
                         });
@@ -214,20 +220,20 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
                       }}
                       onMouseLeave={clearHover}
                       onClick={() => {
-                        if (townsInRegion.length === 1) {
-                          handleSelectTown(townsInRegion[0]);
-                        } else if (townsInRegion.length > 1) {
-                          const currentIndex = townsInRegion.findIndex(
+                        if (selectableTowns.length === 1) {
+                          handleSelectTown(selectableTowns[0]);
+                        } else if (selectableTowns.length > 1) {
+                          const currentIndex = selectableTowns.findIndex(
                             (t) => t.id === selectedTown?.id,
                           );
                           if (currentIndex >= 0) {
                             const nextTown =
-                              townsInRegion[
-                                (currentIndex + 1) % townsInRegion.length
+                              selectableTowns[
+                                (currentIndex + 1) % selectableTowns.length
                               ];
                             handleSelectTown(nextTown);
                           } else {
-                            handleSelectTown(townsInRegion[0]);
+                            handleSelectTown(selectableTowns[0]);
                           }
                         }
                       }}
@@ -235,7 +241,11 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
                       stroke={strokeColor}
                       strokeWidth={strokeWidth}
                       className={`transition-all duration-200 outline-none ${
-                        hasTown ? 'cursor-pointer' : 'cursor-default'
+                        hasAccessibleTown
+                          ? 'cursor-pointer'
+                          : hasTown
+                            ? 'cursor-not-allowed opacity-45'
+                            : 'cursor-default'
                       }`}
                     />
                   );
@@ -254,6 +264,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
                 townConfig?.coordinates || regionConfig?.coordinates;
               if (!coordinates) return null;
 
+              const canAccessTown = accessibleTownIds.has(town.id);
               const isSelected = selectedTown?.id === town.id;
               const labelDy = townConfig?.labelOffset
                 ? townConfig.labelOffset[1]
@@ -268,10 +279,12 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
                 <Marker
                   key={town.id}
                   coordinates={coordinates}
-                  onClick={() => handleSelectTown(town)}
+                  onClick={() => {
+                    if (canAccessTown) handleSelectTown(town);
+                  }}
                 >
                   <g
-                    className="group cursor-pointer"
+                    className={`group ${canAccessTown ? 'cursor-pointer' : 'cursor-not-allowed opacity-35'}`}
                     onMouseEnter={(e: React.MouseEvent) => {
                       setHoveredInfo({
                         title: `${town.name} (${town.code})`,

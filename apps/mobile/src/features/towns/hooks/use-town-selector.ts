@@ -19,22 +19,7 @@ export function useTownSelector({
   onTownSelected,
 }: UseTownSelectorOptions) {
   const { signOut } = useAuth();
-  const { availableTowns, activeTownId, setActiveTownId } = useTownContext();
-
-  // Accessible towns for this user
-  const accessibleTowns = useMemo(() => {
-    if (user.role === 'AP' || user.role === 'PC') {
-      return availableTowns;
-    }
-    const allowed = new Set(
-      user.account?.allowedReadTownIds?.map(String) || [],
-    );
-    if (user.homeTownId) {
-      allowed.add(String(user.homeTownId));
-    }
-    const filtered = availableTowns.filter((t) => allowed.has(String(t.id)));
-    return filtered.length > 0 ? filtered : availableTowns;
-  }, [user, availableTowns]);
+  const { accessibleTowns, activeTownId, setActiveTownId } = useTownContext();
 
   // Initial selected town: Prioritize user's assigned home town on login
   const initialTown = useMemo(() => {

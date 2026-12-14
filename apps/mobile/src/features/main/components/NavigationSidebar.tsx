@@ -41,6 +41,7 @@ interface NavigationSidebarProps {
   user: IAuthUser | null;
   activeTown: ITown | null;
   availableTowns: ITown[];
+  accessibleTowns: ITown[];
   pendingReviewsCount: number;
   onClose: () => void;
   onSelectTown: (townId: string) => Promise<void>;
@@ -59,6 +60,7 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
   user,
   activeTown,
   availableTowns,
+  accessibleTowns,
   pendingReviewsCount,
   onClose,
   onSelectTown,
@@ -154,6 +156,7 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
           : 'Youth Member';
 
   const isHomeTown = activeTown?.id === user?.homeTownId;
+  const hasMultiTownAccess = accessibleTowns.length > 1;
 
   return (
     <Modal
@@ -189,6 +192,7 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
                 user={user}
                 activeTown={activeTown}
                 availableTowns={availableTowns}
+                accessibleTowns={accessibleTowns}
                 onBack={() => setCurrentPanel('root')}
                 onSelectTown={handleTownSelected}
                 onOpenMap={() => {
@@ -289,39 +293,41 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
                     </View>
 
                     {/* Active Hub Pill within Card */}
-                    <TouchableOpacity
-                      style={styles.identityHubPill}
-                      onPress={() => setCurrentPanel('town-switcher')}
-                      activeOpacity={0.75}
-                    >
-                      <View style={styles.hubPillLeft}>
-                        <MapPin
+                    {hasMultiTownAccess && (
+                      <TouchableOpacity
+                        style={styles.identityHubPill}
+                        onPress={() => setCurrentPanel('town-switcher')}
+                        activeOpacity={0.75}
+                      >
+                        <View style={styles.hubPillLeft}>
+                          <MapPin
+                            size={13}
+                            weight="fill"
+                            color={colors.primary}
+                          />
+                          <Text style={styles.hubPillTitle} numberOfLines={1}>
+                            {activeTown
+                              ? `${activeTown.name} (${activeTown.code})`
+                              : 'Douala Hub'}
+                          </Text>
+                          <View style={styles.hubPillDot} />
+                          <Text style={styles.hubPillSub}>
+                            {isHomeTown
+                              ? isFrench
+                                ? 'Hub Principal'
+                                : 'Home Hub'
+                              : isFrench
+                                ? 'Hub Actif'
+                                : 'Active Hub'}
+                          </Text>
+                        </View>
+                        <CaretRight
                           size={13}
-                          weight="fill"
-                          color={colors.primary}
+                          weight="bold"
+                          color={colors.outline}
                         />
-                        <Text style={styles.hubPillTitle} numberOfLines={1}>
-                          {activeTown
-                            ? `${activeTown.name} (${activeTown.code})`
-                            : 'Douala Hub'}
-                        </Text>
-                        <View style={styles.hubPillDot} />
-                        <Text style={styles.hubPillSub}>
-                          {isHomeTown
-                            ? isFrench
-                              ? 'Hub Principal'
-                              : 'Home Hub'
-                            : isFrench
-                              ? 'Hub Actif'
-                              : 'Active Hub'}
-                        </Text>
-                      </View>
-                      <CaretRight
-                        size={13}
-                        weight="bold"
-                        color={colors.outline}
-                      />
-                    </TouchableOpacity>
+                      </TouchableOpacity>
+                    )}
                   </View>
                 </View>
 
@@ -338,30 +344,35 @@ export const NavigationSidebar: React.FC<NavigationSidebarProps> = ({
                     </Text>
 
                     {/* Switch Town Hub */}
-                    <TouchableOpacity
-                      style={styles.navItem}
-                      onPress={() => setCurrentPanel('town-switcher')}
-                      activeOpacity={0.75}
-                    >
-                      <View style={styles.navItemLeft}>
-                        <View style={styles.navIconBox}>
-                          <MapPin
-                            size={18}
-                            weight="bold"
-                            color={colors.primary}
-                          />
+                    {hasMultiTownAccess && (
+                      <TouchableOpacity
+                        style={styles.navItem}
+                        onPress={() => setCurrentPanel('town-switcher')}
+                        activeOpacity={0.75}
+                      >
+                        <View style={styles.navItemLeft}>
+                          <View style={styles.navIconBox}>
+                            <MapPin
+                              size={18}
+                              weight="bold"
+                              color={colors.primary}
+                            />
+                          </View>
+                          <Text style={styles.navItemLabel}>
+                            {isFrench ? 'Changer de Ville' : 'Switch Town Hub'}
+                          </Text>
                         </View>
-                        <Text style={styles.navItemLabel}>
-                          {isFrench ? 'Changer de Ville' : 'Switch Town Hub'}
-                        </Text>
-                      </View>
-                      <View style={styles.navItemBadge}>
-                        <Text style={styles.navItemBadgeText} numberOfLines={1}>
-                          {activeTown?.name || 'Douala'}
-                        </Text>
-                        <CaretRight size={14} color={colors.outline} />
-                      </View>
-                    </TouchableOpacity>
+                        <View style={styles.navItemBadge}>
+                          <Text
+                            style={styles.navItemBadgeText}
+                            numberOfLines={1}
+                          >
+                            {activeTown?.name || 'Douala'}
+                          </Text>
+                          <CaretRight size={14} color={colors.outline} />
+                        </View>
+                      </TouchableOpacity>
+                    )}
 
                     {/* Town Transfers Ledger */}
                     <TouchableOpacity

@@ -28,12 +28,17 @@ export function useRegionSelector({
   onTownSelected,
 }: UseRegionSelectorOptions) {
   const { signOut } = useAuth();
-  const { availableTowns, activeTownId, setActiveTownId } = useTownContext();
+  const { availableTowns, accessibleTowns, activeTownId, setActiveTownId } =
+    useTownContext();
+  const accessibleTownIds = useMemo(
+    () => new Set(accessibleTowns.map((town) => town.id)),
+    [accessibleTowns],
+  );
 
   // Find initial selected town: Prioritize user's assigned home town on login
   const initialTown = useMemo(() => {
     if (user.homeTownId) {
-      const home = availableTowns.find(
+      const home = accessibleTowns.find(
         (t) =>
           t.id === user.homeTownId ||
           (user.homeTownId &&
@@ -42,15 +47,15 @@ export function useRegionSelector({
       if (home) return home;
     }
     if (activeTownId) {
-      const found = availableTowns.find(
+      const found = accessibleTowns.find(
         (t) =>
           t.id === activeTownId ||
           (t.code && t.code.toUpperCase() === activeTownId.toUpperCase()),
       );
       if (found) return found;
     }
-    return availableTowns[0] || null;
-  }, [user.homeTownId, activeTownId, availableTowns]);
+    return accessibleTowns[0] || null;
+  }, [user.homeTownId, activeTownId, accessibleTowns]);
 
   const [selectedTown, setSelectedTown] = useState<ITown | null>(initialTown);
   const [hoveredIso, setHoveredIso] = useState<string | null>(null);
@@ -105,6 +110,8 @@ export function useRegionSelector({
     user,
     signOut,
     availableTowns,
+    accessibleTowns,
+    accessibleTownIds,
     selectedTown,
     hoveredIso,
     setHoveredIso,

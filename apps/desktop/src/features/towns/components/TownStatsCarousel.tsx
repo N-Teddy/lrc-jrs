@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 interface TownStatsCarouselProps {
   towns: ITown[];
+  accessibleTownIds: Set<string>;
   /** Map of uppercase town code -> region ISO. */
   townToIsoMap: Record<string, string>;
   selectedTownId: string | null;
@@ -34,7 +35,7 @@ interface TownStats {
   isLoading: boolean;
 }
 
-function useTownStats(town: ITown): TownStats {
+function useTownStats(town: ITown, canAccess: boolean): TownStats {
   const http = useHttp();
   const now = new Date();
   const year = now.getFullYear();
@@ -46,7 +47,7 @@ function useTownStats(town: ITown): TownStats {
       http.get<IMemberStats>('/users/stats', {
         params: { townId: town.id },
       }),
-    enabled: Boolean(town.id),
+    enabled: Boolean(town.id) && canAccess,
     retry: false,
     staleTime: 60_000,
   });
@@ -57,7 +58,7 @@ function useTownStats(town: ITown): TownStats {
       http.get<IActivityStats>('/activities/stats', {
         params: { townId: town.id, year, month },
       }),
-    enabled: Boolean(town.id),
+    enabled: Boolean(town.id) && canAccess,
     retry: false,
     staleTime: 60_000,
   });
@@ -137,15 +138,17 @@ function TownSlide({
   isSelected,
   isActive,
   orbitOffset,
+  canAccess,
 }: {
   town: ITown;
   regionName: string;
   isSelected: boolean;
   isActive: boolean;
   orbitOffset: number;
+  canAccess: boolean;
 }) {
   const { t } = useTranslation();
-  const stats = useTownStats(town);
+  const stats = useTownStats(town, canAccess);
   const loadingValue = stats.isLoading ? <LoadingValue /> : null;
   const orbitDistance = Math.min(Math.abs(orbitOffset), 2);
   const orbitDirection = Math.sign(orbitOffset);
@@ -171,7 +174,7 @@ function TownSlide({
             isSelected
               ? 'border-primary-container/40'
               : 'border-surface-container-highest'
-          }`}
+          } ${canAccess ? '' : 'opacity-50 grayscale'}`}
         >
           <div className="relative overflow-hidden border-b border-surface-container-highest bg-gradient-to-br from-white via-white to-peach-container/60 px-5 py-4">
             <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full border-[18px] border-primary-container/[0.06]" />
@@ -248,6 +251,7 @@ function TownSlide({
 
 export const TownStatsCarousel: React.FC<TownStatsCarouselProps> = ({
   towns,
+  accessibleTownIds,
   townToIsoMap,
   selectedTownId,
   selectedIso,
@@ -379,6 +383,7 @@ export const TownStatsCarousel: React.FC<TownStatsCarouselProps> = ({
                   selectedIndex,
                   slides.length,
                 )}
+                canAccess={accessibleTownIds.has(slide.town.id)}
               />
             ))}
           </div>

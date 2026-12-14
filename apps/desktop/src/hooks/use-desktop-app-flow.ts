@@ -12,7 +12,7 @@ export type { AuthFlowScreenState as AuthScreenState };
 export function useDesktopAppFlow() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const http = useHttp();
-  const { isLoadingTowns } = useTownContext();
+  const { isLoadingTowns, accessibleTowns } = useTownContext();
 
   const flow = useAuthFlowState(isAuthenticated);
 
@@ -95,15 +95,8 @@ export function useDesktopAppFlow() {
 
   // Determine if user has view or edit access to multiple towns
   const hasMultiTownAccess = useMemo(() => {
-    if (!user) return false;
-    // AP and PC always have multi-region access across Cameroon
-    if (user.role === 'AP' || user.role === 'PC') return true;
-    if (user.role === 'MEMBER') {
-      const allowed = user.account?.allowedReadTownIds || [];
-      return allowed.length > 1;
-    }
-    return false;
-  }, [user]);
+    return accessibleTowns.length > 1;
+  }, [accessibleTowns]);
 
   // Show the map/region selector whenever user explicitly clicked "Switch Region",
   // or on login before they have selected a town in their current session.

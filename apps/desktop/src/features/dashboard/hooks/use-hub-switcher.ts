@@ -4,7 +4,8 @@ import { CAMEROON_REGIONS } from '../../towns/config/cameroon-map.config';
 import { TOWN_TO_ISO_MAP } from '../../towns/utils/town-iso.utils';
 
 export function useHubSwitcher() {
-  const { availableTowns, activeTownId, setActiveTownId } = useTownContext();
+  const { availableTowns, accessibleTowns, activeTownId, setActiveTownId } =
+    useTownContext();
   const [searchQuery, setSearchQuery] = useState('');
 
   // Map town code to Region display name
@@ -53,6 +54,7 @@ export function useHubSwitcher() {
 
   return {
     availableTowns,
+    accessibleTowns,
     activeTownId,
     searchQuery,
     setSearchQuery,

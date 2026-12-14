@@ -22,6 +22,7 @@ export interface TownContextValue {
   activeTownId: string | null;
   activeTown: ITown | null;
   availableTowns: ITown[];
+  accessibleTowns: ITown[];
   isLoadingTowns: boolean;
   canRead: boolean;
   canWrite: boolean;
@@ -116,8 +117,7 @@ export function TownProvider({ children, storage }: TownProviderProps) {
           }
         }
 
-        // Prioritize previously saved active town ID from storage (user's chosen hub),
-        // then user's assigned home town, then first available
+        // Restore the saved town only when the current user can read it.
         const currentTowns = towns.length > 0 ? towns : FALLBACK_TOWNS;
         const savedMatch = currentTowns.find(
           (t) =>
@@ -132,17 +132,20 @@ export function TownProvider({ children, storage }: TownProviderProps) {
               t.code?.toUpperCase() === user.homeTownId.toUpperCase()),
         );
 
-        const resolvedTownId =
-          savedMatch?.id ||
-          savedTownId ||
-          homeMatch?.id ||
-          user.homeTownId ||
-          (currentTowns[0]?.id ?? null);
+        const readableTowns = currentTowns.filter(
+          (town) => evaluateTownPermissions(user, town.id).canRead,
+        );
+        const resolvedTownId = [savedMatch, homeMatch, ...readableTowns].find(
+          (town) => town && evaluateTownPermissions(user, town.id).canRead,
+        )?.id;
 
         if (isMounted && resolvedTownId) {
           setActiveTownIdState(resolvedTownId);
           http.setActiveTownId(resolvedTownId);
           await storage.setItem(STORAGE_ACTIVE_TOWN_KEY, resolvedTownId);
+        } else if (isMounted) {
+          setActiveTownIdState(null);
+          http.setActiveTownId(null);
         }
       } catch {
         // Ignore initialization errors
@@ -168,7 +171,9 @@ export function TownProvider({ children, storage }: TownProviderProps) {
           t.id === newTownId ||
           t.code?.toUpperCase() === newTownId.toUpperCase(),
       );
-      const canonicalId = match?.id || newTownId;
+      if (!match || !user || !evaluateTownPermissions(user, match.id).canRead)
+        return;
+      const canonicalId = match.id;
       setActiveTownIdState(canonicalId);
       http.setActiveTownId(canonicalId);
       await storage.setItem(STORAGE_ACTIVE_TOWN_KEY, canonicalId);
@@ -180,7 +185,7 @@ export function TownProvider({ children, storage }: TownProviderProps) {
         queryKey: queryKeys.registrationLinks.all,
       });
     },
-    [http, storage, queryClient, availableTowns],
+    [http, storage, queryClient, availableTowns, user],
   );
 
   const activeTown = useMemo(() => {
@@ -193,6 +198,14 @@ export function TownProvider({ children, storage }: TownProviderProps) {
       ) || null
     );
   }, [activeTownId, availableTowns]);
+
+  const accessibleTowns = useMemo(
+    () =>
+      availableTowns.filter(
+        (town) => user && evaluateTownPermissions(user, town.id).canRead,
+      ),
+    [availableTowns, user],
+  );
 
   const permissions = useMemo(() => {
     if (!user || !activeTownId) {
@@ -210,6 +223,7 @@ export function TownProvider({ children, storage }: TownProviderProps) {
     activeTownId,
     activeTown,
     availableTowns,
+    accessibleTowns,
     isLoadingTowns,
     canRead: permissions.canRead,
     canWrite: permissions.canWrite,

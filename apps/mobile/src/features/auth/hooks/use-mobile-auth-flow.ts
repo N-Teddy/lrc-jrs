@@ -10,23 +10,14 @@ export type { AuthFlowScreenState as MobileAuthScreenState };
 
 export function useMobileAuthFlow() {
   const { user, isAuthenticated, isLoading, signOut } = useAuth();
-  const { availableTowns, activeTownId, isLoadingTowns } = useTownContext();
+  const { accessibleTowns, activeTownId, isLoadingTowns } = useTownContext();
 
   const flow = useAuthFlowState(isAuthenticated);
 
   // Determine if user has access to multiple towns
   const hasMultiTownAccess = useMemo(() => {
-    if (!user) return false;
-    // AP and PC have multi-region access across Cameroon
-    if (user.role === 'AP' || user.role === 'PC') {
-      return availableTowns.length > 1;
-    }
-    if (user.role === 'MEMBER') {
-      const allowed = user.account?.allowedReadTownIds || [];
-      return allowed.length > 1;
-    }
-    return false;
-  }, [user, availableTowns]);
+    return accessibleTowns.length > 1;
+  }, [accessibleTowns]);
 
   // Only show the region selector if user explicitly clicked "Switch Region",
   // or if they have multi-town access but no active town has been selected/restored yet.

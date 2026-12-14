@@ -48,7 +48,7 @@ export class UserHelper {
       account: {
         hasAppAccess: doc.account?.hasAppAccess ?? true,
         isAccessRevoked: doc.account?.isAccessRevoked ?? false,
-        allowedReadTownIds: doc.account?.allowedReadTownIds || [],
+        allowedReadTownIds: (doc.account?.allowedReadTownIds || []).map(String),
         invitedBy: doc.account?.invitedBy,
         invitedAt: doc.account?.invitedAt
           ? doc.account.invitedAt.toISOString()
