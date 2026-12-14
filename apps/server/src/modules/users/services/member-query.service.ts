@@ -25,7 +25,7 @@ export class MemberQueryService {
   async findAll(query: MemberQueryDto, scope: AuthorizedTownScope) {
     const { page, limit, skip } = PaginationUtil.normalize(query);
 
-    const filter: Record<string, any> = {};
+    const filter: Record<string, any> = { isAnonymized: { $ne: true } };
     const andConditions: any[] = [];
 
     if (!scope.allTowns) {
@@ -99,7 +99,7 @@ export class MemberQueryService {
    * Retrieves summary metrics for a town hub
    */
   async getStats(scope: AuthorizedTownScope) {
-    const filter: Record<string, unknown> = {};
+    const filter: Record<string, unknown> = { isAnonymized: { $ne: true } };
     if (!scope.allTowns) {
       const scopedIds = scope.townIds ?? (scope.townId ? [scope.townId] : []);
       filter.homeTownId = {

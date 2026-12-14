@@ -109,6 +109,9 @@ export class User extends BaseDocument {
   @Prop({ type: Boolean, default: false })
   isTemporaryPassword: boolean;
 
+  @Prop({ type: Boolean, default: false, index: true })
+  isAnonymized: boolean;
+
   @Prop({ type: Date })
   lastLogoutAt?: Date;
 

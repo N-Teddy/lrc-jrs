@@ -248,6 +248,7 @@ export class ReservationService {
     const members = (await this.userModel
       .find({
         homeTownId: { $in: this.participatingTownIds(link, activity) },
+        isAnonymized: { $ne: true },
         role: UserRole.MEMBER,
         'account.isAccessRevoked': { $ne: true },
         fullName: {

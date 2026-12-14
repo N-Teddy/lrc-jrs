@@ -16,12 +16,17 @@ import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
 import { assertTownAccess } from '../../../core/access/town-access.policy';
-import { BadRequestAppException } from '../../../core/exceptions/app.exception';
+import {
+  BadRequestAppException,
+  ConflictAppException,
+  ForbiddenAppException,
+} from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   AccountStatus,
+  IntakeStatus,
   Town,
   type TownDocument,
   User,
@@ -43,6 +48,7 @@ import {
   assertCanManageMember,
 } from '../helpers/member-authorization.helper';
 import { UserHelper } from '../helpers/user.helper';
+import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
 export class MemberCommandService {
@@ -55,6 +61,7 @@ export class MemberCommandService {
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
     private readonly tokenService: TokenService,
+    private readonly sessionRevocation: SessionRevocationService,
   ) {}
 
   async createMember(
@@ -361,12 +368,58 @@ export class MemberCommandService {
       invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
 
+    if (user._id.toString() === currentUser.id) {
+      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+    }
+    if (user.isAnonymized) {
+      throw new BadRequestAppException(ErrorCode.MEMBER_NOT_FOUND);
+    }
+    if (user.role === UserRole.AP) {
+      const activeAdmins = await this.userModel
+        .countDocuments({
+          role: UserRole.AP,
+          isAnonymized: { $ne: true },
+          'account.hasAppAccess': true,
+          'account.isAccessRevoked': { $ne: true },
+          'account.status': { $ne: AccountStatus.REVOKED },
+        })
+        .exec();
+      if (activeAdmins <= 1) {
+        throw new ConflictAppException(ErrorCode.BAD_REQUEST);
+      }
+    }
+
     const townId = user.homeTownId;
     const populated = await user.populate('homeTownId');
     const townName = (populated.homeTownId as any)?.name || 'Town';
     const townIdStr = townId?.toString();
 
-    await this.userModel.findByIdAndDelete(id).exec();
+    const suffix = user._id.toString().slice(-10);
+    user.fullName = `Deleted member ${suffix}`;
+    user.phoneNumber = `deleted-${user._id.toString()}@invalid.local`;
+    user.email = undefined;
+    user.avatarUrl = undefined;
+    user.gender = undefined;
+    user.dateOfBirth = '1900-01-01';
+    user.integrationDate = undefined;
+    user.isWhatsappVerified = false;
+    user.passwordHash = undefined;
+    user.tempPasswordHash = undefined;
+    user.tempPasswordExpiresAt = undefined;
+    user.isTemporaryPassword = false;
+    user.isAnonymized = true;
+    user.isActivePC = false;
+    user.role = UserRole.MEMBER;
+    user.intakeStatus = IntakeStatus.REJECTED;
+    user.intakeNote = undefined;
+    user.pushTokens = [];
+    user.account.hasAppAccess = false;
+    user.account.isAccessRevoked = true;
+    user.account.status = AccountStatus.REVOKED;
+    user.account.allowedReadTownIds = [];
+    user.lastLogoutAt = new Date();
+    await user.save();
+    await this.sessionRevocation.revokeUserSessions(user._id.toString());
 
     if (townId) {
       const pcCount = await this.verify.countActivePcs(townId);

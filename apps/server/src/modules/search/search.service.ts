@@ -158,6 +158,7 @@ export class SearchService {
   ) {
     const filter = {
       homeTownId: townId,
+      isAnonymized: { $ne: true },
       intakeStatus: pending
         ? IntakeStatus.PENDING_REVIEW
         : IntakeStatus.APPROVED,
