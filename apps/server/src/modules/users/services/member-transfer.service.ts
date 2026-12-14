@@ -11,7 +11,10 @@ import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
-import { BadRequestAppException } from '../../../core/exceptions/app.exception';
+import {
+  BadRequestAppException,
+  ForbiddenAppException,
+} from '../../../core/exceptions/app.exception';
 import {
   Town,
   type TownDocument,
@@ -43,6 +46,10 @@ export class MemberTransferService {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
       invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
+
+    if (currentUser.id === user._id.toString() && user.role === UserRole.PC) {
+      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+    }
 
     const currentTownIdStr = user.homeTownId?.toString();
     const destTownIdStr = dto.toTownId.toString();
@@ -77,15 +84,22 @@ export class MemberTransferService {
     // Update member's home town
     user.homeTownId = new Types.ObjectId(destTownIdStr) as any;
 
-    // If member was PC in old town, reset PC status in new town to avoid exceeding quota
-    if (user.isActivePC) {
-      user.isActivePC = false;
-      if (user.role === UserRole.PC) {
-        user.role = UserRole.MEMBER;
-      }
+    // PC authority is town-bound. A transfer always removes the coordinator role,
+    // even if the legacy active flag was already false.
+    const wasPc = user.role === UserRole.PC || user.isActivePC;
+    user.isActivePC = false;
+    if (user.role === UserRole.PC) {
+      user.role = UserRole.MEMBER;
     }
 
     await user.save();
+
+    if (wasPc && currentTownIdStr) {
+      const activePcCount = await this.verify.countActivePcs(currentTownIdStr);
+      await this.townModel
+        .findByIdAndUpdate(currentTownIdStr, { activePcCount })
+        .exec();
+    }
 
     const fromTown = currentTownIdStr
       ? await this.verify.require(
