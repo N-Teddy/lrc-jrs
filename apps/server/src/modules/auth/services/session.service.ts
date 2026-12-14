@@ -55,8 +55,6 @@ export class SessionService {
       },
     );
 
-    this.verify.assertAccountActive(user, { requireAppAccess: true });
-
     // Check temporary password first if user has one
     if (user.isTemporaryPassword && user.tempPasswordHash) {
       const isTempMatch = await this.tokenService.matchesSecret(
@@ -65,6 +63,7 @@ export class SessionService {
       );
 
       if (isTempMatch) {
+        this.verify.assertAccountActive(user, { requireAppAccess: true });
         // Validate temporary password expiration
         this.tokenService.assertNotExpired(
           user.tempPasswordExpiresAt,
@@ -93,6 +92,7 @@ export class SessionService {
       loginDto.password,
       user.passwordHash,
     );
+    this.verify.assertAccountActive(user, { requireAppAccess: true });
 
     const session = await this.tokenService.createSession({
       id: user._id.toString(),

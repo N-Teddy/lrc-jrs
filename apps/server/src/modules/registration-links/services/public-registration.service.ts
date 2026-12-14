@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import {
   ErrorCode,
   type IRegistrationLinkPublicInfo,
@@ -10,10 +11,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
-import {
-  ConflictAppException,
-  GoneAppException,
-} from '../../../core/exceptions/app.exception';
+import { GoneAppException } from '../../../core/exceptions/app.exception';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   AccountStatus,
@@ -98,14 +96,25 @@ export class PublicRegistrationService {
     );
     this.verify.assertLinkUsable(link);
     const phoneNumber = this.verify.sanitizePhone(dto.phoneNumber);
-    await this.assertApplicantIsUnique(phoneNumber, dto.email);
     this.verify.assertJrEligible(dto.dateOfBirth, UserRole.MEMBER);
-
-    const avatarUrl = await this.resolveAvatar(dto, phoneNumber, file);
     const homeTownId = await this.resolveTownId(
       dto.homeTownId,
       link.homeTownId,
     );
+    if (await this.isApplicantDuplicate(phoneNumber, dto.email)) {
+      const syntheticId = randomBytes(12).toString('hex');
+      return operationResult(
+        {
+          success: true,
+          referenceCode: `JRS-${syntheticId.slice(-6).toUpperCase()}`,
+          fullName: dto.fullName.trim(),
+          memberId: syntheticId,
+        },
+        SuccessCode.INTAKE_SUBMITTED,
+      );
+    }
+
+    const avatarUrl = await this.resolveAvatar(dto, phoneNumber, file);
     const member = new this.userModel({
       fullName: dto.fullName.trim(),
       phoneNumber,
@@ -180,24 +189,16 @@ export class PublicRegistrationService {
     );
   }
 
-  private async assertApplicantIsUnique(
+  private async isApplicantDuplicate(
     phoneNumber: string,
     rawEmail?: string,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const byPhone = await this.userModel.findOne({ phoneNumber }).exec();
-    if (byPhone) this.throwApplicantConflict(byPhone);
+    if (byPhone) return true;
     const email = rawEmail?.trim().toLowerCase();
-    if (!email) return;
+    if (!email) return false;
     const byEmail = await this.userModel.findOne({ email }).exec();
-    if (byEmail) this.throwApplicantConflict(byEmail);
-  }
-
-  private throwApplicantConflict(user: UserDocument): never {
-    throw new ConflictAppException(
-      user.intakeStatus === IntakeStatus.PENDING_REVIEW
-        ? ErrorCode.INTAKE_ALREADY_REVIEWED
-        : ErrorCode.MEMBER_ALREADY_EXISTS,
-    );
+    return Boolean(byEmail);
   }
 
   private async resolveAvatar(

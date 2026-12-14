@@ -30,6 +30,10 @@ const SALT_ROUNDS: Record<SecretType, number> = {
 @Injectable()
 export class TokenService {
   private readonly logger = new Logger(TokenService.name);
+  private readonly dummyPasswordHash = bcrypt.hash(
+    'not-a-real-account-password',
+    SALT_ROUNDS[SecretType.PASSWORD],
+  );
 
   constructor(
     private readonly jwtService: JwtService,
@@ -50,8 +54,13 @@ export class TokenService {
     return bcrypt.hash(value, SALT_ROUNDS[type]);
   }
 
-  matchesSecret(value: string, hash: string | undefined): Promise<boolean> {
-    return hash ? bcrypt.compare(value, hash) : Promise.resolve(false);
+  async matchesSecret(
+    value: string,
+    hash: string | undefined,
+  ): Promise<boolean> {
+    const resolvedHash = hash ?? (await this.dummyPasswordHash);
+    const matches = await bcrypt.compare(value, resolvedHash);
+    return hash ? matches : false;
   }
 
   async assertSecretMatches(

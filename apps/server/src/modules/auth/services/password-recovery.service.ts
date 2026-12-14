@@ -4,13 +4,12 @@ import {
   operationResult,
   SuccessCode,
 } from '@jrs/shared';
-import { Injectable } from '@nestjs/common';
+import { HttpException, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
-import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import {
   AccountStatus,
   User,
@@ -57,52 +56,34 @@ export class PasswordRecoveryService {
       { required: false },
     );
 
-    // Anti-enumeration: always return generic success if user does not exist
     if (!user) {
-      return operationResult(
-        {
-          sent: true,
-          channel: 'auto',
+      await this.tokenService.matchesSecret('not-a-real-reset-code', undefined);
+    } else {
+      const code = PasswordGeneratorUtil.generateNumericOtp();
+      try {
+        await this.passwordResetTokens.createCode(
+          user._id as Types.ObjectId,
+          code,
+        );
+        this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_RESET_REQUESTED, {
+          userId: user._id.toString(),
+          fullName: user.fullName,
+          code,
           expiresInMinutes: AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
-        },
-        SuccessCode.AUTH_OTP_SENT,
-      );
-    }
-
-    const code = PasswordGeneratorUtil.generateNumericOtp();
-    await this.passwordResetTokens.createCode(user._id as Types.ObjectId, code);
-
-    // Deliver via WhatsApp and/or Email
-    let channel = 'none';
-    let maskedDestination = '';
-
-    if (user.phoneNumber) {
-      channel = 'whatsapp';
-      maskedDestination = PhoneSanitizer.maskPhoneNumber(user.phoneNumber);
-    }
-
-    if (user.email) {
-      if (channel === 'none') {
-        channel = 'email';
-        maskedDestination = user.email.replace(/(.{2})(.*)(@.*)/, '$1***$3');
+          phoneNumber: user.phoneNumber,
+          email: user.email,
+          locale: user.preferredLanguage ?? 'fr',
+        } satisfies AuthPasswordResetRequestedEvent);
+      } catch (error) {
+        if (!(error instanceof HttpException) || error.getStatus() !== 429) {
+          throw error;
+        }
       }
     }
-
-    this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_RESET_REQUESTED, {
-      userId: user._id.toString(),
-      fullName: user.fullName,
-      code,
-      expiresInMinutes: AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
-      phoneNumber: user.phoneNumber,
-      email: user.email,
-      locale: user.preferredLanguage ?? 'fr',
-    } satisfies AuthPasswordResetRequestedEvent);
 
     return operationResult(
       {
         sent: true,
-        channel,
-        maskedDestination,
         expiresInMinutes: AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
       },
       SuccessCode.AUTH_OTP_SENT,
