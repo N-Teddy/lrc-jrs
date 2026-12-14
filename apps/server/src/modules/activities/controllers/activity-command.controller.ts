@@ -30,7 +30,7 @@ export class ActivityCommandController {
   @Authorize({
     roles: [UserRole.AP, UserRole.PC],
     action: 'write',
-    town: { source: 'body', key: 'townId' },
+    town: { source: 'body', key: 'hostTownId' },
   })
   @HttpCode(HttpStatus.CREATED)
   @ApiResponse({ status: 201, description: 'Activity successfully created' })

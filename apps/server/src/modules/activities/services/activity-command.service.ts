@@ -13,6 +13,7 @@ import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
+import { assertTownAccess } from '../../../core/access/town-access.policy';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
@@ -90,6 +91,7 @@ export class ActivityCommandService {
       },
     );
     const hostTownId = hostTown._id as Types.ObjectId;
+    assertTownAccess(currentUser, hostTownId.toString(), 'write');
 
     const status = this.activityHelper.determineStatus(startDate, endDate);
 
@@ -97,6 +99,9 @@ export class ActivityCommandService {
       dto.includedTownIds,
       hostTownId,
     );
+    for (const includedTownId of includedTownIds) {
+      assertTownAccess(currentUser, includedTownId.toString(), 'write');
+    }
     await this.assertNoOverlappingActivity(startDate, endDate, [
       townId,
       hostTownId,
@@ -147,6 +152,7 @@ export class ActivityCommandService {
       invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
       filter: { isDeleted: false },
     });
+    assertTownAccess(currentUser, activity.hostTownId.toString(), 'write');
 
     if (
       this.activityHelper.effectiveStatus(activity) === ActivityStatus.COMPLETED
@@ -241,6 +247,9 @@ export class ActivityCommandService {
         dto.includedTownIds,
         activity.hostTownId,
       );
+      for (const includedTownId of updatedIncludedTownIds) {
+        assertTownAccess(currentUser, includedTownId.toString(), 'write');
+      }
       diff.idSet(
         'includedTownIds',
         'participants',
@@ -370,38 +379,22 @@ export class ActivityCommandService {
     excludeTownId: Types.ObjectId | null | undefined,
   ): Promise<Types.ObjectId[]> {
     if (!Array.isArray(rawIds)) return [];
-    const identifiers = [
-      ...new Set(rawIds.map((id) => id.trim()).filter(Boolean)),
-    ];
-    const towns = identifiers.length
-      ? await this.townModel
-          .find({
-            $or: identifiers.map((id) => QueryFilterUtil.townIdentifier(id)),
-          })
-          .select('_id code')
-          .lean()
-          .exec()
-      : [];
-    const byId = new Map(
-      towns.map((town: any) => [
-        town._id.toString(),
-        town._id as Types.ObjectId,
-      ]),
-    );
-    const byCode = new Map(
-      towns.map((town: any) => [
-        String(town.code).toUpperCase(),
-        town._id as Types.ObjectId,
-      ]),
-    );
+    const identifiers = [...new Set(rawIds.map((id) => id.trim()))];
+    if (identifiers.some((id) => !id)) {
+      throw new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND);
+    }
     const resolvedIds: Types.ObjectId[] = [];
     for (const rawId of identifiers) {
-      const resolved =
-        Types.ObjectId.isValid(rawId) && rawId.length === 24
-          ? byId.get(rawId)
-          : byCode.get(rawId.toUpperCase());
+      const town = await this.verify.require(
+        this.townModel,
+        QueryFilterUtil.townIdentifier(rawId),
+        {
+          errorFactory: () =>
+            new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND),
+        },
+      );
+      const resolved = town._id as Types.ObjectId;
       if (
-        resolved &&
         !(excludeTownId && resolved.equals(excludeTownId)) &&
         !resolvedIds.some((id) => id.equals(resolved))
       ) {
