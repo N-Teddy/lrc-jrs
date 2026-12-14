@@ -9,9 +9,11 @@ const devPort = Number(process.env.TAURI_DEV_PORT) || 1420;
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const nodeEnv =
-    process.env.NODE_ENV ||
-    (mode === 'production' ? 'production' : 'development');
+  // Vite's mode is the source of truth for the webview build environment.
+  // NODE_ENV is a compatibility define for dependencies that expect Node; it
+  // is not an application configuration variable and should not be read from
+  // the shell environment.
+  const nodeEnv = mode === 'production' ? 'production' : 'development';
 
   return {
     define: {

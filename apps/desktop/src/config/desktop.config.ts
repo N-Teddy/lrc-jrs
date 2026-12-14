@@ -33,8 +33,9 @@ export const desktopConfig = {
   sentryDsn:
     optionalEnv('VITE_SENTRY_DSN') ?? optionalEnv('VITE_SENTRY_FRONTEND_DSN'),
 
-  /** Sentry environment tag override. */
-  sentryEnvironment: optionalEnv('VITE_SENTRY_ENVIRONMENT'),
+  /** Sentry environment tag override, defaulting to the configured app env. */
+  sentryEnvironment:
+    optionalEnv('VITE_SENTRY_ENVIRONMENT') ?? optionalEnv('VITE_APP_ENV'),
 
   /** Vite build mode (e.g. 'development' | 'production'). */
   mode: import.meta.env.MODE as string,
