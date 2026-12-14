@@ -10,7 +10,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
-import { ConflictAppException } from '../../../core/exceptions/app.exception';
+import {
+  ConflictAppException,
+  GoneAppException,
+} from '../../../core/exceptions/app.exception';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   AccountStatus,
@@ -125,9 +128,40 @@ export class PublicRegistrationService {
         allowedReadTownIds: [],
       },
     });
-    await member.save();
-    link.usageCount += 1;
-    await link.save();
+    const claimedLinkUse = await this.linkModel
+      .findOneAndUpdate(
+        {
+          _id: link._id,
+          isActive: true,
+          expiresAt: { $gt: new Date() },
+          $or: [
+            { maxUses: null },
+            { maxUses: { $exists: false } },
+            { $expr: { $lt: ['$usageCount', '$maxUses'] } },
+          ],
+        },
+        { $inc: { usageCount: 1 } },
+        { new: true },
+      )
+      .exec();
+    if (!claimedLinkUse) {
+      const currentLink = await this.verify.requireById(
+        this.linkModel,
+        link._id,
+        { notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND },
+      );
+      this.verify.assertLinkUsable(currentLink);
+      throw new GoneAppException(ErrorCode.INTAKE_LINK_USAGE_EXCEEDED);
+    }
+    try {
+      await member.save();
+    } catch (error) {
+      await this.linkModel.updateOne(
+        { _id: claimedLinkUse._id, usageCount: { $gt: 0 } },
+        { $inc: { usageCount: -1 } },
+      );
+      throw error;
+    }
 
     this.eventEmitter.emit(AppEvent.INTAKE_SUBMITTED, {
       intakeId: member._id.toString(),
