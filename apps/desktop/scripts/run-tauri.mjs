@@ -1,7 +1,8 @@
 import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -16,14 +17,17 @@ if (process.platform === 'win32') {
   // MinGW / GCC paths (Windows-only machine setup)
   const mingwBin = 'D:\\mingw\\mingw64\\bin';
   const mingwLib = 'D:\\mingw\\mingw64\\lib';
-  const mingwGccLib = 'D:\\mingw\\mingw64\\lib\\gcc\\x86_64-w64-mingw32\\16.2.0';
+  const mingwGccLib =
+    'D:\\mingw\\mingw64\\lib\\gcc\\x86_64-w64-mingw32\\16.2.0';
   const cargoBin = path.join(os.homedir(), '.cargo', 'bin');
 
   env.CARGO_TARGET_DIR = 'D:\\cargo-target';
 
   const libPaths = [mingwGccLib, mingwLib].filter((p) => fs.existsSync(p));
   if (libPaths.length > 0) {
-    env.LIBRARY_PATH = [...libPaths, env.LIBRARY_PATH].filter(Boolean).join(path.delimiter);
+    env.LIBRARY_PATH = [...libPaths, env.LIBRARY_PATH]
+      .filter(Boolean)
+      .join(path.delimiter);
   }
 
   const extraPaths = [cargoBin, mingwBin].filter((p) => fs.existsSync(p));
@@ -33,20 +37,70 @@ if (process.platform === 'win32') {
   }
 }
 
-const localTauriBin = path.join(
+const tauriCliScript = path.join(
   desktopRoot,
   'node_modules',
-  '.bin',
-  process.platform === 'win32' ? 'tauri.cmd' : 'tauri'
+  '@tauri-apps',
+  'cli',
+  'tauri.js',
 );
-const tauriCmd = fs.existsSync(localTauriBin) ? localTauriBin : 'tauri';
 
 const args = process.argv.slice(2);
+const isDevCommand = args[0] === 'dev';
 
-const child = spawn(tauriCmd, args, {
+async function findAvailablePort(startPort = 1420, attempts = 20) {
+  for (let port = startPort; port < startPort + attempts; port += 1) {
+    const isAvailable = await new Promise((resolve, reject) => {
+      const server = net.createServer();
+
+      server.once('error', (error) => {
+        if (error.code === 'EADDRINUSE') {
+          resolve(false);
+        } else {
+          reject(error);
+        }
+      });
+      server.listen(port, 'localhost', () => {
+        server.close(() => resolve(true));
+      });
+    });
+
+    if (isAvailable) return port;
+  }
+
+  throw new Error(
+    `No available development server port found between ${startPort} and ${startPort + attempts - 1}.`,
+  );
+}
+
+if (!fs.existsSync(tauriCliScript)) {
+  console.error(`Tauri CLI entry point not found: ${tauriCliScript}`);
+  process.exit(1);
+}
+
+if (isDevCommand) {
+  try {
+    const devPort = await findAvailablePort();
+    env.TAURI_DEV_PORT = String(devPort);
+    args.push(
+      '--config',
+      JSON.stringify({ build: { devUrl: `http://localhost:${devPort}` } }),
+    );
+
+    if (devPort !== 1420) {
+      console.warn(
+        `Port 1420 is already in use; using port ${devPort} for this Tauri dev session.`,
+      );
+    }
+  } catch (error) {
+    console.error(error);
+    process.exit(1);
+  }
+}
+
+const child = spawn(process.execPath, [tauriCliScript, ...args], {
   cwd: desktopRoot,
   stdio: 'inherit',
-  shell: true,
   env,
 });
 
@@ -58,4 +112,3 @@ child.on('error', (err) => {
   console.error('Failed to start tauri:', err);
   process.exit(1);
 });
-
