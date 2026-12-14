@@ -124,40 +124,50 @@ export class SessionService {
       SecretType.PASSWORD,
     );
 
-    user.passwordHash = passwordHash;
-    user.tempPasswordHash = undefined;
-    user.tempPasswordExpiresAt = undefined;
-    user.isTemporaryPassword = false;
-    if (user.account) {
-      user.account.status = AccountStatus.ACTIVE;
+    const updatedUser = await this.userModel.findOneAndUpdate(
+      {
+        _id: user._id,
+        isTemporaryPassword: true,
+        tempPasswordHash: { $exists: true, $ne: null },
+      },
+      {
+        $set: {
+          passwordHash,
+          isTemporaryPassword: false,
+          'account.status': AccountStatus.ACTIVE,
+        },
+        $unset: { tempPasswordHash: 1, tempPasswordExpiresAt: 1 },
+      },
+      { new: true, runValidators: true },
+    );
+    if (!updatedUser) {
+      throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
     }
-
-    await user.save();
-    await this.sessionRevocation.revokeUserSessions(user._id.toString());
+    await this.sessionRevocation.revokeUserSessions(updatedUser._id.toString());
 
     this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
-      userId: user._id.toString(),
+      userId: updatedUser._id.toString(),
     } satisfies AuthPasswordChangedEvent);
 
-    const userTownId = user.homeTownId?.toString();
+    const userTownId = updatedUser.homeTownId?.toString();
     if (userTownId) {
       this.eventEmitter.emit(AppEvent.AUTH_ACCOUNT_SETUP_COMPLETE, {
-        userId: user._id.toString(),
-        memberName: user.fullName,
+        userId: updatedUser._id.toString(),
+        memberName: updatedUser.fullName,
         townId: userTownId,
       } satisfies AuthAccountSetupCompleteEvent);
     }
 
     const session = await this.tokenService.createSession({
-      id: user._id.toString(),
-      role: user.role,
-      homeTownId: user.homeTownId.toString(),
+      id: updatedUser._id.toString(),
+      role: updatedUser.role,
+      homeTownId: updatedUser.homeTownId.toString(),
     });
 
     return operationResult(
       {
         ...session,
-        user: this.authHelper.formatUserResponse(user),
+        user: this.authHelper.formatUserResponse(updatedUser),
       },
       SuccessCode.AUTH_SETUP_COMPLETED,
     );
