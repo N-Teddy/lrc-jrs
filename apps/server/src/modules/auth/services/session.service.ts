@@ -1,6 +1,5 @@
 import {
   AUTH_LIFETIMES,
-  DateUtil,
   ErrorCode,
   operationResult,
   SuccessCode,
@@ -22,22 +21,22 @@ import type {
   AuthAccountSetupCompleteEvent,
   AuthPasswordChangedEvent,
 } from '../../notifications/events/auth.events';
-import { AccountPersistenceService } from '../../users/services/account-persistence.service';
 import type { CompleteSetupDto } from '../dto/complete-setup.dto';
 import type { LoginDto } from '../dto/login.dto';
 import type { RefreshTokenDto } from '../dto/refresh-token.dto';
 import { AuthHelper } from '../helpers/auth.helper';
+import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
 export class SessionService {
   constructor(
-    private readonly accountPersistence: AccountPersistenceService,
     private readonly tokenService: TokenService,
     private readonly eventEmitter: EventEmitter2,
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
     private readonly verify: VerificationService,
     private readonly authHelper: AuthHelper,
+    private readonly sessionRevocation: SessionRevocationService,
   ) {}
 
   /**
@@ -134,6 +133,7 @@ export class SessionService {
     }
 
     await user.save();
+    await this.sessionRevocation.revokeUserSessions(user._id.toString());
 
     this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
       userId: user._id.toString(),
@@ -205,10 +205,7 @@ export class SessionService {
     if (refreshToken) {
       await this.tokenService.revokeToken(refreshToken);
     }
-    await Promise.all([
-      this.accountPersistence.updateLastLogoutAt(userId, DateUtil.now()),
-      this.tokenService.revokeAllForUser(userId),
-    ]);
+    await this.sessionRevocation.revokeUserSessions(userId);
 
     return operationResult({ success: true }, SuccessCode.AUTH_LOGOUT_SUCCESS);
   }

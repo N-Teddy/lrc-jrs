@@ -31,6 +31,7 @@ import type { ForgotPasswordDto } from '../dto/forgot-password.dto';
 import type { ResetPasswordDto } from '../dto/reset-password.dto';
 import type { VerifyResetCodeDto } from '../dto/verify-reset-code.dto';
 import { AuthHelper } from '../helpers/auth.helper';
+import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
 export class PasswordRecoveryService {
@@ -42,6 +43,7 @@ export class PasswordRecoveryService {
     private readonly userModel: Model<UserDocument>,
     private readonly verify: VerificationService,
     private readonly authHelper: AuthHelper,
+    private readonly sessionRevocation: SessionRevocationService,
   ) {}
 
   /**
@@ -171,7 +173,7 @@ export class PasswordRecoveryService {
     await user.save();
 
     // Revoke all existing sessions for security
-    await this.tokenService.revokeAllForUser(user._id as Types.ObjectId);
+    await this.sessionRevocation.revokeUserSessions(user._id.toString());
 
     this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
       userId: user._id.toString(),

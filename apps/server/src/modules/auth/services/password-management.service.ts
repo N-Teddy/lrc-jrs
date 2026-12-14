@@ -13,6 +13,7 @@ import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { AuthPasswordChangedEvent } from '../../notifications/events/auth.events';
 import type { ChangePasswordDto } from '../dto/change-password.dto';
+import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
 export class PasswordManagementService {
@@ -22,6 +23,7 @@ export class PasswordManagementService {
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
     private readonly verify: VerificationService,
+    private readonly sessionRevocation: SessionRevocationService,
   ) {}
 
   /**
@@ -47,6 +49,7 @@ export class PasswordManagementService {
       SecretType.PASSWORD,
     );
     await user.save();
+    await this.sessionRevocation.revokeUserSessions(user._id.toString());
 
     this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
       userId: user._id.toString(),
