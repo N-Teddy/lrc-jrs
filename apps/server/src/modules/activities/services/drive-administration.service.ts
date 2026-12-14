@@ -11,6 +11,7 @@ import { type Model } from 'mongoose';
 import { assertTownAccess } from '../../../core/access/town-access.policy';
 import {
   BadRequestAppException,
+  ForbiddenAppException,
   NotFoundAppException,
 } from '../../../core/exceptions/app.exception';
 import { Activity, type ActivityDocument } from '../../../database/schemas';
@@ -170,28 +171,32 @@ export class DriveAdministrationService {
 
   async deleteFile(fileId: string, user: IAuthUser) {
     this.assertDriveConfigured();
-    const activity = await this.activities.findOne({
-      isDeleted: false,
-      $or: [{ 'reports.fileId': fileId }, { 'report.fileId': fileId }],
-    });
-    if (activity) {
-      activity.reports = (activity.reports ?? []).filter(
-        (report) => report.fileId !== fileId,
-      );
-      if (activity.report?.fileId === fileId)
-        activity.report = activity.reports.at(-1);
-      await activity.save();
-    }
+    const activity = await this.activities
+      .findOne({
+        isDeleted: false,
+        $or: [{ 'reports.fileId': fileId }, { 'report.fileId': fileId }],
+      })
+      .select('reports report hostTownId townId title');
+    if (!activity) throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+    assertTownAccess(
+      user,
+      (activity.hostTownId ?? activity.townId)?.toString(),
+      'write',
+    );
+    activity.reports = (activity.reports ?? []).filter(
+      (report) => report.fileId !== fileId,
+    );
+    if (activity.report?.fileId === fileId)
+      activity.report = activity.reports.at(-1);
+    await activity.save();
     await this.driveFiles.deleteFile(fileId);
-    if (activity) {
-      this.events.emit(AppEvent.REPORT_DELETED, {
-        activityId: activity._id.toString(),
-        activityTitle: activity.title,
-        townId: activity.townId.toString(),
-        actorId: user.id,
-        actorName: user.fullName,
-      } satisfies ReportDeletedEvent);
-    }
+    this.events.emit(AppEvent.REPORT_DELETED, {
+      activityId: activity._id.toString(),
+      activityTitle: activity.title,
+      townId: activity.townId.toString(),
+      actorId: user.id,
+      actorName: user.fullName,
+    } satisfies ReportDeletedEvent);
     return operationResult(
       { success: true, fileId },
       SuccessCode.DRIVE_FILE_DELETED,
@@ -218,8 +223,11 @@ export class DriveAdministrationService {
     );
   }
 
-  async deleteFolder(folderId: string, _user?: IAuthUser) {
+  async deleteFolder(folderId: string) {
     this.assertDriveConfigured();
+    if (folderId === 'root') {
+      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+    }
     const result = await this.driveFolders.deleteFolder(folderId);
     return operationResult(result, SuccessCode.DRIVE_FOLDER_DELETED);
   }

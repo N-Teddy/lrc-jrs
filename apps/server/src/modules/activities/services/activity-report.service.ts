@@ -11,7 +11,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
-import { BadRequestAppException } from '../../../core/exceptions/app.exception';
+import {
+  BadRequestAppException,
+  ForbiddenAppException,
+} from '../../../core/exceptions/app.exception';
 import { Activity, type ActivityDocument } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
 import { DriveFileService } from '../../media/providers/google-drive/drive-file.service';
@@ -171,6 +174,12 @@ export class ActivityReportService {
 
     const filesToDelete: string[] = [];
     if (fileId) {
+      const ownsFile =
+        (activity.reports || []).some((report) => report.fileId === fileId) ||
+        activity.report?.fileId === fileId;
+      if (!ownsFile) {
+        throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+      }
       filesToDelete.push(fileId);
 
       // Remove from reports array

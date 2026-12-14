@@ -33,6 +33,7 @@ export class DriveAdministrationController {
   constructor(private readonly drive: DriveAdministrationService) {}
 
   @Get('folders')
+  @Roles(UserRole.AP)
   @ApiOperation({
     summary: 'List available Google Drive destination subfolders',
   })
@@ -41,6 +42,7 @@ export class DriveAdministrationController {
   }
 
   @Get('drive-files')
+  @Roles(UserRole.AP)
   @ApiOperation({
     summary: 'List files stored in Google Drive optionally filtered by folder',
   })
@@ -63,14 +65,14 @@ export class DriveAdministrationController {
   }
 
   @Delete('drive-file/:fileId')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Roles(UserRole.AP)
   @HttpCode(HttpStatus.OK)
   deleteFile(@Param('fileId') fileId: string, @CurrentUser() user: IAuthUser) {
     return this.drive.deleteFile(fileId, user);
   }
 
   @Post('drive-folders')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Roles(UserRole.AP)
   @HttpCode(HttpStatus.CREATED)
   createFolder(
     @Body('name') name: string,
@@ -80,15 +82,15 @@ export class DriveAdministrationController {
   }
 
   @Patch('drive-folders/:id')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Roles(UserRole.AP)
   renameFolder(@Param('id') id: string, @Body('name') name: string) {
     return this.drive.renameFolder(id, name);
   }
 
   @Delete('drive-folders/:id')
-  @Roles(UserRole.AP, UserRole.PC)
-  deleteFolder(@Param('id') id: string, @CurrentUser() user: IAuthUser) {
-    return this.drive.deleteFolder(id, user);
+  @Roles(UserRole.AP)
+  deleteFolder(@Param('id') id: string) {
+    return this.drive.deleteFolder(id);
   }
 
   @Get('drive-file/:fileId/stream')
