@@ -6,7 +6,18 @@ import {
   requireTownByCode,
   test,
 } from '../../src/fixtures';
-import { completedDates, createActivity, scheduledDates } from './helpers';
+import {
+  cleanupAllActivities,
+  completedDates,
+  createActivity,
+  scheduledDates,
+} from './helpers';
+
+// The server rejects overlapping activity windows per town — remove all
+// test-created activities after each test so later creates never collide.
+test.afterEach(async ({ auth, activities }) => {
+  await cleanupAllActivities(auth, activities);
+});
 
 test.describe('Activities — update (PATCH /activities/:id)', () => {
   test('updates fields and records categorized change history', async ({

@@ -6,7 +6,18 @@ import {
   loginAs,
   test,
 } from '../../src/fixtures';
-import { completedDates, createActivity, scheduledDates } from './helpers';
+import {
+  cleanupAllActivities,
+  completedDates,
+  createActivity,
+  scheduledDates,
+} from './helpers';
+
+// The server rejects overlapping activity windows per town — remove all
+// test-created activities after each test so later creates never collide.
+test.afterEach(async ({ auth, activities }) => {
+  await cleanupAllActivities(auth, activities);
+});
 
 const REPORT_A = () =>
   bufferFile(`e2e-report-a-${Date.now().toString(36)}.txt`, 'report alpha');
@@ -27,7 +38,7 @@ test.describe('Activities — reports (POST/DELETE /activities/:id/report*)', ()
       await activities.uploadReport(ap.accessToken, activity.id, {
         files: [REPORT_A()],
       }),
-      { status: 400, errorCode: 'ERR_ACTIVITY_ALREADY_COMPLETED' },
+      { status: 400, errorCode: 'ERR_ACTIVITY_NOT_COMPLETED' },
     );
   });
 

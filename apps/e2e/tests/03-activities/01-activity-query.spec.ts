@@ -8,11 +8,18 @@ import {
   test,
 } from '../../src/fixtures';
 import {
+  cleanupAllActivities,
   completedDates,
   createActivity,
   inProgressDates,
   scheduledDates,
 } from './helpers';
+
+// The server rejects overlapping activity windows per town — remove all
+// test-created activities after each test so later creates never collide.
+test.afterEach(async ({ auth, activities }) => {
+  await cleanupAllActivities(auth, activities);
+});
 
 test.describe('Activities — query (GET /activities*)', () => {
   test('GET /activities requires authentication', async ({ activities }) => {

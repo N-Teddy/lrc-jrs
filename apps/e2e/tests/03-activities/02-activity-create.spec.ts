@@ -8,12 +8,19 @@ import {
   test,
 } from '../../src/fixtures';
 import {
+  cleanupAllActivities,
   completedDates,
   createActivity,
   inProgressDates,
   rejectedPastMonthStart,
   scheduledDates,
 } from './helpers';
+
+// The server rejects overlapping activity windows per town — remove all
+// test-created activities after each test so later creates never collide.
+test.afterEach(async ({ auth, activities }) => {
+  await cleanupAllActivities(auth, activities);
+});
 
 test.describe('Activities — create (POST /activities)', () => {
   test('AP creates a scheduled activity with derived status and defaults', async ({
