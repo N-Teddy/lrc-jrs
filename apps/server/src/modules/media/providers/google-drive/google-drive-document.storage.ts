@@ -28,6 +28,10 @@ interface DriveApiFile {
 export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
   constructor(private readonly auth: GoogleDriveAuthClient) {}
 
+  isConfigured(): boolean {
+    return this.auth.isConfigured;
+  }
+
   async listFolders(): Promise<IDriveFolderItem[]> {
     const token = await this.auth.getAccessToken();
     const response = await axios.get(DRIVE_FILES_URL, {

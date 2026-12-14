@@ -12,6 +12,10 @@ export class DriveFolderService {
     private readonly storage: DocumentStorageProvider,
   ) {}
 
+  isConfigured(): boolean {
+    return this.storage.isConfigured?.() ?? true;
+  }
+
   listFolders(): Promise<IDriveFolderItem[]> {
     return this.storage.listFolders();
   }

@@ -41,8 +41,8 @@ Tasks are grouped by estimated implementation difficulty.
 
 ### Report page and Google Drive credentials
 
-- When trying to access the report page, I get an error. The frontend shows “Erreur — Une erreur serveur est survenue. Veuillez réessayer plus tard.” If the Drive credentials are not set, the user does not need to see an error.
-- The server error occurs while obtaining a Google Drive access token:
+- ~~When trying to access the report page, I get an error.~~ Done — Drive reads now return empty results when credentials are missing/invalid instead of a 500, and writes fail with a clear `ERR_DRIVE_NOT_CONFIGURED` message.
+- ~~The server error occurs while obtaining a Google Drive access token:~~ Same fix — the malformed/missing key is now detected up front via `isConfigured`.
 
   ```text
   [GoogleDriveAuthClient] Failed to obtain Google Drive access token: error:1E08010C:DECODER routines::unsupported

@@ -46,6 +46,10 @@ export class MemoryDocumentStorage implements DocumentStorageProvider {
     });
   }
 
+  isConfigured(): boolean {
+    return true;
+  }
+
   async listFolders(): Promise<IDriveFolderItem[]> {
     const folders = [...this.folders.values()].sort((a, b) =>
       a.id === ROOT_FOLDER_ID

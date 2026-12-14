@@ -78,6 +78,10 @@ export class ActivityReportService {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_REPORTS_REQUIRED);
     }
 
+    if (!this.driveFileService.isConfigured()) {
+      throw new BadRequestAppException(ErrorCode.DRIVE_NOT_CONFIGURED);
+    }
+
     if (!activity.reports) {
       activity.reports = [];
     }

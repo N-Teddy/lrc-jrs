@@ -67,5 +67,6 @@
   "ERR_RESERVATION_LIMIT_REACHED": "Cette activité a atteint sa limite de réservations.",
   "ERR_ACTIVITY_NOT_COMPLETED": "Les rapports ne peuvent être déposés qu'après la fin de l'activité.",
   "ERR_ATTENDANCE_ALREADY_LOCKED": "Les présences sont déjà verrouillées.",
-  "ERR_ATTENDANCE_NOT_LOCKED": "Les présences ne sont pas verrouillées."
+  "ERR_ATTENDANCE_NOT_LOCKED": "Les présences ne sont pas verrouillées.",
+  "ERR_DRIVE_NOT_CONFIGURED": "Le service de stockage de documents n'est pas configuré. Veuillez contacter un administrateur."
 }

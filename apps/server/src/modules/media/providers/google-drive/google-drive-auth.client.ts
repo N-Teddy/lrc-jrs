@@ -15,6 +15,15 @@ export class GoogleDriveAuthClient {
   private cachedAccessToken?: string;
   private tokenExpiresAt = 0;
 
+  /** True when all required service-account credentials look usable. */
+  get isConfigured(): boolean {
+    return Boolean(
+      this.clientEmail?.trim() &&
+        this.rootFolderId?.trim() &&
+        this.privateKey?.includes('PRIVATE KEY'),
+    );
+  }
+
   constructor(configService: AppConfigService) {
     this.clientEmail = configService.googleDrive.clientEmail;
     this.privateKey = configService.googleDrive.privateKey;

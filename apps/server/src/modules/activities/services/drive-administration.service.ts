@@ -4,7 +4,7 @@ import {
   operationResult,
   SuccessCode,
 } from '@jrs/shared';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model } from 'mongoose';
@@ -18,6 +18,8 @@ import type { ReportDeletedEvent } from '../../notifications/events/report.event
 
 @Injectable()
 export class DriveAdministrationService {
+  private readonly logger = new Logger(DriveAdministrationService.name);
+
   constructor(
     @InjectModel(Activity.name)
     private readonly activities: Model<ActivityDocument>,
@@ -26,16 +28,34 @@ export class DriveAdministrationService {
     private readonly events: EventEmitter2,
   ) {}
 
-  getFolders() {
-    return this.driveFolders.listFolders();
+  async getFolders() {
+    if (!this.driveFolders.isConfigured()) return [];
+    try {
+      return await this.driveFolders.listFolders();
+    } catch (error) {
+      this.logger.warn(
+        `Drive folder listing unavailable: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return [];
+    }
   }
 
-  getFileStream(fileId: string) {
+  async getFileStream(fileId: string) {
+    if (!this.driveFiles.isConfigured()) return null;
     return this.driveFiles.getFileStream(fileId);
   }
 
   async getFiles(folderId?: string) {
-    const driveFiles = await this.driveFiles.listFiles(folderId);
+    let driveFiles: Awaited<ReturnType<DriveFileService['listFiles']>> = [];
+    if (this.driveFiles.isConfigured()) {
+      try {
+        driveFiles = await this.driveFiles.listFiles(folderId);
+      } catch (error) {
+        this.logger.warn(
+          `Drive file listing unavailable: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
     const activities = await this.activities
       .find({
         isDeleted: false,
@@ -91,12 +111,19 @@ export class DriveAdministrationService {
     return result;
   }
 
+  private assertDriveConfigured(): void {
+    if (!this.driveFiles.isConfigured() || !this.driveFolders.isConfigured()) {
+      throw new BadRequestAppException(ErrorCode.DRIVE_NOT_CONFIGURED);
+    }
+  }
+
   async uploadFiles(
     files: Express.Multer.File[],
     folderId: string | undefined,
     summary: string | undefined,
     user: IAuthUser,
   ) {
+    this.assertDriveConfigured();
     if (!files?.length) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_FILES_REQUIRED);
     }
@@ -122,6 +149,7 @@ export class DriveAdministrationService {
   }
 
   async deleteFile(fileId: string, user: IAuthUser) {
+    this.assertDriveConfigured();
     const activity = await this.activities.findOne({
       isDeleted: false,
       $or: [{ 'reports.fileId': fileId }, { 'report.fileId': fileId }],
@@ -151,6 +179,7 @@ export class DriveAdministrationService {
   }
 
   async createFolder(name: string, parentId?: string) {
+    this.assertDriveConfigured();
     if (!name?.trim())
       throw new BadRequestAppException(ErrorCode.ACTIVITY_FOLDER_NAME_EMPTY);
     return operationResult(
@@ -160,6 +189,7 @@ export class DriveAdministrationService {
   }
 
   async renameFolder(folderId: string, name: string) {
+    this.assertDriveConfigured();
     if (!name?.trim())
       throw new BadRequestAppException(ErrorCode.ACTIVITY_FOLDER_NAME_EMPTY);
     return operationResult(
@@ -169,6 +199,7 @@ export class DriveAdministrationService {
   }
 
   async deleteFolder(folderId: string, _user?: IAuthUser) {
+    this.assertDriveConfigured();
     const result = await this.driveFolders.deleteFolder(folderId);
     return operationResult(result, SuccessCode.DRIVE_FOLDER_DELETED);
   }
