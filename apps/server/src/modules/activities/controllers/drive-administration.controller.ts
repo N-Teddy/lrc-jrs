@@ -23,7 +23,6 @@ import {
 } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
-import { Public } from '../../../core/decorators/public.decorator';
 import { Roles } from '../../../core/decorators/roles.decorator';
 import { DriveAdministrationService } from '../services/drive-administration.service';
 
@@ -92,24 +91,31 @@ export class DriveAdministrationController {
     return this.drive.deleteFolder(id, user);
   }
 
-  @Public()
   @Get('drive-file/:fileId/stream')
-  async stream(@Param('fileId') fileId: string, @Res() response: Response) {
-    return this.pipeFile(fileId, response, 'inline');
+  async stream(
+    @Param('fileId') fileId: string,
+    @CurrentUser() user: IAuthUser,
+    @Res() response: Response,
+  ) {
+    return this.pipeFile(fileId, user, response, 'inline');
   }
 
-  @Public()
   @Get('drive-file/:fileId/download')
-  async download(@Param('fileId') fileId: string, @Res() response: Response) {
-    return this.pipeFile(fileId, response, 'attachment');
+  async download(
+    @Param('fileId') fileId: string,
+    @CurrentUser() user: IAuthUser,
+    @Res() response: Response,
+  ) {
+    return this.pipeFile(fileId, user, response, 'attachment');
   }
 
   private async pipeFile(
     fileId: string,
+    user: IAuthUser,
     response: Response,
     disposition: 'inline' | 'attachment',
   ) {
-    const file = await this.drive.getFileStream(fileId);
+    const file = await this.drive.getFileStream(fileId, user);
     if (!file) {
       return response
         .status(HttpStatus.NOT_FOUND)

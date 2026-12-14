@@ -154,6 +154,8 @@ export class MemoryDocumentStorage implements DocumentStorageProvider {
     return this.files.delete(fileId);
   }
 
+  async removePublicPermissions(_fileId: string): Promise<void> {}
+
   async getFileStream(fileId: string): Promise<IDriveFileStream | null> {
     const file = this.files.get(fileId);
     if (!file) return null;

@@ -33,6 +33,10 @@ export class DriveFileService {
     return this.storage.deleteFile(fileId);
   }
 
+  removePublicPermissions(fileId: string): Promise<void> {
+    return this.storage.removePublicPermissions(fileId);
+  }
+
   getFileStream(fileId: string): Promise<IDriveFileStream | null> {
     return this.storage.getFileStream(fileId);
   }

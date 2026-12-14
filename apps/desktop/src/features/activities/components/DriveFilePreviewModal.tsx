@@ -1,6 +1,5 @@
-import { useTranslation } from '@jrs/client-core';
+import { useHttp, useTranslation } from '@jrs/client-core';
 import {
-  ArrowSquareOut,
   ArrowsClockwise,
   DownloadSimple,
   Eye,
@@ -12,12 +11,10 @@ import {
   WarningCircle,
   X,
 } from '@phosphor-icons/react';
-import { openUrl } from '@tauri-apps/plugin-opener';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
-import { desktopConfig } from '../../../config';
 import { formatDate } from '../../../shared/dates';
 import { PdfViewer } from './PdfViewer';
 
@@ -37,8 +34,6 @@ interface DriveFilePreviewModalProps {
   file: IDriveFilePreview | null;
 }
 
-const API_BASE_URL = desktopConfig.apiUrl;
-
 export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
   isOpen,
   onClose,
@@ -46,7 +41,9 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
 }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [streamUrl, setStreamUrl] = useState<string>();
   const { t } = useTranslation('activities');
+  const http = useHttp();
 
   const [hasError, setHasError] = useState(false);
 
@@ -72,38 +69,42 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
   }, [file, fileExt]);
 
   useEffect(() => {
-    if (isOpen) {
-      setHasError(false);
-      // If file is neither a PDF nor an image, show the document card immediately without waiting
-      if (!isPdf && !isImage) {
+    if (!isOpen || !file) return;
+    let cancelled = false;
+    let objectUrl: string | undefined;
+    setHasError(false);
+    setIsLoading(true);
+    setStreamUrl(undefined);
+    void http
+      .get<Blob>(
+        `/activities/report/drive-file/${encodeURIComponent(file.fileId)}/stream`,
+        { responseType: 'blob', timeout: 60000, skipToast: true },
+      )
+      .then((blob) => {
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setStreamUrl(objectUrl);
         setIsLoading(false);
-      } else {
-        setIsLoading(true);
-      }
-
-      // Safety timeout: never leave the spinner active for more than 4 seconds
-      const timer = setTimeout(() => {
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setHasError(true);
         setIsLoading(false);
-      }, 4000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen, isPdf, isImage]);
+      });
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [file, http, isOpen]);
 
   if (!isOpen || !file) return null;
 
-  // Stream & download URLs from our backend
-  const streamUrl = `${API_BASE_URL}/activities/report/drive-file/${file.fileId}/stream`;
-  const downloadUrl = `${API_BASE_URL}/activities/report/drive-file/${file.fileId}/download`;
-  const driveWebUrl =
-    file.webViewLink || `https://drive.google.com/file/d/${file.fileId}/view`;
-
-  const handleOpenExternal = async (url: string) => {
-    try {
-      await openUrl(url);
-    } catch {
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
+  const handleDownload = () => {
+    if (!streamUrl) return;
+    const anchor = document.createElement('a');
+    anchor.href = streamUrl;
+    anchor.download = file.filename;
+    anchor.click();
   };
 
   const getFileIcon = (filename: string, mime?: string) => {
@@ -192,29 +193,14 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
           <Button
             variant="custom"
             type="button"
-            onClick={() => handleOpenExternal(downloadUrl)}
+            onClick={handleDownload}
+            disabled={!streamUrl}
             className="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             title={t('activities:preview.downloadTitle', 'Download File')}
           >
             <DownloadSimple size={14} weight="bold" />
             <span className="hidden sm:inline">
               {t('activities:preview.download', 'Download')}
-            </span>
-          </Button>
-
-          <Button
-            variant="custom"
-            type="button"
-            onClick={() => handleOpenExternal(driveWebUrl)}
-            className="px-3 py-1.5 rounded-lg bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-            title={t(
-              'activities:preview.openBrowserTitle',
-              'Open in your default web browser where you are signed in',
-            )}
-          >
-            <ArrowSquareOut size={14} weight="bold" />
-            <span className="hidden sm:inline">
-              {t('activities:preview.openInBrowser', 'Open in Browser')}
             </span>
           </Button>
 
@@ -246,15 +232,17 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
           <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary" />
           <span className="truncate">
             {isPdf
-              ? 'High-Fidelity PDF Viewer • Powered by local Canvas Engine'
-              : 'Direct Server Stream • Bypasses Google cross-origin restrictions'}
+              ? 'PDF preview • Served through your authenticated session'
+              : 'Private report • Served through your authenticated session'}
           </span>
         </div>
 
         <Button
           variant="custom"
           type="button"
-          onClick={() => handleOpenExternal(driveWebUrl)}
+          onClick={() =>
+            streamUrl && window.open(streamUrl, '_blank', 'noopener,noreferrer')
+          }
           className="text-primary-container font-bold hover:underline cursor-pointer shrink-0"
         >
           {t('activities:preview.openInChrome', 'Open in Chrome/Browser →')}
@@ -276,7 +264,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
         )}
 
         {/* 1. Native Image Viewer */}
-        {isImage && !hasError ? (
+        {isImage && streamUrl && !hasError ? (
           <div className="w-full h-full p-4 flex items-center justify-center overflow-auto bg-[#1a1715]/95">
             <img
               src={streamUrl}
@@ -289,7 +277,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
               className="max-w-full max-h-full object-contain rounded-xl shadow-2xl"
             />
           </div>
-        ) : isPdf && !hasError ? (
+        ) : isPdf && streamUrl && !hasError ? (
           /* 2. Universal Canvas PDF Viewer (works on Linux WebKitGTK, Windows & Mac) */
           <div className="w-full h-full">
             <PdfViewer
@@ -331,31 +319,18 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row items-center gap-3 w-full">
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => handleOpenExternal(driveWebUrl)}
-                className="w-full py-2.5 px-4 rounded-xl bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
-              >
-                <ArrowSquareOut size={16} weight="bold" />
-                <span>
-                  {t('activities:preview.openInBrowser', 'Open in Browser')}
-                </span>
-              </Button>
-
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => handleOpenExternal(downloadUrl)}
-                className="w-full py-2.5 px-4 rounded-xl bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <DownloadSimple size={16} weight="bold" />
-                <span>
-                  {t('activities:preview.downloadFile', 'Download File')}
-                </span>
-              </Button>
-            </div>
+            <Button
+              variant="custom"
+              type="button"
+              onClick={handleDownload}
+              disabled={!streamUrl}
+              className="w-full py-2.5 px-4 rounded-xl bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <DownloadSimple size={16} weight="bold" />
+              <span>
+                {t('activities:preview.downloadFile', 'Download File')}
+              </span>
+            </Button>
 
             {hasError && (
               <Button

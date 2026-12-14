@@ -8,7 +8,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model } from 'mongoose';
-import { BadRequestAppException } from '../../../core/exceptions/app.exception';
+import { assertTownAccess } from '../../../core/access/town-access.policy';
+import {
+  BadRequestAppException,
+  NotFoundAppException,
+} from '../../../core/exceptions/app.exception';
 import { Activity, type ActivityDocument } from '../../../database/schemas';
 import { DriveFileService } from '../../media/providers/google-drive/drive-file.service';
 import { DriveFolderService } from '../../media/providers/google-drive/drive-folder.service';
@@ -40,8 +44,24 @@ export class DriveAdministrationService {
     }
   }
 
-  async getFileStream(fileId: string) {
+  async getFileStream(fileId: string, user: IAuthUser) {
     if (!this.driveFiles.isConfigured()) return null;
+    const activity = await this.activities
+      .findOne({
+        isDeleted: false,
+        $or: [{ 'reports.fileId': fileId }, { 'report.fileId': fileId }],
+      })
+      .select('hostTownId townId')
+      .exec();
+    if (activity) {
+      assertTownAccess(
+        user,
+        (activity.hostTownId ?? activity.townId)?.toString(),
+        'read',
+      );
+    } else {
+      throw new NotFoundAppException(ErrorCode.NOT_FOUND);
+    }
     return this.driveFiles.getFileStream(fileId);
   }
 

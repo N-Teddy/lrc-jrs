@@ -1,6 +1,5 @@
 import {
   ArrowCounterClockwise,
-  ArrowSquareOut,
   CalendarBlank,
   Eye,
   Folder,
@@ -40,7 +39,6 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
     filteredReports,
     setDeleteFileTarget,
     handlePreview,
-    handleOpenLink,
     handleOpenUploadModal,
   } = explorer;
 
@@ -213,25 +211,6 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                       <Eye size={16} weight="bold" />
                     </Button>
 
-                    {report.webViewLink && (
-                      <Button
-                        variant="custom"
-                        type="button"
-                        onClick={() => {
-                          if (report.webViewLink) {
-                            handleOpenLink(report.webViewLink);
-                          }
-                        }}
-                        className="p-1.5 rounded-md hover:bg-surface-container-low text-outline hover:text-primary-container transition-colors cursor-pointer"
-                        title={t(
-                          'drive:openInDriveTitle',
-                          'Open in Google Drive',
-                        )}
-                      >
-                        <ArrowSquareOut size={16} weight="bold" />
-                      </Button>
-                    )}
-
                     {isPrivileged && (
                       <Button
                         variant="custom"
@@ -334,21 +313,6 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                         >
                           <Eye size={15} />
                         </Button>
-                        {report.webViewLink && (
-                          <Button
-                            variant="custom"
-                            type="button"
-                            onClick={() => {
-                              if (report.webViewLink) {
-                                handleOpenLink(report.webViewLink);
-                              }
-                            }}
-                            className="p-1 rounded text-outline hover:text-primary-container"
-                            title={t('drive:openLinkTitle', 'Open Link')}
-                          >
-                            <ArrowSquareOut size={15} />
-                          </Button>
-                        )}
                         {isPrivileged && (
                           <Button
                             variant="custom"

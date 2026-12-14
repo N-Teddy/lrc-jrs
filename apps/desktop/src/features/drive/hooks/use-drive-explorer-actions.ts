@@ -8,7 +8,6 @@ import {
   useTranslation,
   useUploadStandaloneDriveFilesMutation,
 } from '@jrs/client-core';
-import { openUrl } from '@tauri-apps/plugin-opener';
 import type React from 'react';
 import { useRef, useState } from 'react';
 import type { IDriveFilePreview } from '../../activities/components/DriveFilePreviewModal';
@@ -75,15 +74,6 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
       fileSize: rep.fileSize,
       uploadedAt: rep.uploadedAt,
     });
-  };
-
-  // Helper to open link in system browser
-  const handleOpenLink = async (url: string) => {
-    try {
-      await openUrl(url);
-    } catch {
-      window.open(url, '_blank', 'noopener,noreferrer');
-    }
   };
 
   // Refresh Sync Handler
@@ -276,7 +266,6 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
     isDeletingFile,
     isRefreshing,
     handlePreview,
-    handleOpenLink,
     handleRefreshSync,
     handleOpenUploadModal,
     handleOpenCreateFolderModal,

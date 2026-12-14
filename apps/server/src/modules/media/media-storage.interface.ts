@@ -32,6 +32,7 @@ export interface DocumentStorageProvider {
   listFiles(folderId?: string): Promise<IDriveFileItem[]>;
   uploadFile(options: IDriveFileUploadOptions): Promise<IDriveFileResult>;
   deleteFile(fileId: string): Promise<boolean>;
+  removePublicPermissions(fileId: string): Promise<void>;
   getFileStream(fileId: string): Promise<IDriveFileStream | null>;
 }
 

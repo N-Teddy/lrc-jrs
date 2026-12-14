@@ -199,11 +199,6 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
       },
     );
     const file = response.data;
-    await axios.post(
-      `${DRIVE_FILES_URL}/${file.id}/permissions?supportsAllDrives=true`,
-      { role: 'reader', type: 'anyone' },
-      this.request(token, 5000),
-    );
     return {
       fileId: file.id,
       filename: file.name ?? options.filename,
@@ -220,6 +215,33 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
       this.request(token, 8000),
     );
     return true;
+  }
+
+  async removePublicPermissions(fileId: string): Promise<void> {
+    const token = await this.auth.getAccessToken();
+    const response = await axios.get(
+      `${DRIVE_FILES_URL}/${fileId}/permissions`,
+      {
+        params: {
+          fields: 'permissions(id,type)',
+          supportsAllDrives: true,
+          includeItemsFromAllDrives: true,
+        },
+        ...this.request(token, 8000),
+      },
+    );
+    const publicPermissions = (response.data.permissions ?? []).filter(
+      (permission: { id?: string; type?: string }) =>
+        permission.type === 'anyone' && permission.id,
+    );
+    await Promise.all(
+      publicPermissions.map((permission: { id: string }) =>
+        axios.delete(
+          `${DRIVE_FILES_URL}/${fileId}/permissions/${permission.id}?supportsAllDrives=true`,
+          this.request(token, 8000),
+        ),
+      ),
+    );
   }
 
   async getFileStream(fileId: string): Promise<IDriveFileStream | null> {

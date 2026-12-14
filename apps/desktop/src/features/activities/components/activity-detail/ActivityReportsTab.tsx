@@ -1,7 +1,6 @@
 import { useTranslation } from '@jrs/client-core';
 import type { IActivityReport } from '@jrs/shared';
 import {
-  ArrowSquareOut,
   Clock,
   Eye,
   FileDoc,
@@ -11,7 +10,6 @@ import {
   Plus,
   Trash,
 } from '@phosphor-icons/react';
-import { openUrl } from '@tauri-apps/plugin-opener';
 import type React from 'react';
 import emptyDriveJpg from '../../../../assets/illustrations/empty-drive.jpg';
 import { EmptyState } from '../../../../components';
@@ -240,26 +238,6 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                     )}
                   </span>
                 </Button>
-                {rep.webViewLink && (
-                  <Button
-                    variant="custom"
-                    type="button"
-                    onClick={() => {
-                      const target = rep.webViewLink;
-                      if (!target) return;
-                      openUrl(target).catch(() => {
-                        window.open(target, '_blank', 'noopener,noreferrer');
-                      });
-                    }}
-                    className="h-9 w-9 rounded-sm bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface transition-all flex items-center justify-center shadow-2xs cursor-pointer"
-                    title={t(
-                      'activities:detail.reportsTab.openInDriveTooltip',
-                      'Open in Google Drive (External Browser)',
-                    )}
-                  >
-                    <ArrowSquareOut size={16} />
-                  </Button>
-                )}
               </div>
             </div>
           ))}
