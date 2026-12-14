@@ -18,11 +18,11 @@ Tasks are grouped by estimated implementation difficulty.
 
 ### Town access and selection
 
-- Depending on the towns a user is given access to, the modal and map should adapt:
-  - If the user is only given access to one town, they do not need to see the town change modal or the component that displays the current town and the change, including the map.
-  - If the user has access to two towns, they can see both the modal and the map, but only the two towns they are allowed to access should be selectable; the other towns should be disabled. This prevents the user from selecting a town and getting an error saying they do not have access.
-- I updated a member's access and allowed them another town. I got a success message, but on the access and account page I still see only one allowed town, while the user can now log in to the other town. Also, given that the user has access to two towns, when logging in they should be sent to the select map page so they can choose a town, even though they are a member.
-- An app should have access to all centres by default, but on the access and account tab I see otherwise.
+- ~~Depending on the towns a user is given access to, the modal and map should adapt:~~ Done — single-town users no longer see town switching, and multi-town users can only select towns they can access.
+  - ~~If the user is only given access to one town, they do not need to see the town change modal or the component that displays the current town and the change, including the map.~~ Done.
+  - ~~If the user has access to two towns, they can see both the modal and the map, but only the two towns they are allowed to access should be selectable; the other towns should be disabled. This prevents the user from selecting a town and getting an error saying they do not have access.~~ Done.
+- ~~I updated a member's access and allowed them another town. I got a success message, but on the access and account page I still see only one allowed town, while the user can now log in to the other town. Also, given that the user has access to two towns, when logging in they should be sent to the select map page so they can choose a town, even though they are a member.~~ Done — the account page shows the member's home and granted towns, and members with multiple-town access are sent to town selection when they log in.
+- ~~An app should have access to all centres by default, but on the access and account tab I see otherwise.~~ Done — AP accounts are shown with access to all towns.
 
 ### Registration and read-only access
 
