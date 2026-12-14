@@ -177,7 +177,7 @@ export class SessionService {
               params,
             ),
         });
-        this.verify.assertAccountActive(user);
+        this.verify.assertAccountActive(user, { requireAppAccess: true });
         return user;
       },
     );

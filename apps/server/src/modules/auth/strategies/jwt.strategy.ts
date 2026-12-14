@@ -34,9 +34,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND),
     });
 
-    if (user.account?.isAccessRevoked) {
-      throw new UnauthorizedAppException(ErrorCode.AUTH_ACCOUNT_REVOKED);
-    }
+    this.verify.assertAccountActive(user, { requireAppAccess: true });
 
     if (payload.iat && user.lastLogoutAt) {
       const logoutSec = Math.floor(user.lastLogoutAt.getTime() / 1000);

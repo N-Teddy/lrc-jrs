@@ -20,6 +20,7 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import { TokenService } from '../../../shared/token/token.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
@@ -27,6 +28,7 @@ import type {
   UserAccessRevokedEvent,
   UserTownScopeUpdatedEvent,
 } from '../../notifications/events/user.events';
+import { NotificationsService } from '../../notifications/notifications.service';
 import type { UpdateAccessDto } from '../dto';
 import { assertCanManageMemberAccess } from '../helpers/member-authorization.helper';
 import { UserHelper } from '../helpers/user.helper';
@@ -38,6 +40,8 @@ export class MemberAccessService {
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
+    private readonly tokenService: TokenService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async updateAccess(
@@ -53,6 +57,7 @@ export class MemberAccessService {
 
     let accessGranted = false;
     let accessRevoked = false;
+    let sessionsRevoked = false;
 
     if (dto.preferredLanguage) {
       user.preferredLanguage = dto.preferredLanguage;
@@ -61,6 +66,7 @@ export class MemberAccessService {
     if (dto.hasAppAccess !== undefined) {
       const wasAppAccess = user.account.hasAppAccess;
       user.account.hasAppAccess = dto.hasAppAccess;
+      if (!dto.hasAppAccess) sessionsRevoked = true;
 
       if (dto.hasAppAccess && !wasAppAccess) {
         accessGranted = true;
@@ -92,6 +98,7 @@ export class MemberAccessService {
       user.account.isAccessRevoked = dto.isAccessRevoked;
       if (dto.isAccessRevoked) {
         accessRevoked = true;
+        sessionsRevoked = true;
         user.account.status = AccountStatus.REVOKED;
       } else if (user.account.status === AccountStatus.REVOKED) {
         user.account.status = AccountStatus.ACTIVE;
@@ -130,7 +137,17 @@ export class MemberAccessService {
       user.account.allowedReadTownIds = dto.allowedReadTownIds;
     }
 
+    if (sessionsRevoked) user.lastLogoutAt = new Date();
     const saved = await user.save();
+    if (sessionsRevoked) {
+      await this.tokenService.revokeAllForUser(user._id);
+      if (!accessRevoked) {
+        this.notifications.terminateUserSession(
+          user._id.toString(),
+          'ACCESS_DISABLED',
+        );
+      }
+    }
     const populated = await saved.populate('homeTownId');
 
     if (accessGranted) {

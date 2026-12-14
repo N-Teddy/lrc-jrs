@@ -29,9 +29,11 @@ export class SetupJwtStrategy extends PassportStrategy(Strategy, 'jwt-setup') {
     if (payload.purpose !== 'setup') {
       throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
     }
-    return this.verify.requireById(this.userModel, payload.sub, {
+    const user = await this.verify.requireById(this.userModel, payload.sub, {
       errorFactory: () =>
         new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND),
     });
+    this.verify.assertAccountActive(user, { requireAppAccess: true });
+    return user;
   }
 }

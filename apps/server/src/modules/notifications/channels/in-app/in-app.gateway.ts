@@ -17,6 +17,7 @@ import {
   User,
   type UserDocument,
 } from '../../../../database/schemas/user.schema';
+import { VerificationService } from '../../../../shared/verification.service';
 
 @Injectable()
 @WebSocketGateway({
@@ -34,6 +35,7 @@ export class InAppGateway
   constructor(
     private readonly jwtService: JwtService,
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
+    private readonly verify: VerificationService,
   ) {}
 
   afterInit(server: Server): void {
@@ -58,6 +60,7 @@ export class InAppGateway
           sub: string;
           role: string;
           homeTownId: string;
+          iat?: number;
         }>(token);
 
         if (!payload?.sub || !Types.ObjectId.isValid(payload.sub)) {
@@ -74,15 +77,21 @@ export class InAppGateway
           return next(new Error('User not found'));
         }
 
-        const hasAppAccess = user.account?.hasAppAccess ?? true;
-        const isRevoked = user.account?.isAccessRevoked ?? false;
+        this.verify.assertAccountActive(user, { requireAppAccess: true });
         const status = user.account?.status ?? AccountStatus.ACTIVE;
 
-        if (!hasAppAccess || isRevoked || status === AccountStatus.REVOKED) {
+        if (status === AccountStatus.REVOKED) {
           this.logger.warn(
             `Socket rejected: user ${user.id} has no app access`,
           );
           return next(new Error('User has no app access'));
+        }
+        if (
+          payload.iat &&
+          user.lastLogoutAt &&
+          payload.iat < Math.floor(user.lastLogoutAt.getTime() / 1000)
+        ) {
+          return next(new Error('Session expired'));
         }
 
         socket.data.userId = user.id ?? user._id.toString();
