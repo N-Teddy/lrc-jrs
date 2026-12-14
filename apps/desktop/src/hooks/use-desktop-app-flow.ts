@@ -49,6 +49,9 @@ export function useDesktopAppFlow() {
           }
           flow.setCurrentScreen('verify-otp');
         } else if (action === 'login' || action === 'setup') {
+          if (identifier) {
+            flow.setRecoveryIdentifier(identifier);
+          }
           flow.setCurrentScreen('login');
         }
       } catch (err) {

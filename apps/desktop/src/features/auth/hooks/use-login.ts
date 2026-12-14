@@ -1,7 +1,7 @@
 import { toast, useAuth, useTranslation } from '@jrs/client-core';
 import type { IAuthUser, ILoginResponse } from '@jrs/shared';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   extractAuthErrorMessage,
   isAuthRevokedError,
@@ -13,17 +13,21 @@ import {
 } from '../utils/identifier.utils';
 
 interface UseLoginOptions {
+  initialIdentifier?: string;
   onRequiresPasswordChange: (data: {
     setupToken: string;
     user: IAuthUser;
   }) => void;
 }
 
-export function useLogin({ onRequiresPasswordChange }: UseLoginOptions) {
+export function useLogin({
+  initialIdentifier = '',
+  onRequiresPasswordChange,
+}: UseLoginOptions) {
   const { signIn } = useAuth();
   const { t } = useTranslation();
 
-  const [identifier, setIdentifier] = useState('');
+  const [identifier, setIdentifier] = useState(initialIdentifier);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(true);
@@ -31,6 +35,10 @@ export function useLogin({ onRequiresPasswordChange }: UseLoginOptions) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isTempExpired, setIsTempExpired] = useState(false);
   const [isRevokedModalOpen, setIsRevokedModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (initialIdentifier) setIdentifier(initialIdentifier);
+  }, [initialIdentifier]);
 
   const isEmailInput = isEmailIdentifier(identifier);
   const isPhoneInput = isPhoneIdentifier(identifier);

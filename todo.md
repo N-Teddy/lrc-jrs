@@ -52,8 +52,8 @@ Tasks are grouped by estimated implementation difficulty.
 
 ### Loading and deep links
 
-- We need a proper design for a loading screen, not the junk in the router page.
-- Make sure the deep link works so users will not have any issues.
+- ~~We need a proper design for a loading screen, not the junk in the router page.~~ Done — replaced the plain router spinner with a branded loading screen and accessible loading status.
+- ~~Make sure the deep link works so users will not have any issues.~~ Done — recovery links now open during an active session, login links prefill the email, and member notifications open the requested member detail tab.
 
 ## Hard
 

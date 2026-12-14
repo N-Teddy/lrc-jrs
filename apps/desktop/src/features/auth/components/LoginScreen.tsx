@@ -25,6 +25,7 @@ import { useLogin } from '../hooks/use-login';
 import { AccountRevokedModal } from './AccountRevokedModal';
 
 interface LoginScreenProps {
+  initialIdentifier?: string;
   onRequiresPasswordChange: (data: {
     setupToken: string;
     user: IAuthUser;
@@ -33,6 +34,7 @@ interface LoginScreenProps {
 }
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
+  initialIdentifier,
   onRequiresPasswordChange,
   onForgotPasswordClick,
 }) => {
@@ -55,6 +57,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     isPhoneInput,
     handleSubmit,
   } = useLogin({
+    initialIdentifier,
     onRequiresPasswordChange,
   });
 

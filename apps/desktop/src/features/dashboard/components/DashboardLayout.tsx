@@ -13,7 +13,11 @@ import { useEffect, useState } from 'react';
 import { AppCrashFallback } from '../../../components';
 import { Button } from '../../../components/Button';
 import { desktopConfig } from '../../../config';
-import { ActivitySubTab, MemberSubTab } from '../../../constants/enums';
+import {
+  ActivitySubTab,
+  MemberDetailTab,
+  MemberSubTab,
+} from '../../../constants/enums';
 import { APP_VERSION } from '../../../constants/version';
 import { ActivitiesFeature } from '../../activities';
 import { ChangePasswordModal } from '../../auth';
@@ -91,6 +95,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     return () => clearInterval(iv);
   }, []);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
+  const [selectedMemberTab, setSelectedMemberTab] = useState<
+    MemberDetailTab | undefined
+  >(undefined);
   const [activitySubTab, setActivitySubTab] = useState<
     ActivitySubTab | undefined
   >(undefined);
@@ -110,6 +117,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const handleNavigateToSection = (tab: typeof activeTab) => {
     if (tab === 'members') {
       setSelectedMemberId(null);
+      setSelectedMemberTab(undefined);
       setMemberSubTab(MemberSubTab.Directory);
       setIntakeSearch('');
     } else if (tab === 'activities') {
@@ -160,11 +168,12 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
       case 'MEMBER':
         setSelectedMemberId(resource.entityId || null);
-        if (resource.subTab === 'access') {
-          setMemberSubTab(MemberSubTab.Access);
-        } else {
-          setMemberSubTab(MemberSubTab.Directory);
-        }
+        setSelectedMemberTab(
+          resource.subTab === 'access'
+            ? MemberDetailTab.Access
+            : MemberDetailTab.Identity,
+        );
+        setMemberSubTab(MemberSubTab.Directory);
         setActiveTab('members');
         break;
 
@@ -311,6 +320,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 key={`members-${selectedMemberId || 'all'}-${navNonce}`}
                 initialSubTab={memberSubTab}
                 initialMemberId={selectedMemberId}
+                initialMemberTab={selectedMemberTab}
                 initialIntakeSearch={intakeSearch}
               />
             ) : activeTab === 'activities' ? (

@@ -45,12 +45,14 @@ import { RegisterMemberModal } from './RegisterMemberModal';
 export interface MembersFeatureProps {
   initialSubTab?: MemberSubTab;
   initialMemberId?: string | null;
+  initialMemberTab?: MemberDetailTab;
   initialIntakeSearch?: string;
 }
 
 export const MembersFeature: React.FC<MembersFeatureProps> = ({
   initialSubTab = MemberSubTab.Directory,
   initialMemberId,
+  initialMemberTab,
   initialIntakeSearch,
 }) => {
   const { t } = useTranslation(['members', 'access', 'common']);
@@ -73,9 +75,16 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
 
   useEffect(() => {
     if (initialMemberId !== undefined) {
-      setSelectedMember(initialMemberId ? { id: initialMemberId } : null);
+      setSelectedMember(
+        initialMemberId
+          ? {
+              id: initialMemberId,
+              initialTab: initialMemberTab ?? MemberDetailTab.Identity,
+            }
+          : null,
+      );
     }
-  }, [initialMemberId]);
+  }, [initialMemberId, initialMemberTab]);
 
   // Filter & View State
   const {
