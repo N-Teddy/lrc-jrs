@@ -12,6 +12,7 @@ import type {
   TownSource,
 } from '../access/access-policy.types';
 import { ResourceTownResolverService } from '../access/resource-town-resolver.service';
+import { assertTownAccess } from '../access/town-access.policy';
 import { ACCESS_POLICY_KEY } from '../decorators/authorize.decorator';
 import { ROLES_KEY } from '../decorators/roles.decorator';
 import { TOWN_SCOPE_KEY } from '../decorators/town-scope.decorator';
@@ -104,7 +105,7 @@ export class RolesGuard implements CanActivate {
           values.map((value) => this.townResolver.canonicalizeTown(value)),
         );
         for (const requestedId of townIds) {
-          this.assertTownAccess(user, requestedId, action);
+          assertTownAccess(user, requestedId, action);
         }
       }
     } else if (targetTown !== undefined && targetTown !== null) {
@@ -115,13 +116,13 @@ export class RolesGuard implements CanActivate {
         allTowns = true;
       } else {
         townId = await this.townResolver.canonicalizeTown(normalized);
-        this.assertTownAccess(user, townId, action);
+        assertTownAccess(user, townId, action);
       }
     } else if (user.role === UserRole.AP) {
       allTowns = true;
     } else if (user.homeTownId) {
       townId = await this.townResolver.canonicalizeTown(user.homeTownId);
-      this.assertTownAccess(user, townId, action);
+      assertTownAccess(user, townId, action);
     }
 
     request.accessScope = { action, townId, townIds, allTowns };
@@ -154,34 +155,5 @@ export class RolesGuard implements CanActivate {
         ? request.headers?.['x-town-id']
         : undefined)
     );
-  }
-
-  private assertTownAccess(
-    user: NonNullable<AuthorizedRequest['user']>,
-    townId: string | undefined,
-    action: AccessAction,
-  ): void {
-    if (!townId || user.role === UserRole.AP) return;
-    const isHomeTown = String(user.homeTownId) === townId;
-    if (user.role === UserRole.PC) {
-      if (action === 'write' && !isHomeTown) {
-        throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-      }
-      return;
-    }
-    if (
-      user.role !== UserRole.MEMBER ||
-      !user.account?.hasAppAccess ||
-      action === 'write'
-    ) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
-    const allowed = new Set([
-      String(user.homeTownId),
-      ...(user.account.allowedReadTownIds ?? []).map(String),
-    ]);
-    if (!allowed.has(townId)) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
   }
 }

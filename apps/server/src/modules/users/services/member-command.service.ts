@@ -15,6 +15,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
+import { assertTownAccess } from '../../../core/access/town-access.policy';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
@@ -63,15 +64,22 @@ export class MemberCommandService {
     file?: Express.Multer.File,
   ): Promise<OperationResult<IUser>> {
     // 1. Resolve target town
+    if (dto.homeTownId !== undefined && !String(dto.homeTownId).trim()) {
+      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+    }
     const targetTownIdentifier =
-      dto.homeTownId || activeTownId || currentUser.homeTownId;
-    const normalizedTown = String(targetTownIdentifier).trim();
+      dto.homeTownId ?? activeTownId ?? currentUser.homeTownId;
+    const normalizedTown = String(targetTownIdentifier ?? '').trim();
+    if (!normalizedTown) {
+      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+    }
     const town = await this.verify.require(
       this.townModel,
       QueryFilterUtil.townIdentifier(normalizedTown),
       { notFoundCode: ErrorCode.TOWN_NOT_FOUND },
     );
     const townObjectId = town._id as Types.ObjectId;
+    assertTownAccess(currentUser, townObjectId.toString(), 'write');
 
     // 2. Sanitize and validate phone
     const sanitizedPhone = this.verify.sanitizePhone(dto.phoneNumber);
