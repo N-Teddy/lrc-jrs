@@ -133,8 +133,13 @@ export class IntakeNotificationListener {
       level: 'INFO',
       action: 'MEMBER_BIRTHDAY_TODAY',
       titleKey: 'notifications:birthday.todayTitle',
+      titleParams: { name: event.memberName, age: event.age },
       bodyKey: 'notifications:birthday.todayBody',
-      bodyParams: { name: event.memberName, age: event.age },
+      bodyParams: {
+        name: event.memberName,
+        age: event.age,
+        town: event.townName,
+      },
       resource: {
         entityType: 'BIRTHDAY',
         entityId: event.memberId,
@@ -152,10 +157,12 @@ export class IntakeNotificationListener {
       level: 'INFO',
       action: 'MEMBER_BIRTHDAY_UPCOMING_7D',
       titleKey: 'notifications:birthday.upcoming7dTitle',
+      titleParams: { name: event.memberName, age: event.age },
       bodyKey: 'notifications:birthday.upcoming7dBody',
       bodyParams: {
         name: event.memberName,
         age: event.age,
+        town: event.townName,
         date: event.formattedDate,
         days: event.daysUntil,
       },

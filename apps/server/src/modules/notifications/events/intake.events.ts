@@ -34,6 +34,7 @@ export interface BirthdayTodayEvent {
   memberId: string;
   memberName: string;
   townId: string;
+  townName: string;
   age: number;
 }
 
@@ -41,6 +42,7 @@ export interface BirthdayUpcomingEvent {
   memberId: string;
   memberName: string;
   townId: string;
+  townName: string;
   age: number;
   daysUntil: number;
   formattedDate: string;

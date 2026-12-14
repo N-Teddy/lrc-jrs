@@ -72,13 +72,17 @@ export class BirthdayReminderService {
       if (!parsed) continue;
 
       const { birthYear, birthMonth, birthDay } = parsed;
-      const townId = user.homeTownId
-        ? (
-            user.homeTownId as unknown as { _id?: Types.ObjectId; id?: string }
-          )._id?.toString() ||
-          (user.homeTownId as unknown as { id?: string }).id ||
+      const populatedTown = user.homeTownId as unknown as {
+        _id?: Types.ObjectId;
+        id?: string;
+        name?: string;
+      } | null;
+      const townId = populatedTown
+        ? populatedTown._id?.toString() ||
+          populatedTown.id ||
           user.homeTownId.toString()
         : undefined;
+      const townName = populatedTown?.name || '';
 
       if (birthMonth === todayMonth && birthDay === todayDay) {
         const ageTurning = referenceDate.getFullYear() - birthYear;
@@ -86,6 +90,7 @@ export class BirthdayReminderService {
           memberId: user._id.toString(),
           memberName: user.fullName,
           townId: townId ?? '',
+          townName,
           age: ageTurning,
         } satisfies BirthdayTodayEvent);
         remindersToday++;
@@ -99,6 +104,7 @@ export class BirthdayReminderService {
           memberId: user._id.toString(),
           memberName: user.fullName,
           townId: townId ?? '',
+          townName,
           age: ageTurning,
           daysUntil: BIRTHDAY_RULES.ADVANCE_NOTICE_DAYS,
           formattedDate,
