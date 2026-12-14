@@ -73,7 +73,6 @@ async function bootstrap() {
         Role: u.role,
         Town: u.townCode,
         Email: u.email,
-        Password: u.password,
       })),
     );
 

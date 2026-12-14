@@ -124,7 +124,7 @@ export class SeedService {
     if (!users.length) return;
 
     // Format a neat console table
-    console.log('\n🔑 SEEDED USERS & TEST CREDENTIALS:\n');
+    console.log('\nSeeded user account summary:\n');
     console.table(
       users.map((u) => ({
         Name: u.fullName,
@@ -132,7 +132,6 @@ export class SeedService {
         Town: u.townCode,
         Phone: u.phoneNumber,
         Email: u.email,
-        Password: u.password,
         'Password Type': u.isTemporary
           ? 'Temporary (Must Change)'
           : 'Permanent (Direct Login)',

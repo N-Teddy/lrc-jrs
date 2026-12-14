@@ -5,12 +5,14 @@ import type { SeedUserData } from './users.data';
 /**
  * Deterministic fixtures for the black-box E2E suite (apps/e2e).
  *
- * All users share E2E_SEED_PASSWORD (default below) unless overridden.
+ * All users share the required E2E_SEED_PASSWORD environment variable.
  * The same env var must be set for both `seed:e2e` and the API server
  * started by Playwright so tests can log in with these credentials.
  */
-export const E2E_SEED_PASSWORD =
-  process.env.E2E_SEED_PASSWORD ?? 'E2eTestPassword123!';
+export const E2E_SEED_PASSWORD = process.env.E2E_SEED_PASSWORD;
+if (!E2E_SEED_PASSWORD) {
+  throw new Error('E2E_SEED_PASSWORD must be set to seed E2E users.');
+}
 
 const e2ePassword = E2E_SEED_PASSWORD;
 const avatarUrl = 'https://e2e.local/avatars/default.png';

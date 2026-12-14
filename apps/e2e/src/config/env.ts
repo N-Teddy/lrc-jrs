@@ -11,7 +11,7 @@ const envSchema = z.object({
   REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(10000),
   E2E_MONGODB_URI: z.string().default('mongodb://127.0.0.1:27017/lrc-jrs-e2e'),
   E2E_JWT_SECRET: z.string().default('e2e-jwt-secret-change-me'),
-  E2E_SEED_PASSWORD: z.string().default('E2eTestPassword123!'),
+  E2E_SEED_PASSWORD: z.string().min(1),
 });
 
 const parsed = envSchema.safeParse(process.env);
