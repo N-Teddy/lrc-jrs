@@ -10,9 +10,6 @@ import { RolesGuard } from './core/guards/roles.guard';
 import { LoggingInterceptor } from './core/interceptors/logging.interceptor';
 import { TransformResponseInterceptor } from './core/interceptors/transform-response.interceptor';
 import { DatabaseModule } from './database/database.module';
-import { ProductionInitService } from './database/seeds/production-init.service';
-import { TownsSeeder } from './database/seeds/seeders/towns.seeder';
-import { UsersSeeder } from './database/seeds/seeders/users.seeder';
 import { ActivitiesModule } from './modules/activities/activities.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
@@ -62,9 +59,6 @@ const documentProvider =
   ],
   controllers: [],
   providers: [
-    TownsSeeder,
-    UsersSeeder,
-    ProductionInitService,
     // Global Exception Filters
     {
       provide: APP_FILTER,

@@ -52,9 +52,6 @@ export type AppConfig = {
     environment: string;
     release: string;
   };
-  seeds: {
-    defaultPassword: string;
-  };
 };
 
 function requireVar(
@@ -151,10 +148,6 @@ export function loadConfig(
         optionalVar(env, 'SENTRY_RELEASE') ??
         optionalVar(env, 'npm_package_version') ??
         '0.0.1',
-    },
-    seeds: {
-      defaultPassword:
-        optionalVar(env, 'SEED_DEFAULT_PASSWORD') ?? 'ChangeMe123!',
     },
   };
 }

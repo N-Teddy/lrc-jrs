@@ -169,6 +169,13 @@ export class UsersSeeder {
         { required: false },
       );
 
+      if (existing && isProd) {
+        this.logger.warn(
+          `Production seed account ${PhoneSanitizer.maskPhoneNumber(sanitizedPhone)} already exists; leaving its credentials and profile unchanged.`,
+        );
+        continue;
+      }
+
       // Prefer explicit seed data, then the user's existing gender, then a
       // deterministic fallback so every seeded member ends up with a gender.
       const gender =

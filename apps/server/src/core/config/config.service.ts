@@ -46,8 +46,4 @@ export class AppConfigService {
   get sentry() {
     return this.config.sentry;
   }
-
-  get seeds() {
-    return this.config.seeds;
-  }
 }

@@ -11,6 +11,7 @@ export interface SeedRunOptions {
   clean?: boolean;
   mode?: 'dev' | 'prod';
   defaultPassword?: string;
+  confirmProductionSeed?: boolean;
 }
 
 @Injectable()
@@ -28,6 +29,12 @@ export class SeedService {
     const startTime = Date.now();
     const mode = options.mode || 'dev';
     const clean = Boolean(options.clean);
+
+    if (mode === 'prod' && (!options.confirmProductionSeed || clean)) {
+      throw new Error(
+        'Production seeding requires --confirm-production-seed and cannot use --clean. This creates a privileged account and should be run once for a new environment.',
+      );
+    }
 
     this.logger.log('====================================================');
     this.logger.log(

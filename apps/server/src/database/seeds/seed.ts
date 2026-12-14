@@ -20,6 +20,8 @@ function parseCliArgs(): SeedRunOptions {
       }
     } else if (arg.startsWith('--password=')) {
       options.defaultPassword = arg.split('=')[1];
+    } else if (arg === '--confirm-production-seed') {
+      options.confirmProductionSeed = true;
     }
   }
 
@@ -31,6 +33,12 @@ async function bootstrap() {
   const options = parseCliArgs();
 
   try {
+    if (options.mode === 'prod' && !options.confirmProductionSeed) {
+      throw new Error(
+        'Refusing production seed. Pass --confirm-production-seed to provision the initial coordinator.',
+      );
+    }
+
     const app = await NestFactory.createApplicationContext(SeedModule, {
       logger: ['error', 'warn', 'log'],
     });
