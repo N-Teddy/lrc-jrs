@@ -99,7 +99,7 @@ export class DriveAdministrationController {
     @CurrentUser() user: IAuthUser,
     @Res() response: Response,
   ) {
-    return this.pipeFile(fileId, user, response, 'inline');
+    return this.pipeFile(fileId, user, response);
   }
 
   @Get('drive-file/:fileId/download')
@@ -108,25 +108,25 @@ export class DriveAdministrationController {
     @CurrentUser() user: IAuthUser,
     @Res() response: Response,
   ) {
-    return this.pipeFile(fileId, user, response, 'attachment');
+    return this.pipeFile(fileId, user, response);
   }
 
-  private async pipeFile(
-    fileId: string,
-    user: IAuthUser,
-    response: Response,
-    disposition: 'inline' | 'attachment',
-  ) {
+  private async pipeFile(fileId: string, user: IAuthUser, response: Response) {
     const file = await this.drive.getFileStream(fileId, user);
     if (!file) {
       return response
         .status(HttpStatus.NOT_FOUND)
         .json({ message: 'File not found or unreachable' });
     }
-    response.setHeader('Content-Type', file.mimeType);
+    response.setHeader('Content-Type', 'application/octet-stream');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.setHeader(
+      'Content-Security-Policy',
+      "sandbox; default-src 'none'",
+    );
     response.setHeader(
       'Content-Disposition',
-      `${disposition}; filename="${encodeURIComponent(file.filename)}"`,
+      `attachment; filename="${encodeURIComponent(file.filename)}"`,
     );
     if (file.size) response.setHeader('Content-Length', file.size);
     file.stream.pipe(response);

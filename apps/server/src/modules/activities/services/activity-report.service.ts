@@ -18,6 +18,7 @@ import {
 import { Activity, type ActivityDocument } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
 import { DriveFileService } from '../../media/providers/google-drive/drive-file.service';
+import { validateReportUpload } from '../../media/upload-validation.util';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
   ReportDeletedEvent,
@@ -101,6 +102,7 @@ export class ActivityReportService {
     try {
       const sanitizedTitle = activity.title.replace(/[^a-zA-Z0-9_-]/g, '_');
       for (const file of validFiles) {
+        validateReportUpload(file.buffer, file.mimetype);
         const uploadResult = await this.driveFileService.uploadFile({
           filename: `Report_${sanitizedTitle}_${Date.now()}_${file.originalname}`,
           mimeType: file.mimetype,

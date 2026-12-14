@@ -18,6 +18,7 @@ import { Activity, type ActivityDocument } from '../../../database/schemas';
 import { DriveFileService } from '../../media/providers/google-drive/drive-file.service';
 import { DriveFolderService } from '../../media/providers/google-drive/drive-folder.service';
 import type { IDriveFileItem } from '../../media/providers/google-drive/google-drive.types';
+import { validateReportUpload } from '../../media/upload-validation.util';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { ReportDeletedEvent } from '../../notifications/events/report.events';
 
@@ -148,6 +149,7 @@ export class DriveAdministrationService {
     if (!files?.length) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_FILES_REQUIRED);
     }
+    for (const file of files) validateReportUpload(file.buffer, file.mimetype);
     const uploaded = [];
     for (const file of files) {
       const result = await this.driveFiles.uploadFile({

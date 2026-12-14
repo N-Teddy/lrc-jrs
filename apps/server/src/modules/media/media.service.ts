@@ -9,6 +9,7 @@ import {
   type ImageUpload,
   type StoredImage,
 } from './media-storage.interface';
+import { validateAvatarUpload } from './upload-validation.util';
 
 const IMAGE_MIME_TYPES = new Set([
   'image/jpeg',
@@ -35,6 +36,7 @@ export class MediaService {
 
   async uploadAvatar(file: Express.Multer.File): Promise<string> {
     if (!file?.buffer) throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+    validateAvatarUpload(file.buffer, file.mimetype);
     const stored = await this.uploadImage({
       content: file.buffer,
       filename: file.originalname,
