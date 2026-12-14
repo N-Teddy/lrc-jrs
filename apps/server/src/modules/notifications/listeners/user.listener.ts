@@ -221,8 +221,8 @@ export class UserNotificationListener {
     // 2. Broadcast in-app only to all other active users (no push — low urgency for others)
     await this.dispatch.send({
       channels: ['in-app'],
-      actorId: event.userId,
-      target: { global: true },
+      actorId: event.actorId,
+      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
       level: 'WARNING',
       action: 'ACCESS_REVOKED',
       titleKey: 'notifications:access.revokedBroadcastTitle',
