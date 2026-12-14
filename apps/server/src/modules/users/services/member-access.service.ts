@@ -7,20 +7,25 @@ import {
   type OperationResult,
   operationResult,
   SuccessCode,
+  UserRole,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { type Model } from 'mongoose';
-import { BadRequestAppException } from '../../../core/exceptions/app.exception';
+import {
+  BadRequestAppException,
+  ForbiddenAppException,
+} from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import {
   AccountStatus,
+  Town,
+  type TownDocument,
   User,
   type UserDocument,
 } from '../../../database/schemas';
-import { TokenService } from '../../../shared/token/token.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
@@ -28,20 +33,20 @@ import type {
   UserAccessRevokedEvent,
   UserTownScopeUpdatedEvent,
 } from '../../notifications/events/user.events';
-import { NotificationsService } from '../../notifications/notifications.service';
 import type { UpdateAccessDto } from '../dto';
 import { assertCanManageMemberAccess } from '../helpers/member-authorization.helper';
 import { UserHelper } from '../helpers/user.helper';
+import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
 export class MemberAccessService {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
+    @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
-    private readonly tokenService: TokenService,
-    private readonly notifications: NotificationsService,
+    private readonly sessionRevocation: SessionRevocationService,
   ) {}
 
   async updateAccess(
@@ -54,6 +59,23 @@ export class MemberAccessService {
       invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
     assertCanManageMemberAccess(currentUser, user);
+
+    if (dto.allowedReadTownIds !== undefined) {
+      if (currentUser.role !== UserRole.AP) {
+        throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+      }
+      const townIds = [...new Set(dto.allowedReadTownIds)];
+      if (user.homeTownId && townIds.includes(user.homeTownId.toString())) {
+        throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+      }
+      const townCount = await this.townModel
+        .countDocuments({ _id: { $in: townIds } })
+        .exec();
+      if (townCount !== townIds.length) {
+        throw new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND);
+      }
+      dto.allowedReadTownIds = townIds;
+    }
 
     let accessGranted = false;
     let accessRevoked = false;
@@ -135,18 +157,13 @@ export class MemberAccessService {
 
     if (dto.allowedReadTownIds !== undefined) {
       user.account.allowedReadTownIds = dto.allowedReadTownIds;
+      sessionsRevoked = true;
     }
 
     if (sessionsRevoked) user.lastLogoutAt = new Date();
     const saved = await user.save();
     if (sessionsRevoked) {
-      await this.tokenService.revokeAllForUser(user._id);
-      if (!accessRevoked) {
-        this.notifications.terminateUserSession(
-          user._id.toString(),
-          'ACCESS_DISABLED',
-        );
-      }
+      await this.sessionRevocation.revokeUserSessions(user._id.toString());
     }
     const populated = await saved.populate('homeTownId');
 

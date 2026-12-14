@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { TokenService } from '../../../shared/token';
 import { NotificationsService } from '../../notifications/notifications.service';
-import { AccountPersistenceService } from '../../users/services/account-persistence.service';
+import { AccountPersistenceService } from './account-persistence.service';
 
 @Injectable()
 export class SessionRevocationService {

@@ -27,11 +27,11 @@ import type {
   AuthPasswordChangedEvent,
   AuthPasswordResetRequestedEvent,
 } from '../../notifications/events/auth.events';
+import { SessionRevocationService } from '../../users/services/session-revocation.service';
 import type { ForgotPasswordDto } from '../dto/forgot-password.dto';
 import type { ResetPasswordDto } from '../dto/reset-password.dto';
 import type { VerifyResetCodeDto } from '../dto/verify-reset-code.dto';
 import { AuthHelper } from '../helpers/auth.helper';
-import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
 export class PasswordRecoveryService {

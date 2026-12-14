@@ -11,7 +11,6 @@ import { AuthHelper } from './helpers/auth.helper';
 import { PasswordManagementService } from './services/password-management.service';
 import { PasswordRecoveryService } from './services/password-recovery.service';
 import { SessionService } from './services/session.service';
-import { SessionRevocationService } from './services/session-revocation.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { SetupJwtStrategy } from './strategies/setup-jwt.strategy';
 
@@ -30,7 +29,6 @@ import { SetupJwtStrategy } from './strategies/setup-jwt.strategy';
   providers: [
     SessionService,
     PasswordRecoveryService,
-    SessionRevocationService,
     PasswordManagementService,
     JwtStrategy,
     SetupJwtStrategy,

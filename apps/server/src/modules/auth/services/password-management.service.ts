@@ -12,8 +12,8 @@ import { SecretType, TokenService } from '../../../shared/token';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { AuthPasswordChangedEvent } from '../../notifications/events/auth.events';
+import { SessionRevocationService } from '../../users/services/session-revocation.service';
 import type { ChangePasswordDto } from '../dto/change-password.dto';
-import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
 export class PasswordManagementService {

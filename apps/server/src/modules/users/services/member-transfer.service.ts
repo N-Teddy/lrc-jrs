@@ -26,6 +26,7 @@ import { AppEvent } from '../../notifications/events/app.events';
 import type { UserMemberTransferredEvent } from '../../notifications/events/user.events';
 import type { TransferTownDto } from '../dto';
 import { UserHelper } from '../helpers/user.helper';
+import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
 export class MemberTransferService {
@@ -35,6 +36,7 @@ export class MemberTransferService {
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
+    private readonly sessionRevocation: SessionRevocationService,
   ) {}
 
   async transferMember(
@@ -91,8 +93,10 @@ export class MemberTransferService {
     if (user.role === UserRole.PC) {
       user.role = UserRole.MEMBER;
     }
+    if (user.account) user.account.allowedReadTownIds = [];
 
     await user.save();
+    await this.sessionRevocation.revokeUserSessions(user._id.toString());
 
     if (wasPc && currentTownIdStr) {
       const activePcCount = await this.verify.countActivePcs(currentTownIdStr);

@@ -21,11 +21,11 @@ import type {
   AuthAccountSetupCompleteEvent,
   AuthPasswordChangedEvent,
 } from '../../notifications/events/auth.events';
+import { SessionRevocationService } from '../../users/services/session-revocation.service';
 import type { CompleteSetupDto } from '../dto/complete-setup.dto';
 import type { LoginDto } from '../dto/login.dto';
 import type { RefreshTokenDto } from '../dto/refresh-token.dto';
 import { AuthHelper } from '../helpers/auth.helper';
-import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
 export class SessionService {

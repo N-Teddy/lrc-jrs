@@ -1,5 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsIn, IsOptional } from 'class-validator';
+import {
+  ArrayUnique,
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsMongoId,
+  IsOptional,
+} from 'class-validator';
 
 export class UpdateAccessDto {
   @ApiPropertyOptional({
@@ -36,6 +43,9 @@ export class UpdateAccessDto {
     type: [String],
   })
   @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @IsMongoId({ each: true })
   allowedReadTownIds?: string[];
 
   @ApiPropertyOptional({
