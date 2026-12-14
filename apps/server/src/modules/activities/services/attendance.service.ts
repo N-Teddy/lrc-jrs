@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   ActivityStatus,
   AttendanceStatus,
@@ -22,6 +23,8 @@ import {
   type ActivityDocument,
   Attendance,
   type AttendanceDocument,
+  User,
+  type UserDocument,
 } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
@@ -42,6 +45,8 @@ const normalizeAttendeeName = (value: string) =>
     .replace(/\s+/g, ' ')
     .toLowerCase();
 
+const ATTENDANCE_MUTATION_LEASE_MS = 2 * 60 * 1000;
+
 @Injectable()
 export class AttendanceService {
   constructor(
@@ -49,6 +54,8 @@ export class AttendanceService {
     private readonly activityModel: Model<ActivityDocument>,
     @InjectModel(Attendance.name)
     private readonly attendanceModel: Model<AttendanceDocument>,
+    @InjectModel(User.name)
+    private readonly userModel: Model<UserDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
     private readonly activityHelper: ActivityHelper,
@@ -129,48 +136,102 @@ export class AttendanceService {
       }
     }
 
-    let attendanceDoc = await this.attendanceModel
-      .findOne({ activityId: activity._id })
+    const participatingTownIds = [
+      activity.hostTownId ?? activity.townId,
+      ...(activity.includedTownIds ?? []),
+    ].map((townId) => townId.toString());
+    const memberIds = [...memberIdsSet];
+    if (memberIds.length) {
+      const matchingMembers = await this.userModel
+        .countDocuments({
+          _id: { $in: memberIds },
+          homeTownId: { $in: participatingTownIds },
+        })
+        .exec();
+      if (matchingMembers !== memberIds.length) {
+        throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+      }
+    }
+
+    const mutationId = randomUUID();
+    const leaseExpiredAt = new Date(Date.now() - ATTENDANCE_MUTATION_LEASE_MS);
+    const lease = await this.activityModel
+      .findOneAndUpdate(
+        {
+          _id: activity._id,
+          isAttendanceLocked: { $ne: true },
+          status: { $ne: ActivityStatus.CANCELLED },
+          $or: [
+            { attendanceMutationId: { $exists: false } },
+            { attendanceMutationAt: { $lt: leaseExpiredAt } },
+          ],
+        },
+        {
+          $set: {
+            attendanceMutationId: mutationId,
+            attendanceMutationAt: new Date(),
+          },
+        },
+        { new: true },
+      )
       .exec();
-
-    if (!attendanceDoc) {
-      attendanceDoc = new this.attendanceModel({
-        activityId: activity._id,
-        recordedBy: new Types.ObjectId(currentUser.id),
-        recordedAt: new Date(),
-        attendees: processedAttendees,
-      });
-    } else {
-      attendanceDoc.recordedBy = new Types.ObjectId(currentUser.id);
-      attendanceDoc.recordedAt = new Date();
-      attendanceDoc.attendees =
-        processedAttendees as unknown as typeof attendanceDoc.attendees;
+    if (!lease) {
+      throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
     }
 
-    await attendanceDoc.save();
+    try {
+      let attendanceDoc = await this.attendanceModel
+        .findOne({ activityId: activity._id })
+        .exec();
 
-    // Auto-update activity status if SCHEDULED
-    if (activity.status === ActivityStatus.SCHEDULED) {
-      activity.status = ActivityStatus.IN_PROGRESS;
-      await activity.save();
+      if (!attendanceDoc) {
+        attendanceDoc = new this.attendanceModel({
+          activityId: activity._id,
+          recordedBy: new Types.ObjectId(currentUser.id),
+          recordedAt: new Date(),
+          attendees: processedAttendees,
+        });
+      } else {
+        attendanceDoc.recordedBy = new Types.ObjectId(currentUser.id);
+        attendanceDoc.recordedAt = new Date();
+        attendanceDoc.attendees =
+          processedAttendees as unknown as typeof attendanceDoc.attendees;
+      }
+
+      await attendanceDoc.save();
+
+      if (activity.status === ActivityStatus.SCHEDULED) {
+        await this.activityModel.updateOne(
+          { _id: activity._id, attendanceMutationId: mutationId },
+          { $set: { status: ActivityStatus.IN_PROGRESS } },
+        );
+        activity.status = ActivityStatus.IN_PROGRESS;
+      }
+
+      const townIdStr = this.activityHelper.resolveTownIdString(
+        activity.townId,
+      );
+      this.eventEmitter.emit(AppEvent.ATTENDANCE_RECORDED, {
+        activityId,
+        activityTitle: activity.title,
+        townId: townIdStr,
+        actorId: currentUser.id,
+        actorName: currentUser.fullName,
+        attendeeCount: processedAttendees.length,
+      } satisfies AttendanceRecordedEvent);
+
+      const attendance = await this.getAttendance(
+        activityId,
+        activity,
+        attendanceDoc,
+      );
+      return operationResult(attendance, SuccessCode.ATTENDANCE_RECORDED);
+    } finally {
+      await this.activityModel.updateOne(
+        { _id: activity._id, attendanceMutationId: mutationId },
+        { $unset: { attendanceMutationId: 1, attendanceMutationAt: 1 } },
+      );
     }
-
-    const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
-    this.eventEmitter.emit(AppEvent.ATTENDANCE_RECORDED, {
-      activityId,
-      activityTitle: activity.title,
-      townId: townIdStr,
-      actorId: currentUser.id,
-      actorName: currentUser.fullName,
-      attendeeCount: processedAttendees.length,
-    } satisfies AttendanceRecordedEvent);
-
-    const attendance = await this.getAttendance(
-      activityId,
-      activity,
-      attendanceDoc,
-    );
-    return operationResult(attendance, SuccessCode.ATTENDANCE_RECORDED);
   }
 
   /**
@@ -353,7 +414,7 @@ export class AttendanceService {
   async lockAttendance(
     activityId: string,
     currentUser: IAuthUser,
-    reason?: string,
+    _reason?: string,
   ): Promise<OperationResult<IActivity>> {
     const activity = await this.requireActivity(activityId);
 
@@ -368,12 +429,61 @@ export class AttendanceService {
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
     }
 
+    const mutationId = randomUUID();
+    const leaseExpiredAt = new Date(Date.now() - ATTENDANCE_MUTATION_LEASE_MS);
+    const lease = await this.activityModel
+      .findOneAndUpdate(
+        {
+          _id: activity._id,
+          isAttendanceLocked: { $ne: true },
+          $or: [
+            { attendanceMutationId: { $exists: false } },
+            { attendanceMutationAt: { $lt: leaseExpiredAt } },
+          ],
+        },
+        {
+          $set: {
+            attendanceMutationId: mutationId,
+            attendanceMutationAt: new Date(),
+          },
+        },
+        { new: true },
+      )
+      .exec();
+    if (!lease) {
+      throw new BadRequestAppException(ErrorCode.ATTENDANCE_ALREADY_LOCKED);
+    }
+
     const now = new Date();
-    activity.isAttendanceLocked = true;
-    activity.attendanceLockedAt = now;
-    activity.attendanceLockedBy = new Types.ObjectId(currentUser.id);
-    activity.attendanceLockedByName = currentUser.fullName;
-    await activity.save();
+    const lockedActivity = await this.activityModel
+      .findOneAndUpdate(
+        {
+          _id: activity._id,
+          attendanceMutationId: mutationId,
+          isAttendanceLocked: { $ne: true },
+          status: {
+            $nin: [ActivityStatus.CANCELLED, ActivityStatus.SCHEDULED],
+          },
+        },
+        {
+          $set: {
+            isAttendanceLocked: true,
+            attendanceLockedAt: now,
+            attendanceLockedBy: new Types.ObjectId(currentUser.id),
+            attendanceLockedByName: currentUser.fullName,
+          },
+          $unset: { attendanceMutationId: 1, attendanceMutationAt: 1 },
+        },
+        { new: true },
+      )
+      .exec();
+    if (!lockedActivity) {
+      await this.activityModel.updateOne(
+        { _id: activity._id, attendanceMutationId: mutationId },
+        { $unset: { attendanceMutationId: 1, attendanceMutationAt: 1 } },
+      );
+      throw new BadRequestAppException(ErrorCode.ATTENDANCE_ALREADY_LOCKED);
+    }
 
     const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.ATTENDANCE_LOCKED, {
@@ -385,7 +495,7 @@ export class AttendanceService {
     } satisfies AttendanceLockedEvent);
 
     return operationResult(
-      this.activityHelper.mapActivity(activity),
+      this.activityHelper.mapActivity(lockedActivity),
       SuccessCode.ATTENDANCE_LOCKED,
     );
   }
