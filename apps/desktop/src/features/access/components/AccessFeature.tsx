@@ -31,7 +31,7 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
 }) => {
   const { t } = useTranslation(['access', 'common']);
   const { user } = useAuth();
-  const { activeTownId } = useTownContext();
+  const { activeTownId, canWrite } = useTownContext();
 
   // Navigation State
   const [selectedMemberDetailId, setSelectedMemberDetailId] = useState<
@@ -166,6 +166,7 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
     memberId: string,
     dto: IUpdateMemberAccessDto,
   ) => {
+    if (!canWrite) return;
     await updateAccessMutation.mutateAsync({ id: memberId, dto });
   };
 
@@ -173,6 +174,7 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
     memberId: string,
     allowedTownIds: string[],
   ) => {
+    if (!canWrite) return;
     await updateAccessMutation.mutateAsync({
       id: memberId,
       dto: { allowedReadTownIds: allowedTownIds },
@@ -183,6 +185,7 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
     memberIds: string[],
     channel: 'whatsapp' | 'email',
   ) => {
+    if (!canWrite) return;
     for (const id of memberIds) {
       await updateAccessMutation.mutateAsync({
         id,
@@ -247,7 +250,7 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
           setChangePcTargetPc(null);
           setIsChangePcOpen(true);
         }}
-        isPrivileged={isPrivileged}
+        isPrivileged={isPrivileged && canWrite}
       />
 
       {/* 4. Accounts Directory View */}
@@ -267,6 +270,7 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
         onViewMemberDetail={(id) => setSelectedMemberDetailId(id)}
         availableTowns={availableTowns}
         isCurrentUserAp={isCurrentUserAp}
+        canManageAccounts={canWrite}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={handleClearFilters}
       />
@@ -274,7 +278,7 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
       {/* 5. Modals */}
       {/* Individual Access Modal */}
       <ManageAccessModal
-        isOpen={Boolean(accessMember)}
+        isOpen={canWrite && Boolean(accessMember)}
         onClose={() => setAccessMember(null)}
         member={accessMember}
         onUpdateAccess={handleUpdateAccess}
@@ -282,7 +286,7 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
 
       {/* Cross-Hub Scope Modal */}
       <TownScopeModal
-        isOpen={Boolean(scopeMember)}
+        isOpen={canWrite && Boolean(scopeMember)}
         onClose={() => setScopeMember(null)}
         member={scopeMember}
         availableTowns={availableTowns}
@@ -291,7 +295,7 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
 
       {/* Batch Onboard Invite Modal */}
       <BatchInviteModal
-        isOpen={isBatchInviteOpen}
+        isOpen={canWrite && isBatchInviteOpen}
         onClose={() => setIsBatchInviteOpen(false)}
         offlineMembers={offlineMembers}
         activeTownId={selectedTownId || undefined}
@@ -300,7 +304,7 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
 
       {/* Change Town PC Modal */}
       <ChangeTownPcModal
-        isOpen={isChangePcOpen}
+        isOpen={canWrite && isChangePcOpen}
         onClose={() => {
           setIsChangePcOpen(false);
           setChangePcTargetPc(null);

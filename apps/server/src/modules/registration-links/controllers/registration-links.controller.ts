@@ -89,7 +89,7 @@ export class RegistrationLinksController {
 
   @Get('pending-reviews')
   @Authorize({
-    roles: [UserRole.AP, UserRole.PC],
+    roles: [UserRole.AP, UserRole.PC, UserRole.MEMBER],
     action: 'read',
     town: { source: 'query', key: 'townId' },
   })

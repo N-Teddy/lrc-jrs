@@ -26,10 +26,10 @@ Tasks are grouped by estimated implementation difficulty.
 
 ### Registration and read-only access
 
-- Members should be able to view the registration list but not perform actions there.
-- If a user does not have access to a resource or endpoint, make it inaccessible from the frontend so the user does not see an unauthorized error(block the ui and if possible prevent the api call). This is not proper or secure.
-- If a user can only read, make all frontend buttons or actions that suggest otherwise unavailable or do not display them.
-- A member with app access can access the modals to change town access or suspend users in the access and account tab. This is not secure: they should not be able to access those modals, perform those actions, or see them in the actions.
+- ~~Members should be able to view the registration list but not perform actions there.~~ Done — members can view registration reviews in towns they can read, while review actions remain unavailable.
+- ~~If a user does not have access to a resource or endpoint, make it inaccessible from the frontend so the user does not see an unauthorized error(block the ui and if possible prevent the api call). This is not proper or secure.~~ Done — unavailable tabs and modals are hidden, and their queries are disabled when they are not accessible.
+- ~~If a user can only read, make all frontend buttons or actions that suggest otherwise unavailable or do not display them.~~ Done — read-only users do not see review, access-management, town-scope, or account-action controls.
+- ~~A member with app access can access the modals to change town access or suspend users in the access and account tab. This is not secure: they should not be able to access those modals, perform those actions, or see them in the actions.~~ Done — members cannot access the Access & Accounts tab or its management modals and actions.
 
 ### Reservation settings
 

@@ -55,7 +55,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
 }) => {
   const { t } = useTranslation(['members', 'access', 'common']);
   const { user } = useAuth();
-  const { activeTown, activeTownId } = useTownContext();
+  const { activeTown, activeTownId, canRead, canWrite } = useTownContext();
 
   const [activeSubTab, setActiveSubTab] = useState<MemberSubTab>(initialSubTab);
 
@@ -115,6 +115,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
 
   const { data: pendingReviews = [] } = usePendingReviewsQuery(
     activeTownId || undefined,
+    { enabled: canRead && Boolean(user && ['AP', 'PC'].includes(user.role)) },
   );
 
   const queryParams = {
@@ -137,6 +138,12 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
   const deleteMemberMutation = useDeleteMemberMutation();
 
   const isCurrentUserAp = user?.role === 'AP';
+  const canViewAccessTab = user?.role === 'AP' || user?.role === 'PC';
+  const visibleSubTab =
+    (activeSubTab === MemberSubTab.Access && !canViewAccessTab) ||
+    (activeSubTab === MemberSubTab.Reviews && !canRead)
+      ? MemberSubTab.Directory
+      : activeSubTab;
 
   const handleCreateMember = async (dto: ICreateMemberDto | FormData) => {
     if (typeof FormData !== 'undefined' && dto instanceof FormData) {
@@ -190,19 +197,19 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
           {/* 1. Header & Subtab Bar */}
           <PageHeader
             title={
-              activeSubTab === MemberSubTab.Directory
+              visibleSubTab === MemberSubTab.Directory
                 ? t('members:title')
-                : activeSubTab === MemberSubTab.Access
+                : visibleSubTab === MemberSubTab.Access
                   ? t('access:title', 'Access & Accounts Command Center')
                   : t('members:intakeReviewsTitle', 'Member Self-Entry Reviews')
             }
             subtitle={
-              activeSubTab === MemberSubTab.Directory
+              visibleSubTab === MemberSubTab.Directory
                 ? t(
                     'members:directorySubtitle',
                     'Directory roster, demographic profiles, and status records',
                   )
-                : activeSubTab === MemberSubTab.Access
+                : visibleSubTab === MemberSubTab.Access
                   ? t(
                       'access:subtitle',
                       'Manage member platform onboarding, temporary passwords, security freezes, and hub jurisdictions',
@@ -222,37 +229,57 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                     label: t('members:directory', 'Community Directory'),
                     icon: Users,
                   },
-                  {
-                    id: MemberSubTab.Access,
-                    label: t('members:accessAndAccounts', 'Access & Accounts'),
-                    icon: ShieldCheck,
-                  },
-                  {
-                    id: MemberSubTab.Reviews,
-                    label: t(
-                      'members:intakeRegistrationReview',
-                      'Member Self-Entries',
-                    ),
-                    icon: UserCheck,
-                    badge:
-                      pendingReviews.length > 0
-                        ? {
-                            content: pendingReviews.length,
-                            activeClassName: 'bg-primary-container text-white',
-                            inactiveClassName: 'bg-error-container text-error',
-                          }
-                        : undefined,
-                  },
+                  ...(canViewAccessTab
+                    ? [
+                        {
+                          id: MemberSubTab.Access,
+                          label: t(
+                            'members:accessAndAccounts',
+                            'Access & Accounts',
+                          ),
+                          icon: ShieldCheck,
+                        },
+                      ]
+                    : []),
+                  ...(canRead
+                    ? [
+                        {
+                          id: MemberSubTab.Reviews,
+                          label: t(
+                            'members:intakeRegistrationReview',
+                            'Member Self-Entries',
+                          ),
+                          icon: UserCheck,
+                          badge:
+                            pendingReviews.length > 0
+                              ? {
+                                  content: pendingReviews.length,
+                                  activeClassName:
+                                    'bg-primary-container text-white',
+                                  inactiveClassName:
+                                    'bg-error-container text-error',
+                                }
+                              : undefined,
+                        },
+                      ]
+                    : []),
                 ]}
-                activeId={activeSubTab}
-                onChange={setActiveSubTab}
+                activeId={visibleSubTab}
+                onChange={(tab) => {
+                  if (
+                    (tab !== MemberSubTab.Access || canViewAccessTab) &&
+                    (tab !== MemberSubTab.Reviews || canRead)
+                  ) {
+                    setActiveSubTab(tab);
+                  }
+                }}
                 size="sm"
                 containerClassName="border-surface-container-highest p-1 rounded-sm self-start sm:self-auto shadow-2xs flex-wrap"
               />
             }
           />
 
-          {activeSubTab === MemberSubTab.Directory ? (
+          {visibleSubTab === MemberSubTab.Directory ? (
             <>
               {/* 2. Top Metric Cards */}
               <MemberStatsOverview
@@ -340,14 +367,16 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                 isSubmitting={createMemberMutation.isPending}
               />
             </>
-          ) : activeSubTab === MemberSubTab.Access ? (
+          ) : visibleSubTab === MemberSubTab.Access ? (
             <AccessFeature showHeader={false} />
           ) : (
             <IntakeReviewsTab
               activeTownId={activeTownId || undefined}
               activeTownName={activeTown ? activeTown.name : 'Hub'}
               initialSearch={initialIntakeSearch}
-              onOpenIntakeLinksModal={() => setIsIntakeLinksModalOpen(true)}
+              onOpenIntakeLinksModal={
+                canWrite ? () => setIsIntakeLinksModalOpen(true) : undefined
+              }
             />
           )}
         </>
@@ -379,7 +408,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
       />
 
       <IntakeLinksModal
-        isOpen={isIntakeLinksModalOpen}
+        isOpen={canWrite && isIntakeLinksModalOpen}
         onClose={() => setIsIntakeLinksModalOpen(false)}
         activeTownId={activeTownId || undefined}
         activeTownName={activeTown ? activeTown.name : 'Hub'}
@@ -387,7 +416,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
       />
 
       <PendingIntakeReviewsModal
-        isOpen={isPendingReviewsModalOpen}
+        isOpen={canWrite && isPendingReviewsModalOpen}
         onClose={() => setIsPendingReviewsModalOpen(false)}
         activeTownId={activeTownId || undefined}
         activeTownName={activeTown ? activeTown.name : 'Hub'}

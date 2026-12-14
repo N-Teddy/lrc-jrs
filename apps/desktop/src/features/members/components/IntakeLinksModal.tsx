@@ -47,7 +47,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
 
   // Queries & Mutations
   const { data: links = [], isLoading: isLinksLoading } =
-    useRegistrationLinksQuery(activeTownId);
+    useRegistrationLinksQuery(activeTownId, { enabled: isOpen });
   const createLinkMutation = useCreateRegistrationLinkMutation();
   const deactivateLinkMutation = useDeactivateRegistrationLinkMutation();
 

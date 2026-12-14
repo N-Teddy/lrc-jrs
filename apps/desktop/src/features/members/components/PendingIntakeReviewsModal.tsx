@@ -37,7 +37,7 @@ export const PendingIntakeReviewsModal: React.FC<
   PendingIntakeReviewsModalProps
 > = ({ isOpen, onClose, activeTownId, activeTownName }) => {
   const { t } = useTranslation();
-  const { availableTowns = [] } = useTownContext();
+  const { availableTowns = [], canWrite } = useTownContext();
 
   // Action State
   const [approvingMember, setApprovingMember] = useState<IUser | null>(null);
@@ -46,13 +46,16 @@ export const PendingIntakeReviewsModal: React.FC<
   const [actionError, setActionError] = useState<string | null>(null);
 
   // Queries & Mutations
-  const { data: pendingMembers = [], isLoading } =
-    usePendingReviewsQuery(activeTownId);
+  const { data: pendingMembers = [], isLoading } = usePendingReviewsQuery(
+    activeTownId,
+    { enabled: isOpen && canWrite },
+  );
   const reviewMutation = useReviewMemberMutation();
 
-  if (!isOpen) return null;
+  if (!isOpen || !canWrite) return null;
 
   const handleStartApprove = (member: IUser) => {
+    if (!canWrite) return;
     setApprovingMember(member);
     setRejectingMember(null);
     setActionError(null);
@@ -68,7 +71,7 @@ export const PendingIntakeReviewsModal: React.FC<
     grantAppAccess: boolean;
     reviewNotes?: string;
   }) => {
-    if (!approvingMember) return;
+    if (!canWrite || !approvingMember) return;
     setActionError(null);
 
     try {
@@ -99,7 +102,7 @@ export const PendingIntakeReviewsModal: React.FC<
   };
 
   const handleConfirmRejection = async () => {
-    if (!rejectingMember) return;
+    if (!canWrite || !rejectingMember) return;
     setActionError(null);
 
     try {
@@ -373,7 +376,7 @@ export const PendingIntakeReviewsModal: React.FC<
 
       {/* DEDICATED CREATIVE MODAL FOR CANDIDATE REVIEW & EDITING */}
       <EditApproveIntakeModal
-        isOpen={Boolean(approvingMember)}
+        isOpen={canWrite && Boolean(approvingMember)}
         candidate={approvingMember}
         availableTowns={availableTowns}
         isSubmitting={reviewMutation.isPending}

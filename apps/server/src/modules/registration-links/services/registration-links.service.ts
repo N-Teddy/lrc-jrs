@@ -60,7 +60,8 @@ export class RegistrationLinksService {
 
   /**
    * Resolves the town scope for link/intake listings.
-   * AP may pass an explicit townId; other roles are scoped to their home town.
+   * AP may pass any town, and members may pass a town authorized by the access
+   * guard. Without an explicit town, non-AP users are scoped to their home town.
    */
   private async resolveScopedTownId(
     townId: string | undefined,
@@ -78,6 +79,14 @@ export class RegistrationLinksService {
       return (town?._id as Types.ObjectId | undefined) ?? null;
     }
     if (!currentUser?.homeTownId) return null;
+    if (currentUser.role === UserRole.MEMBER && townId) {
+      const town = await this.verify.require(
+        this.townModel,
+        QueryFilterUtil.townIdentifier(townId),
+        { required: false },
+      );
+      return (town?._id as Types.ObjectId | undefined) ?? null;
+    }
     const town = await this.verify.require(
       this.townModel,
       QueryFilterUtil.townIdentifier(currentUser.homeTownId),

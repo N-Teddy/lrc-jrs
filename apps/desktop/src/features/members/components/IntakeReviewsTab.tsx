@@ -38,7 +38,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
   initialSearch,
 }) => {
   const { t } = useTranslation();
-  const { canWrite, availableTowns } = useTownContext();
+  const { canRead, canWrite, availableTowns } = useTownContext();
 
   // Query & Mutation
   const {
@@ -46,7 +46,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
     isLoading,
     isRefetching,
     refetch,
-  } = usePendingReviewsQuery(activeTownId);
+  } = usePendingReviewsQuery(activeTownId, { enabled: canRead });
   const reviewMutation = useReviewMemberMutation();
 
   // Search & Filter State (sortOrder stays local: it is a sort, not a filter)
@@ -108,12 +108,14 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
 
   // Actions
   const handleStartApprove = (member: IUser) => {
+    if (!canWrite) return;
     setApprovingMember(member);
     setRejectingMember(null);
     setActionError(null);
   };
 
   const handleStartReject = (member: IUser) => {
+    if (!canWrite) return;
     setRejectingMember(member);
     setApprovingMember(null);
     setReviewNotes('');
@@ -137,7 +139,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
     grantAppAccess: boolean;
     reviewNotes?: string;
   }) => {
-    if (!approvingMember) return;
+    if (!canWrite || !approvingMember) return;
     setActionError(null);
 
     const targetName = editedData.fullName.trim() || approvingMember.fullName;
@@ -177,7 +179,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
   };
 
   const handleConfirmRejection = async () => {
-    if (!rejectingMember) return;
+    if (!canWrite || !rejectingMember) return;
     setActionError(null);
 
     const targetName = rejectingMember.fullName;
@@ -214,7 +216,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
       <IntakeHeroCard
         pendingCount={pendingMembers.length}
         activeTownName={activeTownName}
-        onOpenIntakeLinksModal={onOpenIntakeLinksModal}
+        onOpenIntakeLinksModal={canWrite ? onOpenIntakeLinksModal : undefined}
         onRefresh={() => refetch()}
         isLoading={isLoading}
         isRefetching={isRefetching}
@@ -298,7 +300,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
             'All member submissions for this hub have been verified.',
           )}
           primaryAction={
-            onOpenIntakeLinksModal
+            canWrite && onOpenIntakeLinksModal
               ? {
                   label: t(
                     'members:intake.shareLinks',
@@ -354,7 +356,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
 
       {/* DEDICATED CREATIVE MODAL FOR CANDIDATE REVIEW & EDITING */}
       <EditApproveIntakeModal
-        isOpen={Boolean(approvingMember)}
+        isOpen={canWrite && Boolean(approvingMember)}
         candidate={approvingMember}
         availableTowns={availableTowns}
         isSubmitting={reviewMutation.isPending}
