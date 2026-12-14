@@ -27,6 +27,7 @@ import { AppEvent } from '../../notifications/events/app.events';
 import type { UserPcAppointedEvent } from '../../notifications/events/user.events';
 import type { ChangeTownPcDto } from '../dto';
 import { UserHelper } from '../helpers/user.helper';
+import { PcQuotaService } from './pc-quota.service';
 
 @Injectable()
 export class TownLeadershipService {
@@ -36,6 +37,7 @@ export class TownLeadershipService {
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
+    private readonly pcQuota: PcQuotaService,
   ) {}
 
   /**
@@ -88,7 +90,6 @@ export class TownLeadershipService {
           invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
         },
       );
-
       // Step down from PC role
       outgoingPc.role = UserRole.MEMBER;
       outgoingPc.isActivePC = false;
@@ -106,30 +107,34 @@ export class TownLeadershipService {
       await outgoingPc.save();
     }
 
-    // 4. Verify PC quota for this town (max 2 active PCs)
-    await this.verify.assertPcQuota(townObjectId);
-
-    // 5. Promote new PC
-    newPc.role = UserRole.PC;
-    newPc.isActivePC = true;
-    newPc.homeTownId = townObjectId;
-
-    // Ensure new PC has app access enabled
     let generatedPassword: string | undefined;
-    if (!newPc.account?.hasAppAccess || newPc.account?.isAccessRevoked) {
-      newPc.account.hasAppAccess = true;
-      newPc.account.isAccessRevoked = false;
-      generatedPassword = PasswordGeneratorUtil.generateTemporaryPassword();
-      newPc.passwordHash = await bcrypt.hash(generatedPassword, 10);
-      newPc.tempPasswordHash = newPc.passwordHash;
-      newPc.tempPasswordExpiresAt = DateUtil.addHours(
-        DateUtil.now(),
-        AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
-      );
-      newPc.isTemporaryPassword = true;
-    }
+    await this.pcQuota.withTownLock(townObjectId, async () => {
+      await this.pcQuota.assertAvailable(townObjectId);
 
-    await newPc.save();
+      // Promote the new PC while the town's quota lock is held.
+      newPc.role = UserRole.PC;
+      newPc.isActivePC = true;
+      newPc.homeTownId = townObjectId;
+
+      if (!newPc.account?.hasAppAccess || newPc.account?.isAccessRevoked) {
+        newPc.account.hasAppAccess = true;
+        newPc.account.isAccessRevoked = false;
+        generatedPassword = PasswordGeneratorUtil.generateTemporaryPassword();
+        newPc.passwordHash = await bcrypt.hash(generatedPassword, 10);
+        newPc.tempPasswordHash = newPc.passwordHash;
+        newPc.tempPasswordExpiresAt = DateUtil.addHours(
+          DateUtil.now(),
+          AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+        );
+        newPc.isTemporaryPassword = true;
+      }
+
+      await newPc.save();
+      const activePcCount = await this.verify.countActivePcs(townObjectId);
+      await this.townModel
+        .findByIdAndUpdate(townObjectId, { activePcCount })
+        .exec();
+    });
 
     if (generatedPassword) {
       this.userHelper.dispatchCredentialsIssued(

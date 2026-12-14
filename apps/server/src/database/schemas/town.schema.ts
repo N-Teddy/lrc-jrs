@@ -21,6 +21,12 @@ export class Town extends BaseDocument {
 
   @Prop({ default: 0 })
   activePcCount: number;
+
+  @Prop({ type: String, select: false })
+  pcAppointmentLockId?: string;
+
+  @Prop({ type: Date, select: false })
+  pcAppointmentLockAt?: Date;
 }
 
 export const TownSchema = SchemaFactory.createForClass(Town);

@@ -16,6 +16,7 @@ import { MemberCommandService } from './services/member-command.service';
 import { MemberQueryService } from './services/member-query.service';
 import { MemberRoleService } from './services/member-role.service';
 import { MemberTransferService } from './services/member-transfer.service';
+import { PcQuotaService } from './services/pc-quota.service';
 import { SessionRevocationService } from './services/session-revocation.service';
 import { TownLeadershipService } from './services/town-leadership.service';
 
@@ -43,6 +44,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
     MemberCommandService,
     MemberAccessService,
     MemberTransferService,
+    PcQuotaService,
     SessionRevocationService,
     TownLeadershipService,
     BirthdayReminderService,

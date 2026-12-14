@@ -11,7 +11,10 @@ import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model } from 'mongoose';
-import { ForbiddenAppException } from '../../../core/exceptions/app.exception';
+import {
+  BadRequestAppException,
+  ForbiddenAppException,
+} from '../../../core/exceptions/app.exception';
 import {
   Town,
   type TownDocument,
@@ -23,6 +26,7 @@ import { AppEvent } from '../../notifications/events/app.events';
 import type { UserMemberUpdatedEvent } from '../../notifications/events/user.events';
 import type { UpdateMemberRoleDto } from '../dto';
 import { UserHelper } from '../helpers/user.helper';
+import { PcQuotaService } from './pc-quota.service';
 
 @Injectable()
 export class MemberRoleService {
@@ -32,6 +36,7 @@ export class MemberRoleService {
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
     private readonly eventEmitter: EventEmitter2,
+    private readonly pcQuota: PcQuotaService,
   ) {}
 
   async updateRole(
@@ -54,16 +59,31 @@ export class MemberRoleService {
 
     if (dto.role === UserRole.PC) {
       this.verify.assertJrEligible(user.dateOfBirth, UserRole.PC);
-      if (!wasActivePc) await this.verify.assertPcQuota(user.homeTownId);
-      user.isActivePC = true;
+    }
+    let saved: UserDocument;
+    if (dto.role === UserRole.PC && !wasActivePc) {
+      if (!user.homeTownId) {
+        throw new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND);
+      }
+      const townId = user.homeTownId;
+      saved = await this.pcQuota.withTownLock(townId, async () => {
+        await this.pcQuota.assertAvailable(townId);
+        user.isActivePC = true;
+        user.role = dto.role;
+        const result = await user.save();
+        const activePcCount = await this.verify.countActivePcs(townId);
+        await this.townModel
+          .findByIdAndUpdate(townId, { activePcCount })
+          .exec();
+        return result;
+      });
     } else {
-      user.isActivePC = false;
+      user.isActivePC = dto.role === UserRole.PC;
+      user.role = dto.role;
+      saved = await user.save();
     }
 
-    user.role = dto.role;
-    const saved = await user.save();
-
-    if (user.homeTownId && (wasActivePc || dto.role === UserRole.PC)) {
+    if (user.homeTownId && wasActivePc && dto.role !== UserRole.PC) {
       const activePcCount = await this.verify.countActivePcs(user.homeTownId);
       await this.townModel
         .findByIdAndUpdate(user.homeTownId, { activePcCount })
