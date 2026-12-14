@@ -41,6 +41,7 @@ import {
   IntakeReviewAction,
   type ReviewMemberDto,
 } from '../dto';
+import { RegistrationLinkHelper } from '../helpers/registration-links.helper';
 
 @Injectable()
 export class RegistrationLinksService {
@@ -54,38 +55,8 @@ export class RegistrationLinksService {
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
+    private readonly registrationLinkHelper: RegistrationLinkHelper,
   ) {}
-
-  /**
-   * Maps a registration link document to the public IRegistrationLink shape.
-   */
-  private mapLink(link: RegistrationLinkDocument): IRegistrationLink {
-    const populatedTown = link.homeTownId as unknown as TownDocument;
-    return {
-      id: link._id.toString(),
-      token: link.token,
-      title: link.title,
-      homeTownId: link.homeTownId._id
-        ? link.homeTownId._id.toString()
-        : link.homeTownId.toString(),
-      homeTown: populatedTown?.name
-        ? {
-            id: populatedTown._id.toString(),
-            name: populatedTown.name,
-            code: populatedTown.code,
-            activePcCount: 0,
-          }
-        : undefined,
-      createdBy: link.createdBy.toString(),
-      expiresAt: link.expiresAt.toISOString(),
-      isActive: link.isActive,
-      usageCount: link.usageCount,
-      maxUses: link.maxUses,
-      customMessage: link.customMessage,
-      createdAt: link.createdAt?.toISOString(),
-      updatedAt: link.updatedAt?.toISOString(),
-    };
-  }
 
   /**
    * Resolves the town scope for link/intake listings.
@@ -183,7 +154,10 @@ export class RegistrationLinksService {
     await link.save();
     await link.populate('homeTownId');
 
-    return operationResult(this.mapLink(link), SuccessCode.INTAKE_LINK_CREATED);
+    return operationResult(
+      this.registrationLinkHelper.mapLink(link),
+      SuccessCode.INTAKE_LINK_CREATED,
+    );
   }
 
   /**
@@ -203,7 +177,7 @@ export class RegistrationLinksService {
       .sort({ createdAt: -1 })
       .exec();
 
-    return links.map((link) => this.mapLink(link));
+    return links.map((link) => this.registrationLinkHelper.mapLink(link));
   }
 
   /**

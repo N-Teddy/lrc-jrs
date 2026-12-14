@@ -11,6 +11,7 @@ import {
 import { UsersModule } from '../users/users.module';
 import { PublicRegistrationController } from './controllers/public-registration.controller';
 import { RegistrationLinksController } from './controllers/registration-links.controller';
+import { RegistrationLinkHelper } from './helpers/registration-links.helper';
 import { PublicRegistrationService } from './services/public-registration.service';
 import { RegistrationLinksService } from './services/registration-links.service';
 
@@ -24,6 +25,10 @@ import { RegistrationLinksService } from './services/registration-links.service'
     ]),
   ],
   controllers: [RegistrationLinksController, PublicRegistrationController],
-  providers: [RegistrationLinksService, PublicRegistrationService],
+  providers: [
+    RegistrationLinksService,
+    PublicRegistrationService,
+    RegistrationLinkHelper,
+  ],
 })
 export class RegistrationLinksModule {}
