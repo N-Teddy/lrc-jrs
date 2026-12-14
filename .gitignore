@@ -10,6 +10,9 @@ out/
 .next/
 .turbo/
 
+# Graphify generated knowledge graph
+graphify-out/
+
 # Tauri Desktop
 apps/desktop/src-tauri/target/
 apps/desktop/src-tauri/gen/
