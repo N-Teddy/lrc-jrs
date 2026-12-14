@@ -43,13 +43,9 @@ export class InAppGateway
       try {
         const authHeader = socket.handshake.headers.authorization;
         const authToken = socket.handshake.auth?.token as string | undefined;
-        let token =
+        const token =
           authToken ||
           (authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null);
-
-        if (!token && socket.handshake.query?.token) {
-          token = String(socket.handshake.query.token);
-        }
 
         if (!token) {
           this.logger.warn(`Socket rejected: no auth token (${socket.id})`);
@@ -60,12 +56,17 @@ export class InAppGateway
           sub: string;
           role: string;
           homeTownId: string;
+          purpose?: string;
           iat?: number;
         }>(token);
 
-        if (!payload?.sub || !Types.ObjectId.isValid(payload.sub)) {
+        if (
+          payload?.purpose !== 'access' ||
+          !payload.sub ||
+          !Types.ObjectId.isValid(payload.sub)
+        ) {
           this.logger.warn(`Socket rejected: invalid JWT sub (${socket.id})`);
-          return next(new Error('Invalid JWT sub'));
+          return next(new Error('Invalid access token'));
         }
 
         const user = await this.userModel
@@ -145,8 +146,8 @@ export class InAppGateway
   }
 
   terminateSession(userId: string, reason = 'ACCESS_REVOKED'): void {
-    this.server
-      ?.to(`user:${userId}`)
-      .emit('session:terminated', { userId, reason });
+    const room = `user:${userId}`;
+    this.server?.to(room).emit('session:terminated', { userId, reason });
+    this.server?.in(room).disconnectSockets(true);
   }
 }
