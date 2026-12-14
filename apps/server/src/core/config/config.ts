@@ -76,6 +76,22 @@ function optionalVar(
   return value && value.trim() !== '' ? value.trim() : null;
 }
 
+function requireJwtSecret(env: Record<string, string | undefined>): string {
+  const secret = requireVar(env, 'JWT_SECRET');
+  const normalized = secret.toLowerCase();
+  if (
+    Buffer.byteLength(secret, 'utf8') < 32 ||
+    ['your_jwt_secret_key_here', 'change-me', 'changeme', 'example'].some(
+      (placeholder) => normalized.includes(placeholder),
+    )
+  ) {
+    throw new Error(
+      '[ENV ERROR] JWT_SECRET must be at least 32 bytes and must not be a placeholder.',
+    );
+  }
+  return secret;
+}
+
 export function loadConfig(
   env: Record<string, string | undefined> = process.env,
 ): AppConfig {
@@ -95,8 +111,8 @@ export function loadConfig(
       uri: requireVar(env, 'MONGODB_URI'),
     },
     jwt: {
-      secret: requireVar(env, 'JWT_SECRET'),
-      expiresIn: optionalVar(env, 'JWT_EXPIRATION') ?? '7d',
+      secret: requireJwtSecret(env),
+      expiresIn: optionalVar(env, 'JWT_EXPIRATION') ?? '15m',
     },
     smtp: {
       host: requireVar(env, 'SMTP_HOST'),

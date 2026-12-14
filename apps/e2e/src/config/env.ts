@@ -10,7 +10,14 @@ const envSchema = z.object({
   MOCK_BASE_URL: z.string().url().default('http://localhost:13000'),
   REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(10000),
   E2E_MONGODB_URI: z.string().default('mongodb://127.0.0.1:27017/lrc-jrs-e2e'),
-  E2E_JWT_SECRET: z.string().default('e2e-jwt-secret-change-me'),
+  E2E_JWT_SECRET: z
+    .string()
+    .min(32)
+    .refine(
+      (secret) =>
+        !/change-me|changeme|example|your_jwt_secret_key_here/i.test(secret),
+      'Must not be a placeholder secret',
+    ),
   E2E_SEED_PASSWORD: z.string().min(1),
 });
 
