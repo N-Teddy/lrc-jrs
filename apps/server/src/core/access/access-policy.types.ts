@@ -7,13 +7,19 @@ export type TownResource = 'member' | 'activity' | 'registration-link';
 export interface AccessPolicy {
   readonly roles?: readonly UserRole[];
   readonly action?: AccessAction;
-  readonly town?: Readonly<{ source: TownSource; key: string }>;
+  readonly town?: Readonly<{
+    source: TownSource;
+    key: string;
+    allowMultiple?: boolean;
+  }>;
   readonly resource?: Readonly<{ type: TownResource; param: string }>;
 }
 
 export interface AuthorizedTownScope {
   readonly action: AccessAction;
   readonly townId?: string;
+  readonly townIds?: readonly string[];
+  readonly allTowns?: boolean;
 }
 
 export interface AuthorizedRequest {

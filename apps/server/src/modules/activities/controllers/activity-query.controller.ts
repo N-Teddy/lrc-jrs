@@ -1,8 +1,8 @@
-import type { IAuthUser } from '@jrs/shared';
-import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import { Authorize } from '../../../core/decorators/authorize.decorator';
-import { CurrentUser } from '../../../core/decorators/current-user.decorator';
+import { AuthorizedScope } from '../../../core/decorators/authorized-scope.decorator';
 import { ActivityQueryDto } from '../dto';
 import { ActivityQueryService } from '../services/activity-query.service';
 
@@ -13,34 +13,32 @@ export class ActivityQueryController {
   constructor(private readonly queries: ActivityQueryService) {}
 
   @Get()
-  @Authorize({ action: 'read', town: { source: 'query', key: 'townId' } })
+  @Authorize({
+    action: 'read',
+    town: { source: 'query', key: 'townId', allowMultiple: true },
+  })
   @ApiOperation({
     summary: 'List community activities with filters, year/month & pagination',
   })
   findAll(
     @Query() query: ActivityQueryDto,
-    @Headers('x-town-id') townId?: string,
-    @CurrentUser() user?: IAuthUser,
+    @AuthorizedScope() scope: AuthorizedTownScope,
   ) {
-    return this.queries.findAll(query, townId, user);
+    return this.queries.findAll(query, scope);
   }
 
   @Get('stats')
   @Authorize({ action: 'read', town: { source: 'query', key: 'townId' } })
   @ApiOperation({ summary: 'Get aggregate activity and attendance metrics' })
   getStats(
-    @Query('townId') townId?: string,
+    @AuthorizedScope() scope: AuthorizedTownScope,
     @Query('year') year?: number,
     @Query('month') month?: number,
-    @Headers('x-town-id') headerTownId?: string,
-    @CurrentUser() user?: IAuthUser,
   ) {
     return this.queries.findStats(
-      townId,
+      scope,
       year ? Number(year) : undefined,
       month ? Number(month) : undefined,
-      headerTownId,
-      user,
     );
   }
 

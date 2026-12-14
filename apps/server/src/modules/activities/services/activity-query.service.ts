@@ -7,17 +7,16 @@ import {
   ErrorCode,
   type IActivity,
   type IActivityStats,
-  type IAuthUser,
   type IMemberAttendanceHistoryItem,
   type IMemberAttendanceHistoryResponse,
   type IPaginatedActivitiesResponse,
   type MemberEngagementLevel,
   PaginationUtil,
-  UserRole,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
+import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   Activity,
@@ -52,24 +51,17 @@ export class ActivityQueryService {
    */
   async findAll(
     query: ActivityQueryDto,
-    xTownId?: string,
-    currentUser?: IAuthUser,
+    scope: AuthorizedTownScope,
   ): Promise<IPaginatedActivitiesResponse> {
     const { page, limit, skip } = PaginationUtil.normalize(query);
 
     const andConditions: any[] = [{ isDeleted: false }];
 
-    // Resolve town scoping: if a specific town is requested via header or query, prioritize it
-    const effectiveTownId = await this.resolveEffectiveTownId(
-      xTownId || query.townId,
-      currentUser,
-    );
-
-    if (effectiveTownId) {
-      this.pushTownScopeFilter(andConditions, effectiveTownId);
-    } else if (query.townId && !this.isAggregateTown(query.townId)) {
-      const townObjId = await this.resolveTownObjectId(query.townId);
-      if (townObjId) andConditions.push({ townId: townObjId });
+    // Query services consume only the canonical scope produced by RolesGuard.
+    if (!scope.allTowns) {
+      const scopeTownIds =
+        scope.townIds ?? (scope.townId ? [scope.townId] : []);
+      this.pushTownScopeFilter(andConditions, scopeTownIds);
     }
 
     if (query.hostTownId) {
@@ -166,21 +158,16 @@ export class ActivityQueryService {
    * Aggregate statistics for activities and attendance metrics
    */
   async findStats(
-    townId?: string,
+    scope: AuthorizedTownScope,
     year?: number,
     month?: number,
-    xTownId?: string,
-    currentUser?: IAuthUser,
   ): Promise<IActivityStats> {
     const andConditions: any[] = [{ isDeleted: false }];
 
-    const effectiveTownId = await this.resolveEffectiveTownId(
-      xTownId || townId,
-      currentUser,
-    );
-
-    if (effectiveTownId) {
-      this.pushTownScopeFilter(andConditions, effectiveTownId);
+    if (!scope.allTowns) {
+      const scopeTownIds =
+        scope.townIds ?? (scope.townId ? [scope.townId] : []);
+      this.pushTownScopeFilter(andConditions, scopeTownIds);
     }
 
     this.pushDateRangeFilter(andConditions, year, month);
@@ -513,14 +500,11 @@ export class ActivityQueryService {
     };
   }
 
-  private isAggregateTown(value?: string): boolean {
-    return ['all', 'national'].includes((value ?? '').trim().toLowerCase());
-  }
-
   private async resolveTownObjectId(
     id?: string,
   ): Promise<Types.ObjectId | null> {
-    if (!id || this.isAggregateTown(id)) return null;
+    if (!id || ['all', 'national'].includes(id.trim().toLowerCase()))
+      return null;
     const town = await this.verify.require(
       this.townModel,
       QueryFilterUtil.townIdentifier(id),
@@ -529,32 +513,16 @@ export class ActivityQueryService {
     return (town?._id as Types.ObjectId | undefined) ?? null;
   }
 
-  private async resolveEffectiveTownId(
-    requestedTown: string | undefined,
-    currentUser?: IAuthUser,
-  ): Promise<Types.ObjectId | null> {
-    if (requestedTown && !this.isAggregateTown(requestedTown)) {
-      return this.resolveTownObjectId(requestedTown);
-    }
-    if (
-      currentUser &&
-      currentUser.role !== UserRole.AP &&
-      currentUser.homeTownId
-    ) {
-      return this.resolveTownObjectId(currentUser.homeTownId);
-    }
-    return null;
-  }
-
   private pushTownScopeFilter(
     andConditions: any[],
-    townId: Types.ObjectId,
+    townIds: readonly string[],
   ): void {
+    const objectIds = townIds.map((id) => new Types.ObjectId(id));
     andConditions.push({
       $or: [
-        { hostTownId: townId },
-        { townId: townId },
-        { includedTownIds: townId },
+        { hostTownId: { $in: objectIds } },
+        { townId: { $in: objectIds } },
+        { includedTownIds: { $in: objectIds } },
       ],
     });
   }

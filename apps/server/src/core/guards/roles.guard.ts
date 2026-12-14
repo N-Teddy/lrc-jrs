@@ -75,13 +75,70 @@ export class RolesGuard implements CanActivate {
         resourceId,
       );
     }
-    targetTown ??= user.homeTownId;
-    const townId = targetTown
-      ? await this.townResolver.canonicalizeTown(targetTown)
-      : undefined;
-    this.assertTownAccess(user, townId, action);
-    request.accessScope = { action, townId };
+    const requestedTownIds = request.query?.townIds;
+    if (requestedTownIds !== undefined && !policy?.town?.allowMultiple) {
+      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+    }
+
+    let townId: string | undefined;
+    let townIds: string[] | undefined;
+    let allTowns = false;
+    if (requestedTownIds !== undefined) {
+      const values = String(requestedTownIds)
+        .split(',')
+        .map((value) => value.trim());
+      if (!values.length || values.some((value) => !value)) {
+        throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+      }
+      const aggregateValues = values.filter((value) =>
+        this.isAggregateTown(value),
+      );
+      if (aggregateValues.length) {
+        if (values.length !== 1) {
+          throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+        }
+        this.assertAggregateAccess(user, action);
+        allTowns = true;
+      } else {
+        townIds = await Promise.all(
+          values.map((value) => this.townResolver.canonicalizeTown(value)),
+        );
+        for (const requestedId of townIds) {
+          this.assertTownAccess(user, requestedId, action);
+        }
+      }
+    } else if (targetTown !== undefined && targetTown !== null) {
+      const normalized = String(targetTown).trim();
+      if (!normalized) throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+      if (this.isAggregateTown(normalized)) {
+        this.assertAggregateAccess(user, action);
+        allTowns = true;
+      } else {
+        townId = await this.townResolver.canonicalizeTown(normalized);
+        this.assertTownAccess(user, townId, action);
+      }
+    } else if (user.role === UserRole.AP) {
+      allTowns = true;
+    } else if (user.homeTownId) {
+      townId = await this.townResolver.canonicalizeTown(user.homeTownId);
+      this.assertTownAccess(user, townId, action);
+    }
+
+    request.accessScope = { action, townId, townIds, allTowns };
     return true;
+  }
+
+  private isAggregateTown(value: string): boolean {
+    return ['all', 'national'].includes(value.trim().toLowerCase());
+  }
+
+  private assertAggregateAccess(
+    user: NonNullable<AuthorizedRequest['user']>,
+    action: AccessAction,
+  ): void {
+    if (user.role === UserRole.AP) return;
+    if (user.role === UserRole.PC && action === 'read') return;
+    throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
   }
 
   private readTown(

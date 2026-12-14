@@ -1,19 +1,12 @@
-import {
-  ErrorCode,
-  type IAuthUser,
-  type IUser,
-  PaginationUtil,
-  UserRole,
-} from '@jrs/shared';
+import { ErrorCode, type IUser, PaginationUtil, UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
+import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   AccountStatus,
   IntakeStatus,
-  Town,
-  type TownDocument,
   User,
   type UserDocument,
 } from '../../../database/schemas';
@@ -25,65 +18,21 @@ import { UserHelper } from '../helpers/user.helper';
 export class MemberQueryService {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
-    @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
   ) {}
 
-  private resolveTown(id: string) {
-    return this.verify.require(
-      this.townModel,
-      QueryFilterUtil.townIdentifier(id),
-      { required: false },
-    );
-  }
-
-  async findAll(
-    query: MemberQueryDto,
-    scopedTownId?: string,
-    currentUser?: IAuthUser,
-  ) {
+  async findAll(query: MemberQueryDto, scope: AuthorizedTownScope) {
     const { page, limit, skip } = PaginationUtil.normalize(query);
 
     const filter: Record<string, any> = {};
     const andConditions: any[] = [];
 
-    // Town resolution:
-    // Support multi-town filtering for inter-town rosters or single town scoping
-    if (query.townIds) {
-      const idList = query.townIds
-        .split(',')
-        .map((s) => s.trim())
-        .filter(
-          (id) =>
-            Boolean(id) && !['all', 'national'].includes(id.toLowerCase()),
-        );
-      const towns = await Promise.all(idList.map((id) => this.resolveTown(id)));
-      const objectIds = towns
-        .filter((town): town is TownDocument => town !== null)
-        .map((town) => town._id as Types.ObjectId);
-      if (objectIds.length > 0) {
-        filter.homeTownId = { $in: objectIds };
-      }
-    } else {
-      // AP can query any town or leave open; PC is scoped to target town
-      const requestedTown = query.townId || scopedTownId;
-      if (
-        requestedTown &&
-        !['all', 'national'].includes(requestedTown.toLowerCase())
-      ) {
-        const town = await this.resolveTown(requestedTown);
-        if (town) {
-          filter.homeTownId = town._id;
-        }
-      } else if (currentUser?.role !== UserRole.AP && currentUser?.homeTownId) {
-        // Non-AP must always be scoped to their home or active town
-        const fallbackTown = scopedTownId || currentUser.homeTownId;
-        const town = await this.resolveTown(fallbackTown);
-        if (town) {
-          filter.homeTownId = town._id;
-        }
-      }
+    if (!scope.allTowns) {
+      const scopedIds = scope.townIds ?? (scope.townId ? [scope.townId] : []);
+      filter.homeTownId = {
+        $in: scopedIds.map((id) => new Types.ObjectId(id)),
+      };
     }
 
     // Role filter
@@ -149,15 +98,13 @@ export class MemberQueryService {
   /**
    * Retrieves summary metrics for a town hub
    */
-  async getStats(scopedTownId?: string, currentUser?: IAuthUser) {
+  async getStats(scope: AuthorizedTownScope) {
     const filter: Record<string, unknown> = {};
-    const targetTown = scopedTownId || currentUser?.homeTownId;
-
-    if (targetTown && !['all', 'national'].includes(targetTown.toLowerCase())) {
-      const town = await this.resolveTown(targetTown);
-      if (town) {
-        filter.homeTownId = town._id;
-      }
+    if (!scope.allTowns) {
+      const scopedIds = scope.townIds ?? (scope.townId ? [scope.townId] : []);
+      filter.homeTownId = {
+        $in: scopedIds.map((id) => new Types.ObjectId(id)),
+      };
     }
 
     const [

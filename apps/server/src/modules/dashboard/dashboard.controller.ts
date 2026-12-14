@@ -1,5 +1,5 @@
-import type { IAuthUser, IDashboardOverviewDto } from '@jrs/shared';
-import { Controller, Get, Headers, Query, UseGuards } from '@nestjs/common';
+import type { IDashboardOverviewDto } from '@jrs/shared';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -7,8 +7,9 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import type { AuthorizedTownScope } from '../../core/access/access-policy.types';
 import { Authorize } from '../../core/decorators/authorize.decorator';
-import { CurrentUser } from '../../core/decorators/current-user.decorator';
+import { AuthorizedScope } from '../../core/decorators/authorized-scope.decorator';
 import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
 import { RolesGuard } from '../../core/guards/roles.guard';
 import { DashboardService } from './services/dashboard.service';
@@ -40,27 +41,21 @@ export class DashboardController {
   @ApiQuery({ name: 'month', required: false, type: Number })
   @ApiResponse({ status: 200, description: 'Dashboard overview statistics' })
   async getOverview(
-    @CurrentUser() currentUser: IAuthUser,
-    @Headers('x-town-id') xTownId?: string,
-    @Query('townId') townId?: string,
+    @AuthorizedScope() scope: AuthorizedTownScope,
     @Query('period') period?: 'month' | 'quarter' | 'year',
     @Query('year') year?: string,
     @Query('month') month?: string,
   ): Promise<IDashboardOverviewDto> {
-    const effectiveTown =
-      townId || xTownId || currentUser.homeTownId?.toString();
     const parsedYear = year ? Number.parseInt(year, 10) : undefined;
     const parsedMonth = month ? Number.parseInt(month, 10) : undefined;
 
     return this.dashboardService.getOverview(
       {
-        townId: effectiveTown,
         period: period || 'month',
         year: parsedYear,
         month: parsedMonth,
       },
-      currentUser.role,
-      currentUser.homeTownId?.toString(),
+      scope,
     );
   }
 }

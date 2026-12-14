@@ -1,13 +1,13 @@
-import type { IAuthUser } from '@jrs/shared';
-import { Controller, Get, Headers, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import { Authorize } from '../../../core/decorators/authorize.decorator';
-import { CurrentUser } from '../../../core/decorators/current-user.decorator';
+import { AuthorizedScope } from '../../../core/decorators/authorized-scope.decorator';
 import { MemberQueryDto } from '../dto';
 import { MemberQueryService } from '../services/member-query.service';
 
@@ -18,27 +18,25 @@ export class MemberQueryController {
   constructor(private readonly queries: MemberQueryService) {}
 
   @Get()
-  @Authorize({ action: 'read', town: { source: 'query', key: 'townId' } })
+  @Authorize({
+    action: 'read',
+    town: { source: 'query', key: 'townId', allowMultiple: true },
+  })
   @ApiOperation({ summary: 'List community members with pagination & search' })
   @ApiResponse({ status: 200, description: 'Paginated list of members' })
   async findAll(
     @Query() query: MemberQueryDto,
-    @Headers('x-town-id') xTownId?: string,
-    @CurrentUser() currentUser?: IAuthUser,
+    @AuthorizedScope() scope: AuthorizedTownScope,
   ) {
-    return this.queries.findAll(query, xTownId, currentUser);
+    return this.queries.findAll(query, scope);
   }
 
   @Get('stats')
   @Authorize({ action: 'read', town: { source: 'query', key: 'townId' } })
   @ApiOperation({ summary: 'Get aggregate community metrics for town hub' })
   @ApiResponse({ status: 200, description: 'Member statistics for the hub' })
-  async getStats(
-    @Query('townId') townId?: string,
-    @Headers('x-town-id') xTownId?: string,
-    @CurrentUser() currentUser?: IAuthUser,
-  ) {
-    return this.queries.getStats(townId || xTownId, currentUser);
+  async getStats(@AuthorizedScope() scope: AuthorizedTownScope) {
+    return this.queries.getStats(scope);
   }
 
   @Get(':id')

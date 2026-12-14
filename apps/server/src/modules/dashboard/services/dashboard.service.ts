@@ -18,24 +18,20 @@ import {
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
-import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
+import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import {
   Activity,
   type ActivityDocument,
   Attendance,
   type AttendanceDocument,
   IntakeStatus,
-  Town,
-  type TownDocument,
   User,
   type UserDocument,
 } from '../../../database/schemas';
-import { VerificationService } from '../../../shared/verification.service';
 import { BirthdayReminderService } from '../../users/services/birthday-reminder.service';
 import { DashboardTransferService } from './dashboard-transfer.service';
 
 export interface DashboardQueryParams {
-  townId?: string;
   period?: 'month' | 'quarter' | 'year';
   year?: number;
   month?: number;
@@ -46,14 +42,11 @@ export class DashboardService {
   constructor(
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
-    @InjectModel(Town.name)
-    private readonly townModel: Model<TownDocument>,
     @InjectModel(Activity.name)
     private readonly activityModel: Model<ActivityDocument>,
     @InjectModel(Attendance.name)
     private readonly attendanceModel: Model<AttendanceDocument>,
     private readonly birthdayReminderService: BirthdayReminderService,
-    private readonly verify: VerificationService,
     private readonly transfers: DashboardTransferService,
   ) {}
 
@@ -96,30 +89,21 @@ export class DashboardService {
    */
   async getOverview(
     params: DashboardQueryParams,
-    userRole: UserRole = UserRole.PC,
-    userHomeTownId?: string,
+    scope: AuthorizedTownScope,
   ): Promise<IDashboardOverviewDto> {
-    // 1. Resolve effective town
-    const requestedTown =
-      params.townId || (userRole === UserRole.AP ? undefined : userHomeTownId);
-    const normalizedTown = requestedTown
-      ? String(requestedTown).trim().toLowerCase()
-      : undefined;
-    const town =
-      requestedTown && normalizedTown !== 'all' && normalizedTown !== 'national'
-        ? await this.verify.require(
-            this.townModel,
-            QueryFilterUtil.townIdentifier(requestedTown),
-            { required: false },
-          )
-        : null;
-    const effectiveTownId = (town?._id as Types.ObjectId | undefined) ?? null;
-    const townScopeOr = effectiveTownId
+    // All filtering uses the canonical scope produced by RolesGuard.
+    const scopedIds = scope.allTowns
+      ? []
+      : (scope.townIds ?? (scope.townId ? [scope.townId] : [])).map(
+          (id) => new Types.ObjectId(id),
+        );
+    const effectiveTownId = scopedIds.length === 1 ? scopedIds[0] : null;
+    const townScopeOr = !scope.allTowns
       ? {
           $or: [
-            { hostTownId: effectiveTownId },
-            { townId: effectiveTownId },
-            { includedTownIds: effectiveTownId },
+            { hostTownId: { $in: scopedIds } },
+            { townId: { $in: scopedIds } },
+            { includedTownIds: { $in: scopedIds } },
           ],
         }
       : undefined;
@@ -137,8 +121,8 @@ export class DashboardService {
     const userFilter: Record<string, unknown> = {
       'account.isAccessRevoked': { $ne: true },
     };
-    if (effectiveTownId) {
-      userFilter.homeTownId = effectiveTownId;
+    if (!scope.allTowns) {
+      userFilter.homeTownId = { $in: scopedIds };
     }
 
     // 4. Activity Filter
@@ -205,7 +189,7 @@ export class DashboardService {
       // Operational alerts: Pending Intakes
       this.userModel
         .countDocuments({
-          ...(effectiveTownId ? { homeTownId: effectiveTownId } : {}),
+          ...(!scope.allTowns ? { homeTownId: { $in: scopedIds } } : {}),
           intakeStatus: IntakeStatus.PENDING_REVIEW,
         })
         .exec(),
@@ -216,7 +200,7 @@ export class DashboardService {
           endDate: { $lt: now },
           status: { $ne: ActivityStatus.CANCELLED },
           isAttendanceLocked: { $ne: true },
-          ...(effectiveTownId ? { hostTownId: effectiveTownId } : {}),
+          ...(!scope.allTowns ? { hostTownId: { $in: scopedIds } } : {}),
         })
         .exec(),
       // Operational alerts: Missing Reports on completed events
@@ -227,7 +211,7 @@ export class DashboardService {
           status: { $ne: ActivityStatus.CANCELLED },
           'report.fileId': { $exists: false },
           reports: { $size: 0 },
-          ...(effectiveTownId ? { hostTownId: effectiveTownId } : {}),
+          ...(!scope.allTowns ? { hostTownId: { $in: scopedIds } } : {}),
         })
         .exec(),
       // Birthdays in the current month
