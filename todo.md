@@ -6,10 +6,8 @@ Tasks are grouped by estimated implementation difficulty.
 
 ### Notifications
 
-- For all notifications that use church or pastoral terms, change them to normal language. I do not want those terms used.
-- The user in question gets this notification:
-
-  > Sécurité — Il y a 5 min — Périmètre de juridiction étendu — Votre accès a été étendu avec les permissions de consultation pour d'autres paroisses
+- ~~For all notifications that use church or pastoral terms, change them to normal language.~~ Done.
+- ~~The user in question gets this notification:~~ Done — the "Périmètre de juridiction étendu" strings were rewritten to neutral language.
 
 ### Shared components and constants
 

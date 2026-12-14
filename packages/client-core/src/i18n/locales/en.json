@@ -450,7 +450,7 @@
     "externalHubTitle": "External Hub: {{name}} ({{code}})",
     "readOnlyView": "Read-Only View",
     "writeAccessBadge": "Write Access Enabled",
-    "externalHubDesc": "You are inspecting data outside your registered parish hub.",
+    "externalHubDesc": "You are inspecting data outside your registered home hub.",
     "noWriteAccessInTown": "You do not have write access in this town.",
     "returnToMyHub": "Return to My Hub",
     "activityTypes": {
@@ -466,13 +466,13 @@
     "alerts": {
       "allArchived": "All registers and reports are archived.",
       "complianceIndex": "Compliance Index",
-      "footerLabel": "Parish coordination",
+      "footerLabel": "Center coordination",
       "footerStatus": "Checks active",
-      "hostParish": "Host parish",
+      "hostParish": "Host center",
       "manage": "Manage",
       "missingReports": "Drive reports pending upload",
-      "noTransfers": "No recent transfers between parishes.",
-      "originParish": "Origin parish",
+      "noTransfers": "No recent transfers between centers.",
+      "originParish": "Origin center",
       "pendingFormalities": "{{count}} pending administrative formality(ies).",
       "pendingIntakes": "Admissions pending validation",
       "recentTransfers": "Recent Transfers",
@@ -563,7 +563,7 @@
       },
       "onTrack": "On track",
       "subtitle": "Key initiative progress",
-      "title": "Parish Goals & Milestones",
+      "title": "Center Goals & Milestones",
       "unitActions": "actions",
       "unitAttendances": "attendances",
       "unitCertified": "certified",
@@ -578,7 +578,7 @@
       "title": "Operational Health"
     },
     "hero": {
-      "attendanceSub": "Regular parish participation",
+      "attendanceSub": "Regular center participation",
       "attendanceUnit": "attendance",
       "audienceTotal": "{{rate}}% of total audience",
       "deltaBadge": "+5.3% this month",
@@ -592,7 +592,7 @@
       "periodQuarter": "Quarter",
       "periodWeek": "7d / Month",
       "periodYear": "Year {{year}}",
-      "subtitle": "Overview of attendance & engagement of the parish youth",
+      "subtitle": "Overview of attendance & engagement of the center youth",
       "tooltipGuests": "Guests:",
       "tooltipMembers": "Members:",
       "tooltipRate": "Rate:"
@@ -611,7 +611,7 @@
       "guests": "guests",
       "jrTooltip": "Young Relays: {{count}}",
       "outreachGuests": "Outreach & Guests",
-      "parishRegularity": "Parish regularity",
+      "parishRegularity": "Center regularity",
       "pcTooltip": "Contact Persons: {{count}}",
       "pendingCount": "{{count}} pending",
       "plannedActivities": "Planned Activities",
@@ -623,7 +623,7 @@
       "addMemberTitle": "Add a new member to the hub",
       "attendance": "Attendance",
       "attendanceTitle": "View and record attendance",
-      "cardBrand": "LRC JRS • PASTORAL CARD",
+      "cardBrand": "LRC JRS • TRACKING CARD",
       "hubPrefix": "HUB {{name}}",
       "lock": "Seal",
       "lockTitle": "Verify and seal registers",
@@ -638,12 +638,12 @@
       "statusActive": "ACTIVE",
       "statusLabel": "STATUS",
       "subtitle": "Accreditation & Quick actions",
-      "title": "Parish Digital Pass"
+      "title": "Center Digital Pass"
     },
     "pastoral": {
       "body": "Remember to seal attendance for completed sessions and upload report sheets to Google Drive.",
       "cta": "View alerts",
-      "heading": "Optimize your parish center management",
+      "heading": "Optimize your center management",
       "title": "Vigilance & Recommendations"
     },
     "quota": {
@@ -652,7 +652,7 @@
       "statusLabel": "Current hub status:",
       "statusOptimal": "Optimal quota reached",
       "statusRecruiting": "Recruitment in progress",
-      "subtitle": "Parish center capacity",
+      "subtitle": "Center capacity",
       "target": "Target: {{count}} JR",
       "title": "Young Relay Quota Goal"
     },
@@ -683,7 +683,7 @@
       "createCta": "+ Schedule an activity",
       "cta": "View roster",
       "emptyBadge": "No events",
-      "emptyDesc": "No session is scheduled for your parish during this period.",
+      "emptyDesc": "No session is scheduled for your center during this period.",
       "emptyTitle": "Next Scheduled Activity",
       "inDays": "In {{count}} days",
       "organizerLabel": "Organizing hub:",
@@ -1093,7 +1093,7 @@
       "requiredBadge": "Required",
       "optionalBadge": "Optional",
       "leadershipGuidelinesTitle": "Leadership Guidelines & Directives",
-      "leadershipGuidelinesNotice": "Administrative guidance established by Apostles for {{type}}",
+      "leadershipGuidelinesNotice": "Administrative guidance established by leadership for {{type}}",
       "noCustomInstructions": "Standard preparation protocol applies. No special leadership directives set.",
       "customizeTemplate": "Edit Guidelines",
       "runMilestoneCheck": "Run Milestone Check",
@@ -1147,9 +1147,9 @@
       "hostTown": "Host Town Hub",
       "changeReason": "Documented Change Reason (Audit Log) *",
       "changeReasonDesc": "Required by Inter-Hub audit standards. State why the dates, status, or scope were altered.",
-      "changeReasonPlaceholder": "e.g. Rescheduled due to diocesan retreat.",
+      "changeReasonPlaceholder": "e.g. Rescheduled due to a national retreat.",
       "participatingTowns": "Associated Participating Towns",
-      "participatingTownsDesc": "Allow other town chapters to view and participate in this event",
+      "participatingTownsDesc": "Allow other towns to view and participate in this event",
       "noAdditionalTowns": "No additional towns available to include.",
       "interTownActivated": "Inter-Town Visibility Activated",
       "interTownDesc": "will see this event directly within their local town calendar. Their Contact Persons (PC) will receive inter-town reminders.",
@@ -1671,17 +1671,17 @@
     "registry": {
       "title": "Official Hub Registry & Passport",
       "indexBadge": "Registry Index",
-      "desc": "Official administrative jurisdiction and inter-city relocation ledger across Cameroon.",
+      "desc": "Official administrative area and inter-city relocation ledger across Cameroon.",
       "originHub": "Origin Hub",
       "inception": "Original Community Inception",
       "inscribedOn": "Inscribed On:",
       "initialRoll": "Initial Roll",
       "relocationCount": "{{count}} Relocation(s)",
-      "nativeSeat": "Native Seat",
-      "activeJurisdiction": "Active Jurisdiction",
+      "nativeSeat": "Home Hub",
+      "activeJurisdiction": "Active Area",
       "assignedHub": "Assigned Hub",
       "currentHub": "Official Current Hub in Cameroon",
-      "jurisdictionStatus": "Jurisdiction Status:",
+      "jurisdictionStatus": "Area Status:",
       "activeRoll": "Active Roll Member",
       "transferLedger": "Transfer Ledger & Hub Endorsements",
       "historicalEvents": "{{count}} Historical Events",
@@ -1705,7 +1705,7 @@
   },
   "access": {
     "title": "Access & Accounts Command Center",
-    "subtitle": "Manage member platform onboarding, temporary passwords, security freezes, and hub jurisdictions",
+    "subtitle": "Manage member platform onboarding, temporary passwords, security freezes, and hub areas",
     "tabs": {
       "directory": "Accounts Directory",
       "permissions": "Permissions & Hub Delegation",
@@ -1812,7 +1812,7 @@
       "pcDesc": "Hub-level administrator. Full read/write management within home town hub. Has read-only auditing into assigned external hubs.",
       "memberRole": "Youth Member",
       "memberDesc": "Active member. Can view assigned regional gatherings, track attendance history, and engage in peer circles.",
-      "interHubDelegations": "Cross-Hub Read Scopes & Jurisdictions",
+      "interHubDelegations": "Cross-Hub Read Scopes",
       "interHubSubtitle": "Hub coordinators and officers granted read-only visibility into other regional gatherings",
       "activeDelegations": "{{count}} active delegations",
       "noDelegations": "No members currently have cross-town read scopes assigned. All members are strictly restricted to their home hubs.",
@@ -1852,7 +1852,7 @@
       "noEntriesTitle": "No security logs recorded"
     },
     "scopes": {
-      "baseJurisdiction": "Assigned Base Jurisdiction (Protected)",
+      "baseJurisdiction": "Assigned Home Hub (Protected)",
       "primaryProtectedTitle": "Permanent primary assignment - protected against removal",
       "primaryDesc": "Primary assigned hub • Full member permissions • Protected against accidental removal",
       "primaryBaseLocked": "Primary Base (Locked)",
@@ -1864,7 +1864,7 @@
       "noHubMatch": "No external hubs match \"{{search}}\"."
     },
     "scopeModal": {
-      "jurisdiction": "External Hub Jurisdiction • Read-only activity & roster audit",
+      "jurisdiction": "External Hub Scope • Read-only activity & roster audit",
       "scopeGranted": "{{count}} external hub(s) granted read scope"
     },
     "changeTownPc": "Change Town PC",
@@ -1877,7 +1877,7 @@
   "transfers": {
     "title": "Town Transfers",
     "subtitle": "Regional Community Relocations & Inter-Hub Mobility Ledger",
-    "description": "Official registry of member relocations, operational jurisdictions, and inter-city transitions across Cameroon.",
+    "description": "Official registry of member relocations, operational areas, and inter-city transitions across Cameroon.",
     "initiateTransfer": "Initiate Transfer",
     "stats": {
       "totalRelocations": "Total Relocations",
