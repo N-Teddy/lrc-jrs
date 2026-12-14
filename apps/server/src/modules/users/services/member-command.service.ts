@@ -88,17 +88,13 @@ export class MemberCommandService {
 
     // 4. Validate JR age eligibility
     const isJr = isJrAgeEligible(dto.dateOfBirth);
-    const assignedRole = dto.role || UserRole.MEMBER;
+    const assignedRole = UserRole.MEMBER;
     this.verify.assertJrEligible(dto.dateOfBirth, assignedRole);
 
-    // 5. Enforce max 2 PCs quota if assigning PC role
-    const isPC = assignedRole === UserRole.PC;
-    if (isPC) {
-      await this.verify.assertPcQuota(townObjectId);
-    }
+    const isPC = false;
 
-    // 6. Generate temporary credentials if app access requested
-    const hasAppAccess = dto.hasAppAccess !== false;
+    // New members always receive standard member access; access changes use the access command.
+    const hasAppAccess = true;
     let passwordHash: string | undefined;
     let tempPasswordHash: string | undefined;
     let tempPasswordExpiresAt: Date | undefined;
@@ -249,30 +245,13 @@ export class MemberCommandService {
     // Re-validate age if dateOfBirth changed
     if (dto.dateOfBirth) {
       const isJr = isJrAgeEligible(dto.dateOfBirth);
-      const roleToCheck = dto.role || user.role;
+      const roleToCheck = user.role;
 
       if (roleToCheck === UserRole.MEMBER || roleToCheck === UserRole.PC) {
         this.verify.assertJrEligible(dto.dateOfBirth, roleToCheck);
       }
       user.dateOfBirth = dto.dateOfBirth;
       user.isJr = isJr;
-    }
-
-    // Handle role or PC status change
-    if (dto.role) {
-      user.role = dto.role;
-    }
-
-    if (dto.isActivePC !== undefined) {
-      if (dto.isActivePC && !user.isActivePC) {
-        // Enforce quota
-        await this.verify.assertPcQuota(user.homeTownId);
-      }
-      user.isActivePC = dto.isActivePC;
-    }
-
-    if (dto.hasAppAccess !== undefined) {
-      user.account.hasAppAccess = dto.hasAppAccess;
     }
 
     if (dto.gender !== undefined) {
@@ -314,11 +293,7 @@ export class MemberCommandService {
 
     // Notify member (if edited by leader) and notify Town PC
     const isSensitiveChange =
-      dto.phoneNumber !== undefined ||
-      dto.email !== undefined ||
-      dto.role !== undefined ||
-      dto.isActivePC !== undefined ||
-      dto.hasAppAccess !== undefined;
+      dto.phoneNumber !== undefined || dto.email !== undefined;
     const isEditedByLeader = currentUser.id !== user._id.toString();
 
     if (isSensitiveChange || isEditedByLeader) {

@@ -99,9 +99,7 @@ export interface ICreateMemberDto {
   gender?: Gender;
   dateOfBirth: string;
   integrationDate?: string;
-  role?: UserRole;
   homeTownId?: string;
-  hasAppAccess?: boolean;
   preferredLanguage?: 'fr' | 'en';
 }
 
@@ -113,11 +111,12 @@ export interface IUpdateMemberDto {
   gender?: Gender;
   dateOfBirth?: string;
   integrationDate?: string;
-  role?: UserRole;
-  isActivePC?: boolean;
   homeTownId?: string;
-  hasAppAccess?: boolean;
   preferredLanguage?: 'fr' | 'en';
+}
+
+export interface IUpdateMemberRoleDto {
+  role: UserRole;
 }
 
 export interface IUpdateMemberAccessDto {

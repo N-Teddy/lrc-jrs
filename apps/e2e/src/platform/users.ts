@@ -93,6 +93,17 @@ export class UsersClient {
     });
   }
 
+  updateRole(
+    token: string | undefined,
+    id: string,
+    role: string,
+  ): Promise<APIResponse> {
+    return this.api.patch(apiPath(`/users/${id}/role`), {
+      headers: this.auth(token),
+      data: { role },
+    });
+  }
+
   /**
    * Playwright rejects `data` combined with `multipart`, so scalar payload
    * fields are folded into the multipart form when files are attached.

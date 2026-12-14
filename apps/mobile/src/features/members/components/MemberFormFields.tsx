@@ -1,4 +1,4 @@
-import type { Gender, UserRole } from '@jrs/shared';
+import type { Gender } from '@jrs/shared';
 import {
   CalendarBlank,
   Check,
@@ -22,7 +22,6 @@ export interface MemberFormData {
   email: string;
   gender: Gender;
   dateOfBirth: string;
-  role: UserRole;
 }
 
 export interface MemberFormFieldsProps {
@@ -33,12 +32,6 @@ export interface MemberFormFieldsProps {
   ) => void;
   isCreate?: boolean;
 }
-
-const ROLES: { label: string; value: UserRole }[] = [
-  { label: 'Member', value: 'MEMBER' as UserRole },
-  { label: 'PC', value: 'PC' as UserRole },
-  { label: 'AP', value: 'AP' as UserRole },
-];
 
 export const MemberFormFields: React.FC<MemberFormFieldsProps> = ({
   data,
@@ -176,32 +169,6 @@ export const MemberFormFields: React.FC<MemberFormFieldsProps> = ({
           />
         </View>
       </View>
-
-      {/* Member Role */}
-      <View style={styles.fieldGroup}>
-        <Text style={styles.label}>Role</Text>
-        <View style={styles.roleRow}>
-          {ROLES.map((item) => (
-            <TouchableOpacity
-              key={item.value}
-              style={[
-                styles.roleButton,
-                data.role === item.value && styles.roleButtonActive,
-              ]}
-              onPress={() => onChange('role', item.value)}
-            >
-              <Text
-                style={[
-                  styles.roleButtonText,
-                  data.role === item.value && styles.roleButtonTextActive,
-                ]}
-              >
-                {item.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </View>
     </>
   );
 };
@@ -292,32 +259,6 @@ export const memberFormStyles = StyleSheet.create({
   },
   genderButtonTextActive: {
     color: '#FFFFFF',
-  },
-  roleRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  roleButton: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 10,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
-    backgroundColor: colors.card,
-  },
-  roleButtonActive: {
-    borderColor: colors.primary,
-    backgroundColor: 'rgba(217, 119, 6, 0.08)',
-  },
-  roleButtonText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.textSecondary,
-  },
-  roleButtonTextActive: {
-    color: colors.primary,
   },
   errorBox: {
     flexDirection: 'row',

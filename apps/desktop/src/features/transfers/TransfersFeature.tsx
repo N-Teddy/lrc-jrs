@@ -7,8 +7,13 @@ import {
   useTranslation,
   useUpdateMemberAccessMutation,
   useUpdateMemberMutation,
+  useUpdateMemberRoleMutation,
 } from '@jrs/client-core';
-import type { IUpdateMemberDto, IUser } from '@jrs/shared';
+import type {
+  IUpdateMemberDto,
+  IUpdateMemberRoleDto,
+  IUser,
+} from '@jrs/shared';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { PageHeader } from '../../components/PageHeader';
@@ -101,6 +106,7 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
   const [deletingMember, setDeletingMember] = useState<IUser | null>(null);
 
   const updateMemberMutation = useUpdateMemberMutation();
+  const updateMemberRoleMutation = useUpdateMemberRoleMutation();
   const updateAccessMutation = useUpdateMemberAccessMutation();
   const deleteMemberMutation = useDeleteMemberMutation();
 
@@ -256,7 +262,13 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
           onSubmit={async (id: string, dto: IUpdateMemberDto | FormData) => {
             await updateMemberMutation.mutateAsync({ id, dto });
           }}
-          isSubmitting={updateMemberMutation.isPending}
+          onUpdateRole={async (id: string, dto: IUpdateMemberRoleDto) => {
+            await updateMemberRoleMutation.mutateAsync({ id, dto });
+          }}
+          canManageRoles={isCurrentUserAp}
+          isSubmitting={
+            updateMemberMutation.isPending || updateMemberRoleMutation.isPending
+          }
         />
 
         <ManageAccessModal

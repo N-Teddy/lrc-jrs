@@ -1,8 +1,5 @@
-import { UserRole } from '@jrs/shared';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
 import {
-  IsBoolean,
   IsDateString,
   IsEmail,
   IsEnum,
@@ -45,34 +42,12 @@ export class CreateMemberDto {
   dateOfBirth: string;
 
   @ApiPropertyOptional({
-    enum: UserRole,
-    default: UserRole.MEMBER,
-    description: 'Assigned community role',
-  })
-  @IsOptional()
-  @IsEnum(UserRole)
-  role?: UserRole;
-
-  @ApiPropertyOptional({
     example: 'dla',
     description: 'Target home town ID or code',
   })
   @IsOptional()
   @IsString()
   homeTownId?: string;
-
-  @ApiPropertyOptional({
-    default: true,
-    description: 'Whether to create platform login credentials',
-  })
-  @IsOptional()
-  @Transform(({ value }) => {
-    if (value === 'true' || value === true) return true;
-    if (value === 'false' || value === false) return false;
-    return value;
-  })
-  @IsBoolean()
-  hasAppAccess?: boolean;
 
   @ApiPropertyOptional({
     example: 'https://example.com/avatar.svg',

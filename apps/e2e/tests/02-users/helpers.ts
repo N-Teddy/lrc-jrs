@@ -33,16 +33,34 @@ export async function createMember(
   overrides: MemberPayloadOverrides = {},
   options: { headers?: Record<string, string> } = {},
 ): Promise<CreatedMember> {
+  const { role = 'MEMBER', hasAppAccess, ...profile } = overrides;
   const response = await users.create(
     token,
-    buildMemberPayload(overrides),
+    buildMemberPayload(profile),
     options,
   );
   const body = await expectSuccessResponse(response, {
     status: 201,
     successCode: 'SUCCESS_MEMBER_CREATED',
   });
-  return body.data as CreatedMember;
+  let member = body.data as CreatedMember;
+  if (role !== 'MEMBER') {
+    const roleResponse = await users.updateRole(token, member.id, role);
+    const roleBody = await expectSuccessResponse(roleResponse, {
+      successCode: 'SUCCESS_MEMBER_UPDATED',
+    });
+    member = roleBody.data as CreatedMember;
+  }
+  if (hasAppAccess === false) {
+    const accessResponse = await users.updateAccess(token, member.id, {
+      hasAppAccess: false,
+    });
+    const accessBody = await expectSuccessResponse(accessResponse, {
+      successCode: 'SUCCESS_ACCESS_UPDATED',
+    });
+    member = accessBody.data as CreatedMember;
+  }
+  return member;
 }
 
 /** Channel templates HTML-escape special chars (& -> &amp; etc.). */

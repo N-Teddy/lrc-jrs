@@ -1,5 +1,10 @@
 import { useTranslation } from '@jrs/client-core';
-import { type IUpdateMemberDto, type IUser, UserRole } from '@jrs/shared';
+import {
+  type IUpdateMemberDto,
+  type IUpdateMemberRoleDto,
+  type IUser,
+  UserRole,
+} from '@jrs/shared';
 import { PencilSimple, Warning, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -17,6 +22,8 @@ interface EditMemberModalProps {
   onClose: () => void;
   member: IUser | null;
   onSubmit: (id: string, dto: IUpdateMemberDto | FormData) => Promise<void>;
+  onUpdateRole: (id: string, dto: IUpdateMemberRoleDto) => Promise<void>;
+  canManageRoles: boolean;
   isSubmitting: boolean;
 }
 
@@ -25,6 +32,8 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
   onClose,
   member,
   onSubmit,
+  onUpdateRole,
+  canManageRoles,
   isSubmitting,
 }) => {
   const { t } = useTranslation();
@@ -109,11 +118,11 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
       formData.integrationDate !== initialValues.integrationDate ||
       formData.phoneDigits !== initialValues.phoneDigits ||
       formData.email.trim() !== initialValues.email ||
-      formData.role !== initialValues.role ||
+      (canManageRoles && formData.role !== initialValues.role) ||
       formData.preferredLanguage !== initialValues.preferredLanguage ||
       Boolean(formData.avatarFile)
     );
-  }, [initialValues, formData]);
+  }, [initialValues, formData, canManageRoles]);
 
   if (!isOpen || !member) return null;
 
@@ -181,6 +190,9 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
     }
 
     try {
+      if (canManageRoles && formData.role !== member.role) {
+        await onUpdateRole(member.id, { role: formData.role });
+      }
       if (formData.avatarFile) {
         const payload = new FormData();
         payload.append('fullName', formData.fullName.trim());
@@ -192,7 +204,6 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
         payload.append('phoneNumber', `+237${cleanDigits}`);
         if (formData.email.trim())
           payload.append('email', formData.email.trim());
-        payload.append('role', formData.role);
         if (formData.preferredLanguage)
           payload.append('preferredLanguage', formData.preferredLanguage);
         payload.append('avatar', formData.avatarFile);
@@ -206,7 +217,6 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
           integrationDate: formData.integrationDate || undefined,
           phoneNumber: `+237${cleanDigits}`,
           email: formData.email.trim() ? formData.email.trim() : undefined,
-          role: formData.role,
           preferredLanguage: formData.preferredLanguage,
         });
       }
@@ -266,7 +276,8 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
           onAvatarChange={handleAvatarChange}
           onRemoveAvatar={handleRemoveAvatar}
           fileInputRef={fileInputRef}
-          roleOptions={roleOptions}
+          roleOptions={canManageRoles ? roleOptions : undefined}
+          hideRoleSelect={!canManageRoles}
           isCreate={false}
           defaultAvatarUrl={member.avatarUrl}
         />

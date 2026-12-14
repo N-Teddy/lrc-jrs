@@ -3,7 +3,7 @@ import {
   useMemberDetailQuery,
   useUpdateMemberMutation,
 } from '@jrs/client-core';
-import type { Gender, UserRole } from '@jrs/shared';
+import type { Gender } from '@jrs/shared';
 import {
   ArrowLeft,
   CheckCircle,
@@ -56,7 +56,6 @@ export const EditMemberScreen: React.FC<EditMemberScreenProps> = ({
     email: '',
     gender: 'MALE' as Gender,
     dateOfBirth: '',
-    role: 'MEMBER' as UserRole,
   });
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -69,7 +68,6 @@ export const EditMemberScreen: React.FC<EditMemberScreenProps> = ({
         email: member.email || '',
         gender: (member.gender as Gender) || 'MALE',
         dateOfBirth: member.dateOfBirth?.split('T')[0] || '',
-        role: member.role || ('MEMBER' as UserRole),
       });
     }
   }, [member]);
@@ -102,7 +100,6 @@ export const EditMemberScreen: React.FC<EditMemberScreenProps> = ({
           email: formData.email.trim() || undefined,
           gender: formData.gender,
           dateOfBirth: formData.dateOfBirth.trim() || undefined,
-          role: formData.role,
         },
       });
 

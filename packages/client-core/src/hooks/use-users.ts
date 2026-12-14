@@ -6,6 +6,7 @@ import type {
   IPaginatedMembersResponse,
   IUpdateMemberAccessDto,
   IUpdateMemberDto,
+  IUpdateMemberRoleDto,
   IUser,
   UserRole,
 } from '@jrs/shared';
@@ -141,6 +142,24 @@ export function useUpdateMemberMutation() {
       id: string;
       dto: IUpdateMemberDto | FormData;
     }) => http.patch<IUser>(`/users/${id}`, dto),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
+      queryClient.invalidateQueries({ queryKey: ['users', 'stats'] });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.users.detail(variables.id),
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.towns.all });
+    },
+  });
+}
+
+export function useUpdateMemberRoleMutation() {
+  const http = useHttp();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, dto }: { id: string; dto: IUpdateMemberRoleDto }) =>
+      http.patch<IUser>(`/users/${id}/role`, dto),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
       queryClient.invalidateQueries({ queryKey: ['users', 'stats'] });

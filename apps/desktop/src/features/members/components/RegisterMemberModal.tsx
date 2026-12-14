@@ -1,16 +1,6 @@
 import { useTranslation } from '@jrs/client-core';
-import {
-  type ICreateMemberDto,
-  MAX_ACTIVE_PCS_PER_TOWN,
-  UserRole,
-} from '@jrs/shared';
-import {
-  IdentificationBadge,
-  Key,
-  MapPin,
-  Warning,
-  X,
-} from '@phosphor-icons/react';
+import { type ICreateMemberDto, UserRole } from '@jrs/shared';
+import { IdentificationBadge, Warning, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { useRef, useState } from 'react';
 import { AppModal } from '../../../components/AppModal';
@@ -25,8 +15,6 @@ interface RegisterMemberModalProps {
   onClose: () => void;
   onSubmit: (dto: ICreateMemberDto | FormData) => Promise<void>;
   activeTownName: string;
-  activeTownCode: string;
-  activePcCount: number;
   isSubmitting: boolean;
 }
 
@@ -35,8 +23,6 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
   onClose,
   onSubmit,
   activeTownName,
-  activeTownCode,
-  activePcCount,
   isSubmitting,
 }) => {
   const { t } = useTranslation();
@@ -54,12 +40,9 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
     avatarPreview: null,
   });
 
-  const [hasAppAccess, setHasAppAccess] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (!isOpen) return null;
-
-  const isPcQuotaFull = activePcCount >= MAX_ACTIVE_PCS_PER_TOWN;
 
   const handleFieldChange = <K extends keyof MemberModalFormData>(
     field: K,
@@ -115,11 +98,6 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
       return;
     }
 
-    if (formData.role === UserRole.PC && isPcQuotaFull) {
-      setErrorMsg('The PC quota for this hub is full (maximum 2 active PCs).');
-      return;
-    }
-
     try {
       if (formData.avatarFile) {
         const payload = new FormData();
@@ -132,8 +110,6 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
         payload.append('phoneNumber', `+237${cleanDigits}`);
         if (formData.email.trim())
           payload.append('email', formData.email.trim());
-        payload.append('role', formData.role);
-        payload.append('hasAppAccess', String(hasAppAccess));
         if (formData.preferredLanguage)
           payload.append('preferredLanguage', formData.preferredLanguage);
         payload.append('avatar', formData.avatarFile);
@@ -147,8 +123,6 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
           integrationDate: formData.integrationDate || undefined,
           phoneNumber: `+237${cleanDigits}`,
           email: formData.email.trim() ? formData.email.trim() : undefined,
-          role: formData.role,
-          hasAppAccess,
           preferredLanguage: formData.preferredLanguage,
         });
       }
@@ -211,111 +185,6 @@ export const RegisterMemberModal: React.FC<RegisterMemberModalProps> = ({
           hideRoleSelect={true}
           isCreate={true}
         />
-
-        {/* SECTION 2: ROLE & SCOPE */}
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-primary-container" />
-              <span className="text-xs font-bold text-outline uppercase tracking-wider">
-                {t('members:modal.sectionRole')}
-              </span>
-            </div>
-            <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-sm bg-surface-container-low border border-surface-container-highest text-[11px] font-bold text-on-surface-variant">
-              <MapPin size={12} className="text-primary-container" />
-              <span>
-                {activeTownName} ({activeTownCode})
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* JR Member Card */}
-            <label
-              className={`p-3.5 rounded-lg border cursor-pointer transition-all flex flex-col justify-between ${
-                formData.role === UserRole.MEMBER
-                  ? 'bg-on-primary-container border-primary-container shadow-xs'
-                  : 'bg-surface-container-low border-surface-container-highest hover:bg-surface-container'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold text-on-surface">
-                  {t('members:modal.roleJrMember', 'JR Member')}
-                </span>
-                <input
-                  type="radio"
-                  name="fellowshipRole"
-                  value={UserRole.MEMBER}
-                  checked={formData.role === UserRole.MEMBER}
-                  onChange={() => handleFieldChange('role', UserRole.MEMBER)}
-                  className="accent-primary-container"
-                />
-              </div>
-              <p className="text-[11px] text-on-surface-variant leading-tight">
-                {t('members:modal.jrMemberDesc')}
-              </p>
-            </label>
-
-            {/* PC Card */}
-            <label
-              className={`p-3.5 rounded-lg border transition-all flex flex-col justify-between ${
-                isPcQuotaFull
-                  ? 'opacity-60 bg-surface-container-low border-surface-container-highest cursor-not-allowed'
-                  : formData.role === UserRole.PC
-                    ? 'bg-on-primary-container border-primary-container shadow-xs cursor-pointer'
-                    : 'bg-surface-container-low border-surface-container-highest hover:bg-surface-container cursor-pointer'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-on-surface">
-                    {t('members:modal.rolePc', 'PC')}
-                  </span>
-                  {isPcQuotaFull && (
-                    <span className="px-1.5 py-0.2 rounded bg-peach-container text-on-peach-container text-[9px] font-bold">
-                      {t('members:modal.quotaFull', 'Full')}
-                    </span>
-                  )}
-                </div>
-                <input
-                  type="radio"
-                  name="fellowshipRole"
-                  value={UserRole.PC}
-                  disabled={isPcQuotaFull}
-                  checked={formData.role === UserRole.PC}
-                  onChange={() => handleFieldChange('role', UserRole.PC)}
-                  className="accent-primary-container"
-                />
-              </div>
-              <p className="text-[11px] text-on-surface-variant leading-tight">
-                {isPcQuotaFull
-                  ? t('members:modal.quotaAlert')
-                  : t('members:modal.pcDesc')}
-              </p>
-            </label>
-          </div>
-        </div>
-
-        {/* SECTION 3: PORTAL ACCESS & CREDENTIALS */}
-        <div className="p-3.5 rounded-lg bg-surface-container-low border border-surface-container-highest flex flex-col gap-2">
-          <label className="flex items-start gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={hasAppAccess}
-              onChange={(e) => setHasAppAccess(e.target.checked)}
-              className="mt-0.5 accent-primary-container w-4 h-4 rounded"
-            />
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-on-surface">
-                <Key size={14} className="text-primary-container" />
-                <span>{t('members:modal.sectionAccess')}</span>
-              </div>
-              <p className="text-[11px] text-on-surface-variant mt-0.5 leading-relaxed">
-                {t('members:modal.accessHelper')}
-              </p>
-            </div>
-          </label>
-        </div>
 
         {/* Submit / Cancel Actions */}
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-surface-container">

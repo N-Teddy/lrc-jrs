@@ -4,3 +4,4 @@ export * from './member-query.dto';
 export * from './transfer-town.dto';
 export * from './update-access.dto';
 export * from './update-member.dto';
+export * from './update-member-role.dto';

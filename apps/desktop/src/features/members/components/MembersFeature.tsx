@@ -9,10 +9,12 @@ import {
   useTranslation,
   useUpdateMemberAccessMutation,
   useUpdateMemberMutation,
+  useUpdateMemberRoleMutation,
 } from '@jrs/client-core';
 import type {
   ICreateMemberDto,
   IUpdateMemberDto,
+  IUpdateMemberRoleDto,
   IUser,
   UserRole,
 } from '@jrs/shared';
@@ -143,6 +145,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
   // Mutations
   const createMemberMutation = useCreateMemberMutation();
   const updateMemberMutation = useUpdateMemberMutation();
+  const updateMemberRoleMutation = useUpdateMemberRoleMutation();
   const updateAccessMutation = useUpdateMemberAccessMutation();
   const deleteMemberMutation = useDeleteMemberMutation();
 
@@ -173,6 +176,13 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
     dto: IUpdateMemberDto | FormData,
   ) => {
     await updateMemberMutation.mutateAsync({ id, dto });
+  };
+
+  const handleUpdateMemberRole = async (
+    id: string,
+    dto: IUpdateMemberRoleDto,
+  ) => {
+    await updateMemberRoleMutation.mutateAsync({ id, dto });
   };
 
   const handleConfirmDelete = async (id: string) => {
@@ -371,8 +381,6 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                 onClose={() => setIsRegisterModalOpen(false)}
                 onSubmit={handleCreateMember}
                 activeTownName={activeTown ? activeTown.name : 'Hub'}
-                activeTownCode={activeTown ? activeTown.code : 'HUB'}
-                activePcCount={stats?.activePcCount ?? 0}
                 isSubmitting={createMemberMutation.isPending}
               />
             </>
@@ -396,7 +404,11 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
         member={editingMember}
         onClose={() => setEditingMember(null)}
         onSubmit={handleUpdateMember}
-        isSubmitting={updateMemberMutation.isPending}
+        onUpdateRole={handleUpdateMemberRole}
+        canManageRoles={isCurrentUserAp}
+        isSubmitting={
+          updateMemberMutation.isPending || updateMemberRoleMutation.isPending
+        }
       />
 
       <ManageAccessModal
