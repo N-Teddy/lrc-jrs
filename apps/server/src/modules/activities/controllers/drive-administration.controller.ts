@@ -9,7 +9,6 @@ import {
   Param,
   Patch,
   Post,
-  Query,
   Res,
   UploadedFiles,
   UseInterceptors,
@@ -46,8 +45,8 @@ export class DriveAdministrationController {
   @ApiOperation({
     summary: 'List files stored in Google Drive optionally filtered by folder',
   })
-  getFiles(@Query('folderId') folderId?: string) {
-    return this.drive.getFiles(folderId);
+  getFiles() {
+    return this.drive.getFiles();
   }
 
   @Post('drive-upload')
