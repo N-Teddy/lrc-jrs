@@ -18,6 +18,7 @@ import { MemberRoleService } from './services/member-role.service';
 import { MemberTransferService } from './services/member-transfer.service';
 import { PcQuotaService } from './services/pc-quota.service';
 import { SessionRevocationService } from './services/session-revocation.service';
+import { TemporaryCredentialService } from './services/temporary-credential.service';
 import { TownLeadershipService } from './services/town-leadership.service';
 
 @Module({
@@ -46,6 +47,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
     MemberTransferService,
     PcQuotaService,
     SessionRevocationService,
+    TemporaryCredentialService,
     TownLeadershipService,
     BirthdayReminderService,
   ],
@@ -53,6 +55,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
     UserHelper,
     AccountPersistenceService,
     SessionRevocationService,
+    TemporaryCredentialService,
     BirthdayReminderService,
     MongooseModule,
   ],

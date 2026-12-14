@@ -36,6 +36,7 @@ import type {
   RegistrationLinkDeactivatedEvent,
 } from '../../notifications/events/intake.events';
 import { UserHelper } from '../../users/helpers/user.helper';
+import { TemporaryCredentialService } from '../../users/services/temporary-credential.service';
 import {
   type CreateRegistrationLinkDto,
   IntakeReviewAction,
@@ -55,6 +56,7 @@ export class RegistrationLinksService {
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
+    private readonly temporaryCredentials: TemporaryCredentialService,
     private readonly registrationLinkHelper: RegistrationLinkHelper,
   ) {}
 
@@ -332,9 +334,9 @@ export class RegistrationLinksService {
         }
       }
 
-      // Grant app access only if explicitly chosen by leader
+      // Access grants require a fresh temporary password delivered to the member.
       if (dto.grantAppAccess === true) {
-        member.account.hasAppAccess = true;
+        await this.temporaryCredentials.issue(member);
       } else if (dto.grantAppAccess === false) {
         member.account.hasAppAccess = false;
       }

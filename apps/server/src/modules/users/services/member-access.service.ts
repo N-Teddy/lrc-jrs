@@ -1,6 +1,4 @@
 import {
-  AUTH_LIFETIMES,
-  DateUtil,
   ErrorCode,
   type IAuthUser,
   type IUser,
@@ -12,13 +10,11 @@ import {
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import * as bcrypt from 'bcrypt';
 import { type Model } from 'mongoose';
 import {
   BadRequestAppException,
   ForbiddenAppException,
 } from '../../../core/exceptions/app.exception';
-import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import {
   AccountStatus,
   Town,
@@ -26,6 +22,7 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import { IntakeStatus } from '../../../shared/enums';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
@@ -37,6 +34,7 @@ import type { UpdateAccessDto } from '../dto';
 import { assertCanManageMemberAccess } from '../helpers/member-authorization.helper';
 import { UserHelper } from '../helpers/user.helper';
 import { SessionRevocationService } from './session-revocation.service';
+import { TemporaryCredentialService } from './temporary-credential.service';
 
 @Injectable()
 export class MemberAccessService {
@@ -47,6 +45,7 @@ export class MemberAccessService {
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
     private readonly sessionRevocation: SessionRevocationService,
+    private readonly temporaryCredentials: TemporaryCredentialService,
   ) {}
 
   async updateAccess(
@@ -86,31 +85,17 @@ export class MemberAccessService {
     }
 
     if (dto.hasAppAccess !== undefined) {
+      if (dto.hasAppAccess && user.intakeStatus !== IntakeStatus.APPROVED) {
+        throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+      }
       const wasAppAccess = user.account.hasAppAccess;
       user.account.hasAppAccess = dto.hasAppAccess;
       if (!dto.hasAppAccess) sessionsRevoked = true;
 
       if (dto.hasAppAccess && !wasAppAccess) {
         accessGranted = true;
-        // Invite to app
-        const tempPassword = PasswordGeneratorUtil.generateTemporaryPassword();
-        const hash = await bcrypt.hash(tempPassword, 10);
-        user.passwordHash = hash;
-        user.tempPasswordHash = hash;
-        user.tempPasswordExpiresAt = DateUtil.addHours(
-          DateUtil.now(),
-          AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
-        );
-        user.isTemporaryPassword = true;
-        user.account.isAccessRevoked = false;
-        user.account.status = AccountStatus.MUST_CHANGE_PASSWORD;
-
-        this.userHelper.dispatchCredentialsIssued(
-          user._id.toString(),
-          user.fullName,
-          user.phoneNumber,
-          user.email,
-          tempPassword,
+        await this.temporaryCredentials.issue(
+          user,
           user.preferredLanguage || dto.preferredLanguage || 'fr',
         );
       }
@@ -132,25 +117,8 @@ export class MemberAccessService {
       if (!user.isTemporaryPassword) {
         throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
       }
-      const tempPassword = PasswordGeneratorUtil.generateTemporaryPassword();
-      const hash = await bcrypt.hash(tempPassword, 10);
-      user.passwordHash = hash;
-      user.tempPasswordHash = hash;
-      user.tempPasswordExpiresAt = DateUtil.addHours(
-        DateUtil.now(),
-        AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
-      );
-      user.isTemporaryPassword = true;
-      user.account.hasAppAccess = true;
-      user.account.isAccessRevoked = false;
-      user.account.status = AccountStatus.MUST_CHANGE_PASSWORD;
-
-      this.userHelper.dispatchCredentialsIssued(
-        user._id.toString(),
-        user.fullName,
-        user.phoneNumber,
-        user.email,
-        tempPassword,
+      await this.temporaryCredentials.issue(
+        user,
         user.preferredLanguage || dto.preferredLanguage || 'fr',
       );
     }
