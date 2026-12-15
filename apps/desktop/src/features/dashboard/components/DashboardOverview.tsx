@@ -140,7 +140,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
       {dashboardQuery.isLoading ? (
         <DashboardSkeleton />
-      ) : dashboardQuery.isError || !data ? (
+      ) : dashboardQuery.isError && !data ? (
         <div className="flex min-h-72 flex-col items-center justify-center rounded-sm border border-dashed border-peach-border bg-white px-6 text-center">
           <span className="flex h-12 w-12 items-center justify-center rounded-sm bg-error-container text-error">
             <WarningCircle size={25} weight="duotone" />
@@ -167,6 +167,24 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         </div>
       ) : (
         <>
+          {dashboardQuery.isError && data && (
+            <div
+              role="status"
+              className="rounded-md border border-warning/30 bg-warning-container px-4 py-3 text-sm text-on-surface-variant"
+            >
+              {t(
+                'dashboard:staleDataNotice',
+                'Could not refresh this dashboard. Showing the last saved data.',
+              )}{' '}
+              <button
+                type="button"
+                className="font-semibold underline"
+                onClick={() => dashboardQuery.refetch()}
+              >
+                {t('common:tryAgain', 'Try again')}
+              </button>
+            </div>
+          )}
           <DashboardKpiBanner kpis={data.kpis} />
 
           <UpcomingActivitySpotlightCard

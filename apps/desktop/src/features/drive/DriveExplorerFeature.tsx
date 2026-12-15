@@ -1,4 +1,6 @@
+import { useTranslation } from '@jrs/client-core';
 import type React from 'react';
+import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import { DriveFilePreviewModal } from '../activities/components/DriveFilePreviewModal';
 import { DriveDeleteDialogs } from './components/drive-explorer/DriveDeleteDialogs';
 import { DriveExplorerHeader } from './components/drive-explorer/DriveExplorerHeader';
@@ -11,6 +13,7 @@ import { UploadFilesModal } from './components/drive-explorer/UploadFilesModal';
 import { useDriveExplorer } from './hooks/use-drive-explorer';
 
 export const DriveExplorerFeature: React.FC = () => {
+  const { t } = useTranslation();
   const explorer = useDriveExplorer();
   const {
     isDraggingOver,
@@ -24,6 +27,22 @@ export const DriveExplorerFeature: React.FC = () => {
     <div className="flex flex-col gap-6 animate-in fade-in duration-200">
       {/* 1. Hero Header & Quota Dashboard */}
       <DriveExplorerHeader explorer={explorer} />
+
+      {(explorer.isFoldersError || explorer.isDriveFilesError) && (
+        <QueryErrorNotice
+          message={t(
+            'drive:loadFailed',
+            'Could not load Drive files or folders. Showing the last loaded data where available.',
+          )}
+          retryLabel={t('common:tryAgain', 'Try again')}
+          onRetry={() => {
+            void Promise.all([
+              explorer.refetchFolders(),
+              explorer.refetchDriveFiles(),
+            ]);
+          }}
+        />
+      )}
 
       {/* 2. Full-Width Folder & Document Explorer Workspace */}
       <div

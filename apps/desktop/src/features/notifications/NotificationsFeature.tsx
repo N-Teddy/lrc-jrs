@@ -74,6 +74,7 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
   const {
     data: notificationsResponse,
     isLoading,
+    isError: isNotificationsError,
     refetch,
     isRefetching,
   } = useNotificationsQuery({
@@ -216,6 +217,26 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
 
       {/* 3. Notification Feed */}
       <div className="space-y-6">
+        {isNotificationsError && notificationsResponse && (
+          <div
+            role="alert"
+            className="rounded-md border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container"
+          >
+            {t(
+              'notifications:loadFailed',
+              notificationsResponse
+                ? 'Could not refresh notifications. Showing the last loaded items.'
+                : 'Notifications could not be loaded.',
+            )}{' '}
+            <button
+              type="button"
+              className="font-semibold underline"
+              onClick={() => refetch()}
+            >
+              {t('common:tryAgain', 'Try again')}
+            </button>
+          </div>
+        )}
         {isLoading ? (
           /* Shimmer Skeleton rows */
           <div className="space-y-2.5">
@@ -232,6 +253,23 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
                 </div>
               </div>
             ))}
+          </div>
+        ) : isNotificationsError && !notificationsResponse ? (
+          <div
+            role="alert"
+            className="rounded-md border border-error/30 bg-error-container px-4 py-6 text-center text-sm text-on-error-container"
+          >
+            {t(
+              'notifications:loadFailed',
+              'Notifications could not be loaded.',
+            )}{' '}
+            <button
+              type="button"
+              className="font-semibold underline"
+              onClick={() => refetch()}
+            >
+              {t('common:tryAgain', 'Try again')}
+            </button>
           </div>
         ) : filteredNotifications.length === 0 ? (
           /* Empty State */

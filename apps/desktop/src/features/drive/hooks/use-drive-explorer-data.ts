@@ -56,12 +56,14 @@ export function useDriveExplorerData() {
   const {
     data: folders = [],
     isLoading: isFoldersLoading,
+    isError: isFoldersError,
     refetch: refetchFolders,
   } = useDriveFoldersQuery();
 
   const {
     data: driveVaultFiles = [],
     isLoading: isDriveFilesLoading,
+    isError: isDriveFilesError,
     refetch: refetchDriveFiles,
   } = useDriveFilesQuery();
 
@@ -474,9 +476,11 @@ export function useDriveExplorerData() {
     setIncludeSubfolders,
     folders,
     isFoldersLoading,
+    isFoldersError,
     refetchFolders,
     driveVaultFiles,
     isDriveFilesLoading,
+    isDriveFilesError,
     refetchDriveFiles,
     allReports,
     folderMap,

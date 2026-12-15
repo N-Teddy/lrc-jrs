@@ -139,8 +139,12 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
     limit,
   };
 
-  const { data: membersData, isLoading: isMembersLoading } =
-    useMembersQuery(queryParams);
+  const {
+    data: membersData,
+    isLoading: isMembersLoading,
+    isError: isMembersError,
+    refetch: refetchMembers,
+  } = useMembersQuery(queryParams);
 
   // Mutations
   const createMemberMutation = useCreateMemberMutation();
@@ -213,6 +217,26 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
         />
       ) : (
         <>
+          {isMembersError && (
+            <div
+              role="alert"
+              className="rounded-md border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container"
+            >
+              {t(
+                'members:loadFailed',
+                membersData
+                  ? 'Could not refresh members. Showing the last loaded records.'
+                  : 'Members could not be loaded.',
+              )}{' '}
+              <button
+                type="button"
+                className="font-semibold underline"
+                onClick={() => refetchMembers()}
+              >
+                {t('common:tryAgain', 'Try again')}
+              </button>
+            </div>
+          )}
           {/* 1. Header & Subtab Bar */}
           <PageHeader
             title={
