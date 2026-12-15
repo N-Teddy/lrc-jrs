@@ -76,7 +76,7 @@ export function useMarkNotificationReadMutation() {
     onSuccess: (updatedNotification) => {
       // Optimistically update list cache
       queryClient.setQueriesData<PaginatedNotifications>(
-        { queryKey: queryKeys.notifications.all },
+        { queryKey: queryKeys.notifications.lists },
         (old) => {
           if (!old) return old;
           return {
@@ -88,11 +88,10 @@ export function useMarkNotificationReadMutation() {
         },
       );
 
-      // Decrement unread count
-      queryClient.setQueryData<number>(
-        queryKeys.notifications.unreadCount,
-        (prev = 1) => Math.max(0, prev - 1),
-      );
+      // The socket publishes the authoritative count; refetch as a fallback.
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.notifications.unreadCount,
+      });
     },
   });
 }
@@ -114,7 +113,7 @@ export function useMarkAllNotificationsReadMutation() {
     onSuccess: () => {
       // Mark all in cache as read
       queryClient.setQueriesData<PaginatedNotifications>(
-        { queryKey: queryKeys.notifications.all },
+        { queryKey: queryKeys.notifications.lists },
         (old) => {
           if (!old) return old;
           return {
