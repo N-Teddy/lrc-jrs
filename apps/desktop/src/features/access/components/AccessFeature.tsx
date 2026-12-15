@@ -241,7 +241,10 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
         isOpen={canWrite && Boolean(accessMember)}
         onClose={() => setAccessMember(null)}
         member={accessMember}
-        onUpdateAccess={handleUpdateAccess}
+        onUpdateAccess={async (memberId, dto) => {
+          await handleUpdateAccess(memberId, dto);
+          setAccessMember(null);
+        }}
       />
 
       {/* Cross-Hub Scope Modal */}
