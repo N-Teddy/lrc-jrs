@@ -1509,6 +1509,7 @@
       "emailLabel": "Email Address",
       "emailOptional": "(Optional)",
       "emailAddressOptional": "Email Address (Optional)",
+      "contactFieldsSelfOnly": "Only members can change their own phone number and email. Ask the member to update these details.",
       "role": "Community Role",
       "sectionRole": "Community Role & Scope",
       "jrMemberDesc": "Regular youth cohort member attending study groups & missions.",

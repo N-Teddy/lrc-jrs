@@ -39,6 +39,7 @@ export interface MemberModalFormFieldsProps {
   roleOptions?: SelectOption<UserRole>[];
   hideRoleSelect?: boolean;
   isCreate?: boolean;
+  contactsDisabled?: boolean;
   defaultAvatarUrl?: string | null;
 }
 
@@ -51,6 +52,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
   roleOptions,
   hideRoleSelect = false,
   isCreate = false,
+  contactsDisabled = false,
   defaultAvatarUrl = null,
 }) => {
   const { t } = useTranslation();
@@ -257,6 +259,14 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
 
       {/* Row 3: Phone Number & Email */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+        {contactsDisabled && (
+          <p className="sm:col-span-2 text-xs text-outline">
+            {t(
+              'members:modal.contactFieldsSelfOnly',
+              'Only members can change their own phone number and email. Ask the member to update these details.',
+            )}
+          </p>
+        )}
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between h-5">
             <label
@@ -296,6 +306,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               id="member-phone"
               type="tel"
               required
+              disabled={contactsDisabled}
               value={formData.phoneDigits}
               onChange={(e) => {
                 const formatted = formatCameroonPhoneInput(e.target.value);
@@ -324,6 +335,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
             size="md"
             id="member-email"
             type="email"
+            disabled={contactsDisabled}
             value={formData.email}
             onChange={(e) => onChange('email', e.target.value)}
             placeholder={t(

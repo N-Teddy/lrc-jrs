@@ -1,4 +1,4 @@
-import { useTranslation } from '@jrs/client-core';
+import { useAuth, useTranslation } from '@jrs/client-core';
 import {
   type IUpdateMemberDto,
   type IUpdateMemberRoleDto,
@@ -37,6 +37,7 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
   isSubmitting,
 }) => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [formData, setFormData] = useState<MemberModalFormData>({
@@ -116,15 +117,18 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
       formData.gender !== initialValues.gender ||
       formData.dateOfBirth !== initialValues.dateOfBirth ||
       formData.integrationDate !== initialValues.integrationDate ||
-      formData.phoneDigits !== initialValues.phoneDigits ||
-      formData.email.trim() !== initialValues.email ||
+      (member?.id === user?.id &&
+        (formData.phoneDigits !== initialValues.phoneDigits ||
+          formData.email.trim() !== initialValues.email)) ||
       (canManageRoles && formData.role !== initialValues.role) ||
       formData.preferredLanguage !== initialValues.preferredLanguage ||
       Boolean(formData.avatarFile)
     );
-  }, [initialValues, formData, canManageRoles]);
+  }, [initialValues, formData, canManageRoles, member?.id, user?.id]);
 
   if (!isOpen || !member) return null;
+
+  const canEditContactFields = member.id === user?.id;
 
   const handleFieldChange = <K extends keyof MemberModalFormData>(
     field: K,
@@ -179,7 +183,7 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
       );
       return;
     }
-    if (formData.phoneDigits.length < 9) {
+    if (canEditContactFields && formData.phoneDigits.length < 9) {
       setErrorMsg(
         t(
           'members:modal.errorInvalidPhone',
@@ -201,22 +205,27 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
         const cleanDigits = formData.phoneDigits.replace(/\D/g, '');
         if (formData.integrationDate)
           payload.append('integrationDate', formData.integrationDate);
-        payload.append('phoneNumber', `+237${cleanDigits}`);
-        if (formData.email.trim())
+        if (canEditContactFields) {
+          payload.append('phoneNumber', `+237${cleanDigits}`);
+        }
+        if (canEditContactFields && formData.email.trim())
           payload.append('email', formData.email.trim());
         if (formData.preferredLanguage)
           payload.append('preferredLanguage', formData.preferredLanguage);
         payload.append('avatar', formData.avatarFile);
         await onSubmit(member.id, payload);
       } else {
-        const cleanDigits = formData.phoneDigits.replace(/\D/g, '');
         await onSubmit(member.id, {
           fullName: formData.fullName.trim(),
           gender: formData.gender,
           dateOfBirth: formData.dateOfBirth,
           integrationDate: formData.integrationDate || undefined,
-          phoneNumber: `+237${cleanDigits}`,
-          email: formData.email.trim() ? formData.email.trim() : undefined,
+          ...(canEditContactFields
+            ? {
+                phoneNumber: `+237${formData.phoneDigits.replace(/\D/g, '')}`,
+                email: formData.email.trim() || undefined,
+              }
+            : {}),
           preferredLanguage: formData.preferredLanguage,
         });
       }
@@ -279,6 +288,7 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
           roleOptions={canManageRoles ? roleOptions : undefined}
           hideRoleSelect={!canManageRoles}
           isCreate={false}
+          contactsDisabled={!canEditContactFields}
           defaultAvatarUrl={member.avatarUrl}
         />
 
