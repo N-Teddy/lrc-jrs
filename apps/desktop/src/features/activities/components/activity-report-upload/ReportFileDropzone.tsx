@@ -10,6 +10,7 @@ interface ReportFileDropzoneProps {
   onFilesAdded: (files: FileList | File[]) => void;
   onRemoveFile: (index: number) => void;
   hasExistingReports: boolean;
+  disabled?: boolean;
 }
 
 export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
@@ -17,12 +18,13 @@ export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
   onFilesAdded,
   onRemoveFile,
   hasExistingReports,
+  disabled = false,
 }) => {
   const { t } = useTranslation(['activities', 'common']);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
+    if (!disabled && e.target.files && e.target.files.length > 0) {
       onFilesAdded(e.target.files);
     }
     // Reset input so same file can be reselected if needed
@@ -33,7 +35,7 @@ export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    if (!disabled && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       onFilesAdded(e.dataTransfer.files);
     }
   };
@@ -72,8 +74,8 @@ export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
       <div
         onDragOver={(e) => e.preventDefault()}
         onDrop={handleDrop}
-        onClick={() => fileInputRef.current?.click()}
-        className={`border-2 border-dashed rounded-lg p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all ${
+        onClick={() => !disabled && fileInputRef.current?.click()}
+        className={`border-2 border-dashed rounded-lg p-5 flex flex-col items-center justify-center text-center transition-all ${disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'} ${
           selectedFiles.length > 0
             ? 'border-primary-container bg-surface'
             : 'border-surface-container-highest hover:border-primary-container bg-surface-container-low/40'
@@ -84,6 +86,7 @@ export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
           ref={fileInputRef}
           type="file"
           multiple
+          disabled={disabled}
           accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.xlsx"
           onChange={handleFileChange}
           className="hidden"
@@ -139,6 +142,7 @@ export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
                 <Button
                   variant="custom"
                   type="button"
+                  disabled={disabled}
                   onClick={(e) => {
                     e.stopPropagation();
                     onRemoveFile(idx);

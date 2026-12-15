@@ -48,6 +48,7 @@ export class ActivityReportService {
     summary: string | undefined,
     currentUser: IAuthUser,
     folderId?: string,
+    uploadId?: string,
   ): Promise<OperationResult<IActivity>> {
     const activity = await this.verify.requireById(
       this.activityModel,
@@ -68,6 +69,20 @@ export class ActivityReportService {
 
     if (!isCompleted || !isPastActivity) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_NOT_COMPLETED);
+    }
+
+    const existingUpload = uploadId
+      ? activity.reports?.some(
+          (report) =>
+            report.uploadId === uploadId &&
+            String(report.uploadedBy) === currentUser.id,
+        )
+      : false;
+    if (existingUpload) {
+      return operationResult(
+        this.activityHelper.mapActivity(activity),
+        SuccessCode.ACTIVITY_REPORT_UPLOADED,
+      );
     }
 
     const validFiles = (files || []).filter((f) => f?.buffer);
@@ -105,6 +120,7 @@ export class ActivityReportService {
           summary: summary?.trim(),
           folderId: folderId?.trim() || undefined,
           fileSize: file.size,
+          uploadId: uploadId || undefined,
         };
         activity.reports.push(reportItem as any);
       }

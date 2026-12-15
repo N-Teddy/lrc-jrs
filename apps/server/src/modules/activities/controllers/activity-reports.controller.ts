@@ -48,9 +48,17 @@ export class ActivityReportsController {
     @UploadedFiles() files: Express.Multer.File[],
     @Body('summary') summary: string,
     @Body('folderId') folderId: string,
+    @Body('uploadId') uploadId: string,
     @CurrentUser() user: IAuthUser,
   ) {
-    return this.reports.uploadReports(id, files, summary, user, folderId);
+    return this.reports.uploadReports(
+      id,
+      files,
+      summary,
+      user,
+      folderId,
+      uploadId,
+    );
   }
 
   @Delete(':id/report/:fileId')

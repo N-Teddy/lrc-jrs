@@ -8,7 +8,7 @@ import {
 import type { IActivity, IActivityReport } from '@jrs/shared';
 import { Folder, HardDrives, UploadSimple, X } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CustomSelect, type SelectOption } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
@@ -39,6 +39,9 @@ export const ActivityReportUploadModal: React.FC<
   const [reportToDelete, setReportToDelete] = useState<IActivityReport | null>(
     null,
   );
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const uploadIdRef = useRef<string | null>(null);
+  const uploadAbortRef = useRef<AbortController | null>(null);
 
   const uploadMutation = useUploadActivityReportMutation();
   const deleteMutation = useDeleteActivityReportMutation();
@@ -70,6 +73,7 @@ export const ActivityReportUploadModal: React.FC<
   if (!isOpen) return null;
 
   const handleFilesAdded = (fileList: FileList | File[]) => {
+    if (uploadMutation.isPending) return;
     const added: File[] = [];
     for (let i = 0; i < fileList.length; i++) {
       const file = fileList[i];
@@ -84,11 +88,22 @@ export const ActivityReportUploadModal: React.FC<
       }
       added.push(file);
     }
+    uploadIdRef.current = null;
     setSelectedFiles((prev) => [...prev, ...added]);
   };
 
   const removeSelectedFile = (index: number) => {
+    if (uploadMutation.isPending) return;
+    uploadIdRef.current = null;
     setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleClose = () => {
+    if (uploadMutation.isPending) {
+      uploadAbortRef.current?.abort();
+      return;
+    }
+    onClose();
   };
 
   const handleUpload = async (e: React.FormEvent) => {
@@ -103,6 +118,7 @@ export const ActivityReportUploadModal: React.FC<
       return;
     }
 
+    let controller: AbortController | null = null;
     try {
       const formData = new FormData();
       for (const file of selectedFiles) {
@@ -115,16 +131,39 @@ export const ActivityReportUploadModal: React.FC<
         formData.append('folderId', selectedFolderId);
       }
 
+      const uploadId = uploadIdRef.current ?? crypto.randomUUID();
+      uploadIdRef.current = uploadId;
+      controller = new AbortController();
+      uploadAbortRef.current = controller;
+      setUploadProgress(0);
+
       await uploadMutation.mutateAsync({
         activityId: activity.id,
         formData,
+        uploadId,
+        signal: controller.signal,
+        onUploadProgress: (event) => {
+          setUploadProgress(
+            event.total
+              ? Math.min(100, Math.round((event.loaded / event.total) * 100))
+              : null,
+          );
+        },
       });
 
+      uploadIdRef.current = null;
       setSelectedFiles([]);
       onSuccess?.();
       onClose();
     } catch {
-      // HttpService displays the localized API error.
+      if (controller?.signal.aborted) {
+        toast.info(
+          t('activities:reportsModal.uploadCancelled', 'Upload cancelled.'),
+        );
+      }
+    } finally {
+      uploadAbortRef.current = null;
+      setUploadProgress(null);
     }
   };
 
@@ -145,7 +184,7 @@ export const ActivityReportUploadModal: React.FC<
   return (
     <AppModal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       overlayClassName="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
       panelClassName="w-full max-w-[620px] max-h-[90vh] bg-white rounded-xl border border-surface-container-highest shadow-2xl overflow-hidden flex flex-col"
     >
@@ -221,7 +260,11 @@ export const ActivityReportUploadModal: React.FC<
             </label>
             <CustomSelect
               value={selectedFolderId}
-              onChange={(val) => setSelectedFolderId(val)}
+              onChange={(val) => {
+                uploadIdRef.current = null;
+                setSelectedFolderId(val);
+              }}
+              disabled={uploadMutation.isPending}
               options={folderOptions}
               variant="form"
               size="md"
@@ -238,7 +281,31 @@ export const ActivityReportUploadModal: React.FC<
             onFilesAdded={handleFilesAdded}
             onRemoveFile={removeSelectedFile}
             hasExistingReports={existingReports.length > 0}
+            disabled={uploadMutation.isPending}
           />
+
+          {uploadMutation.isPending && (
+            <div className="flex flex-col gap-2" role="status">
+              <div className="flex justify-between gap-3 text-xs text-on-surface-variant">
+                <span>
+                  {t(
+                    'activities:reportsModal.uploadProgress',
+                    'Uploading reports…',
+                  )}
+                </span>
+                {uploadProgress !== null && <span>{uploadProgress}%</span>}
+              </div>
+              <progress
+                className="h-2 w-full accent-primary-container"
+                max={100}
+                value={uploadProgress ?? undefined}
+                aria-label={t(
+                  'activities:reportsModal.uploadProgress',
+                  'Uploading reports…',
+                )}
+              />
+            </div>
+          )}
 
           {/* Narrative Summary */}
           <div className="flex flex-col gap-1.5">
@@ -256,7 +323,11 @@ export const ActivityReportUploadModal: React.FC<
               id="activity-report-summary-input"
               rows={2}
               value={summary}
-              onChange={(e) => setSummary(e.target.value)}
+              disabled={uploadMutation.isPending}
+              onChange={(e) => {
+                uploadIdRef.current = null;
+                setSummary(e.target.value);
+              }}
               placeholder={t(
                 'activities:reportsModal.sessionNotesPlaceholder',
                 'Record activity outcomes, key milestones, or notes for these reports...',
@@ -270,10 +341,18 @@ export const ActivityReportUploadModal: React.FC<
             <Button
               variant="custom"
               type="button"
-              onClick={onClose}
+              onClick={() => {
+                if (uploadMutation.isPending) {
+                  uploadAbortRef.current?.abort();
+                } else {
+                  handleClose();
+                }
+              }}
               className="h-10 px-4 rounded-sm border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"
             >
-              {t('common:cancel', 'Cancel')}
+              {uploadMutation.isPending
+                ? t('activities:reportsModal.cancelUpload', 'Cancel upload')
+                : t('common:cancel', 'Cancel')}
             </Button>
             <Button
               variant="primary"

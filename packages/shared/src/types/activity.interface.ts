@@ -57,6 +57,7 @@ export interface IActivityReport {
   summary?: string;
   folderId?: string;
   fileSize?: number;
+  uploadId?: string;
 }
 
 export interface IActivity {

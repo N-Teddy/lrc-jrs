@@ -4,6 +4,7 @@ import {
   isMemberAttendanceHistoryResponse,
 } from '@jrs/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { AxiosProgressEvent } from 'axios';
 import { useHttp } from '../context/http.context';
 import { queryKeys } from '../query/query-keys';
 
@@ -137,15 +138,30 @@ export function useUploadActivityReportMutation() {
     mutationFn: ({
       activityId,
       formData,
+      uploadId,
+      signal,
+      onUploadProgress,
     }: {
       activityId: string;
       formData: FormData;
-    }) =>
-      http.post<IActivity>(`/activities/${activityId}/report`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
+      uploadId: string;
+      signal: AbortSignal;
+      onUploadProgress: (event: AxiosProgressEvent) => void;
+    }) => {
+      formData.set('uploadId', uploadId);
+      return http.post<IActivity>(
+        `/activities/${activityId}/report`,
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+          timeout: 5 * 60 * 1000,
+          signal,
+          onUploadProgress,
         },
-      }),
+      );
+    },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.activities.detail(variables.activityId),

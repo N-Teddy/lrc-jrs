@@ -241,6 +241,8 @@ export class HttpService {
         return response.data;
       },
       async (error) => {
+        if (axios.isCancel(error)) return Promise.reject(error);
+
         const status = error.response?.status;
         const errBody = error.response?.data as ApiErrorResponse | undefined;
 

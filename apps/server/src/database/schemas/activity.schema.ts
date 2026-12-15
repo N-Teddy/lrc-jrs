@@ -74,6 +74,9 @@ class ActivityReport {
 
   @Prop({ type: Number })
   fileSize?: number;
+
+  @Prop({ type: String })
+  uploadId?: string;
 }
 
 const ActivityReportSchema = SchemaFactory.createForClass(ActivityReport);
