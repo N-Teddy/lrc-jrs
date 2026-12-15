@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import type { Connection } from 'mongoose';
 import { AccountStatus } from '../../shared/enums';
 
@@ -53,6 +54,8 @@ const OBSOLETE_INDEXES: Record<string, string[]> = {
   activities: ['isDeleted_1_endDate_1_report.fileId_1'],
   attendances: ['isLocked_1'],
 };
+
+const INDEX_NOT_FOUND = 27;
 
 /**
  * Moves data out of the duplicated fields that the schemas no longer have,
@@ -126,7 +129,11 @@ export async function normalizeSchema(
     const collection = connection.collection(name);
     for (const index of await collection.indexes()) {
       if (index.name && obsolete.includes(index.name)) {
-        await collection.dropIndex(index.name);
+        await collection.dropIndex(index.name).catch((error: unknown) => {
+          // Another server starting at the same time already dropped it.
+          if ((error as { code?: number }).code !== INDEX_NOT_FOUND)
+            throw error;
+        });
       }
     }
   }
@@ -134,20 +141,17 @@ export async function normalizeSchema(
 }
 
 /**
- * Refuses to start on data that still has the old fields. Without this check
- * an account revoked only through the old flag would be let back in.
+ * Runs on every start, before the server accepts requests; it changes nothing
+ * once the data is clean. If it fails the server must not start: an account
+ * revoked only through the old flag would be let back in.
  */
-export async function assertSchemaNormalized(
+export async function normalizeSchemaOnStartup(
   connection: Connection,
 ): Promise<void> {
-  const [user, activity] = await Promise.all([
-    connection.collection('users').findOne(LEGACY_USERS),
-    connection.collection('activities').findOne(LEGACY_ACTIVITIES),
-  ]);
-  if (user || activity) {
-    throw new Error(
-      'The database still uses the old schema. Back it up, then run ' +
-        '"pnpm --filter @jrs/server db:normalize --apply" before starting the server.',
+  const summary = await normalizeSchema(connection, { apply: true });
+  if (Object.values(summary).some((count) => count > 0)) {
+    new Logger('NormalizeSchema').log(
+      `Moved old data to the current schema: ${JSON.stringify(summary)}`,
     );
   }
 }

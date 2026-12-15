@@ -10,7 +10,7 @@ import { AppConfigService } from './core/config/config.service';
 import { setupSwagger } from './core/config/swagger.config';
 import { securityHeadersMiddleware } from './core/middleware/security-headers.middleware';
 import { SentryService } from './core/sentry/sentry.service';
-import { assertSchemaNormalized } from './database/migrations/normalize-schema';
+import { normalizeSchemaOnStartup } from './database/migrations/normalize-schema';
 
 async function bootstrap() {
   // Initialize Sentry error tracking as early as possible
@@ -19,7 +19,7 @@ async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  await assertSchemaNormalized(app.get<Connection>(getConnectionToken()));
+  await normalizeSchemaOnStartup(app.get<Connection>(getConnectionToken()));
 
   // Disable X-Powered-By header and backend fingerprinting
   app.disable('x-powered-by');
