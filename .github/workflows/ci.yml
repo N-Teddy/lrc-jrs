@@ -58,4 +58,4 @@ jobs:
           E2E_SEED_PASSWORD: ci-e2e-only-password
 
       - name: Audit production dependencies
-        run: pnpm audit --prod
+        run: pnpm audit:server
