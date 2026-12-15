@@ -67,7 +67,7 @@
   --color-error: #ba1a1a;
   --color-error-container: #ffdad6;
   --color-on-error-container: #93000a;
-  --color-outline: #8a726a;
+  --color-outline: #6f5952;
   --color-outline-variant: #ddc0b7;
 
   /* Warm peach accent family (AP/PC badges, highlights) */
@@ -92,6 +92,16 @@
   /* Third-party brand colors used in UI */
   --color-whatsapp: #25d366;
   --color-whatsapp-dark: #128c7e;
+}
+
+@layer utilities {
+  :is(
+    [class~="text-[9px]"],
+    [class~="text-[10px]"],
+    [class~="text-[11px]"]
+  )[class*="text-outline"] {
+    font-size: 12px;
+  }
 }
 
 :root {
