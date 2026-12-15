@@ -95,8 +95,22 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
         transports: ['websocket', 'polling'],
         reconnection: true,
         reconnectionDelay: 2000,
-        reconnectionAttempts: 10,
+        reconnectionDelayMax: 5000,
       });
+
+      const reconnectWhenAvailable = () => {
+        if (navigator.onLine && !socket.connected) {
+          socket.connect();
+        }
+      };
+      const reconnectWhenVisible = () => {
+        if (document.visibilityState === 'visible') {
+          reconnectWhenAvailable();
+        }
+      };
+
+      window.addEventListener('online', reconnectWhenAvailable);
+      document.addEventListener('visibilitychange', reconnectWhenVisible);
 
       socketRef.current = socket;
 
@@ -226,6 +240,8 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
       });
 
       return () => {
+        window.removeEventListener('online', reconnectWhenAvailable);
+        document.removeEventListener('visibilitychange', reconnectWhenVisible);
         socket.off('connect');
         socket.off('disconnect');
         socket.off('notification:new');
