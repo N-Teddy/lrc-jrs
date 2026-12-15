@@ -12,11 +12,14 @@ import {
   X,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { formatDate } from '../../../shared/dates';
-import { PdfViewer } from './PdfViewer';
+
+const PdfViewer = lazy(() =>
+  import('./PdfViewer').then((module) => ({ default: module.PdfViewer })),
+);
 
 export interface IDriveFilePreview {
   fileId: string;
@@ -280,14 +283,22 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
         ) : isPdf && streamUrl && !hasError ? (
           /* 2. Universal Canvas PDF Viewer (works on Linux WebKitGTK, Windows & Mac) */
           <div className="w-full h-full">
-            <PdfViewer
-              url={streamUrl}
-              onLoaded={() => setIsLoading(false)}
-              onError={() => {
-                setIsLoading(false);
-                setHasError(true);
-              }}
-            />
+            <Suspense
+              fallback={
+                <div className="flex h-full items-center justify-center text-sm text-outline">
+                  Loading PDF preview...
+                </div>
+              }
+            >
+              <PdfViewer
+                url={streamUrl}
+                onLoaded={() => setIsLoading(false)}
+                onError={() => {
+                  setIsLoading(false);
+                  setHasError(true);
+                }}
+              />
+            </Suspense>
           </div>
         ) : (
           /* 3. Document Card with Quick Launch Actions */

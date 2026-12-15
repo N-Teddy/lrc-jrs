@@ -1,6 +1,6 @@
 import { useTranslation } from '@jrs/client-core';
 import { MotionConfig } from 'motion/react';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import appLogo from './assets/app-logo.jpg';
 import {
   AppModal,
@@ -18,12 +18,21 @@ import {
   SessionTerminatedModal,
   VerifyOtpScreen,
 } from './features/auth';
-import { DashboardLayout } from './features/dashboard';
 import { useDesktopPreferences } from './features/settings/preferences';
-import { RegionSelectorScreen } from './features/towns';
 import { UpdateModal, useAppUpdater } from './features/updater';
 import { useDesktopAppFlow } from './hooks/use-desktop-app-flow';
 import { useZoomShortcuts } from './hooks/use-zoom-shortcuts';
+
+const DashboardLayout = lazy(() =>
+  import('./features/dashboard').then((module) => ({
+    default: module.DashboardLayout,
+  })),
+);
+const RegionSelectorScreen = lazy(() =>
+  import('./features/towns').then((module) => ({
+    default: module.RegionSelectorScreen,
+  })),
+);
 
 /**
  * Application route identifiers. The desktop app uses state-driven navigation
@@ -191,7 +200,17 @@ export function AppRouter() {
       <MotionConfig
         reducedMotion={preferences.reduceMotion ? 'always' : 'user'}
       >
-        <ErrorBoundary>{renderRoute()}</ErrorBoundary>
+        <ErrorBoundary>
+          <Suspense
+            fallback={
+              <div className="flex min-h-screen items-center justify-center bg-surface text-sm text-outline">
+                {t('common:loadingPortal', 'Loading portal...')}
+              </div>
+            }
+          >
+            {renderRoute()}
+          </Suspense>
+        </ErrorBoundary>
       </MotionConfig>
 
       <SessionTerminatedModal

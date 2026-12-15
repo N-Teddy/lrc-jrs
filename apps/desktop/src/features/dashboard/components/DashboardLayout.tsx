@@ -9,7 +9,7 @@ import type { IAuthUser, NotificationResource } from '@jrs/shared';
 import { ArrowUUpLeft, Bug, Buildings } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AppCrashFallback } from '../../../components';
 import { Button } from '../../../components/Button';
 import { desktopConfig } from '../../../config';
@@ -19,18 +19,39 @@ import {
   MemberSubTab,
 } from '../../../constants/enums';
 import { APP_VERSION } from '../../../constants/version';
-import { ActivitiesFeature } from '../../activities';
 import { ChangePasswordModal } from '../../auth';
-import { DriveExplorerFeature } from '../../drive';
-import { MembersFeature } from '../../members';
-import { NotificationsFeature } from '../../notifications';
 import { SettingsModal } from '../../settings/SettingsModal';
-import { TransfersFeature } from '../../transfers';
 import { useDashboardLayout } from '../hooks/use-dashboard-layout';
 import { DashboardOverview } from './DashboardOverview';
 import { Header } from './Header';
 import { HubSwitcherPopover } from './HubSwitcherPopover';
 import { Sidebar } from './Sidebar';
+
+const ActivitiesFeature = lazy(() =>
+  import('../../activities').then((module) => ({
+    default: module.ActivitiesFeature,
+  })),
+);
+const DriveExplorerFeature = lazy(() =>
+  import('../../drive').then((module) => ({
+    default: module.DriveExplorerFeature,
+  })),
+);
+const MembersFeature = lazy(() =>
+  import('../../members').then((module) => ({
+    default: module.MembersFeature,
+  })),
+);
+const NotificationsFeature = lazy(() =>
+  import('../../notifications').then((module) => ({
+    default: module.NotificationsFeature,
+  })),
+);
+const TransfersFeature = lazy(() =>
+  import('../../transfers').then((module) => ({
+    default: module.TransfersFeature,
+  })),
+);
 
 interface DashboardLayoutProps {
   user: IAuthUser;
@@ -315,49 +336,57 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             }}
             className="w-full"
           >
-            {activeTab === 'members' ? (
-              <MembersFeature
-                key={`members-${selectedMemberId || 'all'}-${navNonce}`}
-                initialSubTab={memberSubTab}
-                initialMemberId={selectedMemberId}
-                initialMemberTab={selectedMemberTab}
-                initialIntakeSearch={intakeSearch}
-              />
-            ) : activeTab === 'activities' ? (
-              <ActivitiesFeature
-                key={`activities-${selectedActivityId || 'all'}-${navNonce}`}
-                initialSubTab={activitySubTab}
-                initialActivityId={selectedActivityId}
-                onClearInitialActivityId={() => setSelectedActivityId(null)}
-              />
-            ) : activeTab === 'access' ? (
-              <MembersFeature
-                initialSubTab={MemberSubTab.Access}
-                initialMemberId={selectedMemberId}
-              />
-            ) : activeTab === 'reports' ? (
-              <DriveExplorerFeature />
-            ) : activeTab === 'transfers' ? (
-              <TransfersFeature initialSearch={transferSearch} />
-            ) : activeTab === 'notifications' ? (
-              <NotificationsFeature
-                onNavigateToResource={handleNavigateToResource}
-              />
-            ) : (
-              <DashboardOverview
-                user={user}
-                onSelectTab={handleNavigateToSection}
-                onOpenActivity={(activityId) =>
-                  handleNavigateToResource({
-                    entityType: 'ACTIVITY',
-                    entityId: activityId,
-                  })
-                }
-                onOpenIntake={() =>
-                  handleNavigateToResource({ entityType: 'INTAKE' })
-                }
-              />
-            )}
+            <Suspense
+              fallback={
+                <div className="py-12 text-center text-sm text-outline">
+                  {t('common:loadingPortal', 'Loading portal...')}
+                </div>
+              }
+            >
+              {activeTab === 'members' ? (
+                <MembersFeature
+                  key={`members-${selectedMemberId || 'all'}-${navNonce}`}
+                  initialSubTab={memberSubTab}
+                  initialMemberId={selectedMemberId}
+                  initialMemberTab={selectedMemberTab}
+                  initialIntakeSearch={intakeSearch}
+                />
+              ) : activeTab === 'activities' ? (
+                <ActivitiesFeature
+                  key={`activities-${selectedActivityId || 'all'}-${navNonce}`}
+                  initialSubTab={activitySubTab}
+                  initialActivityId={selectedActivityId}
+                  onClearInitialActivityId={() => setSelectedActivityId(null)}
+                />
+              ) : activeTab === 'access' ? (
+                <MembersFeature
+                  initialSubTab={MemberSubTab.Access}
+                  initialMemberId={selectedMemberId}
+                />
+              ) : activeTab === 'reports' ? (
+                <DriveExplorerFeature />
+              ) : activeTab === 'transfers' ? (
+                <TransfersFeature initialSearch={transferSearch} />
+              ) : activeTab === 'notifications' ? (
+                <NotificationsFeature
+                  onNavigateToResource={handleNavigateToResource}
+                />
+              ) : (
+                <DashboardOverview
+                  user={user}
+                  onSelectTab={handleNavigateToSection}
+                  onOpenActivity={(activityId) =>
+                    handleNavigateToResource({
+                      entityType: 'ACTIVITY',
+                      entityId: activityId,
+                    })
+                  }
+                  onOpenIntake={() =>
+                    handleNavigateToResource({ entityType: 'INTAKE' })
+                  }
+                />
+              )}
+            </Suspense>
           </motion.div>
         </div>
       </main>
