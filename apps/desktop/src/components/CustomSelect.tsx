@@ -64,6 +64,23 @@ export function CustomSelect<T extends string = string>({
   } | null>(null);
 
   const selectedOption = options.find((opt) => opt.value === value);
+  const focusOption = useCallback(
+    (startIndex: number, direction: 1 | -1 = 1) => {
+      if (!options.length) return;
+      for (let offset = 0; offset < options.length; offset += 1) {
+        const index =
+          (startIndex + direction * offset + options.length) % options.length;
+        if (!options[index].disabled) {
+          popoverRef.current
+            ?.querySelectorAll<HTMLButtonElement>('[role="option"]')
+            .item(index)
+            ?.focus();
+          return;
+        }
+      }
+    },
+    [options],
+  );
 
   const updatePosition = useCallback(() => {
     if (!containerRef.current) return;
@@ -154,10 +171,40 @@ export function CustomSelect<T extends string = string>({
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const selectedIndex = options.findIndex((option) => option.value === value);
+    focusOption(Math.max(selectedIndex, 0));
+  }, [focusOption, isOpen, options, value]);
+
   const handleSelect = (option: SelectOption<T>) => {
     if (option.disabled) return;
     onChange(option.value);
     setIsOpen(false);
+  };
+
+  const handleOptionKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const currentIndex = Array.from(
+      popoverRef.current?.querySelectorAll<HTMLButtonElement>(
+        '[role="option"]',
+      ) ?? [],
+    ).indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      focusOption(
+        currentIndex + (event.key === 'ArrowDown' ? 1 : -1),
+        event.key === 'ArrowDown' ? 1 : -1,
+      );
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      focusOption(
+        event.key === 'Home' ? 0 : options.length - 1,
+        event.key === 'Home' ? 1 : -1,
+      );
+    } else if (event.key === 'Escape') {
+      setIsOpen(false);
+      containerRef.current?.querySelector('button')?.focus();
+    }
   };
 
   // Variant styling
@@ -176,7 +223,9 @@ export function CustomSelect<T extends string = string>({
     <div
       ref={popoverRef}
       role="listbox"
+      aria-label={ariaLabel || placeholder}
       tabIndex={-1}
+      onKeyDown={handleOptionKeyDown}
       style={
         !disablePortal && coords
           ? {
@@ -280,6 +329,14 @@ export function CustomSelect<T extends string = string>({
         aria-expanded={isOpen}
         aria-label={ariaLabel || selectedOption?.label || placeholder}
         onClick={() => !disabled && setIsOpen((prev) => !prev)}
+        onKeyDown={(event) => {
+          if (disabled) return;
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (!isOpen) setIsOpen(true);
+            else focusOption(0, event.key === 'ArrowDown' ? 1 : -1);
+          }
+        }}
         className={`w-full flex items-center justify-between gap-2.5 border font-semibold text-on-surface transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs ${variantStyles} ${sizeStyles} ${
           isOpen
             ? 'ring-2 ring-primary-container/20 border-primary-container'

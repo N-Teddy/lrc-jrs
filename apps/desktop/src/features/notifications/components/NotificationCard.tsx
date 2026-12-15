@@ -39,20 +39,25 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
   );
 
   return (
-    <div
-      onClick={() => onClick(item)}
-      className={`group relative cursor-pointer overflow-hidden rounded-sm border p-4 outline-none transition-all focus-visible:ring-2 focus-visible:ring-primary-container/30 ${
+    <article
+      className={`group relative overflow-hidden rounded-sm border p-4 transition-all ${
         item.read
           ? 'border-surface-container-highest bg-white hover:border-peach-border hover:shadow-xs'
           : 'border-peach-border bg-[#fffaf7] shadow-[0_4px_16px_rgba(112,68,48,0.08)] hover:border-primary-container/50 hover:bg-white hover:shadow-sm'
       }`}
     >
+      <button
+        type="button"
+        aria-label={`${title}. ${body}`}
+        onClick={() => onClick(item)}
+        className="absolute inset-0 z-0 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-primary-container/30"
+      />
       {/* Left vertical terracotta highlight indicator for unread notifications */}
       {!item.read && (
         <div className="absolute bottom-0 left-0 top-0 w-1 bg-primary-container" />
       )}
 
-      <div className="flex items-start gap-3.5">
+      <div className="pointer-events-none relative z-10 flex items-start gap-3.5">
         {/* Visual Category Badge */}
         <div
           className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border ${visuals.badgeBg} ${visuals.badgeText} ${visuals.badgeBorder}`}
@@ -131,7 +136,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
                     e.stopPropagation();
                     onMarkRead(item._id);
                   }}
-                  className="flex h-7 cursor-pointer items-center gap-1 rounded-sm border border-surface-container-highest bg-white px-2.5 text-[11px] font-semibold text-on-surface-variant transition hover:border-peach-border hover:bg-surface-container-low hover:text-on-surface"
+                  className="pointer-events-auto relative z-10 flex h-7 cursor-pointer items-center gap-1 rounded-sm border border-surface-container-highest bg-white px-2.5 text-[11px] font-semibold text-on-surface-variant transition hover:border-peach-border hover:bg-surface-container-low hover:text-on-surface"
                 >
                   <Check size={12} weight="bold" />
                   <span>{t('notifications:markRead', 'Mark read')}</span>
@@ -141,6 +146,6 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </article>
   );
 };

@@ -1,5 +1,6 @@
+// biome-ignore-all lint/a11y/useAriaPropsSupportedByRole: AppModal supports dialog roles through its role prop.
 import type React from 'react';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 export interface AppModalProps {
   isOpen: boolean;
@@ -38,33 +39,76 @@ export function AppModal({
   'aria-labelledby': ariaLabelledBy,
   'aria-label': ariaLabel,
 }: AppModalProps): React.ReactElement | null {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
-    if (!isOpen || !closeOnEscape || !onClose) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    if (!isOpen) return;
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const panel = panelRef.current;
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const firstFocusable = panel?.querySelector<HTMLElement>(focusableSelector);
+    (firstFocusable ?? panel)?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && closeOnEscape && onCloseRef.current) {
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !panel) return;
+      const focusable = Array.from(
+        panel.querySelectorAll<HTMLElement>(focusableSelector),
+      ).filter((element) => element.getClientRects().length > 0);
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        panel.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || document.activeElement === panel)
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, closeOnEscape, onClose]);
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      previousFocusRef.current?.focus();
+    };
+  }, [isOpen, closeOnEscape]);
 
   if (!isOpen) return null;
 
-  const a11yProps = role
-    ? {
-        role,
-        'aria-modal': ariaModal,
-        'aria-labelledby': ariaLabelledBy,
-        'aria-label': ariaLabel,
-      }
-    : {};
-
   return (
     <div
-      {...a11yProps}
       className={overlayClassName}
       onClick={closeOnBackdrop && onClose ? onClose : undefined}
     >
-      <div className={panelClassName} onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={panelRef}
+        tabIndex={-1}
+        role={role ?? 'dialog'}
+        aria-modal={ariaModal ?? true}
+        aria-labelledby={ariaLabelledBy}
+        aria-label={ariaLabel}
+        className={panelClassName}
+        onClick={(e) => e.stopPropagation()}
+      >
         {children}
       </div>
     </div>
