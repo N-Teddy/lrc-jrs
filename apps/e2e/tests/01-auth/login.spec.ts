@@ -122,4 +122,16 @@ test.describe('Auth — login', () => {
     });
     await expectAppError(response, { status: 400 });
   });
+
+  test('limits repeated logins for one account to six a minute', async ({
+    auth,
+  }) => {
+    const identifier = `rate-limit-${Date.now()}@nowhere.test`;
+    const statuses: number[] = [];
+    for (let attempt = 0; attempt < 7; attempt++) {
+      statuses.push((await auth.login(identifier, 'WrongPassword1!')).status);
+    }
+
+    expect(statuses).toEqual([401, 401, 401, 401, 401, 401, 429]);
+  });
 });

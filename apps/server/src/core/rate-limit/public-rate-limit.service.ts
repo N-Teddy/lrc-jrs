@@ -43,6 +43,8 @@ export class PublicRateLimitService implements OnModuleInit {
         upsert: true,
         new: true,
         lean: true,
+        // Mongoose 9 rejects pipeline updates unless this is set.
+        updatePipeline: true,
       })
       .exec();
 
