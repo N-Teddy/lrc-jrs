@@ -210,7 +210,6 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
         endDate: endIso,
         ...(isEditing
           ? {
-              status: computedStatus,
               changeReason: changeReason.trim(),
             }
           : {}),
