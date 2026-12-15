@@ -308,17 +308,13 @@ test.describe('Activities — query (GET /activities*)', () => {
     await expectSuccessResponse(await activities.stats(ap.accessToken));
   });
 
-  test('townId=all is rejected by the town canonicalizer (404)', async ({
+  test('AP can query all towns; unknown town ids are rejected', async ({
     activities,
     auth,
   }) => {
     const ap = await loginAs(auth, 'ap');
-    await expectAppError(
+    await expectSuccessResponse(
       await activities.list(ap.accessToken, { townId: 'all' }),
-      {
-        status: 404,
-        errorCode: 'ERR_TOWN_NOT_FOUND',
-      },
     );
     await expectAppError(
       await activities.list(ap.accessToken, { townId: 'national' }),

@@ -70,13 +70,10 @@ test.describe('Users — query (GET /users, /users/stats, /users/:id)', () => {
     const codes = new Set(multi.data.items.map((u: any) => u.homeTown?.code));
     expect(codes).toEqual(new Set(['DLA', 'YDE']));
 
-    // 'all'/'national' are handled in the service but the access guard
-    // canonicalizes townId first and 404s — current contract.
-    const all = await users.list(session.accessToken, { townId: 'all' });
-    await expectAppError(all, {
-      status: 404,
-      errorCode: 'ERR_TOWN_NOT_FOUND',
-    });
+    const all = await expectSuccessResponse(
+      await users.list(session.accessToken, { townId: 'all' }),
+    );
+    expect(all.data.total).toBe(TOTAL_USERS);
   });
 
   test('filters by role, status, isJr, hasAppAccess and search', async ({
