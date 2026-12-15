@@ -86,22 +86,11 @@ class TauriStoreAdapter implements IStorageAdapter {
     }
   }
 
-  /** Re-sync a localStorage hit back into the Tauri store in the background. */
-  private resyncToStore(key: string, value: string): void {
-    if (!this.store) return;
-    this.store
-      .set(key, value)
-      .then(() => this.store?.save())
-      .catch(() => {});
-  }
-
   async getItem(key: string): Promise<string | null> {
     try {
       if (this.store) {
         const val = await this.store.get<string>(key);
         if (val !== undefined && val !== null) {
-          // Keep localStorage synchronously aligned
-          writeLocal(key, val);
           return val;
         }
       }
@@ -109,13 +98,9 @@ class TauriStoreAdapter implements IStorageAdapter {
       // Graceful fallback for non-Tauri browser preview environments
     }
 
-    // Fall back to localStorage immediately if Tauri store returned null/failed
+    // Fall back to localStorage if Tauri store returned null or failed.
     const localVal = readLocal(key);
-    if (localVal !== null) {
-      // Re-sync back to Tauri lazy store in background
-      this.resyncToStore(key, localVal);
-      return localVal;
-    }
+    if (localVal !== null) return localVal;
 
     return this.memoryFallback.get(key) ?? null;
   }
