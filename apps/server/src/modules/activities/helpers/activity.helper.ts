@@ -1,6 +1,5 @@
 import {
   ACTIVITY_RULES,
-  ActivityStatus,
   AttendanceStatus,
   AttendeeType,
   DateUtil,
@@ -14,30 +13,10 @@ import { Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions';
 import { refId } from '../../../core/utils/ref-id.util';
 import { ActivityDocument } from '../../../database/schemas';
-import { deriveActivityStatus } from './activity-change.util';
+import { activityStatus } from './activity-status.util';
 
 @Injectable()
 export class ActivityHelper {
-  /**
-   * Auto-determine activity status based on date/time schedule
-   */
-  determineStatus(startDate: Date, endDate: Date): ActivityStatus {
-    return deriveActivityStatus(startDate, endDate);
-  }
-
-  /**
-   * Effective status: CANCELLED wins, otherwise derive from dates
-   */
-  effectiveStatus(activity: {
-    status: ActivityStatus;
-    startDate: Date;
-    endDate: Date;
-  }): ActivityStatus {
-    return activity.status === ActivityStatus.CANCELLED
-      ? ActivityStatus.CANCELLED
-      : this.determineStatus(activity.startDate, activity.endDate);
-  }
-
   /**
    * Extract an ID string from a possibly-populated town reference
    */
@@ -241,10 +220,7 @@ export class ActivityHelper {
         : undefined,
       includedTownIds,
       includedTowns: includedTowns.length > 0 ? includedTowns : undefined,
-      status:
-        doc.status === ActivityStatus.CANCELLED
-          ? ActivityStatus.CANCELLED
-          : this.determineStatus(doc.startDate, doc.endDate),
+      status: activityStatus(doc),
       changeHistory,
       attendanceCount: attendanceCounts || { members: 0, guests: 0, total: 0 },
       isAttendanceLocked: Boolean(doc.isAttendanceLocked),

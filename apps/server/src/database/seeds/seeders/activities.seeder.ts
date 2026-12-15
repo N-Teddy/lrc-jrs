@@ -1,9 +1,4 @@
-import {
-  ActivityStatus,
-  AttendanceStatus,
-  AttendeeType,
-  UserRole,
-} from '@jrs/shared';
+import { AttendanceStatus, AttendeeType, UserRole } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
@@ -95,7 +90,6 @@ export class ActivitiesSeeder {
         townId,
         hostTownId,
         notes: item.notes,
-        status: item.status,
         createdBy: creatorId,
         isDeleted: false,
       };
@@ -119,8 +113,8 @@ export class ActivitiesSeeder {
       else if (year === 2025) count2025++;
       else if (year === 2026) count2026++;
 
-      // Seed attendance for COMPLETED activities
-      if (item.status === ActivityStatus.COMPLETED) {
+      // Seed attendance for activities that have ended
+      if (item.endDate < new Date()) {
         const townMembers = membersByTown.get(townId.toString()) || allMembers;
         const attendees: any[] = [];
 

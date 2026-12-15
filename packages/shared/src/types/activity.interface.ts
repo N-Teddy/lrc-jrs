@@ -132,7 +132,8 @@ export interface IActivityStats {
   totalActivities: number;
   upcomingCount: number;
   completedCount: number;
-  avgAttendanceRate: number;
+  /** People present per completed activity, not a percentage. */
+  averageAttendees: number;
   totalGuestsReached: number;
   typeBreakdown: Record<ActivityType, number>;
 }

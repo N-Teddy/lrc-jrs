@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import {
-  ActivityStatus,
   AttendanceStatus,
   AttendeeType,
   ErrorCode,
@@ -79,7 +78,7 @@ export class AttendanceService {
     if (activity.isAttendanceLocked) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
     }
-    if (activity.status === ActivityStatus.CANCELLED) {
+    if (activity.isCancelled) {
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
     }
 
@@ -186,7 +185,7 @@ export class AttendanceService {
         {
           _id: activity._id,
           isAttendanceLocked: { $ne: true },
-          status: { $ne: ActivityStatus.CANCELLED },
+          isCancelled: false,
           $and: [
             { $or: versionMatches },
             {
@@ -240,14 +239,6 @@ export class AttendanceService {
       }
 
       await attendanceDoc.save();
-
-      if (activity.status === ActivityStatus.SCHEDULED) {
-        await this.activityModel.updateOne(
-          { _id: activity._id, attendanceMutationId: mutationId },
-          { $set: { status: ActivityStatus.IN_PROGRESS } },
-        );
-        activity.status = ActivityStatus.IN_PROGRESS;
-      }
 
       this.eventEmitter.emit(AppEvent.ATTENDANCE_RECORDED, {
         activityId,
@@ -469,11 +460,7 @@ export class AttendanceService {
       throw new BadRequestAppException(ErrorCode.ATTENDANCE_ALREADY_LOCKED);
     }
 
-    const effectiveStatus = this.activityHelper.effectiveStatus(activity);
-    if (
-      effectiveStatus === ActivityStatus.CANCELLED ||
-      effectiveStatus === ActivityStatus.SCHEDULED
-    ) {
+    if (activity.isCancelled || activity.startDate > new Date()) {
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
     }
 
@@ -486,7 +473,7 @@ export class AttendanceService {
           _id: activity._id,
           isDeleted: false,
           isAttendanceLocked: { $ne: true },
-          status: { $ne: ActivityStatus.CANCELLED },
+          isCancelled: false,
           startDate: { $lte: now },
           $or: [
             { attendanceMutationId: { $exists: false } },

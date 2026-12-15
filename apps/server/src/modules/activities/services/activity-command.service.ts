@@ -34,9 +34,9 @@ import { ActivityHelper } from '../helpers/activity.helper';
 import {
   ActivityChangeTracker,
   classifyActivityChangeType,
-  resolveStatusAfterUpdate,
   resolveUpdateOutcome,
 } from '../helpers/activity-change.util';
+import { activityStatus } from '../helpers/activity-status.util';
 import { ActivityQueryService } from './activity-query.service';
 
 /** Day/month/year in Cameroon time, whatever timezone the server runs in. */
@@ -97,8 +97,6 @@ export class ActivityCommandService {
     const hostTownId = hostTown._id as Types.ObjectId;
     assertTownAccess(currentUser, hostTownId.toString(), 'write');
 
-    const status = this.activityHelper.determineStatus(startDate, endDate);
-
     const includedTownIds = await this.resolveIncludedTownIds(
       dto.includedTownIds,
       hostTownId,
@@ -121,7 +119,6 @@ export class ActivityCommandService {
       notes: dto.notes?.trim(),
       hostTownId,
       includedTownIds,
-      status,
       changeHistory: [],
       createdBy: new Types.ObjectId(currentUser.id),
       isDeleted: false,
@@ -157,14 +154,12 @@ export class ActivityCommandService {
     });
     assertTownAccess(currentUser, activity.hostTownId.toString(), 'write');
 
-    if (
-      this.activityHelper.effectiveStatus(activity) === ActivityStatus.COMPLETED
-    ) {
+    const previousStatus = activityStatus(activity);
+    if (previousStatus === ActivityStatus.COMPLETED) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
     }
 
     const diff = new ActivityChangeTracker();
-    const previousStatus = activity.status;
 
     diff.date(
       'startDate',
@@ -209,12 +204,16 @@ export class ActivityCommandService {
       );
     }
 
-    // Status: CANCELLED is manual, everything else derives from dates.
-    // A cancelled activity only reopens when a status is explicitly sent.
-    const nextStatus = resolveStatusAfterUpdate(activity, dto.status);
-    diff.literal('status', 'status', activity.status, nextStatus, (value) => {
-      activity.status = value;
-    });
+    // Sending CANCELLED cancels; sending any other status reopens a cancelled
+    // activity. Nothing else is stored, the rest follows from the dates.
+    const wasCancelled = activity.isCancelled;
+    if (dto.status !== undefined) {
+      activity.isCancelled = dto.status === ActivityStatus.CANCELLED;
+    }
+    const nextStatus = activityStatus(activity);
+    if (activity.isCancelled !== wasCancelled) {
+      diff.mark('status', 'status', previousStatus, nextStatus);
+    }
 
     diff.text(
       'title',
@@ -285,7 +284,7 @@ export class ActivityCommandService {
     }
 
     if (!diff.hasChanges) {
-      const outcome = resolveUpdateOutcome(activity.status, previousStatus);
+      const outcome = resolveUpdateOutcome(nextStatus, previousStatus);
       return operationResult(
         await this.activityQuery.findById(id),
         outcome.successCode,
@@ -297,7 +296,7 @@ export class ActivityCommandService {
       const changeType = classifyActivityChangeType(
         diff.categories,
         previousStatus,
-        activity.status,
+        nextStatus,
       );
 
       activity.changeHistory.push({
@@ -315,7 +314,7 @@ export class ActivityCommandService {
 
     await activity.save();
 
-    const outcome = resolveUpdateOutcome(activity.status, previousStatus);
+    const outcome = resolveUpdateOutcome(nextStatus, previousStatus);
     const basePayload = {
       activityId: id,
       activityTitle: activity.title,
@@ -325,8 +324,8 @@ export class ActivityCommandService {
     };
 
     if (outcome.event === AppEvent.ACTIVITY_UPDATED) {
-      const changedFields = (['date', 'location', 'status'] as const).filter(
-        (category) => diff.categories.has(category),
+      const changedFields = (['date', 'location'] as const).filter((category) =>
+        diff.categories.has(category),
       );
       this.eventEmitter.emit(AppEvent.ACTIVITY_UPDATED, {
         ...basePayload,
@@ -421,7 +420,7 @@ export class ActivityCommandService {
     const overlap = await this.activityModel
       .exists({
         isDeleted: false,
-        status: { $ne: ActivityStatus.CANCELLED },
+        isCancelled: false,
         startDate: { $lt: endDate },
         endDate: { $gt: startDate },
         ...(excludeId ? { _id: { $ne: excludeId } } : {}),

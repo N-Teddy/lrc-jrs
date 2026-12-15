@@ -9,52 +9,14 @@ export type ActivityChangeCategory =
   | 'participants'
   | 'details';
 
-/**
- * Derives activity status purely from its schedule window.
- */
-export function deriveActivityStatus(
-  startDate: Date,
-  endDate: Date,
-): ActivityStatus {
-  const now = new Date();
-  if (now < startDate) {
-    return ActivityStatus.SCHEDULED;
-  }
-  if (now >= startDate && now <= endDate) {
-    return ActivityStatus.IN_PROGRESS;
-  }
-  return ActivityStatus.COMPLETED;
-}
-
-/**
- * Computes the status an activity should have after an update.
- * CANCELLED is the only manually-set status; everything else derives from dates.
- * A cancelled activity only reopens when the client explicitly sends a status.
- */
-export function resolveStatusAfterUpdate(
-  activity: { status: ActivityStatus; startDate: Date; endDate: Date },
-  requestedStatus?: ActivityStatus,
-): ActivityStatus {
-  if (requestedStatus === ActivityStatus.CANCELLED) {
-    return ActivityStatus.CANCELLED;
-  }
-  if (activity.status === ActivityStatus.CANCELLED) {
-    return requestedStatus
-      ? deriveActivityStatus(activity.startDate, activity.endDate)
-      : ActivityStatus.CANCELLED;
-  }
-  return deriveActivityStatus(activity.startDate, activity.endDate);
-}
-
 interface ChangeTypeRule {
   type: string;
   requires: ActivityChangeCategory;
   excludes: readonly ActivityChangeCategory[];
 }
 
-// Priority-ordered classification rules. Note: 'status' and 'location' are
-// intentionally not excluded from earlier rules — preserves legacy semantics
-// where e.g. date+status still classifies as RESCHEDULED.
+// Priority-ordered classification rules. 'status' is not listed: it only
+// changes when an activity is cancelled or reopened, which is decided first.
 const CHANGE_TYPE_RULES: readonly ChangeTypeRule[] = [
   {
     type: 'RESCHEDULED',
@@ -81,7 +43,6 @@ const CHANGE_TYPE_RULES: readonly ChangeTypeRule[] = [
     requires: 'details',
     excludes: ['date', 'location', 'type', 'participants'],
   },
-  { type: 'STATUS_CHANGED', requires: 'status', excludes: [] },
 ];
 
 /**
@@ -118,7 +79,11 @@ export function resolveUpdateOutcome(
 } {
   if (nextStatus === ActivityStatus.CANCELLED) {
     return {
-      event: AppEvent.ACTIVITY_CANCELLED,
+      // Editing an activity that was already cancelled is not a new cancellation.
+      event:
+        previousStatus === ActivityStatus.CANCELLED
+          ? AppEvent.ACTIVITY_UPDATED
+          : AppEvent.ACTIVITY_CANCELLED,
       successCode: SuccessCode.ACTIVITY_CANCELLED,
     };
   }
@@ -158,7 +123,8 @@ export class ActivityChangeTracker {
     return this.changedCategories.size > 0;
   }
 
-  private mark(
+  /** Records a change the caller has already applied. */
+  mark(
     field: string,
     category: ActivityChangeCategory,
     previous: unknown,

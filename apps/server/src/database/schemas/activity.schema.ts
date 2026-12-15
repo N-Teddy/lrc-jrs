@@ -1,4 +1,4 @@
-import { ActivityStatus, ActivityType } from '@jrs/shared';
+import { ActivityType } from '@jrs/shared';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { type Document, Schema as MongooseSchema, Types } from 'mongoose';
 import { BaseDocument, baseSchemaOptions } from '../base.schema';
@@ -129,14 +129,9 @@ export class Activity extends BaseDocument {
   })
   includedTownIds: Types.ObjectId[];
 
-  @Prop({
-    type: String,
-    required: true,
-    enum: Object.values(ActivityStatus),
-    default: ActivityStatus.SCHEDULED,
-    index: true,
-  })
-  status: ActivityStatus;
+  /** The only stored state; see `activityStatus` for the rest. */
+  @Prop({ type: Boolean, default: false })
+  isCancelled: boolean;
 
   @Prop({ type: [ActivityChangeLogSchema], default: [] })
   changeHistory: ActivityChangeLog[];
@@ -158,6 +153,7 @@ export class Activity extends BaseDocument {
 
   @Prop({ type: String, trim: true })
   attendanceLockReason?: string;
+
   @Prop({ type: String, select: false })
   attendanceMutationId?: string;
 
@@ -183,6 +179,6 @@ export const ActivitySchema = SchemaFactory.createForClass(Activity);
 ActivitySchema.index({ hostTownId: 1, startDate: 1, isDeleted: 1 });
 ActivitySchema.index({ townId: 1, startDate: 1, isDeleted: 1 });
 ActivitySchema.index({ includedTownIds: 1, startDate: 1, isDeleted: 1 });
-ActivitySchema.index({ isDeleted: 1, status: 1, startDate: 1 });
+ActivitySchema.index({ isDeleted: 1, isCancelled: 1, startDate: 1 });
 ActivitySchema.index({ isDeleted: 1, endDate: 1, 'reports.fileId': 1 });
 ActivitySchema.index({ isDeleted: 1, deletedAt: 1 });

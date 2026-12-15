@@ -1,4 +1,4 @@
-import { ActivityStatus, ActivityType } from '@jrs/shared';
+import { ActivityType } from '@jrs/shared';
 
 export interface SeedActivityData {
   title: string;
@@ -8,7 +8,6 @@ export interface SeedActivityData {
   townCode: string;
   hostTownCode: string;
   notes?: string;
-  status: ActivityStatus;
 }
 
 const VENUES: Record<string, string[]> = {
@@ -150,26 +149,6 @@ function generateYearActivities(
         Date.UTC(year, month, day, endHour, endMinutes, 0),
       );
 
-      // Determine activity status based on date relative to current time (Oct 2026)
-      let status: ActivityStatus;
-      if (year < 2026) {
-        status = ActivityStatus.COMPLETED;
-      } else if (year === 2026) {
-        if (month < 9) {
-          // Jan - Sep 2026
-          status = ActivityStatus.COMPLETED;
-        } else if (month === 9) {
-          // Oct 2026 (current month)
-          status =
-            j === 0 ? ActivityStatus.IN_PROGRESS : ActivityStatus.SCHEDULED;
-        } else {
-          // Nov - Dec 2026
-          status = ActivityStatus.SCHEDULED;
-        }
-      } else {
-        status = ActivityStatus.SCHEDULED;
-      }
-
       activities.push({
         title,
         activityType: template.type,
@@ -178,7 +157,6 @@ function generateYearActivities(
         townCode,
         hostTownCode: townCode,
         notes: `Activité ${template.type} organisée par l'équipe JR de ${townName} pour ${monthName} ${year}.`,
-        status,
       });
     }
   }

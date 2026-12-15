@@ -365,7 +365,7 @@ test.describe('Activities — query (GET /activities*)', () => {
     expect(stats.totalActivities).toBeGreaterThanOrEqual(2);
     expect(stats.upcomingCount).toBeGreaterThanOrEqual(1);
     expect(stats.completedCount).toBeGreaterThanOrEqual(1);
-    expect(stats.avgAttendanceRate).toBe(0);
+    expect(stats.averageAttendees).toBe(0);
     expect(stats.totalGuestsReached).toBe(0);
     for (const type of [
       'MONTHLY_MEETING',

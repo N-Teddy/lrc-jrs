@@ -77,9 +77,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const pendingCount = pendingReviews?.length ?? 3;
   const activeYouthCount = memberStats?.activeJrCount || 148;
-  const attendanceRate = activityStats?.avgAttendanceRate
-    ? `${Math.round(activityStats.avgAttendanceRate)}%`
-    : '86%';
+  const averageAttendees = activityStats?.completedCount
+    ? activityStats.averageAttendees
+    : '—';
 
   const firstName =
     user?.fullName?.split(' ')[0] || (isFrench ? 'Teddy' : 'Teddy');
@@ -399,9 +399,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 </View>
               </View>
               <View style={styles.pulseCardBottom}>
-                <Text style={styles.pulseMetricNumber}>{attendanceRate}</Text>
+                <Text style={styles.pulseMetricNumber}>{averageAttendees}</Text>
                 <Text style={styles.pulseMetricLabel}>
-                  {isFrench ? 'Taux Moyen de Présence' : 'Avg Attendance Rate'}
+                  {isFrench
+                    ? 'Présents par activité'
+                    : 'Attendees per activity'}
                 </Text>
               </View>
             </TouchableOpacity>

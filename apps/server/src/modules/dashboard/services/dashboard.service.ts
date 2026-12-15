@@ -30,6 +30,7 @@ import {
 } from '../../../database/schemas';
 import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
 import { APPROVED_MEMBER_FILTER } from '../../../shared/approved-member-filter';
+import { activityStatus } from '../../activities/helpers/activity-status.util';
 import { BirthdayReminderService } from '../../users/services/birthday-reminder.service';
 import { DashboardTransferService } from './dashboard-transfer.service';
 
@@ -168,7 +169,7 @@ export class DashboardService {
         .find({
           isDeleted: false,
           startDate: { $gte: now },
-          status: { $ne: ActivityStatus.CANCELLED },
+          isCancelled: false,
           ...(townScopeOr ?? {}),
         })
         .populate('hostTownId', 'name code')
@@ -181,7 +182,7 @@ export class DashboardService {
           isDeleted: false,
           startDate: { $gte: startDate, $lt: endDate },
           endDate: { $lt: now },
-          status: { $ne: ActivityStatus.CANCELLED },
+          isCancelled: false,
           ...(townScopeOr ?? {}),
         })
         .populate('hostTownId', 'name code')
@@ -199,7 +200,7 @@ export class DashboardService {
         .countDocuments({
           isDeleted: false,
           endDate: { $lt: now },
-          status: { $ne: ActivityStatus.CANCELLED },
+          isCancelled: false,
           isAttendanceLocked: { $ne: true },
           ...(!scope.allTowns ? { hostTownId: { $in: scopedIds } } : {}),
         })
@@ -209,7 +210,7 @@ export class DashboardService {
         .countDocuments({
           isDeleted: false,
           endDate: { $lt: now },
-          status: { $ne: ActivityStatus.CANCELLED },
+          isCancelled: false,
           reports: { $size: 0 },
           ...(!scope.allTowns ? { hostTownId: { $in: scopedIds } } : {}),
         })
@@ -288,7 +289,7 @@ export class DashboardService {
           activityType: act.activityType,
           startDate: act.startDate.toISOString(),
           endDate: act.endDate.toISOString(),
-          status: act.status,
+          status: activityStatus(act, now),
           turnoutRate,
           totalPresent,
           hasReport,
@@ -339,13 +340,9 @@ export class DashboardService {
       if (typeCounts[act.activityType] !== undefined) {
         typeCounts[act.activityType]++;
       }
-      if (act.status === ActivityStatus.CANCELLED) continue;
-
-      if (act.startDate > now) {
-        upcomingActivitiesCount++;
-      } else {
-        completedActivitiesCount++;
-      }
+      const status = activityStatus(act, now);
+      if (status === ActivityStatus.SCHEDULED) upcomingActivitiesCount++;
+      else if (status === ActivityStatus.COMPLETED) completedActivitiesCount++;
     }
 
     const totalPeriodActivities = periodActivities.length;

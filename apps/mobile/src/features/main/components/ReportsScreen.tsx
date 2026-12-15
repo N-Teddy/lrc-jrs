@@ -39,9 +39,9 @@ export const ReportsScreen: React.FC<ReportsScreenProps> = ({
   const totalMembers = memberStats?.totalMembers || 154;
   const activeJrCount = memberStats?.activeJrCount || 148;
   const activePcCount = memberStats?.activePcCount || 3;
-  const avgAttendance = activityStats?.avgAttendanceRate
-    ? `${Math.round(activityStats.avgAttendanceRate)}%`
-    : '86%';
+  const averageAttendees = activityStats?.completedCount
+    ? activityStats.averageAttendees
+    : '—';
   const completedActivities = activityStats?.completedCount || 24;
 
   const handleExport = (reportName: string) => {
@@ -101,9 +101,9 @@ export const ReportsScreen: React.FC<ReportsScreenProps> = ({
               <Text style={styles.kpiTrendText}>+4%</Text>
             </View>
           </View>
-          <Text style={styles.kpiValue}>{avgAttendance}</Text>
+          <Text style={styles.kpiValue}>{averageAttendees}</Text>
           <Text style={styles.kpiLabel}>
-            {isFrench ? 'Taux de Présence' : 'Avg Attendance'}
+            {isFrench ? 'Présents par activité' : 'Attendees per activity'}
           </Text>
         </View>
 

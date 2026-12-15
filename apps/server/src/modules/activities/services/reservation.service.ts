@@ -1,6 +1,5 @@
 import { randomBytes } from 'node:crypto';
 import {
-  ActivityStatus,
   ActivityType,
   ErrorCode,
   type IAttendanceMemberSummary,
@@ -112,7 +111,7 @@ export class ReservationService {
     const eligible = await this.getSettings();
     if (
       !eligible.activityTypes.includes(activity.activityType) ||
-      activity.status === ActivityStatus.CANCELLED ||
+      activity.isCancelled ||
       activity.endDate <= new Date()
     )
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
@@ -298,9 +297,7 @@ export class ReservationService {
     );
     await activity.populate('townId', 'name');
     const expired =
-      !link.isActive ||
-      activity.endDate <= new Date() ||
-      activity.status === ActivityStatus.CANCELLED;
+      !link.isActive || activity.endDate <= new Date() || activity.isCancelled;
     return {
       token,
       title: activity.title,
@@ -483,10 +480,7 @@ export class ReservationService {
         filter: { isDeleted: false },
       },
     );
-    if (
-      activity.endDate <= new Date() ||
-      activity.status === ActivityStatus.CANCELLED
-    )
+    if (activity.endDate <= new Date() || activity.isCancelled)
       throw new BadRequestAppException(ErrorCode.RESERVATION_ACTIVITY_ENDED);
     return { link, activity };
   }

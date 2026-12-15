@@ -25,6 +25,7 @@ import type {
   ReportUploadedEvent,
 } from '../../notifications/events/report.events';
 import { ActivityHelper } from '../helpers/activity.helper';
+import { activityStatus } from '../helpers/activity-status.util';
 import { ActivityQueryService } from './activity-query.service';
 
 @Injectable()
@@ -62,14 +63,7 @@ export class ActivityReportService {
       },
     );
 
-    // Strict timing & status check: Must be past activity date and COMPLETED
-    const now = new Date();
-    const isPastActivity = now >= activity.endDate;
-    const isCompleted =
-      this.activityHelper.effectiveStatus(activity) ===
-      ActivityStatus.COMPLETED;
-
-    if (!isCompleted || !isPastActivity) {
+    if (activityStatus(activity) !== ActivityStatus.COMPLETED) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_NOT_COMPLETED);
     }
 

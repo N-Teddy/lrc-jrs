@@ -1,5 +1,4 @@
 import {
-  ActivityStatus,
   ActivityType,
   AttendanceStatus,
   AttendeeType,
@@ -31,6 +30,7 @@ import {
 import { VerificationService } from '../../../shared/verification.service';
 import type { ActivityQueryDto } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
+import { activityStatusFilter } from '../helpers/activity-status.util';
 
 @Injectable()
 export class ActivityQueryService {
@@ -77,26 +77,7 @@ export class ActivityQueryService {
     }
 
     if (query.status) {
-      const now = new Date();
-      if (query.status === ActivityStatus.CANCELLED) {
-        andConditions.push({ status: ActivityStatus.CANCELLED });
-      } else if (query.status === ActivityStatus.SCHEDULED) {
-        andConditions.push({
-          status: { $ne: ActivityStatus.CANCELLED },
-          startDate: { $gt: now },
-        });
-      } else if (query.status === ActivityStatus.IN_PROGRESS) {
-        andConditions.push({
-          status: { $ne: ActivityStatus.CANCELLED },
-          startDate: { $lte: now },
-          endDate: { $gte: now },
-        });
-      } else if (query.status === ActivityStatus.COMPLETED) {
-        andConditions.push({
-          status: { $ne: ActivityStatus.CANCELLED },
-          endDate: { $lt: now },
-        });
-      }
+      andConditions.push(activityStatusFilter(query.status));
     }
 
     const searchCondition = QueryFilterUtil.search(query.search, [
@@ -197,7 +178,7 @@ export class ActivityQueryService {
                 $cond: [
                   {
                     $and: [
-                      { $ne: ['$status', ActivityStatus.CANCELLED] },
+                      { $ne: ['$isCancelled', true] },
                       { $gt: ['$startDate', now] },
                     ],
                   },
@@ -211,7 +192,7 @@ export class ActivityQueryService {
                 $cond: [
                   {
                     $and: [
-                      { $ne: ['$status', ActivityStatus.CANCELLED] },
+                      { $ne: ['$isCancelled', true] },
                       { $lt: ['$endDate', now] },
                     ],
                   },
@@ -259,14 +240,14 @@ export class ActivityQueryService {
     const totalAttendance = attendanceStats?.total ?? 0;
     const totalGuestsReached = attendanceStats?.guests ?? 0;
 
-    const avgAttendanceRate =
+    const averageAttendees =
       completedCount > 0 ? Math.round(totalAttendance / completedCount) : 0;
 
     return {
       totalActivities,
       upcomingCount,
       completedCount,
-      avgAttendanceRate,
+      averageAttendees,
       totalGuestsReached,
       typeBreakdown,
     };
@@ -417,6 +398,7 @@ export class ActivityQueryService {
           .countDocuments({
             townId: new Types.ObjectId(memberHomeTownId),
             isDeleted: false,
+            isCancelled: false,
             startDate: { $lte: new Date() },
           })
           .exec()

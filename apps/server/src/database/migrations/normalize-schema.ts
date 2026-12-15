@@ -1,3 +1,4 @@
+import { ActivityStatus } from '@jrs/shared';
 import { Logger } from '@nestjs/common';
 import type { Connection } from 'mongoose';
 import { AccountStatus } from '../../shared/enums';
@@ -14,6 +15,9 @@ export interface NormalizeSchemaSummary {
   usersCleaned: number;
   townsCleaned: number;
   activitiesCleaned: number;
+  /** Stored status replaced by `isCancelled`; the rest follows from dates. */
+  activityStatusesMoved: number;
+  reservationLinksCleaned: number;
   attendancesCleaned: number;
   /** References stored as text, which lookups by ObjectId never match. */
   textReferencesFixed: number;
@@ -45,6 +49,10 @@ const LEGACY_USERS = {
 };
 const LEGACY_TOWNS = { activePcCount: { $exists: true } };
 const LEGACY_ACTIVITIES = { report: { $exists: true } };
+const STORED_STATUS = {
+  $or: [{ status: { $exists: true } }, { isCancelled: { $exists: false } }],
+};
+const LEGACY_RESERVATION_LINKS = { expiresAt: { $exists: true } };
 const LEGACY_ATTENDANCES = {
   $or: ['isLocked', 'lockedAt', 'lockedBy', 'lockReason'].map((field) => ({
     [field]: { $exists: true },
@@ -53,7 +61,12 @@ const LEGACY_ATTENDANCES = {
 
 const OBSOLETE_INDEXES: Record<string, string[]> = {
   users: ['isActivePC_1', 'homeTownId_1_isActivePC_1'],
-  activities: ['isDeleted_1_endDate_1_report.fileId_1'],
+  activities: [
+    'isDeleted_1_endDate_1_report.fileId_1',
+    'status_1',
+    'isDeleted_1_status_1_startDate_1',
+  ],
+  activityreservationlinks: ['expiresAt_1'],
   attendances: ['isLocked_1'],
 };
 
@@ -80,6 +93,7 @@ export async function normalizeSchema(
   const towns = connection.collection('towns');
   const activities = connection.collection('activities');
   const attendances = connection.collection('attendances');
+  const reservationLinks = connection.collection('activityreservationlinks');
   const references = Object.entries(REFERENCE_FIELDS).flatMap(
     ([name, fields]) =>
       fields.map((field) => ({
@@ -105,6 +119,10 @@ export async function normalizeSchema(
     usersCleaned: await users.countDocuments(LEGACY_USERS),
     townsCleaned: await towns.countDocuments(LEGACY_TOWNS),
     activitiesCleaned: await activities.countDocuments(LEGACY_ACTIVITIES),
+    activityStatusesMoved: await activities.countDocuments(STORED_STATUS),
+    reservationLinksCleaned: await reservationLinks.countDocuments(
+      LEGACY_RESERVATION_LINKS,
+    ),
     attendancesCleaned: await attendances.countDocuments(LEGACY_ATTENDANCES),
     textReferencesFixed,
   };
@@ -142,6 +160,23 @@ export async function normalizeSchema(
     },
   ]);
   await activities.updateMany(LEGACY_ACTIVITIES, { $unset: { report: '' } });
+  // One pipeline update per activity, so the old value is never lost halfway.
+  await activities.updateMany(STORED_STATUS, [
+    {
+      $set: {
+        isCancelled: {
+          $or: [
+            { $eq: ['$isCancelled', true] },
+            { $eq: ['$status', ActivityStatus.CANCELLED] },
+          ],
+        },
+      },
+    },
+    { $unset: 'status' },
+  ]);
+  await reservationLinks.updateMany(LEGACY_RESERVATION_LINKS, {
+    $unset: { expiresAt: '' },
+  });
 
   await attendances.updateMany(LEGACY_ATTENDANCES, {
     $unset: { isLocked: '', lockedAt: '', lockedBy: '', lockReason: '' },
