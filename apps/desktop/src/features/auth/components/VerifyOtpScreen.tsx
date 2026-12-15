@@ -308,15 +308,6 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
                 <ArrowsClockwise size={14} weight="bold" />
                 <span>{t('auth:verifyOtp.resendCode')}</span>
               </Button>
-              <span className="text-outline">•</span>
-              <Button
-                variant="custom"
-                type="button"
-                onClick={handleResendCode}
-                className="text-on-surface-variant hover:text-on-surface hover:underline cursor-pointer"
-              >
-                {t('auth:verifyOtp.tryAlternate')}
-              </Button>
             </div>
           </div>
         </div>
