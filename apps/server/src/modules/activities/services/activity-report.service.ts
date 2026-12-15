@@ -27,6 +27,7 @@ import type {
 import { ActivityHelper } from '../helpers/activity.helper';
 import { activityStatus } from '../helpers/activity-status.util';
 import { ActivityQueryService } from './activity-query.service';
+import { DriveFolderOwnershipService } from './drive-folder-ownership.service';
 
 @Injectable()
 export class ActivityReportService {
@@ -39,6 +40,7 @@ export class ActivityReportService {
     private readonly verify: VerificationService,
     private readonly activityHelper: ActivityHelper,
     private readonly activityQuery: ActivityQueryService,
+    private readonly folderOwnership: DriveFolderOwnershipService,
   ) {}
 
   /**
@@ -90,6 +92,9 @@ export class ActivityReportService {
       throw new BadRequestAppException(ErrorCode.DRIVE_NOT_CONFIGURED);
     }
 
+    const targetFolderId = folderId?.trim() || undefined;
+    await this.folderOwnership.assertCanAddTo(currentUser, targetFolderId);
+
     if (!activity.reports) {
       activity.reports = [];
     }
@@ -103,7 +108,7 @@ export class ActivityReportService {
           filename: `Report_${sanitizedTitle}_${Date.now()}_${file.originalname}`,
           mimeType: file.mimetype,
           content: file.buffer,
-          folderId: folderId?.trim() || undefined,
+          folderId: targetFolderId,
         });
         uploadedFileIds.push(uploadResult.fileId);
         const reportItem = {
@@ -114,7 +119,7 @@ export class ActivityReportService {
           uploadedByName: currentUser.fullName,
           uploadedAt: new Date(),
           summary: summary?.trim(),
-          folderId: folderId?.trim() || undefined,
+          folderId: targetFolderId,
           fileSize: file.size,
           uploadId: uploadId || undefined,
         };

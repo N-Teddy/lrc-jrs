@@ -8,7 +8,7 @@ import {
   useTownContext,
   useTranslation,
 } from '@jrs/client-core';
-import { type IActivity, UserRole } from '@jrs/shared';
+import type { IActivity } from '@jrs/shared';
 import { Folder, FolderOpen } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import type { SelectOption } from '../../../components';
@@ -23,12 +23,15 @@ import {
   flattenFolderTree,
   type IFolderTreeNode,
 } from '../utils/drive-explorer.utils';
+import {
+  canAddToDriveFolder,
+  canManageDriveItem,
+} from '../utils/drive-permissions.utils';
 
 export function useDriveExplorerData() {
   const { t } = useTranslation(['drive', 'common']);
   const { activeTown } = useTownContext();
   const { user } = useAuth();
-  const isPrivileged = user?.role === UserRole.AP || user?.role === UserRole.PC;
 
   // Selected folder ('ALL' = entire vault, or folder ID)
   const [selectedFolderId, setSelectedFolderId] = useState<string>('ALL');
@@ -97,6 +100,7 @@ export function useDriveExplorerData() {
               activityDate: act.startDate,
               uploadedByName: rep.uploadedByName,
               summary: rep.summary,
+              townId: act.hostTownId,
             });
             existingFileIds.add(rep.fileId);
           }
@@ -117,6 +121,7 @@ export function useDriveExplorerData() {
           activityDate: act.startDate,
           uploadedByName: act.report.uploadedByName,
           summary: act.report.summary,
+          townId: act.hostTownId,
         });
         existingFileIds.add(act.report.fileId);
       }
@@ -220,10 +225,11 @@ export function useDriveExplorerData() {
         selectedLabel: isRoot ? 'JRS (Root)' : node.path || node.name,
         description: isRoot ? 'Top-level root directory' : undefined,
         level: node.level,
+        disabled: !canAddToDriveFolder(user, node),
         icon: isRoot ? FolderOpen : Folder,
       };
     });
-  }, [treeRoots, folders]);
+  }, [treeRoots, folders, user]);
 
   // Options for Upload Files Modal (Destination Folder in tree hierarchy order)
   const uploadFolderOptions: SelectOption[] = useMemo(() => {
@@ -245,10 +251,17 @@ export function useDriveExplorerData() {
           : node.path || node.name,
         description: isRoot ? 'Base vault directory' : undefined,
         level: node.level,
+        disabled: !canAddToDriveFolder(user, node),
         icon: isRoot ? FolderOpen : Folder,
       };
     });
-  }, [treeRoots, folders]);
+  }, [treeRoots, folders, user]);
+
+  const canManage = (item: { townId?: string }) =>
+    canManageDriveItem(user, item);
+  const canAddTo = (folder: IDriveFolderOption | undefined) =>
+    canAddToDriveFolder(user, folder);
+  const canAddHere = canAddTo(folderDetailMap.get(selectedFolderId));
 
   // Identify the root vault folder (mock-root, root, or folders[0])
   const rootFolder = useMemo(() => {
@@ -461,7 +474,9 @@ export function useDriveExplorerData() {
   return {
     t,
     activeTown,
-    isPrivileged,
+    canManage,
+    canAddTo,
+    canAddHere,
     selectedFolderId,
     setSelectedFolderId,
     searchTerm,

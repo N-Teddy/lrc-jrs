@@ -34,18 +34,10 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
 
   async listFolders(): Promise<IDriveFolderItem[]> {
     const token = await this.auth.getAccessToken();
-    const response = await axios.get(DRIVE_FILES_URL, {
-      params: {
-        q: "trashed = false and mimeType = 'application/vnd.google-apps.folder'",
-        fields: 'files(id, name, parents)',
-        supportsAllDrives: true,
-        includeItemsFromAllDrives: true,
-        pageSize: 100,
-      },
-      ...this.request(token, 8000),
+    const files = await this.listAll(token, {
+      q: "trashed = false and mimeType = 'application/vnd.google-apps.folder'",
+      fields: 'nextPageToken, files(id, name, parents)',
     });
-    const files: Array<{ id: string; name: string; parents?: string[] }> =
-      response.data.files ?? [];
     const byId = new Map(files.map((file) => [file.id, file]));
     const rootId = this.auth.rootFolderId;
     const pathFor = (id: string, visited = new Set<string>()): string => {
@@ -142,19 +134,13 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
       const ids = await this.descendantIds(folderId);
       query += ` and (${[...ids].map((id) => `'${id}' in parents`).join(' or ')})`;
     }
-    const response = await axios.get(DRIVE_FILES_URL, {
-      params: {
-        q: query,
-        fields:
-          'files(id, name, mimeType, webViewLink, webContentLink, size, createdTime, modifiedTime, parents)',
-        supportsAllDrives: true,
-        includeItemsFromAllDrives: true,
-        pageSize: 200,
-        orderBy: 'modifiedTime desc',
-      },
-      ...this.request(token, 10000),
+    const files = await this.listAll(token, {
+      q: query,
+      fields:
+        'nextPageToken, files(id, name, mimeType, webViewLink, webContentLink, size, createdTime, modifiedTime, parents)',
+      orderBy: 'modifiedTime desc',
     });
-    return (response.data.files ?? []).map((file: DriveApiFile) => ({
+    return files.map((file) => ({
       fileId: file.id,
       filename: file.name,
       mimeType: file.mimeType,
@@ -294,6 +280,33 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
       }
     }
     return ids;
+  }
+
+  /** Reads every page: Google returns a limited number of items at a time. */
+  private async listAll(
+    token: string,
+    params: { q: string; fields: string; orderBy?: string },
+  ): Promise<DriveApiFile[]> {
+    const files: DriveApiFile[] = [];
+    let pageToken: string | undefined;
+    do {
+      const { data } = await axios.get<{
+        files?: DriveApiFile[];
+        nextPageToken?: string;
+      }>(DRIVE_FILES_URL, {
+        params: {
+          ...params,
+          supportsAllDrives: true,
+          includeItemsFromAllDrives: true,
+          pageSize: 1000,
+          pageToken,
+        },
+        ...this.request(token, 10000),
+      });
+      files.push(...(data.files ?? []));
+      pageToken = data.nextPageToken;
+    } while (pageToken);
+    return files;
   }
 
   private request(token: string, timeout: number) {

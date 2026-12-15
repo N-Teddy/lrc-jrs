@@ -17,6 +17,8 @@ import {
   UserSchema,
   VaultFile,
   VaultFileSchema,
+  VaultFolder,
+  VaultFolderSchema,
 } from '../../database/schemas';
 import { ActivityCommandController } from './controllers/activity-command.controller';
 import { ActivityQueryController } from './controllers/activity-query.controller';
@@ -30,6 +32,7 @@ import { ActivityQueryService } from './services/activity-query.service';
 import { ActivityReportService } from './services/activity-report.service';
 import { AttendanceService } from './services/attendance.service';
 import { DriveAdministrationService } from './services/drive-administration.service';
+import { DriveFolderOwnershipService } from './services/drive-folder-ownership.service';
 import { ReservationService } from './services/reservation.service';
 
 @Module({
@@ -46,6 +49,7 @@ import { ReservationService } from './services/reservation.service';
       { name: Town.name, schema: TownSchema },
       { name: User.name, schema: UserSchema },
       { name: VaultFile.name, schema: VaultFileSchema },
+      { name: VaultFolder.name, schema: VaultFolderSchema },
     ]),
   ],
   controllers: [
@@ -63,6 +67,7 @@ import { ReservationService } from './services/reservation.service';
     ReservationService,
     ActivityReportService,
     DriveAdministrationService,
+    DriveFolderOwnershipService,
     ActivityHelper,
   ],
 })

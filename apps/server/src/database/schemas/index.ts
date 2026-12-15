@@ -11,3 +11,4 @@ export * from './security-audit.schema';
 export * from './town.schema';
 export * from './user.schema';
 export * from './vault-file.schema';
+export * from './vault-folder.schema';

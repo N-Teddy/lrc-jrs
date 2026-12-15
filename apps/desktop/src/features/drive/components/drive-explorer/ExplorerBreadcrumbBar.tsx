@@ -19,7 +19,7 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
 }) => {
   const {
     t,
-    isPrivileged,
+    canAddHere,
     selectedFolderId,
     setSelectedFolderId,
     folderDetailMap,
@@ -106,7 +106,7 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
 
       {/* Right: Quick actions for current folder */}
       <div className="flex items-center gap-2 shrink-0">
-        {isPrivileged && (
+        {canAddHere && (
           <>
             <Button
               variant="custom"

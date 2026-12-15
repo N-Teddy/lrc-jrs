@@ -17,7 +17,7 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
 }) => {
   const {
     t,
-    isPrivileged,
+    canAddHere,
     folders,
     allReports,
     filteredReports,
@@ -71,7 +71,7 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
             <span>{t('drive:refresh', 'Refresh')}</span>
           </Button>
 
-          {isPrivileged && (
+          {canAddHere && (
             <>
               <Button
                 variant="custom"

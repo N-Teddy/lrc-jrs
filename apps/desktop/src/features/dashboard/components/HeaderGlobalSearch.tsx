@@ -118,20 +118,22 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
         keywords: 'activities calendar gatherings attendance',
         icon: CalendarBlank,
       },
-      {
-        id: 'reports',
-        label: t('navigation:reports'),
-        keywords: 'reports files drive analytics',
-        icon: ChartBar,
-      },
     ];
     if (user?.role === 'AP' || user?.role === 'PC') {
-      shortcuts.push({
-        id: 'transfers',
-        label: t('navigation:transfers'),
-        keywords: 'transfers relocation history',
-        icon: ArrowsLeftRight,
-      });
+      shortcuts.push(
+        {
+          id: 'reports',
+          label: t('navigation:reports'),
+          keywords: 'reports files drive analytics',
+          icon: ChartBar,
+        },
+        {
+          id: 'transfers',
+          label: t('navigation:transfers'),
+          keywords: 'transfers relocation history',
+          icon: ArrowsLeftRight,
+        },
+      );
     }
     const normalized = query.trim().toLowerCase();
     return normalized

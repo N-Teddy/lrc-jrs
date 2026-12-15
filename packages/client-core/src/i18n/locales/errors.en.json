@@ -71,6 +71,8 @@
   "ERR_ATTENDANCE_NOT_LOCKED": "Attendance is not locked.",
   "ERR_DRIVE_NOT_CONFIGURED": "The document storage service is not configured. Please contact an administrator.",
   "ERR_DRIVE_UPLOAD_FAILED": "No file could be uploaded. Please try again.",
+  "ERR_DRIVE_FOLDER_OTHER_TOWN": "This folder belongs to another town. Choose a folder of your town or a shared one.",
+  "ERR_DRIVE_FOLDER_HAS_OTHER_TOWN_FILES": "This folder contains files or folders of another town, so you can't delete it.",
   "ERR_MEMBER_ACCESS_REVOKED": "This member's access is revoked. Restore it before sending a new password.",
   "ERR_MEMBER_HAS_NO_ACCESS": "This member has no app access. Grant access before sending a password."
 }

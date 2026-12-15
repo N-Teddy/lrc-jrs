@@ -71,6 +71,8 @@
   "ERR_ATTENDANCE_NOT_LOCKED": "Les présences ne sont pas verrouillées.",
   "ERR_DRIVE_NOT_CONFIGURED": "Le service de stockage de documents n'est pas configuré. Veuillez contacter un administrateur.",
   "ERR_DRIVE_UPLOAD_FAILED": "Aucun fichier n'a pu être envoyé. Veuillez réessayer.",
+  "ERR_DRIVE_FOLDER_OTHER_TOWN": "Ce dossier appartient à une autre ville. Choisissez un dossier de votre ville ou un dossier partagé.",
+  "ERR_DRIVE_FOLDER_HAS_OTHER_TOWN_FILES": "Ce dossier contient des fichiers ou des dossiers d'une autre ville : vous ne pouvez pas le supprimer.",
   "ERR_MEMBER_ACCESS_REVOKED": "L'accès de ce membre est révoqué. Rétablissez-le avant d'envoyer un nouveau mot de passe.",
   "ERR_MEMBER_HAS_NO_ACCESS": "Ce membre n'a pas accès à l'application. Accordez-lui l'accès avant d'envoyer un mot de passe."
 }

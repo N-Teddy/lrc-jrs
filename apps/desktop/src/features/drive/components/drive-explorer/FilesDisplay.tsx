@@ -27,7 +27,8 @@ interface FilesDisplayProps {
 export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
   const {
     t,
-    isPrivileged,
+    canManage,
+    canAddHere,
     searchTerm,
     setSearchTerm,
     fileTypeFilter,
@@ -88,7 +89,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                 'Navigate into one of the subfolders above to view its files, or upload a document here.',
               )}
             </p>
-            {isPrivileged && (
+            {canAddHere && (
               <Button
                 variant="custom"
                 type="button"
@@ -112,7 +113,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
               'Upload documents or notes to populate this folder.',
             )}
             primaryAction={
-              isPrivileged
+              canAddHere
                 ? {
                     label: t('drive:uploadDocuments', 'Upload Documents'),
                     icon: <UploadSimple size={15} weight="bold" />,
@@ -211,7 +212,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                       <Eye size={16} weight="bold" />
                     </Button>
 
-                    {isPrivileged && (
+                    {canManage(report) && (
                       <Button
                         variant="custom"
                         type="button"
@@ -313,7 +314,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                         >
                           <Eye size={15} />
                         </Button>
-                        {isPrivileged && (
+                        {canManage(report) && (
                           <Button
                             variant="custom"
                             type="button"

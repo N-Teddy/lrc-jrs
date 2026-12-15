@@ -1,5 +1,6 @@
 import {
   toast,
+  useAuth,
   useDeleteActivityReportMutation,
   useDriveFoldersQuery,
   useTranslation,
@@ -13,6 +14,7 @@ import { CustomSelect, type SelectOption } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { Textarea } from '../../../components/Textarea';
+import { canAddToDriveFolder } from '../../drive/utils/drive-permissions.utils';
 import { ExistingReportsSection } from './activity-report-upload/ExistingReportsSection';
 import { ReportFileDropzone } from './activity-report-upload/ReportFileDropzone';
 import {
@@ -45,8 +47,13 @@ export const ActivityReportUploadModal: React.FC<
 
   const uploadMutation = useUploadActivityReportMutation();
   const deleteMutation = useDeleteActivityReportMutation();
-  const { data: driveFolders, isLoading: isFoldersLoading } =
+  const { user } = useAuth();
+  const { data: allFolders, isLoading: isFoldersLoading } =
     useDriveFoldersQuery();
+  const driveFolders = useMemo(
+    () => allFolders?.filter((folder) => canAddToDriveFolder(user, folder)),
+    [allFolders, user],
+  );
 
   const existingReports: IActivityReport[] =
     activity.reports && activity.reports.length > 0

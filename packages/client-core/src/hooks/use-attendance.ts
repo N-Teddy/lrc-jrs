@@ -203,6 +203,8 @@ export interface IDriveFolderOption {
   name: string;
   path: string;
   parentId?: string;
+  /** Town that owns the folder. Absent when every town shares it. */
+  townId?: string;
 }
 
 export interface IDriveFileVaultItem {
@@ -218,6 +220,13 @@ export interface IDriveFileVaultItem {
   activityDate?: string;
   uploadedByName?: string;
   summary?: string;
+  /** Town that owns the file. */
+  townId?: string;
+}
+
+export interface IDriveUploadResult {
+  uploaded: IDriveFileVaultItem[];
+  failed: { index: number; filename: string; message: string }[];
 }
 
 export function useDriveFoldersQuery() {
@@ -249,11 +258,15 @@ export function useUploadStandaloneDriveFilesMutation() {
 
   return useMutation({
     mutationFn: ({ formData }: { formData: FormData }) =>
-      http.post<any>('/activities/report/drive-upload', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
+      http.post<IDriveUploadResult>(
+        '/activities/report/drive-upload',
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
         },
-      }),
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ['activities', 'drive-files'],

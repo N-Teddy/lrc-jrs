@@ -171,7 +171,6 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
     if (validFiles.length === 0) return;
     setUploadFiles(validFiles);
     setUploadFolderId(selectedFolderId !== 'ALL' ? selectedFolderId : '');
-    setUploadSummary('');
     setIsUploadModalOpen(true);
   };
 
@@ -199,16 +198,7 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
         formData.append('folderId', uploadFolderId);
       }
       const result = await uploadStandaloneMutation.mutateAsync({ formData });
-      const failures = result?.data?.failed ?? [];
-      const uploadedCount = result?.data?.uploaded?.length ?? 0;
-      if (uploadedCount > 0) {
-        toast.success(
-          t('drive:uploadSuccessCount', {
-            count: uploadedCount,
-            defaultValue: `Uploaded ${uploadedCount} file${uploadedCount === 1 ? '' : 's'}.`,
-          }),
-        );
-      }
+      const failures = result.failed;
       if (failures.length > 0) {
         const failedIndexes = new Set(failures.map((file) => file.index));
         setUploadFiles((current) =>

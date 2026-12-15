@@ -33,7 +33,7 @@ export class DriveAdministrationController {
   constructor(private readonly drive: DriveAdministrationService) {}
 
   @Get('folders')
-  @Authorize({ roles: [UserRole.AP] })
+  @Authorize({ roles: [UserRole.AP, UserRole.PC] })
   @ApiOperation({
     summary: 'List available Google Drive destination subfolders',
   })
@@ -42,7 +42,7 @@ export class DriveAdministrationController {
   }
 
   @Get('drive-files')
-  @Authorize({ roles: [UserRole.AP] })
+  @Authorize({ roles: [UserRole.AP, UserRole.PC] })
   @ApiOperation({
     summary: 'List files stored in Google Drive optionally filtered by folder',
   })
@@ -64,32 +64,37 @@ export class DriveAdministrationController {
   }
 
   @Delete('drive-file/:fileId')
-  @Authorize({ roles: [UserRole.AP] })
+  @Authorize({ roles: [UserRole.AP, UserRole.PC] })
   @HttpCode(HttpStatus.OK)
   deleteFile(@Param('fileId') fileId: string, @CurrentUser() user: IAuthUser) {
     return this.drive.deleteFile(fileId, user);
   }
 
   @Post('drive-folders')
-  @Authorize({ roles: [UserRole.AP] })
+  @Authorize({ roles: [UserRole.AP, UserRole.PC] })
   @HttpCode(HttpStatus.CREATED)
   createFolder(
     @Body('name') name: string,
-    @Body('parentId') parentId?: string,
+    @Body('parentId') parentId: string | undefined,
+    @CurrentUser() user: IAuthUser,
   ) {
-    return this.drive.createFolder(name, parentId);
+    return this.drive.createFolder(name, parentId, user);
   }
 
   @Patch('drive-folders/:id')
-  @Authorize({ roles: [UserRole.AP] })
-  renameFolder(@Param('id') id: string, @Body('name') name: string) {
-    return this.drive.renameFolder(id, name);
+  @Authorize({ roles: [UserRole.AP, UserRole.PC] })
+  renameFolder(
+    @Param('id') id: string,
+    @Body('name') name: string,
+    @CurrentUser() user: IAuthUser,
+  ) {
+    return this.drive.renameFolder(id, name, user);
   }
 
   @Delete('drive-folders/:id')
-  @Authorize({ roles: [UserRole.AP] })
-  deleteFolder(@Param('id') id: string) {
-    return this.drive.deleteFolder(id);
+  @Authorize({ roles: [UserRole.AP, UserRole.PC] })
+  deleteFolder(@Param('id') id: string, @CurrentUser() user: IAuthUser) {
+    return this.drive.deleteFolder(id, user);
   }
 
   @Get('drive-file/:fileId/stream')

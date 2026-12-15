@@ -18,7 +18,8 @@ interface FoldersSectionProps {
 export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
   const {
     t,
-    isPrivileged,
+    canManage,
+    canAddTo,
     setSelectedFolderId,
     isFoldersLoading,
     directSubfolders,
@@ -98,7 +99,7 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
                     </div>
                   </div>
 
-                  {isPrivileged && (
+                  {canAddTo(sub) && (
                     <div
                       onClick={(e) => e.stopPropagation()}
                       className="flex items-center gap-0.5 shrink-0 ml-1 opacity-0 group-hover:opacity-100 transition-opacity"
@@ -112,24 +113,31 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
                       >
                         <FolderPlus size={13} weight="bold" />
                       </Button>
-                      <Button
-                        variant="custom"
-                        type="button"
-                        onClick={() => handleOpenRenameFolderModal(sub)}
-                        className="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
-                        title={t('drive:renameFolder', 'Rename folder')}
-                      >
-                        <PencilSimple size={13} weight="bold" />
-                      </Button>
-                      <Button
-                        variant="custom"
-                        type="button"
-                        onClick={() => setDeleteFolderTarget(sub)}
-                        className="p-1 rounded text-outline hover:text-error hover:bg-[#fff0ed] transition-colors cursor-pointer"
-                        title={t('drive:deleteFolderTitle', 'Delete folder')}
-                      >
-                        <Trash size={13} weight="bold" />
-                      </Button>
+                      {canManage(sub) && (
+                        <>
+                          <Button
+                            variant="custom"
+                            type="button"
+                            onClick={() => handleOpenRenameFolderModal(sub)}
+                            className="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
+                            title={t('drive:renameFolder', 'Rename folder')}
+                          >
+                            <PencilSimple size={13} weight="bold" />
+                          </Button>
+                          <Button
+                            variant="custom"
+                            type="button"
+                            onClick={() => setDeleteFolderTarget(sub)}
+                            className="p-1 rounded text-outline hover:text-error hover:bg-[#fff0ed] transition-colors cursor-pointer"
+                            title={t(
+                              'drive:deleteFolderTitle',
+                              'Delete folder',
+                            )}
+                          >
+                            <Trash size={13} weight="bold" />
+                          </Button>
+                        </>
+                      )}
                     </div>
                   )}
                 </div>

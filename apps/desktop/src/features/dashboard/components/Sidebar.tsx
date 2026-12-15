@@ -69,7 +69,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     label: string;
     icon: React.ElementType;
     requiresAdmin?: boolean;
-    requiresAp?: boolean;
   }[] = [
     {
       id: 'dashboard',
@@ -96,16 +95,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'reports',
       label: t('navigation:reports'),
       icon: ChartBar,
-      requiresAp: true,
+      requiresAdmin: true,
     },
   ];
 
   // Filter items based on user role (AP and PC have administrative rights)
   const isPrivileged = user?.role === 'AP' || user?.role === 'PC';
-  const isAp = user?.role === 'AP';
   const visibleNavItems = navItems.filter(
-    (item) =>
-      (!item.requiresAdmin || isPrivileged) && (!item.requiresAp || isAp),
+    (item) => !item.requiresAdmin || isPrivileged,
   );
 
   // Measure active nav item position for fluid sliding indicator

@@ -1,4 +1,5 @@
 import { useAuth, useTranslation } from '@jrs/client-core';
+import { UserRole } from '@jrs/shared';
 import type React from 'react';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import { DriveFilePreviewModal } from '../activities/components/DriveFilePreviewModal';
@@ -14,7 +15,7 @@ import { useDriveExplorer } from './hooks/use-drive-explorer';
 
 export const DriveExplorerFeature: React.FC = () => {
   const { user } = useAuth();
-  if (user?.role !== 'AP') return null;
+  if (user?.role !== UserRole.AP && user?.role !== UserRole.PC) return null;
   return <DriveExplorerContent />;
 };
 
@@ -22,6 +23,7 @@ const DriveExplorerContent: React.FC = () => {
   const { t } = useTranslation();
   const explorer = useDriveExplorer();
   const {
+    canAddHere,
     isDraggingOver,
     setIsDraggingOver,
     handleDropFiles,
@@ -54,13 +56,13 @@ const DriveExplorerContent: React.FC = () => {
       <div
         onDragOver={(e) => {
           e.preventDefault();
-          setIsDraggingOver(true);
+          setIsDraggingOver(canAddHere);
         }}
         onDragLeave={() => setIsDraggingOver(false)}
         onDrop={(e) => {
           e.preventDefault();
           setIsDraggingOver(false);
-          if (e.dataTransfer.files) {
+          if (canAddHere && e.dataTransfer.files) {
             handleDropFiles(Array.from(e.dataTransfer.files));
           }
         }}
