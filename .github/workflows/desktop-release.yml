@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -48,6 +50,9 @@ jobs:
 
       - name: Build shared workspace packages
         run: pnpm --filter "./packages/**" build
+
+      - name: Check and sync desktop release version
+        run: node apps/desktop/scripts/sync-release-version.mjs
 
       - name: Build Tauri Desktop Application & Create Release
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
