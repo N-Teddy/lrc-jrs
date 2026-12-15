@@ -35,20 +35,7 @@ export function hasAuthErrorCode(error: unknown, errorCode: string): boolean {
  * Checks whether an error signifies a 403 Forbidden / revoked account condition.
  */
 export function isAuthRevokedError(error: unknown): boolean {
-  if (!error || typeof error !== 'object') return false;
-
-  const errObj = error as {
-    statusCode?: number;
-    status?: number;
-    response?: { status?: number; data?: { message?: string } };
-    message?: string;
-  };
-
-  const status = errObj.statusCode || errObj.status || errObj.response?.status;
-  if (status === 403) return true;
-
-  const msg = errObj.response?.data?.message || errObj.message || '';
-  return String(msg).toLowerCase().includes('revoked');
+  return hasAuthErrorCode(error, 'ERR_AUTH_ACCOUNT_REVOKED');
 }
 
 /**
