@@ -46,7 +46,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
   const { t, i18n } = useTranslation();
   const { canWrite, activeTownId } = useTownContext();
   const [currentDate, setCurrentDate] = useState(() => {
-    const year = selectedYear ?? 2026;
+    const year = selectedYear ?? new Date().getFullYear();
     const month =
       selectedMonth !== undefined ? selectedMonth - 1 : new Date().getMonth();
     return new Date(year, month, 1);

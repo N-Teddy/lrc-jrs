@@ -13,6 +13,7 @@ import { useEffect, useMemo } from 'react';
 import type { SelectOption } from '../../../components';
 import { Button } from '../../../components/Button';
 import { AttendanceScopeFilter } from '../../../constants/enums';
+import { getRecentYears } from '../../../shared/dates';
 import { matchesSearch, useFilterState } from '../../../shared/filtering';
 import { getCleanDigitsForWhatsApp } from '../../../shared/formatting';
 import { AttendanceFiltersToolbar } from './member-attendance-history/AttendanceFiltersToolbar';
@@ -82,7 +83,7 @@ export const MemberAttendanceHistoryTab: React.FC<
 
   // Available years dynamically derived from history items
   const availableYears = useMemo(() => {
-    const yearsSet = new Set<number>([2026, 2025, 2024]);
+    const yearsSet = new Set<number>(getRecentYears());
     if (history?.items) {
       for (const item of history.items) {
         if (item.startDate) {

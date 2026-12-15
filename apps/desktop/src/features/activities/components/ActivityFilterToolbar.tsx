@@ -18,6 +18,7 @@ import {
 } from '../../../components';
 import { Button } from '../../../components/Button';
 import { ViewMode } from '../../../constants/enums/view-mode';
+import { getRecentYears } from '../../../shared/dates';
 
 interface ActivityFilterToolbarProps {
   search: string;
@@ -170,7 +171,7 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
           onYearChange(y);
           onMonthChange(m);
         }}
-        availableYears={[2026, 2025, 2024]}
+        availableYears={getRecentYears()}
         size="md"
       />
 

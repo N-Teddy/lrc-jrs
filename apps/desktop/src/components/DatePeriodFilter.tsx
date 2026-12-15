@@ -10,7 +10,7 @@ import {
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PeriodMode } from '../constants/enums';
-import { formatDate } from '../shared/dates';
+import { formatDate, getRecentYears } from '../shared/dates';
 import { Button } from './Button';
 
 export interface DatePeriodFilterProps {
@@ -28,7 +28,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
   year,
   month,
   onPeriodChange,
-  availableYears = [2026, 2025, 2024],
+  availableYears = getRecentYears(),
   size = 'md',
   className = '',
   placeholder,
@@ -76,7 +76,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
   }, [isOpen, align, determineAlignment]);
 
   // Default active year in popover view
-  const currentDefaultYear = availableYears[0] || 2026;
+  const currentDefaultYear = availableYears[0] || new Date().getFullYear();
   const [viewYear, setViewYear] = useState<number>(year || currentDefaultYear);
 
   // Sync view year when external year prop changes
@@ -130,7 +130,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
   const months = useMemo(() => {
     const lang = i18n.language || 'en';
     return Array.from({ length: 12 }, (_, i) => {
-      const date = new Date(2026, i, 1);
+      const date = new Date(new Date().getFullYear(), i, 1);
       const shortName = formatDate(date, { locale: lang, month: 'short' });
       const fullName = formatDate(date, { locale: lang, month: 'long' });
       return {

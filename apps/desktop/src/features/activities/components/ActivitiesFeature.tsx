@@ -84,7 +84,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
     ViewMode
   >({
     filters: {
-      year: 2026,
+      year: new Date().getFullYear(),
       month: undefined,
       activityTypeFilter: 'all',
       statusFilter: 'all',
