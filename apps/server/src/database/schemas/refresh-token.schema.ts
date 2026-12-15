@@ -21,6 +21,9 @@ export class RefreshToken extends BaseDocument {
   @Prop({ type: String })
   replacedByTokenHash?: string;
 
+  @Prop({ type: Date })
+  rotatedAt?: Date;
+
   @Prop({ type: String })
   userAgent?: string;
 

@@ -26,6 +26,7 @@ const SALT_ROUNDS: Record<SecretType, number> = {
   [SecretType.PASSWORD]: 12,
   [SecretType.OTP]: 10,
 };
+const REFRESH_TOKEN_REUSE_GRACE_MS = 30_000;
 
 @Injectable()
 export class TokenService {
@@ -176,6 +177,12 @@ export class TokenService {
       throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
     }
     if (storedToken.isRevoked) {
+      if (this.isWithinRefreshReuseGrace(storedToken.rotatedAt)) {
+        this.logger.warn(
+          `Recently rotated refresh token reused for user ${storedToken.userId}`,
+        );
+        throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
+      }
       this.logger.warn(
         `Refresh token reuse detected for user ${storedToken.userId}`,
       );
@@ -201,6 +208,7 @@ export class TokenService {
         $set: {
           isRevoked: true,
           replacedByTokenHash: replacementHash,
+          rotatedAt: DateUtil.now(),
         },
       },
       { new: true },
@@ -208,6 +216,9 @@ export class TokenService {
     if (!claimed) {
       const latest = await this.refreshTokenModel.findById(storedToken._id);
       if (latest?.isRevoked) {
+        if (this.isWithinRefreshReuseGrace(latest.rotatedAt)) {
+          throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
+        }
         this.logger.warn(
           `Refresh token reuse detected for user ${latest.userId}`,
         );
@@ -229,6 +240,12 @@ export class TokenService {
       refreshToken: replacement,
       subject,
     };
+  }
+
+  private isWithinRefreshReuseGrace(rotatedAt?: Date): boolean {
+    if (!rotatedAt) return false;
+    const ageMs = DateUtil.now().getTime() - new Date(rotatedAt).getTime();
+    return ageMs >= 0 && ageMs <= REFRESH_TOKEN_REUSE_GRACE_MS;
   }
 
   async revokeToken(rawToken: string): Promise<void> {
