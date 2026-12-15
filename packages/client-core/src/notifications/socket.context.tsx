@@ -15,7 +15,6 @@ import { useHttp } from '../context/http.context';
 import { i18n } from '../i18n/i18n';
 import { queryKeys } from '../query/query-keys';
 import { toast } from '../toast/toast.context';
-import type { ToastType } from '../toast/toast.types';
 
 export type SocketStatus = 'connected' | 'connecting' | 'disconnected';
 
@@ -162,26 +161,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
       });
 
       socket.on('notification:new', (notification: INotification) => {
-        // Localize title and body dynamically via i18n
-        const title = i18n.t(notification.titleKey, {
-          defaultValue: notification.titleKey,
-          ...(notification.titleParams || {}),
-        });
-
-        const body = i18n.t(notification.bodyKey, {
-          defaultValue: notification.bodyKey,
-          ...(notification.bodyParams || {}),
-        });
-
-        // 1. Pop non-persistent in-app toast
-        const toastType = (notification.level?.toLowerCase() ||
-          'info') as ToastType;
-        toast.show(toastType, body, {
-          title,
-          duration: 5000,
-        });
-
-        // 2. Invalidate queries to refresh inbox & badge count
+        // Invalidate queries to refresh inbox & badge count.
         queryClient.invalidateQueries({
           queryKey: queryKeys.notifications.all,
         });
@@ -202,7 +182,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
           });
         }
 
-        // 3. Notify all registered subscribers
+        // Notify registered subscribers; desktop settings control popup display.
         notificationListenersRef.current.forEach((listener) => {
           try {
             listener(notification);
