@@ -1,5 +1,14 @@
-import type { IStorageAdapter } from '@jrs/client-core';
+import { type IStorageAdapter, i18n, toast } from '@jrs/client-core';
 import { LazyStore } from '@tauri-apps/plugin-store';
+
+function reportStorageError(): void {
+  toast.error(
+    i18n.t(
+      'common:errors.storageUnavailable',
+      'A storage location failed. Some data may not be available after restarting the app.',
+    ),
+  );
+}
 
 function hasWindowStorage(): boolean {
   return typeof window !== 'undefined' && Boolean(window.localStorage);
@@ -10,6 +19,7 @@ function readLocal(key: string): string | null {
   try {
     return window.localStorage.getItem(key);
   } catch {
+    reportStorageError();
     return null;
   }
 }
@@ -19,7 +29,7 @@ function writeLocal(key: string, value: string): void {
   try {
     window.localStorage.setItem(key, value);
   } catch {
-    // ignore
+    reportStorageError();
   }
 }
 
@@ -28,7 +38,7 @@ function removeLocal(key: string): void {
   try {
     window.localStorage.removeItem(key);
   } catch {
-    // ignore
+    reportStorageError();
   }
 }
 
@@ -37,7 +47,7 @@ function clearLocal(): void {
   try {
     window.localStorage.clear();
   } catch {
-    // ignore
+    reportStorageError();
   }
 }
 
@@ -60,7 +70,7 @@ class TauriStoreAdapter implements IStorageAdapter {
         await this.store.save();
       }
     } catch {
-      // ignore
+      reportStorageError();
     }
   }
 
@@ -71,7 +81,7 @@ class TauriStoreAdapter implements IStorageAdapter {
         await this.store.save();
       }
     } catch {
-      // ignore
+      reportStorageError();
     }
   }
 
@@ -82,7 +92,7 @@ class TauriStoreAdapter implements IStorageAdapter {
         await this.store.save();
       }
     } catch {
-      // ignore
+      reportStorageError();
     }
   }
 
@@ -95,7 +105,7 @@ class TauriStoreAdapter implements IStorageAdapter {
         }
       }
     } catch {
-      // Graceful fallback for non-Tauri browser preview environments
+      reportStorageError();
     }
 
     // Fall back to localStorage if Tauri store returned null or failed.
