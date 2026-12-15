@@ -1,4 +1,4 @@
-import { useTranslation } from '@jrs/client-core';
+import { useAuth, useTranslation } from '@jrs/client-core';
 import type { ITown, IUser } from '@jrs/shared';
 import {
   Check,
@@ -26,6 +26,10 @@ import {
   extractCameroonLocalDigits,
   formatCameroonPhoneInput,
 } from '../../../shared/formatting';
+import {
+  canAssignIntakeTown,
+  getMemberHomeTownId,
+} from '../utils/member-permissions.utils';
 import { calculateAge } from '../utils/member-ui.utils';
 
 export interface EditApproveIntakeModalProps {
@@ -55,6 +59,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
   onConfirm,
 }) => {
   const { t } = useTranslation();
+  const { user } = useAuth();
 
   const [fullName, setFullName] = useState('');
   const [townId, setTownId] = useState('');
@@ -79,26 +84,35 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
           : '',
       );
 
-      const candidateTownId =
-        typeof candidate.homeTownId === 'object' &&
-        candidate.homeTownId !== null
-          ? (candidate.homeTownId as any)._id?.toString() ||
-            (candidate.homeTownId as any).id
-          : candidate.homeTownId?.toString() || '';
-
-      setTownId(candidateTownId || (availableTowns[0]?.id ?? ''));
+      const candidateTownId = getMemberHomeTownId(candidate);
+      const allowedTowns = availableTowns.filter((town) =>
+        canAssignIntakeTown(user, candidateTownId, town.id),
+      );
+      setTownId(
+        allowedTowns.some((town) => town.id === candidateTownId)
+          ? candidateTownId
+          : (allowedTowns[0]?.id ?? ''),
+      );
       setGrantAppAccess(false);
       setReviewNotes('');
       setFormError(null);
     }
-  }, [candidate, availableTowns]);
+  }, [candidate, availableTowns, user]);
 
   const townOptions: SelectOption[] = useMemo(() => {
-    return availableTowns.map((town) => ({
-      value: town.id,
-      label: `${town.name} (${town.code})`,
-    }));
-  }, [availableTowns]);
+    return availableTowns
+      .filter((town) =>
+        canAssignIntakeTown(
+          user,
+          candidate ? getMemberHomeTownId(candidate) : '',
+          town.id,
+        ),
+      )
+      .map((town) => ({
+        value: town.id,
+        label: `${town.name} (${town.code})`,
+      }));
+  }, [availableTowns, candidate, user]);
 
   if (!isOpen || !candidate) return null;
 

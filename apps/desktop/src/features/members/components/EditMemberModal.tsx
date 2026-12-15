@@ -12,6 +12,7 @@ import type { SelectOption } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { formatCameroonPhoneInput } from '../../../shared/formatting';
+import { canManageMemberRole } from '../utils/member-permissions.utils';
 import {
   type MemberModalFormData,
   MemberModalFormFields,
@@ -92,6 +93,8 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
     };
   }, [member]);
 
+  const canEditRole = canManageRoles && canManageMemberRole(user, member);
+
   useEffect(() => {
     if (initialValues) {
       setFormData({
@@ -120,11 +123,11 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
       (member?.id === user?.id &&
         (formData.phoneDigits !== initialValues.phoneDigits ||
           formData.email.trim() !== initialValues.email)) ||
-      (canManageRoles && formData.role !== initialValues.role) ||
+      (canEditRole && formData.role !== initialValues.role) ||
       formData.preferredLanguage !== initialValues.preferredLanguage ||
       Boolean(formData.avatarFile)
     );
-  }, [initialValues, formData, canManageRoles, member?.id, user?.id]);
+  }, [initialValues, formData, canEditRole, member?.id, user?.id]);
 
   if (!isOpen || !member) return null;
 
@@ -197,7 +200,7 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
     }
 
     try {
-      if (canManageRoles && formData.role !== member.role) {
+      if (canEditRole && formData.role !== member.role) {
         await onUpdateRole(member.id, { role: formData.role });
       }
       const dto: IUpdateMemberDto = {};
@@ -293,8 +296,8 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
           onAvatarChange={handleAvatarChange}
           onRemoveAvatar={handleRemoveAvatar}
           fileInputRef={fileInputRef}
-          roleOptions={canManageRoles ? roleOptions : undefined}
-          hideRoleSelect={!canManageRoles}
+          roleOptions={canEditRole ? roleOptions : undefined}
+          hideRoleSelect={!canEditRole}
           isCreate={false}
           contactsDisabled={!canEditContactFields}
           defaultAvatarUrl={member.avatarUrl}
