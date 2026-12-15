@@ -159,6 +159,9 @@ export class MemberAccessService {
     await this.unitOfWork.run(async () => {
       if (becomesActivePc) await this.pcQuota.reservePlace(user.homeTownId);
       await user.save();
+      if (temporaryPassword) {
+        await this.temporaryCredentials.store(user._id, temporaryPassword);
+      }
       if (JSON.stringify(before) !== JSON.stringify(after)) {
         await this.audit.append({
           actor: currentUser,

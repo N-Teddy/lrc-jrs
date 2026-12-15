@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { UserDocument } from '../../../database/schemas';
+import { CredentialService } from '../../../shared/token';
 import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { PushDeviceService } from '../../notifications/push-device.service';
 import { anonymizeUserRecord } from '../helpers/anonymize-user.util';
@@ -8,6 +9,7 @@ import { SessionRevocationService } from './session-revocation.service';
 @Injectable()
 export class MemberErasureService {
   constructor(
+    private readonly credentials: CredentialService,
     private readonly pushDevices: PushDeviceService,
     private readonly sessionRevocation: SessionRevocationService,
     private readonly unitOfWork: UnitOfWork,
@@ -27,6 +29,7 @@ export class MemberErasureService {
     anonymizeUserRecord(user, label);
     await this.unitOfWork.run(async () => {
       await user.save();
+      await this.credentials.remove(user._id);
       await this.pushDevices.removeAll(user._id);
       await this.sessionRevocation.revokeStored(userId);
       await alongside?.();

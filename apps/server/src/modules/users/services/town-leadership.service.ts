@@ -37,7 +37,10 @@ import { MemberLookup } from './member-lookup.service';
 import { PcQuotaService } from './pc-quota.service';
 import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';
-import { TemporaryCredentialService } from './temporary-credential.service';
+import {
+  TemporaryCredentialService,
+  type TemporaryPassword,
+} from './temporary-credential.service';
 import { TransferLedgerService } from './transfer-ledger.service';
 
 @Injectable()
@@ -127,9 +130,9 @@ export class TownLeadershipService {
       previousTownId && previousTownId.toString() !== townObjectId.toString();
     newPc.homeTownId = townObjectId;
 
-    let generatedPassword: string | undefined;
+    let temporaryPassword: TemporaryPassword | undefined;
     if (!newPc.account?.hasAppAccess || isAccountRevoked(newPc)) {
-      generatedPassword = await this.temporaryCredentials.prepare(newPc);
+      temporaryPassword = await this.temporaryCredentials.prepare(newPc);
     }
 
     await this.unitOfWork.run(async () => {
@@ -154,6 +157,9 @@ export class TownLeadershipService {
       // After the outgoing PC has left, so that the place is free.
       await this.pcQuota.reservePlace(townObjectId);
       await newPc.save();
+      if (temporaryPassword) {
+        await this.temporaryCredentials.store(newPc._id, temporaryPassword);
+      }
       if (changesTown) {
         await this.ledger.record({
           memberId: newPc._id,
@@ -177,8 +183,8 @@ export class TownLeadershipService {
       });
     });
 
-    if (generatedPassword) {
-      this.temporaryCredentials.send(newPc, generatedPassword);
+    if (temporaryPassword) {
+      this.temporaryCredentials.send(newPc, temporaryPassword);
     }
 
     // Emit a single event — the listener handles new PC, outgoing PC, and town broadcast

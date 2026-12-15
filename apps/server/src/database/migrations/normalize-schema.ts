@@ -2,7 +2,7 @@ import { ActivityStatus } from '@jrs/shared';
 import { Logger } from '@nestjs/common';
 import type { Connection } from 'mongoose';
 import { AccountStatus } from '../../shared/enums';
-import { movePushDevices, moveTransfers } from './split-user';
+import { moveCredentials, movePushDevices, moveTransfers } from './split-user';
 
 export interface NormalizeSchemaSummary {
   /** Flagged as revoked while `account.status` said otherwise. */
@@ -25,6 +25,7 @@ export interface NormalizeSchemaSummary {
   /** Moved from the user to a collection of their own. */
   pushDevicesMoved: number;
   transfersMoved: number;
+  credentialsMoved: number;
 }
 
 const FLAGGED_REVOKED = {
@@ -147,6 +148,7 @@ export async function normalizeSchema(
     textReferencesFixed,
     pushDevicesMoved: await movePushDevices(connection, { apply }),
     transfersMoved: await moveTransfers(connection, { apply }),
+    credentialsMoved: await moveCredentials(connection, { apply }),
   };
   if (!apply) return summary;
 

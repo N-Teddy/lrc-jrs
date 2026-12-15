@@ -15,9 +15,6 @@ export function anonymizeUserRecord(
   user.dateOfBirth = '1900-01-01';
   user.integrationDate = undefined;
   user.isWhatsappVerified = false;
-  user.passwordHash = undefined;
-  user.tempPasswordHash = undefined;
-  user.tempPasswordExpiresAt = undefined;
   user.isTemporaryPassword = false;
   user.isAnonymized = true;
   user.role = UserRole.MEMBER;

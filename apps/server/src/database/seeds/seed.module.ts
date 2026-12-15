@@ -10,6 +10,7 @@ import { NotificationsModule } from '../../modules/notifications/notifications.m
 import { TownsModule } from '../../modules/towns/towns.module';
 import { UsersModule } from '../../modules/users/users.module';
 import { SharedModule } from '../../shared/shared.module';
+import { TokenModule } from '../../shared/token';
 import { DatabaseModule } from '../database.module';
 import {
   Activity,
@@ -48,6 +49,7 @@ const documentProvider =
     }),
     NotificationsModule,
     TownsModule,
+    TokenModule,
     UsersModule,
     MongooseModule.forFeature([
       { name: Town.name, schema: TownSchema },

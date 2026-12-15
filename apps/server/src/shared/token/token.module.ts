@@ -7,7 +7,10 @@ import {
   PasswordResetTokenSchema,
   RefreshToken,
   RefreshTokenSchema,
+  UserCredential,
+  UserCredentialSchema,
 } from '../../database/schemas';
+import { CredentialService } from './credential.service';
 import { PasswordResetTokenService } from './password-reset-token.service';
 import { TokenService } from './token.service';
 
@@ -16,6 +19,7 @@ import { TokenService } from './token.service';
     MongooseModule.forFeature([
       { name: RefreshToken.name, schema: RefreshTokenSchema },
       { name: PasswordResetToken.name, schema: PasswordResetTokenSchema },
+      { name: UserCredential.name, schema: UserCredentialSchema },
     ]),
     JwtModule.registerAsync({
       inject: [AppConfigService],
@@ -27,7 +31,12 @@ import { TokenService } from './token.service';
       }),
     }),
   ],
-  providers: [TokenService, PasswordResetTokenService],
-  exports: [TokenService, PasswordResetTokenService, JwtModule],
+  providers: [TokenService, CredentialService, PasswordResetTokenService],
+  exports: [
+    TokenService,
+    CredentialService,
+    PasswordResetTokenService,
+    JwtModule,
+  ],
 })
 export class TokenModule {}

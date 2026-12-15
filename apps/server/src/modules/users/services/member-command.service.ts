@@ -148,7 +148,11 @@ export class MemberCommandService {
     // New members always get app access; later changes use the access command.
     const temporaryPassword =
       await this.temporaryCredentials.prepare(createdUser);
-    const savedUser = await createdUser.save();
+    const savedUser = await this.unitOfWork.run(async () => {
+      const saved = await createdUser.save();
+      await this.temporaryCredentials.store(saved._id, temporaryPassword);
+      return saved;
+    });
     this.temporaryCredentials.send(savedUser, temporaryPassword);
 
     const populated = await savedUser.populate('homeTownId');

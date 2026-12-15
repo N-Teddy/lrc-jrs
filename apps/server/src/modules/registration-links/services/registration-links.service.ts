@@ -31,6 +31,7 @@ import {
   type TownDocument,
   type UserDocument,
 } from '../../../database/schemas';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
@@ -62,6 +63,7 @@ export class RegistrationLinksService {
     private readonly members: MemberLookup,
     private readonly userHelper: UserHelper,
     private readonly temporaryCredentials: TemporaryCredentialService,
+    private readonly unitOfWork: UnitOfWork,
     private readonly registrationLinkHelper: RegistrationLinkHelper,
   ) {}
 
@@ -287,12 +289,11 @@ export class RegistrationLinksService {
       }
 
       // Access grants require a fresh temporary password delivered to the member.
-      let temporaryPassword: string | undefined;
-      if (dto.grantAppAccess === true) {
-        temporaryPassword = await this.temporaryCredentials.prepare(member);
-      } else if (dto.grantAppAccess === false) {
-        member.account.hasAppAccess = false;
-      }
+      const temporaryPassword =
+        dto.grantAppAccess === true
+          ? await this.temporaryCredentials.prepare(member)
+          : undefined;
+      if (dto.grantAppAccess === false) member.account.hasAppAccess = false;
 
       if (dto.notes) {
         member.intakeNote = member.intakeNote
@@ -300,7 +301,12 @@ export class RegistrationLinksService {
           : dto.notes;
       }
 
-      await member.save();
+      await this.unitOfWork.run(async () => {
+        await member.save();
+        if (temporaryPassword) {
+          await this.temporaryCredentials.store(member._id, temporaryPassword);
+        }
+      });
       if (temporaryPassword) {
         this.temporaryCredentials.send(member, temporaryPassword);
       }

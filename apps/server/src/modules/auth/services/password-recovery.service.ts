@@ -10,30 +10,16 @@ import { InjectModel } from '@nestjs/mongoose';
 import type { Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
-import { assertStrongPassword } from '../../../core/utils/password-policy.util';
-import {
-  AccountStatus,
-  User,
-  type UserDocument,
-} from '../../../database/schemas';
-import { isAccountRevoked } from '../../../shared/account-access.util';
-import {
-  PasswordResetTokenService,
-  SecretType,
-  TokenService,
-} from '../../../shared/token';
-import { UnitOfWork } from '../../../shared/unit-of-work.service';
+import { User, type UserDocument } from '../../../database/schemas';
+import { PasswordResetTokenService, TokenService } from '../../../shared/token';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
-import type {
-  AuthPasswordChangedEvent,
-  AuthPasswordResetRequestedEvent,
-} from '../../notifications/events/auth.events';
-import { SessionRevocationService } from '../../users/services/session-revocation.service';
+import type { AuthPasswordResetRequestedEvent } from '../../notifications/events/auth.events';
 import type { ForgotPasswordDto } from '../dto/forgot-password.dto';
 import type { ResetPasswordDto } from '../dto/reset-password.dto';
 import type { VerifyResetCodeDto } from '../dto/verify-reset-code.dto';
 import { AuthHelper } from '../helpers/auth.helper';
+import { PasswordChangeService } from './password-change.service';
 
 @Injectable()
 export class PasswordRecoveryService {
@@ -45,8 +31,7 @@ export class PasswordRecoveryService {
     private readonly userModel: Model<UserDocument>,
     private readonly verify: VerificationService,
     private readonly authHelper: AuthHelper,
-    private readonly sessionRevocation: SessionRevocationService,
-    private readonly unitOfWork: UnitOfWork,
+    private readonly passwordChange: PasswordChangeService,
   ) {}
 
   /**
@@ -129,42 +114,14 @@ export class PasswordRecoveryService {
    * Finalizes password reset using the verified resetToken.
    */
   async resetPassword(resetPasswordDto: ResetPasswordDto) {
-    assertStrongPassword(resetPasswordDto.newPassword);
     const resetRecord = await this.passwordResetTokens.requireValid(
       resetPasswordDto.resetToken,
     );
-
-    const user = await this.verify.requireById(
-      this.userModel,
+    await this.passwordChange.apply(
       resetRecord.userId,
-      {
-        errorFactory: () =>
-          new BadRequestAppException(ErrorCode.AUTH_USER_NOT_FOUND),
-      },
-    );
-
-    const newHash = await this.tokenService.hashSecret(
       resetPasswordDto.newPassword,
-      SecretType.PASSWORD,
+      { alongside: () => this.passwordResetTokens.consume(resetRecord) },
     );
-    user.passwordHash = newHash;
-    user.tempPasswordHash = undefined;
-    user.tempPasswordExpiresAt = undefined;
-    user.isTemporaryPassword = false;
-    // A password reset must never restore access that a leader revoked.
-    if (user.account && !isAccountRevoked(user)) {
-      user.account.status = AccountStatus.ACTIVE;
-    }
-    await this.unitOfWork.run(async () => {
-      await this.passwordResetTokens.consume(resetRecord);
-      await user.save();
-      await this.sessionRevocation.revokeStored(user._id.toString());
-    });
-    this.sessionRevocation.closeLive(user._id.toString());
-
-    this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
-      userId: user._id.toString(),
-    } satisfies AuthPasswordChangedEvent);
 
     return operationResult(
       {

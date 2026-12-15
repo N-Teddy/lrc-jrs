@@ -8,6 +8,7 @@ import { AuthSessionController } from './controllers/auth-session.controller';
 import { PasswordManagementController } from './controllers/password-management.controller';
 import { PasswordRecoveryController } from './controllers/password-recovery.controller';
 import { AuthHelper } from './helpers/auth.helper';
+import { PasswordChangeService } from './services/password-change.service';
 import { PasswordManagementService } from './services/password-management.service';
 import { PasswordRecoveryService } from './services/password-recovery.service';
 import { SessionService } from './services/session.service';
@@ -28,6 +29,7 @@ import { SetupJwtStrategy } from './strategies/setup-jwt.strategy';
   ],
   providers: [
     SessionService,
+    PasswordChangeService,
     PasswordRecoveryService,
     PasswordManagementService,
     JwtStrategy,

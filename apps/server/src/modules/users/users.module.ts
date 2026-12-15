@@ -22,6 +22,7 @@ import { UserHelper } from './helpers/user.helper';
 import { AccountPersistenceService } from './services/account-persistence.service';
 import { BirthdayReminderService } from './services/birthday-reminder.service';
 import { MemberAccessService } from './services/member-access.service';
+import { MemberAccountService } from './services/member-account.service';
 import { MemberCommandService } from './services/member-command.service';
 import { MemberErasureService } from './services/member-erasure.service';
 import { MemberLookup } from './services/member-lookup.service';
@@ -57,6 +58,7 @@ import { TransferLedgerService } from './services/transfer-ledger.service';
   providers: [
     UserHelper,
     AccountPersistenceService,
+    MemberAccountService,
     MemberErasureService,
     MemberLookup,
     MemberQueryService,
@@ -75,6 +77,7 @@ import { TransferLedgerService } from './services/transfer-ledger.service';
   exports: [
     UserHelper,
     AccountPersistenceService,
+    MemberAccountService,
     MemberErasureService,
     MemberLookup,
     SessionRevocationService,

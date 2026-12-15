@@ -61,15 +61,7 @@ export class User extends BaseDocument {
   @Prop({ type: String })
   integrationDate?: string;
 
-  @Prop({ type: String })
-  passwordHash?: string;
-
-  @Prop({ type: String })
-  tempPasswordHash?: string;
-
-  @Prop({ type: Date })
-  tempPasswordExpiresAt?: Date;
-
+  /** The password itself is in `UserCredential`. */
   @Prop({ type: Boolean, default: false })
   isTemporaryPassword: boolean;
 

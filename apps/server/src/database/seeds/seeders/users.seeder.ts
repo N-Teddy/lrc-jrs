@@ -1,3 +1,4 @@
+import { AUTH_LIFETIMES, DateUtil } from '@jrs/shared';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
@@ -10,12 +11,14 @@ import { EMAIL_CHANNEL } from '../../../modules/notifications/channels/email/ema
 import type { IWhatsAppChannel } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
 import { WHATSAPP_CHANNEL } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
 import { AccountPersistenceService } from '../../../modules/users/services/account-persistence.service';
+import { CredentialService } from '../../../shared/token';
 import { VerificationService } from '../../../shared/verification.service';
 import {
   AccountStatus,
   PushDevice,
   TownTransfer,
   User,
+  UserCredential,
   type UserDocument,
 } from '../../schemas';
 import { SEED_MEMBERS_NO_APP_ACCESS } from '../data/members-no-access.data';
@@ -58,6 +61,7 @@ export class UsersSeeder {
 
   constructor(
     private readonly usersService: AccountPersistenceService,
+    private readonly credentials: CredentialService,
     @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
     @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
     private readonly mediaService: MediaService,
@@ -81,7 +85,11 @@ export class UsersSeeder {
     if (options.clean) {
       this.logger.warn('Cleaning existing users collection...');
       await this.userModel.deleteMany({}).exec();
-      for (const name of [PushDevice.name, TownTransfer.name]) {
+      for (const name of [
+        PushDevice.name,
+        TownTransfer.name,
+        UserCredential.name,
+      ]) {
         await this.connection.model(name).deleteMany({}).exec();
       }
     }
@@ -100,12 +108,6 @@ export class UsersSeeder {
           ]);
 
     const summaries: SeededUserSummary[] = [];
-
-    // Keep a per-run random hash for users who cannot sign in.
-    const noAccessPasswordHash = await bcrypt.hash(
-      PasswordGeneratorUtil.generateTemporaryPassword(),
-      10,
-    );
 
     let noAccessCount = 0;
 
@@ -137,23 +139,15 @@ export class UsersSeeder {
           PasswordGeneratorUtil.generateTemporaryPassword())
         : '';
 
-      let passwordHash: string;
-      let tempPasswordHash: string | undefined;
-      let tempPasswordExpiresAt: Date | undefined;
-
-      if (hasAppAccess) {
-        if (isTemporary) {
-          tempPasswordHash = await bcrypt.hash(plainPassword, 10);
-          passwordHash = tempPasswordHash;
-          tempPasswordExpiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000); // 48h validity
-        } else {
-          passwordHash = await bcrypt.hash(plainPassword, 10);
-          tempPasswordHash = undefined;
-          tempPasswordExpiresAt = undefined;
-        }
-      } else {
-        passwordHash = noAccessPasswordHash;
-      }
+      const passwordHash = hasAppAccess
+        ? await bcrypt.hash(plainPassword, 10)
+        : undefined;
+      const expiresAt = isTemporary
+        ? DateUtil.addHours(
+            DateUtil.now(),
+            AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+          )
+        : undefined;
 
       // Map allowed read town codes to object IDs
       const allowedReadTownIds = (userData.account.allowedReadTownCodes || [])
@@ -201,9 +195,6 @@ export class UsersSeeder {
         email: userData.email.toLowerCase().trim(),
         avatarUrl,
         gender,
-        passwordHash,
-        tempPasswordHash,
-        tempPasswordExpiresAt,
         isTemporaryPassword: isTemporary,
         dateOfBirth: userData.dateOfBirth,
         isJr: userData.isJr,
@@ -216,21 +207,16 @@ export class UsersSeeder {
         },
       };
 
-      if (existing) {
-        const updatePayload = {
-          ...payload,
-          avatarUrl: existing.avatarUrl || avatarUrl,
-        };
-        if (!isTemporary) {
-          await this.usersService.update(existing._id, {
-            ...updatePayload,
-            $unset: { tempPasswordHash: 1, tempPasswordExpiresAt: 1 },
-          } as any);
-        } else {
-          await this.usersService.update(existing._id, updatePayload as any);
-        }
-      } else {
-        await this.usersService.create(payload as any);
+      const user = existing
+        ? await this.usersService.update(existing._id, {
+            ...payload,
+            avatarUrl: existing.avatarUrl || avatarUrl,
+          } as any)
+        : await this.usersService.create(payload as any);
+      if (user && passwordHash) {
+        await this.credentials.save(user._id, passwordHash, expiresAt);
+      } else if (user) {
+        await this.credentials.remove(user._id);
       }
 
       // Send notification to users who have application access

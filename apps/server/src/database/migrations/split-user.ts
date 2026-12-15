@@ -143,3 +143,73 @@ export async function moveTransfers(
   }
   return moved;
 }
+
+const OLD_PASSWORD_FIELDS = [
+  'passwordHash',
+  'tempPasswordHash',
+  'tempPasswordExpiresAt',
+];
+
+interface OldPasswordUser {
+  isTemporaryPassword?: boolean;
+  passwordHash?: string;
+  tempPasswordHash?: string;
+  tempPasswordExpiresAt?: Date;
+}
+
+/** A person has one valid password, so only that hash is kept. */
+export async function moveCredentials(
+  connection: Connection,
+  { apply }: { apply: boolean },
+): Promise<number> {
+  const users = connection.collection<OldPasswordUser>('users');
+  const credentials = connection.collection('usercredentials');
+  let moved = 0;
+  for await (const user of users.find(
+    {
+      $or: OLD_PASSWORD_FIELDS.map((field) => ({ [field]: { $exists: true } })),
+    },
+    {
+      projection: {
+        isTemporaryPassword: 1,
+        passwordHash: 1,
+        tempPasswordHash: 1,
+        tempPasswordExpiresAt: 1,
+      },
+    },
+  )) {
+    const passwordHash =
+      (user.isTemporaryPassword && user.tempPasswordHash) || user.passwordHash;
+    const expiresAt = user.isTemporaryPassword
+      ? user.tempPasswordExpiresAt
+      : undefined;
+    if (passwordHash) moved++;
+    if (!apply) continue;
+    if (passwordHash) {
+      const now = new Date();
+      await credentials.updateOne(
+        { userId: user._id as Types.ObjectId },
+        {
+          $setOnInsert: {
+            passwordHash,
+            ...(expiresAt ? { expiresAt } : {}),
+            createdAt: now,
+            updatedAt: now,
+          },
+        },
+        { upsert: true },
+      );
+    }
+    await users.updateOne(
+      { _id: user._id },
+      {
+        $unset: {
+          passwordHash: '',
+          tempPasswordHash: '',
+          tempPasswordExpiresAt: '',
+        },
+      },
+    );
+  }
+  return moved;
+}

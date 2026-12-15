@@ -7,28 +7,23 @@ import {
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import type { Model } from 'mongoose';
+import { type Model, Types } from 'mongoose';
 import { UnauthorizedAppException } from '../../../core/exceptions/app.exception';
-import { assertStrongPassword } from '../../../core/utils/password-policy.util';
+import { User, type UserDocument } from '../../../database/schemas';
 import {
-  AccountStatus,
-  User,
-  type UserDocument,
-} from '../../../database/schemas';
-import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
-import { SecretType, TokenService, TokenType } from '../../../shared/token';
-import { UnitOfWork } from '../../../shared/unit-of-work.service';
+  CredentialService,
+  TokenService,
+  TokenType,
+} from '../../../shared/token';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
-import type {
-  AuthAccountSetupCompleteEvent,
-  AuthPasswordChangedEvent,
-} from '../../notifications/events/auth.events';
+import type { AuthAccountSetupCompleteEvent } from '../../notifications/events/auth.events';
 import { SessionRevocationService } from '../../users/services/session-revocation.service';
 import type { CompleteSetupDto } from '../dto/complete-setup.dto';
 import type { LoginDto } from '../dto/login.dto';
 import type { RefreshTokenDto } from '../dto/refresh-token.dto';
 import { AuthHelper } from '../helpers/auth.helper';
+import { PasswordChangeService } from './password-change.service';
 
 @Injectable()
 export class SessionService {
@@ -40,7 +35,8 @@ export class SessionService {
     private readonly verify: VerificationService,
     private readonly authHelper: AuthHelper,
     private readonly sessionRevocation: SessionRevocationService,
-    private readonly unitOfWork: UnitOfWork,
+    private readonly credentials: CredentialService,
+    private readonly passwordChange: PasswordChangeService,
   ) {}
 
   /**
@@ -59,57 +55,35 @@ export class SessionService {
       },
     );
 
-    // Check temporary password first if user has one
-    if (user.isTemporaryPassword && user.tempPasswordHash) {
-      const isTempMatch = await this.tokenService.matchesSecret(
-        loginDto.password,
-        user.tempPasswordHash,
-      );
-
-      if (isTempMatch) {
-        this.verify.assertAccountActive(user, { requireAppAccess: true });
-        // Validate temporary password expiration
-        this.tokenService.assertNotExpired(
-          user.tempPasswordExpiresAt,
-          () =>
-            new UnauthorizedAppException(ErrorCode.AUTH_TEMP_PASSWORD_EXPIRED),
-        );
-
-        // Issue short-lived setup token for mandatory password change
-        const setupToken = this.tokenService.generateToken(TokenType.SETUP, {
-          userId: user._id.toString(),
-        });
-
-        return operationResult(
-          {
-            requiresPasswordChange: true,
-            setupToken,
-            user: this.authHelper.formatUserResponse(user),
-          },
-          SuccessCode.AUTH_TEMP_PASSWORD_VERIFIED,
-        );
-      }
-    }
-
-    // Check permanent password
+    const credential = await this.credentials.find(user._id);
     await this.tokenService.assertSecretMatches(
       loginDto.password,
-      user.passwordHash,
+      credential?.passwordHash,
     );
     this.verify.assertAccountActive(user, { requireAppAccess: true });
 
-    const session = await this.tokenService.createSession({
-      id: user._id.toString(),
-      role: user.role,
-      homeTownId: user.homeTownId.toString(),
-    });
+    if (user.isTemporaryPassword) {
+      this.tokenService.assertNotExpired(
+        credential?.expiresAt,
+        () =>
+          new UnauthorizedAppException(ErrorCode.AUTH_TEMP_PASSWORD_EXPIRED),
+      );
+      // This token only allows choosing a password.
+      const setupToken = this.tokenService.generateToken(TokenType.SETUP, {
+        userId: user._id.toString(),
+      });
+      return operationResult(
+        {
+          requiresPasswordChange: true,
+          setupToken,
+          user: this.authHelper.formatUserResponse(user),
+        },
+        SuccessCode.AUTH_TEMP_PASSWORD_VERIFIED,
+      );
+    }
 
     return operationResult(
-      {
-        ...session,
-        requiresPasswordChange: false,
-        user: this.authHelper.formatUserResponse(user),
-      },
+      { ...(await this.startSession(user)), requiresPasswordChange: false },
       SuccessCode.AUTH_LOGIN_SUCCESS,
     );
   }
@@ -118,46 +92,11 @@ export class SessionService {
    * Sets permanent password when user logs in with temporary password.
    */
   async completeSetup(userId: string, completeSetupDto: CompleteSetupDto) {
-    assertStrongPassword(completeSetupDto.newPassword);
-    const user = await this.verify.requireById(this.userModel, userId, {
-      errorFactory: (params) =>
-        new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND, params),
-    });
-
-    const passwordHash = await this.tokenService.hashSecret(
+    const updatedUser = await this.passwordChange.apply(
+      new Types.ObjectId(userId),
       completeSetupDto.newPassword,
-      SecretType.PASSWORD,
+      { onlyIfTemporary: true },
     );
-
-    const updatedUser = await this.unitOfWork.run(async () => {
-      const updated = await this.userModel.findOneAndUpdate(
-        {
-          _id: user._id,
-          isTemporaryPassword: true,
-          ...NOT_REVOKED_FILTER,
-          tempPasswordHash: { $exists: true, $ne: null },
-        },
-        {
-          $set: {
-            passwordHash,
-            isTemporaryPassword: false,
-            'account.status': AccountStatus.ACTIVE,
-          },
-          $unset: { tempPasswordHash: 1, tempPasswordExpiresAt: 1 },
-        },
-        { returnDocument: 'after', runValidators: true },
-      );
-      if (!updated) {
-        throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
-      }
-      await this.sessionRevocation.revokeStored(updated._id.toString());
-      return updated;
-    });
-    this.sessionRevocation.closeLive(updatedUser._id.toString());
-
-    this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
-      userId: updatedUser._id.toString(),
-    } satisfies AuthPasswordChangedEvent);
 
     const userTownId = updatedUser.homeTownId?.toString();
     if (userTownId) {
@@ -168,19 +107,19 @@ export class SessionService {
       } satisfies AuthAccountSetupCompleteEvent);
     }
 
-    const session = await this.tokenService.createSession({
-      id: updatedUser._id.toString(),
-      role: updatedUser.role,
-      homeTownId: updatedUser.homeTownId.toString(),
-    });
-
     return operationResult(
-      {
-        ...session,
-        user: this.authHelper.formatUserResponse(updatedUser),
-      },
+      await this.startSession(updatedUser),
       SuccessCode.AUTH_SETUP_COMPLETED,
     );
+  }
+
+  private async startSession(user: UserDocument) {
+    const session = await this.tokenService.createSession({
+      id: user._id.toString(),
+      role: user.role,
+      homeTownId: user.homeTownId.toString(),
+    });
+    return { ...session, user: this.authHelper.formatUserResponse(user) };
   }
 
   /**
