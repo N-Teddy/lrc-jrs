@@ -5,7 +5,10 @@ import {
 } from '@jrs/client-core';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { extractAuthErrorMessage } from '../utils/auth-error.utils';
+import {
+  extractAuthErrorMessage,
+  hasAuthErrorCode,
+} from '../utils/auth-error.utils';
 import { maskIdentifier } from '../utils/identifier.utils';
 import { useCountdownTimer } from './use-countdown-timer';
 
@@ -149,6 +152,26 @@ export function useVerifyOtp({
         onCodeVerified(response.resetToken);
       }
     } catch (err: unknown) {
+      if (hasAuthErrorCode(err, 'ERR_AUTH_TOO_MANY_ATTEMPTS')) {
+        setIsLockedOut(true);
+        setErrorMessage(
+          t(
+            'auth:errors.maxAttemptsReached',
+            'Maximum verification attempts reached. For security, please request a fresh code.',
+          ),
+        );
+        return;
+      }
+      if (!hasAuthErrorCode(err, 'ERR_AUTH_INVALID_VERIFICATION_CODE')) {
+        setErrorMessage(
+          extractAuthErrorMessage(
+            err,
+            t('common:errors.generic', 'Unable to verify the code.'),
+          ),
+        );
+        return;
+      }
+
       const remaining = Math.max(0, attemptsRemaining - 1);
       setAttemptsRemaining(remaining);
 

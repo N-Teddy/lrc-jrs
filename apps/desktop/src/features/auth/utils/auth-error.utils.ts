@@ -19,6 +19,18 @@ export function extractAuthErrorMessage(
   }
 }
 
+export function hasAuthErrorCode(error: unknown, errorCode: string): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const candidate = error as {
+    errorCode?: string;
+    response?: { data?: { errorCode?: string } };
+  };
+  return (
+    candidate.errorCode === errorCode ||
+    candidate.response?.data?.errorCode === errorCode
+  );
+}
+
 /**
  * Checks whether an error signifies a 403 Forbidden / revoked account condition.
  */
