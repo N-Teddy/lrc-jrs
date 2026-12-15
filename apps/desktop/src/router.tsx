@@ -85,6 +85,7 @@ function LoadingScreen() {
 }
 
 export function AppRouter() {
+  const { t } = useTranslation();
   const preferences = useDesktopPreferences();
   useEffect(() => {
     document.documentElement.classList.toggle(

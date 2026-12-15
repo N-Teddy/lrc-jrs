@@ -352,32 +352,6 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
         </div>
       </div>
 
-      <label className="absolute bottom-8 left-8 z-20 flex w-64 flex-col gap-1.5 rounded-sm border border-surface-container-highest bg-white/95 p-3 text-xs font-semibold text-on-surface shadow-xl backdrop-blur-md">
-        <span>{t('towns:selectHubTitle')}</span>
-        <select
-          aria-label={t('towns:selectHubTitle')}
-          value={selectedTown?.id ?? ''}
-          onChange={(event) => {
-            const town = availableTowns.find(
-              (option) => option.id === event.target.value,
-            );
-            if (town && accessibleTownIds.has(town.id)) handleSelectTown(town);
-          }}
-          className="h-10 rounded-sm border border-surface-container-highest bg-white px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container"
-        >
-          <option value="" disabled>
-            {t('towns:selectHubTitle')}
-          </option>
-          {availableTowns
-            .filter((town) => accessibleTownIds.has(town.id))
-            .map((town) => (
-              <option key={town.id} value={town.id}>
-                {town.name} ({town.code})
-              </option>
-            ))}
-        </select>
-      </label>
-
       {/* Floating Selected Hub Action Card (Bottom-Right) */}
       {selectedTown ? (
         <div className="absolute right-8 bottom-8 z-20 w-80 rounded-sm border border-surface-container-highest bg-white/95 p-5 shadow-xl backdrop-blur-md transition-all duration-300 sm:w-92">

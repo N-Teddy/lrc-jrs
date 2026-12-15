@@ -105,9 +105,11 @@ export class MemberTransferService {
       });
     }
 
-    const itemPipeline: PipelineStage[] = [];
+    const itemPipeline: PipelineStage.FacetPipelineStage[] = [];
     if (itemConditions.length)
-      itemPipeline.push({ $match: { $and: itemConditions } });
+      itemPipeline.push({
+        $match: { $and: itemConditions },
+      } as PipelineStage.Match);
     itemPipeline.push(
       { $sort: { 'transferHistory.transferredAt': -1, _id: 1 } },
       { $skip: skip },
@@ -127,7 +129,7 @@ export class MemberTransferService {
       },
     );
 
-    const metricsPipeline: PipelineStage[] = [
+    const metricsPipeline: PipelineStage.FacetPipelineStage[] = [
       {
         $group: {
           _id: null,
@@ -185,7 +187,11 @@ export class MemberTransferService {
             items: itemPipeline,
             count: [
               ...(itemConditions.length
-                ? [{ $match: { $and: itemConditions } }]
+                ? [
+                    {
+                      $match: { $and: itemConditions },
+                    } as PipelineStage.Match,
+                  ]
                 : []),
               { $count: 'total' },
             ],
