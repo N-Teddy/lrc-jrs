@@ -60,7 +60,6 @@ export class MemberTransferService {
     const before = {
       homeTownId: currentTownIdStr,
       role: user.role,
-      isActivePC: user.isActivePC,
       allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
     };
     const destTownIdStr = dto.toTownId.toString();
@@ -95,10 +94,7 @@ export class MemberTransferService {
     // Update member's home town
     user.homeTownId = new Types.ObjectId(destTownIdStr) as any;
 
-    // PC authority is town-bound. A transfer always removes the coordinator role,
-    // even if the legacy active flag was already false.
-    const wasPc = user.role === UserRole.PC || user.isActivePC;
-    user.isActivePC = false;
+    // PC authority is town-bound: a transfer always removes the role.
     if (user.role === UserRole.PC) {
       user.role = UserRole.MEMBER;
     }
@@ -113,19 +109,11 @@ export class MemberTransferService {
       after: {
         homeTownId: destTownIdStr,
         role: user.role,
-        isActivePC: user.isActivePC,
         allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
       },
       ipAddress,
     });
     await this.sessionRevocation.revokeUserSessions(user._id.toString());
-
-    if (wasPc && currentTownIdStr) {
-      const activePcCount = await this.verify.countActivePcs(currentTownIdStr);
-      await this.townModel
-        .findByIdAndUpdate(currentTownIdStr, { activePcCount })
-        .exec();
-    }
 
     const fromTown = currentTownIdStr
       ? await this.verify.require(

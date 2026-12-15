@@ -83,14 +83,6 @@ export class ActivityReportService {
       activity.reports = [];
     }
 
-    // Preserve existing single report if not yet in reports array
-    if (
-      activity.report?.fileId &&
-      !activity.reports.some((r) => r.fileId === activity.report?.fileId)
-    ) {
-      activity.reports.push(activity.report as any);
-    }
-
     const uploadedFileIds: string[] = [];
     try {
       const sanitizedTitle = activity.title.replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -115,7 +107,6 @@ export class ActivityReportService {
           fileSize: file.size,
         };
         activity.reports.push(reportItem as any);
-        activity.report = reportItem as any;
       }
       await activity.save();
     } catch (error) {
@@ -169,9 +160,9 @@ export class ActivityReportService {
 
     const filesToDelete: string[] = [];
     if (fileId) {
-      const ownsFile =
-        (activity.reports || []).some((report) => report.fileId === fileId) ||
-        activity.report?.fileId === fileId;
+      const ownsFile = (activity.reports || []).some(
+        (report) => report.fileId === fileId,
+      );
       if (!ownsFile) {
         throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
       }
@@ -181,25 +172,12 @@ export class ActivityReportService {
       activity.reports = (activity.reports || []).filter(
         (r) => r.fileId !== fileId,
       );
-
-      // If active single report was this file, update to last report or clear
-      if (activity.report?.fileId === fileId) {
-        activity.report =
-          activity.reports.length > 0
-            ? activity.reports[activity.reports.length - 1]
-            : undefined;
-      }
     } else {
       // Bulk delete all reports for this activity
-      if (activity.reports?.length) {
-        for (const rep of activity.reports) {
-          if (rep.fileId) filesToDelete.push(rep.fileId);
-        }
-      } else if (activity.report?.fileId) {
-        filesToDelete.push(activity.report.fileId);
+      for (const rep of activity.reports ?? []) {
+        if (rep.fileId) filesToDelete.push(rep.fileId);
       }
       activity.reports = [];
-      activity.report = undefined;
     }
 
     await activity.save();

@@ -20,14 +20,12 @@ export function anonymizeUserRecord(
   user.tempPasswordExpiresAt = undefined;
   user.isTemporaryPassword = false;
   user.isAnonymized = true;
-  user.isActivePC = false;
   user.role = UserRole.MEMBER;
   user.intakeStatus = IntakeStatus.REJECTED;
   user.intakeNote = undefined;
   user.intakeRejectedAt = undefined;
   user.pushTokens = [];
   user.account.hasAppAccess = false;
-  user.account.isAccessRevoked = true;
   user.account.status = AccountStatus.REVOKED;
   user.account.allowedReadTownIds = [];
   user.lastLogoutAt = new Date();

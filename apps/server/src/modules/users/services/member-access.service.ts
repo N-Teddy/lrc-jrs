@@ -22,6 +22,10 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import {
+  isAccountRevoked,
+  usableAccountStatus,
+} from '../../../shared/account-access.util';
 import { IntakeStatus } from '../../../shared/enums';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
@@ -63,7 +67,7 @@ export class MemberAccessService {
     assertCanManageMemberAccess(currentUser, user);
     const before = {
       hasAppAccess: user.account.hasAppAccess,
-      isAccessRevoked: user.account.isAccessRevoked,
+      isAccessRevoked: isAccountRevoked(user),
       allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
     };
 
@@ -110,13 +114,12 @@ export class MemberAccessService {
     }
 
     if (dto.isAccessRevoked !== undefined) {
-      user.account.isAccessRevoked = dto.isAccessRevoked;
       if (dto.isAccessRevoked) {
         accessRevoked = true;
         sessionsRevoked = true;
         user.account.status = AccountStatus.REVOKED;
-      } else if (user.account.status === AccountStatus.REVOKED) {
-        user.account.status = AccountStatus.ACTIVE;
+      } else if (isAccountRevoked(user)) {
+        user.account.status = usableAccountStatus(user);
       }
     }
 
@@ -140,7 +143,7 @@ export class MemberAccessService {
     const saved = await user.save();
     const after = {
       hasAppAccess: user.account.hasAppAccess,
-      isAccessRevoked: user.account.isAccessRevoked,
+      isAccessRevoked: isAccountRevoked(user),
       allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
     };
     if (JSON.stringify(before) !== JSON.stringify(after)) {

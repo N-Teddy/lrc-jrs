@@ -8,7 +8,6 @@ export interface SeedUserData {
   dateOfBirth: string;
   isJr: boolean;
   role: UserRole;
-  isActivePC: boolean;
   homeTownCode: string;
   password?: string;
   isTemporaryPassword?: boolean;
@@ -17,7 +16,6 @@ export interface SeedUserData {
   account: {
     status: AccountStatus;
     hasAppAccess: boolean;
-    isAccessRevoked?: boolean;
     allowedReadTownCodes?: string[];
   };
 }
@@ -30,14 +28,12 @@ export const SEED_ADMIN_USERS: SeedUserData[] = [
     dateOfBirth: '1988-01-15',
     isJr: false,
     role: UserRole.AP,
-    isActivePC: false,
     homeTownCode: 'DLA',
     isTemporaryPassword: true,
     gender: 'MALE',
     account: {
       status: AccountStatus.MUST_CHANGE_PASSWORD,
       hasAppAccess: true,
-      isAccessRevoked: false,
       allowedReadTownCodes: [],
     },
   },
@@ -48,14 +44,12 @@ export const SEED_ADMIN_USERS: SeedUserData[] = [
     dateOfBirth: '1990-05-20',
     isJr: false,
     role: UserRole.AP,
-    isActivePC: false,
     homeTownCode: 'DLA',
     isTemporaryPassword: true,
     gender: 'FEMALE',
     account: {
       status: AccountStatus.MUST_CHANGE_PASSWORD,
       hasAppAccess: true,
-      isAccessRevoked: false,
       allowedReadTownCodes: [],
     },
   },
@@ -68,14 +62,12 @@ export const SEED_PROD_PC_USER: SeedUserData = {
   dateOfBirth: '2005-10-07',
   isJr: true,
   role: UserRole.PC,
-  isActivePC: true,
   homeTownCode: 'DLA',
   isTemporaryPassword: true,
   gender: 'MALE',
   account: {
     status: AccountStatus.MUST_CHANGE_PASSWORD,
     hasAppAccess: true,
-    isAccessRevoked: false,
     allowedReadTownCodes: ['DLA', 'YDE', 'EDA', 'BAF'],
   },
 };
@@ -88,14 +80,12 @@ export const SEED_PC_USERS: SeedUserData[] = [
     dateOfBirth: '2000-02-14',
     isJr: true,
     role: UserRole.PC,
-    isActivePC: true,
     homeTownCode: 'DLA',
     isTemporaryPassword: true,
     gender: 'MALE',
     account: {
       status: AccountStatus.MUST_CHANGE_PASSWORD,
       hasAppAccess: true,
-      isAccessRevoked: false,
     },
   },
   {
@@ -105,14 +95,12 @@ export const SEED_PC_USERS: SeedUserData[] = [
     dateOfBirth: '2001-07-22',
     isJr: true,
     role: UserRole.PC,
-    isActivePC: true,
     homeTownCode: 'DLA',
     isTemporaryPassword: true,
     gender: 'FEMALE',
     account: {
       status: AccountStatus.MUST_CHANGE_PASSWORD,
       hasAppAccess: true,
-      isAccessRevoked: false,
     },
   },
 ];
@@ -125,14 +113,12 @@ export const SEED_MEMBER_USERS: SeedUserData[] = [
     dateOfBirth: '2004-03-10',
     isJr: true,
     role: UserRole.MEMBER,
-    isActivePC: false,
     homeTownCode: 'DLA',
     isTemporaryPassword: true,
     gender: 'MALE',
     account: {
       status: AccountStatus.MUST_CHANGE_PASSWORD,
       hasAppAccess: true,
-      isAccessRevoked: false,
     },
   },
   {
@@ -142,14 +128,12 @@ export const SEED_MEMBER_USERS: SeedUserData[] = [
     dateOfBirth: '2003-11-05',
     isJr: true,
     role: UserRole.MEMBER,
-    isActivePC: false,
     homeTownCode: 'DLA',
     isTemporaryPassword: true,
     gender: 'FEMALE',
     account: {
       status: AccountStatus.MUST_CHANGE_PASSWORD,
       hasAppAccess: true,
-      isAccessRevoked: false,
     },
   },
 ];

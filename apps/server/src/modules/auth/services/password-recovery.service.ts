@@ -16,6 +16,7 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import { isAccountRevoked } from '../../../shared/account-access.util';
 import {
   PasswordResetTokenService,
   SecretType,
@@ -150,7 +151,8 @@ export class PasswordRecoveryService {
     user.tempPasswordHash = undefined;
     user.tempPasswordExpiresAt = undefined;
     user.isTemporaryPassword = false;
-    if (user.account) {
+    // A password reset must never restore access that a leader revoked.
+    if (user.account && !isAccountRevoked(user)) {
       user.account.status = AccountStatus.ACTIVE;
     }
     await user.save();

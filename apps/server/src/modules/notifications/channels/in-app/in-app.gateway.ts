@@ -13,7 +13,6 @@ import {
 import { type Model, Types } from 'mongoose';
 import { Server, Socket } from 'socket.io';
 import {
-  AccountStatus,
   User,
   type UserDocument,
 } from '../../../../database/schemas/user.schema';
@@ -79,14 +78,6 @@ export class InAppGateway
         }
 
         this.verify.assertAccountActive(user, { requireAppAccess: true });
-        const status = user.account?.status ?? AccountStatus.ACTIVE;
-
-        if (status === AccountStatus.REVOKED) {
-          this.logger.warn(
-            `Socket rejected: user ${user.id} has no app access`,
-          );
-          return next(new Error('User has no app access'));
-        }
         if (
           payload.iat &&
           user.lastLogoutAt &&

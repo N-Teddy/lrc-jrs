@@ -74,10 +74,9 @@ export class RetentionService {
       .exec();
 
     for (const activity of expired) {
-      const fileIds = new Set([
-        ...(activity.reports ?? []).map((report) => report.fileId),
-        ...(activity.report?.fileId ? [activity.report.fileId] : []),
-      ]);
+      const fileIds = new Set(
+        (activity.reports ?? []).map((report) => report.fileId),
+      );
       try {
         for (const fileId of fileIds) {
           try {
@@ -93,7 +92,6 @@ export class RetentionService {
         }
         activity.deletedAt ??= activity.updatedAt;
         activity.reports = [];
-        activity.report = undefined;
         await activity.save();
       } catch {
         this.logger.warn(

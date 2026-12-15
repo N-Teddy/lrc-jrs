@@ -19,9 +19,6 @@ export class Town extends BaseDocument {
   })
   code: string;
 
-  @Prop({ default: 0 })
-  activePcCount: number;
-
   @Prop({ type: String, select: false })
   pcAppointmentLockId?: string;
 

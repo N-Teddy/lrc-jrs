@@ -39,7 +39,6 @@ export class TownsSeeder {
         const created = await this.townModel.create({
           name: item.name,
           code: item.code,
-          activePcCount: 0,
         });
         townMap.set(item.code, created._id as Types.ObjectId);
         this.logger.log(

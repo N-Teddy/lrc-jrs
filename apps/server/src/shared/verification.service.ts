@@ -7,7 +7,6 @@ import {
   UserRole,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
 import { type Model, type QueryFilter, Types } from 'mongoose';
 import {
   BadRequestAppException,
@@ -17,10 +16,9 @@ import {
   NotFoundAppException,
 } from '../core/exceptions/app.exception';
 import { PhoneSanitizer } from '../core/utils/phone-sanitizer.util';
-import type {
-  RegistrationLinkDocument,
-  UserDocument,
-} from '../database/schemas';
+import type { RegistrationLinkDocument } from '../database/schemas';
+import { isAccountRevoked } from './account-access.util';
+import type { AccountStatus } from './enums';
 
 type ErrorParams = Record<string, string | number | boolean>;
 
@@ -65,10 +63,6 @@ type RequireByIdOptions = RequiredRequireOptions & {
  */
 @Injectable()
 export class VerificationService {
-  constructor(
-    @InjectModel('User') private readonly userModel: Model<UserDocument>,
-  ) {}
-
   // ---------------------------------------------------------------------------
   // Generic lookup / existence (one method for every entity and every field)
   // ---------------------------------------------------------------------------
@@ -160,28 +154,6 @@ export class VerificationService {
   // Domain-rule assertions
   // ---------------------------------------------------------------------------
 
-  /** Counts active PCs for a town (max-2 quota + town counter updates). */
-  async countActivePcs(townId: string | Types.ObjectId): Promise<number> {
-    const objectId =
-      typeof townId === 'string' ? new Types.ObjectId(townId) : townId;
-    return this.userModel
-      .countDocuments({
-        homeTownId: objectId,
-        isActivePC: true,
-        role: UserRole.PC,
-        'account.isAccessRevoked': { $ne: true },
-      })
-      .exec();
-  }
-
-  /** Enforces the max-2 active-PC quota for a town. */
-  async assertPcQuota(townId: string | Types.ObjectId): Promise<void> {
-    const currentActivePcs = await this.countActivePcs(townId);
-    if (currentActivePcs >= 2) {
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
-    }
-  }
-
   /** Role-aware JR age eligibility (MEMBER/PC 18-30, AP over 30). */
   assertJrEligible(dateOfBirth: string | Date, role: UserRole): void {
     if (role === UserRole.MEMBER || role === UserRole.PC) {
@@ -214,10 +186,10 @@ export class VerificationService {
 
   /** Account status guard. `requireAppAccess` also rejects missing app access. */
   assertAccountActive(
-    user: { account?: { isAccessRevoked?: boolean; hasAppAccess?: boolean } },
+    user: { account?: { status?: AccountStatus; hasAppAccess?: boolean } },
     opts: { requireAppAccess?: boolean } = {},
   ): void {
-    if (user.account?.isAccessRevoked) {
+    if (isAccountRevoked(user)) {
       throw new ForbiddenAppException(ErrorCode.AUTH_ACCOUNT_REVOKED);
     }
     if (opts.requireAppAccess && user.account?.hasAppAccess === false) {

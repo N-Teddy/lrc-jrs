@@ -18,7 +18,7 @@ export interface SeedMemberTransferPlan {
 
 /**
  * Key member users with application access receiving town transfers.
- * Strictly non-AP and non-PC members (role === UserRole.MEMBER, isActivePC === false).
+ * Strictly non-AP and non-PC members (role === UserRole.MEMBER).
  */
 export const SEED_NAMED_MEMBER_TRANSFERS: SeedMemberTransferPlan[] = [
   // 1. Member Douala (Samuel Eto) - Multi-hop transfer: Douala -> Yaoundé -> Bafoussam

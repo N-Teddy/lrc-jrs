@@ -22,13 +22,8 @@ async function removePublicReportPermissions(): Promise<void> {
     }
 
     const records = await activities
-      .find({
-        $or: [
-          { 'reports.0': { $exists: true } },
-          { 'report.fileId': { $exists: true } },
-        ],
-      })
-      .select('reports.fileId report.fileId')
+      .find({ 'reports.0': { $exists: true } })
+      .select('reports.fileId')
       .lean()
       .exec();
     const fileIds = new Set<string>();
@@ -36,7 +31,6 @@ async function removePublicReportPermissions(): Promise<void> {
       for (const report of record.reports ?? []) {
         if (report.fileId) fileIds.add(report.fileId);
       }
-      if (record.report?.fileId) fileIds.add(record.report.fileId);
     }
 
     let processed = 0;

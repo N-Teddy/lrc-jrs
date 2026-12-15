@@ -398,7 +398,6 @@ export class AttendanceService {
       isLocked: Boolean(activity.isAttendanceLocked),
       lockedAt: activity.attendanceLockedAt?.toISOString(),
       lockedBy: activity.attendanceLockedBy?.toString(),
-      lockReason: attendanceDoc.lockReason,
       attendees,
       summary: {
         totalPresent: membersPresent + guestsPresent,

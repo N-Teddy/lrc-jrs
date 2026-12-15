@@ -11,13 +11,7 @@ import type { IWhatsAppChannel } from '../../../modules/notifications/channels/w
 import { WHATSAPP_CHANNEL } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
 import { AccountPersistenceService } from '../../../modules/users/services/account-persistence.service';
 import { VerificationService } from '../../../shared/verification.service';
-import {
-  AccountStatus,
-  Town,
-  type TownDocument,
-  User,
-  type UserDocument,
-} from '../../schemas';
+import { AccountStatus, User, type UserDocument } from '../../schemas';
 import { SEED_MEMBERS_NO_APP_ACCESS } from '../data/members-no-access.data';
 import {
   SEED_ADMIN_USERS,
@@ -61,7 +55,6 @@ export class UsersSeeder {
     @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
     @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
     private readonly mediaService: MediaService,
-    @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     private readonly verify: VerificationService,
   ) {}
@@ -123,7 +116,7 @@ export class UsersSeeder {
 
       const hasAppAccess = Boolean(
         userData.account.hasAppAccess &&
-          !userData.account.isAccessRevoked &&
+          userData.account.status !== AccountStatus.REVOKED &&
           userData.email,
       );
 
@@ -207,12 +200,10 @@ export class UsersSeeder {
         dateOfBirth: userData.dateOfBirth,
         isJr: userData.isJr,
         role: userData.role,
-        isActivePC: userData.isActivePC,
         homeTownId: townId,
         account: {
           status: userData.account.status,
           hasAppAccess: userData.account.hasAppAccess,
-          isAccessRevoked: userData.account.isAccessRevoked ?? false,
           allowedReadTownIds,
         },
       };
@@ -300,13 +291,6 @@ export class UsersSeeder {
       this.logger.log(
         `👥 Successfully seeded ${noAccessCount} standard JR members without application access across towns.`,
       );
-    }
-
-    // Refresh activePcCount on each town using UsersService
-    for (const [code, townId] of townMap.entries()) {
-      const count = await this.verify.countActivePcs(townId);
-      await this.townModel.findByIdAndUpdate(townId, { activePcCount: count });
-      this.logger.log(`Updated active PC count for town ${code}: ${count}`);
     }
 
     return summaries;

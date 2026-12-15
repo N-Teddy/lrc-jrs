@@ -15,6 +15,7 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
 import { SecretType, TokenService, TokenType } from '../../../shared/token';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
@@ -130,6 +131,7 @@ export class SessionService {
       {
         _id: user._id,
         isTemporaryPassword: true,
+        ...NOT_REVOKED_FILTER,
         tempPasswordHash: { $exists: true, $ne: null },
       },
       {

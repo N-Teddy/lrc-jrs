@@ -10,6 +10,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Cron } from '@nestjs/schedule';
 import { type Model, Types } from 'mongoose';
 import { User, type UserDocument } from '../../../database/schemas';
+import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
   BirthdayTodayEvent,
@@ -61,7 +62,7 @@ export class BirthdayReminderService {
     const users = await this.userModel
       .find({
         dateOfBirth: { $exists: true, $ne: '' },
-        'account.isAccessRevoked': { $ne: true },
+        ...NOT_REVOKED_FILTER,
       })
       .populate('homeTownId', 'name code')
       .exec();
@@ -138,7 +139,7 @@ export class BirthdayReminderService {
 
     const query: Record<string, unknown> = {
       dateOfBirth: { $exists: true, $ne: '' },
-      'account.isAccessRevoked': { $ne: true },
+      ...NOT_REVOKED_FILTER,
     };
 
     if (townObjectId) {

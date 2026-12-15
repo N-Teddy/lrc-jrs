@@ -17,11 +17,16 @@ import { type Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import {
+  AccountStatus,
   Town,
   type TownDocument,
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import {
+  isAccountRevoked,
+  usableAccountStatus,
+} from '../../../shared/account-access.util';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { UserPcAppointedEvent } from '../../notifications/events/user.events';
@@ -78,10 +83,9 @@ export class TownLeadershipService {
     this.verify.assertJrEligible(newPc.dateOfBirth, UserRole.PC);
     const newPcBefore = {
       role: newPc.role,
-      isActivePC: newPc.isActivePC,
       homeTownId: newPc.homeTownId?.toString(),
       hasAppAccess: newPc.account?.hasAppAccess,
-      isAccessRevoked: newPc.account?.isAccessRevoked,
+      isAccessRevoked: isAccountRevoked(newPc),
     };
 
     let outgoingPc: UserDocument | null = null;
@@ -103,21 +107,21 @@ export class TownLeadershipService {
       );
       outgoingBefore = {
         role: outgoingPc.role,
-        isActivePC: outgoingPc.isActivePC,
         hasAppAccess: outgoingPc.account.hasAppAccess,
-        isAccessRevoked: outgoingPc.account.isAccessRevoked,
+        isAccessRevoked: isAccountRevoked(outgoingPc),
       };
       // Step down from PC role
       outgoingPc.role = UserRole.MEMBER;
-      outgoingPc.isActivePC = false;
 
       if (dto.outgoingPcDisposition === 'revoke_access') {
-        outgoingPc.account.isAccessRevoked = true;
+        outgoingPc.account.status = AccountStatus.REVOKED;
         outgoingPc.account.hasAppAccess = false;
         outgoingPc.lastLogoutAt = new Date();
       } else {
         // Demote to regular member with app access intact
-        outgoingPc.account.isAccessRevoked = false;
+        if (isAccountRevoked(outgoingPc)) {
+          outgoingPc.account.status = usableAccountStatus(outgoingPc);
+        }
         outgoingPc.account.hasAppAccess = true;
       }
 
@@ -129,9 +133,8 @@ export class TownLeadershipService {
         before: outgoingBefore,
         after: {
           role: outgoingPc.role,
-          isActivePC: outgoingPc.isActivePC,
           hasAppAccess: outgoingPc.account.hasAppAccess,
-          isAccessRevoked: outgoingPc.account.isAccessRevoked,
+          isAccessRevoked: isAccountRevoked(outgoingPc),
         },
         ipAddress,
       });
@@ -143,12 +146,19 @@ export class TownLeadershipService {
 
       // Promote the new PC while the town's quota lock is held.
       newPc.role = UserRole.PC;
-      newPc.isActivePC = true;
+      const previousTownId = newPc.homeTownId?.toString();
+      if (previousTownId && previousTownId !== dto.townId) {
+        newPc.transferHistory.push({
+          fromTownId: previousTownId,
+          toTownId: dto.townId,
+          transferredAt: new Date().toISOString(),
+          transferredBy: currentUser.fullName || currentUser.id,
+        });
+      }
       newPc.homeTownId = townObjectId;
 
-      if (!newPc.account?.hasAppAccess || newPc.account?.isAccessRevoked) {
+      if (!newPc.account?.hasAppAccess || isAccountRevoked(newPc)) {
         newPc.account.hasAppAccess = true;
-        newPc.account.isAccessRevoked = false;
         generatedPassword = PasswordGeneratorUtil.generateTemporaryPassword();
         newPc.passwordHash = await bcrypt.hash(generatedPassword, 10);
         newPc.tempPasswordHash = newPc.passwordHash;
@@ -157,13 +167,10 @@ export class TownLeadershipService {
           AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
         );
         newPc.isTemporaryPassword = true;
+        newPc.account.status = usableAccountStatus(newPc);
       }
 
       await newPc.save();
-      const activePcCount = await this.verify.countActivePcs(townObjectId);
-      await this.townModel
-        .findByIdAndUpdate(townObjectId, { activePcCount })
-        .exec();
     });
 
     await this.audit.append({
@@ -173,10 +180,9 @@ export class TownLeadershipService {
       before: newPcBefore,
       after: {
         role: newPc.role,
-        isActivePC: newPc.isActivePC,
         homeTownId: newPc.homeTownId?.toString(),
         hasAppAccess: newPc.account?.hasAppAccess,
-        isAccessRevoked: newPc.account?.isAccessRevoked,
+        isAccessRevoked: isAccountRevoked(newPc),
       },
       ipAddress,
     });

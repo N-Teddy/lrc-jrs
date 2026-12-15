@@ -66,9 +66,6 @@ export class SearchService {
                   { 'reports.filename': regex },
                   { 'reports.summary': regex },
                   { 'reports.uploadedByName': regex },
-                  { 'report.filename': regex },
-                  { 'report.summary': regex },
-                  { 'report.uploadedByName': regex },
                 ],
               },
             ],
@@ -87,12 +84,7 @@ export class SearchService {
     const reportResults: IGlobalSearchResult[] = [];
 
     for (const activity of activityDocs as any[]) {
-      const reports = activity.reports?.length
-        ? activity.reports
-        : activity.report
-          ? [activity.report]
-          : [];
-      const matchingReports = reports.filter(
+      const matchingReports = (activity.reports ?? []).filter(
         (report: any) =>
           regex.test(report.filename ?? '') ||
           regex.test(report.summary ?? '') ||

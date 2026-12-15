@@ -5,6 +5,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { isAccountRevoked } from '../../shared/account-access.util';
 import type {
   AccessAction,
   AccessPolicy,
@@ -45,7 +46,7 @@ export class RolesGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<AuthorizedRequest>();
     const user = request.user;
-    if (!user || user.account?.isAccessRevoked) {
+    if (!user || isAccountRevoked(user)) {
       throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
     }
 

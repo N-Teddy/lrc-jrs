@@ -125,7 +125,6 @@ export class PublicRegistrationService {
       isJr: true,
       homeTownId,
       role: UserRole.MEMBER,
-      isActivePC: false,
       intakeStatus: IntakeStatus.PENDING_REVIEW,
       registrationLinkId: link._id,
       intakeNote: dto.intakeNote?.trim() || undefined,
@@ -133,7 +132,6 @@ export class PublicRegistrationService {
       account: {
         status: AccountStatus.PENDING_ACTIVATION,
         hasAppAccess: false,
-        isAccessRevoked: false,
         allowedReadTownIds: [],
       },
     });

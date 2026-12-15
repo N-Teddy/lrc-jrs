@@ -1,8 +1,9 @@
-import { AUTH_LIFETIMES, type IUser } from '@jrs/shared';
+import { AUTH_LIFETIMES, type IUser, UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Types } from 'mongoose';
 import type { UserDocument } from '../../../database/schemas';
+import { isAccountRevoked } from '../../../shared/account-access.util';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { UserCredentialsIssuedEvent } from '../../notifications/events/user.events';
 
@@ -44,11 +45,11 @@ export class UserHelper {
           }
         : undefined,
       role: doc.role,
-      isActivePC: doc.isActivePC || false,
+      isActivePC: doc.role === UserRole.PC,
       isTemporaryPassword: doc.isTemporaryPassword,
       account: {
         hasAppAccess: doc.account?.hasAppAccess ?? true,
-        isAccessRevoked: doc.account?.isAccessRevoked ?? false,
+        isAccessRevoked: isAccountRevoked(doc),
         allowedReadTownIds: (doc.account?.allowedReadTownIds || []).map(String),
         invitedBy: doc.account?.invitedBy,
         invitedAt: doc.account?.invitedAt

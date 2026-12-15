@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ErrorCode, UserRole } from '@jrs/shared';
+import { ErrorCode } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
@@ -10,6 +10,7 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import { ACTIVE_PC_FILTER } from '../../../shared/account-access.util';
 
 const LOCK_LEASE_MS = 2 * 60 * 1000;
 
@@ -61,9 +62,7 @@ export class PcQuotaService {
     const activePcs = await this.users
       .countDocuments({
         homeTownId: objectId,
-        isActivePC: true,
-        role: UserRole.PC,
-        'account.isAccessRevoked': { $ne: true },
+        ...ACTIVE_PC_FILTER,
       })
       .exec();
     if (activePcs >= 2) {

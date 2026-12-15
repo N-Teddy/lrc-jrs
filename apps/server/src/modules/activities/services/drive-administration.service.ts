@@ -51,7 +51,7 @@ export class DriveAdministrationService {
     const activity = await this.activities
       .findOne({
         isDeleted: false,
-        $or: [{ 'reports.fileId': fileId }, { 'report.fileId': fileId }],
+        'reports.fileId': fileId,
       })
       .select('hostTownId townId')
       .exec();
@@ -81,24 +81,16 @@ export class DriveAdministrationService {
     const activities = await this.activities
       .find({
         isDeleted: false,
-        $or: [
-          { 'reports.0': { $exists: true } },
-          { 'report.fileId': { $exists: true } },
-        ],
+        'reports.0': { $exists: true },
       })
-      .select('title startDate townId reports report')
+      .select('title startDate townId reports')
       .lean()
       .exec();
     const metadata = new Map<string, Record<string, unknown>>();
     const reportByFileId = new Map<string, Record<string, unknown>>();
 
     for (const activity of activities as any[]) {
-      const reports = activity.reports?.length
-        ? activity.reports
-        : activity.report
-          ? [activity.report]
-          : [];
-      for (const report of reports) {
+      for (const report of activity.reports ?? []) {
         if (!report.fileId) continue;
         reportByFileId.set(report.fileId, report);
         metadata.set(report.fileId, {
@@ -176,9 +168,9 @@ export class DriveAdministrationService {
     const activity = await this.activities
       .findOne({
         isDeleted: false,
-        $or: [{ 'reports.fileId': fileId }, { 'report.fileId': fileId }],
+        'reports.fileId': fileId,
       })
-      .select('reports report hostTownId townId title');
+      .select('reports hostTownId townId title');
     if (!activity) throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
     assertTownAccess(
       user,
@@ -188,8 +180,6 @@ export class DriveAdministrationService {
     activity.reports = (activity.reports ?? []).filter(
       (report) => report.fileId !== fileId,
     );
-    if (activity.report?.fileId === fileId)
-      activity.report = activity.reports.at(-1);
     await activity.save();
     await this.driveFiles.deleteFile(fileId);
     this.events.emit(AppEvent.REPORT_DELETED, {

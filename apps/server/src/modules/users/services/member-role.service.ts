@@ -15,12 +15,7 @@ import {
   BadRequestAppException,
   ForbiddenAppException,
 } from '../../../core/exceptions/app.exception';
-import {
-  Town,
-  type TownDocument,
-  User,
-  type UserDocument,
-} from '../../../database/schemas';
+import { User, type UserDocument } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { UserMemberUpdatedEvent } from '../../notifications/events/user.events';
@@ -33,7 +28,6 @@ import { SecurityAuditService } from './security-audit.service';
 export class MemberRoleService {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
-    @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
     private readonly eventEmitter: EventEmitter2,
@@ -58,40 +52,26 @@ export class MemberRoleService {
     if (user._id.toString() === actor.id) {
       throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
     }
-    const wasActivePc = user.role === UserRole.PC && user.isActivePC;
-    const before = { role: user.role, isActivePC: user.isActivePC };
+    const wasPc = user.role === UserRole.PC;
+    const before = { role: user.role };
 
     if (dto.role === UserRole.PC) {
       this.verify.assertJrEligible(user.dateOfBirth, UserRole.PC);
     }
     let saved: UserDocument;
-    if (dto.role === UserRole.PC && !wasActivePc) {
+    if (dto.role === UserRole.PC && !wasPc) {
       if (!user.homeTownId) {
         throw new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND);
       }
       const townId = user.homeTownId;
       saved = await this.pcQuota.withTownLock(townId, async () => {
         await this.pcQuota.assertAvailable(townId);
-        user.isActivePC = true;
         user.role = dto.role;
-        const result = await user.save();
-        const activePcCount = await this.verify.countActivePcs(townId);
-        await this.townModel
-          .findByIdAndUpdate(townId, { activePcCount })
-          .exec();
-        return result;
+        return user.save();
       });
     } else {
-      user.isActivePC = dto.role === UserRole.PC;
       user.role = dto.role;
       saved = await user.save();
-    }
-
-    if (user.homeTownId && wasActivePc && dto.role !== UserRole.PC) {
-      const activePcCount = await this.verify.countActivePcs(user.homeTownId);
-      await this.townModel
-        .findByIdAndUpdate(user.homeTownId, { activePcCount })
-        .exec();
     }
 
     const populated = await saved.populate('homeTownId');
@@ -100,7 +80,7 @@ export class MemberRoleService {
       targetId: user._id.toString(),
       action: 'MEMBER_ROLE_CHANGED',
       before,
-      after: { role: user.role, isActivePC: user.isActivePC },
+      after: { role: user.role },
       ipAddress,
     });
     this.eventEmitter.emit(AppEvent.USER_MEMBER_UPDATED, {

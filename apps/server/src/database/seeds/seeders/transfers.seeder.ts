@@ -102,13 +102,9 @@ export class TransfersSeeder {
       }
 
       // CRITICAL: Strictly guard non-AP and non-PC members only
-      if (
-        user.role === UserRole.AP ||
-        user.role === UserRole.PC ||
-        user.isActivePC
-      ) {
+      if (user.role === UserRole.AP || user.role === UserRole.PC) {
         this.logger.warn(
-          `Skipping user ${user.fullName} (${user.phoneNumber}): Role is ${user.role} or isActivePC is true.`,
+          `Skipping user ${user.fullName} (${user.phoneNumber}): Role is ${user.role}.`,
         );
         continue;
       }
@@ -186,7 +182,6 @@ export class TransfersSeeder {
             ),
           },
           role: UserRole.MEMBER,
-          isActivePC: { $ne: true },
         })
         .limit(remainingCount)
         .exec();
@@ -271,7 +266,6 @@ export class TransfersSeeder {
     const transferredUsers = await this.userModel
       .find({
         role: UserRole.MEMBER,
-        isActivePC: false,
         'transferHistory.0': { $exists: true },
       })
       .exec();

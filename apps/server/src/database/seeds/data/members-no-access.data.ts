@@ -145,12 +145,10 @@ function generateMembersWithoutAppAccess(): SeedUserData[] {
       gender: i % 2 === 0 ? 'FEMALE' : 'MALE',
       isJr: true,
       role: UserRole.MEMBER,
-      isActivePC: false,
       homeTownCode: townCode,
       account: {
         status: AccountStatus.PENDING_ACTIVATION,
         hasAppAccess: false,
-        isAccessRevoked: false,
         allowedReadTownCodes: [],
       },
     });

@@ -3,12 +3,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, type QueryFilter, Types } from 'mongoose';
 import {
-  AccountStatus,
   Town,
   type TownDocument,
   User,
   type UserDocument,
 } from '../../database/schemas';
+import { NOT_REVOKED_FILTER } from '../../shared/account-access.util';
 
 @Injectable()
 export class NotificationAudienceResolver {
@@ -21,8 +21,7 @@ export class NotificationAudienceResolver {
   baseAccessFilter(): QueryFilter<UserDocument> {
     return {
       'account.hasAppAccess': true,
-      'account.isAccessRevoked': { $ne: true },
-      'account.status': { $ne: AccountStatus.REVOKED },
+      ...NOT_REVOKED_FILTER,
     };
   }
 

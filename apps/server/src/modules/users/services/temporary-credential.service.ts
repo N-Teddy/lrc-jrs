@@ -20,7 +20,6 @@ export class TemporaryCredentialService {
     );
     user.isTemporaryPassword = true;
     user.account.hasAppAccess = true;
-    user.account.isAccessRevoked = false;
     user.account.status = AccountStatus.MUST_CHANGE_PASSWORD;
 
     this.userHelper.dispatchCredentialsIssued(

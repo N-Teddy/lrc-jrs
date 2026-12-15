@@ -1,5 +1,7 @@
+import { IntakeStatus } from './enums';
+
 export const APPROVED_MEMBER_FILTER = {
   intakeStatus: {
-    $nin: ['PENDING_REVIEW', 'REJECTED'],
+    $nin: [IntakeStatus.PENDING_REVIEW, IntakeStatus.REJECTED],
   },
-} as const;
+};

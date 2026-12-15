@@ -22,9 +22,6 @@ class UserAccountInfo {
   @Prop({ type: Boolean, default: true })
   hasAppAccess: boolean;
 
-  @Prop({ type: Boolean, default: false })
-  isAccessRevoked: boolean;
-
   @Prop({ type: [String], default: [] })
   allowedReadTownIds: string[];
 
@@ -133,9 +130,6 @@ export class User extends BaseDocument {
   })
   role: UserRole;
 
-  @Prop({ type: Boolean, default: false, index: true })
-  isActivePC: boolean;
-
   @Prop({ type: UserAccountInfo, default: () => ({}) })
   account: UserAccountInfo;
 
@@ -170,7 +164,6 @@ export const UserSchema = SchemaFactory.createForClass(User);
 
 // Indexes
 UserSchema.index({ homeTownId: 1, role: 1 });
-UserSchema.index({ homeTownId: 1, isActivePC: 1 });
 UserSchema.index({ 'account.hasAppAccess': 1 });
 UserSchema.index({ 'transferHistory.fromTownId': 1 });
 UserSchema.index({ 'transferHistory.toTownId': 1 });

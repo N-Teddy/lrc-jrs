@@ -65,18 +65,6 @@ export class Attendance extends BaseDocument {
   @Prop({ type: Date, default: Date.now })
   recordedAt: Date;
 
-  @Prop({ default: false, index: true })
-  isLocked: boolean;
-
-  @Prop({ type: Date })
-  lockedAt?: Date;
-
-  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User' })
-  lockedBy?: Types.ObjectId;
-
-  @Prop({ type: String })
-  lockReason?: string;
-
   @Prop({ type: [AttendanceItemSchema], default: [] })
   attendees: AttendanceItem[];
 }

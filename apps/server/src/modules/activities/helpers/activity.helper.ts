@@ -178,7 +178,7 @@ export class ActivityHelper {
     );
 
     const rawReports = (doc as any).reports || [];
-    let reports: IActivityReport[] = rawReports.map((r: any) => ({
+    const reports: IActivityReport[] = rawReports.map((r: any) => ({
       fileId: r.fileId,
       filename: r.filename,
       webViewLink: r.webViewLink,
@@ -193,24 +193,6 @@ export class ActivityHelper {
       folderId: r.folderId,
       fileSize: r.fileSize,
     }));
-
-    if (reports.length === 0 && doc.report?.fileId) {
-      reports = [
-        {
-          fileId: doc.report.fileId,
-          filename: doc.report.filename,
-          webViewLink: doc.report.webViewLink,
-          uploadedBy: doc.report.uploadedBy?.toString() || '',
-          uploadedByName: doc.report.uploadedByName,
-          uploadedAt: doc.report.uploadedAt
-            ? doc.report.uploadedAt.toISOString()
-            : new Date().toISOString(),
-          summary: doc.report.summary,
-          folderId: (doc.report as any).folderId,
-          fileSize: (doc.report as any).fileSize,
-        },
-      ];
-    }
 
     const latestReport =
       reports.length > 0 ? reports[reports.length - 1] : undefined;

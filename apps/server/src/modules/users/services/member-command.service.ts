@@ -31,6 +31,10 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import {
+  isAccountRevoked,
+  NOT_REVOKED_FILTER,
+} from '../../../shared/account-access.util';
 import { TokenService } from '../../../shared/token/token.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { MediaService } from '../../media/media.service';
@@ -114,8 +118,6 @@ export class MemberCommandService {
     const assignedRole = UserRole.MEMBER;
     this.verify.assertJrEligible(dto.dateOfBirth, assignedRole);
 
-    const isPC = false;
-
     // New members always receive standard member access; access changes use the access command.
     const hasAppAccess = true;
     let passwordHash: string | undefined;
@@ -163,7 +165,6 @@ export class MemberCommandService {
       dateOfBirth: dto.dateOfBirth,
       isJr,
       role: assignedRole,
-      isActivePC: isPC,
       homeTownId: townObjectId,
       preferredLanguage: dto.preferredLanguage || 'fr',
       gender: dto.gender,
@@ -174,7 +175,6 @@ export class MemberCommandService {
           ? AccountStatus.MUST_CHANGE_PASSWORD
           : AccountStatus.PENDING_ACTIVATION,
         hasAppAccess,
-        isAccessRevoked: false,
         allowedReadTownIds: [townObjectId.toString()],
         invitedBy: currentUser.id,
         invitedAt: new Date(),
@@ -183,15 +183,7 @@ export class MemberCommandService {
 
     const savedUser = await createdUser.save();
 
-    // 7. Update town activePcCount if user is a PC
-    if (isPC) {
-      const newPcCount = await this.verify.countActivePcs(townObjectId);
-      await this.townModel
-        .findByIdAndUpdate(townObjectId, { activePcCount: newPcCount })
-        .exec();
-    }
-
-    // 8. Fire-and-forget delivery of credentials
+    // 7. Fire-and-forget delivery of credentials
     if (hasAppAccess && generatedTempPassword) {
       this.userHelper.dispatchCredentialsIssued(
         savedUser._id.toString(),
@@ -335,14 +327,6 @@ export class MemberCommandService {
       });
     }
 
-    // Recalculate town PC count
-    if (user.homeTownId) {
-      const pcCount = await this.verify.countActivePcs(user.homeTownId);
-      await this.townModel
-        .findByIdAndUpdate(user.homeTownId, { activePcCount: pcCount })
-        .exec();
-    }
-
     const populated = await saved.populate('homeTownId');
 
     // Notify member (if edited by leader) and notify Town PC
@@ -396,8 +380,7 @@ export class MemberCommandService {
           role: UserRole.AP,
           isAnonymized: { $ne: true },
           'account.hasAppAccess': true,
-          'account.isAccessRevoked': { $ne: true },
-          'account.status': { $ne: AccountStatus.REVOKED },
+          ...NOT_REVOKED_FILTER,
         })
         .exec();
       if (activeAdmins <= 1) {
@@ -409,9 +392,8 @@ export class MemberCommandService {
     const before = {
       role: user.role,
       homeTownId: user.homeTownId?.toString(),
-      isActivePC: user.isActivePC,
       hasAppAccess: user.account.hasAppAccess,
-      isAccessRevoked: user.account.isAccessRevoked,
+      isAccessRevoked: isAccountRevoked(user),
     };
     const populated = await user.populate('homeTownId');
     const townName = (populated.homeTownId as any)?.name || 'Town';
@@ -427,21 +409,13 @@ export class MemberCommandService {
       after: {
         role: user.role,
         homeTownId: user.homeTownId?.toString(),
-        isActivePC: user.isActivePC,
         hasAppAccess: user.account.hasAppAccess,
-        isAccessRevoked: user.account.isAccessRevoked,
+        isAccessRevoked: isAccountRevoked(user),
         isAnonymized: user.isAnonymized,
       },
       ipAddress,
     });
     await this.sessionRevocation.revokeUserSessions(user._id.toString());
-
-    if (townId) {
-      const pcCount = await this.verify.countActivePcs(townId);
-      await this.townModel
-        .findByIdAndUpdate(townId, { activePcCount: pcCount })
-        .exec();
-    }
 
     this.eventEmitter.emit(AppEvent.USER_MEMBER_DELETED, {
       memberId: id,

@@ -1,7 +1,9 @@
+import { UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { QueryFilter } from 'mongoose';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import { AccountStatus, UserDocument } from '../../../database/schemas';
+import { isAccountRevoked } from '../../../shared/account-access.util';
 
 @Injectable()
 export class AuthHelper {
@@ -13,14 +15,14 @@ export class AuthHelper {
       email: user.email,
       role: user.role,
       homeTownId: user.homeTownId.toString(),
-      isActivePC: user.isActivePC,
+      isActivePC: user.role === UserRole.PC,
       avatarUrl: user.avatarUrl,
       gender: user.gender,
       preferredLanguage: user.preferredLanguage || 'fr',
       account: {
         status: user.account?.status || AccountStatus.ACTIVE,
         hasAppAccess: user.account?.hasAppAccess ?? true,
-        isAccessRevoked: user.account?.isAccessRevoked ?? false,
+        isAccessRevoked: isAccountRevoked(user),
         allowedReadTownIds: user.account?.allowedReadTownIds || [],
       },
     };

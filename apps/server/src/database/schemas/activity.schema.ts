@@ -156,9 +156,6 @@ export class Activity extends BaseDocument {
   @Prop({ type: Date, select: false })
   attendanceMutationAt?: Date;
 
-  @Prop({ type: ActivityReportSchema })
-  report?: ActivityReport;
-
   @Prop({ type: [ActivityReportSchema], default: [] })
   reports: ActivityReport[];
 
@@ -179,5 +176,5 @@ ActivitySchema.index({ hostTownId: 1, startDate: 1, isDeleted: 1 });
 ActivitySchema.index({ townId: 1, startDate: 1, isDeleted: 1 });
 ActivitySchema.index({ includedTownIds: 1, startDate: 1, isDeleted: 1 });
 ActivitySchema.index({ isDeleted: 1, status: 1, startDate: 1 });
-ActivitySchema.index({ isDeleted: 1, endDate: 1, 'report.fileId': 1 });
+ActivitySchema.index({ isDeleted: 1, endDate: 1, 'reports.fileId': 1 });
 ActivitySchema.index({ isDeleted: 1, deletedAt: 1 });

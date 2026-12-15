@@ -1,13 +1,16 @@
 import * as path from 'node:path';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { getConnectionToken } from '@nestjs/mongoose';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
+import type { Connection } from 'mongoose';
 import { AppModule } from './app.module';
 import { AppConfigService } from './core/config/config.service';
 import { setupSwagger } from './core/config/swagger.config';
 import { securityHeadersMiddleware } from './core/middleware/security-headers.middleware';
 import { SentryService } from './core/sentry/sentry.service';
+import { assertSchemaNormalized } from './database/migrations/normalize-schema';
 
 async function bootstrap() {
   // Initialize Sentry error tracking as early as possible
@@ -15,6 +18,8 @@ async function bootstrap() {
 
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  await assertSchemaNormalized(app.get<Connection>(getConnectionToken()));
 
   // Disable X-Powered-By header and backend fingerprinting
   app.disable('x-powered-by');

@@ -33,6 +33,7 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
 import { VerificationService } from '../../../shared/verification.service';
 import type {
   CreateReservationLinkDto,
@@ -264,7 +265,7 @@ export class ReservationService {
         isAnonymized: { $ne: true },
         role: UserRole.MEMBER,
         'account.hasAppAccess': true,
-        'account.isAccessRevoked': { $ne: true },
+        ...NOT_REVOKED_FILTER,
         fullName: {
           $regex: term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
           $options: 'i',
