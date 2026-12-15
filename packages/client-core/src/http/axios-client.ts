@@ -23,6 +23,12 @@ declare module 'axios' {
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const SUCCESS_CODES = new Set<string>(Object.values(SuccessCode));
+const TOKEN_REFRESH_TIMEOUT_MS = 15000;
+
+type TokenRefreshResult =
+  | { status: 'refreshed'; accessToken: string }
+  | { status: 'unauthorized' }
+  | { status: 'unavailable'; error: unknown };
 
 export interface HttpServiceConfig {
   baseUrl: string;
@@ -38,7 +44,7 @@ export class HttpService {
   private onUnauthorized?: () => void;
   private getLanguage?: () => string;
 
-  private refreshPromise: Promise<string | null> | null = null;
+  private refreshPromise: Promise<TokenRefreshResult> | null = null;
   private unauthorizedListeners: Set<() => void> = new Set();
   private tokenRefreshedListeners: Set<(token: string) => void> = new Set();
 
@@ -94,10 +100,11 @@ export class HttpService {
   }
 
   public async refreshToken(): Promise<string | null> {
-    return this.executeTokenRefresh();
+    const result = await this.executeTokenRefresh();
+    return result.status === 'refreshed' ? result.accessToken : null;
   }
 
-  private async executeTokenRefresh(): Promise<string | null> {
+  private async executeTokenRefresh(): Promise<TokenRefreshResult> {
     if (this.refreshPromise) {
       return this.refreshPromise;
     }
@@ -106,7 +113,7 @@ export class HttpService {
       try {
         const refreshToken = await this.storage.getItem('jrs_refresh_token');
         if (!refreshToken) {
-          return null;
+          return { status: 'unauthorized' };
         }
 
         const refreshRes = await axios.post<{
@@ -115,7 +122,10 @@ export class HttpService {
         }>(
           `${this.instance.defaults.baseURL}/auth/refresh`,
           { refreshToken },
-          { headers: { 'Content-Type': 'application/json' } },
+          {
+            headers: { 'Content-Type': 'application/json' },
+            timeout: TOKEN_REFRESH_TIMEOUT_MS,
+          },
         );
 
         const newTokens = refreshRes.data?.data;
@@ -134,11 +144,18 @@ export class HttpService {
               // ignore
             }
           }
-          return newTokens.accessToken;
+          return { status: 'refreshed', accessToken: newTokens.accessToken };
         }
-        return null;
-      } catch {
-        return null;
+        return {
+          status: 'unavailable',
+          error: new Error('Refresh response did not include an access token'),
+        };
+      } catch (error) {
+        const status = axios.isAxiosError(error) ? error.response?.status : 0;
+        if (status === 401 || status === 403) {
+          return { status: 'unauthorized' };
+        }
+        return { status: 'unavailable', error };
       } finally {
         this.refreshPromise = null;
       }
@@ -281,10 +298,21 @@ export class HttpService {
           if (originalRequest && !originalRequest._retry) {
             originalRequest._retry = true;
 
-            const newAccessToken = await this.executeTokenRefresh();
-            if (newAccessToken) {
-              originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+            const refreshResult = await this.executeTokenRefresh();
+            if (refreshResult.status === 'refreshed') {
+              originalRequest.headers.Authorization = `Bearer ${refreshResult.accessToken}`;
               return this.instance(originalRequest);
+            }
+
+            if (refreshResult.status === 'unavailable') {
+              const refreshApiError = this.createApiError(refreshResult.error);
+              if (
+                !originalRequest.skipToast &&
+                !originalRequest.skipErrorToast
+              ) {
+                ErrorService.handle(refreshApiError);
+              }
+              throw refreshApiError;
             }
           }
 
@@ -296,32 +324,7 @@ export class HttpService {
           this.notifyUnauthorized();
         }
 
-        const isNetworkErr =
-          !error.response ||
-          error.code === 'ERR_NETWORK' ||
-          error.code === 'ECONNABORTED' ||
-          error.code === 'ETIMEDOUT' ||
-          (error.message &&
-            (error.message.toLowerCase().includes('network') ||
-              error.message.toLowerCase().includes('timeout') ||
-              error.message.toLowerCase().includes('failed to fetch')));
-
-        const resolvedErrorCode =
-          errBody?.errorCode ||
-          (isNetworkErr
-            ? ErrorCode.NETWORK_ERROR
-            : status && status >= 500
-              ? ErrorCode.INTERNAL_SERVER_ERROR
-              : undefined);
-
-        const apiError = new ApiError(
-          status || (isNetworkErr ? 0 : 500),
-          errBody?.error || error.name || 'HttpError',
-          errBody?.message || error.message || 'Unknown network error',
-          errBody?.path,
-          resolvedErrorCode,
-          errBody?.details,
-        );
+        const apiError = this.createApiError(error);
 
         if (!error.config?.skipToast && !error.config?.skipErrorToast) {
           ErrorService.handle(apiError);
@@ -329,6 +332,38 @@ export class HttpService {
 
         throw apiError;
       },
+    );
+  }
+
+  private createApiError(error: unknown): ApiError {
+    const axiosError = axios.isAxiosError(error) ? error : undefined;
+    const status = axiosError?.response?.status;
+    const errBody = axiosError?.response?.data as ApiErrorResponse | undefined;
+    const isNetworkErr =
+      !axiosError?.response ||
+      axiosError.code === 'ERR_NETWORK' ||
+      axiosError.code === 'ECONNABORTED' ||
+      axiosError.code === 'ETIMEDOUT' ||
+      (axiosError?.message &&
+        (axiosError.message.toLowerCase().includes('network') ||
+          axiosError.message.toLowerCase().includes('timeout') ||
+          axiosError.message.toLowerCase().includes('failed to fetch')));
+
+    const resolvedErrorCode =
+      errBody?.errorCode ||
+      (isNetworkErr
+        ? ErrorCode.NETWORK_ERROR
+        : status && status >= 500
+          ? ErrorCode.INTERNAL_SERVER_ERROR
+          : undefined);
+
+    return new ApiError(
+      status || (isNetworkErr ? 0 : 500),
+      errBody?.error || axiosError?.name || 'HttpError',
+      errBody?.message || axiosError?.message || 'Unknown network error',
+      errBody?.path,
+      resolvedErrorCode,
+      errBody?.details,
     );
   }
 
