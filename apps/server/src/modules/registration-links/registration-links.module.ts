@@ -5,8 +5,6 @@ import {
   RegistrationLinkSchema,
   Town,
   TownSchema,
-  User,
-  UserSchema,
 } from '../../database/schemas';
 import { UsersModule } from '../users/users.module';
 import { PublicRegistrationController } from './controllers/public-registration.controller';
@@ -20,7 +18,6 @@ import { RegistrationLinksService } from './services/registration-links.service'
     UsersModule,
     MongooseModule.forFeature([
       { name: RegistrationLink.name, schema: RegistrationLinkSchema },
-      { name: User.name, schema: UserSchema },
       { name: Town.name, schema: TownSchema },
     ]),
   ],

@@ -1,6 +1,7 @@
 export * from './change-town-pc.dto';
 export * from './create-member.dto';
 export * from './member-query.dto';
+export * from './review-member.dto';
 export * from './transfer-query.dto';
 export * from './transfer-town.dto';
 export * from './update-access.dto';

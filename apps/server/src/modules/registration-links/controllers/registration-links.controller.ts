@@ -20,7 +20,9 @@ import type { AuthorizedTownScope } from '../../../core/access/access-policy.typ
 import { Authorize } from '../../../core/decorators/authorize.decorator';
 import { AuthorizedScope } from '../../../core/decorators/authorized-scope.decorator';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
-import { CreateRegistrationLinkDto, ReviewMemberDto } from '../dto';
+import { ReviewMemberDto } from '../../users/dto';
+import { ApplicantService } from '../../users/services/applicant.service';
+import { CreateRegistrationLinkDto } from '../dto';
 import { RegistrationLinksService } from '../services/registration-links.service';
 
 @ApiTags('Registration Links & Intake')
@@ -29,6 +31,7 @@ import { RegistrationLinksService } from '../services/registration-links.service
 export class RegistrationLinksController {
   constructor(
     private readonly registrationLinksService: RegistrationLinksService,
+    private readonly applicants: ApplicantService,
   ) {}
 
   @Post()
@@ -98,10 +101,7 @@ export class RegistrationLinksController {
     @AuthorizedScope() scope: AuthorizedTownScope,
     @CurrentUser() currentUser: IAuthUser,
   ) {
-    return this.registrationLinksService.getPendingReviewMembers(
-      scope,
-      currentUser,
-    );
+    return this.applicants.getPending(scope, currentUser);
   }
 
   @Patch('review/:memberId')
@@ -117,10 +117,6 @@ export class RegistrationLinksController {
     @Body() dto: ReviewMemberDto,
     @CurrentUser() currentUser: IAuthUser,
   ) {
-    return this.registrationLinksService.reviewMember(
-      memberId,
-      dto,
-      currentUser,
-    );
+    return this.applicants.review(memberId, dto, currentUser);
   }
 }

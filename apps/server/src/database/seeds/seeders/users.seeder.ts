@@ -10,7 +10,6 @@ import type { IEmailChannel } from '../../../modules/notifications/channels/emai
 import { EMAIL_CHANNEL } from '../../../modules/notifications/channels/email/email.channel.interface';
 import type { IWhatsAppChannel } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
 import { WHATSAPP_CHANNEL } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
-import { AccountPersistenceService } from '../../../modules/users/services/account-persistence.service';
 import { CredentialService } from '../../../shared/token';
 import { VerificationService } from '../../../shared/verification.service';
 import {
@@ -60,7 +59,6 @@ export class UsersSeeder {
   private readonly logger = new Logger(UsersSeeder.name);
 
   constructor(
-    private readonly usersService: AccountPersistenceService,
     private readonly credentials: CredentialService,
     @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
     @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
@@ -71,7 +69,7 @@ export class UsersSeeder {
   ) {}
 
   /**
-   * Seeds users using the existing UsersService, auto-generates credentials,
+   * Seeds users using the User model, auto-generates credentials,
    * and emails users who have application access.
    */
   async seed(
@@ -208,14 +206,15 @@ export class UsersSeeder {
       };
 
       const user = existing
-        ? await this.usersService.update(existing._id, {
+        ? existing.set({
             ...payload,
             avatarUrl: existing.avatarUrl || avatarUrl,
-          } as any)
-        : await this.usersService.create(payload as any);
-      if (user && passwordHash) {
+          })
+        : new this.userModel(payload);
+      await user.save();
+      if (passwordHash) {
         await this.credentials.save(user._id, passwordHash, expiresAt);
-      } else if (user) {
+      } else {
         await this.credentials.remove(user._id);
       }
 

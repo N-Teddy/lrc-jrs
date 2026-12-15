@@ -11,8 +11,6 @@ import {
 
 import { IntakeReviewAction } from '../../../shared/enums';
 
-export { IntakeReviewAction } from '../../../shared/enums';
-
 export class ReviewMemberDto {
   @ApiProperty({
     enum: IntakeReviewAction,

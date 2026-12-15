@@ -1,12 +1,14 @@
 import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import type { Model } from 'mongoose';
+import { User, type UserDocument } from '../../../database/schemas';
 import { TokenService } from '../../../shared/token';
 import { NotificationsService } from '../../notifications/notifications.service';
-import { AccountPersistenceService } from './account-persistence.service';
 
 @Injectable()
 export class SessionRevocationService {
   constructor(
-    private readonly accounts: AccountPersistenceService,
+    @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     private readonly tokens: TokenService,
     private readonly notifications: NotificationsService,
   ) {}
@@ -19,7 +21,9 @@ export class SessionRevocationService {
 
   /** Database part only, for use inside a UnitOfWork. Call `closeLive` after. */
   async revokeStored(userId: string): Promise<void> {
-    await this.accounts.updateLastLogoutAt(userId);
+    await this.userModel
+      .updateOne({ _id: userId }, { lastLogoutAt: new Date() })
+      .exec();
     await this.tokens.revokeAllForUser(userId);
   }
 

@@ -4,8 +4,6 @@ import {
   ErrorCode,
   type IAuthUser,
   type IRegistrationLink,
-  type IUser,
-  isJrAgeEligible,
   type OperationResult,
   operationResult,
   REGISTRATION_LINK,
@@ -17,36 +15,17 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
-import {
-  assertTownAccess,
-  intakeTownIds,
-} from '../../../core/access/town-access.policy';
+import { intakeTownIds } from '../../../core/access/town-access.policy';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
-import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
-import { refId } from '../../../core/utils/ref-id.util';
 import {
-  IntakeStatus,
   type RegistrationLinkDocument,
   type TownDocument,
-  type UserDocument,
 } from '../../../database/schemas';
-import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
-import type {
-  IntakeApprovedEvent,
-  IntakeRejectedEvent,
-  RegistrationLinkDeactivatedEvent,
-} from '../../notifications/events/intake.events';
-import { UserHelper } from '../../users/helpers/user.helper';
-import { MemberLookup } from '../../users/services/member-lookup.service';
-import { TemporaryCredentialService } from '../../users/services/temporary-credential.service';
-import {
-  type CreateRegistrationLinkDto,
-  IntakeReviewAction,
-  type ReviewMemberDto,
-} from '../dto';
+import type { RegistrationLinkDeactivatedEvent } from '../../notifications/events/intake.events';
+import { type CreateRegistrationLinkDto } from '../dto';
 import { RegistrationLinkHelper } from '../helpers/registration-links.helper';
 
 @Injectable()
@@ -54,16 +33,10 @@ export class RegistrationLinksService {
   constructor(
     @InjectModel('RegistrationLink')
     private readonly linkModel: Model<RegistrationLinkDocument>,
-    @InjectModel('User')
-    private readonly userModel: Model<UserDocument>,
     @InjectModel('Town')
     private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
-    private readonly members: MemberLookup,
-    private readonly userHelper: UserHelper,
-    private readonly temporaryCredentials: TemporaryCredentialService,
-    private readonly unitOfWork: UnitOfWork,
     private readonly registrationLinkHelper: RegistrationLinkHelper,
   ) {}
 
@@ -198,166 +171,5 @@ export class RegistrationLinksService {
       },
       SuccessCode.INTAKE_LINK_DEACTIVATED,
     );
-  }
-
-  /**
-   * Retrieves all members awaiting review for a given town or leader
-   */
-  async getPendingReviewMembers(
-    scope: AuthorizedTownScope,
-    currentUser: IAuthUser,
-  ): Promise<IUser[]> {
-    const filter: Record<string, any> = {
-      intakeStatus: IntakeStatus.PENDING_REVIEW,
-    };
-    const townIds = intakeTownIds(currentUser, scope);
-    if (townIds) filter.homeTownId = { $in: townIds };
-
-    const members = await this.userModel
-      .find(filter)
-      .populate('homeTownId')
-      .sort({ createdAt: -1 })
-      .exec();
-
-    return this.userHelper.presentMany(members);
-  }
-
-  /**
-   * Reviews a pending member submission (Approve or Reject)
-   */
-  async reviewMember(
-    memberId: string,
-    dto: ReviewMemberDto,
-    currentUser: IAuthUser,
-  ): Promise<OperationResult<{ success: boolean; member: IUser }>> {
-    const member = await this.members.require(memberId);
-    await member.populate('homeTownId');
-
-    this.verify.assertIntakePending(member);
-
-    if (dto.action === IntakeReviewAction.APPROVE) {
-      member.intakeStatus = IntakeStatus.APPROVED;
-      member.intakeRejectedAt = undefined;
-
-      // Update candidate details if modified by leader
-      if (dto.fullName?.trim()) {
-        member.fullName = dto.fullName.trim();
-      }
-
-      if (dto.phoneNumber?.trim()) {
-        const sanitizedPhone = PhoneSanitizer.toInternationalDigits(
-          dto.phoneNumber,
-        );
-        if (sanitizedPhone) {
-          await this.members.assertContactFree({
-            phone: sanitizedPhone,
-            exceptId: member._id,
-          });
-          member.phoneNumber = sanitizedPhone;
-        }
-      }
-
-      if (dto.email !== undefined) {
-        const normalizedEmail = dto.email?.trim().toLowerCase();
-        await this.members.assertContactFree({
-          email: normalizedEmail,
-          exceptId: member._id,
-        });
-        member.email = normalizedEmail || undefined;
-      }
-
-      if (dto.gender) {
-        member.gender = dto.gender;
-      }
-
-      if (dto.dateOfBirth) {
-        member.dateOfBirth = dto.dateOfBirth;
-        member.isJr = isJrAgeEligible(dto.dateOfBirth);
-      }
-
-      if (dto.homeTownId) {
-        const town = await this.verify.require(
-          this.townModel,
-          QueryFilterUtil.townIdentifier(dto.homeTownId),
-          { required: false },
-        );
-        const resolvedTown = town?._id as Types.ObjectId | undefined;
-        if (resolvedTown) {
-          assertTownAccess(currentUser, resolvedTown.toString(), 'write');
-          member.homeTownId = resolvedTown;
-        }
-      }
-
-      // Access grants require a fresh temporary password delivered to the member.
-      const temporaryPassword =
-        dto.grantAppAccess === true
-          ? await this.temporaryCredentials.prepare(member)
-          : undefined;
-      if (dto.grantAppAccess === false) member.account.hasAppAccess = false;
-
-      if (dto.notes) {
-        member.intakeNote = member.intakeNote
-          ? `${member.intakeNote} | Note: ${dto.notes}`
-          : dto.notes;
-      }
-
-      await this.unitOfWork.run(async () => {
-        await member.save();
-        if (temporaryPassword) {
-          await this.temporaryCredentials.store(member._id, temporaryPassword);
-        }
-      });
-      if (temporaryPassword) {
-        this.temporaryCredentials.send(member, temporaryPassword);
-      }
-      await member.populate('homeTownId');
-      const townIdStr = refId(member.homeTownId);
-
-      this.eventEmitter.emit(AppEvent.INTAKE_APPROVED, {
-        intakeId: member._id.toString(),
-        memberId: member._id.toString(),
-        memberName: member.fullName,
-        townId: townIdStr,
-        actorId: currentUser.id,
-        actorName: currentUser.fullName,
-      } satisfies IntakeApprovedEvent);
-
-      return operationResult(
-        {
-          success: true,
-          member: await this.userHelper.present(member),
-        },
-        SuccessCode.INTAKE_APPROVED,
-      );
-    } else {
-      member.intakeStatus = IntakeStatus.REJECTED;
-      member.intakeRejectedAt = new Date();
-      if (dto.notes) {
-        member.intakeNote = member.intakeNote
-          ? `${member.intakeNote} | Rejection Reason: ${dto.notes}`
-          : `Rejection Reason: ${dto.notes}`;
-      }
-
-      await member.save();
-
-      const townIdStr = refId(member.homeTownId);
-
-      this.eventEmitter.emit(AppEvent.INTAKE_REJECTED, {
-        intakeId: member._id.toString(),
-        applicantName: member.fullName,
-        applicantPhone: member.phoneNumber ?? undefined,
-        townId: townIdStr,
-        actorId: currentUser.id,
-        actorName: currentUser.fullName,
-      } satisfies IntakeRejectedEvent);
-
-      return operationResult(
-        {
-          success: true,
-          member: await this.userHelper.present(member),
-        },
-        SuccessCode.INTAKE_REJECTED,
-      );
-    }
   }
 }

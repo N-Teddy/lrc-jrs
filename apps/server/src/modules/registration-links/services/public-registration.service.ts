@@ -16,19 +16,17 @@ import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import { refId } from '../../../core/utils/ref-id.util';
 import { toTownSummary } from '../../../core/utils/town-summary.util';
 import {
-  AccountStatus,
-  IntakeStatus,
   RegistrationLink,
   type RegistrationLinkDocument,
   Town,
   type TownDocument,
-  User,
-  type UserDocument,
 } from '../../../database/schemas';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { MediaService } from '../../media/media.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { IntakeSubmittedEvent } from '../../notifications/events/intake.events';
+import { ApplicantService } from '../../users/services/applicant.service';
 import type { PublicSubmitMemberDto } from '../dto';
 
 export interface PublicSubmissionResult {
@@ -45,11 +43,12 @@ export class PublicRegistrationService {
   constructor(
     @InjectModel(RegistrationLink.name)
     private readonly linkModel: Model<RegistrationLinkDocument>,
-    @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly mediaService: MediaService,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
+    private readonly applicants: ApplicantService,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async getLinkInfo(token: string): Promise<IRegistrationLinkPublicInfo> {
@@ -103,7 +102,8 @@ export class PublicRegistrationService {
       dto.homeTownId,
       link.homeTownId,
     );
-    if (await this.isApplicantDuplicate(phoneNumber, dto.email)) {
+    const email = dto.email?.trim().toLowerCase() || undefined;
+    if (await this.applicants.isKnown(phoneNumber, email)) {
       const syntheticId = randomBytes(12).toString('hex');
       return operationResult(
         {
@@ -117,60 +117,22 @@ export class PublicRegistrationService {
     }
 
     const avatarUrl = await this.resolveAvatar(dto, phoneNumber, file);
-    const member = new this.userModel({
-      fullName: dto.fullName.trim(),
-      phoneNumber,
-      email: dto.email?.trim().toLowerCase() || undefined,
-      avatarUrl,
-      gender: dto.gender,
-      dateOfBirth: dto.dateOfBirth,
-      isJr: true,
-      homeTownId,
-      role: UserRole.MEMBER,
-      intakeStatus: IntakeStatus.PENDING_REVIEW,
-      registrationLinkId: link._id,
-      intakeNote: dto.intakeNote?.trim() || undefined,
-      integrationDate: dto.integrationDate?.trim() || undefined,
-      account: {
-        status: AccountStatus.PENDING_ACTIVATION,
-        hasAppAccess: false,
-        allowedReadTownIds: [],
-      },
+    // A use of the link counts only when the applicant is saved.
+    const member = await this.unitOfWork.run(async () => {
+      await this.claimLinkUse(link._id);
+      return this.applicants.create({
+        fullName: dto.fullName.trim(),
+        phoneNumber,
+        email,
+        avatarUrl,
+        gender: dto.gender,
+        dateOfBirth: dto.dateOfBirth,
+        homeTownId,
+        registrationLinkId: link._id,
+        intakeNote: dto.intakeNote?.trim() || undefined,
+        integrationDate: dto.integrationDate?.trim() || undefined,
+      });
     });
-    const claimedLinkUse = await this.linkModel
-      .findOneAndUpdate(
-        {
-          _id: link._id,
-          isActive: true,
-          expiresAt: { $gt: new Date() },
-          $or: [
-            { maxUses: null },
-            { maxUses: { $exists: false } },
-            { $expr: { $lt: ['$usageCount', '$maxUses'] } },
-          ],
-        },
-        { $inc: { usageCount: 1 } },
-        { new: true },
-      )
-      .exec();
-    if (!claimedLinkUse) {
-      const currentLink = await this.verify.requireById(
-        this.linkModel,
-        link._id,
-        { notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND },
-      );
-      this.verify.assertLinkUsable(currentLink);
-      throw new GoneAppException(ErrorCode.INTAKE_LINK_USAGE_EXCEEDED);
-    }
-    try {
-      await member.save();
-    } catch (error) {
-      await this.linkModel.updateOne(
-        { _id: claimedLinkUse._id, usageCount: { $gt: 0 } },
-        { $inc: { usageCount: -1 } },
-      );
-      throw error;
-    }
 
     this.eventEmitter.emit(AppEvent.INTAKE_SUBMITTED, {
       intakeId: member._id.toString(),
@@ -189,16 +151,29 @@ export class PublicRegistrationService {
     );
   }
 
-  private async isApplicantDuplicate(
-    phoneNumber: string,
-    rawEmail?: string,
-  ): Promise<boolean> {
-    const byPhone = await this.userModel.findOne({ phoneNumber }).exec();
-    if (byPhone) return true;
-    const email = rawEmail?.trim().toLowerCase();
-    if (!email) return false;
-    const byEmail = await this.userModel.findOne({ email }).exec();
-    return Boolean(byEmail);
+  /** Two people may send the form at once, so the limit is checked here again. */
+  private async claimLinkUse(linkId: Types.ObjectId): Promise<void> {
+    const claimed = await this.linkModel
+      .findOneAndUpdate(
+        {
+          _id: linkId,
+          isActive: true,
+          expiresAt: { $gt: new Date() },
+          $or: [
+            { maxUses: null },
+            { maxUses: { $exists: false } },
+            { $expr: { $lt: ['$usageCount', '$maxUses'] } },
+          ],
+        },
+        { $inc: { usageCount: 1 } },
+      )
+      .exec();
+    if (claimed) return;
+    const current = await this.verify.requireById(this.linkModel, linkId, {
+      notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND,
+    });
+    this.verify.assertLinkUsable(current);
+    throw new GoneAppException(ErrorCode.INTAKE_LINK_USAGE_EXCEEDED);
   }
 
   private async resolveAvatar(

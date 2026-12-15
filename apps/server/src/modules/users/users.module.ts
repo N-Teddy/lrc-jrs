@@ -19,7 +19,7 @@ import { MemberTransferController } from './controllers/member-transfer.controll
 import { SecurityAuditController } from './controllers/security-audit.controller';
 import { TownLeadershipController } from './controllers/town-leadership.controller';
 import { UserHelper } from './helpers/user.helper';
-import { AccountPersistenceService } from './services/account-persistence.service';
+import { ApplicantService } from './services/applicant.service';
 import { BirthdayReminderService } from './services/birthday-reminder.service';
 import { MemberAccessService } from './services/member-access.service';
 import { MemberAccountService } from './services/member-account.service';
@@ -57,7 +57,7 @@ import { TransferLedgerService } from './services/transfer-ledger.service';
   ],
   providers: [
     UserHelper,
-    AccountPersistenceService,
+    ApplicantService,
     MemberAccountService,
     MemberErasureService,
     MemberLookup,
@@ -76,7 +76,7 @@ import { TransferLedgerService } from './services/transfer-ledger.service';
   ],
   exports: [
     UserHelper,
-    AccountPersistenceService,
+    ApplicantService,
     MemberAccountService,
     MemberErasureService,
     MemberLookup,

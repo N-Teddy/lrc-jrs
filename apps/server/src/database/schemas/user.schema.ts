@@ -32,6 +32,12 @@ class UserAccountInfo {
   invitedAt?: Date;
 }
 
+/**
+ * A person: profile, role, town, access rights and intake status. Passwords,
+ * push devices and transfers have collections of their own.
+ *
+ * Other modules may read users. Only the users module changes them.
+ */
 @Schema(baseSchemaOptions)
 export class User extends BaseDocument {
   @Prop({ type: String, required: true, trim: true })
