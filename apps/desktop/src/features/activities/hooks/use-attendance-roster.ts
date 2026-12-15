@@ -105,8 +105,19 @@ export function useAttendanceRoster(activity: IActivity) {
   const [unlockReason, setUnlockReason] = useState('');
 
   const handleConfirmLock = async () => {
-    if (!isAttendanceReady) return;
+    if (
+      !isAttendanceReady ||
+      lockMutation.isPending ||
+      recordAttendanceMutation.isPending
+    ) {
+      return;
+    }
     try {
+      if (isDirty) {
+        const saved = await handleSaveAttendance();
+        if (!saved) return;
+      }
+
       await lockMutation.mutateAsync({
         activityId: activity.id,
         reason: lockReason.trim() || 'Roll call finalized',
@@ -469,8 +480,8 @@ export function useAttendanceRoster(activity: IActivity) {
   };
 
   // Submit attendance to backend
-  const handleSaveAttendance = async () => {
-    if (!isAttendanceReady) return;
+  const handleSaveAttendance = async (): Promise<boolean> => {
+    if (!isAttendanceReady) return false;
     const attendeesPayload: IRecordAttendanceItemDto[] = [];
 
     // Members (strictly PRESENT or ABSENT)
@@ -509,8 +520,10 @@ export function useAttendanceRoster(activity: IActivity) {
         },
       });
       setInitialSnapshot(currentSnapshot);
+      return true;
     } catch {
       // HttpService displays the localized API error.
+      return false;
     }
   };
 

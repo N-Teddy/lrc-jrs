@@ -1168,6 +1168,7 @@
       "lockConfirmDesc": "Are you sure you want to finalize and seal attendance for this activity? Once locked, check-in records are preserved and cannot be altered without an",
       "apOverride": "AP",
       "lockConfirmSuffix": "override.",
+      "lockSaveBeforeLock": "Unsaved changes will be saved before attendance is locked.",
       "closingNotes": "Closing Notes or Summary (Optional)",
       "notesPlaceholder": "e.g. Roll call finalized by coordinator",
       "unlockTitle": "AP Attendance Unlock",

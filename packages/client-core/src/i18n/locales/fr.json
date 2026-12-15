@@ -1168,6 +1168,7 @@
       "lockConfirmDesc": "Voulez-vous vraiment finaliser et sceller la présence pour cette activité ? Une fois verrouillée, les enregistrements de présence sont conservés et ne peuvent pas être modifiés sans",
       "apOverride": "AP",
       "lockConfirmSuffix": "dérogation.",
+      "lockSaveBeforeLock": "Les modifications non enregistrées seront sauvegardées avant le verrouillage des présences.",
       "closingNotes": "Notes de clôture ou résumé (Facultatif)",
       "notesPlaceholder": "ex. Appel nominatif finalisé par le coordinateur",
       "unlockTitle": "Déverrouillage de présence AP",

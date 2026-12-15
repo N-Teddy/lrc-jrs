@@ -22,6 +22,7 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
     lockReason,
     setLockReason,
     handleConfirmLock,
+    recordAttendanceMutation,
     lockMutation,
     isUnlockModalOpen,
     setIsUnlockModalOpen,
@@ -75,6 +76,14 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                 </strong>{' '}
                 {t('activities:roster.lockConfirmSuffix', 'override.')}
               </p>
+              {roster.isDirty && (
+                <p className="text-xs font-semibold text-primary-container">
+                  {t(
+                    'activities:roster.lockSaveBeforeLock',
+                    'Unsaved changes will be saved before attendance is locked.',
+                  )}
+                </p>
+              )}
 
               <div className="flex flex-col gap-1.5">
                 <label
@@ -114,7 +123,9 @@ export const LockModals: React.FC<LockModalsProps> = ({ activity, roster }) => {
                   variant="custom"
                   type="button"
                   onClick={handleConfirmLock}
-                  disabled={lockMutation.isPending}
+                  disabled={
+                    lockMutation.isPending || recordAttendanceMutation.isPending
+                  }
                   className="h-10 px-5 rounded-sm bg-success-text hover:bg-[#233f2c] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5"
                 >
                   <Lock size={14} weight="bold" />
