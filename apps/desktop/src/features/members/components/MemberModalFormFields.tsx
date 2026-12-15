@@ -8,7 +8,7 @@ import {
   UserAvatar,
 } from '../../../components';
 import { Button } from '../../../components/Button';
-import { DatePicker, MonthYearPicker } from '../../../components/date-picker';
+import { DatePicker } from '../../../components/date-picker';
 import { Input } from '../../../components/Input';
 import { colors } from '../../../constants/colors';
 import { formatCameroonPhoneInput } from '../../../shared/formatting';
@@ -224,7 +224,7 @@ export const MemberModalFormFields: React.FC<MemberModalFormFieldsProps> = ({
               </span>
             )}
           </div>
-          <MonthYearPicker
+          <DatePicker
             id="member-dob"
             value={formData.dateOfBirth}
             onChange={(val) => onChange('dateOfBirth', val)}
