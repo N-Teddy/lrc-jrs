@@ -343,7 +343,19 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 onNavigateToResource={handleNavigateToResource}
               />
             ) : (
-              <DashboardOverview user={user} onSelectTab={setActiveTab} />
+              <DashboardOverview
+                user={user}
+                onSelectTab={handleNavigateToSection}
+                onOpenActivity={(activityId) =>
+                  handleNavigateToResource({
+                    entityType: 'ACTIVITY',
+                    entityId: activityId,
+                  })
+                }
+                onOpenIntake={() =>
+                  handleNavigateToResource({ entityType: 'INTAKE' })
+                }
+              />
             )}
           </motion.div>
         </div>

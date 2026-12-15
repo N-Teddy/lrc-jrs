@@ -31,6 +31,8 @@ import { UpcomingBirthdaysCard } from './UpcomingBirthdaysCard';
 interface DashboardOverviewProps {
   user: IAuthUser;
   onSelectTab: (tab: DashboardTabId) => void;
+  onOpenActivity: (activityId: string) => void;
+  onOpenIntake: () => void;
   onOpenCreateActivity?: () => void;
 }
 
@@ -65,6 +67,8 @@ function DashboardSkeleton() {
 export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   user,
   onSelectTab,
+  onOpenActivity,
+  onOpenIntake,
   onOpenCreateActivity,
 }) => {
   const { t } = useTranslation();
@@ -167,7 +171,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
           <UpcomingActivitySpotlightCard
             activity={data.upcomingActivity}
-            onOpenActivity={() => onSelectTab('activities')}
+            onOpenActivity={onOpenActivity}
             onCreateActivity={onOpenCreateActivity}
           />
 
@@ -198,7 +202,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <div className="col-span-12 xl:col-span-7 [&>div]:h-full">
               <RecentActivitiesListCard
                 activities={data.recentActivities}
-                onSelectActivity={() => onSelectTab('activities')}
+                onSelectActivity={onOpenActivity}
                 onViewAll={() => onSelectTab('activities')}
               />
             </div>
@@ -206,7 +210,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               <OperationalAlertsFeedCard
                 alerts={data.operationalAlerts}
                 transfers={data.recentTransfers}
-                onNavigateToIntake={() => onSelectTab('members')}
+                onNavigateToIntake={onOpenIntake}
                 onNavigateToTransfers={() => onSelectTab('transfers')}
               />
             </div>
