@@ -12,6 +12,7 @@ import {
 import { Injectable } from '@nestjs/common';
 import { Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions';
+import { refId } from '../../../core/utils/ref-id.util';
 import { ActivityDocument } from '../../../database/schemas';
 import { deriveActivityStatus } from './activity-change.util';
 
@@ -41,12 +42,25 @@ export class ActivityHelper {
    * Extract an ID string from a possibly-populated town reference
    */
   resolveTownIdString(townRef: unknown): string {
-    if (!townRef) return '';
-    const ref = townRef as {
-      _id?: { toString(): string };
-      toString(): string;
-    };
-    return ref._id?.toString() || ref.toString() || '';
+    return refId(townRef);
+  }
+
+  /**
+   * Towns that hear about an activity: the host first, then the venue and the
+   * included towns. The host also decides who may manage the activity.
+   */
+  eventTowns(activity: {
+    hostTownId?: unknown;
+    townId: unknown;
+    includedTownIds?: readonly unknown[];
+  }): { hostTownId: string; townIds: string[] } {
+    const hostTownId = refId(activity.hostTownId ?? activity.townId);
+    const townIds = [
+      hostTownId,
+      refId(activity.townId),
+      ...(activity.includedTownIds ?? []).map(refId),
+    ].filter(Boolean);
+    return { hostTownId, townIds: [...new Set(townIds)] };
   }
 
   /**

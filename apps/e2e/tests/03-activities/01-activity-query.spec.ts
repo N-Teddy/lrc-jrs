@@ -429,10 +429,8 @@ test.describe('Activities — query (GET /activities*)', () => {
       errorCode: 'ERR_ACTIVITY_NOT_FOUND',
     });
     await expectAppError(await activities.get(ap.accessToken, 'not-an-id'), {
-      // BUG: RolesGuard's resource resolver does findById without an
-      // ObjectId.isValid check → CastError → 500 before the service's 400.
-      status: 500,
-      errorCode: 'ERR_INTERNAL_SERVER',
+      status: 400,
+      errorCode: 'ERR_ACTIVITY_INVALID_ID',
     });
 
     const doomed = await createActivity(activities, ap.accessToken, 'DLA');
@@ -530,8 +528,7 @@ test.describe('Activities — query (GET /activities*)', () => {
     );
     await expectAppError(
       await activities.memberHistory(ap.accessToken, 'bad-id'),
-      // Same guard CastError → 500 (resource 'member' resolver).
-      { status: 500, errorCode: 'ERR_INTERNAL_SERVER' },
+      { status: 400, errorCode: 'ERR_MEMBER_INVALID_ID' },
     );
   });
 });

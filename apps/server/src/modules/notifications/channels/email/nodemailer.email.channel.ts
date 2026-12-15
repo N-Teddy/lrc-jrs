@@ -91,6 +91,13 @@ export class NodemailerEmailChannel implements IEmailChannel, OnModuleInit {
         payload.recipientLocale,
       );
     }
+    if (payload.deliveryTemplate?.type === 'access-revoked') {
+      return this.sendAccessRevoked(
+        payload.recipientEmail,
+        payload.deliveryTemplate.data,
+        payload.recipientLocale,
+      );
+    }
     if (!payload.renderedBody) return false;
     return this.sendRaw({
       to: payload.recipientEmail,
@@ -144,6 +151,29 @@ export class NodemailerEmailChannel implements IEmailChannel, OnModuleInit {
         ? 'Welcome to LRC JRS - Your temporary access credentials'
         : 'Bienvenue sur LRC JRS - Vos accès temporaires';
     return this.sendRaw({ to, subject, html });
+  }
+
+  private sendAccessRevoked(
+    to: string,
+    data: { fullName: string },
+    locale: 'fr' | 'en' = 'fr',
+  ): Promise<boolean> {
+    const host =
+      this.configService.media.appUrl ??
+      `http://localhost:${this.configService.app.port}`;
+    const isEnglish = locale === 'en';
+    return this.sendRaw({
+      to,
+      subject: isEnglish
+        ? 'Your LRC JRS access has been turned off'
+        : 'Votre accès à LRC JRS a été désactivé',
+      html: TemplateLoaderUtil.render(
+        isEnglish
+          ? 'emails/access-revoked.en.hbs'
+          : 'emails/access-revoked.hbs',
+        { ...data, logoUrl: `${host}/uploads/branding/logo.png` },
+      ),
+    });
   }
 
   private async sendRaw(options: {

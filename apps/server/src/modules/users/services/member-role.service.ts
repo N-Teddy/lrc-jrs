@@ -15,6 +15,7 @@ import {
   BadRequestAppException,
   ForbiddenAppException,
 } from '../../../core/exceptions/app.exception';
+import { refId } from '../../../core/utils/ref-id.util';
 import { User, type UserDocument } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
@@ -86,7 +87,7 @@ export class MemberRoleService {
     this.eventEmitter.emit(AppEvent.USER_MEMBER_UPDATED, {
       memberId: user._id.toString(),
       memberName: user.fullName,
-      townId: user.homeTownId?.toString() ?? '',
+      townId: refId(user.homeTownId),
       actorId: actor.id,
       actorName: actor.fullName,
       changedFields: ['role'],

@@ -14,6 +14,10 @@ export type DeliveryTemplate =
   | {
       type: 'temporary-password';
       data: { fullName: string; tempPassword: string; expiresInHours: number };
+    }
+  | {
+      type: 'access-revoked';
+      data: { fullName: string };
     };
 
 /**

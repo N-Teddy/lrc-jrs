@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { type Document, Types } from 'mongoose';
+import { type Document, Schema as MongooseSchema, type Types } from 'mongoose';
 import { BaseDocument, baseSchemaOptions } from '../base.schema';
 
 export type RegistrationLinkDocument = RegistrationLink & Document;
@@ -12,10 +12,20 @@ export class RegistrationLink extends BaseDocument {
   @Prop({ required: true, trim: true })
   title: string;
 
-  @Prop({ type: Types.ObjectId, ref: 'Town', required: true, index: true })
+  @Prop({
+    type: MongooseSchema.Types.ObjectId,
+    ref: 'Town',
+    required: true,
+    index: true,
+  })
   homeTownId: Types.ObjectId;
 
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, index: true })
+  @Prop({
+    type: MongooseSchema.Types.ObjectId,
+    ref: 'User',
+    required: true,
+    index: true,
+  })
   createdBy: Types.ObjectId;
 
   @Prop({ required: true, index: true })

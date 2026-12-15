@@ -202,10 +202,21 @@ export class UserNotificationListener {
     // Terminate the revoked user's WebSocket session immediately
     this.gateway.terminateSession(event.userId, 'ACCESS_REVOKED');
 
-    // 1. Notify the revoked user directly
+    // 1. Tell the revoked user by message: they can no longer open the app
     await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      recipientIds: [event.userId],
+      channels: ['whatsapp', 'email'],
+      directRecipients: [
+        {
+          recipientId: event.userId,
+          phone: event.phoneNumber,
+          email: event.email,
+          locale: event.locale,
+        },
+      ],
+      deliveryTemplate: {
+        type: 'access-revoked',
+        data: { fullName: event.memberName },
+      },
       level: 'ERROR',
       action: 'ACCESS_REVOKED',
       titleKey: 'notifications:access.revokedTitle',
@@ -275,19 +286,16 @@ export class UserNotificationListener {
       },
     });
 
-    // 2. Notify the outgoing PC if applicable
-    if (event.outgoingPcId) {
+    // 2. Notify the outgoing PC, unless their access was revoked: that has its
+    //    own event and message
+    if (event.outgoingPcId && !event.outgoingPcRevoked) {
       await this.dispatch.send({
         channels: ['in-app', 'push'],
         recipientIds: [event.outgoingPcId],
-        level: event.outgoingPcRevoked ? 'ERROR' : 'WARNING',
-        action: event.outgoingPcRevoked ? 'ACCESS_REVOKED' : 'ROLE_CHANGED',
-        titleKey: event.outgoingPcRevoked
-          ? 'notifications:access.revokedTitle'
-          : 'notifications:access.pcSteppedDownTitle',
-        bodyKey: event.outgoingPcRevoked
-          ? 'notifications:access.revokedBody'
-          : 'notifications:access.pcSteppedDownBody',
+        level: 'WARNING',
+        action: 'ROLE_CHANGED',
+        titleKey: 'notifications:access.pcSteppedDownTitle',
+        bodyKey: 'notifications:access.pcSteppedDownBody',
         bodyParams: { town: event.townName, actor: event.actorName },
         resource: {
           entityType: 'MEMBER',
@@ -299,16 +307,16 @@ export class UserNotificationListener {
     }
 
     // 3. Town-wide announcement (excludes the new PC, outgoing PC, and actor)
-    const excludeIds = [
-      event.actorId,
-      event.newPcId,
-      ...(event.outgoingPcId ? [event.outgoingPcId] : []),
-    ];
-
     await this.dispatch.send({
       channels: ['in-app'],
-      target: { townId: event.townId },
-      actorId: excludeIds[0], // only one actorId supported; exclude the rest via target filtering
+      actorId: event.actorId,
+      target: {
+        townId: event.townId,
+        excludeUserIds: [
+          event.newPcId,
+          ...(event.outgoingPcId ? [event.outgoingPcId] : []),
+        ],
+      },
       level: 'INFO',
       action: 'ROLE_CHANGED',
       titleKey: 'notifications:access.newPcAnnouncedTitle',

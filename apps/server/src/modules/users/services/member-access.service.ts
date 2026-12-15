@@ -15,6 +15,7 @@ import {
   BadRequestAppException,
   ForbiddenAppException,
 } from '../../../core/exceptions/app.exception';
+import { refId } from '../../../core/utils/ref-id.util';
 import {
   AccountStatus,
   Town,
@@ -36,7 +37,9 @@ import type {
 } from '../../notifications/events/user.events';
 import type { UpdateAccessDto } from '../dto';
 import { assertCanManageMemberAccess } from '../helpers/member-authorization.helper';
+import { contactOf } from '../helpers/member-contact.util';
 import { UserHelper } from '../helpers/user.helper';
+import { PcQuotaService } from './pc-quota.service';
 import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';
 import { TemporaryCredentialService } from './temporary-credential.service';
@@ -51,6 +54,7 @@ export class MemberAccessService {
     private readonly userHelper: UserHelper,
     private readonly sessionRevocation: SessionRevocationService,
     private readonly temporaryCredentials: TemporaryCredentialService,
+    private readonly pcQuota: PcQuotaService,
     private readonly audit: SecurityAuditService,
   ) {}
 
@@ -91,6 +95,7 @@ export class MemberAccessService {
     let accessGranted = false;
     let accessRevoked = false;
     let sessionsRevoked = false;
+    let needsNewPassword = false;
 
     if (dto.preferredLanguage) {
       user.preferredLanguage = dto.preferredLanguage;
@@ -106,33 +111,40 @@ export class MemberAccessService {
 
       if (dto.hasAppAccess && !wasAppAccess) {
         accessGranted = true;
-        await this.temporaryCredentials.issue(
-          user,
-          user.preferredLanguage || dto.preferredLanguage || 'fr',
-        );
+        needsNewPassword = true;
       }
     }
 
-    if (dto.isAccessRevoked !== undefined) {
-      if (dto.isAccessRevoked) {
-        accessRevoked = true;
-        sessionsRevoked = true;
-        user.account.status = AccountStatus.REVOKED;
-      } else if (isAccountRevoked(user)) {
-        user.account.status = usableAccountStatus(user);
-      }
+    // Granting access gives a revoked account a fresh start.
+    if (
+      isAccountRevoked(user) &&
+      (accessGranted || dto.isAccessRevoked === false)
+    ) {
+      user.account.status = usableAccountStatus(user);
+    }
+    if (dto.isAccessRevoked) {
+      accessRevoked = true;
+      sessionsRevoked = true;
+      needsNewPassword = false;
+      user.account.status = AccountStatus.REVOKED;
     }
 
-    // Resend invite / generate fresh temporary password
+    // A resent invite replaces the temporary password. It never restores access.
     if (dto.resendInvite) {
-      if (!user.isTemporaryPassword) {
+      if (isAccountRevoked(user)) {
+        throw new BadRequestAppException(ErrorCode.MEMBER_ACCESS_REVOKED);
+      }
+      if (!user.account.hasAppAccess) {
+        throw new BadRequestAppException(ErrorCode.MEMBER_HAS_NO_ACCESS);
+      }
+      if (!accessGranted && !user.isTemporaryPassword) {
         throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
       }
-      await this.temporaryCredentials.issue(
-        user,
-        user.preferredLanguage || dto.preferredLanguage || 'fr',
-      );
+      needsNewPassword = true;
     }
+    const temporaryPassword = needsNewPassword
+      ? await this.temporaryCredentials.prepare(user)
+      : undefined;
 
     if (dto.allowedReadTownIds !== undefined) {
       user.account.allowedReadTownIds = dto.allowedReadTownIds;
@@ -140,7 +152,21 @@ export class MemberAccessService {
     }
 
     if (sessionsRevoked) user.lastLogoutAt = new Date();
-    const saved = await user.save();
+    const becomesActivePc =
+      user.role === UserRole.PC &&
+      before.isAccessRevoked &&
+      !isAccountRevoked(user);
+    if (becomesActivePc) {
+      await this.pcQuota.withTownLock(user.homeTownId, async () => {
+        await this.pcQuota.assertAvailable(user.homeTownId);
+        await user.save();
+      });
+    } else {
+      await user.save();
+    }
+    if (temporaryPassword) {
+      this.temporaryCredentials.send(user, temporaryPassword);
+    }
     const after = {
       hasAppAccess: user.account.hasAppAccess,
       isAccessRevoked: isAccountRevoked(user),
@@ -159,13 +185,13 @@ export class MemberAccessService {
     if (sessionsRevoked) {
       await this.sessionRevocation.revokeUserSessions(user._id.toString());
     }
-    const populated = await saved.populate('homeTownId');
-
+    const townId = refId(user.homeTownId);
+    const populated = await user.populate('homeTownId');
     if (accessGranted) {
       this.eventEmitter.emit(AppEvent.USER_ACCESS_GRANTED, {
         userId: user._id.toString(),
         memberName: user.fullName,
-        townId: user.homeTownId?.toString() ?? '',
+        townId,
         actorId: currentUser.id,
         actorName: currentUser.fullName,
       } satisfies UserAccessGrantedEvent);
@@ -173,15 +199,16 @@ export class MemberAccessService {
       this.eventEmitter.emit(AppEvent.USER_ACCESS_REVOKED, {
         userId: user._id.toString(),
         memberName: user.fullName,
-        townId: user.homeTownId?.toString() ?? '',
+        townId,
         actorId: currentUser.id,
         actorName: currentUser.fullName,
+        ...contactOf(user),
       } satisfies UserAccessRevokedEvent);
     } else if (dto.allowedReadTownIds !== undefined) {
       this.eventEmitter.emit(AppEvent.USER_TOWN_SCOPE_UPDATED, {
         userId: user._id.toString(),
         memberName: user.fullName,
-        townId: user.homeTownId?.toString() ?? '',
+        townId,
         actorId: currentUser.id,
       } satisfies UserTownScopeUpdatedEvent);
     }

@@ -11,6 +11,7 @@ import { Cron } from '@nestjs/schedule';
 import { type Model, Types } from 'mongoose';
 import { User, type UserDocument } from '../../../database/schemas';
 import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
+import { APPROVED_MEMBER_FILTER } from '../../../shared/approved-member-filter';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
   BirthdayTodayEvent,
@@ -63,6 +64,7 @@ export class BirthdayReminderService {
       .find({
         dateOfBirth: { $exists: true, $ne: '' },
         ...NOT_REVOKED_FILTER,
+        ...APPROVED_MEMBER_FILTER,
       })
       .populate('homeTownId', 'name code')
       .exec();
@@ -140,6 +142,7 @@ export class BirthdayReminderService {
     const query: Record<string, unknown> = {
       dateOfBirth: { $exists: true, $ne: '' },
       ...NOT_REVOKED_FILTER,
+      ...APPROVED_MEMBER_FILTER,
     };
 
     if (townObjectId) {

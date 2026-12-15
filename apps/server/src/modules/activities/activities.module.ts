@@ -15,6 +15,8 @@ import {
   TownSchema,
   User,
   UserSchema,
+  VaultFile,
+  VaultFileSchema,
 } from '../../database/schemas';
 import { ActivityCommandController } from './controllers/activity-command.controller';
 import { ActivityQueryController } from './controllers/activity-query.controller';
@@ -43,6 +45,7 @@ import { ReservationService } from './services/reservation.service';
       { name: Attendance.name, schema: AttendanceSchema },
       { name: Town.name, schema: TownSchema },
       { name: User.name, schema: UserSchema },
+      { name: VaultFile.name, schema: VaultFileSchema },
     ]),
   ],
   controllers: [

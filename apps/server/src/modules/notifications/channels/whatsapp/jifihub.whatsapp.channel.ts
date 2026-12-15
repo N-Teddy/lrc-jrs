@@ -62,6 +62,16 @@ export class JifiHubWhatsAppChannel implements IWhatsAppChannel, OnModuleInit {
         payload.recipientLocale,
       );
     }
+    if (payload.deliveryTemplate?.type === 'access-revoked') {
+      const locale = payload.recipientLocale === 'en' ? 'en' : 'fr';
+      return this.sendText(
+        payload.recipientPhone,
+        TemplateLoaderUtil.render(
+          `whatsapp/access-revoked.${locale}.txt`,
+          payload.deliveryTemplate.data,
+        ),
+      );
+    }
     if (!payload.renderedBody) return false;
     return this.sendText(payload.recipientPhone, payload.renderedBody);
   }

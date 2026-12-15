@@ -328,10 +328,9 @@ test.describe('Registration links — admin (AP/PC)', () => {
       ),
       { status: 404, errorCode: 'ERR_INTAKE_LINK_NOT_FOUND' },
     );
-    // BUG: malformed id → guard resource resolver CastError → 500.
     await expectAppError(
       await registrationLinks.deactivate(ap.accessToken, 'bad-id'),
-      { status: 500, errorCode: 'ERR_INTERNAL_SERVER' },
+      { status: 400, errorCode: 'ERR_INTAKE_LINK_INVALID_ID' },
     );
   });
 });

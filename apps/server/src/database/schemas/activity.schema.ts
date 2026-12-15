@@ -156,6 +156,8 @@ export class Activity extends BaseDocument {
   @Prop({ type: String })
   attendanceLockedByName?: string;
 
+  @Prop({ type: String, trim: true })
+  attendanceLockReason?: string;
   @Prop({ type: String, select: false })
   attendanceMutationId?: string;
 

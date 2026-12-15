@@ -336,7 +336,7 @@ test.describe('Intake review (PATCH /registration-links/review/:memberId)', () =
     );
   });
 
-  test('unknown member → 404; malformed id → 500 (guard CastError)', async ({
+  test('unknown member → 404; malformed id → 400', async ({
     auth,
     registrationLinks,
   }) => {
@@ -353,7 +353,7 @@ test.describe('Intake review (PATCH /registration-links/review/:memberId)', () =
       await registrationLinks.review(ap.accessToken, 'bad-id', {
         action: 'APPROVE',
       }),
-      { status: 500, errorCode: 'ERR_INTERNAL_SERVER' },
+      { status: 400, errorCode: 'ERR_MEMBER_INVALID_ID' },
     );
   });
 

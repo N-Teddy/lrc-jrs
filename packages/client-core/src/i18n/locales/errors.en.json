@@ -69,5 +69,8 @@
   "ERR_ATTENDANCE_ALREADY_LOCKED": "Attendance is already locked.",
   "ERR_ATTENDANCE_VERSION_CONFLICT": "Attendance changed after you opened this roster. Reload it before saving again.",
   "ERR_ATTENDANCE_NOT_LOCKED": "Attendance is not locked.",
-  "ERR_DRIVE_NOT_CONFIGURED": "The document storage service is not configured. Please contact an administrator."
+  "ERR_DRIVE_NOT_CONFIGURED": "The document storage service is not configured. Please contact an administrator.",
+  "ERR_DRIVE_UPLOAD_FAILED": "No file could be uploaded. Please try again.",
+  "ERR_MEMBER_ACCESS_REVOKED": "This member's access is revoked. Restore it before sending a new password.",
+  "ERR_MEMBER_HAS_NO_ACCESS": "This member has no app access. Grant access before sending a password."
 }

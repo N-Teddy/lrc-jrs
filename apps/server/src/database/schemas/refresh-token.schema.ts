@@ -1,12 +1,17 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { type Document, Types } from 'mongoose';
+import { type Document, Schema as MongooseSchema, type Types } from 'mongoose';
 import { BaseDocument, baseSchemaOptions } from '../base.schema';
 
 export type RefreshTokenDocument = RefreshToken & Document;
 
 @Schema(baseSchemaOptions)
 export class RefreshToken extends BaseDocument {
-  @Prop({ type: Types.ObjectId, ref: 'User', required: true, index: true })
+  @Prop({
+    type: MongooseSchema.Types.ObjectId,
+    ref: 'User',
+    required: true,
+    index: true,
+  })
   userId: Types.ObjectId;
 
   @Prop({ required: true, unique: true, index: true })

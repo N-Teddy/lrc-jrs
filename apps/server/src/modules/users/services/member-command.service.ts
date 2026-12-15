@@ -24,6 +24,7 @@ import {
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
+import { refId } from '../../../core/utils/ref-id.util';
 import {
   AccountStatus,
   Town,
@@ -349,14 +350,13 @@ export class MemberCommandService {
     const isEditedByLeader = currentUser.id !== user._id.toString();
 
     if (isSensitiveChange || isEditedByLeader) {
-      const townIdStr = user.homeTownId?.toString();
       const changedFields = Object.keys(dto).filter(
         (k) => (dto as Record<string, unknown>)[k] !== undefined,
       );
       this.eventEmitter.emit(AppEvent.USER_MEMBER_UPDATED, {
         memberId: user._id.toString(),
         memberName: user.fullName,
-        townId: townIdStr ?? '',
+        townId: refId(user.homeTownId),
         actorId: currentUser.id,
         actorName: currentUser.fullName,
         changedFields,
@@ -413,6 +413,7 @@ export class MemberCommandService {
     const townName = (populated.homeTownId as any)?.name || 'Town';
     const townIdStr = townId?.toString();
 
+    const deletedName = user.fullName;
     anonymizeUserRecord(user, 'Deleted member');
     await user.save();
     await this.audit.append({
@@ -433,7 +434,7 @@ export class MemberCommandService {
 
     this.eventEmitter.emit(AppEvent.USER_MEMBER_DELETED, {
       memberId: id,
-      memberName: user.fullName,
+      memberName: deletedName,
       townId: townIdStr ?? '',
       townName,
       actorId: currentUser.id,

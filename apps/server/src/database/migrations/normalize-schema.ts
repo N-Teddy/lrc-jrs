@@ -15,6 +15,8 @@ export interface NormalizeSchemaSummary {
   townsCleaned: number;
   activitiesCleaned: number;
   attendancesCleaned: number;
+  /** References stored as text, which lookups by ObjectId never match. */
+  textReferencesFixed: number;
 }
 
 const FLAGGED_REVOKED = {
@@ -55,6 +57,14 @@ const OBSOLETE_INDEXES: Record<string, string[]> = {
   attendances: ['isLocked_1'],
 };
 
+const REFERENCE_FIELDS: Record<string, string[]> = {
+  users: ['homeTownId', 'registrationLinkId'],
+  registrationlinks: ['homeTownId', 'createdBy'],
+  refreshtokens: ['userId'],
+  passwordresettokens: ['userId'],
+};
+const TEXT_REFERENCE = { $type: 'string', $regex: /^[a-f\d]{24}$/i };
+
 const INDEX_NOT_FOUND = 27;
 
 /**
@@ -70,6 +80,19 @@ export async function normalizeSchema(
   const towns = connection.collection('towns');
   const activities = connection.collection('activities');
   const attendances = connection.collection('attendances');
+  const references = Object.entries(REFERENCE_FIELDS).flatMap(
+    ([name, fields]) =>
+      fields.map((field) => ({
+        collection: connection.collection(name),
+        field,
+      })),
+  );
+  let textReferencesFixed = 0;
+  for (const { collection, field } of references) {
+    textReferencesFixed += await collection.countDocuments({
+      [field]: TEXT_REFERENCE,
+    });
+  }
 
   const summary: NormalizeSchemaSummary = {
     revokedStatusFixed: await users.countDocuments(FLAGGED_REVOKED),
@@ -83,6 +106,7 @@ export async function normalizeSchema(
     townsCleaned: await towns.countDocuments(LEGACY_TOWNS),
     activitiesCleaned: await activities.countDocuments(LEGACY_ACTIVITIES),
     attendancesCleaned: await attendances.countDocuments(LEGACY_ATTENDANCES),
+    textReferencesFixed,
   };
   if (!apply) return summary;
 
@@ -122,6 +146,12 @@ export async function normalizeSchema(
   await attendances.updateMany(LEGACY_ATTENDANCES, {
     $unset: { isLocked: '', lockedAt: '', lockedBy: '', lockReason: '' },
   });
+
+  for (const { collection, field } of references) {
+    await collection.updateMany({ [field]: TEXT_REFERENCE }, [
+      { $set: { [field]: { $toObjectId: `$${field}` } } },
+    ]);
+  }
 
   const existing = (await connection.listCollections()).map(({ name }) => name);
   for (const [name, obsolete] of Object.entries(OBSOLETE_INDEXES)) {

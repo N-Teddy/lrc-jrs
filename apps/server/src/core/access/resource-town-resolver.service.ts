@@ -1,7 +1,7 @@
 import { ErrorCode } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import type { Model } from 'mongoose';
+import { type Model, Types } from 'mongoose';
 import {
   Activity,
   type ActivityDocument,
@@ -12,7 +12,10 @@ import {
   User,
   type UserDocument,
 } from '../../database/schemas';
-import { NotFoundAppException } from '../exceptions/app.exception';
+import {
+  BadRequestAppException,
+  NotFoundAppException,
+} from '../exceptions/app.exception';
 import { QueryFilterUtil } from '../utils/query-filter.util';
 import type { TownResource } from './access-policy.types';
 
@@ -39,6 +42,7 @@ export class ResourceTownResolverService {
 
   async resolve(resource: TownResource, id: string): Promise<string> {
     if (resource === 'member') {
+      this.assertObjectId(id, ErrorCode.MEMBER_INVALID_ID);
       const member = await this.users
         .findById(id)
         .select('homeTownId')
@@ -48,6 +52,7 @@ export class ResourceTownResolverService {
       return member.homeTownId.toString();
     }
     if (resource === 'activity') {
+      this.assertObjectId(id, ErrorCode.ACTIVITY_INVALID_ID);
       const activity = await this.activities
         .findById(id)
         .select('hostTownId townId')
@@ -58,6 +63,7 @@ export class ResourceTownResolverService {
       }
       return (activity.hostTownId ?? activity.townId).toString();
     }
+    this.assertObjectId(id, ErrorCode.INTAKE_LINK_INVALID_ID);
     const link = await this.links
       .findById(id)
       .select('homeTownId')
@@ -67,5 +73,11 @@ export class ResourceTownResolverService {
       throw new NotFoundAppException(ErrorCode.INTAKE_LINK_NOT_FOUND);
     }
     return link.homeTownId.toString();
+  }
+
+  private assertObjectId(id: string, code: ErrorCode): void {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestAppException(code, { id });
+    }
   }
 }

@@ -29,9 +29,6 @@ export class ActivityReservationLink extends BaseDocument {
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', required: true })
   createdBy: Types.ObjectId;
 
-  @Prop({ type: Date, required: true, index: true })
-  expiresAt: Date;
-
   @Prop({ type: Boolean, default: true, index: true })
   isActive: boolean;
 }

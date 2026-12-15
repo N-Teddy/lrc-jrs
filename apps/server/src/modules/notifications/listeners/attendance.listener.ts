@@ -18,7 +18,7 @@ export class AttendanceNotificationListener {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
       actorId: event.actorId,
-      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
+      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
       level: 'SUCCESS',
       action: 'ATTENDANCE_RECORDED',
       titleKey: 'notifications:attendance.recordedTitle',
@@ -31,7 +31,7 @@ export class AttendanceNotificationListener {
       resource: {
         entityType: 'ATTENDANCE',
         entityId: event.activityId,
-        townId: event.townId,
+        townId: event.hostTownId,
       },
     });
   }
@@ -41,7 +41,7 @@ export class AttendanceNotificationListener {
     await this.dispatch.send({
       channels: ['in-app'],
       actorId: event.actorId,
-      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
+      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
       level: 'INFO',
       action: 'ATTENDANCE_LOCKED',
       titleKey: 'notifications:attendance.lockedTitle',
@@ -50,7 +50,7 @@ export class AttendanceNotificationListener {
       resource: {
         entityType: 'ATTENDANCE',
         entityId: event.activityId,
-        townId: event.townId,
+        townId: event.hostTownId,
       },
     });
   }
@@ -60,7 +60,7 @@ export class AttendanceNotificationListener {
     await this.dispatch.send({
       channels: ['in-app'],
       actorId: event.actorId,
-      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
+      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
       level: 'INFO',
       action: 'ATTENDANCE_UNLOCKED',
       titleKey: 'notifications:attendance.unlockedTitle',
@@ -69,7 +69,7 @@ export class AttendanceNotificationListener {
       resource: {
         entityType: 'ATTENDANCE',
         entityId: event.activityId,
-        townId: event.townId,
+        townId: event.hostTownId,
       },
     });
   }

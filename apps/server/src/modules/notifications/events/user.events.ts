@@ -55,6 +55,10 @@ export interface UserAccessRevokedEvent {
   townId: string;
   actorId: string;
   actorName: string;
+  /** The user can no longer open the app, so they are told by message. */
+  phoneNumber?: string;
+  email?: string;
+  locale: 'fr' | 'en';
 }
 
 export interface UserRoleChangedEvent {

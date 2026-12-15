@@ -141,7 +141,7 @@ export class ReservationService {
       .findOneAndUpdate(
         { activityId: activity._id, townId },
         {
-          $set: { expiresAt: activity.endDate, isActive: true },
+          $set: { isActive: true },
           $setOnInsert: {
             token: randomBytes(24).toString('base64url'),
             activityId: activity._id,
@@ -299,7 +299,6 @@ export class ReservationService {
     await activity.populate('townId', 'name');
     const expired =
       !link.isActive ||
-      link.expiresAt <= new Date() ||
       activity.endDate <= new Date() ||
       activity.status === ActivityStatus.CANCELLED;
     return {
@@ -474,7 +473,7 @@ export class ReservationService {
 
   private async requireUsableLink(token: string) {
     const link = await this.linkModel.findOne({ token }).exec();
-    if (!link?.isActive || link.expiresAt <= new Date())
+    if (!link?.isActive)
       throw new NotFoundAppException(ErrorCode.RESERVATION_LINK_EXPIRED);
     const activity = await this.verify.requireById(
       this.activityModel,

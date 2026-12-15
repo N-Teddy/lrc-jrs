@@ -101,9 +101,8 @@ test.describe('Activities — delete (DELETE /activities/:id)', () => {
       { status: 404, errorCode: 'ERR_ACTIVITY_NOT_FOUND' },
     );
     await expectAppError(await activities.remove(ap.accessToken, 'bad-id'), {
-      // Guard CastError → 500.
-      status: 500,
-      errorCode: 'ERR_INTERNAL_SERVER',
+      status: 400,
+      errorCode: 'ERR_ACTIVITY_INVALID_ID',
     });
   });
 });

@@ -39,6 +39,10 @@ import {
 } from '../helpers/activity-change.util';
 import { ActivityQueryService } from './activity-query.service';
 
+/** Day/month/year in Cameroon time, whatever timezone the server runs in. */
+const formatEventDate = (date: Date): string =>
+  date.toLocaleDateString('fr-FR', { timeZone: 'Africa/Douala' });
+
 @Injectable()
 export class ActivityCommandService {
   constructor(
@@ -129,9 +133,8 @@ export class ActivityCommandService {
     this.eventEmitter.emit(AppEvent.ACTIVITY_CREATED, {
       activityId: saved._id.toString(),
       activityTitle: saved.title,
-      hostTownId: hostTownId.toString(),
-      includedTownIds: includedTownIds.map((id) => id.toString()),
-      scheduledDate: new Date(saved.startDate).toLocaleDateString(),
+      ...this.activityHelper.eventTowns(saved),
+      scheduledDate: formatEventDate(saved.startDate),
       actorId: currentUser.id,
       actorName: currentUser.fullName,
     } satisfies ActivityCreatedEvent);
@@ -184,6 +187,7 @@ export class ActivityCommandService {
       );
     }
 
+    let newVenueName: string | undefined;
     if (dto.townId) {
       const newTown = await this.verify.require(
         this.townModel,
@@ -193,6 +197,7 @@ export class ActivityCommandService {
             new BadRequestAppException(ErrorCode.ACTIVITY_LOCATION_REQUIRED),
         },
       );
+      newVenueName = newTown.name;
       diff.ref(
         'townId',
         'location',
@@ -310,13 +315,11 @@ export class ActivityCommandService {
 
     await activity.save();
 
-    const { townIdStr, allTownIds } = this.activityEventTownIds(activity);
     const outcome = resolveUpdateOutcome(activity.status, previousStatus);
     const basePayload = {
       activityId: id,
       activityTitle: activity.title,
-      hostTownId: townIdStr,
-      includedTownIds: allTownIds.slice(1),
+      ...this.activityHelper.eventTowns(activity),
       actorId: currentUser.id,
       actorName: currentUser.fullName,
     };
@@ -329,11 +332,9 @@ export class ActivityCommandService {
         ...basePayload,
         changedFields,
         newDate: diff.categories.has('date')
-          ? new Date(activity.startDate).toLocaleDateString()
+          ? formatEventDate(activity.startDate)
           : undefined,
-        newLocation: diff.categories.has('location')
-          ? (activity.townId?.toString() ?? undefined)
-          : undefined,
+        newLocation: diff.categories.has('location') ? newVenueName : undefined,
       } satisfies ActivityUpdatedEvent);
     } else {
       this.eventEmitter.emit(outcome.event, basePayload);
@@ -365,13 +366,10 @@ export class ActivityCommandService {
     activity.deletedAt = new Date();
     await activity.save();
 
-    const { townIdStr, allTownIds } = this.activityEventTownIds(activity);
-
     this.eventEmitter.emit(AppEvent.ACTIVITY_DELETED, {
       activityId: id,
       activityTitle: activity.title,
-      hostTownId: townIdStr,
-      includedTownIds: allTownIds.slice(1),
+      ...this.activityHelper.eventTowns(activity),
       actorId: currentUser.id,
       actorName: currentUser.fullName,
     } satisfies ActivityDeletedEvent);
@@ -436,19 +434,5 @@ export class ActivityCommandService {
       .exec();
     if (overlap)
       throw new BadRequestAppException(ErrorCode.ACTIVITY_OVERLAPPING);
-  }
-
-  private activityEventTownIds(activity: ActivityDocument): {
-    townIdStr: string;
-    allTownIds: string[];
-  } {
-    const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
-    const allTownIds = [
-      townIdStr,
-      ...(activity.includedTownIds || []).map((t) =>
-        this.activityHelper.resolveTownIdString(t),
-      ),
-    ].filter(Boolean);
-    return { townIdStr, allTownIds };
   }
 }

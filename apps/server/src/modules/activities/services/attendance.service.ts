@@ -21,6 +21,7 @@ import {
   BadRequestAppException,
   ConflictAppException,
 } from '../../../core/exceptions/app.exception';
+import { refId } from '../../../core/utils/ref-id.util';
 import {
   Activity,
   type ActivityDocument,
@@ -38,6 +39,7 @@ import type {
 } from '../../notifications/events/attendance.events';
 import type { RecordAttendanceDto } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
+import { ActivityQueryService } from './activity-query.service';
 import { ReservationService } from './reservation.service';
 
 const normalizeAttendeeName = (value: string) =>
@@ -62,6 +64,7 @@ export class AttendanceService {
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
     private readonly activityHelper: ActivityHelper,
+    private readonly activityQuery: ActivityQueryService,
     private readonly reservationService: ReservationService,
   ) {}
 
@@ -143,15 +146,29 @@ export class AttendanceService {
       activity.hostTownId ?? activity.townId,
       ...(activity.includedTownIds ?? []),
     ].map((townId) => townId.toString());
-    const memberIds = [...memberIdsSet];
-    if (memberIds.length) {
+    // Members already on the saved roster stay valid, even if they have since
+    // transferred to another town.
+    const savedRoster = memberIdsSet.size
+      ? await this.attendanceModel
+          .findOne({ activityId: activity._id })
+          .select('attendees.memberId')
+          .lean()
+          .exec()
+      : null;
+    const alreadyListed = new Set(
+      (savedRoster?.attendees ?? []).map((item) => refId(item.memberId)),
+    );
+    const newMemberIds = [...memberIdsSet].filter(
+      (id) => !alreadyListed.has(id),
+    );
+    if (newMemberIds.length) {
       const matchingMembers = await this.userModel
         .countDocuments({
-          _id: { $in: memberIds },
+          _id: { $in: newMemberIds },
           homeTownId: { $in: participatingTownIds },
         })
         .exec();
-      if (matchingMembers !== memberIds.length) {
+      if (matchingMembers !== newMemberIds.length) {
         throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
       }
     }
@@ -232,13 +249,10 @@ export class AttendanceService {
         activity.status = ActivityStatus.IN_PROGRESS;
       }
 
-      const townIdStr = this.activityHelper.resolveTownIdString(
-        activity.townId,
-      );
       this.eventEmitter.emit(AppEvent.ATTENDANCE_RECORDED, {
         activityId,
         activityTitle: activity.title,
-        townId: townIdStr,
+        ...this.activityHelper.eventTowns(activity),
         actorId: currentUser.id,
         actorName: currentUser.fullName,
         attendeeCount: processedAttendees.length,
@@ -286,7 +300,16 @@ export class AttendanceService {
           })
           .exec();
 
-    const mappedActivity = this.activityHelper.mapActivity(activity);
+    const mappedActivity = this.activityHelper.mapActivity(
+      activity,
+      this.activityHelper.countPresentByType(attendanceDoc?.attendees),
+    );
+    const lockState = {
+      isLocked: Boolean(activity.isAttendanceLocked),
+      lockedAt: activity.attendanceLockedAt?.toISOString(),
+      lockedBy: activity.attendanceLockedBy?.toString(),
+      lockReason: activity.attendanceLockReason,
+    };
 
     if (!attendanceDoc) {
       const reservations =
@@ -300,6 +323,7 @@ export class AttendanceService {
         version: activity.attendanceVersion ?? 0,
         recordedBy: '',
         recordedAt: '',
+        ...lockState,
         attendees: reservations.map((reservation) =>
           reservation.memberId
             ? {
@@ -421,9 +445,7 @@ export class AttendanceService {
       recordedAt: attendanceDoc.recordedAt
         ? attendanceDoc.recordedAt.toISOString()
         : '',
-      isLocked: Boolean(activity.isAttendanceLocked),
-      lockedAt: activity.attendanceLockedAt?.toISOString(),
-      lockedBy: activity.attendanceLockedBy?.toString(),
+      ...lockState,
       attendees,
       summary: {
         totalPresent: membersPresent + guestsPresent,
@@ -439,7 +461,7 @@ export class AttendanceService {
   async lockAttendance(
     activityId: string,
     currentUser: IAuthUser,
-    _reason?: string,
+    reason?: string,
   ): Promise<OperationResult<IActivity>> {
     const activity = await this.requireActivity(activityId);
 
@@ -455,41 +477,25 @@ export class AttendanceService {
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
     }
 
-    const mutationId = randomUUID();
-    const leaseExpiredAt = new Date(Date.now() - ATTENDANCE_MUTATION_LEASE_MS);
-    const lease = await this.activityModel
-      .findOneAndUpdate(
-        {
-          _id: activity._id,
-          isAttendanceLocked: { $ne: true },
-          $or: [
-            { attendanceMutationId: { $exists: false } },
-            { attendanceMutationAt: { $lt: leaseExpiredAt } },
-          ],
-        },
-        {
-          $set: {
-            attendanceMutationId: mutationId,
-            attendanceMutationAt: new Date(),
-          },
-        },
-        { new: true },
-      )
-      .exec();
-    if (!lease) {
-      throw new BadRequestAppException(ErrorCode.ATTENDANCE_ALREADY_LOCKED);
-    }
-
+    // One atomic update: it only applies if the activity has started, is still
+    // open, and nobody is saving the roster at this moment.
     const now = new Date();
     const lockedActivity = await this.activityModel
       .findOneAndUpdate(
         {
           _id: activity._id,
-          attendanceMutationId: mutationId,
+          isDeleted: false,
           isAttendanceLocked: { $ne: true },
-          status: {
-            $nin: [ActivityStatus.CANCELLED, ActivityStatus.SCHEDULED],
-          },
+          status: { $ne: ActivityStatus.CANCELLED },
+          startDate: { $lte: now },
+          $or: [
+            { attendanceMutationId: { $exists: false } },
+            {
+              attendanceMutationAt: {
+                $lt: new Date(now.getTime() - ATTENDANCE_MUTATION_LEASE_MS),
+              },
+            },
+          ],
         },
         {
           $set: {
@@ -497,31 +503,29 @@ export class AttendanceService {
             attendanceLockedAt: now,
             attendanceLockedBy: new Types.ObjectId(currentUser.id),
             attendanceLockedByName: currentUser.fullName,
+            attendanceLockReason: reason?.trim() || undefined,
           },
-          $unset: { attendanceMutationId: 1, attendanceMutationAt: 1 },
         },
-        { new: true },
+        { returnDocument: 'after' },
       )
       .exec();
     if (!lockedActivity) {
-      await this.activityModel.updateOne(
-        { _id: activity._id, attendanceMutationId: mutationId },
-        { $unset: { attendanceMutationId: 1, attendanceMutationAt: 1 } },
-      );
-      throw new BadRequestAppException(ErrorCode.ATTENDANCE_ALREADY_LOCKED);
+      const latest = await this.requireActivity(activityId);
+      throw latest.isAttendanceLocked
+        ? new BadRequestAppException(ErrorCode.ATTENDANCE_ALREADY_LOCKED)
+        : new ConflictAppException(ErrorCode.ATTENDANCE_VERSION_CONFLICT);
     }
 
-    const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.ATTENDANCE_LOCKED, {
       activityId,
       activityTitle: activity.title,
-      townId: townIdStr,
+      ...this.activityHelper.eventTowns(activity),
       actorId: currentUser.id,
       actorName: currentUser.fullName,
     } satisfies AttendanceLockedEvent);
 
     return operationResult(
-      this.activityHelper.mapActivity(lockedActivity),
+      await this.activityQuery.findById(activityId),
       SuccessCode.ATTENDANCE_LOCKED,
     );
   }
@@ -544,6 +548,7 @@ export class AttendanceService {
     activity.attendanceLockedAt = undefined;
     activity.attendanceLockedBy = undefined;
     activity.attendanceLockedByName = undefined;
+    activity.attendanceLockReason = undefined;
 
     activity.changeHistory.push({
       changeType: 'ATTENDANCE_LOCK_OVERRIDE',
@@ -557,17 +562,16 @@ export class AttendanceService {
 
     await activity.save();
 
-    const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.ATTENDANCE_UNLOCKED, {
       activityId,
       activityTitle: activity.title,
-      townId: townIdStr,
+      ...this.activityHelper.eventTowns(activity),
       actorId: currentUser.id,
       actorName: currentUser.fullName,
     } satisfies AttendanceUnlockedEvent);
 
     return operationResult(
-      this.activityHelper.mapActivity(activity),
+      await this.activityQuery.findById(activityId),
       SuccessCode.ATTENDANCE_UNLOCKED,
     );
   }

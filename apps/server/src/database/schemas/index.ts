@@ -10,3 +10,4 @@ export * from './reservation-settings.schema';
 export * from './security-audit.schema';
 export * from './town.schema';
 export * from './user.schema';
+export * from './vault-file.schema';

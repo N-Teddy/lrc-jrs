@@ -1,0 +1,4 @@
+*Votre accès a été désactivé*
+
+Bonjour {{fullName}},
+Votre accès à la plateforme LRC JRS a été désactivé. Pour toute question, veuillez contacter le responsable de votre ville.

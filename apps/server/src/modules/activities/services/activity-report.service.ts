@@ -25,6 +25,7 @@ import type {
   ReportUploadedEvent,
 } from '../../notifications/events/report.events';
 import { ActivityHelper } from '../helpers/activity.helper';
+import { ActivityQueryService } from './activity-query.service';
 
 @Injectable()
 export class ActivityReportService {
@@ -36,6 +37,7 @@ export class ActivityReportService {
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
     private readonly activityHelper: ActivityHelper,
+    private readonly activityQuery: ActivityQueryService,
   ) {}
 
   /**
@@ -80,7 +82,7 @@ export class ActivityReportService {
       : false;
     if (existingUpload) {
       return operationResult(
-        this.activityHelper.mapActivity(activity),
+        await this.activityQuery.findById(activityId),
         SuccessCode.ACTIVITY_REPORT_UPLOADED,
       );
     }
@@ -141,17 +143,16 @@ export class ActivityReportService {
       throw error;
     }
 
-    const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.REPORT_UPLOADED, {
       activityId,
       activityTitle: activity.title,
-      townId: townIdStr,
+      ...this.activityHelper.eventTowns(activity),
       actorId: currentUser.id,
       actorName: currentUser.fullName,
     } satisfies ReportUploadedEvent);
 
     return operationResult(
-      this.activityHelper.mapActivity(activity),
+      await this.activityQuery.findById(activityId),
       SuccessCode.ACTIVITY_REPORT_UPLOADED,
     );
   }
@@ -211,17 +212,16 @@ export class ActivityReportService {
       }),
     );
 
-    const townIdStr = this.activityHelper.resolveTownIdString(activity.townId);
     this.eventEmitter.emit(AppEvent.REPORT_DELETED, {
       activityId,
       activityTitle: activity.title,
-      townId: townIdStr,
+      ...this.activityHelper.eventTowns(activity),
       actorId: currentUser.id,
       actorName: currentUser.fullName,
     } satisfies ReportDeletedEvent);
 
     return operationResult(
-      this.activityHelper.mapActivity(activity),
+      await this.activityQuery.findById(activityId),
       fileId
         ? SuccessCode.ACTIVITY_REPORT_FILE_DELETED
         : SuccessCode.ACTIVITY_REPORTS_DELETED,

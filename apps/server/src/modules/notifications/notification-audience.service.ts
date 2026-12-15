@@ -2,6 +2,7 @@ import { type NotificationTarget, UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, type QueryFilter, Types } from 'mongoose';
+import { QueryFilterUtil } from '../../core/utils/query-filter.util';
 import {
   Town,
   type TownDocument,
@@ -32,21 +33,45 @@ export class NotificationAudienceResolver {
   }
 
   /**
-   * Builds the Mongo filter for role/town targeting on top of the base
-   * access filter. APs are always included when filtering by town since
-   * they oversee all hubs.
+   * Builds the Mongo filter for a target on top of the base access filter:
+   * the people named in `userIds`, plus everyone matching the roles and towns,
+   * minus `excludeUserIds`. APs are always included when filtering by town
+   * since they oversee all hubs.
    */
   async buildTargetFilter(
     target: NotificationTarget,
   ): Promise<QueryFilter<UserDocument>> {
-    const query = this.baseAccessFilter();
+    const conditions: QueryFilter<UserDocument>[] = [this.baseAccessFilter()];
+    const groupFilter = await this.buildGroupFilter(target);
+
+    if (target.userIds?.length) {
+      const named = { _id: { $in: this.toObjectIds(target.userIds) } };
+      conditions.push(groupFilter ? { $or: [named, groupFilter] } : named);
+    } else if (groupFilter) {
+      conditions.push(groupFilter);
+    }
+    if (target.excludeUserIds?.length) {
+      conditions.push({
+        _id: { $nin: this.toObjectIds(target.excludeUserIds) },
+      });
+    }
+
+    return { $and: conditions };
+  }
+
+  /** Role and town part of a target, or null when it names neither. */
+  private async buildGroupFilter(
+    target: NotificationTarget,
+  ): Promise<QueryFilter<UserDocument> | null> {
+    const query: QueryFilter<UserDocument> = {};
 
     if (target.roles?.length) {
       query.role = { $in: target.roles };
     }
 
-    const townObjectIds = await this.resolveTownObjectIds(target);
-    if (townObjectIds.length > 0) {
+    // An unknown town matches nobody. It must never widen to every town.
+    if (target.townId !== undefined || target.townIds !== undefined) {
+      const townObjectIds = await this.resolveTownObjectIds(target);
       if (target.roles?.includes(UserRole.AP)) {
         query.$or = [
           { homeTownId: { $in: townObjectIds } },
@@ -57,7 +82,7 @@ export class NotificationAudienceResolver {
       }
     }
 
-    return query;
+    return Object.keys(query).length ? query : null;
   }
 
   async findByTarget(target: NotificationTarget): Promise<UserDocument[]> {
@@ -80,9 +105,9 @@ export class NotificationAudienceResolver {
         result.push(new Types.ObjectId(tid));
       } else {
         // Resolve by town code (e.g. "DLA")
-        const found = await this.townModel.findOne({
-          code: new RegExp(`^${tid}$`, 'i'),
-        });
+        const found = await this.townModel.findOne(
+          QueryFilterUtil.townIdentifier(tid),
+        );
         if (found) result.push(found._id as Types.ObjectId);
       }
     }

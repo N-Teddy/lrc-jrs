@@ -16,6 +16,7 @@ import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
+import { refId } from '../../../core/utils/ref-id.util';
 import {
   AccountStatus,
   Town,
@@ -29,11 +30,16 @@ import {
 } from '../../../shared/account-access.util';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
-import type { UserPcAppointedEvent } from '../../notifications/events/user.events';
+import type {
+  UserAccessRevokedEvent,
+  UserPcAppointedEvent,
+} from '../../notifications/events/user.events';
 import type { ChangeTownPcDto } from '../dto';
+import { contactOf } from '../helpers/member-contact.util';
 import { UserHelper } from '../helpers/user.helper';
 import { PcQuotaService } from './pc-quota.service';
 import { SecurityAuditService } from './security-audit.service';
+import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
 export class TownLeadershipService {
@@ -45,6 +51,7 @@ export class TownLeadershipService {
     private readonly userHelper: UserHelper,
     private readonly pcQuota: PcQuotaService,
     private readonly audit: SecurityAuditService,
+    private readonly sessionRevocation: SessionRevocationService,
   ) {}
 
   /**
@@ -116,7 +123,6 @@ export class TownLeadershipService {
       if (dto.outgoingPcDisposition === 'revoke_access') {
         outgoingPc.account.status = AccountStatus.REVOKED;
         outgoingPc.account.hasAppAccess = false;
-        outgoingPc.lastLogoutAt = new Date();
       } else {
         // Demote to regular member with app access intact
         if (isAccountRevoked(outgoingPc)) {
@@ -210,6 +216,20 @@ export class TownLeadershipService {
       actorId: currentUser.id,
       actorName: currentUser.fullName,
     } satisfies UserPcAppointedEvent);
+
+    if (outgoingPc && isAccountRevoked(outgoingPc)) {
+      await this.sessionRevocation.revokeUserSessions(
+        outgoingPc._id.toString(),
+      );
+      this.eventEmitter.emit(AppEvent.USER_ACCESS_REVOKED, {
+        userId: outgoingPc._id.toString(),
+        memberName: outgoingPc.fullName,
+        townId: refId(outgoingPc.homeTownId),
+        actorId: currentUser.id,
+        actorName: currentUser.fullName,
+        ...contactOf(outgoingPc),
+      } satisfies UserAccessRevokedEvent);
+    }
 
     return operationResult(
       {

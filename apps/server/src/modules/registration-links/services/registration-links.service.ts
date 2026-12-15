@@ -347,8 +347,9 @@ export class RegistrationLinksService {
       }
 
       // Access grants require a fresh temporary password delivered to the member.
+      let temporaryPassword: string | undefined;
       if (dto.grantAppAccess === true) {
-        await this.temporaryCredentials.issue(member);
+        temporaryPassword = await this.temporaryCredentials.prepare(member);
       } else if (dto.grantAppAccess === false) {
         member.account.hasAppAccess = false;
       }
@@ -360,8 +361,10 @@ export class RegistrationLinksService {
       }
 
       await member.save();
+      if (temporaryPassword) {
+        this.temporaryCredentials.send(member, temporaryPassword);
+      }
       await member.populate('homeTownId');
-
       const townIdStr =
         (member.homeTownId as any)?._id?.toString() ||
         member.homeTownId?.toString() ||

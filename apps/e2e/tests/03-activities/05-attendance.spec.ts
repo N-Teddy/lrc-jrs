@@ -229,8 +229,6 @@ test.describe('Activities — attendance', () => {
         title: 'E2E Attendance Lock',
         ...inProgressDates(),
       });
-      // Record first — the roster endpoint omits lock fields entirely when
-      // no attendance document exists (early return quirk).
       await expectSuccessResponse(
         await activities.recordAttendance(ap.accessToken, activity.id, {
           attendees: [buildGuestAttendanceEntry('E2E Lock Guest')],
@@ -253,9 +251,7 @@ test.describe('Activities — attendance', () => {
         await activities.getAttendance(ap.accessToken, activity.id),
       );
       expect(roster.data.isLocked).toBe(true);
-      // BUG: lock() accepts a reason but never persists it — lockReason is
-      // always undefined on the roster.
-      expect(roster.data.lockReason).toBeUndefined();
+      expect(roster.data.lockReason).toBe('E2E final count');
 
       await expectAppError(
         await activities.recordAttendance(ap.accessToken, activity.id, {

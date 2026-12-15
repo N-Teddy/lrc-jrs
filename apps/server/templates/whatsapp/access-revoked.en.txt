@@ -1,0 +1,4 @@
+*Your access has been turned off*
+
+Hello {{fullName}},
+Your access to the LRC JRS platform has been turned off. If you have any questions, please contact your town coordinator.

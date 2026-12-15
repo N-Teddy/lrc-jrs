@@ -262,8 +262,7 @@ test.describe('Activities — update (PATCH /activities/:id)', () => {
     );
     await expectAppError(
       await activities.update(ap.accessToken, 'bad-id', { notes: 'x' }),
-      // Guard CastError → 500 (same resource-resolver bug as GET /:id).
-      { status: 500, errorCode: 'ERR_INTERNAL_SERVER' },
+      { status: 400, errorCode: 'ERR_ACTIVITY_INVALID_ID' },
     );
   });
 });

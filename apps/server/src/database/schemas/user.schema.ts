@@ -1,6 +1,6 @@
 import { UserRole } from '@jrs/shared';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { type Document, Types } from 'mongoose';
+import { type Document, Schema as MongooseSchema, type Types } from 'mongoose';
 import { BaseDocument, baseSchemaOptions } from '../base.schema';
 
 export type UserDocument = User & Document;
@@ -118,7 +118,12 @@ export class User extends BaseDocument {
   @Prop({ type: Boolean, default: true })
   isJr: boolean;
 
-  @Prop({ type: Types.ObjectId, ref: 'Town', required: true, index: true })
+  @Prop({
+    type: MongooseSchema.Types.ObjectId,
+    ref: 'Town',
+    required: true,
+    index: true,
+  })
   homeTownId: Types.ObjectId;
 
   @Prop({
@@ -144,7 +149,11 @@ export class User extends BaseDocument {
   })
   intakeStatus: IntakeStatus;
 
-  @Prop({ type: Types.ObjectId, ref: 'RegistrationLink', index: true })
+  @Prop({
+    type: MongooseSchema.Types.ObjectId,
+    ref: 'RegistrationLink',
+    index: true,
+  })
   registrationLinkId?: Types.ObjectId;
 
   @Prop({ type: String, trim: true })

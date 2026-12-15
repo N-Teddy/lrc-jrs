@@ -19,12 +19,10 @@ export class ActivityNotificationListener {
 
   @OnAppEvent(AppEvent.ACTIVITY_CREATED)
   async onActivityCreated(event: ActivityCreatedEvent): Promise<void> {
-    const allTownIds = [event.hostTownId, ...event.includedTownIds];
-
     await this.dispatch.send({
       channels: ['in-app', 'push'],
       actorId: event.actorId,
-      target: { townIds: allTownIds },
+      target: { townIds: event.townIds },
       level: 'INFO',
       action: 'ACTIVITY_CREATED',
       titleKey: 'notifications:activity.createdTitle',
@@ -71,12 +69,10 @@ export class ActivityNotificationListener {
     if (event.newDate) bodyParams['newDate'] = event.newDate;
     if (event.newLocation) bodyParams['newLocation'] = event.newLocation;
 
-    const allTownIds = [event.hostTownId, ...event.includedTownIds];
-
     await this.dispatch.send({
       channels: ['in-app', 'push'],
       actorId: event.actorId,
-      target: { townIds: allTownIds },
+      target: { townIds: event.townIds },
       level: 'INFO',
       action,
       titleKey: 'notifications:activity.updatedTitle',
@@ -92,12 +88,10 @@ export class ActivityNotificationListener {
 
   @OnAppEvent(AppEvent.ACTIVITY_CANCELLED)
   async onActivityCancelled(event: ActivityCancelledEvent): Promise<void> {
-    const allTownIds = [event.hostTownId, ...event.includedTownIds];
-
     await this.dispatch.send({
       channels: ['in-app', 'push'],
       actorId: event.actorId,
-      target: { townIds: allTownIds },
+      target: { townIds: event.townIds },
       level: 'WARNING',
       action: 'ACTIVITY_CANCELLED',
       titleKey: 'notifications:activity.cancelledTitle',
@@ -113,12 +107,10 @@ export class ActivityNotificationListener {
 
   @OnAppEvent(AppEvent.ACTIVITY_REOPENED)
   async onActivityReopened(event: ActivityReopenedEvent): Promise<void> {
-    const allTownIds = [event.hostTownId, ...event.includedTownIds];
-
     await this.dispatch.send({
       channels: ['in-app', 'push'],
       actorId: event.actorId,
-      target: { townIds: allTownIds },
+      target: { townIds: event.townIds },
       level: 'INFO',
       action: 'ACTIVITY_REOPENED',
       titleKey: 'notifications:activity.reopenedTitle',
@@ -134,12 +126,10 @@ export class ActivityNotificationListener {
 
   @OnAppEvent(AppEvent.ACTIVITY_COMPLETED)
   async onActivityCompleted(event: ActivityCompletedEvent): Promise<void> {
-    const allTownIds = [event.hostTownId, ...event.includedTownIds];
-
     await this.dispatch.send({
       channels: ['in-app', 'push'],
       actorId: event.actorId,
-      target: { townIds: allTownIds },
+      target: { townIds: event.townIds },
       level: 'SUCCESS',
       action: 'ACTIVITY_COMPLETED',
       titleKey: 'notifications:activity.completedTitle',
@@ -155,12 +145,10 @@ export class ActivityNotificationListener {
 
   @OnAppEvent(AppEvent.ACTIVITY_DELETED)
   async onActivityDeleted(event: ActivityDeletedEvent): Promise<void> {
-    const allTownIds = [event.hostTownId, ...event.includedTownIds];
-
     await this.dispatch.send({
       channels: ['in-app', 'push'],
       actorId: event.actorId,
-      target: { townIds: allTownIds, roles: [UserRole.AP, UserRole.PC] },
+      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
       level: 'WARNING',
       action: 'ACTIVITY_DELETED',
       titleKey: 'notifications:activity.deletedTitle',

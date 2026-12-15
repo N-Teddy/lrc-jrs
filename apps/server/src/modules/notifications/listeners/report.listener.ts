@@ -19,7 +19,7 @@ export class ReportNotificationListener {
     await this.dispatch.send({
       channels: ['in-app', 'push'],
       actorId: event.actorId,
-      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
+      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
       level: 'SUCCESS',
       action: 'REPORT_UPLOADED',
       titleKey: 'notifications:report.uploadedTitle',
@@ -28,7 +28,7 @@ export class ReportNotificationListener {
       resource: {
         entityType: 'REPORT',
         entityId: event.activityId,
-        townId: event.townId,
+        townId: event.hostTownId,
       },
     });
   }
@@ -38,7 +38,7 @@ export class ReportNotificationListener {
     await this.dispatch.send({
       channels: ['in-app'],
       actorId: event.actorId,
-      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
+      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
       level: 'WARNING',
       action: 'REPORT_DELETED',
       titleKey: 'notifications:report.deletedTitle',
@@ -47,7 +47,7 @@ export class ReportNotificationListener {
       resource: {
         entityType: 'REPORT',
         entityId: event.activityId,
-        townId: event.townId,
+        townId: event.hostTownId,
       },
     });
   }
@@ -57,7 +57,7 @@ export class ReportNotificationListener {
     await this.dispatch.send({
       channels: ['in-app'],
       actorId: event.actorId,
-      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
+      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
       level: 'INFO',
       action: 'DRIVE_FILE_UPLOADED',
       titleKey: 'notifications:drive.fileUploadedTitle',
@@ -70,7 +70,7 @@ export class ReportNotificationListener {
       resource: {
         entityType: 'DRIVE_FILE',
         entityId: event.activityId,
-        townId: event.townId,
+        townId: event.hostTownId,
       },
     });
   }
@@ -80,7 +80,7 @@ export class ReportNotificationListener {
     await this.dispatch.send({
       channels: ['in-app'],
       actorId: event.actorId,
-      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
+      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
       level: 'WARNING',
       action: 'DRIVE_FILE_DELETED',
       titleKey: 'notifications:drive.fileDeletedTitle',
@@ -93,7 +93,7 @@ export class ReportNotificationListener {
       resource: {
         entityType: 'DRIVE_FILE',
         entityId: event.activityId,
-        townId: event.townId,
+        townId: event.hostTownId,
       },
     });
   }
