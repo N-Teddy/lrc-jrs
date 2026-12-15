@@ -35,7 +35,7 @@ import { activityTownFilter } from '../../activities/helpers/activity-town.util'
 import { emptyActivityTypeCounts } from '../../activities/helpers/activity-type.util';
 import { countPresentByType } from '../../activities/helpers/attendance-count.util';
 import { BirthdayReminderService } from '../../users/services/birthday-reminder.service';
-import { DashboardTransferService } from './dashboard-transfer.service';
+import { TransferLedgerService } from '../../users/services/transfer-ledger.service';
 
 /** How many recent activities the attendance trend shows. */
 const TREND_LENGTH = 5;
@@ -45,6 +45,8 @@ export interface DashboardQueryParams {
   year?: number;
   month?: number;
 }
+
+const RECENT_TRANSFERS_LIMIT = 4;
 
 @Injectable()
 export class DashboardService {
@@ -56,7 +58,7 @@ export class DashboardService {
     @InjectModel(Attendance.name)
     private readonly attendanceModel: Model<AttendanceDocument>,
     private readonly birthdayReminderService: BirthdayReminderService,
-    private readonly transfers: DashboardTransferService,
+    private readonly ledger: TransferLedgerService,
   ) {}
 
   /**
@@ -406,7 +408,10 @@ export class DashboardService {
     };
 
     // 9. Recent Town Transfers
-    const recentTransfers = await this.transfers.getRecentTransfers(townIds);
+    const recentTransfers = await this.ledger.recent(
+      townIds,
+      RECENT_TRANSFERS_LIMIT,
+    );
 
     const kpis: IDashboardKpis = {
       totalMembers,

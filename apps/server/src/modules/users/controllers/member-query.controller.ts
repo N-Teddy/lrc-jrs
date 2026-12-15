@@ -10,7 +10,7 @@ import { Authorize } from '../../../core/decorators/authorize.decorator';
 import { AuthorizedScope } from '../../../core/decorators/authorized-scope.decorator';
 import { MemberQueryDto, TransferQueryDto } from '../dto';
 import { MemberQueryService } from '../services/member-query.service';
-import { MemberTransferService } from '../services/member-transfer.service';
+import { TransferLedgerService } from '../services/transfer-ledger.service';
 
 @ApiTags('Members & Users')
 @ApiBearerAuth()
@@ -18,7 +18,7 @@ import { MemberTransferService } from '../services/member-transfer.service';
 export class MemberQueryController {
   constructor(
     private readonly queries: MemberQueryService,
-    private readonly transfers: MemberTransferService,
+    private readonly ledger: TransferLedgerService,
   ) {}
 
   @Get()
@@ -53,7 +53,7 @@ export class MemberQueryController {
     @Query() query: TransferQueryDto,
     @AuthorizedScope() scope: AuthorizedTownScope,
   ) {
-    return this.transfers.getTransferLedger(query, scope);
+    return this.ledger.page(query, scope);
   }
 
   @Get(':id')

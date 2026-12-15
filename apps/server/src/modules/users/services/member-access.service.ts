@@ -211,6 +211,9 @@ export class MemberAccessService {
         ? SuccessCode.ACCESS_REVOKED
         : SuccessCode.ACCESS_UPDATED;
 
-    return operationResult(this.userHelper.mapUser(populated), successCode);
+    return operationResult(
+      await this.userHelper.present(populated),
+      successCode,
+    );
   }
 }

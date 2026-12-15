@@ -2,7 +2,7 @@ import { ActivityStatus } from '@jrs/shared';
 import { Logger } from '@nestjs/common';
 import type { Connection } from 'mongoose';
 import { AccountStatus } from '../../shared/enums';
-import { movePushDevices } from './split-user';
+import { movePushDevices, moveTransfers } from './split-user';
 
 export interface NormalizeSchemaSummary {
   /** Flagged as revoked while `account.status` said otherwise. */
@@ -24,6 +24,7 @@ export interface NormalizeSchemaSummary {
   textReferencesFixed: number;
   /** Moved from the user to a collection of their own. */
   pushDevicesMoved: number;
+  transfersMoved: number;
 }
 
 const FLAGGED_REVOKED = {
@@ -73,7 +74,13 @@ const LEGACY_ATTENDANCES = {
 };
 
 const OBSOLETE_INDEXES: Record<string, string[]> = {
-  users: ['isActivePC_1', 'homeTownId_1_isActivePC_1'],
+  users: [
+    'isActivePC_1',
+    'homeTownId_1_isActivePC_1',
+    'transferHistory.fromTownId_1',
+    'transferHistory.toTownId_1',
+    'transferHistory.transferredAt_-1',
+  ],
   activities: [
     'isDeleted_1_endDate_1_report.fileId_1',
     'status_1',
@@ -139,6 +146,7 @@ export async function normalizeSchema(
     attendancesCleaned: await attendances.countDocuments(LEGACY_ATTENDANCES),
     textReferencesFixed,
     pushDevicesMoved: await movePushDevices(connection, { apply }),
+    transfersMoved: await moveTransfers(connection, { apply }),
   };
   if (!apply) return summary;
 

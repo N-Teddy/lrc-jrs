@@ -1,4 +1,5 @@
-import type { Connection, Types } from 'mongoose';
+import { Logger } from '@nestjs/common';
+import { type Connection, Types } from 'mongoose';
 
 /**
  * Moves what used to be embedded in a user into collections of its own.
@@ -49,6 +50,95 @@ export async function movePushDevices(
     await users.updateMany(
       { pushTokens: { $exists: true } },
       { $unset: { pushTokens: '' } },
+    );
+  }
+  return moved;
+}
+
+interface OldTransfer {
+  fromTownId: string;
+  toTownId: string;
+  transferredAt: string;
+  transferredBy: string;
+  reason?: string;
+}
+
+/**
+ * Town IDs were stored as text, and the oldest ones may be town codes. An
+ * entry whose town can't be found stays on the user, so that nothing is lost.
+ */
+export async function moveTransfers(
+  connection: Connection,
+  { apply }: { apply: boolean },
+): Promise<number> {
+  const users = connection.collection<{ transferHistory?: OldTransfer[] }>(
+    'users',
+  );
+  const transfers = connection.collection('towntransfers');
+  const towns = await connection
+    .collection<{ code?: string }>('towns')
+    .find({}, { projection: { code: 1 } })
+    .toArray();
+  const idByCode = new Map(towns.map((town) => [town.code, town._id]));
+  const townIdOf = (value: string): Types.ObjectId | undefined =>
+    /^[a-f\d]{24}$/i.test(value)
+      ? new Types.ObjectId(value)
+      : (idByCode.get(value) as Types.ObjectId | undefined);
+
+  let moved = 0;
+  let kept = 0;
+  for await (const user of users.find(
+    { 'transferHistory.0': { $exists: true } },
+    { projection: { transferHistory: 1 } },
+  )) {
+    const unresolved: OldTransfer[] = [];
+    for (const transfer of user.transferHistory ?? []) {
+      const fromTownId = townIdOf(transfer.fromTownId);
+      const toTownId = townIdOf(transfer.toTownId);
+      const transferredAt = new Date(transfer.transferredAt);
+      if (!fromTownId || !toTownId || Number.isNaN(+transferredAt)) {
+        unresolved.push(transfer);
+        continue;
+      }
+      moved++;
+      if (!apply) continue;
+      await transfers.updateOne(
+        {
+          memberId: user._id as Types.ObjectId,
+          fromTownId,
+          toTownId,
+          transferredAt,
+        },
+        {
+          $setOnInsert: {
+            transferredBy: transfer.transferredBy,
+            ...(transfer.reason ? { reason: transfer.reason } : {}),
+            createdAt: transferredAt,
+            updatedAt: transferredAt,
+          },
+        },
+        { upsert: true },
+      );
+    }
+    kept += unresolved.length;
+    if (apply) {
+      await users.updateOne(
+        { _id: user._id },
+        unresolved.length
+          ? { $set: { transferHistory: unresolved } }
+          : { $unset: { transferHistory: '' } },
+      );
+    }
+  }
+  if (apply) {
+    await users.updateMany(
+      { transferHistory: { $size: 0 } },
+      { $unset: { transferHistory: '' } },
+    );
+  }
+  if (kept) {
+    new Logger('SplitUser').warn(
+      `${kept} old transfer(s) name an unknown town or date. They stay on the user as "transferHistory" and are not shown in the app.`,
     );
   }
   return moved;

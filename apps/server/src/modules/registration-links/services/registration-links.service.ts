@@ -217,7 +217,7 @@ export class RegistrationLinksService {
       .sort({ createdAt: -1 })
       .exec();
 
-    return members.map((doc) => this.userHelper.mapUser(doc));
+    return this.userHelper.presentMany(members);
   }
 
   /**
@@ -319,7 +319,7 @@ export class RegistrationLinksService {
       return operationResult(
         {
           success: true,
-          member: this.userHelper.mapUser(member),
+          member: await this.userHelper.present(member),
         },
         SuccessCode.INTAKE_APPROVED,
       );
@@ -348,7 +348,7 @@ export class RegistrationLinksService {
       return operationResult(
         {
           success: true,
-          member: this.userHelper.mapUser(member),
+          member: await this.userHelper.present(member),
         },
         SuccessCode.INTAKE_REJECTED,
       );

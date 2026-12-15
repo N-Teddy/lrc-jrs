@@ -13,7 +13,6 @@ import {
 import { UsersModule } from '../users/users.module';
 import { DashboardController } from './dashboard.controller';
 import { DashboardService } from './services/dashboard.service';
-import { DashboardTransferService } from './services/dashboard-transfer.service';
 
 @Module({
   imports: [
@@ -26,7 +25,7 @@ import { DashboardTransferService } from './services/dashboard-transfer.service'
     UsersModule,
   ],
   controllers: [DashboardController],
-  providers: [DashboardService, DashboardTransferService],
+  providers: [DashboardService],
   exports: [DashboardService],
 })
 export class DashboardModule {}

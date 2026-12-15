@@ -38,6 +38,7 @@ import { PcQuotaService } from './pc-quota.service';
 import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';
 import { TemporaryCredentialService } from './temporary-credential.service';
+import { TransferLedgerService } from './transfer-ledger.service';
 
 @Injectable()
 export class TownLeadershipService {
@@ -52,6 +53,7 @@ export class TownLeadershipService {
     private readonly sessionRevocation: SessionRevocationService,
     private readonly temporaryCredentials: TemporaryCredentialService,
     private readonly unitOfWork: UnitOfWork,
+    private readonly ledger: TransferLedgerService,
   ) {}
 
   /**
@@ -120,15 +122,9 @@ export class TownLeadershipService {
     const outgoingRevoked = Boolean(outgoingPc && isAccountRevoked(outgoingPc));
 
     newPc.role = UserRole.PC;
-    const previousTownId = newPc.homeTownId?.toString();
-    if (previousTownId && previousTownId !== dto.townId) {
-      newPc.transferHistory.push({
-        fromTownId: previousTownId,
-        toTownId: dto.townId,
-        transferredAt: new Date().toISOString(),
-        transferredBy: currentUser.fullName || currentUser.id,
-      });
-    }
+    const previousTownId = newPc.homeTownId;
+    const changesTown =
+      previousTownId && previousTownId.toString() !== townObjectId.toString();
     newPc.homeTownId = townObjectId;
 
     let generatedPassword: string | undefined;
@@ -158,6 +154,14 @@ export class TownLeadershipService {
       // After the outgoing PC has left, so that the place is free.
       await this.pcQuota.reservePlace(townObjectId);
       await newPc.save();
+      if (changesTown) {
+        await this.ledger.record({
+          memberId: newPc._id,
+          fromTownId: previousTownId,
+          toTownId: townObjectId,
+          transferredBy: currentUser.fullName || currentUser.id,
+        });
+      }
       await this.audit.append({
         actor: currentUser,
         targetId: newPc._id.toString(),
@@ -205,9 +209,9 @@ export class TownLeadershipService {
 
     return operationResult(
       {
-        newPc: this.userHelper.mapUser(newPc),
+        newPc: await this.userHelper.present(newPc),
         outgoingPc: outgoingPc
-          ? this.userHelper.mapUser(outgoingPc)
+          ? await this.userHelper.present(outgoingPc)
           : undefined,
       },
       outgoingPc

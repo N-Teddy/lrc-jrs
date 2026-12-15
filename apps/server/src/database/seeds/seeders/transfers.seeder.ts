@@ -5,7 +5,8 @@ import { type Model, Types } from 'mongoose';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import {
   type TownDocument,
-  type TownTransferRecord,
+  TownTransfer,
+  type TownTransferDocument,
   type UserDocument,
 } from '../../schemas';
 import {
@@ -33,6 +34,16 @@ export interface TransfersSeedResult {
   summaries: TransferredMemberSummary[];
 }
 
+type SeedTransfer = Pick<
+  TownTransfer,
+  | 'memberId'
+  | 'fromTownId'
+  | 'toTownId'
+  | 'transferredAt'
+  | 'transferredBy'
+  | 'reason'
+>;
+
 @Injectable()
 export class TransfersSeeder {
   private readonly logger = new Logger(TransfersSeeder.name);
@@ -40,6 +51,8 @@ export class TransfersSeeder {
   constructor(
     @InjectModel('User') private readonly userModel: Model<UserDocument>,
     @InjectModel('Town') private readonly townModel: Model<TownDocument>,
+    @InjectModel(TownTransfer.name)
+    private readonly transferModel: Model<TownTransferDocument>,
   ) {}
 
   /**
@@ -66,7 +79,7 @@ export class TransfersSeeder {
       this.logger.warn(
         'Cleaning / resetting transfer histories for non-AP & non-PC members...',
       );
-      await this.resetTransfers(idToCodeMap, resolvedTownMap);
+      await this.resetTransfers();
     }
 
     const summaries: TransferredMemberSummary[] = [];
@@ -109,7 +122,7 @@ export class TransfersSeeder {
         continue;
       }
 
-      const transferRecords: TownTransferRecord[] = [];
+      const transferRecords: SeedTransfer[] = [];
       let finalDestTownId: Types.ObjectId | null = null;
       let originTownCode = plan.initialTownCode || '—';
 
@@ -125,9 +138,10 @@ export class TransfersSeeder {
         }
 
         transferRecords.push({
-          fromTownId: fromId.toString(),
-          toTownId: toId.toString(),
-          transferredAt: step.transferredAt,
+          memberId: user._id,
+          fromTownId: fromId,
+          toTownId: toId,
+          transferredAt: new Date(step.transferredAt),
           transferredBy: step.transferredBy,
           reason: step.reason,
         });
@@ -137,19 +151,20 @@ export class TransfersSeeder {
 
       if (!transferRecords.length || !finalDestTownId) continue;
 
-      user.transferHistory = transferRecords;
       user.homeTownId = finalDestTownId;
       await user.save();
+      await this.replaceTransfers(user._id, transferRecords);
 
       processedUserIds.add(user._id.toString());
 
       const lastTransfer = transferRecords[transferRecords.length - 1];
       const firstTransfer = transferRecords[0];
       originTownCode =
-        idToCodeMap.get(firstTransfer.fromTownId) ||
+        idToCodeMap.get(firstTransfer.fromTownId.toString()) ||
         plan.initialTownCode ||
         '—';
-      const destTownCode = idToCodeMap.get(lastTransfer.toTownId) || '—';
+      const destTownCode =
+        idToCodeMap.get(lastTransfer.toTownId.toString()) || '—';
 
       summaries.push({
         fullName: user.fullName,
@@ -210,20 +225,20 @@ export class TransfersSeeder {
         const daysAgo = 15 + ((i * 17) % 180);
         const transferredAt = new Date(
           Date.now() - daysAgo * 24 * 60 * 60 * 1000,
-        ).toISOString();
+        );
 
-        const transferRecord: TownTransferRecord = {
-          fromTownId:
-            currentTownId || resolvedTownMap.get(currentCode)?.toString() || '',
-          toTownId: destId.toString(),
+        const transferRecord: SeedTransfer = {
+          memberId: member._id,
+          fromTownId: member.homeTownId,
+          toTownId: destId,
           transferredAt,
           transferredBy: initiator,
           reason,
         };
 
-        member.transferHistory = [transferRecord];
         member.homeTownId = destId;
         await member.save();
+        await this.replaceTransfers(member._id, [transferRecord]);
 
         processedUserIds.add(member._id.toString());
 
@@ -256,31 +271,33 @@ export class TransfersSeeder {
     };
   }
 
-  /**
-   * Cleans / restores transfer histories and initial hubs.
-   */
-  private async resetTransfers(
-    _idToCodeMap: Map<string, string>,
-    _townMap: Map<string, Types.ObjectId>,
+  private async replaceTransfers(
+    memberId: Types.ObjectId,
+    records: SeedTransfer[],
   ): Promise<void> {
-    const transferredUsers = await this.userModel
-      .find({
-        role: UserRole.MEMBER,
-        'transferHistory.0': { $exists: true },
-      })
-      .exec();
+    await this.transferModel.deleteMany({ memberId }).exec();
+    await this.transferModel.insertMany(records);
+  }
 
-    for (const u of transferredUsers) {
-      if (u.transferHistory && u.transferHistory.length > 0) {
-        // Revert homeTownId to the very first origin hub
-        const originTownIdStr = u.transferHistory[0].fromTownId;
-        if (Types.ObjectId.isValid(originTownIdStr)) {
-          u.homeTownId = new Types.ObjectId(originTownIdStr);
-        }
-      }
-      u.transferHistory = [];
-      await u.save();
+  /** Puts every member back in their first town and clears their transfers. */
+  private async resetTransfers(): Promise<void> {
+    const members = await this.userModel
+      .find({ role: UserRole.MEMBER }, '_id')
+      .exec();
+    const memberIds = members.map(({ _id }) => _id);
+    const origins = await this.transferModel
+      .aggregate<{ _id: Types.ObjectId; townId: Types.ObjectId }>([
+        { $match: { memberId: { $in: memberIds } } },
+        { $sort: { transferredAt: 1 } },
+        { $group: { _id: '$memberId', townId: { $first: '$fromTownId' } } },
+      ])
+      .exec();
+    for (const { _id, townId } of origins) {
+      await this.userModel.updateOne({ _id }, { homeTownId: townId }).exec();
     }
+    await this.transferModel
+      .deleteMany({ memberId: { $in: memberIds } })
+      .exec();
   }
 
   /**

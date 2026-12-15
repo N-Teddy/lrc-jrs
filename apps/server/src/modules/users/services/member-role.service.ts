@@ -86,7 +86,7 @@ export class MemberRoleService {
     } satisfies UserMemberUpdatedEvent);
 
     return operationResult(
-      this.userHelper.mapUser(populated),
+      await this.userHelper.present(populated),
       SuccessCode.MEMBER_UPDATED,
     );
   }

@@ -164,7 +164,7 @@ export class MemberCommandService {
     } satisfies UserMemberRegisteredEvent);
 
     return operationResult(
-      this.userHelper.mapUser(populated),
+      await this.userHelper.present(populated),
       SuccessCode.MEMBER_CREATED,
     );
   }
@@ -299,7 +299,7 @@ export class MemberCommandService {
     }
 
     return operationResult(
-      this.userHelper.mapUser(populated),
+      await this.userHelper.present(populated),
       SuccessCode.MEMBER_UPDATED,
     );
   }

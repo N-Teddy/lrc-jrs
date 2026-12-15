@@ -1,4 +1,9 @@
-import { AUTH_LIFETIMES, type IUser, UserRole } from '@jrs/shared';
+import {
+  AUTH_LIFETIMES,
+  type ITownTransfer,
+  type IUser,
+  UserRole,
+} from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { refId } from '../../../core/utils/ref-id.util';
@@ -7,12 +12,29 @@ import type { UserDocument } from '../../../database/schemas';
 import { isAccountRevoked } from '../../../shared/account-access.util';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { UserCredentialsIssuedEvent } from '../../notifications/events/user.events';
+import { TransferLedgerService } from '../services/transfer-ledger.service';
 
 @Injectable()
 export class UserHelper {
-  constructor(private readonly eventEmitter: EventEmitter2) {}
+  constructor(
+    private readonly eventEmitter: EventEmitter2,
+    private readonly ledger: TransferLedgerService,
+  ) {}
 
-  mapUser(doc: UserDocument): IUser {
+  /** The user as the API returns it, with the transfer history. */
+  async present(doc: UserDocument): Promise<IUser> {
+    const [user] = await this.presentMany([doc]);
+    return user;
+  }
+
+  async presentMany(docs: UserDocument[]): Promise<IUser[]> {
+    const history = await this.ledger.historyOf(docs.map(({ _id }) => _id));
+    return docs.map((doc) =>
+      this.mapUser(doc, history.get(doc._id.toString()) ?? []),
+    );
+  }
+
+  private mapUser(doc: UserDocument, transferHistory: ITownTransfer[]): IUser {
     return {
       id: doc._id.toString(),
       fullName: doc.fullName,
@@ -38,13 +60,7 @@ export class UserHelper {
           ? doc.account.invitedAt.toISOString()
           : undefined,
       },
-      transferHistory: (doc.transferHistory || []).map((t) => ({
-        fromTownId: t.fromTownId,
-        toTownId: t.toTownId,
-        transferredAt: t.transferredAt,
-        transferredBy: t.transferredBy,
-        reason: t.reason,
-      })),
+      transferHistory,
       intakeStatus: doc.intakeStatus,
       registrationLinkId: doc.registrationLinkId?.toString(),
       intakeNote: doc.intakeNote,

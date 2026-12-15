@@ -106,7 +106,7 @@ export class MemberQueryService {
         .exec(),
     ]);
 
-    const items = docs.map((d) => this.userHelper.mapUser(d));
+    const items = await this.userHelper.presentMany(docs);
     return {
       items,
       ...PaginationUtil.metadata(total, { page, limit }),
@@ -221,6 +221,6 @@ export class MemberQueryService {
   async findMemberDetail(id: string): Promise<IUser> {
     const user = await this.members.require(id);
     await user.populate('homeTownId');
-    return this.userHelper.mapUser(user);
+    return this.userHelper.present(user);
   }
 }

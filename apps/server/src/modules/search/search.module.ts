@@ -10,6 +10,7 @@ import {
   User,
   UserSchema,
 } from '../../database/schemas';
+import { UsersModule } from '../users/users.module';
 import { SearchController } from './search.controller';
 import { SearchService } from './search.service';
 
@@ -21,6 +22,7 @@ import { SearchService } from './search.service';
       { name: Activity.name, schema: ActivitySchema },
       { name: Attendance.name, schema: AttendanceSchema },
     ]),
+    UsersModule,
   ],
   controllers: [SearchController],
   providers: [SearchService],

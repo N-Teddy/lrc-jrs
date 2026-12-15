@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
+import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
-import { type Model, Types } from 'mongoose';
+import { type Connection, type Model, Types } from 'mongoose';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import { MediaService } from '../../../modules/media/media.service';
@@ -11,7 +11,13 @@ import type { IWhatsAppChannel } from '../../../modules/notifications/channels/w
 import { WHATSAPP_CHANNEL } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
 import { AccountPersistenceService } from '../../../modules/users/services/account-persistence.service';
 import { VerificationService } from '../../../shared/verification.service';
-import { AccountStatus, User, type UserDocument } from '../../schemas';
+import {
+  AccountStatus,
+  PushDevice,
+  TownTransfer,
+  User,
+  type UserDocument,
+} from '../../schemas';
 import { SEED_MEMBERS_NO_APP_ACCESS } from '../data/members-no-access.data';
 import {
   SEED_ADMIN_USERS,
@@ -56,6 +62,7 @@ export class UsersSeeder {
     @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
     private readonly mediaService: MediaService,
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
+    @InjectConnection() private readonly connection: Connection,
     private readonly verify: VerificationService,
   ) {}
 
@@ -74,6 +81,9 @@ export class UsersSeeder {
     if (options.clean) {
       this.logger.warn('Cleaning existing users collection...');
       await this.userModel.deleteMany({}).exec();
+      for (const name of [PushDevice.name, TownTransfer.name]) {
+        await this.connection.model(name).deleteMany({}).exec();
+      }
     }
 
     const isProd = options.mode === 'prod';

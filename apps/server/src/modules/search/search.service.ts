@@ -20,6 +20,7 @@ import {
   type UserDocument,
 } from '../../database/schemas';
 import { activityTownFilter } from '../activities/helpers/activity-town.util';
+import { TransferLedgerService } from '../users/services/transfer-ledger.service';
 import type { GlobalSearchQueryDto } from './dto/global-search-query.dto';
 
 @Injectable()
@@ -31,6 +32,7 @@ export class SearchService {
     private readonly activities: Model<ActivityDocument>,
     @InjectModel(Attendance.name)
     private readonly attendance: Model<AttendanceDocument>,
+    private readonly ledger: TransferLedgerService,
   ) {}
 
   async search(query: GlobalSearchQueryDto): Promise<IGlobalSearchResponse> {
@@ -261,50 +263,14 @@ export class SearchService {
     regex: RegExp,
     limit: number,
   ): Promise<IGlobalSearchResult[]> {
-    const town = townId.toString();
-    const matchingTownIds = await this.towns
-      .find({ $or: [{ name: regex }, { code: regex }] })
-      .select('_id')
-      .lean()
-      .exec();
-    const matchedTownValues = matchingTownIds.map((item) =>
-      item._id.toString(),
-    );
-    const searchConditions: Record<string, unknown>[] = [
-      { fullName: regex },
-      { phoneNumber: regex },
-      { 'transferHistory.transferredBy': regex },
-      { 'transferHistory.reason': regex },
-    ];
-    if (matchedTownValues.length > 0) {
-      searchConditions.push(
-        { 'transferHistory.fromTownId': { $in: matchedTownValues } },
-        { 'transferHistory.toTownId': { $in: matchedTownValues } },
-      );
-    }
-    const docs = await this.users
-      .find({
-        $and: [
-          {
-            transferHistory: {
-              $elemMatch: { $or: [{ fromTownId: town }, { toTownId: town }] },
-            },
-          },
-          {
-            $or: searchConditions,
-          },
-        ],
-      })
-      .limit(limit)
-      .lean()
-      .exec();
-    return docs.map((member) => ({
-      id: member._id.toString(),
+    const members = await this.ledger.searchMembers(townId, regex, limit);
+    return members.map((member) => ({
+      id: member.id,
       type: 'TOWN_TRANSFER',
       title: member.fullName,
       subtitle: member.phoneNumber,
-      townId: town,
-      entityId: member._id.toString(),
+      townId: townId.toString(),
+      entityId: member.id,
       subTab: 'transfers',
     }));
   }

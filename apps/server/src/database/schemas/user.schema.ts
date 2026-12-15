@@ -32,24 +32,6 @@ class UserAccountInfo {
   invitedAt?: Date;
 }
 
-@Schema({ _id: false })
-export class TownTransferRecord {
-  @Prop({ required: true })
-  fromTownId: string;
-
-  @Prop({ required: true })
-  toTownId: string;
-
-  @Prop({ required: true, default: () => new Date().toISOString() })
-  transferredAt: string;
-
-  @Prop({ required: true })
-  transferredBy: string;
-
-  @Prop({ type: String })
-  reason?: string;
-}
-
 @Schema(baseSchemaOptions)
 export class User extends BaseDocument {
   @Prop({ type: String, required: true, trim: true })
@@ -123,9 +105,6 @@ export class User extends BaseDocument {
   @Prop({ type: UserAccountInfo, default: () => ({}) })
   account: UserAccountInfo;
 
-  @Prop({ type: [TownTransferRecord], default: [] })
-  transferHistory: TownTransferRecord[];
-
   @Prop({
     type: String,
     enum: IntakeStatus,
@@ -156,6 +135,3 @@ export const UserSchema = SchemaFactory.createForClass(User);
 // Indexes
 UserSchema.index({ homeTownId: 1, role: 1 });
 UserSchema.index({ 'account.hasAppAccess': 1 });
-UserSchema.index({ 'transferHistory.fromTownId': 1 });
-UserSchema.index({ 'transferHistory.toTownId': 1 });
-UserSchema.index({ 'transferHistory.transferredAt': -1 });

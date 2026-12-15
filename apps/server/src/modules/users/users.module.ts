@@ -5,6 +5,8 @@ import {
   SecurityAuditSchema,
   Town,
   TownSchema,
+  TownTransfer,
+  TownTransferSchema,
   User,
   UserSchema,
 } from '../../database/schemas';
@@ -31,6 +33,7 @@ import { SecurityAuditService } from './services/security-audit.service';
 import { SessionRevocationService } from './services/session-revocation.service';
 import { TemporaryCredentialService } from './services/temporary-credential.service';
 import { TownLeadershipService } from './services/town-leadership.service';
+import { TransferLedgerService } from './services/transfer-ledger.service';
 
 @Module({
   imports: [
@@ -38,6 +41,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: Town.name, schema: TownSchema },
+      { name: TownTransfer.name, schema: TownTransferSchema },
       { name: SecurityAuditRecord.name, schema: SecurityAuditSchema },
     ]),
   ],
@@ -65,6 +69,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
     SecurityAuditService,
     TemporaryCredentialService,
     TownLeadershipService,
+    TransferLedgerService,
     BirthdayReminderService,
   ],
   exports: [
@@ -75,6 +80,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
     SessionRevocationService,
     SecurityAuditService,
     TemporaryCredentialService,
+    TransferLedgerService,
     BirthdayReminderService,
     MongooseModule,
   ],
