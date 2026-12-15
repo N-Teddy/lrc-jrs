@@ -1051,6 +1051,7 @@
     "reservations": {
       "title": "Activity reservations",
       "hint": "Share a town link. Every town uses the same reservation list.",
+      "settingsLoadError": "Could not load reservation settings. Try again before making changes.",
       "copyTownLink": "Copy {{town}} link",
       "createTownLink": "Create {{town}} link",
       "rosterTitle": "Reserved people",

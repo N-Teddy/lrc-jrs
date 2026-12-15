@@ -1051,6 +1051,7 @@
     "reservations": {
       "title": "R\u00e9servations de l'activit\u00e9",
       "hint": "Partagez le lien de votre ville. Toutes les villes utilisent la m\u00eame liste.",
+      "settingsLoadError": "Impossible de charger les param\u00e8tres de r\u00e9servation. R\u00e9essayez avant de les modifier.",
       "copyTownLink": "Copier le lien de {{town}}",
       "createTownLink": "Cr\u00e9er le lien de {{town}}",
       "rosterTitle": "Personnes inscrites",

@@ -294,6 +294,26 @@ export function SettingsFeature({
                   'Choose which activity types can accept reservations.',
                 )}
               </p>
+              {reservationSettings.isError && (
+                <div
+                  role="alert"
+                  className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-error/20 bg-error-container/30 p-3 text-sm text-error"
+                >
+                  <span>
+                    {t(
+                      'activities:reservations.settingsLoadError',
+                      'Could not load reservation settings. Try again before making changes.',
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void reservationSettings.refetch()}
+                    className="shrink-0 font-semibold underline underline-offset-2"
+                  >
+                    {t('common:retry', 'Retry')}
+                  </button>
+                </div>
+              )}
               {Object.values(ActivityType).map((type) => (
                 <SettingRow
                   key={type}
@@ -304,6 +324,8 @@ export function SettingsFeature({
                     checked={reservationTypes.includes(type)}
                     disabled={
                       reservationSettings.isLoading ||
+                      reservationSettings.isError ||
+                      !reservationSettings.data ||
                       updateReservationSettings.isPending
                     }
                     onChange={(event) => {
