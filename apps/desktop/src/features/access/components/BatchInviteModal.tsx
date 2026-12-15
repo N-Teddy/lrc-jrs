@@ -66,12 +66,15 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
     enabled: isOpen,
   });
 
-  // Guarantee that ONLY members without app access are displayed
+  // Only approved members without app access are eligible for onboarding.
   const members = useMemo(() => {
     const raw =
       membersResponse?.items ??
       (!debouncedSearch && offlineMembers.length > 0 ? offlineMembers : []);
-    return raw.filter((m) => !m.account?.hasAppAccess);
+    return raw.filter(
+      (member) =>
+        !member.account?.hasAppAccess && member.intakeStatus === 'APPROVED',
+    );
   }, [membersResponse?.items, debouncedSearch, offlineMembers]);
 
   if (!isOpen) return null;
