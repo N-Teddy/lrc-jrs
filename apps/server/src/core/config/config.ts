@@ -7,6 +7,7 @@ export type AppConfig = {
     apiPrefix: string;
     e2eMode: boolean;
     corsAllowedOrigins: string[];
+    trustProxyHops: number;
   };
   database: {
     uri: string;
@@ -148,6 +149,25 @@ function retentionDays(
   return days;
 }
 
+function trustProxyHops(
+  env: Record<string, string | undefined>,
+  nodeEnv: AppConfig['app']['nodeEnv'],
+): number {
+  const configured = optionalVar(env, 'TRUST_PROXY_HOPS');
+  if (configured === null && nodeEnv === 'production') {
+    throw new Error(
+      '[ENV ERROR] TRUST_PROXY_HOPS is required in production. Set it to the number of trusted proxy hops, or 0 when clients connect directly.',
+    );
+  }
+  const hops = configured === null ? 0 : Number(configured);
+  if (!Number.isSafeInteger(hops) || hops < 0 || hops > 10) {
+    throw new Error(
+      '[ENV ERROR] TRUST_PROXY_HOPS must be a whole number from 0 to 10.',
+    );
+  }
+  return hops;
+}
+
 export function loadConfig(
   env: Record<string, string | undefined> = process.env,
 ): AppConfig {
@@ -163,6 +183,7 @@ export function loadConfig(
       apiPrefix: optionalVar(env, 'API_PREFIX') ?? 'api',
       e2eMode: optionalVar(env, 'E2E_MODE') === 'true',
       corsAllowedOrigins: corsAllowedOrigins(env, nodeEnv),
+      trustProxyHops: trustProxyHops(env, nodeEnv),
     },
     database: {
       uri: requireVar(env, 'MONGODB_URI'),

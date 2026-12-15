@@ -44,6 +44,7 @@ async function bootstrap() {
   const configService = app.get(AppConfigService);
   const port = configService.app.port;
   const apiPrefix = configService.app.apiPrefix;
+  app.set('trust proxy', configService.app.trustProxyHops);
 
   // Enable CORS for mobile and desktop clients
   app.enableCors({

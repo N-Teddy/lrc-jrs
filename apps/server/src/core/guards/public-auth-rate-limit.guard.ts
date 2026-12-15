@@ -5,40 +5,59 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import type { Request } from 'express';
+import { PublicRateLimitService } from '../rate-limit/public-rate-limit.service';
 
-type Bucket = { startedAt: number; count: number };
 type LimitedRequest = Request & {
   body?: Record<string, unknown>;
   params?: Record<string, string>;
 };
 
-const WINDOW_MS = 60_000;
 const MAX_PER_IP = 20;
 const MAX_PER_ACCOUNT = 6;
 
 @Injectable()
 export class PublicAuthRateLimitGuard implements CanActivate {
-  private static readonly buckets = new Map<string, Bucket>();
+  constructor(private readonly rateLimits: PublicRateLimitService) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<LimitedRequest>();
     const target = this.getTarget(request);
     if (!target) return true;
 
-    const now = Date.now();
     const ip = request.ip || request.socket.remoteAddress || 'unknown';
     const account = this.getAccount(request);
-    this.consume(`${target}:ip:${ip}`, MAX_PER_IP, now);
-    if (account) {
-      const digest = createHash('sha256')
-        .update(account.trim().toLowerCase())
-        .digest('hex');
-      this.consume(`${target}:account:${digest}`, MAX_PER_ACCOUNT, now);
+    try {
+      if (
+        !(await this.rateLimits.consume(
+          `${target}:ip:${this.digest(ip)}`,
+          MAX_PER_IP,
+        ))
+      ) {
+        this.throwTooManyRequests();
+      }
+      if (
+        account &&
+        !(await this.rateLimits.consume(
+          `${target}:account:${this.digest(account.trim().toLowerCase())}`,
+          MAX_PER_ACCOUNT,
+        ))
+      ) {
+        this.throwTooManyRequests();
+      }
+    } catch (error) {
+      if (error instanceof HttpException) throw error;
+      throw new ServiceUnavailableException(
+        'Request protection is temporarily unavailable. Please try again.',
+      );
     }
-    this.prune(now);
     return true;
+  }
+
+  private digest(value: string): string {
+    return createHash('sha256').update(value).digest('hex');
   }
 
   private getTarget(request: LimitedRequest): string | undefined {
@@ -73,27 +92,10 @@ export class PublicAuthRateLimitGuard implements CanActivate {
       : undefined;
   }
 
-  private consume(key: string, limit: number, now: number): void {
-    let bucket = PublicAuthRateLimitGuard.buckets.get(key);
-    if (!bucket || now - bucket.startedAt >= WINDOW_MS) {
-      bucket = { startedAt: now, count: 0 };
-      PublicAuthRateLimitGuard.buckets.set(key, bucket);
-    }
-    bucket.count += 1;
-    if (bucket.count > limit) {
-      throw new HttpException(
-        'Too many requests. Please try again later.',
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    }
-  }
-
-  private prune(now: number): void {
-    if (PublicAuthRateLimitGuard.buckets.size < 10_000) return;
-    for (const [key, bucket] of PublicAuthRateLimitGuard.buckets) {
-      if (now - bucket.startedAt >= WINDOW_MS) {
-        PublicAuthRateLimitGuard.buckets.delete(key);
-      }
-    }
+  private throwTooManyRequests(): never {
+    throw new HttpException(
+      'Too many requests. Please try again later.',
+      HttpStatus.TOO_MANY_REQUESTS,
+    );
   }
 }

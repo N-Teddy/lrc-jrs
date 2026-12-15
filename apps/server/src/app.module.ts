@@ -6,10 +6,10 @@ import { AppConfigModule } from './core/config/config.module';
 import { AllExceptionsFilter } from './core/filters/all-exceptions.filter';
 import { HttpExceptionFilter } from './core/filters/http-exception.filter';
 import { JwtAuthGuard } from './core/guards/jwt-auth.guard';
-import { PublicAuthRateLimitGuard } from './core/guards/public-auth-rate-limit.guard';
 import { RolesGuard } from './core/guards/roles.guard';
 import { LoggingInterceptor } from './core/interceptors/logging.interceptor';
 import { TransformResponseInterceptor } from './core/interceptors/transform-response.interceptor';
+import { PublicAuthRateLimitModule } from './core/rate-limit/public-auth-rate-limit.module';
 import { DatabaseModule } from './database/database.module';
 import { ActivitiesModule } from './modules/activities/activities.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -59,6 +59,7 @@ const documentProvider =
     SearchModule,
     NotificationsModule,
     HealthModule,
+    PublicAuthRateLimitModule,
   ],
   controllers: [],
   providers: [
@@ -88,10 +89,6 @@ const documentProvider =
     {
       provide: APP_GUARD,
       useClass: RolesGuard,
-    },
-    {
-      provide: APP_GUARD,
-      useClass: PublicAuthRateLimitGuard,
     },
   ],
 })
