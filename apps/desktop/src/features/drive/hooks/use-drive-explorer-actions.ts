@@ -13,6 +13,18 @@ import { useRef, useState } from 'react';
 import type { IDriveFilePreview } from '../../activities/components/DriveFilePreviewModal';
 import type { DriveExplorerData } from './use-drive-explorer-data';
 
+const MAX_UPLOAD_FILE_SIZE = 25 * 1024 * 1024;
+const ALLOWED_UPLOAD_EXTENSIONS = new Set([
+  'pdf',
+  'csv',
+  'txt',
+  'jpg',
+  'jpeg',
+  'png',
+  'gif',
+  'webp',
+]);
+
 export function useDriveExplorerActions(data: DriveExplorerData) {
   const { t } = useTranslation();
   const {
@@ -34,6 +46,41 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
   const [uploadFolderId, setUploadFolderId] = useState<string>('');
   const [isUploading, setIsUploading] = useState(false);
   const uploadFileInputRef = useRef<HTMLInputElement>(null);
+  const validateUploadFiles = (files: File[]) => {
+    const validFiles: File[] = [];
+    const oversizedFiles: string[] = [];
+    const unsupportedFiles: string[] = [];
+
+    for (const file of files) {
+      const extension = file.name.split('.').pop()?.toLowerCase();
+      if (!extension || !ALLOWED_UPLOAD_EXTENSIONS.has(extension)) {
+        unsupportedFiles.push(file.name);
+      } else if (file.size > MAX_UPLOAD_FILE_SIZE) {
+        oversizedFiles.push(file.name);
+      } else {
+        validFiles.push(file);
+      }
+    }
+
+    if (unsupportedFiles.length > 0) {
+      toast.error(
+        t('drive:unsupportedUploadFileType', {
+          name: unsupportedFiles[0],
+          defaultValue: `"${unsupportedFiles[0]}" is not a supported file type.`,
+        }),
+      );
+    }
+    if (oversizedFiles.length > 0) {
+      toast.error(
+        t('drive:uploadFileTooLarge', {
+          name: oversizedFiles[0],
+          defaultValue: `"${oversizedFiles[0]}" exceeds the 25 MB limit.`,
+        }),
+      );
+    }
+
+    return validFiles;
+  };
 
   // Folder CRUD States
   const [folderModalState, setFolderModalState] = useState<{
@@ -120,7 +167,9 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
   // Drag and Drop files upload handler
   const handleDropFiles = (files: File[]) => {
     if (files.length === 0) return;
-    setUploadFiles(files);
+    const validFiles = validateUploadFiles(files);
+    if (validFiles.length === 0) return;
+    setUploadFiles(validFiles);
     setUploadFolderId(selectedFolderId !== 'ALL' ? selectedFolderId : '');
     setUploadSummary('');
     setIsUploadModalOpen(true);
@@ -260,6 +309,7 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
     setIsUploadModalOpen,
     uploadFiles,
     setUploadFiles,
+    validateUploadFiles,
     uploadFolderId,
     setUploadFolderId,
     isUploading,

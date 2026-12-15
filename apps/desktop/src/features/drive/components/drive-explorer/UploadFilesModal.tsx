@@ -23,6 +23,7 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
     isUploading,
     uploadFileInputRef,
     handleUploadSubmit,
+    validateUploadFiles,
   } = explorer;
 
   return (
@@ -100,16 +101,27 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   ref={uploadFileInputRef}
                   type="file"
                   multiple
+                  accept=".pdf,.csv,.txt,.jpg,.jpeg,.png,.gif,.webp"
                   className="hidden"
                   onChange={(e) => {
                     if (e.target.files) {
-                      setUploadFiles(Array.from(e.target.files));
+                      setUploadFiles(
+                        validateUploadFiles(Array.from(e.target.files)),
+                      );
+                      e.target.value = '';
                     }
                   }}
                 />
 
                 <div
                   onClick={() => uploadFileInputRef.current?.click()}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    setUploadFiles(
+                      validateUploadFiles(Array.from(event.dataTransfer.files)),
+                    );
+                  }}
                   className="border-2 border-dashed border-surface-container-highest hover:border-primary-container rounded-xl p-5 flex flex-col items-center justify-center gap-2 text-center bg-surface-container-low/50 hover:bg-surface transition-colors cursor-pointer"
                 >
                   <CloudArrowUp size={28} className="text-primary-container" />
