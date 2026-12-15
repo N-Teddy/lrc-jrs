@@ -45,6 +45,7 @@ export class UserHelper {
         : undefined,
       role: doc.role,
       isActivePC: doc.isActivePC || false,
+      isTemporaryPassword: doc.isTemporaryPassword,
       account: {
         hasAppAccess: doc.account?.hasAppAccess ?? true,
         isAccessRevoked: doc.account?.isAccessRevoked ?? false,

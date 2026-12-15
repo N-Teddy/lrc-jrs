@@ -81,8 +81,17 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
     role: roleFilter !== 'ALL' ? (roleFilter as UserRole) : undefined,
     search: search.trim() ? search.trim() : undefined,
     hasAppAccess: true,
+    isAccessRevoked:
+      stateFilter === AccountStateFilter.All
+        ? undefined
+        : stateFilter === AccountStateFilter.Revoked,
+    isTemporaryPassword:
+      stateFilter === AccountStateFilter.All ||
+      stateFilter === AccountStateFilter.Revoked
+        ? undefined
+        : stateFilter === AccountStateFilter.Pending,
     page,
-    limit: 50, // Fetch up to 50 items so state filters can filter locally
+    limit,
   };
 
   const { data: membersResponse, isLoading: isMembersLoading } =
@@ -107,57 +116,6 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
       (m) => !m.account?.hasAppAccess,
     );
   }, [offlineMembersResponse]);
-
-  // Local filter by Account Status (within members having app access)
-  const filteredMembers = useMemo(() => {
-    return rawMembers.filter((m) => {
-      const hasAppAccess = m.account?.hasAppAccess ?? false;
-      if (!hasAppAccess) return false;
-
-      const isRevoked = m.account?.isAccessRevoked ?? false;
-      const isTemp = m.isTemporaryPassword ?? false;
-
-      if (stateFilter === AccountStateFilter.Active) {
-        return !isRevoked && !isTemp;
-      }
-      if (stateFilter === AccountStateFilter.Pending) {
-        return !isRevoked && isTemp;
-      }
-      if (stateFilter === AccountStateFilter.Revoked) {
-        return isRevoked;
-      }
-      return true;
-    });
-  }, [rawMembers, stateFilter]);
-
-  // Paginated slice
-  const paginatedMembers = useMemo(() => {
-    const startIndex = (page - 1) * limit;
-    return filteredMembers.slice(startIndex, startIndex + limit);
-  }, [filteredMembers, page]);
-
-  // Calculate situational KPI counts from loaded members
-  const { activeCount, pendingCount, suspendedCount } = useMemo(() => {
-    let active = 0;
-    let pending = 0;
-    let suspended = 0;
-    for (const m of rawMembers) {
-      if (m.account?.hasAppAccess) {
-        if (m.account.isAccessRevoked) {
-          suspended += 1;
-        } else if (m.isTemporaryPassword) {
-          pending += 1;
-        } else {
-          active += 1;
-        }
-      }
-    }
-    return {
-      activeCount: active,
-      pendingCount: pending,
-      suspendedCount: suspended,
-    };
-  }, [rawMembers]);
 
   // Mutations
   const updateAccessMutation = useUpdateMemberAccessMutation();
@@ -230,10 +188,12 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
       {/* 2. Top Security & KPI Cards */}
       <AccessStatsOverview
         stats={statsData}
-        totalMembersCount={membersResponse?.total ?? rawMembers.length}
-        activeAccountsCount={activeCount}
-        pendingSetupCount={pendingCount}
-        suspendedCount={suspendedCount}
+        totalMembersCount={
+          statsData?.totalMembers ?? membersResponse?.total ?? rawMembers.length
+        }
+        activeAccountsCount={statsData?.activeAccountCount ?? 0}
+        pendingSetupCount={statsData?.pendingSetupCount ?? 0}
+        suspendedCount={statsData?.suspendedAccountCount ?? 0}
         isLoading={isStatsLoading}
       />
 
@@ -255,9 +215,9 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
 
       {/* 4. Accounts Directory View */}
       <AccountsDirectoryTable
-        members={paginatedMembers}
+        members={rawMembers}
         isLoading={isMembersLoading}
-        total={filteredMembers.length}
+        total={membersResponse?.total ?? rawMembers.length}
         page={page}
         limit={limit}
         onPageChange={setPage}

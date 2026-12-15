@@ -144,6 +144,8 @@ export interface IMemberQueryDto {
   role?: UserRole;
   isJr?: boolean;
   hasAppAccess?: boolean;
+  isAccessRevoked?: boolean;
+  isTemporaryPassword?: boolean;
 }
 
 export interface IMemberStats {
@@ -153,6 +155,9 @@ export interface IMemberStats {
   appAccessCount: number;
   /** Pending intake reviews plus enabled, non-revoked accounts awaiting activation or first-time setup. */
   pendingActivationCount: number;
+  activeAccountCount: number;
+  pendingSetupCount: number;
+  suspendedAccountCount: number;
 }
 
 export interface IPaginatedMembersResponse {

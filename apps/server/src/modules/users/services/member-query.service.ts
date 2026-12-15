@@ -44,6 +44,12 @@ export class MemberQueryService {
     if (query.status) {
       filter['account.status'] = query.status;
     }
+    if (query.isAccessRevoked !== undefined) {
+      filter['account.isAccessRevoked'] = query.isAccessRevoked;
+    }
+    if (query.isTemporaryPassword !== undefined) {
+      filter.isTemporaryPassword = query.isTemporaryPassword;
+    }
 
     // JR age eligibility filter
     if (query.isJr !== undefined) {
@@ -113,6 +119,9 @@ export class MemberQueryService {
       activePcCount,
       appAccessCount,
       pendingActivationCount,
+      activeAccountCount,
+      pendingSetupCount,
+      suspendedAccountCount,
     ] = await Promise.all([
       this.userModel.countDocuments(filter).exec(),
       this.userModel.countDocuments({ ...filter, isJr: true }).exec(),
@@ -125,7 +134,10 @@ export class MemberQueryService {
         })
         .exec(),
       this.userModel
-        .countDocuments({ ...filter, 'account.hasAppAccess': true })
+        .countDocuments({
+          ...filter,
+          'account.hasAppAccess': true,
+        })
         .exec(),
       this.userModel
         .countDocuments({
@@ -151,6 +163,29 @@ export class MemberQueryService {
           ],
         })
         .exec(),
+      this.userModel
+        .countDocuments({
+          ...filter,
+          'account.hasAppAccess': true,
+          'account.isAccessRevoked': { $ne: true },
+          isTemporaryPassword: { $ne: true },
+        })
+        .exec(),
+      this.userModel
+        .countDocuments({
+          ...filter,
+          'account.hasAppAccess': true,
+          'account.isAccessRevoked': { $ne: true },
+          isTemporaryPassword: true,
+        })
+        .exec(),
+      this.userModel
+        .countDocuments({
+          ...filter,
+          'account.hasAppAccess': true,
+          'account.isAccessRevoked': true,
+        })
+        .exec(),
     ]);
 
     return {
@@ -159,6 +194,9 @@ export class MemberQueryService {
       activePcCount,
       appAccessCount,
       pendingActivationCount,
+      activeAccountCount,
+      pendingSetupCount,
+      suspendedAccountCount,
     };
   }
 

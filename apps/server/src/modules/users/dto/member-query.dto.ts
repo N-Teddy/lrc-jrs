@@ -56,4 +56,36 @@ export class MemberQueryDto extends IntersectionType(
   })
   @IsBoolean()
   hasAppAccess?: boolean | string;
+
+  @ApiPropertyOptional({
+    description: 'Filter by whether app access has been revoked',
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true || value === 1 || value === '1') {
+      return true;
+    }
+    if (value === 'false' || value === false || value === 0 || value === '0') {
+      return false;
+    }
+    return undefined;
+  })
+  @IsBoolean()
+  isAccessRevoked?: boolean | string;
+
+  @ApiPropertyOptional({
+    description: 'Filter by whether the account still has a temporary password',
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === 'true' || value === true || value === 1 || value === '1') {
+      return true;
+    }
+    if (value === 'false' || value === false || value === 0 || value === '0') {
+      return false;
+    }
+    return undefined;
+  })
+  @IsBoolean()
+  isTemporaryPassword?: boolean | string;
 }
