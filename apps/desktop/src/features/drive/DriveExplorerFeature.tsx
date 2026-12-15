@@ -1,4 +1,4 @@
-import { useTranslation } from '@jrs/client-core';
+import { useAuth, useTranslation } from '@jrs/client-core';
 import type React from 'react';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import { DriveFilePreviewModal } from '../activities/components/DriveFilePreviewModal';
@@ -13,6 +13,12 @@ import { UploadFilesModal } from './components/drive-explorer/UploadFilesModal';
 import { useDriveExplorer } from './hooks/use-drive-explorer';
 
 export const DriveExplorerFeature: React.FC = () => {
+  const { user } = useAuth();
+  if (user?.role !== 'AP') return null;
+  return <DriveExplorerContent />;
+};
+
+const DriveExplorerContent: React.FC = () => {
   const { t } = useTranslation();
   const explorer = useDriveExplorer();
   const {

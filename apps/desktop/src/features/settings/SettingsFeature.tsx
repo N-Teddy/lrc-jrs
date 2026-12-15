@@ -80,10 +80,10 @@ export function SettingsFeature({
 }) {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const canManageReservationSettings =
-    user?.role === 'AP' || user?.role === 'PC';
+  const canViewReservationSettings = user?.role === 'AP' || user?.role === 'PC';
+  const canManageReservationSettings = user?.role === 'AP';
   const reservationSettings = useReservationSettingsQuery(
-    canManageReservationSettings,
+    canViewReservationSettings,
   );
   const updateReservationSettings = useUpdateReservationSettingsMutation();
   const [reservationTypes, setReservationTypes] = useState<ActivityType[]>([]);
@@ -144,7 +144,7 @@ export function SettingsFeature({
     </SettingRow>
   );
   const visibleSections = sections.filter(
-    (item) => item.id !== 'reservations' || canManageReservationSettings,
+    (item) => item.id !== 'reservations' || canViewReservationSettings,
   );
   const activeSection =
     visibleSections.find((item) => item.id === section) ?? visibleSections[0];
@@ -323,6 +323,7 @@ export function SettingsFeature({
                     type="checkbox"
                     checked={reservationTypes.includes(type)}
                     disabled={
+                      !canManageReservationSettings ||
                       reservationSettings.isLoading ||
                       reservationSettings.isError ||
                       !reservationSettings.data ||
