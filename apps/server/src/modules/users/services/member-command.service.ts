@@ -276,8 +276,18 @@ export class MemberCommandService {
       user.fullName = dto.fullName.trim();
     }
 
-    // Re-validate age if dateOfBirth changed
-    if (dto.dateOfBirth) {
+    // Validate age only when the stored birth date actually changes.
+    const requestedBirthDate = dto.dateOfBirth
+      ? new Date(dto.dateOfBirth).toISOString().slice(0, 10)
+      : undefined;
+    const storedBirthDate = user.dateOfBirth
+      ? new Date(user.dateOfBirth).toISOString().slice(0, 10)
+      : undefined;
+    if (
+      dto.dateOfBirth &&
+      requestedBirthDate &&
+      requestedBirthDate !== storedBirthDate
+    ) {
       const isJr = isJrAgeEligible(dto.dateOfBirth);
       const roleToCheck = user.role;
 

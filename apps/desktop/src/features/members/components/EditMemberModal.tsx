@@ -200,37 +200,42 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
       if (canManageRoles && formData.role !== member.role) {
         await onUpdateRole(member.id, { role: formData.role });
       }
-      if (formData.avatarFile) {
-        const payload = new FormData();
-        payload.append('fullName', formData.fullName.trim());
-        payload.append('gender', formData.gender);
-        payload.append('dateOfBirth', formData.dateOfBirth);
-        const cleanDigits = formData.phoneDigits.replace(/\D/g, '');
-        if (formData.integrationDate)
-          payload.append('integrationDate', formData.integrationDate);
-        if (canEditContactFields) {
-          payload.append('phoneNumber', `+237${cleanDigits}`);
+      const dto: IUpdateMemberDto = {};
+      if (formData.fullName.trim() !== initialValues?.fullName) {
+        dto.fullName = formData.fullName.trim();
+      }
+      if (formData.gender !== initialValues?.gender) {
+        dto.gender = formData.gender;
+      }
+      if (formData.dateOfBirth !== initialValues?.dateOfBirth) {
+        dto.dateOfBirth = formData.dateOfBirth;
+      }
+      if (formData.integrationDate !== initialValues?.integrationDate) {
+        dto.integrationDate = formData.integrationDate;
+      }
+      if (canEditContactFields) {
+        if (formData.phoneDigits !== initialValues?.phoneDigits) {
+          dto.phoneNumber = `+237${formData.phoneDigits.replace(/\D/g, '')}`;
         }
-        if (canEditContactFields && formData.email.trim())
-          payload.append('email', formData.email.trim());
-        if (formData.preferredLanguage)
-          payload.append('preferredLanguage', formData.preferredLanguage);
+        if (formData.email.trim() !== initialValues?.email) {
+          dto.email = formData.email.trim();
+        }
+      }
+      if (formData.preferredLanguage !== initialValues?.preferredLanguage) {
+        dto.preferredLanguage = formData.preferredLanguage;
+      }
+
+      const hasProfileChanges =
+        Object.keys(dto).length > 0 || Boolean(formData.avatarFile);
+      if (hasProfileChanges && formData.avatarFile) {
+        const payload = new FormData();
+        for (const [key, value] of Object.entries(dto)) {
+          if (value !== undefined) payload.append(key, value);
+        }
         payload.append('avatar', formData.avatarFile);
         await onSubmit(member.id, payload);
-      } else {
-        await onSubmit(member.id, {
-          fullName: formData.fullName.trim(),
-          gender: formData.gender,
-          dateOfBirth: formData.dateOfBirth,
-          integrationDate: formData.integrationDate || undefined,
-          ...(canEditContactFields
-            ? {
-                phoneNumber: `+237${formData.phoneDigits.replace(/\D/g, '')}`,
-                email: formData.email.trim() || undefined,
-              }
-            : {}),
-          preferredLanguage: formData.preferredLanguage,
-        });
+      } else if (hasProfileChanges) {
+        await onSubmit(member.id, dto);
       }
       onClose();
     } catch {
