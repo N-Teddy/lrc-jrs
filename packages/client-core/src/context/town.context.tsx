@@ -93,14 +93,19 @@ export function TownProvider({ children, storage }: TownProviderProps) {
         const savedTownId = await storage.getItem(STORAGE_ACTIVE_TOWN_KEY);
 
         // Fetch towns from backend, or fallback to cached towns if offline
-        const towns = await http
+        const fetchedTowns = await http
           .get<ITown[]>('/towns')
           .catch(() => [] as ITown[]);
+        let currentTowns: ITown[] = [];
 
         if (isMounted) {
-          if (Array.isArray(towns) && towns.length > 0) {
-            setAvailableTowns(towns);
-            await storage.setItem('jrs_cached_towns', JSON.stringify(towns));
+          if (Array.isArray(fetchedTowns) && fetchedTowns.length > 0) {
+            currentTowns = fetchedTowns;
+            setAvailableTowns(fetchedTowns);
+            await storage.setItem(
+              'jrs_cached_towns',
+              JSON.stringify(fetchedTowns),
+            );
           } else {
             // Offline fallback: restore cached towns from persistent storage
             const cachedTownsJson = await storage.getItem('jrs_cached_towns');
@@ -108,6 +113,7 @@ export function TownProvider({ children, storage }: TownProviderProps) {
               try {
                 const parsed = JSON.parse(cachedTownsJson);
                 if (Array.isArray(parsed) && parsed.length > 0) {
+                  currentTowns = parsed;
                   setAvailableTowns(parsed);
                 }
               } catch {
@@ -118,7 +124,6 @@ export function TownProvider({ children, storage }: TownProviderProps) {
         }
 
         // Restore the saved town only when the current user can read it.
-        const currentTowns = towns.length > 0 ? towns : FALLBACK_TOWNS;
         const savedMatch = currentTowns.find(
           (t) =>
             t.id === savedTownId ||
