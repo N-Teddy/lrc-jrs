@@ -48,9 +48,10 @@ export function useMembersQuery(
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.users.list(query),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IPaginatedMembersResponse>('/users', {
         params: query,
+        signal,
       }),
     enabled: options?.enabled ?? true,
   });
@@ -68,10 +69,11 @@ export function useAllMembersQuery(
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.users.list({ ...query, all: true }),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const fetchPage = (page: number) =>
         http.get<IPaginatedMembersResponse>('/users', {
           params: { ...query, page, limit: 100 },
+          signal,
         });
       const first = await fetchPage(1);
       if (first.totalPages <= 1) return first;
@@ -97,9 +99,10 @@ export function useTransferLedgerQuery(query: ITransferLedgerQuery) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.users.transfers(query),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IPaginatedTransfersResponse>('/users/transfers', {
         params: query,
+        signal,
       }),
   });
 }
@@ -111,9 +114,10 @@ export function useMemberStatsQuery(townId?: string) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.users.stats(townId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IMemberStats>('/users/stats', {
         params: townId ? { townId } : undefined,
+        signal,
       }),
   });
 }
@@ -125,7 +129,7 @@ export function useMemberDetailQuery(id: string) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.users.detail(id),
-    queryFn: () => http.get<IUser>(`/users/${id}`),
+    queryFn: ({ signal }) => http.get<IUser>(`/users/${id}`, { signal }),
     enabled: Boolean(id),
   });
 }
@@ -259,9 +263,10 @@ export function useUsersByTownQuery(townId?: string) {
   const http = useHttp();
   return useQuery({
     queryKey: townId ? queryKeys.users.byTown(townId) : queryKeys.users.all,
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IUser[]>('/users', {
         params: townId ? { townId } : undefined,
+        signal,
       }),
   });
 }

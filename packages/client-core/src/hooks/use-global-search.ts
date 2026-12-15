@@ -10,9 +10,10 @@ export function useGlobalSearchQuery(
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.search.global(query),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IGlobalSearchResponse>('/search', {
         params: query as unknown as Record<string, unknown>,
+        signal,
       }),
     enabled:
       (options?.enabled ?? true) &&

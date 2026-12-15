@@ -33,8 +33,10 @@ export function useReservationSettingsQuery(enabled = true) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.reservations.settings,
-    queryFn: () =>
-      http.get<IReservationEligibilitySettings>('/reservation-settings'),
+    queryFn: ({ signal }) =>
+      http.get<IReservationEligibilitySettings>('/reservation-settings', {
+        signal,
+      }),
     enabled,
   });
 }
@@ -57,9 +59,10 @@ export function useActivityReservationLinksQuery(
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.reservations.links(activityId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IActivityReservationLink[]>(
         `/activities/${encodeURIComponent(activityId)}/reservation-links`,
+        { signal },
       ),
     enabled: enabled && Boolean(activityId),
   });
@@ -88,9 +91,10 @@ export function useActivityReservationInfoQuery(
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.reservations.roster(activityId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IReservationPublicInfo>(
         `/public/reservations/${encodeURIComponent(token)}`,
+        { signal },
       ),
     enabled: enabled && Boolean(activityId) && Boolean(token),
     refetchInterval: 15_000,
@@ -101,8 +105,10 @@ export function useActivityReservationRosterQuery(activityId: string) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.reservations.privateRoster(activityId),
-    queryFn: () =>
-      http.get<IReservation[]>(`/activities/${activityId}/reservations`),
+    queryFn: ({ signal }) =>
+      http.get<IReservation[]>(`/activities/${activityId}/reservations`, {
+        signal,
+      }),
     enabled: Boolean(activityId),
     refetchInterval: 15_000,
   });
@@ -116,9 +122,10 @@ export function useSearchActivityReservationMembersQuery(
   const term = query.trim();
   return useQuery({
     queryKey: queryKeys.reservations.memberSearch(activityId, term),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IReservationPublicMember[]>(
         `/activities/${encodeURIComponent(activityId)}/reservation-members?q=${encodeURIComponent(term)}`,
+        { signal },
       ),
     enabled: Boolean(activityId) && term.length >= 2,
   });

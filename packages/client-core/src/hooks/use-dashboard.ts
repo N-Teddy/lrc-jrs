@@ -21,9 +21,10 @@ export function useDashboardOverviewQuery(
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.dashboard.overview(params),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IDashboardOverviewDto>('/dashboard/overview', {
         params,
+        signal,
       }),
     enabled: options?.enabled ?? true,
     staleTime: 60 * 1000, // 1 minute fresh cache

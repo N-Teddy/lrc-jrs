@@ -7,7 +7,7 @@ export function useTownsQuery() {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.towns.all,
-    queryFn: () => http.get<ITown[]>('/towns'),
+    queryFn: ({ signal }) => http.get<ITown[]>('/towns', { signal }),
   });
 }
 
@@ -15,7 +15,7 @@ export function useTownDetailQuery(townId: string) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.towns.detail(townId),
-    queryFn: () => http.get<ITown>(`/towns/${townId}`),
+    queryFn: ({ signal }) => http.get<ITown>(`/towns/${townId}`, { signal }),
     enabled: Boolean(townId),
   });
 }

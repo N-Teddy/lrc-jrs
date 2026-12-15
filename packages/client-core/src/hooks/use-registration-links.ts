@@ -31,9 +31,10 @@ export function useRegistrationLinksQuery(
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.registrationLinks.list(townId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IRegistrationLink[]>('/registration-links', {
         params: townId && townId !== 'all' ? { townId } : undefined,
+        signal,
       }),
     enabled: options?.enabled ?? true,
   });
@@ -78,9 +79,10 @@ export function usePendingReviewsQuery(
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.registrationLinks.pendingReviews(townId),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IUser[]>('/registration-links/pending-reviews', {
         params: townId && townId !== 'all' ? { townId } : undefined,
+        signal,
       }),
     enabled: options?.enabled ?? true,
     refetchInterval: 30000,

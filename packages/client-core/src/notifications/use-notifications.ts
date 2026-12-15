@@ -29,10 +29,11 @@ export function useNotificationsQuery(queryDto?: NotificationQueryDto) {
 
   return useQuery({
     queryKey: queryKeys.notifications.list(queryDto),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<PaginatedNotifications>('/notifications', {
         params: queryDto,
         skipToast: true,
+        signal,
       }),
     enabled: isAuthenticated,
     staleTime: 30000,
@@ -48,10 +49,10 @@ export function useUnreadNotificationCountQuery() {
 
   return useQuery({
     queryKey: queryKeys.notifications.unreadCount,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const res = await http.get<NotificationStatsDto>(
         '/notifications/unread-count',
-        { skipToast: true },
+        { skipToast: true, signal },
       );
       return res.unreadCount;
     },

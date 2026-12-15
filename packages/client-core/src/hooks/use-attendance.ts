@@ -11,9 +11,10 @@ export function useAttendanceQuery(activityId: string) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.attendance.byActivity(activityId),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const response = await http.get<unknown>(
         `/activities/${activityId}/attendance`,
+        { signal },
       );
       if (!isAttendanceResponse(response)) {
         throw new Error('Invalid attendance response from the server.');
@@ -28,9 +29,10 @@ export function useMemberAttendanceHistoryQuery(memberId: string) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.activities.memberHistory(memberId),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const response = await http.get<unknown>(
         `/activities/member/${memberId}/history`,
+        { signal },
       );
       if (!isMemberAttendanceHistoryResponse(response)) {
         throw new Error('Invalid attendance history response from the server.');
@@ -206,7 +208,8 @@ export function useDriveFoldersQuery() {
   const http = useHttp();
   return useQuery({
     queryKey: ['activities', 'report-folders'],
-    queryFn: () => http.get<IDriveFolderOption[]>('/activities/report/folders'),
+    queryFn: ({ signal }) =>
+      http.get<IDriveFolderOption[]>('/activities/report/folders', { signal }),
     staleTime: 5 * 60 * 1000,
   });
 }
@@ -215,9 +218,10 @@ export function useDriveFilesQuery(folderId?: string) {
   const http = useHttp();
   return useQuery({
     queryKey: ['activities', 'drive-files', folderId],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IDriveFileVaultItem[]>('/activities/report/drive-files', {
         params: folderId && folderId !== 'ALL' ? { folderId } : undefined,
+        signal,
       }),
     staleTime: 60 * 1000,
   });

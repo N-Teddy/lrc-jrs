@@ -43,9 +43,10 @@ function useTownStats(town: ITown, canAccess: boolean): TownStats {
 
   const memberStats = useQuery({
     queryKey: queryKeys.users.stats(town.id),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IMemberStats>('/users/stats', {
         params: { townId: town.id },
+        signal,
       }),
     enabled: Boolean(town.id) && canAccess,
     retry: false,
@@ -54,9 +55,10 @@ function useTownStats(town: ITown, canAccess: boolean): TownStats {
 
   const activityStats = useQuery({
     queryKey: queryKeys.activities.stats({ townId: town.id, year, month }),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IActivityStats>('/activities/stats', {
         params: { townId: town.id, year, month },
+        signal,
       }),
     enabled: Boolean(town.id) && canAccess,
     retry: false,

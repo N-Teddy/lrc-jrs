@@ -14,9 +14,10 @@ export function useActivitiesQuery(query?: IActivityQueryDto) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.activities.list(query),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IPaginatedActivitiesResponse>('/activities', {
         params: query as Record<string, any>,
+        signal,
       }),
   });
 }
@@ -32,10 +33,11 @@ export function useAllActivitiesQuery(
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.activities.list({ ...query, all: true }),
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const fetchPage = (page: number) =>
         http.get<IPaginatedActivitiesResponse>('/activities', {
           params: { ...query, page, limit: 100 } as Record<string, any>,
+          signal,
         });
       const first = await fetchPage(1);
       if (first.totalPages <= 1) return first;
@@ -64,9 +66,10 @@ export function useActivityStatsQuery(params?: {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.activities.stats(params),
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       http.get<IActivityStats>('/activities/stats', {
         params: params as Record<string, any>,
+        signal,
       }),
   });
 }
@@ -75,7 +78,8 @@ export function useActivityDetailQuery(id: string) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.activities.detail(id),
-    queryFn: () => http.get<IActivity>(`/activities/${id}`),
+    queryFn: ({ signal }) =>
+      http.get<IActivity>(`/activities/${id}`, { signal }),
     enabled: Boolean(id),
   });
 }
