@@ -19,6 +19,10 @@ export function useDesktopAppFlow() {
   // Security Cutoff Modal State
   const [isSessionTerminated, setIsSessionTerminated] = useState(false);
   const [deepLinkCode, setDeepLinkCode] = useState<string | null>(null);
+  const [pendingRecoveryLink, setPendingRecoveryLink] = useState<{
+    identifier: string;
+    code: string | null;
+  } | null>(null);
 
   // Deep linking listener (e.g. lrc-jrs://reset-password?code=123456 or lrc-jrs://login)
   useEffect(() => {
@@ -41,21 +45,23 @@ export function useDesktopAppFlow() {
           parsed.searchParams.get('email');
 
         if (action === 'reset-password' || action === 'verify-otp') {
-          if (code) {
-            setDeepLinkCode(code);
-          }
-          if (identifier) {
+          if (!identifier) return;
+          const recoveryLink = { identifier, code };
+          if (isAuthenticated) {
+            setPendingRecoveryLink(recoveryLink);
+          } else {
             flow.setRecoveryIdentifier(identifier);
+            setDeepLinkCode(code);
+            flow.setCurrentScreen('verify-otp');
           }
-          flow.setCurrentScreen('verify-otp');
         } else if (action === 'login' || action === 'setup') {
           if (identifier) {
             flow.setRecoveryIdentifier(identifier);
           }
           flow.setCurrentScreen('login');
         }
-      } catch (err) {
-        console.warn('Failed to parse deep link URL:', rawUrl, err);
+      } catch {
+        console.warn('Failed to parse deep link URL.');
       }
     };
 
@@ -85,7 +91,7 @@ export function useDesktopAppFlow() {
     return () => {
       if (unlisten) unlisten();
     };
-  }, [flow.setCurrentScreen, flow.setRecoveryIdentifier]);
+  }, [flow.setCurrentScreen, flow.setRecoveryIdentifier, isAuthenticated]);
 
   // Listen for session termination events from HTTP client (expired/revoked refresh token)
   useEffect(() => {
@@ -126,7 +132,40 @@ export function useDesktopAppFlow() {
   };
 
   const handleBackToChangeContact = () => {
+    setDeepLinkCode(null);
     flow.setCurrentScreen('forgot-password');
+  };
+
+  const handleBackToSignIn = () => {
+    setDeepLinkCode(null);
+    flow.handleBackToLogin();
+  };
+
+  const handleCodeVerified = (resetToken: string) => {
+    setDeepLinkCode(null);
+    flow.handleOtpVerified(resetToken);
+  };
+
+  const handleCodeSent = (
+    identifier: string,
+    channel: 'auto' | 'whatsapp' | 'email',
+  ) => {
+    setDeepLinkCode(null);
+    flow.handleCodeSent(identifier, channel);
+  };
+
+  const handlePasswordResetComplete = () => {
+    setDeepLinkCode(null);
+    flow.handleRecoverySuccess();
+  };
+
+  const handleRecoveryLinkDecision = (accept: boolean) => {
+    const recoveryLink = pendingRecoveryLink;
+    setPendingRecoveryLink(null);
+    if (!accept || !recoveryLink) return;
+    flow.setRecoveryIdentifier(recoveryLink.identifier);
+    setDeepLinkCode(recoveryLink.code);
+    flow.setCurrentScreen('verify-otp');
   };
 
   const handleAcknowledgeSessionTerminated = () => {
@@ -145,6 +184,7 @@ export function useDesktopAppFlow() {
     recoveryChannel: flow.recoveryChannel,
     resetToken: flow.resetToken,
     deepLinkCode,
+    pendingRecoveryLink,
     isSessionTerminated,
     shouldShowRegionSelector,
     handleTownSelected: flow.handleTownSelected,
@@ -153,11 +193,12 @@ export function useDesktopAppFlow() {
     handleCancelSetup,
     handleSetupComplete,
     handleForgotPasswordClick,
-    handleBackToSignIn: flow.handleBackToLogin,
-    handleCodeSent: flow.handleCodeSent,
+    handleBackToSignIn,
+    handleCodeSent,
     handleBackToChangeContact,
-    handleCodeVerified: flow.handleOtpVerified,
-    handlePasswordResetComplete: flow.handleRecoverySuccess,
+    handleCodeVerified,
+    handleRecoveryLinkDecision,
+    handlePasswordResetComplete,
     handleAcknowledgeSessionTerminated,
   };
 }

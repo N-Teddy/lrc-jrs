@@ -73,6 +73,9 @@ export function useAuthFlowState(isAuthenticated: boolean) {
   };
 
   const handleBackToLogin = () => {
+    setResetToken('');
+    setRecoveryIdentifier('');
+    setRecoveryChannel('auto');
     setCurrentScreen('login');
   };
 

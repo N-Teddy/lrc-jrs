@@ -2,7 +2,13 @@ import { useTranslation } from '@jrs/client-core';
 import { MotionConfig } from 'motion/react';
 import { useEffect } from 'react';
 import appLogo from './assets/app-logo.jpg';
-import { ErrorBoundary, ToastContainer, ZoomIndicator } from './components';
+import {
+  AppModal,
+  Button,
+  ErrorBoundary,
+  ToastContainer,
+  ZoomIndicator,
+} from './components';
 import { setSentryUser } from './core/sentry';
 import {
   FirstTimeSetupScreen,
@@ -192,6 +198,38 @@ export function AppRouter() {
         isOpen={flow.isSessionTerminated}
         onAcknowledge={flow.handleAcknowledgeSessionTerminated}
       />
+
+      <AppModal
+        isOpen={Boolean(flow.pendingRecoveryLink)}
+        closeOnBackdrop={false}
+        aria-label={t(
+          'auth:recoveryLink.confirmTitle',
+          'Password recovery link',
+        )}
+      >
+        <div className="p-6">
+          <h2 className="text-base font-bold text-on-surface">
+            {t('auth:recoveryLink.confirmTitle', 'Password recovery link')}
+          </h2>
+          <p className="mt-2 text-sm text-on-surface-variant">
+            {t(
+              'auth:recoveryLink.confirmMessage',
+              'A password recovery link was opened while you are signed in. Continue to the recovery screen?',
+            )}
+          </p>
+          <div className="mt-5 flex justify-end gap-2">
+            <Button
+              variant="outline"
+              onClick={() => flow.handleRecoveryLinkDecision(false)}
+            >
+              {t('common:cancel', 'Cancel')}
+            </Button>
+            <Button onClick={() => flow.handleRecoveryLinkDecision(true)}>
+              {t('auth:recoveryLink.continue', 'Continue')}
+            </Button>
+          </div>
+        </div>
+      </AppModal>
 
       <UpdateModal updater={updater} />
       <ToastContainer />
