@@ -31,6 +31,8 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
   value,
   onChange,
   placeholder = 'Select month & year',
+  minDate,
+  maxDate,
   disabled = false,
   id,
   className = '',
@@ -92,6 +94,27 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
   const selectedMonth = value ? parseInt(value.split('-')[1], 10) - 1 : null;
   const currentNow = new Date();
   const currentNowStr = `${currentNow.getFullYear()}-${padZero(currentNow.getMonth() + 1)}`;
+  const monthValue = (year: number, monthIndex: number) =>
+    year * 12 + monthIndex;
+  const parseMonthValue = (date?: string) => {
+    if (!date) return undefined;
+    const [year, month] = date.split('-').map(Number);
+    if (!year || !month || month < 1 || month > 12) return undefined;
+    return monthValue(year, month - 1);
+  };
+  const minMonth = parseMonthValue(minDate);
+  const maxMonth = parseMonthValue(maxDate);
+  const isMonthDisabled = (year: number, monthIndex: number) => {
+    const month = monthValue(year, monthIndex);
+    return (
+      (minMonth !== undefined && month < minMonth) ||
+      (maxMonth !== undefined && month > maxMonth)
+    );
+  };
+  const currentMonthDisabled = isMonthDisabled(
+    currentNow.getFullYear(),
+    currentNow.getMonth(),
+  );
 
   return (
     <div ref={containerRef} className={`relative w-full ${className}`}>
@@ -125,6 +148,10 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
               variant="custom"
               type="button"
               onClick={() => setViewYear((y) => y - 1)}
+              disabled={
+                minMonth !== undefined &&
+                monthValue(viewYear - 1, 11) < minMonth
+              }
               className="w-7 h-7 rounded-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
               title={isFrench ? 'Année précédente' : 'Previous Year'}
             >
@@ -137,6 +164,9 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
               variant="custom"
               type="button"
               onClick={() => setViewYear((y) => y + 1)}
+              disabled={
+                maxMonth !== undefined && monthValue(viewYear + 1, 0) > maxMonth
+              }
               className="w-7 h-7 rounded-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
               title={isFrench ? 'Année suivante' : 'Next Year'}
             >
@@ -152,6 +182,7 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
               const isCurrent =
                 currentNow.getFullYear() === viewYear &&
                 currentNow.getMonth() === idx;
+              const isOutOfRange = isMonthDisabled(viewYear, idx);
 
               return (
                 <Button
@@ -159,12 +190,15 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
                   key={mShort}
                   type="button"
                   onClick={() => handleSelectMonth(idx)}
+                  disabled={isOutOfRange}
                   className={`h-9 rounded-sm text-xs font-bold transition-all relative ${
-                    isSelected
-                      ? 'bg-primary-container text-white shadow-xs'
-                      : isCurrent
-                        ? 'text-primary-container bg-on-primary-container border border-peach-container'
-                        : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+                    isOutOfRange
+                      ? 'cursor-not-allowed text-outline/40'
+                      : isSelected
+                        ? 'bg-primary-container text-white shadow-xs'
+                        : isCurrent
+                          ? 'text-primary-container bg-on-primary-container border border-peach-container'
+                          : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
                   }`}
                 >
                   {mShort}
@@ -178,6 +212,7 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
             <Button
               variant="custom"
               type="button"
+              disabled={currentMonthDisabled}
               onClick={() => {
                 onChange(currentNowStr);
                 setIsOpen(false);
