@@ -1,4 +1,4 @@
-import { ErrorCode, type IAuthUser, type UserRole } from '@jrs/shared';
+import { ErrorCode, type IAuthUser, UserRole } from '@jrs/shared';
 import { ForbiddenAppException } from '../../../core/exceptions/app.exception';
 import type { UserDocument } from '../../../database/schemas';
 
@@ -34,9 +34,14 @@ export function assertCanManageMemberAccess(
 
 export function assertCanChangeMemberContact(
   actor: IAuthUser,
-  targetId: string,
+  target: Pick<UserDocument, '_id' | 'homeTownId'>,
 ): void {
-  if (actor.id !== targetId) {
-    throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-  }
+  if (actor.id === target._id.toString() || actor.role === UserRole.AP) return;
+
+  const isSameTown =
+    actor.homeTownId &&
+    String(actor.homeTownId) === target.homeTownId?.toString();
+  if (actor.role === UserRole.PC && isSameTown) return;
+
+  throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
 }

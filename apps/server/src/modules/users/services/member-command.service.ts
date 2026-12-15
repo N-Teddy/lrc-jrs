@@ -245,7 +245,7 @@ export class MemberCommandService {
     const contactChanged =
       sanitizedPhone !== user.phoneNumber || normalizedEmail !== user.email;
     if (contactChanged) {
-      assertCanChangeMemberContact(currentUser, user._id.toString());
+      assertCanChangeMemberContact(currentUser, user);
     }
 
     // Check phone uniqueness if modified

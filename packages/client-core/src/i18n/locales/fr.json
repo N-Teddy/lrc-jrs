@@ -1509,7 +1509,7 @@
       "emailLabel": "Adresse Email",
       "emailOptional": "(Optionnel)",
       "emailAddressOptional": "Adresse Email (Optionnel)",
-      "contactFieldsSelfOnly": "Seul le membre peut modifier son numéro de téléphone et son adresse e-mail. Demandez-lui de mettre ces informations à jour.",
+      "contactFieldsSelfOnly": "Les membres peuvent modifier leurs coordonnées. Les PC peuvent modifier celles des membres de leur ville et les AP celles des membres de toutes les villes.",
       "role": "Rôle Communautaire",
       "sectionRole": "Rôle & Périmètre de Communauté",
       "jrMemberDesc": "Membre régulier participant aux cercles de partage et missions.",

@@ -128,7 +128,10 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
 
   if (!isOpen || !member) return null;
 
-  const canEditContactFields = member.id === user?.id;
+  const canEditContactFields =
+    member.id === user?.id ||
+    user?.role === UserRole.AP ||
+    (user?.role === UserRole.PC && member.homeTownId === user.homeTownId);
 
   const handleFieldChange = <K extends keyof MemberModalFormData>(
     field: K,
