@@ -1609,7 +1609,7 @@
       "suspendDesc": "Temporarily lock portal access without deleting the registry profile.",
       "suspendAction": "Suspend Access",
       "reactivateAction": "Reactivate Access",
-      "deactivateConfirmation": "Are you sure you want to deactivate {{name}}? They will be archived and will no longer appear in active member rosters.",
+      "deactivateConfirmation": "Are you sure you want to deactivate {{name}}? This permanently deletes their member record and transfer history and cannot be undone.",
       "accountStatus": "Account Status",
       "active": "Active",
       "suspended": "Suspended",

@@ -1609,7 +1609,7 @@
       "suspendDesc": "Bloquer temporairement l'accès au portail sans supprimer le profil.",
       "suspendAction": "Suspendre l'Accès",
       "reactivateAction": "Réactiver l'Accès",
-      "deactivateConfirmation": "Êtes-vous sûr de vouloir désactiver {{name}} ? Le membre sera archivé et n'apparaîtra plus dans les listes actives.",
+      "deactivateConfirmation": "La d\u00e9sactivation de {{name}} supprimera d\u00e9finitivement son dossier de membre et son historique de transfert. Cette action est irr\u00e9versible.",
       "accountStatus": "Statut du compte",
       "active": "Actif",
       "suspended": "Suspendu",
