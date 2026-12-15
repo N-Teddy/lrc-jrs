@@ -1,10 +1,11 @@
-import { Controller, Get, Head } from '@nestjs/common';
+import { Controller, Get, Head, NotFoundException } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   HealthCheck,
   HealthCheckService,
   MongooseHealthIndicator,
 } from '@nestjs/terminus';
+import { AppConfigService } from '../../core/config/config.service';
 import { Public } from '../../core/decorators/public.decorator';
 
 @ApiTags('Health')
@@ -13,6 +14,7 @@ export class HealthController {
   constructor(
     private readonly health: HealthCheckService,
     private readonly mongoose: MongooseHealthIndicator,
+    private readonly config: AppConfigService,
   ) {}
 
   @Public()
@@ -53,6 +55,7 @@ export class HealthController {
       'Diagnostic endpoint to trigger a simulated backend error for Sentry verification',
   })
   testSentry() {
+    if (this.config.app.nodeEnv === 'production') throw new NotFoundException();
     throw new Error(
       'LRC JRS Sentry Diagnostic Verification Error (Backend Test)',
     );

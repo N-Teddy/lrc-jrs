@@ -6,6 +6,7 @@ export type AppConfig = {
     nodeEnv: 'development' | 'production' | 'test';
     apiPrefix: string;
     e2eMode: boolean;
+    corsAllowedOrigins: string[];
   };
   database: {
     uri: string;
@@ -92,6 +93,41 @@ function requireJwtSecret(env: Record<string, string | undefined>): string {
   return secret;
 }
 
+function corsAllowedOrigins(
+  env: Record<string, string | undefined>,
+  nodeEnv: AppConfig['app']['nodeEnv'],
+): string[] {
+  const configured = optionalVar(env, 'CORS_ALLOWED_ORIGINS');
+  if (!configured && nodeEnv === 'production') {
+    throw new Error(
+      '[ENV ERROR] CORS_ALLOWED_ORIGINS is required in production.',
+    );
+  }
+
+  const origins = configured
+    ? configured.split(',').map((origin) => origin.trim())
+    : nodeEnv === 'development'
+      ? ['http://localhost:5173', 'http://localhost:4173']
+      : [];
+
+  for (const origin of origins) {
+    try {
+      const parsed = new URL(origin);
+      if (
+        parsed.origin !== origin ||
+        !['http:', 'https:'].includes(parsed.protocol)
+      ) {
+        throw new Error();
+      }
+    } catch {
+      throw new Error(
+        `[ENV ERROR] Invalid CORS origin "${origin}". Use exact origins without paths or trailing slashes.`,
+      );
+    }
+  }
+  return [...new Set(origins)];
+}
+
 export function loadConfig(
   env: Record<string, string | undefined> = process.env,
 ): AppConfig {
@@ -106,6 +142,7 @@ export function loadConfig(
       nodeEnv,
       apiPrefix: optionalVar(env, 'API_PREFIX') ?? 'api',
       e2eMode: optionalVar(env, 'E2E_MODE') === 'true',
+      corsAllowedOrigins: corsAllowedOrigins(env, nodeEnv),
     },
     database: {
       uri: requireVar(env, 'MONGODB_URI'),

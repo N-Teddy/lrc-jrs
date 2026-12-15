@@ -6,6 +6,7 @@ import compression from 'compression';
 import { AppModule } from './app.module';
 import { AppConfigService } from './core/config/config.service';
 import { setupSwagger } from './core/config/swagger.config';
+import { securityHeadersMiddleware } from './core/middleware/security-headers.middleware';
 import { SentryService } from './core/sentry/sentry.service';
 
 async function bootstrap() {
@@ -17,6 +18,7 @@ async function bootstrap() {
 
   // Disable X-Powered-By header and backend fingerprinting
   app.disable('x-powered-by');
+  app.use(securityHeadersMiddleware);
   app.use((_req: any, res: any, next: any) => {
     res.removeHeader('X-Powered-By');
     res.removeHeader('Server');
@@ -45,7 +47,13 @@ async function bootstrap() {
 
   // Enable CORS for mobile and desktop clients
   app.enableCors({
-    origin: true,
+    origin: (origin, callback) => {
+      if (!origin || configService.app.corsAllowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Origin is not allowed by CORS.'));
+      }
+    },
     methods: 'GET,HEAD,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
   });
@@ -68,11 +76,13 @@ async function bootstrap() {
   );
 
   // OpenAPI Swagger Documentation at /api/docs
-  setupSwagger(app);
+  if (configService.app.nodeEnv !== 'production') setupSwagger(app);
 
   await app.listen(port);
   logger.log(`Server running on: http://localhost:${port}/${apiPrefix}`);
-  logger.log(`Swagger doc available at: http://localhost:${port}/api/docs`);
+  if (configService.app.nodeEnv !== 'production') {
+    logger.log(`Swagger doc available at: http://localhost:${port}/api/docs`);
+  }
 }
 
 bootstrap();
