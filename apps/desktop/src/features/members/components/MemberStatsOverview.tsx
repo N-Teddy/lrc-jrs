@@ -47,7 +47,9 @@ export const MemberStatsOverview: React.FC<MemberStatsOverviewProps> = ({
           <div className="flex items-center gap-1.5 pt-1 bg-surface-container-low px-2.5 py-1.5 rounded-lg text-xs font-semibold text-brand-secondary">
             <Sparkle size={14} weight="fill" />
             <span>
-              {t('members:stats.joinedThisQuarter', { count: totalMembers })}
+              {t('members:stats.joinedThisQuarter', {
+                count: stats?.joinedThisQuarter ?? 0,
+              })}
             </span>
           </div>
         }

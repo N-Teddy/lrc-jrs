@@ -177,6 +177,7 @@ export interface IMemberQueryDto {
 
 export interface IMemberStats {
   totalMembers: number;
+  joinedThisQuarter: number;
   activeJrCount: number;
   activePcCount: number;
   appAccessCount: number;

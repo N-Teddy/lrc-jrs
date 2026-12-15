@@ -125,9 +125,14 @@ export class MemberQueryService {
       };
     }
     const memberFilter = { ...filter, ...APPROVED_MEMBER_FILTER };
+    const now = new Date();
+    const quarterStart = new Date(
+      Date.UTC(now.getUTCFullYear(), Math.floor(now.getUTCMonth() / 3) * 3, 1),
+    );
 
     const [
       totalMembers,
+      joinedThisQuarter,
       activeJrCount,
       activePcCount,
       appAccessCount,
@@ -137,6 +142,9 @@ export class MemberQueryService {
       suspendedAccountCount,
     ] = await Promise.all([
       this.userModel.countDocuments(memberFilter).exec(),
+      this.userModel
+        .countDocuments({ ...memberFilter, createdAt: { $gte: quarterStart } })
+        .exec(),
       this.userModel.countDocuments({ ...memberFilter, isJr: true }).exec(),
       this.userModel
         .countDocuments({
@@ -200,6 +208,7 @@ export class MemberQueryService {
 
     return {
       totalMembers,
+      joinedThisQuarter,
       activeJrCount,
       activePcCount,
       appAccessCount,
