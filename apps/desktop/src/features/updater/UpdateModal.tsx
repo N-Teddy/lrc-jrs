@@ -10,7 +10,7 @@ import {
   X,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppModal } from '../../components/AppModal';
 import { Button } from '../../components/Button';
 import { formatLongDate } from '../../shared/dates';
@@ -45,6 +45,10 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
 
   const changelogEntries = getLocalChangelog();
   const [selectedVersion, setSelectedVersion] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) setSelectedVersion(null);
+  }, [isOpen]);
 
   if (!isOpen) {
     return null;

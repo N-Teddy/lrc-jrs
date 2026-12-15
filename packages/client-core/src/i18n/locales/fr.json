@@ -389,6 +389,9 @@
     "changePassword": "Changer de mot de passe",
     "whatsNew": "Nouveautés",
     "updateBadge": "Mise à jour",
+    "updateBannerTitle": "Mise à jour disponible",
+    "updateBannerBody": "Consultez les nouveautés et installez la dernière version.",
+    "viewUpdate": "Voir la mise à jour",
     "whatsNewModal": {
       "title": "Nouveautés dans LRC JRS",
       "subtitle": "Améliorations utiles et nouveautés conçues pour faciliter votre travail d'équipe.",

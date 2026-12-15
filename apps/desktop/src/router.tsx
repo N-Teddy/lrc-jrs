@@ -144,6 +144,7 @@ export function AppRouter() {
             hasMultiTownAccess={flow.hasMultiTownAccess}
             onSwitchRegion={flow.handleSwitchRegion}
             hasUpdate={updater.hasUpdate}
+            updateVersion={updater.availableUpdate?.version ?? null}
             onOpenWhatsNew={updater.openWhatsNew}
           />
         );

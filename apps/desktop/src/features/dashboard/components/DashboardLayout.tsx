@@ -21,6 +21,7 @@ import {
 import { APP_VERSION } from '../../../constants/version';
 import { ChangePasswordModal } from '../../auth';
 import { SettingsModal } from '../../settings/SettingsModal';
+import { UpdateAvailableBanner } from '../../updater/UpdateAvailableBanner';
 import { useDashboardLayout } from '../hooks/use-dashboard-layout';
 import { DashboardOverview } from './DashboardOverview';
 import { Header } from './Header';
@@ -58,6 +59,7 @@ interface DashboardLayoutProps {
   onSwitchRegion: () => void;
   hasMultiTownAccess: boolean;
   hasUpdate?: boolean;
+  updateVersion?: string | null;
   onOpenWhatsNew?: () => void;
 }
 
@@ -66,6 +68,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   onSwitchRegion,
   hasMultiTownAccess,
   hasUpdate,
+  updateVersion,
   onOpenWhatsNew,
 }) => {
   const { t } = useTranslation();
@@ -280,6 +283,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         }`}
       >
         <div className="max-w-[1536px] mx-auto w-full p-4 sm:p-6 lg:p-8">
+          <UpdateAvailableBanner
+            version={updateVersion ?? null}
+            onOpen={onOpenWhatsNew}
+          />
+
           {/* External Town Ambient Notification */}
           {!isViewingHomeTown && activeTown && (
             <div className="mb-4 px-5 py-3 rounded-sm bg-warning-subtle border-2 border-warning-border shadow-xs flex flex-wrap items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200 shrink-0">

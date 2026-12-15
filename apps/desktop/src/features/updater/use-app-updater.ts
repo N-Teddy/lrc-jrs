@@ -5,6 +5,7 @@ import pkg from '../../../package.json';
 import { useDesktopPreferences } from '../settings/preferences';
 
 export const CURRENT_APP_VERSION = pkg.version;
+const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 export interface UpdaterStatus {
   isChecking: boolean;
@@ -21,6 +22,7 @@ export interface UpdaterStatus {
 export function useAppUpdater() {
   const { automaticUpdates } = useDesktopPreferences();
   const checking = useRef(false);
+  const lastCheckedAtRef = useRef<Date | null>(null);
   const [realVersion, setRealVersion] = useState<string>(CURRENT_APP_VERSION);
   const [status, setStatus] = useState<UpdaterStatus>({
     isChecking: false,
@@ -64,11 +66,13 @@ export function useAppUpdater() {
       ('__TAURI_INTERNALS__' in window || '__TAURI__' in window);
 
     if (!isTauriEnv) {
+      const lastCheckedAt = new Date();
+      lastCheckedAtRef.current = lastCheckedAt;
       if (manual) {
         setStatus((s) => ({
           ...s,
           isChecking: false,
-          lastCheckedAt: new Date(),
+          lastCheckedAt,
           error: i18n.t('common:settings.updateUnavailable'),
         }));
       }
@@ -81,13 +85,15 @@ export function useAppUpdater() {
       setStatus((s) => ({ ...s, isChecking: true, error: null }));
       const { check } = await import('@tauri-apps/plugin-updater');
       const update = await check({ timeout: 15000 });
+      const lastCheckedAt = new Date();
+      lastCheckedAtRef.current = lastCheckedAt;
 
       if (update) {
         setStatus((s) => ({
           ...s,
           isChecking: false,
           availableUpdate: update,
-          lastCheckedAt: new Date(),
+          lastCheckedAt,
           error: null,
         }));
         // If manually checked or found update, show modal
@@ -99,7 +105,7 @@ export function useAppUpdater() {
           ...s,
           isChecking: false,
           availableUpdate: null,
-          lastCheckedAt: new Date(),
+          lastCheckedAt,
           error: null,
         }));
         if (manual) {
@@ -115,10 +121,12 @@ export function useAppUpdater() {
       const msg = err instanceof Error ? err.message : String(err);
       console.warn('[Updater] Check failed:', msg);
       const missing = /404|Could not fetch a valid release JSON/i.test(msg);
+      const lastCheckedAt = new Date();
+      lastCheckedAtRef.current = lastCheckedAt;
       setStatus((s) => ({
         ...s,
         isChecking: false,
-        lastCheckedAt: new Date(),
+        lastCheckedAt,
         error: i18n.t(
           missing
             ? 'common:settings.updateMissing'
@@ -195,14 +203,31 @@ export function useAppUpdater() {
     setIsOpen(true);
   }, []);
 
-  // Check once automatically on application launch
+  // Check on launch and occasionally while the app remains open.
   useEffect(() => {
     if (!automaticUpdates) return;
-    // Delay 3 seconds after launch to let initial UI & authentication load smoothly
     const timer = setTimeout(() => {
       checkForUpdates(false);
     }, 3000);
-    return () => clearTimeout(timer);
+
+    const checkIfDue = () => {
+      const lastCheckedAt = lastCheckedAtRef.current;
+      if (
+        lastCheckedAt &&
+        Date.now() - lastCheckedAt.getTime() < UPDATE_CHECK_INTERVAL_MS
+      ) {
+        return;
+      }
+      void checkForUpdates(false);
+    };
+
+    const interval = window.setInterval(checkIfDue, UPDATE_CHECK_INTERVAL_MS);
+    window.addEventListener('focus', checkIfDue);
+    return () => {
+      clearTimeout(timer);
+      window.clearInterval(interval);
+      window.removeEventListener('focus', checkIfDue);
+    };
   }, [checkForUpdates, automaticUpdates]);
 
   return {
