@@ -357,7 +357,12 @@ export class ActivityCommandService {
       filter: { isDeleted: false },
     });
 
+    if (activity.isAttendanceLocked) {
+      throw new BadRequestAppException(ErrorCode.ATTENDANCE_ALREADY_LOCKED);
+    }
+
     activity.isDeleted = true;
+    activity.deletedAt = new Date();
     await activity.save();
 
     const { townIdStr, allTownIds } = this.activityEventTownIds(activity);

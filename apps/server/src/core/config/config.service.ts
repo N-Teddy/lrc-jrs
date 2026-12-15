@@ -46,4 +46,8 @@ export class AppConfigService {
   get sentry() {
     return this.config.sentry;
   }
+
+  get retention() {
+    return this.config.retention;
+  }
 }

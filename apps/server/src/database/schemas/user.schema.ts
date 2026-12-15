@@ -156,6 +156,9 @@ export class User extends BaseDocument {
   @Prop({ type: String, trim: true })
   intakeNote?: string;
 
+  @Prop({ type: Date })
+  intakeRejectedAt?: Date;
+
   @Prop({ type: String, enum: ['fr', 'en'], default: 'fr' })
   preferredLanguage: 'fr' | 'en';
 

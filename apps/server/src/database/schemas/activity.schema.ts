@@ -167,6 +167,9 @@ export class Activity extends BaseDocument {
 
   @Prop({ type: Boolean, default: false, index: true })
   isDeleted: boolean;
+
+  @Prop({ type: Date, index: true })
+  deletedAt?: Date;
 }
 
 export const ActivitySchema = SchemaFactory.createForClass(Activity);
@@ -177,3 +180,4 @@ ActivitySchema.index({ townId: 1, startDate: 1, isDeleted: 1 });
 ActivitySchema.index({ includedTownIds: 1, startDate: 1, isDeleted: 1 });
 ActivitySchema.index({ isDeleted: 1, status: 1, startDate: 1 });
 ActivitySchema.index({ isDeleted: 1, endDate: 1, 'report.fileId': 1 });
+ActivitySchema.index({ isDeleted: 1, deletedAt: 1 });

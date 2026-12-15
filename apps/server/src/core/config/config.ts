@@ -53,6 +53,10 @@ export type AppConfig = {
     environment: string;
     release: string;
   };
+  retention: {
+    rejectedApplicantDays: number;
+    deletedActivityDays: number;
+  };
 };
 
 function requireVar(
@@ -128,6 +132,22 @@ function corsAllowedOrigins(
   return [...new Set(origins)];
 }
 
+function retentionDays(
+  env: Record<string, string | undefined>,
+  key: string,
+  fallback: number,
+): number {
+  const configured = optionalVar(env, key);
+  if (!configured) return fallback;
+  const days = Number(configured);
+  if (!Number.isSafeInteger(days) || days < 1) {
+    throw new Error(
+      `[ENV ERROR] ${key} must be a positive whole number of days.`,
+    );
+  }
+  return days;
+}
+
 export function loadConfig(
   env: Record<string, string | undefined> = process.env,
 ): AppConfig {
@@ -201,6 +221,18 @@ export function loadConfig(
         optionalVar(env, 'SENTRY_RELEASE') ??
         optionalVar(env, 'npm_package_version') ??
         '0.0.1',
+    },
+    retention: {
+      rejectedApplicantDays: retentionDays(
+        env,
+        'REJECTED_APPLICANT_RETENTION_DAYS',
+        180,
+      ),
+      deletedActivityDays: retentionDays(
+        env,
+        'DELETED_ACTIVITY_RETENTION_DAYS',
+        365,
+      ),
     },
   };
 }

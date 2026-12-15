@@ -270,6 +270,7 @@ export class RegistrationLinksService {
 
     if (dto.action === IntakeReviewAction.APPROVE) {
       member.intakeStatus = IntakeStatus.APPROVED;
+      member.intakeRejectedAt = undefined;
 
       // Update candidate details if modified by leader
       if (dto.fullName?.trim()) {
@@ -373,6 +374,7 @@ export class RegistrationLinksService {
       );
     } else {
       member.intakeStatus = IntakeStatus.REJECTED;
+      member.intakeRejectedAt = new Date();
       if (dto.notes) {
         member.intakeNote = member.intakeNote
           ? `${member.intakeNote} | Rejection Reason: ${dto.notes}`

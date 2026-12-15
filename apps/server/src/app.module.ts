@@ -22,6 +22,7 @@ import { LocalImageStorage } from './modules/media/providers/local/local-image.s
 import { MemoryDocumentStorage } from './modules/media/providers/memory/memory-document.storage';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { RegistrationLinksModule } from './modules/registration-links/registration-links.module';
+import { RetentionModule } from './modules/retention/retention.module';
 import { SearchModule } from './modules/search/search.module';
 import { TownsModule } from './modules/towns/towns.module';
 import { UsersModule } from './modules/users/users.module';
@@ -54,6 +55,7 @@ const documentProvider =
     DashboardModule,
     AuthModule,
     RegistrationLinksModule,
+    RetentionModule,
     SearchModule,
     NotificationsModule,
     HealthModule,
