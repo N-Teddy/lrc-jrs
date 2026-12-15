@@ -18,8 +18,6 @@ function parseCliArgs(): SeedRunOptions {
       if (mode === 'prod' || mode === 'dev') {
         options.mode = mode;
       }
-    } else if (arg.startsWith('--password=')) {
-      options.defaultPassword = arg.split('=')[1];
     } else if (arg === '--confirm-production-seed') {
       options.confirmProductionSeed = true;
     }

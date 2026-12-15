@@ -75,7 +75,6 @@ export class UsersSeeder {
     options: {
       clean?: boolean;
       mode?: 'dev' | 'prod';
-      defaultPassword?: string;
       users?: SeedUserData[];
     } = {},
   ): Promise<SeededUserSummary[]> {
@@ -101,8 +100,11 @@ export class UsersSeeder {
 
     const summaries: SeededUserSummary[] = [];
 
-    // Pre-calculate dummy password hash for members without app access to optimize speed
-    const noAccessPasswordHash = await bcrypt.hash('NoAppAccessPass2026!', 10);
+    // Keep a per-run random hash for users who cannot sign in.
+    const noAccessPasswordHash = await bcrypt.hash(
+      PasswordGeneratorUtil.generateTemporaryPassword(),
+      10,
+    );
 
     let noAccessCount = 0;
 
@@ -129,12 +131,10 @@ export class UsersSeeder {
         userData.isTemporaryPassword ??
         userData.account.status === AccountStatus.MUST_CHANGE_PASSWORD;
 
-      let plainPassword = userData.password || options.defaultPassword;
-      if (!plainPassword) {
-        plainPassword = hasAppAccess
-          ? PasswordGeneratorUtil.generateTemporaryPassword()
-          : 'NoAppAccessPass2026!';
-      }
+      const plainPassword = hasAppAccess
+        ? (userData.password ??
+          PasswordGeneratorUtil.generateTemporaryPassword())
+        : '';
 
       let passwordHash: string;
       let tempPasswordHash: string | undefined;
@@ -152,10 +152,6 @@ export class UsersSeeder {
         }
       } else {
         passwordHash = noAccessPasswordHash;
-        if (userData.password) {
-          tempPasswordHash = await bcrypt.hash(userData.password, 10);
-          tempPasswordExpiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
-        }
       }
 
       // Map allowed read town codes to object IDs

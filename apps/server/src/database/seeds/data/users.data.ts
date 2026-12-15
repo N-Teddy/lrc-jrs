@@ -22,12 +22,6 @@ export interface SeedUserData {
   };
 }
 
-const seedPassword = process.env.SEED_DEFAULT_PASSWORD;
-
-// NOTE: This file runs outside the NestJS DI container (it's plain data).
-// When no explicit seed password is provided, UsersSeeder generates temporary
-// credentials for the one-time seed operation.
-
 export const SEED_ADMIN_USERS: SeedUserData[] = [
   {
     fullName: 'Animateur Principal LRC',
@@ -38,7 +32,6 @@ export const SEED_ADMIN_USERS: SeedUserData[] = [
     role: UserRole.AP,
     isActivePC: false,
     homeTownCode: 'DLA',
-    password: seedPassword,
     isTemporaryPassword: true,
     gender: 'MALE',
     account: {
@@ -57,7 +50,6 @@ export const SEED_ADMIN_USERS: SeedUserData[] = [
     role: UserRole.AP,
     isActivePC: false,
     homeTownCode: 'DLA',
-    password: seedPassword,
     isTemporaryPassword: true,
     gender: 'FEMALE',
     account: {
@@ -78,7 +70,6 @@ export const SEED_PROD_PC_USER: SeedUserData = {
   role: UserRole.PC,
   isActivePC: true,
   homeTownCode: 'DLA',
-  password: seedPassword,
   isTemporaryPassword: true,
   gender: 'MALE',
   account: {
@@ -99,7 +90,6 @@ export const SEED_PC_USERS: SeedUserData[] = [
     role: UserRole.PC,
     isActivePC: true,
     homeTownCode: 'DLA',
-    password: seedPassword,
     isTemporaryPassword: true,
     gender: 'MALE',
     account: {
@@ -117,7 +107,6 @@ export const SEED_PC_USERS: SeedUserData[] = [
     role: UserRole.PC,
     isActivePC: true,
     homeTownCode: 'DLA',
-    password: seedPassword,
     isTemporaryPassword: true,
     gender: 'FEMALE',
     account: {
@@ -138,7 +127,6 @@ export const SEED_MEMBER_USERS: SeedUserData[] = [
     role: UserRole.MEMBER,
     isActivePC: false,
     homeTownCode: 'DLA',
-    password: seedPassword,
     isTemporaryPassword: true,
     gender: 'MALE',
     account: {
@@ -156,7 +144,6 @@ export const SEED_MEMBER_USERS: SeedUserData[] = [
     role: UserRole.MEMBER,
     isActivePC: false,
     homeTownCode: 'DLA',
-    password: seedPassword,
     isTemporaryPassword: true,
     gender: 'FEMALE',
     account: {

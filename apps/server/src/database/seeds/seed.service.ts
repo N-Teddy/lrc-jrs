@@ -10,7 +10,6 @@ import { type SeededUserSummary, UsersSeeder } from './seeders/users.seeder';
 export interface SeedRunOptions {
   clean?: boolean;
   mode?: 'dev' | 'prod';
-  defaultPassword?: string;
   confirmProductionSeed?: boolean;
 }
 
@@ -53,7 +52,6 @@ export class SeedService {
       const userSummaries = await this.usersSeeder.seed(townMap, {
         clean,
         mode,
-        defaultPassword: options.defaultPassword,
       });
       this.logger.log(
         `✅ Processed ${userSummaries.length} key users with application access.`,
