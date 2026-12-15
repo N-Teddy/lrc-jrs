@@ -1,6 +1,7 @@
 /**
  * Pure utility functions for password validation rules and password strength analysis.
  */
+import { isStrongPassword } from '@jrs/shared';
 
 export interface PasswordRule {
   id: string;
@@ -15,7 +16,7 @@ export interface PasswordStrength {
 }
 
 /**
- * Validates account password criteria: length, casing, and number/symbol.
+ * Uses the shared password policy used by the server.
  */
 export function validatePasswordRules(password: string): PasswordRule[] {
   return [
@@ -25,14 +26,9 @@ export function validatePasswordRules(password: string): PasswordRule[] {
       met: password.length >= 8,
     },
     {
-      id: 'casing',
-      label: 'Contains both uppercase & lowercase letters',
-      met: /[a-z]/.test(password) && /[A-Z]/.test(password),
-    },
-    {
-      id: 'numberOrSpecial',
-      label: 'Contains at least one number or symbol',
-      met: /[0-9!@#$%^&*(),.?":{}|<>]/.test(password),
+      id: 'notCommon',
+      label: 'Not a common or easily guessed password',
+      met: password.length >= 8 && isStrongPassword(password),
     },
   ];
 }
@@ -54,27 +50,20 @@ export function calculatePasswordStrength(
 
   const metCount = rules.filter((r) => r.met).length;
 
-  if (metCount === 1) {
-    return {
-      percent: 33,
-      label: 'Weak',
-      colorClass: 'bg-error',
-    };
-  }
-
-  if (metCount === 2) {
-    return {
-      percent: 66,
-      label: 'Fair',
-      colorClass: 'bg-primary-container',
-    };
-  }
-
-  if (metCount === 3) {
+  if (metCount === rules.length) {
     return {
       percent: 100,
       label: 'Strong',
       colorClass: 'bg-secondary',
+    };
+  }
+
+  if (metCount > 0) {
+    return {
+      percent: Math.round((metCount / rules.length) * 100),
+      label: metCount >= rules.length / 2 ? 'Fair' : 'Weak',
+      colorClass:
+        metCount >= rules.length / 2 ? 'bg-primary-container' : 'bg-error',
     };
   }
 

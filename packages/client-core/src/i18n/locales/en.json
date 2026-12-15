@@ -267,6 +267,7 @@
       "securityRequirements": "Security Requirements",
       "passwordRequirements": "Password Requirements",
       "length": "At least 8 characters long",
+      "notCommon": "Not a common or easily guessed password",
       "casing": "Contains both uppercase & lowercase letters",
       "numberOrSpecial": "Contains at least one number or symbol",
       "strength": {

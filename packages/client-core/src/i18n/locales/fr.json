@@ -267,6 +267,7 @@
       "securityRequirements": "Exigences de sécurité",
       "passwordRequirements": "Exigences du mot de passe",
       "length": "Au moins 8 caractères",
+      "notCommon": "N'est pas un mot de passe courant ou facile à deviner",
       "casing": "Contient des majuscules et des minuscules",
       "numberOrSpecial": "Contient au moins un chiffre ou un symbole",
       "strength": {
