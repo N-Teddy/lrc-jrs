@@ -21,8 +21,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
+import { Authorize } from '../../../core/decorators/authorize.decorator';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
-import { Roles } from '../../../core/decorators/roles.decorator';
 import { REPORT_UPLOAD_LIMITS } from '../../media/upload-limits';
 import { DriveAdministrationService } from '../services/drive-administration.service';
 
@@ -33,7 +33,7 @@ export class DriveAdministrationController {
   constructor(private readonly drive: DriveAdministrationService) {}
 
   @Get('folders')
-  @Roles(UserRole.AP)
+  @Authorize({ roles: [UserRole.AP] })
   @ApiOperation({
     summary: 'List available Google Drive destination subfolders',
   })
@@ -42,7 +42,7 @@ export class DriveAdministrationController {
   }
 
   @Get('drive-files')
-  @Roles(UserRole.AP)
+  @Authorize({ roles: [UserRole.AP] })
   @ApiOperation({
     summary: 'List files stored in Google Drive optionally filtered by folder',
   })
@@ -51,7 +51,7 @@ export class DriveAdministrationController {
   }
 
   @Post('drive-upload')
-  @Roles(UserRole.AP, UserRole.PC)
+  @Authorize({ roles: [UserRole.AP, UserRole.PC] })
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(AnyFilesInterceptor({ limits: REPORT_UPLOAD_LIMITS }))
   @ApiConsumes('multipart/form-data')
@@ -64,14 +64,14 @@ export class DriveAdministrationController {
   }
 
   @Delete('drive-file/:fileId')
-  @Roles(UserRole.AP)
+  @Authorize({ roles: [UserRole.AP] })
   @HttpCode(HttpStatus.OK)
   deleteFile(@Param('fileId') fileId: string, @CurrentUser() user: IAuthUser) {
     return this.drive.deleteFile(fileId, user);
   }
 
   @Post('drive-folders')
-  @Roles(UserRole.AP)
+  @Authorize({ roles: [UserRole.AP] })
   @HttpCode(HttpStatus.CREATED)
   createFolder(
     @Body('name') name: string,
@@ -81,13 +81,13 @@ export class DriveAdministrationController {
   }
 
   @Patch('drive-folders/:id')
-  @Roles(UserRole.AP)
+  @Authorize({ roles: [UserRole.AP] })
   renameFolder(@Param('id') id: string, @Body('name') name: string) {
     return this.drive.renameFolder(id, name);
   }
 
   @Delete('drive-folders/:id')
-  @Roles(UserRole.AP)
+  @Authorize({ roles: [UserRole.AP] })
   deleteFolder(@Param('id') id: string) {
     return this.drive.deleteFolder(id);
   }

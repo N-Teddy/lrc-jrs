@@ -1,5 +1,5 @@
 import type { IDashboardOverviewDto } from '@jrs/shared';
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -10,13 +10,10 @@ import {
 import type { AuthorizedTownScope } from '../../core/access/access-policy.types';
 import { Authorize } from '../../core/decorators/authorize.decorator';
 import { AuthorizedScope } from '../../core/decorators/authorized-scope.decorator';
-import { JwtAuthGuard } from '../../core/guards/jwt-auth.guard';
-import { RolesGuard } from '../../core/guards/roles.guard';
 import { DashboardService } from './services/dashboard.service';
 
 @ApiTags('Dashboard')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('dashboard')
 export class DashboardController {
   constructor(private readonly dashboardService: DashboardService) {}

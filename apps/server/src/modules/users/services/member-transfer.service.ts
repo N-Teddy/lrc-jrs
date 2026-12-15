@@ -13,10 +13,9 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, type PipelineStage, Types } from 'mongoose';
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
-import {
-  BadRequestAppException,
-  ForbiddenAppException,
-} from '../../../core/exceptions/app.exception';
+import { assertCanTransferMember } from '../../../core/access/member-access.policy';
+import { scopeTownIds } from '../../../core/access/town-access.policy';
+import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import {
   Town,
   type TownDocument,
@@ -50,16 +49,14 @@ export class MemberTransferService {
       isAnonymized: { $ne: true },
       'transferHistory.0': { $exists: true },
     };
-    const scopeTownIds = scope.allTowns
-      ? undefined
-      : (scope.townIds ?? (scope.townId ? [scope.townId] : [])).map(String);
+    const townIds = scopeTownIds(scope)?.map(String);
     const baseConditions: Record<string, unknown>[] = [];
 
-    if (scopeTownIds) {
+    if (townIds) {
       baseConditions.push({
         $or: [
-          { 'transferHistory.fromTownId': { $in: scopeTownIds } },
-          { 'transferHistory.toTownId': { $in: scopeTownIds } },
+          { 'transferHistory.fromTownId': { $in: townIds } },
+          { 'transferHistory.toTownId': { $in: townIds } },
         ],
       });
     }
@@ -241,9 +238,7 @@ export class MemberTransferService {
       invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
 
-    if (currentUser.id === user._id.toString() && user.role === UserRole.PC) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
+    assertCanTransferMember(currentUser, user);
 
     const currentTownIdStr = user.homeTownId?.toString();
     const before = {

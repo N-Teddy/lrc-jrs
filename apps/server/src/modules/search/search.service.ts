@@ -6,7 +6,7 @@ import type {
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { type Model, Types } from 'mongoose';
+import { type Model, type QueryFilter, Types } from 'mongoose';
 import { QueryFilterUtil } from '../../core/utils/query-filter.util';
 import {
   Activity,
@@ -19,6 +19,7 @@ import {
   User,
   type UserDocument,
 } from '../../database/schemas';
+import { activityTownFilter } from '../activities/helpers/activity-town.util';
 import type { GlobalSearchQueryDto } from './dto/global-search-query.dto';
 
 @Injectable()
@@ -45,9 +46,7 @@ export class SearchService {
 
     const townId = town._id as Types.ObjectId;
     const regex = new RegExp(QueryFilterUtil.escapeRegex(term), 'i');
-    const activityTownFilter = {
-      $or: [{ townId }, { hostTownId: townId }, { includedTownIds: townId }],
-    };
+    const townFilter = activityTownFilter([townId]);
 
     const [members, intakes, activityDocs, attendanceDocs, transferUsers] =
       await Promise.all([
@@ -56,7 +55,7 @@ export class SearchService {
         this.activities
           .find({
             isDeleted: false,
-            ...activityTownFilter,
+            ...townFilter,
             $and: [
               {
                 $or: [
@@ -74,7 +73,7 @@ export class SearchService {
           .limit(limit * 2)
           .lean()
           .exec(),
-        this.searchAttendance(activityTownFilter, townId, regex, limit),
+        this.searchAttendance(townFilter, townId, regex, limit),
         this.searchTransfers(townId, regex, limit),
       ]);
 
@@ -190,13 +189,13 @@ export class SearchService {
   }
 
   private async searchAttendance(
-    activityTownFilter: Record<string, unknown>,
+    townFilter: QueryFilter<ActivityDocument>,
     activeTownId: Types.ObjectId,
     regex: RegExp,
     limit: number,
   ): Promise<IGlobalSearchResult[]> {
     const activities = await this.activities
-      .find({ isDeleted: false, ...activityTownFilter })
+      .find({ isDeleted: false, ...townFilter })
       .select('_id title townId')
       .lean()
       .exec();

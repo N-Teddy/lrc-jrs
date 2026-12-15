@@ -37,6 +37,7 @@ import {
   resolveUpdateOutcome,
 } from '../helpers/activity-change.util';
 import { activityStatus } from '../helpers/activity-status.util';
+import { activityTownFilter } from '../helpers/activity-town.util';
 import { ActivityQueryService } from './activity-query.service';
 
 /** Day/month/year in Cameroon time, whatever timezone the server runs in. */
@@ -412,11 +413,6 @@ export class ActivityCommandService {
     townIds: Types.ObjectId[],
     excludeId?: Types.ObjectId,
   ): Promise<void> {
-    const uniqueTownIds = [
-      ...new Map(
-        townIds.filter(Boolean).map((id) => [id.toString(), id]),
-      ).values(),
-    ];
     const overlap = await this.activityModel
       .exists({
         isDeleted: false,
@@ -424,11 +420,7 @@ export class ActivityCommandService {
         startDate: { $lt: endDate },
         endDate: { $gt: startDate },
         ...(excludeId ? { _id: { $ne: excludeId } } : {}),
-        $or: [
-          { townId: { $in: uniqueTownIds } },
-          { hostTownId: { $in: uniqueTownIds } },
-          { includedTownIds: { $in: uniqueTownIds } },
-        ],
+        ...activityTownFilter(townIds),
       })
       .exec();
     if (overlap)

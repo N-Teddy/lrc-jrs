@@ -5,22 +5,13 @@ import type {
   NotificationStatsDto,
   OperationResult,
 } from '@jrs/shared';
-import {
-  Controller,
-  Get,
-  Param,
-  Patch,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
-import { JwtAuthGuard } from '../../../core/guards/jwt-auth.guard';
 import { NotificationsService } from '../notifications.service';
 
 @ApiTags('Notifications')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
 @Controller('notifications')
 export class NotificationInboxController {
   constructor(private readonly inboxService: NotificationsService) {}

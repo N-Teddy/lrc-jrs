@@ -11,6 +11,7 @@ import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model } from 'mongoose';
+import { assertCanManageMemberAccess } from '../../../core/access/member-access.policy';
 import {
   BadRequestAppException,
   ForbiddenAppException,
@@ -36,7 +37,6 @@ import type {
   UserTownScopeUpdatedEvent,
 } from '../../notifications/events/user.events';
 import type { UpdateAccessDto } from '../dto';
-import { assertCanManageMemberAccess } from '../helpers/member-authorization.helper';
 import { contactOf } from '../helpers/member-contact.util';
 import { UserHelper } from '../helpers/user.helper';
 import { PcQuotaService } from './pc-quota.service';

@@ -13,11 +13,15 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import {
+  assertTownAccess,
+  canAccessTown,
+} from '../../../core/access/town-access.policy';
+import {
   BadRequestAppException,
-  ForbiddenAppException,
   NotFoundAppException,
 } from '../../../core/exceptions/app.exception';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
+import { refId } from '../../../core/utils/ref-id.util';
 import {
   Activity,
   type ActivityDocument,
@@ -181,12 +185,7 @@ export class ReservationService {
       .populate('townId', 'name code')
       .exec();
     return links
-      .filter(
-        (link) =>
-          user.role === UserRole.AP ||
-          String((link.townId as { _id?: Types.ObjectId })?._id) ===
-            String(user.homeTownId),
-      )
+      .filter((link) => canAccessTown(user, refId(link.townId), 'write'))
       .map((link) => {
         const town = link.townId as
           | { _id?: Types.ObjectId; name?: string }
@@ -217,12 +216,7 @@ export class ReservationService {
       notFoundCode: ErrorCode.RESERVATION_LINK_NOT_FOUND,
       filter: { activityId: activity._id },
     });
-    if (
-      user.role !== UserRole.AP &&
-      link.townId.toString() !== String(user.homeTownId)
-    ) {
-      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-    }
+    assertTownAccess(user, link.townId.toString(), 'write');
     link.isActive = false;
     await link.save();
     return { success: true, id: link._id.toString(), isActive: false };

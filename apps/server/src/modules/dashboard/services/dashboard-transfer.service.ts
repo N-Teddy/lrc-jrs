@@ -19,16 +19,17 @@ export class DashboardTransferService {
   ) {}
 
   async getRecentTransfers(
-    townId: Types.ObjectId | null,
+    townIds: Types.ObjectId[] | undefined,
   ): Promise<IRecentTransferItem[]> {
     const transferQuery: Record<string, unknown> = {
       'transferHistory.0': { $exists: true },
     };
-    if (townId) {
-      const townIdString = townId.toString();
+    if (townIds) {
+      // Transfer records store town IDs as text.
+      const ids = townIds.map(String);
       transferQuery.$or = [
-        { 'transferHistory.fromTownId': townIdString },
-        { 'transferHistory.toTownId': townIdString },
+        { 'transferHistory.fromTownId': { $in: ids } },
+        { 'transferHistory.toTownId': { $in: ids } },
       ];
     }
 

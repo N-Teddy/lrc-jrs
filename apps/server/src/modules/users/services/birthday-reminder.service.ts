@@ -124,11 +124,11 @@ export class BirthdayReminderService {
   }
 
   /**
-   * Retrieves upcoming birthdays for the specified month and optional town.
+   * Retrieves upcoming birthdays for the specified month, in the given towns or everywhere.
    * Defaults to current month and current date.
    */
   async getUpcomingBirthdays(
-    townObjectId?: Types.ObjectId | null,
+    townIds?: Types.ObjectId[],
     targetMonth?: number,
     referenceDate = DateUtil.now(),
   ): Promise<{
@@ -145,8 +145,8 @@ export class BirthdayReminderService {
       ...APPROVED_MEMBER_FILTER,
     };
 
-    if (townObjectId) {
-      query.homeTownId = townObjectId;
+    if (townIds) {
+      query.homeTownId = { $in: townIds };
     }
 
     const users = await this.userModel

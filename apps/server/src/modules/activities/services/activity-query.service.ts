@@ -16,6 +16,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
+import { scopeTownIds } from '../../../core/access/town-access.policy';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   Activity,
@@ -31,6 +32,7 @@ import { VerificationService } from '../../../shared/verification.service';
 import type { ActivityQueryDto } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
 import { activityStatusFilter } from '../helpers/activity-status.util';
+import { activityTownFilter } from '../helpers/activity-town.util';
 
 @Injectable()
 export class ActivityQueryService {
@@ -58,11 +60,8 @@ export class ActivityQueryService {
     const andConditions: any[] = [{ isDeleted: false }];
 
     // Query services consume only the canonical scope produced by RolesGuard.
-    if (!scope.allTowns) {
-      const scopeTownIds =
-        scope.townIds ?? (scope.townId ? [scope.townId] : []);
-      this.pushTownScopeFilter(andConditions, scopeTownIds);
-    }
+    const townIds = scopeTownIds(scope);
+    if (townIds) andConditions.push(activityTownFilter(townIds));
 
     if (query.hostTownId) {
       const hostTownObjId = await this.resolveTownObjectId(query.hostTownId);
@@ -145,11 +144,8 @@ export class ActivityQueryService {
   ): Promise<IActivityStats> {
     const andConditions: any[] = [{ isDeleted: false }];
 
-    if (!scope.allTowns) {
-      const scopeTownIds =
-        scope.townIds ?? (scope.townId ? [scope.townId] : []);
-      this.pushTownScopeFilter(andConditions, scopeTownIds);
-    }
+    const townIds = scopeTownIds(scope);
+    if (townIds) andConditions.push(activityTownFilter(townIds));
 
     this.pushDateRangeFilter(andConditions, year, month);
 
@@ -493,20 +489,6 @@ export class ActivityQueryService {
       { required: false },
     );
     return (town?._id as Types.ObjectId | undefined) ?? null;
-  }
-
-  private pushTownScopeFilter(
-    andConditions: any[],
-    townIds: readonly string[],
-  ): void {
-    const objectIds = townIds.map((id) => new Types.ObjectId(id));
-    andConditions.push({
-      $or: [
-        { hostTownId: { $in: objectIds } },
-        { townId: { $in: objectIds } },
-        { includedTownIds: { $in: objectIds } },
-      ],
-    });
   }
 
   private pushDateRangeFilter(

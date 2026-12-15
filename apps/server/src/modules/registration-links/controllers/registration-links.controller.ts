@@ -9,8 +9,6 @@ import {
   Param,
   Patch,
   Post,
-  Query,
-  UseGuards,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -18,16 +16,15 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import { Authorize } from '../../../core/decorators/authorize.decorator';
+import { AuthorizedScope } from '../../../core/decorators/authorized-scope.decorator';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
-import { JwtAuthGuard } from '../../../core/guards/jwt-auth.guard';
-import { RolesGuard } from '../../../core/guards/roles.guard';
 import { CreateRegistrationLinkDto, ReviewMemberDto } from '../dto';
 import { RegistrationLinksService } from '../services/registration-links.service';
 
 @ApiTags('Registration Links & Intake')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('registration-links')
 export class RegistrationLinksController {
   constructor(
@@ -64,10 +61,10 @@ export class RegistrationLinksController {
   })
   @ApiResponse({ status: 200, description: 'List of registration links' })
   async getLinks(
-    @Query('townId') townId?: string,
-    @CurrentUser() currentUser?: IAuthUser,
+    @AuthorizedScope() scope: AuthorizedTownScope,
+    @CurrentUser() currentUser: IAuthUser,
   ) {
-    return this.registrationLinksService.getLinks(townId, currentUser);
+    return this.registrationLinksService.getLinks(scope, currentUser);
   }
 
   @Delete(':id')
@@ -98,11 +95,11 @@ export class RegistrationLinksController {
   })
   @ApiResponse({ status: 200, description: 'List of members pending review' })
   async getPendingReviews(
-    @Query('townId') townId?: string,
-    @CurrentUser() currentUser?: IAuthUser,
+    @AuthorizedScope() scope: AuthorizedTownScope,
+    @CurrentUser() currentUser: IAuthUser,
   ) {
     return this.registrationLinksService.getPendingReviewMembers(
-      townId,
+      scope,
       currentUser,
     );
   }

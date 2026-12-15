@@ -17,8 +17,9 @@ import {
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { type Model, Types } from 'mongoose';
+import type { Model } from 'mongoose';
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
+import { scopeTownIds } from '../../../core/access/town-access.policy';
 import {
   Activity,
   type ActivityDocument,
@@ -31,6 +32,7 @@ import {
 import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
 import { APPROVED_MEMBER_FILTER } from '../../../shared/approved-member-filter';
 import { activityStatus } from '../../activities/helpers/activity-status.util';
+import { activityTownFilter } from '../../activities/helpers/activity-town.util';
 import { BirthdayReminderService } from '../../users/services/birthday-reminder.service';
 import { DashboardTransferService } from './dashboard-transfer.service';
 
@@ -95,21 +97,10 @@ export class DashboardService {
     scope: AuthorizedTownScope,
   ): Promise<IDashboardOverviewDto> {
     // All filtering uses the canonical scope produced by RolesGuard.
-    const scopedIds = scope.allTowns
-      ? []
-      : (scope.townIds ?? (scope.townId ? [scope.townId] : [])).map(
-          (id) => new Types.ObjectId(id),
-        );
-    const effectiveTownId = scopedIds.length === 1 ? scopedIds[0] : null;
-    const townScopeOr = !scope.allTowns
-      ? {
-          $or: [
-            { hostTownId: { $in: scopedIds } },
-            { townId: { $in: scopedIds } },
-            { includedTownIds: { $in: scopedIds } },
-          ],
-        }
-      : undefined;
+    const townIds = scopeTownIds(scope);
+    const activityTowns = townIds ? activityTownFilter(townIds) : {};
+    const homeTown = townIds ? { homeTownId: { $in: townIds } } : {};
+    const hostTown = townIds ? { hostTownId: { $in: townIds } } : {};
 
     // 2. Compute date bounds
     const now = DateUtil.now();
@@ -121,19 +112,17 @@ export class DashboardService {
     );
 
     // 3. User Filter
-    const userFilter: Record<string, unknown> = {
+    const userFilter = {
       ...NOT_REVOKED_FILTER,
       ...APPROVED_MEMBER_FILTER,
+      ...homeTown,
     };
-    if (!scope.allTowns) {
-      userFilter.homeTownId = { $in: scopedIds };
-    }
 
     // 4. Activity Filter
     const activityFilter: Record<string, unknown> = {
       isDeleted: false,
       startDate: { $gte: startDate, $lt: endDate },
-      ...(townScopeOr ?? {}),
+      ...activityTowns,
     };
 
     // Parallel query execution
@@ -170,7 +159,7 @@ export class DashboardService {
           isDeleted: false,
           startDate: { $gte: now },
           isCancelled: false,
-          ...(townScopeOr ?? {}),
+          ...activityTowns,
         })
         .populate('hostTownId', 'name code')
         .sort({ startDate: 1 })
@@ -183,7 +172,7 @@ export class DashboardService {
           startDate: { $gte: startDate, $lt: endDate },
           endDate: { $lt: now },
           isCancelled: false,
-          ...(townScopeOr ?? {}),
+          ...activityTowns,
         })
         .populate('hostTownId', 'name code')
         .sort({ startDate: -1 })
@@ -191,7 +180,7 @@ export class DashboardService {
       // Operational alerts: Pending Intakes
       this.userModel
         .countDocuments({
-          ...(!scope.allTowns ? { homeTownId: { $in: scopedIds } } : {}),
+          ...homeTown,
           intakeStatus: IntakeStatus.PENDING_REVIEW,
         })
         .exec(),
@@ -202,7 +191,7 @@ export class DashboardService {
           endDate: { $lt: now },
           isCancelled: false,
           isAttendanceLocked: { $ne: true },
-          ...(!scope.allTowns ? { hostTownId: { $in: scopedIds } } : {}),
+          ...hostTown,
         })
         .exec(),
       // Operational alerts: Missing Reports on completed events
@@ -212,12 +201,12 @@ export class DashboardService {
           endDate: { $lt: now },
           isCancelled: false,
           reports: { $size: 0 },
-          ...(!scope.allTowns ? { hostTownId: { $in: scopedIds } } : {}),
+          ...hostTown,
         })
         .exec(),
       // Birthdays in the current month
       this.birthdayReminderService.getUpcomingBirthdays(
-        effectiveTownId,
+        townIds,
         now.getMonth() + 1,
         now,
       ),
@@ -435,8 +424,7 @@ export class DashboardService {
     };
 
     // 9. Recent Town Transfers
-    const recentTransfers =
-      await this.transfers.getRecentTransfers(effectiveTownId);
+    const recentTransfers = await this.transfers.getRecentTransfers(townIds);
 
     const kpis: IDashboardKpis = {
       totalMembers,

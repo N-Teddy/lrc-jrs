@@ -1,8 +1,9 @@
 import { ErrorCode, type IUser, PaginationUtil } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { type Model, Types } from 'mongoose';
+import type { Model } from 'mongoose';
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
+import { scopeTownIds } from '../../../core/access/town-access.policy';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   AccountStatus,
@@ -36,12 +37,8 @@ export class MemberQueryService {
     };
     const andConditions: any[] = [];
 
-    if (!scope.allTowns) {
-      const scopedIds = scope.townIds ?? (scope.townId ? [scope.townId] : []);
-      filter.homeTownId = {
-        $in: scopedIds.map((id) => new Types.ObjectId(id)),
-      };
-    }
+    const townIds = scopeTownIds(scope);
+    if (townIds) filter.homeTownId = { $in: townIds };
 
     // Role filter
     if (query.role) {
@@ -118,12 +115,8 @@ export class MemberQueryService {
    */
   async getStats(scope: AuthorizedTownScope) {
     const filter: Record<string, unknown> = { isAnonymized: { $ne: true } };
-    if (!scope.allTowns) {
-      const scopedIds = scope.townIds ?? (scope.townId ? [scope.townId] : []);
-      filter.homeTownId = {
-        $in: scopedIds.map((id) => new Types.ObjectId(id)),
-      };
-    }
+    const townIds = scopeTownIds(scope);
+    if (townIds) filter.homeTownId = { $in: townIds };
     const memberFilter = { ...filter, ...APPROVED_MEMBER_FILTER };
     const now = new Date();
     const quarterStart = new Date(

@@ -16,10 +16,12 @@ import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
+import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import {
-  BadRequestAppException,
-  ForbiddenAppException,
-} from '../../../core/exceptions/app.exception';
+  assertTownAccess,
+  intakeTownIds,
+} from '../../../core/access/town-access.policy';
+import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
@@ -59,54 +61,6 @@ export class RegistrationLinksService {
     private readonly temporaryCredentials: TemporaryCredentialService,
     private readonly registrationLinkHelper: RegistrationLinkHelper,
   ) {}
-
-  /**
-   * Resolves the town scope for link/intake listings.
-   * AP may pass any town, and members may pass a town authorized by the access
-   * guard. Without an explicit town, non-AP users are scoped to their home town.
-   */
-  private async resolveScopedTownId(
-    townId: string | undefined,
-    currentUser?: IAuthUser,
-  ): Promise<Types.ObjectId | null> {
-    if (currentUser?.role === UserRole.AP) {
-      if (!townId || ['all', 'national'].includes(townId.toLowerCase())) {
-        return null;
-      }
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(townId),
-        { required: false },
-      );
-      return (town?._id as Types.ObjectId | undefined) ?? null;
-    }
-    if (!currentUser?.homeTownId) return null;
-    if (
-      (currentUser.role === UserRole.MEMBER ||
-        currentUser.role === UserRole.PC) &&
-      townId
-    ) {
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(townId),
-        { required: false },
-      );
-      if (!town) return null;
-      if (
-        currentUser.role === UserRole.PC &&
-        town._id.toString() !== currentUser.homeTownId.toString()
-      ) {
-        throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-      }
-      return town._id as Types.ObjectId;
-    }
-    const town = await this.verify.require(
-      this.townModel,
-      QueryFilterUtil.townIdentifier(currentUser.homeTownId),
-      { required: false },
-    );
-    return (town?._id as Types.ObjectId | undefined) ?? null;
-  }
 
   /**
    * Generates a new expiring registration link
@@ -186,12 +140,12 @@ export class RegistrationLinksService {
    * Retrieves all links for a given town or leader
    */
   async getLinks(
-    townId?: string,
-    currentUser?: IAuthUser,
+    scope: AuthorizedTownScope,
+    currentUser: IAuthUser,
   ): Promise<IRegistrationLink[]> {
     const filter: Record<string, any> = {};
-    const scopedTownId = await this.resolveScopedTownId(townId, currentUser);
-    if (scopedTownId) filter.homeTownId = scopedTownId;
+    const townIds = intakeTownIds(currentUser, scope);
+    if (townIds) filter.homeTownId = { $in: townIds };
 
     const links = await this.linkModel
       .find(filter)
@@ -245,14 +199,14 @@ export class RegistrationLinksService {
    * Retrieves all members awaiting review for a given town or leader
    */
   async getPendingReviewMembers(
-    townId?: string,
-    currentUser?: IAuthUser,
+    scope: AuthorizedTownScope,
+    currentUser: IAuthUser,
   ): Promise<IUser[]> {
     const filter: Record<string, any> = {
       intakeStatus: IntakeStatus.PENDING_REVIEW,
     };
-    const scopedTownId = await this.resolveScopedTownId(townId, currentUser);
-    if (scopedTownId) filter.homeTownId = scopedTownId;
+    const townIds = intakeTownIds(currentUser, scope);
+    if (townIds) filter.homeTownId = { $in: townIds };
 
     const members = await this.userModel
       .find(filter)
@@ -333,15 +287,7 @@ export class RegistrationLinksService {
         );
         const resolvedTown = town?._id as Types.ObjectId | undefined;
         if (resolvedTown) {
-          const currentMemberTownId =
-            (member.homeTownId as any)?._id?.toString() ||
-            member.homeTownId?.toString();
-          if (
-            currentUser.role !== UserRole.AP &&
-            resolvedTown.toString() !== currentMemberTownId
-          ) {
-            throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-          }
+          assertTownAccess(currentUser, resolvedTown.toString(), 'write');
           member.homeTownId = resolvedTown;
         }
       }

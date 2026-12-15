@@ -125,16 +125,6 @@ export class VerificationService {
   }
 
   // ---------------------------------------------------------------------------
-  // Generic authorization (role + town scope + read/write)
-  // ---------------------------------------------------------------------------
-
-  /**
-   * Authorizes a user against optional required roles and an optional target town.
-   * Mirrors `TownScopeGuard`: AP has full access; PC is scoped to its home town
-   * (read-only elsewhere); MEMBER is read-only within its allow-list.
-   */
-  // Rule 3: Invited JR Member — read-only within allow-list.
-  // ---------------------------------------------------------------------------
   // Generic uniqueness
   // ---------------------------------------------------------------------------
 

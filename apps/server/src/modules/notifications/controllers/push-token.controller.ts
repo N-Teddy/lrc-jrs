@@ -1,20 +1,11 @@
 import type { IAuthUser, RegisterPushTokenDto } from '@jrs/shared';
-import {
-  Body,
-  Controller,
-  Delete,
-  Param,
-  Post,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Param, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
-import { JwtAuthGuard } from '../../../core/guards/jwt-auth.guard';
 import { NotificationsService } from '../notifications.service';
 
 @ApiTags('Push Notifications')
 @ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
 @Controller('notifications')
 export class PushTokenController {
   constructor(private readonly pushTokenService: NotificationsService) {}

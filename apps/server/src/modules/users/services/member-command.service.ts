@@ -15,6 +15,10 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
+import {
+  assertCanChangeMemberContact,
+  assertCanManageMember,
+} from '../../../core/access/member-access.policy';
 import { assertTownAccess } from '../../../core/access/town-access.policy';
 import {
   BadRequestAppException,
@@ -48,10 +52,6 @@ import type {
 import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';
 import type { CreateMemberDto, UpdateMemberDto } from '../dto';
 import { anonymizeUserRecord } from '../helpers/anonymize-user.util';
-import {
-  assertCanChangeMemberContact,
-  assertCanManageMember,
-} from '../helpers/member-authorization.helper';
 import { UserHelper } from '../helpers/user.helper';
 import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';

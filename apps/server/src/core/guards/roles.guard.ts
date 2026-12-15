@@ -15,10 +15,9 @@ import type {
 import { ResourceTownResolverService } from '../access/resource-town-resolver.service';
 import { assertTownAccess } from '../access/town-access.policy';
 import { ACCESS_POLICY_KEY } from '../decorators/authorize.decorator';
-import { ROLES_KEY } from '../decorators/roles.decorator';
-import { TOWN_SCOPE_KEY } from '../decorators/town-scope.decorator';
 import { ForbiddenAppException } from '../exceptions/app.exception';
 
+/** Applies the `@Authorize` policy of a route, if it has one. */
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(
@@ -31,46 +30,27 @@ export class RolesGuard implements CanActivate {
       ACCESS_POLICY_KEY,
       [context.getHandler(), context.getClass()],
     );
-    const legacyRoles = this.reflector.getAllAndOverride<UserRole[]>(
-      ROLES_KEY,
-      [context.getHandler(), context.getClass()],
-    );
-    const legacyTownKey = this.reflector.getAllAndOverride<string>(
-      TOWN_SCOPE_KEY,
-      [context.getHandler(), context.getClass()],
-    );
-
-    if (!policy && !legacyRoles?.length && !legacyTownKey) {
-      return true;
-    }
+    if (!policy) return true;
 
     const request = context.switchToHttp().getRequest<AuthorizedRequest>();
     const user = request.user;
     if (!user || isAccountRevoked(user)) {
       throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
     }
-
-    const roles = policy?.roles ?? legacyRoles;
-    if (roles?.length && !roles.includes(user.role)) {
+    if (policy.roles?.length && !policy.roles.includes(user.role)) {
       throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
     }
 
     const action =
-      policy?.action ??
+      policy.action ??
       (['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method.toUpperCase())
         ? 'write'
         : 'read');
     let targetTown: unknown;
-    if (policy?.town) {
+    if (policy.town) {
       targetTown = this.readTown(request, policy.town.source, policy.town.key);
-    } else if (legacyTownKey) {
-      targetTown =
-        request.params?.[legacyTownKey] ??
-        request.query?.[legacyTownKey] ??
-        request.body?.[legacyTownKey] ??
-        request.headers?.['x-town-id'];
     }
-    if (policy?.resource) {
+    if (policy.resource) {
       const resourceId = String(request.params?.[policy.resource.param] ?? '');
       targetTown = await this.townResolver.resolve(
         policy.resource.type,
@@ -78,7 +58,7 @@ export class RolesGuard implements CanActivate {
       );
     }
     const requestedTownIds = request.query?.townIds;
-    if (requestedTownIds !== undefined && !policy?.town?.allowMultiple) {
+    if (requestedTownIds !== undefined && !policy.town?.allowMultiple) {
       throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
     }
 

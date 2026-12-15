@@ -1,6 +1,6 @@
 import { ErrorCode, type IAuthUser, UserRole } from '@jrs/shared';
-import { ForbiddenAppException } from '../../../core/exceptions/app.exception';
-import type { UserDocument } from '../../../database/schemas';
+import type { UserDocument } from '../../database/schemas';
+import { ForbiddenAppException } from '../exceptions/app.exception';
 
 const ROLE_LEVEL: Record<UserRole, number> = {
   MEMBER: 0,
@@ -49,4 +49,14 @@ export function assertCanChangeMemberContact(
   if (actor.role === UserRole.PC && isSameTown) return;
 
   throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+}
+
+/** A PC may not transfer themselves: changing town removes the role. */
+export function assertCanTransferMember(
+  actor: IAuthUser,
+  target: Pick<UserDocument, '_id' | 'role'>,
+): void {
+  if (actor.id === target._id.toString() && target.role === UserRole.PC) {
+    throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+  }
 }

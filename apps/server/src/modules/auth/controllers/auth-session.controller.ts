@@ -17,7 +17,6 @@ import {
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
 import { Public } from '../../../core/decorators/public.decorator';
 import { SetupToken } from '../../../core/decorators/setup-token.decorator';
-import { JwtAuthGuard } from '../../../core/guards/jwt-auth.guard';
 import { SetupJwtAuthGuard } from '../../../core/guards/setup-jwt-auth.guard';
 import type { UserDocument } from '../../../database/schemas';
 import { CompleteSetupDto } from '../dto/complete-setup.dto';
@@ -73,7 +72,6 @@ export class AuthSessionController {
     return this.sessionService.refresh(refreshTokenDto);
   }
 
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @Post('logout')
   @HttpCode(HttpStatus.OK)
@@ -87,7 +85,6 @@ export class AuthSessionController {
     return this.sessionService.logout(user.id, refreshTokenDto?.refreshToken);
   }
 
-  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @Get('me')
   @ApiOperation({ summary: 'Get current authenticated user profile' })
