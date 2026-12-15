@@ -171,6 +171,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
                 className="w-20"
                 menuClassName="min-w-[85px] w-auto max-h-44"
                 menuPlacement="top"
+                disablePortal
               />
               <span className="font-bold text-outline">:</span>
               <CustomSelect<string>
@@ -181,6 +182,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
                 className="w-24"
                 menuClassName="min-w-[95px] w-auto max-h-44"
                 menuPlacement="top"
+                disablePortal
               />
             </div>
           </div>
