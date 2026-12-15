@@ -29,6 +29,7 @@ import {
   type UserDocument,
 } from '../../../database/schemas';
 import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
+import { APPROVED_MEMBER_FILTER } from '../../../shared/approved-member-filter';
 import { BirthdayReminderService } from '../../users/services/birthday-reminder.service';
 import { DashboardTransferService } from './dashboard-transfer.service';
 
@@ -119,7 +120,10 @@ export class DashboardService {
     );
 
     // 3. User Filter
-    const userFilter: Record<string, unknown> = { ...NOT_REVOKED_FILTER };
+    const userFilter: Record<string, unknown> = {
+      ...NOT_REVOKED_FILTER,
+      ...APPROVED_MEMBER_FILTER,
+    };
     if (!scope.allTowns) {
       userFilter.homeTownId = { $in: scopedIds };
     }

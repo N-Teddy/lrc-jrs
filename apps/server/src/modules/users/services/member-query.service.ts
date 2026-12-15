@@ -1,4 +1,4 @@
-import { ErrorCode, type IUser, PaginationUtil, UserRole } from '@jrs/shared';
+import { ErrorCode, type IUser, PaginationUtil } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
@@ -10,6 +10,11 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import {
+  ACTIVE_PC_FILTER,
+  NOT_REVOKED_FILTER,
+} from '../../../shared/account-access.util';
+import { APPROVED_MEMBER_FILTER } from '../../../shared/approved-member-filter';
 import { VerificationService } from '../../../shared/verification.service';
 import type { MemberQueryDto } from '../dto';
 import { UserHelper } from '../helpers/user.helper';
@@ -25,7 +30,10 @@ export class MemberQueryService {
   async findAll(query: MemberQueryDto, scope: AuthorizedTownScope) {
     const { page, limit, skip } = PaginationUtil.normalize(query);
 
-    const filter: Record<string, any> = { isAnonymized: { $ne: true } };
+    const filter: Record<string, any> = {
+      isAnonymized: { $ne: true },
+      ...APPROVED_MEMBER_FILTER,
+    };
     const andConditions: any[] = [];
 
     if (!scope.allTowns) {
@@ -45,7 +53,11 @@ export class MemberQueryService {
       filter['account.status'] = query.status;
     }
     if (query.isAccessRevoked !== undefined) {
-      filter['account.isAccessRevoked'] = query.isAccessRevoked;
+      andConditions.push(
+        query.isAccessRevoked
+          ? { 'account.status': AccountStatus.REVOKED }
+          : NOT_REVOKED_FILTER,
+      );
     }
     if (query.isTemporaryPassword !== undefined) {
       filter.isTemporaryPassword = query.isTemporaryPassword;
@@ -112,6 +124,7 @@ export class MemberQueryService {
         $in: scopedIds.map((id) => new Types.ObjectId(id)),
       };
     }
+    const memberFilter = { ...filter, ...APPROVED_MEMBER_FILTER };
 
     const [
       totalMembers,
@@ -123,19 +136,17 @@ export class MemberQueryService {
       pendingSetupCount,
       suspendedAccountCount,
     ] = await Promise.all([
-      this.userModel.countDocuments(filter).exec(),
-      this.userModel.countDocuments({ ...filter, isJr: true }).exec(),
+      this.userModel.countDocuments(memberFilter).exec(),
+      this.userModel.countDocuments({ ...memberFilter, isJr: true }).exec(),
       this.userModel
         .countDocuments({
-          ...filter,
-          role: UserRole.PC,
-          isActivePC: true,
-          'account.isAccessRevoked': { $ne: true },
+          ...memberFilter,
+          ...ACTIVE_PC_FILTER,
         })
         .exec(),
       this.userModel
         .countDocuments({
-          ...filter,
+          ...memberFilter,
           'account.hasAppAccess': true,
         })
         .exec(),
@@ -149,7 +160,6 @@ export class MemberQueryService {
               // Directory-only members are not awaiting account activation.
               // Invitations use MUST_CHANGE_PASSWORD until first-time setup.
               'account.hasAppAccess': true,
-              'account.isAccessRevoked': { $ne: true },
               'account.status': {
                 $in: [
                   AccountStatus.PENDING_ACTIVATION,
@@ -165,25 +175,25 @@ export class MemberQueryService {
         .exec(),
       this.userModel
         .countDocuments({
-          ...filter,
+          ...memberFilter,
           'account.hasAppAccess': true,
-          'account.isAccessRevoked': { $ne: true },
+          ...NOT_REVOKED_FILTER,
           isTemporaryPassword: { $ne: true },
         })
         .exec(),
       this.userModel
         .countDocuments({
-          ...filter,
+          ...memberFilter,
           'account.hasAppAccess': true,
-          'account.isAccessRevoked': { $ne: true },
+          ...NOT_REVOKED_FILTER,
           isTemporaryPassword: true,
         })
         .exec(),
       this.userModel
         .countDocuments({
-          ...filter,
+          ...memberFilter,
           'account.hasAppAccess': true,
-          'account.isAccessRevoked': true,
+          'account.status': AccountStatus.REVOKED,
         })
         .exec(),
     ]);
