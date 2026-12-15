@@ -20,7 +20,6 @@ import {
 
 test.describe('Public intake (/public/registration/:token)', () => {
   test('GET link info returns metadata, towns and validity flags', async ({
-    api,
     auth,
     registrationLinks,
   }) => {
@@ -292,7 +291,7 @@ test.describe('Public intake (/public/registration/:token)', () => {
     expect(passthroughMember.data.avatarUrl).toBe(avatarUrl);
   });
 
-  test('customMessage never reaches the public info endpoint (bug)', async ({
+  test('customMessage is available from the public info endpoint', async ({
     auth,
     registrationLinks,
   }) => {
@@ -303,7 +302,6 @@ test.describe('Public intake (/public/registration/:token)', () => {
     const info = await expectSuccessResponse(
       await registrationLinks.publicInfo(link.token),
     );
-    // BUG: createLink() drops customMessage (hardcoded undefined).
-    expect(info.data.customMessage ?? null).toBeNull();
+    expect(info.data.customMessage).toBe('Welcome!');
   });
 });

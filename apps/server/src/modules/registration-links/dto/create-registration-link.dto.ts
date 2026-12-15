@@ -5,6 +5,7 @@ import {
   IsOptional,
   IsString,
   Max,
+  MaxLength,
   Min,
 } from 'class-validator';
 
@@ -61,5 +62,6 @@ export class CreateRegistrationLinkDto {
   })
   @IsOptional()
   @IsString()
+  @MaxLength(500)
   customMessage?: string;
 }

@@ -136,7 +136,7 @@ test.describe('Registration links — admin (AP/PC)', () => {
     );
   });
 
-  test('customMessage is accepted but silently dropped (bug)', async ({
+  test('customMessage is saved on the registration link', async ({
     auth,
     registrationLinks,
   }) => {
@@ -144,9 +144,7 @@ test.describe('Registration links — admin (AP/PC)', () => {
     const link = await createLink(registrationLinks, ap.accessToken, {
       customMessage: 'Welcome to the intake!',
     });
-    // BUG: createLink() hardcodes customMessage: undefined — the DTO field
-    // is never persisted.
-    expect(link.customMessage ?? null).toBeNull();
+    expect(link.customMessage).toBe('Welcome to the intake!');
   });
 
   test('town targeting: AP any town, PC own town only', async ({

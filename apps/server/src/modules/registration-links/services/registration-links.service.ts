@@ -159,7 +159,7 @@ export class RegistrationLinksService {
       isActive: true,
       usageCount: 0,
       maxUses: dto.maxUses || null,
-      customMessage: undefined,
+      customMessage: dto.customMessage?.trim() || undefined,
     });
 
     await link.save();

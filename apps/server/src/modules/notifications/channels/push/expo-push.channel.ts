@@ -1,6 +1,9 @@
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
 import axios from 'axios';
+import { type Model } from 'mongoose';
 import { AppConfigService } from '../../../../core/config/config.service';
+import { User, type UserDocument } from '../../../../database/schemas';
 import { ChannelRegistryService } from '../../channel-registry.service';
 import type {
   ChannelPayload,
@@ -32,7 +35,9 @@ interface ExpoPushTicket {
 }
 
 /** Callback invoked after batch delivery to allow callers to prune invalid tokens. */
-export type InvalidTokenHandler = (invalidTokens: string[]) => void;
+export type InvalidTokenHandler = (
+  invalidTokens: string[],
+) => Promise<void> | void;
 
 @Injectable()
 export class ExpoPushChannel implements INotificationChannel, OnModuleInit {
@@ -45,12 +50,21 @@ export class ExpoPushChannel implements INotificationChannel, OnModuleInit {
   constructor(
     private readonly registry: ChannelRegistryService,
     configService: AppConfigService,
+    @InjectModel(User.name) private readonly users: Model<UserDocument>,
   ) {
     this.expoApiUrl = configService.push.expoApiUrl;
   }
 
   onModuleInit(): void {
     this.registry.register(this);
+    this.setInvalidTokenHandler(async (tokens) => {
+      await this.users
+        .updateMany(
+          { 'pushTokens.token': { $in: tokens } },
+          { $pull: { pushTokens: { token: { $in: tokens } } } },
+        )
+        .exec();
+    });
   }
 
   /**
@@ -139,7 +153,7 @@ export class ExpoPushChannel implements INotificationChannel, OnModuleInit {
       });
 
       if (invalidTokens.length > 0 && this.invalidTokenHandler) {
-        this.invalidTokenHandler(invalidTokens);
+        await this.invalidTokenHandler(invalidTokens);
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
