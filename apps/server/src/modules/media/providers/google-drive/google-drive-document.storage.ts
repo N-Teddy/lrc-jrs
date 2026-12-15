@@ -126,8 +126,9 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
 
   async deleteFolder(folderId: string): Promise<boolean> {
     const token = await this.auth.getAccessToken();
-    await axios.delete(
+    await axios.patch(
       `${DRIVE_FILES_URL}/${folderId}?supportsAllDrives=true`,
+      { trashed: true },
       this.request(token, 10000),
     );
     return true;
@@ -210,8 +211,9 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
 
   async deleteFile(fileId: string): Promise<boolean> {
     const token = await this.auth.getAccessToken();
-    await axios.delete(
+    await axios.patch(
       `${DRIVE_FILES_URL}/${fileId}?supportsAllDrives=true`,
+      { trashed: true },
       this.request(token, 8000),
     );
     return true;
