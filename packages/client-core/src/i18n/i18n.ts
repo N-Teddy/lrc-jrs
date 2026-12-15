@@ -17,6 +17,7 @@ export const defaultNS = 'common';
 export const resources = {
   fr: {
     common: fr.common,
+    crash: fr.crash,
     auth: fr.auth,
     towns: fr.towns,
     roles: fr.roles,
@@ -34,6 +35,7 @@ export const resources = {
   },
   en: {
     common: en.common,
+    crash: en.crash,
     auth: en.auth,
     towns: en.towns,
     roles: en.roles,
@@ -170,6 +172,7 @@ export function initI18n(
       defaultNS: 'common',
       ns: [
         'common',
+        'crash',
         'auth',
         'towns',
         'roles',
