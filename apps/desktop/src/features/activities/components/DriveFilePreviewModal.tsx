@@ -12,7 +12,14 @@ import {
   X,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { formatDate } from '../../../shared/dates';
@@ -49,6 +56,12 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
   const http = useHttp();
 
   const [hasError, setHasError] = useState(false);
+
+  const handlePdfLoaded = useCallback(() => setIsLoading(false), []);
+  const handlePdfError = useCallback(() => {
+    setIsLoading(false);
+    setHasError(true);
+  }, []);
 
   const fileExt = useMemo(() => {
     if (!file?.filename) return '';
@@ -292,11 +305,8 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
             >
               <PdfViewer
                 url={streamUrl}
-                onLoaded={() => setIsLoading(false)}
-                onError={() => {
-                  setIsLoading(false);
-                  setHasError(true);
-                }}
+                onLoaded={handlePdfLoaded}
+                onError={handlePdfError}
               />
             </Suspense>
           </div>
