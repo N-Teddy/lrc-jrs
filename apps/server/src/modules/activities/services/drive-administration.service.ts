@@ -134,7 +134,6 @@ export class DriveAdministrationService {
   async uploadFiles(
     files: Express.Multer.File[],
     folderId: string | undefined,
-    summary: string | undefined,
     user: IAuthUser,
   ) {
     this.assertDriveConfigured();
@@ -143,24 +142,35 @@ export class DriveAdministrationService {
     }
     for (const file of files) validateReportUpload(file.buffer, file.mimetype);
     const uploaded = [];
-    for (const file of files) {
-      const result = await this.driveFiles.uploadFile({
-        filename: file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_'),
-        mimeType: file.mimetype,
-        content: file.buffer,
-        folderId: folderId?.trim() || undefined,
-      });
-      uploaded.push({
-        ...result,
-        filename: file.originalname,
-        uploadedByName: user.fullName,
-        uploadedAt: new Date().toISOString(),
-        folderId: folderId?.trim() || undefined,
-        fileSize: file.size,
-        summary: summary?.trim(),
-      });
+    const failed = [];
+    for (const [index, file] of files.entries()) {
+      try {
+        const result = await this.driveFiles.uploadFile({
+          filename: file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_'),
+          mimeType: file.mimetype,
+          content: file.buffer,
+          folderId: folderId?.trim() || undefined,
+        });
+        uploaded.push({
+          ...result,
+          filename: file.originalname,
+          uploadedByName: user.fullName,
+          uploadedAt: new Date().toISOString(),
+          folderId: folderId?.trim() || undefined,
+          fileSize: file.size,
+        });
+      } catch (error) {
+        failed.push({
+          index,
+          filename: file.originalname,
+          message: 'Upload failed',
+        });
+      }
     }
-    return operationResult(uploaded, SuccessCode.DRIVE_FILE_UPLOADED);
+    return operationResult(
+      { uploaded, failed },
+      SuccessCode.DRIVE_FILE_UPLOADED,
+    );
   }
 
   async deleteFile(fileId: string, user: IAuthUser) {

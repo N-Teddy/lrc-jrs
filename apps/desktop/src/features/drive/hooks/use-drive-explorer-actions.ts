@@ -32,7 +32,6 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [uploadFiles, setUploadFiles] = useState<File[]>([]);
   const [uploadFolderId, setUploadFolderId] = useState<string>('');
-  const [uploadSummary, setUploadSummary] = useState<string>('');
   const [isUploading, setIsUploading] = useState(false);
   const uploadFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -92,7 +91,6 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
       targetFId || (selectedFolderId !== 'ALL' ? selectedFolderId : '');
     setUploadFolderId(dest);
     setUploadFiles([]);
-    setUploadSummary('');
     setIsUploadModalOpen(true);
   };
 
@@ -151,14 +149,32 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
       if (uploadFolderId) {
         formData.append('folderId', uploadFolderId);
       }
-      if (uploadSummary.trim()) {
-        formData.append('summary', uploadSummary.trim());
+      const result = await uploadStandaloneMutation.mutateAsync({ formData });
+      const failures = result?.data?.failed ?? [];
+      const uploadedCount = result?.data?.uploaded?.length ?? 0;
+      if (uploadedCount > 0) {
+        toast.success(
+          t('drive:uploadSuccessCount', {
+            count: uploadedCount,
+            defaultValue: `Uploaded ${uploadedCount} file${uploadedCount === 1 ? '' : 's'}.`,
+          }),
+        );
       }
-
-      await uploadStandaloneMutation.mutateAsync({ formData });
-      setIsUploadModalOpen(false);
-      setUploadFiles([]);
-      setUploadSummary('');
+      if (failures.length > 0) {
+        const failedIndexes = new Set(failures.map((file) => file.index));
+        setUploadFiles((current) =>
+          current.filter((_, index) => failedIndexes.has(index)),
+        );
+        toast.error(
+          t('drive:uploadFailedFiles', {
+            files: failures.map((file) => file.filename).join(', '),
+            defaultValue: `Could not upload: ${failures.map((file) => file.filename).join(', ')}`,
+          }),
+        );
+      } else {
+        setIsUploadModalOpen(false);
+        setUploadFiles([]);
+      }
     } catch {
       // HttpService displays the localized API error.
     } finally {
@@ -246,8 +262,6 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
     setUploadFiles,
     uploadFolderId,
     setUploadFolderId,
-    uploadSummary,
-    setUploadSummary,
     isUploading,
     uploadFileInputRef,
     folderModalState,

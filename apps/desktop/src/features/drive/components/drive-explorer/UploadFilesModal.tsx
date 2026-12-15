@@ -2,7 +2,6 @@ import { CircleNotch, CloudArrowUp, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { CustomSelect } from '../../../../components';
 import { Button } from '../../../../components/Button';
-import { Textarea } from '../../../../components/Textarea';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
 
 interface UploadFilesModalProps {
@@ -21,8 +20,6 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
     setUploadFiles,
     uploadFolderId,
     setUploadFolderId,
-    uploadSummary,
-    setUploadSummary,
     isUploading,
     uploadFileInputRef,
     handleUploadSubmit,
@@ -158,31 +155,6 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                     ))}
                   </div>
                 )}
-              </div>
-
-              {/* Summary Notes */}
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="upload-summary-input"
-                  className="text-xs font-bold text-on-surface-variant"
-                >
-                  {t(
-                    'drive:summaryLabel',
-                    'Summary / Archival Notes (Optional)',
-                  )}
-                </label>
-                <Textarea
-                  variant="default"
-                  id="upload-summary-input"
-                  value={uploadSummary}
-                  onChange={(e) => setUploadSummary(e.target.value)}
-                  placeholder={t(
-                    'drive:summaryPlaceholder',
-                    'e.g. Minutes and resolutions from the national leadership retreat...',
-                  )}
-                  rows={2}
-                  className="p-2.5 bg-surface-container-low"
-                />
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container">

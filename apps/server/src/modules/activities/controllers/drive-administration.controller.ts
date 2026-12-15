@@ -57,11 +57,10 @@ export class DriveAdministrationController {
   @ApiConsumes('multipart/form-data')
   uploadFiles(
     @UploadedFiles() files: Express.Multer.File[],
-    @Body('summary') summary: string,
     @Body('folderId') folderId: string,
     @CurrentUser() user: IAuthUser,
   ) {
-    return this.drive.uploadFiles(files, folderId, summary, user);
+    return this.drive.uploadFiles(files, folderId, user);
   }
 
   @Delete('drive-file/:fileId')
