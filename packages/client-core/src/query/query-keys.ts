@@ -39,6 +39,8 @@ export const queryKeys = {
       ['reservations', 'links', activityId] as const,
     roster: (activityId: string) =>
       ['reservations', 'roster', activityId] as const,
+    privateRoster: (activityId: string) =>
+      ['reservations', 'private-roster', activityId] as const,
     memberSearch: (activityId: string, query: string) =>
       ['reservations', 'member-search', activityId, query] as const,
   },

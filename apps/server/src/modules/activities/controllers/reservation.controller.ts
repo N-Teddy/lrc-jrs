@@ -2,6 +2,7 @@ import { ErrorCode, type IAuthUser, UserRole } from '@jrs/shared';
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpException,
   Param,
@@ -70,6 +71,39 @@ export class ReservationController {
     return this.reservations.getTownLinks(id, user);
   }
 
+  @Delete('activities/:id/reservation-links/:linkId')
+  @ApiBearerAuth()
+  @Authorize({ roles: [UserRole.AP, UserRole.PC], action: 'write' })
+  deactivateLink(
+    @Param('id') id: string,
+    @Param('linkId') linkId: string,
+    @CurrentUser() user: IAuthUser,
+  ) {
+    return this.reservations.deactivateLink(id, linkId, user);
+  }
+
+  @Get('activities/:id/reservations')
+  @ApiBearerAuth()
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'read',
+    resource: { type: 'activity', param: 'id' },
+  })
+  getActivityReservations(@Param('id') id: string) {
+    return this.reservations.getActivityReservations(id);
+  }
+
+  @Get('activities/:id/reservation-members')
+  @ApiBearerAuth()
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'read',
+    resource: { type: 'activity', param: 'id' },
+  })
+  searchActivityMembers(@Param('id') id: string, @Query('q') query = '') {
+    return this.reservations.searchActivityMembers(id, query);
+  }
+
   @Public()
   @Get('public/reservations/:token')
   getPublicInfo(@Param('token') token: string) {
@@ -78,13 +112,9 @@ export class ReservationController {
 
   @Public()
   @Get('public/reservations/:token/search')
-  search(
-    @Param('token') token: string,
-    @Query('q') query = '',
-    @Req() request: Request,
-  ) {
+  search(@Param('token') token: string, @Req() request: Request) {
     this.applyPublicRateLimit(token, request);
-    return this.reservations.searchMembers(token, query);
+    return this.reservations.searchMembers(token);
   }
 
   @Public()

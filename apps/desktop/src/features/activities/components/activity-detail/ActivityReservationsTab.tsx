@@ -1,7 +1,8 @@
 import {
   useActivityReservationInfoQuery,
+  useActivityReservationRosterQuery,
   useReserveActivityPersonMutation,
-  useSearchReservationMembersQuery,
+  useSearchActivityReservationMembersQuery,
   useTranslation,
 } from '@jrs/client-core';
 import type { IReservationPublicMember } from '@jrs/shared';
@@ -30,9 +31,9 @@ export const ActivityReservationsTab: React.FC<
   }, [name]);
 
   const reservationInfo = useActivityReservationInfoQuery(activityId, token);
-  const memberSearch = useSearchReservationMembersQuery(
+  const reservationRoster = useActivityReservationRosterQuery(activityId);
+  const memberSearch = useSearchActivityReservationMembersQuery(
     activityId,
-    token,
     selectedMember ? '' : debouncedName,
   );
   const reservePerson = useReserveActivityPersonMutation(activityId, token);
@@ -43,9 +44,7 @@ export const ActivityReservationsTab: React.FC<
     if (!fullName) return;
 
     try {
-      await reservePerson.mutateAsync(
-        selectedMember ? { memberId: selectedMember.id } : { fullName },
-      );
+      await reservePerson.mutateAsync({ fullName });
       setName('');
       setSelectedMember(null);
       setDebouncedName('');
@@ -54,7 +53,7 @@ export const ActivityReservationsTab: React.FC<
     }
   };
 
-  const reservations = reservationInfo.data?.reservations ?? [];
+  const reservations = reservationRoster.data ?? [];
   const canReserve = reservationInfo.data?.isExpired === false;
 
   return (

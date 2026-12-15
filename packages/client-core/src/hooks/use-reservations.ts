@@ -20,7 +20,6 @@ export interface IActivityReservationLink {
 }
 
 export interface IReservePersonInput {
-  memberId?: string;
   fullName?: string;
 }
 
@@ -98,9 +97,19 @@ export function useActivityReservationInfoQuery(
   });
 }
 
-export function useSearchReservationMembersQuery(
+export function useActivityReservationRosterQuery(activityId: string) {
+  const http = useHttp();
+  return useQuery({
+    queryKey: queryKeys.reservations.privateRoster(activityId),
+    queryFn: () =>
+      http.get<IReservation[]>(`/activities/${activityId}/reservations`),
+    enabled: Boolean(activityId),
+    refetchInterval: 15_000,
+  });
+}
+
+export function useSearchActivityReservationMembersQuery(
   activityId: string,
-  token: string,
   query: string,
 ) {
   const http = useHttp();
@@ -109,9 +118,9 @@ export function useSearchReservationMembersQuery(
     queryKey: queryKeys.reservations.memberSearch(activityId, term),
     queryFn: () =>
       http.get<IReservationPublicMember[]>(
-        `/public/reservations/${encodeURIComponent(token)}/search?q=${encodeURIComponent(term)}`,
+        `/activities/${encodeURIComponent(activityId)}/reservation-members?q=${encodeURIComponent(term)}`,
       ),
-    enabled: Boolean(activityId) && Boolean(token) && term.length >= 2,
+    enabled: Boolean(activityId) && term.length >= 2,
   });
 }
 
@@ -129,7 +138,7 @@ export function useReserveActivityPersonMutation(
       ),
     onSuccess: () =>
       client.invalidateQueries({
-        queryKey: queryKeys.reservations.roster(activityId),
+        queryKey: queryKeys.reservations.privateRoster(activityId),
       }),
   });
 }

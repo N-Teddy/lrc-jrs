@@ -161,38 +161,6 @@ export function ReservationFlow({
             <p className="intro-copy">
               {info.townName} · {new Date(info.startDate).toLocaleString()}
             </p>
-            <section className="reservation-card">
-              <h2>
-                {t('Already reserved', 'Déjà inscrits')} (
-                {info.reservations.length})
-              </h2>
-              {info.reservations.length ? (
-                <ul className="reservation-list">
-                  {info.reservations.map((entry) => (
-                    <li key={entry.id}>
-                      {entry.avatarUrl ? (
-                        <img src={entry.avatarUrl} alt="" />
-                      ) : (
-                        <span className="reservation-avatar">
-                          {entry.fullName.slice(0, 1).toUpperCase()}
-                        </span>
-                      )}
-                      <span>
-                        <strong>{entry.fullName}</strong>
-                        {entry.townName && <small>{entry.townName}</small>}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p>
-                  {t(
-                    'No reservations yet.',
-                    'Aucune réservation pour le moment.',
-                  )}
-                </p>
-              )}
-            </section>
             {success ? (
               <div className="reservation-success" role="status">
                 ✓{' '}
