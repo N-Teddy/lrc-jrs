@@ -1,5 +1,5 @@
 import { type IAuthUser, UserRole } from '@jrs/shared';
-import { Body, Controller, Param, Post } from '@nestjs/common';
+import { Body, Controller, Ip, Param, Post } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -32,7 +32,8 @@ export class MemberTransferController {
     @Param('id') id: string,
     @Body() dto: TransferTownDto,
     @CurrentUser() currentUser: IAuthUser,
+    @Ip() ipAddress: string,
   ) {
-    return this.transfers.transferMember(id, dto, currentUser);
+    return this.transfers.transferMember(id, dto, currentUser, ipAddress);
   }
 }

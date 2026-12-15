@@ -6,5 +6,6 @@ export * from './password-reset.schema';
 export * from './refresh-token.schema';
 export * from './registration-link.schema';
 export * from './reservation-settings.schema';
+export * from './security-audit.schema';
 export * from './town.schema';
 export * from './user.schema';

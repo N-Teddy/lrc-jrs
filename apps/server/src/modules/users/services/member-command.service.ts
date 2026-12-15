@@ -48,6 +48,7 @@ import {
   assertCanManageMember,
 } from '../helpers/member-authorization.helper';
 import { UserHelper } from '../helpers/user.helper';
+import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
@@ -62,6 +63,7 @@ export class MemberCommandService {
     private readonly userHelper: UserHelper,
     private readonly tokenService: TokenService,
     private readonly sessionRevocation: SessionRevocationService,
+    private readonly audit: SecurityAuditService,
   ) {}
 
   async createMember(
@@ -227,6 +229,7 @@ export class MemberCommandService {
     dto: UpdateMemberDto,
     currentUser: IAuthUser,
     file?: Express.Multer.File,
+    ipAddress?: string,
   ): Promise<OperationResult<IUser>> {
     const user = await this.verify.requireById(this.userModel, id, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
@@ -234,6 +237,10 @@ export class MemberCommandService {
     });
 
     assertCanManageMember(currentUser, user);
+    const originalContact = {
+      phoneNumber: user.phoneNumber,
+      email: user.email,
+    };
 
     const sanitizedPhone =
       dto.phoneNumber !== undefined
@@ -318,6 +325,14 @@ export class MemberCommandService {
     const saved = await user.save();
     if (contactChanged) {
       await this.tokenService.revokeAllForUser(user._id);
+      await this.audit.append({
+        actor: currentUser,
+        targetId: user._id.toString(),
+        action: 'MEMBER_CONTACT_CHANGED',
+        before: originalContact,
+        after: { phoneNumber: user.phoneNumber, email: user.email },
+        ipAddress,
+      });
     }
 
     // Recalculate town PC count
@@ -362,6 +377,7 @@ export class MemberCommandService {
   async deleteMember(
     id: string,
     currentUser: IAuthUser,
+    ipAddress?: string,
   ): Promise<OperationResult<null>> {
     const user = await this.verify.requireById(this.userModel, id, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
@@ -390,12 +406,34 @@ export class MemberCommandService {
     }
 
     const townId = user.homeTownId;
+    const before = {
+      role: user.role,
+      homeTownId: user.homeTownId?.toString(),
+      isActivePC: user.isActivePC,
+      hasAppAccess: user.account.hasAppAccess,
+      isAccessRevoked: user.account.isAccessRevoked,
+    };
     const populated = await user.populate('homeTownId');
     const townName = (populated.homeTownId as any)?.name || 'Town';
     const townIdStr = townId?.toString();
 
     anonymizeUserRecord(user, 'Deleted member');
     await user.save();
+    await this.audit.append({
+      actor: currentUser,
+      targetId: user._id.toString(),
+      action: 'MEMBER_ANONYMIZED',
+      before,
+      after: {
+        role: user.role,
+        homeTownId: user.homeTownId?.toString(),
+        isActivePC: user.isActivePC,
+        hasAppAccess: user.account.hasAppAccess,
+        isAccessRevoked: user.account.isAccessRevoked,
+        isAnonymized: user.isAnonymized,
+      },
+      ipAddress,
+    });
     await this.sessionRevocation.revokeUserSessions(user._id.toString());
 
     if (townId) {

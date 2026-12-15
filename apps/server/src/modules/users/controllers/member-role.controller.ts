@@ -1,5 +1,5 @@
 import { type IAuthUser, UserRole } from '@jrs/shared';
-import { Body, Controller, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Ip, Param, Patch } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -30,7 +30,8 @@ export class MemberRoleController {
     @Param('id') id: string,
     @Body() dto: UpdateMemberRoleDto,
     @CurrentUser() actor: IAuthUser,
+    @Ip() ipAddress: string,
   ) {
-    return this.roles.updateRole(id, dto, actor);
+    return this.roles.updateRole(id, dto, actor, ipAddress);
   }
 }

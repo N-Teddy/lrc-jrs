@@ -33,6 +33,7 @@ import type {
 import type { UpdateAccessDto } from '../dto';
 import { assertCanManageMemberAccess } from '../helpers/member-authorization.helper';
 import { UserHelper } from '../helpers/user.helper';
+import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';
 import { TemporaryCredentialService } from './temporary-credential.service';
 
@@ -46,18 +47,25 @@ export class MemberAccessService {
     private readonly userHelper: UserHelper,
     private readonly sessionRevocation: SessionRevocationService,
     private readonly temporaryCredentials: TemporaryCredentialService,
+    private readonly audit: SecurityAuditService,
   ) {}
 
   async updateAccess(
     id: string,
     dto: UpdateAccessDto,
     currentUser: IAuthUser,
+    ipAddress?: string,
   ): Promise<OperationResult<IUser>> {
     const user = await this.verify.requireById(this.userModel, id, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
       invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
     });
     assertCanManageMemberAccess(currentUser, user);
+    const before = {
+      hasAppAccess: user.account.hasAppAccess,
+      isAccessRevoked: user.account.isAccessRevoked,
+      allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
+    };
 
     if (dto.allowedReadTownIds !== undefined) {
       if (currentUser.role !== UserRole.AP) {
@@ -130,6 +138,21 @@ export class MemberAccessService {
 
     if (sessionsRevoked) user.lastLogoutAt = new Date();
     const saved = await user.save();
+    const after = {
+      hasAppAccess: user.account.hasAppAccess,
+      isAccessRevoked: user.account.isAccessRevoked,
+      allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
+    };
+    if (JSON.stringify(before) !== JSON.stringify(after)) {
+      await this.audit.append({
+        actor: currentUser,
+        targetId: user._id.toString(),
+        action: 'MEMBER_ACCESS_CHANGED',
+        before,
+        after,
+        ipAddress,
+      });
+    }
     if (sessionsRevoked) {
       await this.sessionRevocation.revokeUserSessions(user._id.toString());
     }

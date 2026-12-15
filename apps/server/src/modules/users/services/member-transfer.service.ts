@@ -26,6 +26,7 @@ import { AppEvent } from '../../notifications/events/app.events';
 import type { UserMemberTransferredEvent } from '../../notifications/events/user.events';
 import type { TransferTownDto } from '../dto';
 import { UserHelper } from '../helpers/user.helper';
+import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
@@ -37,12 +38,14 @@ export class MemberTransferService {
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
     private readonly sessionRevocation: SessionRevocationService,
+    private readonly audit: SecurityAuditService,
   ) {}
 
   async transferMember(
     userId: string,
     dto: TransferTownDto,
     currentUser: IAuthUser,
+    ipAddress?: string,
   ): Promise<OperationResult<IUser>> {
     const user = await this.verify.requireById(this.userModel, userId, {
       notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
@@ -54,6 +57,12 @@ export class MemberTransferService {
     }
 
     const currentTownIdStr = user.homeTownId?.toString();
+    const before = {
+      homeTownId: currentTownIdStr,
+      role: user.role,
+      isActivePC: user.isActivePC,
+      allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
+    };
     const destTownIdStr = dto.toTownId.toString();
 
     if (currentTownIdStr === destTownIdStr) {
@@ -96,6 +105,19 @@ export class MemberTransferService {
     if (user.account) user.account.allowedReadTownIds = [];
 
     await user.save();
+    await this.audit.append({
+      actor: currentUser,
+      targetId: user._id.toString(),
+      action: 'MEMBER_TRANSFERRED',
+      before,
+      after: {
+        homeTownId: destTownIdStr,
+        role: user.role,
+        isActivePC: user.isActivePC,
+        allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
+      },
+      ipAddress,
+    });
     await this.sessionRevocation.revokeUserSessions(user._id.toString());
 
     if (wasPc && currentTownIdStr) {

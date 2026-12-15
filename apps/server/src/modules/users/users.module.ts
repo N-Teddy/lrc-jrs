@@ -1,12 +1,20 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { Town, TownSchema, User, UserSchema } from '../../database/schemas';
+import {
+  SecurityAuditRecord,
+  SecurityAuditSchema,
+  Town,
+  TownSchema,
+  User,
+  UserSchema,
+} from '../../database/schemas';
 import { TokenModule } from '../../shared/token';
 import { MemberAccessController } from './controllers/member-access.controller';
 import { MemberCommandController } from './controllers/member-command.controller';
 import { MemberQueryController } from './controllers/member-query.controller';
 import { MemberRoleController } from './controllers/member-role.controller';
 import { MemberTransferController } from './controllers/member-transfer.controller';
+import { SecurityAuditController } from './controllers/security-audit.controller';
 import { TownLeadershipController } from './controllers/town-leadership.controller';
 import { UserHelper } from './helpers/user.helper';
 import { AccountPersistenceService } from './services/account-persistence.service';
@@ -17,6 +25,7 @@ import { MemberQueryService } from './services/member-query.service';
 import { MemberRoleService } from './services/member-role.service';
 import { MemberTransferService } from './services/member-transfer.service';
 import { PcQuotaService } from './services/pc-quota.service';
+import { SecurityAuditService } from './services/security-audit.service';
 import { SessionRevocationService } from './services/session-revocation.service';
 import { TemporaryCredentialService } from './services/temporary-credential.service';
 import { TownLeadershipService } from './services/town-leadership.service';
@@ -27,6 +36,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: Town.name, schema: TownSchema },
+      { name: SecurityAuditRecord.name, schema: SecurityAuditSchema },
     ]),
   ],
   controllers: [
@@ -34,6 +44,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
     MemberCommandController,
     MemberAccessController,
     MemberTransferController,
+    SecurityAuditController,
     MemberRoleController,
     TownLeadershipController,
   ],
@@ -47,6 +58,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
     MemberTransferService,
     PcQuotaService,
     SessionRevocationService,
+    SecurityAuditService,
     TemporaryCredentialService,
     TownLeadershipService,
     BirthdayReminderService,
@@ -55,6 +67,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
     UserHelper,
     AccountPersistenceService,
     SessionRevocationService,
+    SecurityAuditService,
     TemporaryCredentialService,
     BirthdayReminderService,
     MongooseModule,

@@ -1,5 +1,5 @@
 import { type IAuthUser, UserRole } from '@jrs/shared';
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Ip, Post } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -33,7 +33,8 @@ export class TownLeadershipController {
   async changeTownPc(
     @Body() dto: ChangeTownPcDto,
     @CurrentUser() currentUser: IAuthUser,
+    @Ip() ipAddress: string,
   ) {
-    return this.leadership.changeTownPc(dto, currentUser);
+    return this.leadership.changeTownPc(dto, currentUser, ipAddress);
   }
 }

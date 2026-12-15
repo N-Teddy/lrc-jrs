@@ -6,6 +6,7 @@ import {
   Headers,
   HttpCode,
   HttpStatus,
+  Ip,
   Param,
   Patch,
   Post,
@@ -112,9 +113,10 @@ export class MemberCommandController {
       image?: Express.Multer.File[];
     },
     @CurrentUser() currentUser: IAuthUser,
+    @Ip() ipAddress: string,
   ) {
     const file = files?.avatar?.[0] || files?.image?.[0];
-    return this.commands.updateMember(id, dto, currentUser, file);
+    return this.commands.updateMember(id, dto, currentUser, file, ipAddress);
   }
 
   @Delete(':id')
@@ -128,7 +130,11 @@ export class MemberCommandController {
   @ApiResponse({ status: 200, description: 'Member removed' })
   @ApiResponse({ status: 403, description: 'Forbidden (non-AP)' })
   @ApiResponse({ status: 404, description: 'Member not found' })
-  async remove(@Param('id') id: string, @CurrentUser() currentUser: IAuthUser) {
-    return this.commands.deleteMember(id, currentUser);
+  async remove(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: IAuthUser,
+    @Ip() ipAddress: string,
+  ) {
+    return this.commands.deleteMember(id, currentUser, ipAddress);
   }
 }

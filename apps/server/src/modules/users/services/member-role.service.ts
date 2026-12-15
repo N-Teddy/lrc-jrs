@@ -27,6 +27,7 @@ import type { UserMemberUpdatedEvent } from '../../notifications/events/user.eve
 import type { UpdateMemberRoleDto } from '../dto';
 import { UserHelper } from '../helpers/user.helper';
 import { PcQuotaService } from './pc-quota.service';
+import { SecurityAuditService } from './security-audit.service';
 
 @Injectable()
 export class MemberRoleService {
@@ -37,12 +38,14 @@ export class MemberRoleService {
     private readonly userHelper: UserHelper,
     private readonly eventEmitter: EventEmitter2,
     private readonly pcQuota: PcQuotaService,
+    private readonly audit: SecurityAuditService,
   ) {}
 
   async updateRole(
     id: string,
     dto: UpdateMemberRoleDto,
     actor: IAuthUser,
+    ipAddress?: string,
   ): Promise<OperationResult<IUser>> {
     if (actor.role !== UserRole.AP) {
       throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
@@ -56,6 +59,7 @@ export class MemberRoleService {
       throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
     }
     const wasActivePc = user.role === UserRole.PC && user.isActivePC;
+    const before = { role: user.role, isActivePC: user.isActivePC };
 
     if (dto.role === UserRole.PC) {
       this.verify.assertJrEligible(user.dateOfBirth, UserRole.PC);
@@ -91,6 +95,14 @@ export class MemberRoleService {
     }
 
     const populated = await saved.populate('homeTownId');
+    await this.audit.append({
+      actor,
+      targetId: user._id.toString(),
+      action: 'MEMBER_ROLE_CHANGED',
+      before,
+      after: { role: user.role, isActivePC: user.isActivePC },
+      ipAddress,
+    });
     this.eventEmitter.emit(AppEvent.USER_MEMBER_UPDATED, {
       memberId: user._id.toString(),
       memberName: user.fullName,

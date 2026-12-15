@@ -28,6 +28,7 @@ import type { UserPcAppointedEvent } from '../../notifications/events/user.event
 import type { ChangeTownPcDto } from '../dto';
 import { UserHelper } from '../helpers/user.helper';
 import { PcQuotaService } from './pc-quota.service';
+import { SecurityAuditService } from './security-audit.service';
 
 @Injectable()
 export class TownLeadershipService {
@@ -38,6 +39,7 @@ export class TownLeadershipService {
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
     private readonly pcQuota: PcQuotaService,
+    private readonly audit: SecurityAuditService,
   ) {}
 
   /**
@@ -49,6 +51,7 @@ export class TownLeadershipService {
   async changeTownPc(
     dto: ChangeTownPcDto,
     currentUser: IAuthUser,
+    ipAddress?: string,
   ): Promise<
     OperationResult<{
       newPc: IUser;
@@ -73,8 +76,16 @@ export class TownLeadershipService {
 
     // Validate age eligibility for PC (18-30)
     this.verify.assertJrEligible(newPc.dateOfBirth, UserRole.PC);
+    const newPcBefore = {
+      role: newPc.role,
+      isActivePC: newPc.isActivePC,
+      homeTownId: newPc.homeTownId?.toString(),
+      hasAppAccess: newPc.account?.hasAppAccess,
+      isAccessRevoked: newPc.account?.isAccessRevoked,
+    };
 
     let outgoingPc: UserDocument | null = null;
+    let outgoingBefore: Record<string, unknown> | undefined;
 
     // 3. Handle outgoing PC if specified
     if (dto.outgoingPcUserId) {
@@ -90,6 +101,12 @@ export class TownLeadershipService {
           invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
         },
       );
+      outgoingBefore = {
+        role: outgoingPc.role,
+        isActivePC: outgoingPc.isActivePC,
+        hasAppAccess: outgoingPc.account.hasAppAccess,
+        isAccessRevoked: outgoingPc.account.isAccessRevoked,
+      };
       // Step down from PC role
       outgoingPc.role = UserRole.MEMBER;
       outgoingPc.isActivePC = false;
@@ -105,6 +122,19 @@ export class TownLeadershipService {
       }
 
       await outgoingPc.save();
+      await this.audit.append({
+        actor: currentUser,
+        targetId: outgoingPc._id.toString(),
+        action: 'TOWN_PC_REPLACED',
+        before: outgoingBefore,
+        after: {
+          role: outgoingPc.role,
+          isActivePC: outgoingPc.isActivePC,
+          hasAppAccess: outgoingPc.account.hasAppAccess,
+          isAccessRevoked: outgoingPc.account.isAccessRevoked,
+        },
+        ipAddress,
+      });
     }
 
     let generatedPassword: string | undefined;
@@ -134,6 +164,21 @@ export class TownLeadershipService {
       await this.townModel
         .findByIdAndUpdate(townObjectId, { activePcCount })
         .exec();
+    });
+
+    await this.audit.append({
+      actor: currentUser,
+      targetId: newPc._id.toString(),
+      action: 'TOWN_PC_APPOINTED',
+      before: newPcBefore,
+      after: {
+        role: newPc.role,
+        isActivePC: newPc.isActivePC,
+        homeTownId: newPc.homeTownId?.toString(),
+        hasAppAccess: newPc.account?.hasAppAccess,
+        isAccessRevoked: newPc.account?.isAccessRevoked,
+      },
+      ipAddress,
     });
 
     if (generatedPassword) {
