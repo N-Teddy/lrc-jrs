@@ -328,6 +328,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 key={`activities-${selectedActivityId || 'all'}-${navNonce}`}
                 initialSubTab={activitySubTab}
                 initialActivityId={selectedActivityId}
+                onClearInitialActivityId={() => setSelectedActivityId(null)}
               />
             ) : activeTab === 'access' ? (
               <MembersFeature

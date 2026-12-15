@@ -35,11 +35,13 @@ import { DeleteActivityDialog } from './DeleteActivityDialog';
 export interface ActivitiesFeatureProps {
   initialActivityId?: string | null;
   initialSubTab?: ActivitySubTab;
+  onClearInitialActivityId?: () => void;
 }
 
 export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   initialActivityId,
   initialSubTab,
+  onClearInitialActivityId,
 }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -274,6 +276,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
           onBack={() => {
             setSelectedActivity(null);
             setSubView(ActivitySubView.List);
+            onClearInitialActivityId?.();
           }}
           onTrackAttendance={handleTrackAttendance}
           onEditActivity={handleEditActivity}
