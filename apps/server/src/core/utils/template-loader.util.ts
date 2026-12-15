@@ -31,7 +31,11 @@ function renderTemplate(
   if (!template) {
     const fullPath = resolveTemplatePath(relativePath);
     const source = fs.readFileSync(fullPath, 'utf-8');
-    template = handlebars.compile(source);
+    // Only email is HTML. Escaping a WhatsApp text would change passwords that
+    // contain "&" and names that contain an apostrophe.
+    template = handlebars.compile(source, {
+      noEscape: !relativePath.startsWith('emails/'),
+    });
     templateCache.set(relativePath, template);
   }
   return template(context);

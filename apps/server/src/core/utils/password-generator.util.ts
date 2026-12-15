@@ -3,11 +3,11 @@ import * as crypto from 'node:crypto';
 export const PasswordGeneratorUtil = {
   /**
    * Generates a cryptographically strong, human-readable temporary password.
-   * Example: "JRS-8xK4#mQ2"
+   * Example: "JRS-8xK4#mQ2". Without "*", which WhatsApp reads as bold text.
    */
   generateTemporaryPassword(length = 10): string {
     const chars =
-      'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*';
+      'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&';
     const bytes = crypto.randomBytes(length);
     let result = '';
 
