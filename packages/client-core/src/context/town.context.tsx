@@ -13,7 +13,6 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { queryKeys } from '../query/query-keys';
 import type { IStorageAdapter } from '../storage/storage.interface';
 import { useAuth } from './auth.context';
 import { useHttp } from './http.context';
@@ -179,16 +178,11 @@ export function TownProvider({ children, storage }: TownProviderProps) {
       if (!match || !user || !evaluateTownPermissions(user, match.id).canRead)
         return;
       const canonicalId = match.id;
+      await queryClient.cancelQueries();
+      queryClient.removeQueries();
       setActiveTownIdState(canonicalId);
       http.setActiveTownId(canonicalId);
       await storage.setItem(STORAGE_ACTIVE_TOWN_KEY, canonicalId);
-
-      // Invalidate town-specific queries so views update instantly
-      queryClient.invalidateQueries({ queryKey: queryKeys.activities.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.registrationLinks.all,
-      });
     },
     [http, storage, queryClient, availableTowns, user],
   );
