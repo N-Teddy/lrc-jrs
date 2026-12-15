@@ -210,6 +210,7 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
           setChangePcTargetPc(null);
           setIsChangePcOpen(true);
         }}
+        canManageTownPc={isCurrentUserAp && canWrite}
         isPrivileged={isPrivileged && canWrite}
       />
 

@@ -20,6 +20,7 @@ interface AccessFilterToolbarProps {
   onOpenBatchInvite: () => void;
   onOpenChangePc?: () => void;
   isPrivileged: boolean;
+  canManageTownPc: boolean;
 }
 
 export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
@@ -32,6 +33,7 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
   onOpenBatchInvite,
   onOpenChangePc,
   isPrivileged,
+  canManageTownPc,
 }) => {
   const { t } = useTranslation(['access', 'common']);
 
@@ -113,7 +115,7 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
         />
 
         {/* Change Town PC Button (AP or PC) */}
-        {isPrivileged && onOpenChangePc && (
+        {canManageTownPc && onOpenChangePc && (
           <Button
             variant="secondary"
             size="md"

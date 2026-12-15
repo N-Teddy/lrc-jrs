@@ -383,7 +383,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                   </span>
                                 </Button>
 
-                                {canManageAccounts &&
+                                {isCurrentUserAp &&
                                   onOpenChangePc &&
                                   m.role === 'PC' && (
                                     <Button
