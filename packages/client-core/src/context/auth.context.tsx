@@ -1,4 +1,8 @@
-import type { IAuthUser, ILoginResponse } from '@jrs/shared';
+import {
+  type IAuthUser,
+  type ILoginResponse,
+  isLoginResponse,
+} from '@jrs/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import type React from 'react';
 import {
@@ -129,7 +133,7 @@ export function AuthProvider({ children, storage, http }: AuthProviderProps) {
 
   const signIn = useCallback(
     async (identifier: string, password: string): Promise<ILoginResponse> => {
-      const res = await http.post<ILoginResponse>(
+      const res = await http.post<unknown>(
         '/auth/login',
         {
           identifier,
@@ -137,6 +141,9 @@ export function AuthProvider({ children, storage, http }: AuthProviderProps) {
         },
         { skipSuccessToast: true },
       );
+      if (!isLoginResponse(res)) {
+        throw new Error('Invalid sign-in response from the server.');
+      }
 
       if (res.accessToken) {
         await storage.setItem('jrs_access_token', res.accessToken);

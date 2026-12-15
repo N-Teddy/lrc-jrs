@@ -1,8 +1,7 @@
-import type {
-  IActivity,
-  IAttendance,
-  IMemberAttendanceHistoryResponse,
-  IRecordAttendanceDto,
+import type { IActivity, IRecordAttendanceDto } from '@jrs/shared';
+import {
+  isAttendanceResponse,
+  isMemberAttendanceHistoryResponse,
 } from '@jrs/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useHttp } from '../context/http.context';
@@ -12,8 +11,15 @@ export function useAttendanceQuery(activityId: string) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.attendance.byActivity(activityId),
-    queryFn: () =>
-      http.get<IAttendance>(`/activities/${activityId}/attendance`),
+    queryFn: async () => {
+      const response = await http.get<unknown>(
+        `/activities/${activityId}/attendance`,
+      );
+      if (!isAttendanceResponse(response)) {
+        throw new Error('Invalid attendance response from the server.');
+      }
+      return response;
+    },
     enabled: Boolean(activityId),
   });
 }
@@ -22,10 +28,15 @@ export function useMemberAttendanceHistoryQuery(memberId: string) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.activities.memberHistory(memberId),
-    queryFn: () =>
-      http.get<IMemberAttendanceHistoryResponse>(
+    queryFn: async () => {
+      const response = await http.get<unknown>(
         `/activities/member/${memberId}/history`,
-      ),
+      );
+      if (!isMemberAttendanceHistoryResponse(response)) {
+        throw new Error('Invalid attendance history response from the server.');
+      }
+      return response;
+    },
     enabled: Boolean(memberId),
   });
 }
@@ -41,7 +52,15 @@ export function useRecordAttendanceMutation() {
     }: {
       activityId: string;
       dto: IRecordAttendanceDto;
-    }) => http.post<IAttendance>(`/activities/${activityId}/attendance`, dto),
+    }) =>
+      http
+        .post<unknown>(`/activities/${activityId}/attendance`, dto)
+        .then((response) => {
+          if (!isAttendanceResponse(response)) {
+            throw new Error('Invalid attendance response from the server.');
+          }
+          return response;
+        }),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.attendance.byActivity(variables.activityId),

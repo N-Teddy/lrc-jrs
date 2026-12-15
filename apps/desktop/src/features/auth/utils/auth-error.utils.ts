@@ -42,29 +42,8 @@ export function isAuthRevokedError(error: unknown): boolean {
  * Checks whether an error signifies an expired temporary credentials condition.
  */
 export function isAuthTempExpiredError(error: unknown): boolean {
-  if (!error || typeof error !== 'object') return false;
-
-  const errObj = error as {
-    statusCode?: number;
-    status?: number;
-    errorCode?: string;
-    response?: {
-      status?: number;
-      data?: { message?: string; errorCode?: string };
-    };
-    message?: string;
-  };
-
-  const status = errObj.statusCode || errObj.status || errObj.response?.status;
-  const errorCode = errObj.errorCode || errObj.response?.data?.errorCode || '';
-  const msg = errObj.response?.data?.message || errObj.message || '';
-
-  if (
-    errorCode === 'ERR_AUTH_TEMP_PASSWORD_EXPIRED' ||
-    errorCode === 'ERR_AUTH_PASSWORD_EXPIRED'
-  ) {
-    return true;
-  }
-
-  return status === 401 && String(msg).toLowerCase().includes('expired');
+  return (
+    hasAuthErrorCode(error, 'ERR_AUTH_TEMP_PASSWORD_EXPIRED') ||
+    hasAuthErrorCode(error, 'ERR_AUTH_PASSWORD_EXPIRED')
+  );
 }
