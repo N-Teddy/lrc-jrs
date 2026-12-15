@@ -28,6 +28,7 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
 import { BirthdayReminderService } from '../../users/services/birthday-reminder.service';
 import { DashboardTransferService } from './dashboard-transfer.service';
 
@@ -118,9 +119,7 @@ export class DashboardService {
     );
 
     // 3. User Filter
-    const userFilter: Record<string, unknown> = {
-      'account.isAccessRevoked': { $ne: true },
-    };
+    const userFilter: Record<string, unknown> = { ...NOT_REVOKED_FILTER };
     if (!scope.allTowns) {
       userFilter.homeTownId = { $in: scopedIds };
     }
@@ -152,7 +151,6 @@ export class DashboardService {
         .countDocuments({
           ...userFilter,
           role: UserRole.PC,
-          isActivePC: true,
         })
         .exec(),
       this.userModel.find(userFilter, 'gender dateOfBirth').exec(),
@@ -173,7 +171,7 @@ export class DashboardService {
         .sort({ startDate: 1 })
         .limit(1)
         .exec(),
-      // Last completed activities for attendance trend
+      // Completed activities in the full period for accurate aggregate totals.
       this.activityModel
         .find({
           isDeleted: false,
@@ -184,7 +182,6 @@ export class DashboardService {
         })
         .populate('hostTownId', 'name code')
         .sort({ startDate: -1 })
-        .limit(8)
         .exec(),
       // Operational alerts: Pending Intakes
       this.userModel
@@ -209,7 +206,6 @@ export class DashboardService {
           isDeleted: false,
           endDate: { $lt: now },
           status: { $ne: ActivityStatus.CANCELLED },
-          'report.fileId': { $exists: false },
           reports: { $size: 0 },
           ...(!scope.allTowns ? { hostTownId: { $in: scopedIds } } : {}),
         })
@@ -240,7 +236,7 @@ export class DashboardService {
     const trendPoints: IAttendanceTrendPoint[] = [];
     const recentActivitiesList: IRecentActivitySummary[] = [];
 
-    for (const act of completedActivitiesHistory) {
+    for (const [index, act] of completedActivitiesHistory.entries()) {
       const att = attendanceMap.get(act._id.toString());
       let membersPresent = 0;
       let guestsPresent = 0;
@@ -267,22 +263,21 @@ export class DashboardService {
       totalGuestCount += guestsPresent;
       totalAttendeesCount += totalPresent;
 
-      const trendPoint: IAttendanceTrendPoint = {
-        activityId: act._id.toString(),
-        title: act.title,
-        date: act.startDate.toISOString(),
-        activityType: act.activityType,
-        membersPresent,
-        guestsPresent,
-        totalPresent,
-        turnoutRate,
-      };
-      trendPoints.push(trendPoint);
+      if (index < 8) {
+        trendPoints.push({
+          activityId: act._id.toString(),
+          title: act.title,
+          date: act.startDate.toISOString(),
+          activityType: act.activityType,
+          membersPresent,
+          guestsPresent,
+          totalPresent,
+          turnoutRate,
+        });
+      }
 
-      if (recentActivitiesList.length < 4) {
-        const hasReport = Boolean(
-          act.report?.fileId || (act.reports && act.reports.length > 0),
-        );
+      if (index < 4) {
+        const hasReport = Boolean(act.reports?.length);
         recentActivitiesList.push({
           id: act._id.toString(),
           title: act.title,
