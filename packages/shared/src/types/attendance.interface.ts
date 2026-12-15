@@ -38,6 +38,7 @@ export interface IAttendance {
   recordedBy: string;
   recordedAt: string;
   isLocked?: boolean;
+  version: number;
   lockedAt?: string;
   lockedBy?: string;
   lockReason?: string;
@@ -59,6 +60,7 @@ export interface IRecordAttendanceItemDto {
 
 export interface IRecordAttendanceDto {
   activityId?: string;
+  expectedVersion: number;
   attendees: IRecordAttendanceItemDto[];
 }
 

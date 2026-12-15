@@ -17,7 +17,10 @@ import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
-import { BadRequestAppException } from '../../../core/exceptions/app.exception';
+import {
+  BadRequestAppException,
+  ConflictAppException,
+} from '../../../core/exceptions/app.exception';
 import {
   Activity,
   type ActivityDocument,
@@ -155,15 +158,26 @@ export class AttendanceService {
 
     const mutationId = randomUUID();
     const leaseExpiredAt = new Date(Date.now() - ATTENDANCE_MUTATION_LEASE_MS);
+    const versionMatches = [
+      { attendanceVersion: dto.expectedVersion },
+      ...(dto.expectedVersion === 0
+        ? [{ attendanceVersion: { $exists: false } }]
+        : []),
+    ];
     const lease = await this.activityModel
       .findOneAndUpdate(
         {
           _id: activity._id,
           isAttendanceLocked: { $ne: true },
           status: { $ne: ActivityStatus.CANCELLED },
-          $or: [
-            { attendanceMutationId: { $exists: false } },
-            { attendanceMutationAt: { $lt: leaseExpiredAt } },
+          $and: [
+            { $or: versionMatches },
+            {
+              $or: [
+                { attendanceMutationId: { $exists: false } },
+                { attendanceMutationAt: { $lt: leaseExpiredAt } },
+              ],
+            },
           ],
         },
         {
@@ -171,13 +185,23 @@ export class AttendanceService {
             attendanceMutationId: mutationId,
             attendanceMutationAt: new Date(),
           },
+          $inc: { attendanceVersion: 1 },
         },
         { new: true },
       )
       .exec();
     if (!lease) {
+      const currentVersion = await this.activityModel
+        .findById(activity._id)
+        .select('attendanceVersion')
+        .lean()
+        .exec();
+      if ((currentVersion?.attendanceVersion ?? 0) !== dto.expectedVersion) {
+        throw new ConflictAppException(ErrorCode.ATTENDANCE_VERSION_CONFLICT);
+      }
       throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
     }
+    activity.attendanceVersion = dto.expectedVersion + 1;
 
     try {
       let attendanceDoc = await this.attendanceModel
@@ -273,6 +297,7 @@ export class AttendanceService {
         id: '',
         activityId: activity._id.toString(),
         activity: mappedActivity,
+        version: activity.attendanceVersion ?? 0,
         recordedBy: '',
         recordedAt: '',
         attendees: reservations.map((reservation) =>
@@ -391,6 +416,7 @@ export class AttendanceService {
       id: attendanceDoc._id.toString(),
       activityId: activity._id.toString(),
       activity: mappedActivity,
+      version: activity.attendanceVersion ?? 0,
       recordedBy: attendanceDoc.recordedBy?.toString() || '',
       recordedAt: attendanceDoc.recordedAt
         ? attendanceDoc.recordedAt.toISOString()

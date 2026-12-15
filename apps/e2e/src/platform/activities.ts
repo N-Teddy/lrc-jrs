@@ -121,9 +121,19 @@ export class ActivitiesClient {
     id: string,
     payload: Record<string, unknown>,
   ): Promise<APIResponse> {
-    return this.api.post(apiPath(`/activities/${id}/attendance`), {
-      headers: this.auth(token),
-      data: payload,
+    return this.getAttendance(token, id).then(async (response) => {
+      let attendance: { data?: { version?: number } } = {};
+      try {
+        attendance = await response.json();
+      } catch {}
+      return this.api.post(apiPath(`/activities/${id}/attendance`), {
+        headers: this.auth(token),
+        data: {
+          ...payload,
+          expectedVersion:
+            payload.expectedVersion ?? attendance.data?.version ?? 0,
+        },
+      });
     });
   }
 

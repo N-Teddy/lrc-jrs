@@ -4,9 +4,11 @@ import { Type } from 'class-transformer';
 import {
   IsArray,
   IsEnum,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
+  Min,
   ValidateNested,
 } from 'class-validator';
 
@@ -69,6 +71,14 @@ export class RecordAttendanceDto {
   @IsOptional()
   @IsString()
   activityId?: string;
+
+  @ApiProperty({
+    minimum: 0,
+    description: 'Attendance version returned by GET',
+  })
+  @IsInt()
+  @Min(0)
+  expectedVersion: number;
 
   @ApiProperty({ type: [RecordAttendanceItemDto] })
   @IsArray()

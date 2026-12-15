@@ -77,6 +77,11 @@ export function useAttendanceRoster(activity: IActivity) {
     refetch: refetchAttendance,
   } = useAttendanceQuery(activity.id);
   const isAttendanceReady = !isAttendanceLoading && !attendanceError;
+  const [attendanceVersion, setAttendanceVersion] = useState(0);
+
+  useEffect(() => {
+    if (attendanceData) setAttendanceVersion(attendanceData.version);
+  }, [attendanceData]);
 
   // Status & timing guards
   const isCancelled = activity.status === ActivityStatus.CANCELLED;
@@ -512,13 +517,15 @@ export function useAttendanceRoster(activity: IActivity) {
     }
 
     try {
-      await recordAttendanceMutation.mutateAsync({
+      const savedAttendance = await recordAttendanceMutation.mutateAsync({
         activityId: activity.id,
         dto: {
           activityId: activity.id,
+          expectedVersion: attendanceVersion,
           attendees: attendeesPayload,
         },
       });
+      setAttendanceVersion(savedAttendance.version);
       setInitialSnapshot(currentSnapshot);
       return true;
     } catch {

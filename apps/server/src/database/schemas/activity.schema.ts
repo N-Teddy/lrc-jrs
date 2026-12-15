@@ -144,6 +144,9 @@ export class Activity extends BaseDocument {
   @Prop({ type: Boolean, default: false, index: true })
   isAttendanceLocked: boolean;
 
+  @Prop({ type: Number, default: 0 })
+  attendanceVersion: number;
+
   @Prop({ type: Date })
   attendanceLockedAt?: Date;
 

@@ -67,6 +67,7 @@
   "ERR_RESERVATION_LIMIT_REACHED": "This activity has reached its reservation limit.",
   "ERR_ACTIVITY_NOT_COMPLETED": "Reports can only be uploaded after the activity has ended.",
   "ERR_ATTENDANCE_ALREADY_LOCKED": "Attendance is already locked.",
+  "ERR_ATTENDANCE_VERSION_CONFLICT": "Attendance changed after you opened this roster. Reload it before saving again.",
   "ERR_ATTENDANCE_NOT_LOCKED": "Attendance is not locked.",
   "ERR_DRIVE_NOT_CONFIGURED": "The document storage service is not configured. Please contact an administrator."
 }
