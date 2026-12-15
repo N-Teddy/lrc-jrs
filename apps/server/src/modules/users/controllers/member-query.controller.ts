@@ -8,14 +8,18 @@ import {
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import { Authorize } from '../../../core/decorators/authorize.decorator';
 import { AuthorizedScope } from '../../../core/decorators/authorized-scope.decorator';
-import { MemberQueryDto } from '../dto';
+import { MemberQueryDto, TransferQueryDto } from '../dto';
 import { MemberQueryService } from '../services/member-query.service';
+import { MemberTransferService } from '../services/member-transfer.service';
 
 @ApiTags('Members & Users')
 @ApiBearerAuth()
 @Controller('users')
 export class MemberQueryController {
-  constructor(private readonly queries: MemberQueryService) {}
+  constructor(
+    private readonly queries: MemberQueryService,
+    private readonly transfers: MemberTransferService,
+  ) {}
 
   @Get()
   @Authorize({
@@ -37,6 +41,19 @@ export class MemberQueryController {
   @ApiResponse({ status: 200, description: 'Member statistics for the hub' })
   async getStats(@AuthorizedScope() scope: AuthorizedTownScope) {
     return this.queries.getStats(scope);
+  }
+
+  @Get('transfers')
+  @Authorize({
+    action: 'read',
+    town: { source: 'query', key: 'townId' },
+  })
+  @ApiOperation({ summary: 'Get the paginated town transfer ledger' })
+  async getTransferLedger(
+    @Query() query: TransferQueryDto,
+    @AuthorizedScope() scope: AuthorizedTownScope,
+  ) {
+    return this.transfers.getTransferLedger(query, scope);
   }
 
   @Get(':id')

@@ -10,6 +10,7 @@ export const queryKeys = {
     all: ['users'] as const,
     list: (query?: unknown) => ['users', 'list', query] as const,
     stats: (townId?: string) => ['users', 'stats', townId] as const,
+    transfers: (query?: unknown) => ['users', 'transfers', query] as const,
     byTown: (townId: string) => ['users', 'byTown', townId] as const,
     detail: (id: string) => ['users', id] as const,
   },

@@ -4,6 +4,7 @@ import type {
   IMemberQueryDto,
   IMemberStats,
   IPaginatedMembersResponse,
+  IPaginatedTransfersResponse,
   IUpdateMemberAccessDto,
   IUpdateMemberDto,
   IUpdateMemberRoleDto,
@@ -17,6 +18,15 @@ import { queryKeys } from '../query/query-keys';
 export interface ITransferTownDto {
   toTownId: string;
   reason?: string;
+}
+
+export interface ITransferLedgerQuery {
+  page: number;
+  limit: number;
+  search?: string;
+  townId?: string;
+  activeTownId?: string;
+  direction?: 'ALL' | 'INBOUND' | 'OUTBOUND';
 }
 
 export interface IInviteUserDto {
@@ -80,6 +90,17 @@ export function useAllMembersQuery(
       };
     },
     enabled: options?.enabled ?? true,
+  });
+}
+
+export function useTransferLedgerQuery(query: ITransferLedgerQuery) {
+  const http = useHttp();
+  return useQuery({
+    queryKey: queryKeys.users.transfers(query),
+    queryFn: () =>
+      http.get<IPaginatedTransfersResponse>('/users/transfers', {
+        params: query,
+      }),
   });
 }
 

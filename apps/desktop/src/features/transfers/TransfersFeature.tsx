@@ -4,6 +4,7 @@ import {
   useDeleteMemberMutation,
   useTownContext,
   useTownsQuery,
+  useTransferLedgerQuery,
   useTranslation,
   useUpdateMemberAccessMutation,
   useUpdateMemberMutation,
@@ -23,7 +24,7 @@ import {
   TableGridViewMode,
   ViewMode,
 } from '../../constants/enums';
-import { matchesSearch, useFilterState } from '../../shared/filtering';
+import { useFilterState } from '../../shared/filtering';
 import {
   DeleteMemberDialog,
   EditMemberModal,
@@ -38,7 +39,6 @@ import {
   TransferStatsOverview,
 } from './components/TransferStatsOverview';
 import { TransferTableView } from './components/TransferTableView';
-import type { IFlattenedTransferRecord } from './utils/transfer-ui.utils';
 
 export interface TransfersFeatureProps {
   initialSearch?: string;
@@ -51,10 +51,12 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
   const { user } = useAuth();
   const { activeTown, canWrite } = useTownContext();
   const { data: towns = [] } = useTownsQuery();
+  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
 
-  // Load all members to aggregate transfer history records
-  const { data: membersResponse, isLoading: isMembersLoading } =
-    useAllMembersQuery();
+  // Load members only when the transfer form needs its source list.
+  const { data: membersResponse } = useAllMembersQuery(undefined, {
+    enabled: isTransferModalOpen,
+  });
 
   const members: IUser[] = useMemo(() => {
     return membersResponse?.items || [];
@@ -92,6 +94,33 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
     if (initialSearch) setSearch(initialSearch);
   }, [initialSearch, setSearch]);
   const limit = viewMode === ViewMode.Grid ? 12 : 10;
+  const activeTownId = activeTown?.id;
+  const { data: transferResponse, isLoading: isTransfersLoading } =
+    useTransferLedgerQuery({
+      page,
+      limit,
+      search: search.trim() || undefined,
+      townId: townFilter === 'ALL' ? undefined : townFilter,
+      activeTownId,
+      direction: directionFilter,
+    });
+
+  const handleSearchChange = (value: string) => {
+    setPage(1);
+    setSearch(value);
+  };
+  const handleTownFilterChange = (value: string) => {
+    setPage(1);
+    setFilter('townFilter', value);
+  };
+  const handleDirectionFilterChange = (value: DirectionFilter) => {
+    setPage(1);
+    setFilter('directionFilter', value);
+  };
+  const handleViewModeChange = (value: TableGridViewMode) => {
+    setPage(1);
+    setViewMode(value);
+  };
 
   const hasActiveFilters = Boolean(
     search.trim() ||
@@ -100,7 +129,6 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
   );
 
   // Modals State
-  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<IUser | null>(null);
   const [accessMember, setAccessMember] = useState<IUser | null>(null);
   const [deletingMember, setDeletingMember] = useState<IUser | null>(null);
@@ -111,114 +139,14 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
   const deleteMemberMutation = useDeleteMemberMutation();
 
   const isCurrentUserAp = user?.role === 'AP';
-  const activeTownId = activeTown?.id;
-
-  // Aggregate all transfer records across members
-  const allTransfers: IFlattenedTransferRecord[] = useMemo(() => {
-    const list: IFlattenedTransferRecord[] = [];
-    for (const m of members) {
-      if (m.transferHistory && m.transferHistory.length > 0) {
-        m.transferHistory.forEach((t, idx) => {
-          list.push({
-            ...t,
-            id: `${m.id}-${t.transferredAt || idx}-${idx}`,
-            memberId: m.id,
-            memberName: m.fullName,
-            memberAvatar: m.avatarUrl,
-            memberPhone: m.phoneNumber,
-            memberRole: m.role,
-            memberIsJr: m.isJr,
-            memberCurrentTownId: m.homeTownId,
-          });
-        });
-      }
-    }
-    // Sort descending by transferredAt
-    return list.sort((a, b) => {
-      const dateA = a.transferredAt ? new Date(a.transferredAt).getTime() : 0;
-      const dateB = b.transferredAt ? new Date(b.transferredAt).getTime() : 0;
-      return dateB - dateA;
-    });
-  }, [members]);
-
-  // Filter transfers by town, direction, and search
-  const filteredTransfers = useMemo(() => {
-    return allTransfers.filter((t) => {
-      // 1. Town filter
-      if (townFilter !== 'ALL') {
-        if (t.fromTownId !== townFilter && t.toTownId !== townFilter) {
-          return false;
-        }
-      }
-
-      // 2. Direction filter relative to activeTown
-      if (activeTownId) {
-        if (directionFilter === 'INBOUND' && t.toTownId !== activeTownId) {
-          return false;
-        }
-        if (directionFilter === 'OUTBOUND' && t.fromTownId !== activeTownId) {
-          return false;
-        }
-      }
-
-      // 3. Search query
-      if (search.trim()) {
-        const matchesName = matchesSearch(t.memberName, search);
-        const matchesAuthor = matchesSearch(t.transferredBy, search);
-        const matchesReason = matchesSearch(t.reason, search);
-        const matchesPhone = matchesSearch(t.memberPhone, search);
-        const fromName = townsMap.get(t.fromTownId)?.name;
-        const toName = townsMap.get(t.toTownId)?.name;
-        if (
-          !matchesName &&
-          !matchesAuthor &&
-          !matchesReason &&
-          !matchesPhone &&
-          !matchesSearch(fromName, search) &&
-          !matchesSearch(toName, search)
-        ) {
-          return false;
-        }
-      }
-
-      return true;
-    });
-  }, [
-    allTransfers,
-    townFilter,
-    directionFilter,
-    activeTownId,
-    search,
-    townsMap,
-  ]);
-
-  // Pagination slice
-  const paginatedTransfers = useMemo(() => {
-    const startIndex = (page - 1) * limit;
-    return filteredTransfers.slice(startIndex, startIndex + limit);
-  }, [filteredTransfers, page, limit]);
-
-  // Aggregate Metrics
-  const metrics: TransferMetrics = useMemo(() => {
-    let inboundCount = 0;
-    let outboundCount = 0;
-    const uniqueMembers = new Set<string>();
-
-    for (const t of allTransfers) {
-      uniqueMembers.add(t.memberId);
-      if (activeTownId) {
-        if (t.toTownId === activeTownId) inboundCount++;
-        if (t.fromTownId === activeTownId) outboundCount++;
-      }
-    }
-
-    return {
-      totalRelocations: allTransfers.length,
-      inbound: inboundCount,
-      outbound: outboundCount,
-      transferredMembersCount: uniqueMembers.size,
-    };
-  }, [allTransfers, activeTownId]);
+  const paginatedTransfers = transferResponse?.items ?? [];
+  const totalTransfers = transferResponse?.total ?? 0;
+  const metrics: TransferMetrics = transferResponse?.metrics ?? {
+    totalRelocations: 0,
+    inbound: 0,
+    outbound: 0,
+    transferredMembersCount: 0,
+  };
 
   // Eligible members for transfer (defaults to active town if specified)
   const eligibleMembersForTransfer = useMemo(() => {
@@ -313,21 +241,21 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
       {/* 2. Top Metric Cards */}
       <TransferStatsOverview
         metrics={metrics}
-        isLoading={isMembersLoading}
+        isLoading={isTransfersLoading}
         hubName={activeTown ? activeTown.name : 'Hub'}
       />
 
       {/* 3. Filter Toolbar */}
       <TransferFilterToolbar
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={handleSearchChange}
         townFilter={townFilter}
-        onTownFilterChange={(val) => setFilter('townFilter', val)}
+        onTownFilterChange={handleTownFilterChange}
         directionFilter={directionFilter}
-        onDirectionFilterChange={(dir) => setFilter('directionFilter', dir)}
+        onDirectionFilterChange={handleDirectionFilterChange}
         townOptions={townSelectOptions}
         viewMode={viewMode}
-        onViewModeChange={setViewMode}
+        onViewModeChange={handleViewModeChange}
         onOpenTransferModal={() => setIsTransferModalOpen(true)}
         canWrite={canWrite}
         hubName={activeTown?.name}
@@ -337,8 +265,8 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
       {viewMode === 'table' ? (
         <TransferTableView
           transfers={paginatedTransfers}
-          isLoading={isMembersLoading}
-          total={filteredTransfers.length}
+          isLoading={isTransfersLoading}
+          total={totalTransfers}
           page={page}
           limit={limit}
           onPageChange={setPage}
@@ -351,8 +279,8 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
       ) : (
         <TransferCardGridView
           transfers={paginatedTransfers}
-          isLoading={isMembersLoading}
-          total={filteredTransfers.length}
+          isLoading={isTransfersLoading}
+          total={totalTransfers}
           page={page}
           limit={limit}
           onPageChange={setPage}

@@ -9,6 +9,33 @@ export interface ITownTransfer {
   reason?: string;
 }
 
+export interface ITransferLedgerItem extends ITownTransfer {
+  id: string;
+  memberId: string;
+  memberName: string;
+  memberAvatar?: string;
+  memberPhone: string;
+  memberRole: string;
+  memberIsJr?: boolean;
+  memberCurrentTownId: string;
+}
+
+export interface ITransferMetrics {
+  totalRelocations: number;
+  inbound: number;
+  outbound: number;
+  transferredMembersCount: number;
+}
+
+export interface IPaginatedTransfersResponse {
+  items: ITransferLedgerItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  metrics: ITransferMetrics;
+}
+
 export interface IUserAccount {
   hasAppAccess: boolean;
   isAccessRevoked: boolean;

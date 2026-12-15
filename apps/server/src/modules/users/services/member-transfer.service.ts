@@ -4,13 +4,15 @@ import {
   type IUser,
   type OperationResult,
   operationResult,
+  PaginationUtil,
   SuccessCode,
   UserRole,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import { type Model, Types } from 'mongoose';
+import { type Model, type PipelineStage, Types } from 'mongoose';
+import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import {
   BadRequestAppException,
   ForbiddenAppException,
@@ -24,7 +26,7 @@ import {
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { UserMemberTransferredEvent } from '../../notifications/events/user.events';
-import type { TransferTownDto } from '../dto';
+import type { TransferQueryDto, TransferTownDto } from '../dto';
 import { UserHelper } from '../helpers/user.helper';
 import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';
@@ -40,6 +42,187 @@ export class MemberTransferService {
     private readonly sessionRevocation: SessionRevocationService,
     private readonly audit: SecurityAuditService,
   ) {}
+
+  async getTransferLedger(query: TransferQueryDto, scope: AuthorizedTownScope) {
+    const { page, limit, skip } = PaginationUtil.normalize(query);
+    const activeTownId = scope.allTowns ? query.activeTownId : scope.townId;
+    const baseMatch: Record<string, unknown> = {
+      isAnonymized: { $ne: true },
+      'transferHistory.0': { $exists: true },
+    };
+    const scopeTownIds = scope.allTowns
+      ? undefined
+      : (scope.townIds ?? (scope.townId ? [scope.townId] : [])).map(String);
+    const baseConditions: Record<string, unknown>[] = [];
+
+    if (scopeTownIds) {
+      baseConditions.push({
+        $or: [
+          { 'transferHistory.fromTownId': { $in: scopeTownIds } },
+          { 'transferHistory.toTownId': { $in: scopeTownIds } },
+        ],
+      });
+    }
+
+    if (query.townId) {
+      baseConditions.push({
+        $or: [
+          { 'transferHistory.fromTownId': query.townId },
+          { 'transferHistory.toTownId': query.townId },
+        ],
+      });
+    }
+
+    const activeConditions: Record<string, unknown>[] = [];
+    if (query.direction === 'INBOUND' && activeTownId) {
+      activeConditions.push({ 'transferHistory.toTownId': activeTownId });
+    }
+    if (query.direction === 'OUTBOUND' && activeTownId) {
+      activeConditions.push({ 'transferHistory.fromTownId': activeTownId });
+    }
+
+    const itemConditions: Record<string, unknown>[] = [...activeConditions];
+    if (query.search?.trim()) {
+      const search = new RegExp(
+        query.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+        'i',
+      );
+      const matchingTownIds = (
+        await this.townModel
+          .find({ $or: [{ name: search }, { code: search }] })
+          .distinct('_id')
+          .exec()
+      ).map((id) => id.toString());
+      itemConditions.push({
+        $or: [
+          { fullName: search },
+          { phoneNumber: search },
+          { 'transferHistory.transferredBy': search },
+          { 'transferHistory.reason': search },
+          { 'transferHistory.fromTownId': { $in: matchingTownIds } },
+          { 'transferHistory.toTownId': { $in: matchingTownIds } },
+        ],
+      });
+    }
+
+    const itemPipeline: PipelineStage[] = [];
+    if (itemConditions.length)
+      itemPipeline.push({ $match: { $and: itemConditions } });
+    itemPipeline.push(
+      { $sort: { 'transferHistory.transferredAt': -1, _id: 1 } },
+      { $skip: skip },
+      { $limit: limit },
+      {
+        $project: {
+          _id: 1,
+          fullName: 1,
+          phoneNumber: 1,
+          avatarUrl: 1,
+          role: 1,
+          isJr: 1,
+          homeTownId: 1,
+          transfer: '$transferHistory',
+          transferIndex: 1,
+        },
+      },
+    );
+
+    const metricsPipeline: PipelineStage[] = [
+      {
+        $group: {
+          _id: null,
+          totalRelocations: { $sum: 1 },
+          inbound: activeTownId
+            ? {
+                $sum: {
+                  $cond: [
+                    { $eq: ['$transferHistory.toTownId', activeTownId] },
+                    1,
+                    0,
+                  ],
+                },
+              }
+            : { $sum: 0 },
+          outbound: activeTownId
+            ? {
+                $sum: {
+                  $cond: [
+                    { $eq: ['$transferHistory.fromTownId', activeTownId] },
+                    1,
+                    0,
+                  ],
+                },
+              }
+            : { $sum: 0 },
+          memberIds: { $addToSet: '$_id' },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          totalRelocations: 1,
+          inbound: 1,
+          outbound: 1,
+          transferredMembersCount: { $size: '$memberIds' },
+        },
+      },
+    ];
+
+    const [result] = await this.userModel
+      .aggregate([
+        { $match: baseMatch },
+        {
+          $unwind: {
+            path: '$transferHistory',
+            includeArrayIndex: 'transferIndex',
+          },
+        },
+        ...(baseConditions.length
+          ? [{ $match: { $and: baseConditions } }]
+          : []),
+        {
+          $facet: {
+            items: itemPipeline,
+            count: [
+              ...(itemConditions.length
+                ? [{ $match: { $and: itemConditions } }]
+                : []),
+              { $count: 'total' },
+            ],
+            metrics: metricsPipeline,
+          },
+        },
+      ])
+      .exec();
+
+    const items = (result?.items ?? []).map((item: any) => ({
+      ...item.transfer,
+      id: `${item._id}_${item.transfer.transferredAt}_${item.transferIndex}`,
+      memberId: item._id.toString(),
+      memberName: item.fullName,
+      memberAvatar: item.avatarUrl,
+      memberPhone: item.phoneNumber ?? '',
+      memberRole: item.role,
+      memberIsJr: item.isJr,
+      memberCurrentTownId: item.homeTownId?.toString() ?? '',
+    }));
+    const total = result?.count?.[0]?.total ?? 0;
+    const metrics = result?.metrics?.[0] ?? {
+      totalRelocations: 0,
+      inbound: 0,
+      outbound: 0,
+      transferredMembersCount: 0,
+    };
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+      metrics,
+    };
+  }
 
   async transferMember(
     userId: string,
