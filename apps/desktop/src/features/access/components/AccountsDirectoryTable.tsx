@@ -1,5 +1,5 @@
 import { useTranslation } from '@jrs/client-core';
-import type { ITown, IUser } from '@jrs/shared';
+import type { IAuthUser, ITown, IUser } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
   ChatCircleText,
@@ -27,6 +27,7 @@ import {
   formatCameroonPhone,
   getCleanDigitsForWhatsApp,
 } from '../../../shared/formatting';
+import { canManageMemberRole } from '../../members/utils/member-permissions.utils';
 import { getRoleDisplayInfo } from '../../members/utils/member-ui.utils';
 
 interface AccountsDirectoryTableProps {
@@ -41,6 +42,7 @@ interface AccountsDirectoryTableProps {
   onOpenChangePc?: (member: IUser) => void;
   onViewMemberDetail: (memberId: string) => void;
   availableTowns: ITown[];
+  actor: IAuthUser | null | undefined;
   isCurrentUserAp: boolean;
   canManageAccounts: boolean;
   hasActiveFilters?: boolean;
@@ -59,6 +61,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
   onOpenChangePc,
   onViewMemberDetail,
   availableTowns,
+  actor,
   isCurrentUserAp,
   canManageAccounts,
   hasActiveFilters = false,
@@ -340,72 +343,78 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                 : 'top-full mt-1 origin-top-right'
                             } w-48 bg-white rounded-xl border border-surface-container-highest shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
                           >
-                            {canManageAccounts && (
-                              <>
-                                <Button
-                                  variant="custom"
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenMenuId(null);
-                                    onOpenManageAccess(m);
-                                  }}
-                                  className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                                >
-                                  <Key size={14} className="text-outline" />
-                                  <span>
-                                    {isTempPassword
-                                      ? t(
-                                          'access:table.resend',
-                                          'Resend Credentials',
-                                        )
-                                      : t(
-                                          'access:table.manageAccess',
-                                          'Manage Credentials',
-                                        )}
-                                  </span>
-                                </Button>
+                            {canManageAccounts &&
+                              canManageMemberRole(actor, m) && (
+                                <>
+                                  <Button
+                                    variant="custom"
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      onOpenManageAccess(m);
+                                    }}
+                                    className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
+                                  >
+                                    <Key size={14} className="text-outline" />
+                                    <span>
+                                      {isTempPassword
+                                        ? t(
+                                            'access:table.resend',
+                                            'Resend Credentials',
+                                          )
+                                        : t(
+                                            'access:table.manageAccess',
+                                            'Manage Credentials',
+                                          )}
+                                    </span>
+                                  </Button>
 
-                                <Button
-                                  variant="custom"
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenMenuId(null);
-                                    onOpenScopeModal(m);
-                                  }}
-                                  className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                                >
-                                  <Globe size={14} className="text-outline" />
-                                  <span>
-                                    {t(
-                                      'access:table.manageScopes',
-                                      'Cross-Hub Scopes',
-                                    )}
-                                  </span>
-                                </Button>
-
-                                {isCurrentUserAp &&
-                                  onOpenChangePc &&
-                                  m.role === 'PC' && (
+                                  {isCurrentUserAp && (
                                     <Button
                                       variant="custom"
                                       type="button"
                                       onClick={() => {
                                         setOpenMenuId(null);
-                                        onOpenChangePc(m);
+                                        onOpenScopeModal(m);
                                       }}
-                                      className="w-full px-3 py-2 text-left text-xs text-primary-container hover:bg-on-primary-container flex items-center gap-2 font-medium cursor-pointer"
+                                      className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                                     >
-                                      <Crown size={14} weight="bold" />
+                                      <Globe
+                                        size={14}
+                                        className="text-outline"
+                                      />
                                       <span>
                                         {t(
-                                          'access:changeTownPc',
-                                          'Change Town PC',
+                                          'access:table.manageScopes',
+                                          'Cross-Hub Scopes',
                                         )}
                                       </span>
                                     </Button>
                                   )}
-                              </>
-                            )}
+
+                                  {isCurrentUserAp &&
+                                    onOpenChangePc &&
+                                    m.role === 'PC' && (
+                                      <Button
+                                        variant="custom"
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenMenuId(null);
+                                          onOpenChangePc(m);
+                                        }}
+                                        className="w-full px-3 py-2 text-left text-xs text-primary-container hover:bg-on-primary-container flex items-center gap-2 font-medium cursor-pointer"
+                                      >
+                                        <Crown size={14} weight="bold" />
+                                        <span>
+                                          {t(
+                                            'access:changeTownPc',
+                                            'Change Town PC',
+                                          )}
+                                        </span>
+                                      </Button>
+                                    )}
+                                </>
+                              )}
 
                             <Button
                               variant="custom"

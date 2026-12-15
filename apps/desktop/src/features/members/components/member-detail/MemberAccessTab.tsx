@@ -14,7 +14,8 @@ import { getRoleDisplayInfo } from '../../utils/member-ui.utils';
 interface MemberAccessTabProps {
   member: IUser;
   towns: ITown[];
-  canManageMember: boolean;
+  canManageMemberAccess: boolean;
+  canManageTownPc: boolean;
   onManageAccess: (member: IUser) => void;
   onChangePc: () => void;
 }
@@ -22,7 +23,8 @@ interface MemberAccessTabProps {
 export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
   member,
   towns,
-  canManageMember,
+  canManageMemberAccess,
+  canManageTownPc,
   onManageAccess,
   onChangePc,
 }) => {
@@ -139,7 +141,7 @@ export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
               </div>
             </div>
 
-            {canManageMember && (
+            {canManageMemberAccess && (
               <div className="flex items-center gap-3 pt-3 border-t border-surface-container">
                 <Button
                   variant="custom"
@@ -174,7 +176,7 @@ export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
                     </p>
                   </div>
                 </div>
-                {canManageMember && (
+                {canManageTownPc && (
                   <Button
                     variant="custom"
                     type="button"

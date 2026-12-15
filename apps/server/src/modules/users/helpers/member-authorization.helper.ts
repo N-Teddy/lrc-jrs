@@ -12,10 +12,15 @@ export function assertCanManageMember(
   actor: IAuthUser,
   target: Pick<UserDocument, '_id' | 'role'>,
 ): void {
-  if (
-    actor.id !== target._id.toString() &&
-    ROLE_LEVEL[actor.role] <= ROLE_LEVEL[target.role]
-  ) {
+  if (actor.id === target._id.toString() || actor.role === UserRole.AP) return;
+
+  // PCs may update regular profile details for anyone in their town, including
+  // another PC. AP role records remain protected from PC edits.
+  if (actor.role === UserRole.PC && target.role !== UserRole.AP) {
+    return;
+  }
+
+  if (ROLE_LEVEL[actor.role] <= ROLE_LEVEL[target.role]) {
     throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
   }
 }

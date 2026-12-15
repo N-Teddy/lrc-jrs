@@ -238,6 +238,7 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
         }}
         onViewMemberDetail={(id) => setSelectedMemberDetailId(id)}
         availableTowns={availableTowns}
+        actor={user}
         isCurrentUserAp={isCurrentUserAp}
         canManageAccounts={canWrite}
         hasActiveFilters={hasActiveFilters}

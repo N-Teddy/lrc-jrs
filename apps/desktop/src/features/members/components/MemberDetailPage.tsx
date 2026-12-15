@@ -13,6 +13,7 @@ import { MemberDetailSkeleton } from '../../../components';
 import { Button } from '../../../components/Button';
 import { MemberDetailTab } from '../../../constants/enums';
 import { ChangeTownPcModal } from '../../access/components/ChangeTownPcModal';
+import { canManageMemberRole } from '../utils/member-permissions.utils';
 import { MemberAttendanceHistoryTab } from './MemberAttendanceHistoryTab';
 import { MemberAccessTab } from './member-detail/MemberAccessTab';
 import { MemberDetailTabsBar } from './member-detail/MemberDetailTabsBar';
@@ -79,7 +80,13 @@ export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
   const isMemberInUserTown = Boolean(
     memberTownId && userTownId && String(memberTownId) === String(userTownId),
   );
-  const canManageMember = isAp || (isMemberInUserTown && canWrite);
+  const canManageMember =
+    isAp ||
+    (isMemberInUserTown &&
+      canWrite &&
+      (user?.role !== UserRole.PC || member?.role !== UserRole.AP));
+  const canManageMemberAccess =
+    canManageMember && canManageMemberRole(user, member);
 
   if (isLoading) {
     return <MemberDetailSkeleton />;
@@ -158,7 +165,7 @@ export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
           member={member}
           hasAppAccess={hasAppAccess}
           isRevoked={member.account?.isAccessRevoked ?? false}
-          canManageMember={canManageMember}
+          canManageMember={canManageMemberAccess}
           onManageAccess={onManageAccess}
         />
       )}
@@ -184,7 +191,8 @@ export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
         <MemberAccessTab
           member={member}
           towns={towns}
-          canManageMember={canManageMember}
+          canManageMemberAccess={canManageMemberAccess}
+          canManageTownPc={isAp}
           onManageAccess={onManageAccess}
           onChangePc={() => setIsChangePcOpen(true)}
         />
