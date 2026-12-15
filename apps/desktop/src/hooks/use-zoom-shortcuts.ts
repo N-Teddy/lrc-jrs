@@ -151,6 +151,10 @@ export function useZoomShortcuts() {
   // Register global shortcut listeners with capture: true so child elements cannot block it
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // AltGr can produce Ctrl+Alt+digit on international layouts; leave those
+      // key combinations available for text input.
+      if (e.altKey || e.getModifierState('AltGraph')) return;
+
       // Must be paired with Ctrl (Windows/Linux) or Cmd (macOS)
       if (!e.ctrlKey && !e.metaKey) return;
 
