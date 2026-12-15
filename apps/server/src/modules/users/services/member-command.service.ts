@@ -306,6 +306,10 @@ export class MemberCommandService {
       user.integrationDate = dto.integrationDate;
     }
 
+    if (dto.preferredLanguage !== undefined) {
+      user.preferredLanguage = dto.preferredLanguage;
+    }
+
     // Handle avatar image update or regeneration if gender changed
     if (file) {
       user.avatarUrl = await this.mediaService.uploadAvatar(file);
