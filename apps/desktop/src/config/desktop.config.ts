@@ -6,16 +6,6 @@
  * `undefined` — never to silent fallback values.
  */
 
-function requireEnv(key: string): string {
-  const value = import.meta.env[key];
-  if (typeof value !== 'string' || value.trim() === '') {
-    throw new Error(
-      `[desktop-config] Missing required environment variable: ${key}`,
-    );
-  }
-  return value.trim();
-}
-
 function optionalEnv(key: string): string | undefined {
   const value = import.meta.env[key];
   if (typeof value !== 'string' || value.trim() === '') return undefined;
@@ -24,7 +14,7 @@ function optionalEnv(key: string): string | undefined {
 
 export const desktopConfig = {
   /** Base URL of the JRS API (e.g. http://localhost:3000/api). */
-  apiUrl: requireEnv('VITE_API_URL'),
+  apiUrl: optionalEnv('VITE_API_URL'),
 
   /** Public web intake app URL used to build member registration links. */
   intakeUrl: optionalEnv('VITE_INTAKE_URL'),
