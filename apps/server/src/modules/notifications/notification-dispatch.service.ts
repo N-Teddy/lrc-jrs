@@ -15,6 +15,7 @@ import type {
   DeliveryTemplate,
 } from './channels/channel.interface';
 import { NotificationAudienceResolver } from './notification-audience.service';
+import { PushDeviceService } from './push-device.service';
 
 export interface DirectNotificationRecipient {
   recipientId?: string;
@@ -66,14 +67,22 @@ export class NotificationDispatchService {
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     private readonly registry: ChannelRegistryService,
     private readonly audience: NotificationAudienceResolver,
+    private readonly pushDevices: PushDeviceService,
   ) {}
 
   async send(options: DispatchOptions): Promise<void> {
     try {
       const recipients = await this.resolveRecipients(options);
+      const pushTokens = options.channels.includes('push')
+        ? await this.pushDevices.tokensByUser(recipients.map(({ _id }) => _id))
+        : undefined;
       await Promise.allSettled([
         ...recipients.map((recipient) =>
-          this.deliverToRecipient(recipient, options),
+          this.deliverToRecipient(
+            recipient,
+            options,
+            pushTokens?.get(recipient._id.toString()),
+          ),
         ),
         ...(options.directRecipients ?? []).map((recipient) =>
           this.deliverToDirectRecipient(recipient, options),
@@ -112,6 +121,7 @@ export class NotificationDispatchService {
   private async deliverToRecipient(
     recipient: UserDocument,
     options: DispatchOptions,
+    pushTokens: string[] = [],
   ): Promise<void> {
     await this.registry.deliverTo(
       options.channels,
@@ -119,7 +129,7 @@ export class NotificationDispatchService {
         recipientId: recipient.id ?? recipient._id.toString(),
         recipientPhone: recipient.phoneNumber,
         recipientEmail: recipient.email ?? undefined,
-        recipientPushTokens: recipient.pushTokens?.map((pt) => pt.token) ?? [],
+        recipientPushTokens: pushTokens,
         recipientLocale: (recipient.preferredLanguage as 'fr' | 'en') ?? 'fr',
       }),
     );

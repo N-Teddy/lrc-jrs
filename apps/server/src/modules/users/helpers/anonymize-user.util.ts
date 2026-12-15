@@ -24,7 +24,6 @@ export function anonymizeUserRecord(
   user.intakeStatus = IntakeStatus.REJECTED;
   user.intakeNote = undefined;
   user.intakeRejectedAt = undefined;
-  user.pushTokens = [];
   user.account.hasAppAccess = false;
   user.account.status = AccountStatus.REVOKED;
   user.account.allowedReadTownIds = [];

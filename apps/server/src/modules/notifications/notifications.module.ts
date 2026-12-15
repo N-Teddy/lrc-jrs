@@ -7,6 +7,10 @@ import {
   Notification,
   NotificationSchema,
 } from '../../database/schemas/notification.schema';
+import {
+  PushDevice,
+  PushDeviceSchema,
+} from '../../database/schemas/push-device.schema';
 import { Town, TownSchema } from '../../database/schemas/town.schema';
 import { User, UserSchema } from '../../database/schemas/user.schema';
 
@@ -33,7 +37,7 @@ import { UserNotificationListener } from './listeners/user.listener';
 import { NotificationAudienceResolver } from './notification-audience.service';
 import { NotificationDispatchService } from './notification-dispatch.service';
 import { NotificationsService } from './notifications.service';
-import { PushNotificationService } from './push-notification.service';
+import { PushDeviceService } from './push-device.service';
 import { WhatsAppContactVerifierService } from './whatsapp-contact-verifier.service';
 
 @Global()
@@ -42,6 +46,7 @@ import { WhatsAppContactVerifierService } from './whatsapp-contact-verifier.serv
     EventEmitterModule.forRoot({ wildcard: false, maxListeners: 30 }),
     MongooseModule.forFeature([
       { name: Notification.name, schema: NotificationSchema },
+      { name: PushDevice.name, schema: PushDeviceSchema },
       { name: User.name, schema: UserSchema },
       { name: Town.name, schema: TownSchema },
     ]),
@@ -62,7 +67,7 @@ import { WhatsAppContactVerifierService } from './whatsapp-contact-verifier.serv
     InAppGateway,
     InAppChannel,
     ExpoPushChannel,
-    PushNotificationService,
+    PushDeviceService,
     { provide: WHATSAPP_CHANNEL, useClass: JifiHubWhatsAppChannel },
     { provide: EMAIL_CHANNEL, useClass: NodemailerEmailChannel },
 
@@ -84,6 +89,7 @@ import { WhatsAppContactVerifierService } from './whatsapp-contact-verifier.serv
     NotificationDispatchService,
     WhatsAppContactVerifierService,
     NotificationsService,
+    PushDeviceService,
     InAppGateway,
     WHATSAPP_CHANNEL,
     EMAIL_CHANNEL,

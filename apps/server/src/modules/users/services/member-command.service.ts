@@ -47,8 +47,8 @@ import type {
 } from '../../notifications/events/user.events';
 import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';
 import type { CreateMemberDto, UpdateMemberDto } from '../dto';
-import { anonymizeUserRecord } from '../helpers/anonymize-user.util';
 import { UserHelper } from '../helpers/user.helper';
+import { MemberErasureService } from './member-erasure.service';
 import { MemberLookup } from './member-lookup.service';
 import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';
@@ -64,6 +64,7 @@ export class MemberCommandService {
     private readonly whatsAppContacts: WhatsAppContactVerifierService,
     private readonly verify: VerificationService,
     private readonly members: MemberLookup,
+    private readonly erasure: MemberErasureService,
     private readonly userHelper: UserHelper,
     private readonly sessionRevocation: SessionRevocationService,
     private readonly temporaryCredentials: TemporaryCredentialService,
@@ -345,10 +346,8 @@ export class MemberCommandService {
     const townIdStr = townId?.toString();
 
     const deletedName = user.fullName;
-    anonymizeUserRecord(user, 'Deleted member');
-    await this.unitOfWork.run(async () => {
-      await user.save();
-      await this.audit.append({
+    await this.erasure.erase(user, 'Deleted member', () =>
+      this.audit.append({
         actor: currentUser,
         targetId: user._id.toString(),
         action: 'MEMBER_ANONYMIZED',
@@ -361,10 +360,8 @@ export class MemberCommandService {
           isAnonymized: user.isAnonymized,
         },
         ipAddress,
-      });
-      await this.sessionRevocation.revokeStored(user._id.toString());
-    });
-    this.sessionRevocation.closeLive(user._id.toString());
+      }),
+    );
 
     this.eventEmitter.emit(AppEvent.USER_MEMBER_DELETED, {
       memberId: id,

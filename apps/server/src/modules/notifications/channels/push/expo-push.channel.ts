@@ -1,14 +1,13 @@
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
 import axios from 'axios';
-import { type Model } from 'mongoose';
 import { AppConfigService } from '../../../../core/config/config.service';
-import { User, type UserDocument } from '../../../../database/schemas';
 import { ChannelRegistryService } from '../../channel-registry.service';
+import { PushDeviceService } from '../../push-device.service';
 import type {
   ChannelPayload,
   INotificationChannel,
 } from '../channel.interface';
+import { isExpoPushToken } from './expo-push-token.util';
 
 interface ExpoPushMessage {
   to: string;
@@ -34,52 +33,27 @@ interface ExpoPushTicket {
   };
 }
 
-/** Callback invoked after batch delivery to allow callers to prune invalid tokens. */
-export type InvalidTokenHandler = (
-  invalidTokens: string[],
-) => Promise<void> | void;
-
 @Injectable()
 export class ExpoPushChannel implements INotificationChannel, OnModuleInit {
   readonly type = 'push' as const;
 
   private readonly logger = new Logger(ExpoPushChannel.name);
   private readonly expoApiUrl: string;
-  private invalidTokenHandler?: InvalidTokenHandler;
 
   constructor(
     private readonly registry: ChannelRegistryService,
     configService: AppConfigService,
-    @InjectModel(User.name) private readonly users: Model<UserDocument>,
+    private readonly pushDevices: PushDeviceService,
   ) {
     this.expoApiUrl = configService.push.expoApiUrl;
   }
 
   onModuleInit(): void {
     this.registry.register(this);
-    this.setInvalidTokenHandler(async (tokens) => {
-      await this.users
-        .updateMany(
-          { 'pushTokens.token': { $in: tokens } },
-          { $pull: { pushTokens: { token: { $in: tokens } } } },
-        )
-        .exec();
-    });
-  }
-
-  /**
-   * Register a handler that is called after batch delivery with any tokens
-   * that Expo reports as DeviceNotRegistered. The handler should prune them
-   * from the user document.
-   */
-  setInvalidTokenHandler(handler: InvalidTokenHandler): void {
-    this.invalidTokenHandler = handler;
   }
 
   async deliver(payload: ChannelPayload): Promise<boolean> {
-    const tokens = (payload.recipientPushTokens ?? []).filter((t) =>
-      this.isValidToken(t),
-    );
+    const tokens = (payload.recipientPushTokens ?? []).filter(isExpoPushToken);
     if (tokens.length === 0) return true; // nothing to do — not a failure
 
     const messages: ExpoPushMessage[] = tokens.map((token) => ({
@@ -97,18 +71,6 @@ export class ExpoPushChannel implements INotificationChannel, OnModuleInit {
 
     await this.sendBatch(messages);
     return true;
-  }
-
-  isValidToken(token: string): boolean {
-    return (
-      typeof token === 'string' &&
-      (((token.startsWith('ExponentPushToken[') ||
-        token.startsWith('ExpoPushToken[')) &&
-        token.endsWith(']')) ||
-        /^[a-z\d]{8}-[a-z\d]{4}-[a-z\d]{4}-[a-z\d]{4}-[a-z\d]{12}$/i.test(
-          token,
-        ))
-    );
   }
 
   private async sendBatch(messages: ExpoPushMessage[]): Promise<void> {
@@ -152,8 +114,8 @@ export class ExpoPushChannel implements INotificationChannel, OnModuleInit {
         }
       });
 
-      if (invalidTokens.length > 0 && this.invalidTokenHandler) {
-        await this.invalidTokenHandler(invalidTokens);
+      if (invalidTokens.length > 0) {
+        await this.pushDevices.prune(invalidTokens);
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);

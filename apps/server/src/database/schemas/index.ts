@@ -4,6 +4,7 @@ export * from './activity-reservation-link.schema';
 export * from './attendance.schema';
 export * from './password-reset.schema';
 export * from './public-rate-limit.schema';
+export * from './push-device.schema';
 export * from './refresh-token.schema';
 export * from './registration-link.schema';
 export * from './reservation-settings.schema';

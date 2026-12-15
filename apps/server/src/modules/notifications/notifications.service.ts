@@ -5,7 +5,6 @@ import {
   type OperationResult,
   operationResult,
   PaginationUtil,
-  type RegisterPushTokenDto,
   SuccessCode,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
@@ -15,24 +14,19 @@ import {
   BadRequestAppException,
   NotFoundAppException,
 } from '../../core/exceptions/app.exception';
-import { User, type UserDocument } from '../../database/schemas';
 import {
   Notification,
   type NotificationDocument,
 } from '../../database/schemas/notification.schema';
 import { InAppGateway } from './channels/in-app/in-app.gateway';
 import { mapNotificationDoc } from './notification.mapper';
-import { PushNotificationService } from './push-notification.service';
 
 @Injectable()
 export class NotificationsService {
   constructor(
     @InjectModel(Notification.name)
     private readonly notificationModel: Model<NotificationDocument>,
-    @InjectModel(User.name)
-    private readonly userModel: Model<UserDocument>,
     private readonly notificationsGateway: InAppGateway,
-    private readonly pushNotificationService: PushNotificationService,
   ) {}
 
   /**
@@ -138,66 +132,6 @@ export class NotificationsService {
       { modifiedCount: res.modifiedCount },
       SuccessCode.NOTIFICATIONS_ALL_MARKED_READ,
     );
-  }
-
-  /**
-   * Register push notification token for device
-   */
-  async registerPushToken(
-    userId: string,
-    dto: RegisterPushTokenDto,
-  ): Promise<OperationResult<{ success: boolean }>> {
-    if (
-      !dto.token ||
-      !this.pushNotificationService.isExpoPushToken(dto.token)
-    ) {
-      throw new BadRequestAppException(ErrorCode.PUSH_TOKEN_INVALID, {
-        token: dto.token,
-      });
-    }
-
-    // Pull any existing identical token across any user to avoid duplicates
-    await this.userModel
-      .updateMany(
-        { 'pushTokens.token': dto.token },
-        { $pull: { pushTokens: { token: dto.token } } },
-      )
-      .exec();
-
-    // Push token to current user
-    await this.userModel
-      .findByIdAndUpdate(new Types.ObjectId(userId), {
-        $push: {
-          pushTokens: {
-            token: dto.token,
-            platform: dto.platform,
-            deviceName: dto.deviceName,
-            updatedAt: new Date(),
-          },
-        },
-      })
-      .exec();
-
-    return operationResult(
-      { success: true },
-      SuccessCode.PUSH_TOKEN_REGISTERED,
-    );
-  }
-
-  /**
-   * Remove push notification token (e.g. on logout)
-   */
-  async removePushToken(
-    userId: string,
-    token: string,
-  ): Promise<OperationResult<{ success: boolean }>> {
-    await this.userModel
-      .findByIdAndUpdate(new Types.ObjectId(userId), {
-        $pull: { pushTokens: { token } },
-      })
-      .exec();
-
-    return operationResult({ success: true }, SuccessCode.PUSH_TOKEN_REMOVED);
   }
 
   /**

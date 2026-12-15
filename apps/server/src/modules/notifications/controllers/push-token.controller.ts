@@ -2,13 +2,13 @@ import type { IAuthUser, RegisterPushTokenDto } from '@jrs/shared';
 import { Body, Controller, Delete, Param, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
-import { NotificationsService } from '../notifications.service';
+import { PushDeviceService } from '../push-device.service';
 
 @ApiTags('Push Notifications')
 @ApiBearerAuth()
 @Controller('notifications')
 export class PushTokenController {
-  constructor(private readonly pushTokenService: NotificationsService) {}
+  constructor(private readonly pushDevices: PushDeviceService) {}
 
   @Post('push-token')
   @ApiOperation({ summary: 'Register device push token' })
@@ -16,7 +16,7 @@ export class PushTokenController {
     @CurrentUser() user: IAuthUser,
     @Body() dto: RegisterPushTokenDto,
   ) {
-    return this.pushTokenService.registerPushToken(user.id, dto);
+    return this.pushDevices.register(user.id, dto);
   }
 
   @Delete('push-token/:token')
@@ -25,6 +25,6 @@ export class PushTokenController {
     @CurrentUser() user: IAuthUser,
     @Param('token') token: string,
   ) {
-    return this.pushTokenService.removePushToken(user.id, token);
+    return this.pushDevices.remove(user.id, token);
   }
 }
