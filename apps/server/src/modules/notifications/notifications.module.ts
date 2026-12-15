@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { EventEmitterModule } from '@nestjs/event-emitter';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, type JwtSignOptions } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AppConfigService } from '../../core/config/config.service';
 import {
@@ -50,7 +50,7 @@ import { WhatsAppContactVerifierService } from './whatsapp-contact-verifier.serv
       useFactory: (cfg: AppConfigService) => ({
         secret: cfg.jwt.secret,
         signOptions: {
-          expiresIn: cfg.jwt.expiresIn as never,
+          expiresIn: cfg.jwt.expiresIn as JwtSignOptions['expiresIn'],
         },
       }),
     }),

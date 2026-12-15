@@ -23,6 +23,7 @@ import {
 } from '../../../core/exceptions/app.exception';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import { refId } from '../../../core/utils/ref-id.util';
+import { toTownSummary } from '../../../core/utils/town-summary.util';
 import {
   ActivityReservation,
   type ActivityReservationDocument,
@@ -232,7 +233,7 @@ export class ReservationService {
       id: String(member._id),
       fullName: member.fullName,
       avatarUrl: member.avatarUrl,
-      townName: (member.homeTownId as unknown as { name?: string })?.name,
+      townName: toTownSummary(member.homeTownId)?.name,
     }));
   }
 
@@ -252,17 +253,12 @@ export class ReservationService {
       activityType: activity.activityType,
       startDate: activity.startDate.toISOString(),
       endDate: activity.endDate.toISOString(),
-      townName: (activity.townId as unknown as { name?: string })?.name ?? '',
+      townName: toTownSummary(activity.townId)?.name ?? '',
       expiresAt: activity.endDate.toISOString(),
       isExpired: expired,
       isActive: link.isActive,
       reservations: [],
     };
-  }
-
-  async searchMembers(token: string) {
-    await this.requireUsableLink(token);
-    return [];
   }
 
   async reserve(token: string, input: { fullName?: string }) {
@@ -358,6 +354,7 @@ export class ReservationService {
     activityId: string,
   ): Promise<Array<IReservation & { member?: IAttendanceMemberSummary }>> {
     if (!Types.ObjectId.isValid(activityId)) return [];
+    // Mongoose cannot type a populated path inside an array of subdocuments.
     const doc = (await this.reservationModel
       .findOne({ activityId: new Types.ObjectId(activityId) })
       .populate({

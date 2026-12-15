@@ -38,19 +38,19 @@ export class UserHelper {
           ? doc.account.invitedAt.toISOString()
           : undefined,
       },
-      transferHistory: (doc.transferHistory || []).map((t: any) => ({
+      transferHistory: (doc.transferHistory || []).map((t) => ({
         fromTownId: t.fromTownId,
         toTownId: t.toTownId,
         transferredAt: t.transferredAt,
         transferredBy: t.transferredBy,
         reason: t.reason,
       })),
-      intakeStatus: (doc as any).intakeStatus,
-      registrationLinkId: (doc as any).registrationLinkId?.toString(),
-      intakeNote: (doc as any).intakeNote,
+      intakeStatus: doc.intakeStatus,
+      registrationLinkId: doc.registrationLinkId?.toString(),
+      intakeNote: doc.intakeNote,
       preferredLanguage: doc.preferredLanguage || 'fr',
-      createdAt: (doc as any).createdAt?.toISOString(),
-      updatedAt: (doc as any).updatedAt?.toISOString(),
+      createdAt: doc.createdAt?.toISOString(),
+      updatedAt: doc.updatedAt?.toISOString(),
     };
   }
 

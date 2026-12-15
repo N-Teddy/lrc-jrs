@@ -265,10 +265,9 @@ export class ActivityCommandService {
     }
 
     if (
-      diff.hasChanges &&
-      (diff.categories.has('date') ||
-        diff.categories.has('location') ||
-        diff.categories.has('participants'))
+      diff.categories.has('date') ||
+      diff.categories.has('location') ||
+      diff.categories.has('participants')
     ) {
       await this.assertNoOverlappingActivity(
         activity.startDate,
@@ -290,26 +289,23 @@ export class ActivityCommandService {
       );
     }
 
-    // Push to change history if any audited field changed
-    if (diff.hasChanges) {
-      const changeType = classifyActivityChangeType(
-        diff.categories,
-        previousStatus,
-        nextStatus,
-      );
+    const changeType = classifyActivityChangeType(
+      diff.categories,
+      previousStatus,
+      nextStatus,
+    );
 
-      activity.changeHistory.push({
-        changeType,
-        changedBy: new Types.ObjectId(currentUser.id),
-        changedByName: currentUser.fullName,
-        changedAt: new Date(),
-        previousValues: diff.previousValues,
-        newValues: diff.newValues,
-        reason:
-          dto.changeReason ||
-          `Updated ${changeType.toLowerCase().replace(/_/g, ' ')}`,
-      });
-    }
+    activity.changeHistory.push({
+      changeType,
+      changedBy: new Types.ObjectId(currentUser.id),
+      changedByName: currentUser.fullName,
+      changedAt: new Date(),
+      previousValues: diff.previousValues,
+      newValues: diff.newValues,
+      reason:
+        dto.changeReason ||
+        `Updated ${changeType.toLowerCase().replace(/_/g, ' ')}`,
+    });
 
     await activity.save();
 

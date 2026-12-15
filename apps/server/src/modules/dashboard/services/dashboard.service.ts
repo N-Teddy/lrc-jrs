@@ -18,6 +18,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import { scopeTownIds } from '../../../core/access/town-access.policy';
+import { toTownSummary } from '../../../core/utils/town-summary.util';
 import {
   Activity,
   type ActivityDocument,
@@ -35,6 +36,9 @@ import { emptyActivityTypeCounts } from '../../activities/helpers/activity-type.
 import { countPresentByType } from '../../activities/helpers/attendance-count.util';
 import { BirthdayReminderService } from '../../users/services/birthday-reminder.service';
 import { DashboardTransferService } from './dashboard-transfer.service';
+
+/** How many recent activities the attendance trend shows. */
+const TREND_LENGTH = 5;
 
 export interface DashboardQueryParams {
   period?: 'month' | 'quarter' | 'year';
@@ -246,7 +250,7 @@ export class DashboardService {
       totalGuestCount += guestsPresent;
       totalAttendeesCount += totalPresent;
 
-      if (index < 8) {
+      if (index < TREND_LENGTH) {
         trendPoints.push({
           activityId: act._id.toString(),
           title: act.title,
@@ -278,8 +282,6 @@ export class DashboardService {
 
     // Reverse trend points so they read chronologically (left to right)
     trendPoints.reverse();
-    // Keep at most 5 recent activities in the trend chart
-    const slicedTrend = trendPoints.slice(-5);
 
     // Compute Average Attendance Rate % across completed activities
     const completedCountInHistory = completedActivitiesHistory.length;
@@ -344,8 +346,7 @@ export class DashboardService {
         start.getUTCDate() === now.getUTCDate();
 
       const hostTownName =
-        (nearest.hostTownId as unknown as { name?: string })?.name ||
-        'Pôle local';
+        toTownSummary(nearest.hostTownId)?.name ?? 'Pôle local';
 
       upcomingSpotlight = {
         id: nearest._id.toString(),
@@ -427,7 +428,7 @@ export class DashboardService {
 
     return {
       kpis,
-      attendanceTrend: slicedTrend,
+      attendanceTrend: trendPoints,
       upcomingActivity: upcomingSpotlight,
       demographics,
       activityTypeDistribution,

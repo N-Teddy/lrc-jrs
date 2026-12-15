@@ -82,9 +82,9 @@ export class SearchService {
     const activityResults: IGlobalSearchResult[] = [];
     const reportResults: IGlobalSearchResult[] = [];
 
-    for (const activity of activityDocs as any[]) {
+    for (const activity of activityDocs) {
       const matchingReports = (activity.reports ?? []).filter(
-        (report: any) =>
+        (report) =>
           regex.test(report.filename ?? '') ||
           regex.test(report.summary ?? '') ||
           regex.test(report.uploadedByName ?? ''),
@@ -118,7 +118,7 @@ export class SearchService {
           townId: townId.toString(),
           entityId: activity._id.toString(),
           metadata: {
-            startDate: activity.startDate?.toISOString?.(),
+            startDate: activity.startDate.toISOString(),
             activityType: activity.activityType,
           },
         });
@@ -169,7 +169,14 @@ export class SearchService {
 
   private memberGroup(
     type: 'MEMBER' | 'INTAKE',
-    data: { items: any[]; total: number },
+    data: {
+      items: Array<
+        Pick<User, 'fullName' | 'phoneNumber' | 'email' | 'role'> & {
+          _id: Types.ObjectId;
+        }
+      >;
+      total: number;
+    },
     townId: Types.ObjectId,
   ): IGlobalSearchGroup {
     return {
@@ -201,11 +208,11 @@ export class SearchService {
       .exec();
     if (activities.length === 0) return [];
     const activityMap = new Map(
-      activities.map((activity: any) => [activity._id.toString(), activity]),
+      activities.map((activity) => [activity._id.toString(), activity]),
     );
     const docs = await this.attendance
       .find({
-        activityId: { $in: activities.map((activity: any) => activity._id) },
+        activityId: { $in: activities.map((activity) => activity._id) },
         attendees: {
           $elemMatch: {
             attendeeType: 'GUEST',
@@ -221,8 +228,8 @@ export class SearchService {
       .lean()
       .exec();
     const results: IGlobalSearchResult[] = [];
-    for (const doc of docs as any[]) {
-      const activity = activityMap.get(doc.activityId.toString()) as any;
+    for (const doc of docs) {
+      const activity = activityMap.get(doc.activityId.toString());
       for (const attendee of doc.attendees ?? []) {
         const guest = attendee.guestInfo;
         if (
@@ -260,7 +267,7 @@ export class SearchService {
       .select('_id')
       .lean()
       .exec();
-    const matchedTownValues = matchingTownIds.map((item: any) =>
+    const matchedTownValues = matchingTownIds.map((item) =>
       item._id.toString(),
     );
     const searchConditions: Record<string, unknown>[] = [
@@ -291,7 +298,7 @@ export class SearchService {
       .limit(limit)
       .lean()
       .exec();
-    return docs.map((member: any) => ({
+    return docs.map((member) => ({
       id: member._id.toString(),
       type: 'TOWN_TRANSFER',
       title: member.fullName,

@@ -4,7 +4,10 @@ import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import { scopeTownIds } from '../../../core/access/town-access.policy';
-import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
+import {
+  type QueryCondition,
+  QueryFilterUtil,
+} from '../../../core/utils/query-filter.util';
 import {
   AccountStatus,
   IntakeStatus,
@@ -31,11 +34,11 @@ export class MemberQueryService {
   async findAll(query: MemberQueryDto, scope: AuthorizedTownScope) {
     const { page, limit, skip } = PaginationUtil.normalize(query);
 
-    const filter: Record<string, any> = {
+    const filter: QueryCondition = {
       isAnonymized: { $ne: true },
       ...APPROVED_MEMBER_FILTER,
     };
-    const andConditions: any[] = [];
+    const andConditions: QueryCondition[] = [];
 
     const townIds = scopeTownIds(scope);
     if (townIds) filter.homeTownId = { $in: townIds };

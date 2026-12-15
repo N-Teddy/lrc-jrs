@@ -18,12 +18,6 @@ interface ReservationInfo {
   isExpired: boolean;
   reservations: ReservationEntry[];
 }
-interface MemberMatch {
-  id: string;
-  fullName: string;
-  avatarUrl?: string;
-  townName?: string;
-}
 const apiBase = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
 const translate = (french: boolean, en: string, fr: string) =>
   french ? fr : en;
@@ -36,8 +30,6 @@ export function ReservationFlow({
   onClose: () => void;
 }) {
   const [info, setInfo] = useState<ReservationInfo | null>(null);
-  const [matches, setMatches] = useState<MemberMatch[]>([]);
-  const [selected, setSelected] = useState<MemberMatch | null>(null);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
@@ -72,30 +64,8 @@ export function ReservationFlow({
     return () => controller.abort();
   }, [token, french]);
 
-  useEffect(() => {
-    const query = name.trim();
-    if (query.length < 2 || selected) {
-      setMatches([]);
-      return;
-    }
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => {
-      fetch(
-        `${apiBase}/public/reservations/${encodeURIComponent(token)}/search?q=${encodeURIComponent(query)}`,
-        { signal: controller.signal, headers: { Accept: 'application/json' } },
-      )
-        .then((response) => response.json())
-        .then((body) => setMatches(body.data ?? body))
-        .catch(() => setMatches([]));
-    }, 250);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [name, selected, token]);
-
   const reserve = async () => {
-    const fullName = selected?.fullName ?? name.trim();
+    const fullName = name.trim();
     if (!fullName) return;
     setError('');
     try {
@@ -107,9 +77,7 @@ export function ReservationFlow({
             'Content-Type': 'application/json',
             Accept: 'application/json',
           },
-          body: JSON.stringify(
-            selected ? { memberId: selected.id } : { fullName },
-          ),
+          body: JSON.stringify({ fullName }),
         },
       );
       const body = await response.json();
@@ -177,46 +145,14 @@ export function ReservationFlow({
                 </label>
                 <input
                   id="reservation-name"
-                  value={selected?.fullName ?? name}
-                  onChange={(event) => {
-                    setSelected(null);
-                    setName(event.target.value);
-                  }}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
                   autoComplete="name"
                 />
-                {matches.length > 0 && (
-                  <div className="member-matches" role="listbox">
-                    {matches.map((member) => (
-                      <button
-                        key={member.id}
-                        type="button"
-                        role="option"
-                        aria-selected={selected?.id === member.id}
-                        onClick={() => {
-                          setSelected(member);
-                          setName(member.fullName);
-                          setMatches([]);
-                        }}
-                      >
-                        {member.avatarUrl ? (
-                          <img src={member.avatarUrl} alt="" />
-                        ) : (
-                          <span className="reservation-avatar">
-                            {member.fullName.slice(0, 1).toUpperCase()}
-                          </span>
-                        )}
-                        <span>
-                          {member.fullName}
-                          {member.townName && <small>{member.townName}</small>}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
                 <p className="help">
                   {t(
-                    'Choose your name if it appears, or continue with the name you entered.',
-                    'Choisissez votre nom s’il apparaît, ou continuez avec le nom saisi.',
+                    'Enter your first and last name.',
+                    'Saisissez votre nom et votre prénom.',
                   )}
                 </p>
                 {error && (
@@ -227,7 +163,7 @@ export function ReservationFlow({
                 <button
                   className="primary-button"
                   type="button"
-                  disabled={!selected && !name.trim()}
+                  disabled={!name.trim()}
                   onClick={() => void reserve()}
                 >
                   {t('Save reservation', 'Enregistrer la réservation')}

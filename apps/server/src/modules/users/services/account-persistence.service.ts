@@ -32,21 +32,4 @@ export class AccountPersistenceService {
       .findByIdAndUpdate(userId, { lastLogoutAt }, { returnDocument: 'after' })
       .exec();
   }
-
-  async findUsersWithoutAvatars(): Promise<UserDocument[]> {
-    return this.userModel
-      .find({
-        $or: [
-          { avatarUrl: { $exists: false } },
-          { avatarUrl: null },
-          { avatarUrl: '' },
-          { avatarUrl: { $regex: '/raw/upload/' } },
-        ],
-      })
-      .exec();
-  }
-
-  async deleteAll(): Promise<void> {
-    await this.userModel.deleteMany({}).exec();
-  }
 }

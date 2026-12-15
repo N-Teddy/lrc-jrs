@@ -61,15 +61,6 @@ export interface UserAccessRevokedEvent {
   locale: 'fr' | 'en';
 }
 
-export interface UserRoleChangedEvent {
-  userId: string;
-  memberName: string;
-  townId: string;
-  newRole: string;
-  actorId: string;
-  actorName: string;
-}
-
 export interface UserPcAppointedEvent {
   newPcId: string;
   newPcName: string;

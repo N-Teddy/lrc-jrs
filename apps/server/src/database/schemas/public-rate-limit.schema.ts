@@ -1,7 +1,4 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { type Document } from 'mongoose';
-
-export type PublicRateLimitDocument = PublicRateLimitRecord & Document;
 
 @Schema({ collection: 'public_rate_limits', versionKey: false })
 export class PublicRateLimitRecord {

@@ -5,7 +5,6 @@ import { type Model, Types } from 'mongoose';
 import {
   type ActivityDocument,
   type AttendanceDocument,
-  type TownDocument,
   type UserDocument,
 } from '../../schemas';
 import { SEED_ACTIVITIES } from '../data/activities.data';
@@ -20,7 +19,6 @@ export class ActivitiesSeeder {
     @InjectModel('Attendance')
     private readonly attendanceModel: Model<AttendanceDocument>,
     @InjectModel('User') private readonly userModel: Model<UserDocument>,
-    @InjectModel('Town') private readonly townModel: Model<TownDocument>,
   ) {}
 
   /**

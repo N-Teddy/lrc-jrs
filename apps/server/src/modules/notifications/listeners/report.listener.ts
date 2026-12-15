@@ -2,8 +2,6 @@ import { UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { AppEvent } from '../events/app.events';
 import type {
-  DriveFileDeletedEvent,
-  DriveFileUploadedEvent,
   ReportDeletedEvent,
   ReportUploadedEvent,
 } from '../events/report.events';
@@ -46,52 +44,6 @@ export class ReportNotificationListener {
       bodyParams: { title: event.activityTitle, actor: event.actorName },
       resource: {
         entityType: 'REPORT',
-        entityId: event.activityId,
-        townId: event.hostTownId,
-      },
-    });
-  }
-
-  @OnAppEvent(AppEvent.DRIVE_FILE_UPLOADED)
-  async onDriveFileUploaded(event: DriveFileUploadedEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app'],
-      actorId: event.actorId,
-      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
-      level: 'INFO',
-      action: 'DRIVE_FILE_UPLOADED',
-      titleKey: 'notifications:drive.fileUploadedTitle',
-      bodyKey: 'notifications:drive.fileUploadedBody',
-      bodyParams: {
-        title: event.activityTitle,
-        fileName: event.fileName,
-        actor: event.actorName,
-      },
-      resource: {
-        entityType: 'DRIVE_FILE',
-        entityId: event.activityId,
-        townId: event.hostTownId,
-      },
-    });
-  }
-
-  @OnAppEvent(AppEvent.DRIVE_FILE_DELETED)
-  async onDriveFileDeleted(event: DriveFileDeletedEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app'],
-      actorId: event.actorId,
-      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
-      level: 'WARNING',
-      action: 'DRIVE_FILE_DELETED',
-      titleKey: 'notifications:drive.fileDeletedTitle',
-      bodyKey: 'notifications:drive.fileDeletedBody',
-      bodyParams: {
-        title: event.activityTitle,
-        fileName: event.fileName,
-        actor: event.actorName,
-      },
-      resource: {
-        entityType: 'DRIVE_FILE',
         entityId: event.activityId,
         townId: event.hostTownId,
       },

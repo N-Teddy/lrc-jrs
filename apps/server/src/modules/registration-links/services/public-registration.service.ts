@@ -13,6 +13,8 @@ import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { GoneAppException } from '../../../core/exceptions/app.exception';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
+import { refId } from '../../../core/utils/ref-id.util';
+import { toTownSummary } from '../../../core/utils/town-summary.util';
 import {
   AccountStatus,
   IntakeStatus,
@@ -61,14 +63,14 @@ export class PublicRegistrationService {
       new Date() > link.expiresAt ||
       !link.isActive ||
       Boolean(link.maxUses && link.usageCount >= link.maxUses);
-    const town = link.homeTownId as unknown as TownDocument;
+    const town = toTownSummary(link.homeTownId);
     const towns = await this.townModel.find().sort({ name: 1 }).exec();
 
     return {
       token: link.token,
       title: link.title,
       town: {
-        id: town?._id?.toString() || link.homeTownId.toString(),
+        id: refId(link.homeTownId),
         name: town?.name || 'Local Community Town',
         code: town?.code || 'JRS',
       },

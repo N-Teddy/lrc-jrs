@@ -108,18 +108,13 @@ export class ActivityHelper {
       }),
     );
 
-    const rawReports = (doc as any).reports || [];
-    const reports: IActivityReport[] = rawReports.map((r: any) => ({
+    const reports: IActivityReport[] = (doc.reports ?? []).map((r) => ({
       fileId: r.fileId,
       filename: r.filename,
       webViewLink: r.webViewLink,
       uploadedBy: r.uploadedBy?.toString() || '',
       uploadedByName: r.uploadedByName,
-      uploadedAt: r.uploadedAt
-        ? r.uploadedAt instanceof Date
-          ? r.uploadedAt.toISOString()
-          : new Date(r.uploadedAt).toISOString()
-        : new Date().toISOString(),
+      uploadedAt: new Date(r.uploadedAt ?? Date.now()).toISOString(),
       summary: r.summary,
       folderId: r.folderId,
       fileSize: r.fileSize,

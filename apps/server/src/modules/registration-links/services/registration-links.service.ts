@@ -24,6 +24,7 @@ import {
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
+import { refId } from '../../../core/utils/ref-id.util';
 import {
   IntakeStatus,
   type RegistrationLinkDocument,
@@ -304,10 +305,7 @@ export class RegistrationLinksService {
         this.temporaryCredentials.send(member, temporaryPassword);
       }
       await member.populate('homeTownId');
-      const townIdStr =
-        (member.homeTownId as any)?._id?.toString() ||
-        member.homeTownId?.toString() ||
-        '';
+      const townIdStr = refId(member.homeTownId);
 
       this.eventEmitter.emit(AppEvent.INTAKE_APPROVED, {
         intakeId: member._id.toString(),
@@ -336,10 +334,7 @@ export class RegistrationLinksService {
 
       await member.save();
 
-      const townIdStr =
-        (member.homeTownId as any)?._id?.toString() ||
-        member.homeTownId?.toString() ||
-        '';
+      const townIdStr = refId(member.homeTownId);
 
       this.eventEmitter.emit(AppEvent.INTAKE_REJECTED, {
         intakeId: member._id.toString(),

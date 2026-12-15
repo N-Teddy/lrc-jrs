@@ -44,7 +44,7 @@ export class DriveAdministrationController {
   @Get('drive-files')
   @Authorize({ roles: [UserRole.AP, UserRole.PC] })
   @ApiOperation({
-    summary: 'List files stored in Google Drive optionally filtered by folder',
+    summary: 'List files stored in Google Drive',
   })
   getFiles() {
     return this.drive.getFiles();

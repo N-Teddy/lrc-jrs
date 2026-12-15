@@ -36,6 +36,16 @@ import {
   folderWithDescendants,
 } from './drive-folder-ownership.service';
 
+/** What the app knows about a file, beyond what Google Drive stores. */
+export interface DriveFileDetails {
+  activityId?: string;
+  activityTitle?: string;
+  activityDate?: string;
+  uploadedByName?: string;
+  summary?: string;
+  townId?: string;
+}
+
 /** A Drive file belongs to an activity report, or was uploaded on its own. */
 type DriveFileOwner =
   | { kind: 'activity'; activity: ActivityDocument; townId: string }
@@ -96,11 +106,11 @@ export class DriveAdministrationService {
       : null;
   }
 
-  async getFiles(folderId?: string) {
+  async getFiles() {
     let driveFiles: Awaited<ReturnType<DriveFileService['listFiles']>> = [];
     if (this.driveFiles.isConfigured()) {
       try {
-        driveFiles = await this.driveFiles.listFiles(folderId);
+        driveFiles = await this.driveFiles.listFiles();
       } catch (error) {
         this.logger.warn(
           `Drive file listing unavailable: ${error instanceof Error ? error.message : String(error)}`,
@@ -115,18 +125,17 @@ export class DriveAdministrationService {
       .select('title startDate hostTownId townId reports')
       .lean()
       .exec();
-    const metadata = new Map<string, Record<string, unknown>>();
-    const reportByFileId = new Map<string, Record<string, unknown>>();
+    const metadata = new Map<string, DriveFileDetails>();
+    const reportByFileId = new Map<string, Activity['reports'][number]>();
 
-    for (const activity of activities as any[]) {
+    for (const activity of activities) {
       for (const report of activity.reports ?? []) {
         if (!report.fileId) continue;
         reportByFileId.set(report.fileId, report);
         metadata.set(report.fileId, {
           activityId: activity._id.toString(),
           activityTitle: activity.title,
-          activityDate:
-            activity.startDate?.toISOString?.() || activity.startDate,
+          activityDate: activity.startDate.toISOString(),
           uploadedByName: report.uploadedByName,
           summary: report.summary,
           townId: this.activityHelper.eventTowns(activity).hostTownId,
@@ -143,23 +152,25 @@ export class DriveAdministrationService {
       metadata.set(fileId, { uploadedByName, townId: townId.toString() });
     }
 
-    const result: Array<IDriveFileItem & Record<string, unknown>> =
-      driveFiles.map((file) => ({
-        ...file,
-        ...metadata.get(file.fileId),
-      }));
+    const result: Array<IDriveFileItem & DriveFileDetails> = driveFiles.map(
+      (file) => ({ ...file, ...metadata.get(file.fileId) }),
+    );
     const driveFileIds = new Set(driveFiles.map((file) => file.fileId));
     for (const [fileId, details] of metadata) {
       if (driveFileIds.has(fileId)) continue;
       const report = reportByFileId.get(fileId);
-      if (report && typeof report.filename === 'string') {
-        result.push({
-          ...report,
-          ...details,
-          fileId,
-          filename: report.filename,
-        } as IDriveFileItem & Record<string, unknown>);
-      }
+      if (!report) continue;
+      result.push({
+        fileId,
+        filename: report.filename,
+        webViewLink: report.webViewLink,
+        fileSize: report.fileSize,
+        folderId: report.folderId,
+        uploadedAt: report.uploadedAt
+          ? new Date(report.uploadedAt).toISOString()
+          : undefined,
+        ...details,
+      });
     }
     return result;
   }

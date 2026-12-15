@@ -111,13 +111,6 @@ export class ReservationController {
   }
 
   @Public()
-  @Get('public/reservations/:token/search')
-  search(@Param('token') token: string, @Req() request: Request) {
-    this.applyPublicRateLimit(token, request);
-    return this.reservations.searchMembers(token);
-  }
-
-  @Public()
   @Post('public/reservations/:token')
   reserve(
     @Param('token') token: string,

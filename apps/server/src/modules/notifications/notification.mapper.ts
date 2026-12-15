@@ -27,7 +27,7 @@ export function mapNotificationDoc(doc: NotificationDocLike): INotification {
     titleParams: doc.titleParams as Record<string, string | number> | undefined,
     bodyKey: doc.bodyKey,
     bodyParams: doc.bodyParams as Record<string, string | number> | undefined,
-    resource: doc.resource as unknown as NotificationResource | undefined,
+    resource: doc.resource as NotificationResource | undefined,
     read: doc.read ?? false,
     readAt: doc.readAt ? new Date(doc.readAt).toISOString() : undefined,
     createdAt: doc.createdAt

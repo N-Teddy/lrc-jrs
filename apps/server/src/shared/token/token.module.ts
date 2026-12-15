@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, type JwtSignOptions } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AppConfigService } from '../../core/config/config.service';
 import {
@@ -21,7 +21,9 @@ import { TokenService } from './token.service';
       inject: [AppConfigService],
       useFactory: (config: AppConfigService) => ({
         secret: config.jwt.secret,
-        signOptions: { expiresIn: config.jwt.expiresIn as never },
+        signOptions: {
+          expiresIn: config.jwt.expiresIn as JwtSignOptions['expiresIn'],
+        },
       }),
     }),
   ],

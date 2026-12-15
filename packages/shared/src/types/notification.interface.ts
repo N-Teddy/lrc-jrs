@@ -88,18 +88,6 @@ export interface IPushToken {
   updatedAt: string;
 }
 
-export interface CreateNotificationDto {
-  target: NotificationTarget;
-  level: NotificationLevel;
-  action?: NotificationAction;
-  titleKey: string;
-  titleParams?: Record<string, string | number>;
-  bodyKey: string;
-  bodyParams?: Record<string, string | number>;
-  resource?: NotificationResource;
-  sendPush?: boolean;
-}
-
 export interface NotificationQueryDto {
   page?: number;
   limit?: number;

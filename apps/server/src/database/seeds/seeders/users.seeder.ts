@@ -72,10 +72,8 @@ export class UsersSeeder {
     } = {},
   ): Promise<SeededUserSummary[]> {
     if (options.clean) {
-      this.logger.warn(
-        'Cleaning existing users collection via UsersService...',
-      );
-      await this.usersService.deleteAll();
+      this.logger.warn('Cleaning existing users collection...');
+      await this.userModel.deleteMany({}).exec();
     }
 
     const isProd = options.mode === 'prod';

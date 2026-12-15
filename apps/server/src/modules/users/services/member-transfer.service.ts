@@ -17,9 +17,11 @@ import { assertCanTransferMember } from '../../../core/access/member-access.poli
 import { scopeTownIds } from '../../../core/access/town-access.policy';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
+import { refId } from '../../../core/utils/ref-id.util';
 import {
   Town,
   type TownDocument,
+  type TownTransferRecord,
   User,
   type UserDocument,
 } from '../../../database/schemas';
@@ -32,6 +34,27 @@ import { UserHelper } from '../helpers/user.helper';
 import { MemberLookup } from './member-lookup.service';
 import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';
+
+/** One page of the ledger, with the totals for every matching transfer. */
+interface TransferLedgerPage {
+  items: Array<
+    Pick<
+      User,
+      'fullName' | 'phoneNumber' | 'avatarUrl' | 'role' | 'isJr' | 'homeTownId'
+    > & {
+      _id: Types.ObjectId;
+      transfer: TownTransferRecord;
+      transferIndex: number;
+    }
+  >;
+  count: Array<{ total: number }>;
+  metrics: Array<{
+    totalRelocations: number;
+    inbound: number;
+    outbound: number;
+    transferredMembersCount: number;
+  }>;
+}
 
 @Injectable()
 export class MemberTransferService {
@@ -173,7 +196,7 @@ export class MemberTransferService {
     ];
 
     const [result] = await this.userModel
-      .aggregate([
+      .aggregate<TransferLedgerPage>([
         { $match: baseMatch },
         {
           $unwind: {
@@ -203,7 +226,7 @@ export class MemberTransferService {
       ])
       .exec();
 
-    const items = (result?.items ?? []).map((item: any) => ({
+    const items = (result?.items ?? []).map((item) => ({
       ...item.transfer,
       id: `${item._id}_${item.transfer.transferredAt}_${item.transferIndex}`,
       memberId: item._id.toString(),
@@ -242,7 +265,7 @@ export class MemberTransferService {
 
     assertCanTransferMember(currentUser, user);
 
-    const currentTownIdStr = user.homeTownId?.toString();
+    const currentTownIdStr = refId(user.homeTownId);
     const before = {
       homeTownId: currentTownIdStr,
       role: user.role,
@@ -275,10 +298,10 @@ export class MemberTransferService {
     if (!user.transferHistory) {
       user.transferHistory = [];
     }
-    user.transferHistory.push(transferRecord as any);
+    user.transferHistory.push(transferRecord);
 
     // Update member's home town
-    user.homeTownId = new Types.ObjectId(destTownIdStr) as any;
+    user.homeTownId = new Types.ObjectId(destTownIdStr);
 
     // PC authority is town-bound: a transfer always removes the role.
     if (user.role === UserRole.PC) {
@@ -317,7 +340,7 @@ export class MemberTransferService {
     this.eventEmitter.emit(AppEvent.USER_MEMBER_TRANSFERRED, {
       memberId: user._id.toString(),
       memberName: user.fullName,
-      fromTownId: currentTownIdStr ?? '',
+      fromTownId: currentTownIdStr,
       fromTownName,
       toTownId: destTownIdStr,
       toTownName,
@@ -325,7 +348,7 @@ export class MemberTransferService {
       actorName: currentUser.fullName,
     } satisfies UserMemberTransferredEvent);
 
-    user.homeTownId = destTown as any;
+    await user.populate('homeTownId');
     return operationResult(
       this.userHelper.mapUser(user),
       SuccessCode.TOWN_TRANSFERRED,

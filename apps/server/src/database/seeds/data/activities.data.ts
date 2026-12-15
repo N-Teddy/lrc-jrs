@@ -10,33 +10,6 @@ export interface SeedActivityData {
   notes?: string;
 }
 
-const VENUES: Record<string, string[]> = {
-  DLA: [
-    'Foyer des Jeunes Bonabéri, Douala',
-    'Salle Polyvalente Akwa, Douala',
-    'Complexe Sportif Bepanda, Douala',
-    'Centre Polyvalent Deido, Douala',
-  ],
-  YDE: [
-    'Foyer des Jeunes Mvolyé, Yaoundé',
-    'Centre Jean XXIII Mvan, Yaoundé',
-    'Salle Polyvalente Biyem-Assi, Yaoundé',
-    'Complexe Omnisports Ngoa-Ekélé, Yaoundé',
-  ],
-  BAF: [
-    'Centre Communautaire Saint Joseph, Bafoussam',
-    'Foyer Polyvalent Djeleng, Bafoussam',
-    'Salle Municipale Banengo, Bafoussam',
-    'Stade Municipal de Bafoussam',
-  ],
-  EDA: [
-    'Complexe Municipal d’Edéa',
-    'Foyer Polyvalent Sanaga, Edéa',
-    'Centre des Jeunes d’Edéa',
-    'Salle Polyvalente Saint-Jean, Edéa',
-  ],
-};
-
 const ACTIVITY_TEMPLATES: {
   type: ActivityType;
   titleGenerator: (monthName: string, townName: string, year: number) => string;

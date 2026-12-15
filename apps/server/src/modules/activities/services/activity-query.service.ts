@@ -21,6 +21,7 @@ import {
   QueryFilterUtil,
 } from '../../../core/utils/query-filter.util';
 import { refId } from '../../../core/utils/ref-id.util';
+import { toTownSummary } from '../../../core/utils/town-summary.util';
 import {
   Activity,
   type ActivityDocument,
@@ -286,7 +287,7 @@ export class ActivityQueryService {
         .find(historyFilter)
         .sort({ recordedAt: -1 })
         .limit(500)
-        .populate({
+        .populate<{ activityId: ActivityDocument | null }>({
           path: 'activityId',
           match: { isDeleted: false },
           populate: [
@@ -310,7 +311,7 @@ export class ActivityQueryService {
     let hubAttendedCount = 0;
 
     for (const doc of attendanceDocs) {
-      const activity = doc.activityId as any;
+      const activity = doc.activityId;
       if (!activity) continue;
 
       const attendee = doc.attendees.find(
@@ -319,6 +320,7 @@ export class ActivityQueryService {
       if (!attendee) continue;
 
       const activityTownId = refId(activity.townId);
+      const activityTown = toTownSummary(activity.townId);
       const isExternal = Boolean(
         activityTownId &&
           memberHomeTownId &&
@@ -336,8 +338,8 @@ export class ActivityQueryService {
           } else {
             visitedHubsMap.set(hubKey, {
               townId: activityTownId,
-              townName: activity.townId?.name || 'External Hub',
-              townCode: activity.townId?.code || 'EXT',
+              townName: activityTown?.name ?? 'External Hub',
+              townCode: activityTown?.code ?? 'EXT',
               visitCount: 1,
             });
           }
@@ -355,10 +357,10 @@ export class ActivityQueryService {
         activityType: activity.activityType,
         startDate: activity.startDate.toISOString(),
         endDate: activity.endDate.toISOString(),
-        venue: activity.venue,
+        venue: activity.locationVenue,
         townId: activityTownId,
-        townName: activity.townId?.name || '',
-        townCode: activity.townId?.code || '',
+        townName: activityTown?.name ?? '',
+        townCode: activityTown?.code ?? '',
         isExternal,
         status: attendee.status,
         checkInTime: attendee.checkInTime

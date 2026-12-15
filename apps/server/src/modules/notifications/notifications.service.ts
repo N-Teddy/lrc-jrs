@@ -1,5 +1,4 @@
 import {
-  type CreateNotificationDto,
   ErrorCode,
   type INotification,
   type NotificationQueryDto,
@@ -9,7 +8,7 @@ import {
   type RegisterPushTokenDto,
   SuccessCode,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, type QueryFilter, Types } from 'mongoose';
 import {
@@ -23,13 +22,10 @@ import {
 } from '../../database/schemas/notification.schema';
 import { InAppGateway } from './channels/in-app/in-app.gateway';
 import { mapNotificationDoc } from './notification.mapper';
-import { NotificationAudienceResolver } from './notification-audience.service';
 import { PushNotificationService } from './push-notification.service';
 
 @Injectable()
 export class NotificationsService {
-  private readonly logger = new Logger(NotificationsService.name);
-
   constructor(
     @InjectModel(Notification.name)
     private readonly notificationModel: Model<NotificationDocument>,
@@ -37,125 +33,7 @@ export class NotificationsService {
     private readonly userModel: Model<UserDocument>,
     private readonly notificationsGateway: InAppGateway,
     private readonly pushNotificationService: PushNotificationService,
-    private readonly audience: NotificationAudienceResolver,
   ) {}
-
-  /**
-   * Dispatch a notification to targeted users who have active app access.
-   */
-  async createNotification(
-    dto: CreateNotificationDto,
-    actorId?: string,
-  ): Promise<{ deliveredCount: number }> {
-    const query = await this.audience.buildTargetFilter(dto.target);
-
-    if (dto.target.userIds && dto.target.userIds.length > 0) {
-      query._id = { $in: this.audience.toObjectIds(dto.target.userIds) };
-    }
-
-    // Explicitly excluded users (e.g. specific targets)
-    const excludeIds = new Set<string>(dto.target.excludeUserIds ?? []);
-
-    let recipients = await this.userModel.find(query).exec();
-
-    // If excluding users resulted in 0 recipients, retain the actor so notifications are still recorded
-    if (recipients.length === 0 && actorId && Types.ObjectId.isValid(actorId)) {
-      const fallbackUser = await this.userModel
-        .findById(new Types.ObjectId(actorId))
-        .exec();
-      if (fallbackUser) {
-        recipients = [fallbackUser];
-      }
-    } else if (excludeIds.size > 0) {
-      const filtered = recipients.filter(
-        (r) => !excludeIds.has(r.id || r._id.toString()),
-      );
-      if (filtered.length > 0) {
-        recipients = filtered;
-      }
-    }
-
-    if (recipients.length === 0) {
-      return { deliveredCount: 0 };
-    }
-
-    const notificationDocs = recipients.map((recipient) => ({
-      recipientId: recipient.id || recipient._id.toString(),
-      townId: dto.resource?.townId || recipient.homeTownId?.toString(),
-      level: dto.level,
-      action: dto.action,
-      titleKey: dto.titleKey,
-      titleParams: dto.titleParams,
-      bodyKey: dto.bodyKey,
-      bodyParams: dto.bodyParams,
-      resource: dto.resource,
-      read: false,
-    }));
-
-    const inserted = await this.notificationModel.insertMany(notificationDocs);
-
-    // Emit real-time WebSocket events and gather push tokens
-    const pushMessages: Array<{
-      to: string;
-      title?: string;
-      body: string;
-      data?: Record<string, unknown>;
-    }> = [];
-
-    inserted.forEach((doc, idx) => {
-      const recipient = recipients[idx];
-      const recipientId = recipient.id || recipient._id.toString();
-      const mapped = mapNotificationDoc(doc);
-
-      // 1. WebSocket real-time delivery
-      this.notificationsGateway.emitToUser(recipientId, mapped);
-
-      // 2. Collect device push tokens
-      if (dto.sendPush !== false && recipient.pushTokens?.length) {
-        recipient.pushTokens.forEach((pt) => {
-          if (pt.token) {
-            pushMessages.push({
-              to: pt.token,
-              title: dto.titleKey,
-              body: dto.bodyKey,
-              data: {
-                notificationId: doc._id.toString(),
-                resource: dto.resource,
-                titleParams: dto.titleParams,
-                bodyParams: dto.bodyParams,
-              },
-            });
-          }
-        });
-      }
-    });
-
-    // 3. Dispatch push notifications
-    if (pushMessages.length > 0) {
-      this.pushNotificationService
-        .sendPushNotifications(pushMessages)
-        .then(({ invalidTokens }) => {
-          if (invalidTokens.length > 0) {
-            this.userModel
-              .updateMany(
-                { 'pushTokens.token': { $in: invalidTokens } },
-                { $pull: { pushTokens: { token: { $in: invalidTokens } } } },
-              )
-              .exec()
-              .catch((e) =>
-                this.logger.warn(
-                  `Failed to prune invalid tokens: ${e.message}`,
-                ),
-              );
-          }
-        })
-        .catch((e) =>
-          this.logger.warn(`Push delivery dispatch failed: ${e.message}`),
-        );
-    }
-
-    return { deliveredCount: inserted.length };
-  }
 
   /**
    * Get paginated notifications for current user

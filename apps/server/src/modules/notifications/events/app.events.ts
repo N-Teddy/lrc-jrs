@@ -13,17 +13,13 @@ export const AppEvent = {
   // Access & roles
   USER_ACCESS_GRANTED: 'user.access_granted',
   USER_ACCESS_REVOKED: 'user.access_revoked',
-  USER_ROLE_CHANGED: 'user.role_changed',
   USER_PC_APPOINTED: 'user.pc_appointed',
-  USER_PC_STEPPED_DOWN: 'user.pc_stepped_down',
   USER_TOWN_SCOPE_UPDATED: 'user.town_scope_updated',
   USER_CREDENTIALS_ISSUED: 'user.credentials_issued',
 
   // Activities
   ACTIVITY_CREATED: 'activity.created',
   ACTIVITY_UPDATED: 'activity.updated',
-  ACTIVITY_RESCHEDULED: 'activity.rescheduled',
-  ACTIVITY_LOCATION_CHANGED: 'activity.location_changed',
   ACTIVITY_CANCELLED: 'activity.cancelled',
   ACTIVITY_REOPENED: 'activity.reopened',
   ACTIVITY_COMPLETED: 'activity.completed',
@@ -38,10 +34,6 @@ export const AppEvent = {
   REPORT_UPLOADED: 'report.uploaded',
   REPORT_DELETED: 'report.deleted',
 
-  // Drive files
-  DRIVE_FILE_UPLOADED: 'drive.file_uploaded',
-  DRIVE_FILE_DELETED: 'drive.file_deleted',
-
   // Member intake / registration links
   INTAKE_SUBMITTED: 'intake.submitted',
   INTAKE_APPROVED: 'intake.approved',
@@ -51,9 +43,6 @@ export const AppEvent = {
   // Scheduled reminders (cron-triggered)
   REMINDER_BIRTHDAY_TODAY: 'reminder.birthday_today',
   REMINDER_BIRTHDAY_UPCOMING: 'reminder.birthday_upcoming',
-
-  // System
-  SYSTEM_ANNOUNCEMENT: 'system.announcement',
 } as const;
 
 export type AppEventName = (typeof AppEvent)[keyof typeof AppEvent];

@@ -1,7 +1,7 @@
 import * as crypto from 'node:crypto';
 import { AUTH_LIFETIMES, DateUtil, ErrorCode } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
+import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
@@ -131,7 +131,7 @@ export class TokenService {
     return this.jwtService.sign(payload, {
       expiresIn:
         purpose === TokenType.ACCESS
-          ? (this.configService.jwt.expiresIn as never)
+          ? (this.configService.jwt.expiresIn as JwtSignOptions['expiresIn'])
           : AUTH_LIFETIMES.SETUP_TOKEN_EXPIRES_IN,
     });
   }
@@ -152,14 +152,6 @@ export class TokenService {
       isRevoked: false,
     });
     return rawToken;
-  }
-
-  verifyToken(token: string): JwtPayload {
-    return this.jwtService.verify<JwtPayload>(token);
-  }
-
-  decodeToken(token: string): JwtPayload | null {
-    return this.jwtService.decode<JwtPayload>(token);
   }
 
   async rotateRefreshToken<T>(

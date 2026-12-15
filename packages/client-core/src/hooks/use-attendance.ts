@@ -239,13 +239,12 @@ export function useDriveFoldersQuery() {
   });
 }
 
-export function useDriveFilesQuery(folderId?: string) {
+export function useDriveFilesQuery() {
   const http = useHttp();
   return useQuery({
-    queryKey: ['activities', 'drive-files', folderId],
+    queryKey: ['activities', 'drive-files'],
     queryFn: ({ signal }) =>
       http.get<IDriveFileVaultItem[]>('/activities/report/drive-files', {
-        params: folderId && folderId !== 'ALL' ? { folderId } : undefined,
         signal,
       }),
     staleTime: 60 * 1000,

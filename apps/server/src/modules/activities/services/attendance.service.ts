@@ -50,6 +50,12 @@ const normalizeAttendeeName = (value: string) =>
     .replace(/\s+/g, ' ')
     .toLowerCase();
 
+/** A member on the roster, as loaded with `populate`. */
+type PopulatedAttendee = Pick<User, 'fullName' | 'homeTownId'> &
+  Partial<Pick<User, 'phoneNumber' | 'email' | 'role' | 'avatarUrl'>> & {
+    _id: Types.ObjectId;
+  };
+
 @Injectable()
 export class AttendanceService {
   constructor(
@@ -178,7 +184,7 @@ export class AttendanceService {
 
     const attendanceDoc = await this.saveRoster(
       activity._id,
-      processedAttendees as unknown as AttendanceDocument['attendees'],
+      processedAttendees,
       dto.expectedVersion,
       currentUser,
     );
@@ -326,21 +332,14 @@ export class AttendanceService {
 
     const attendees: IAttendanceItem[] = (attendanceDoc.attendees || []).map(
       (item) => {
-        const rawMember = item.memberId as unknown as
-          | {
-              _id?: Types.ObjectId;
-              fullName?: string;
-              phoneNumber?: string;
-              email?: string;
-              role?: UserRole;
-              homeTownId?: Types.ObjectId;
-              avatarUrl?: string;
-            }
+        const rawMember = item.memberId as
+          | Types.ObjectId
+          | PopulatedAttendee
           | undefined;
         const member =
-          rawMember && typeof rawMember === 'object' && rawMember.fullName
+          rawMember && 'fullName' in rawMember
             ? {
-                id: rawMember._id?.toString() || '',
+                id: rawMember._id.toString(),
                 fullName: rawMember.fullName,
                 phoneNumber: rawMember.phoneNumber ?? '',
                 email: rawMember.email,
@@ -351,7 +350,7 @@ export class AttendanceService {
             : undefined;
 
         return {
-          id: (item as unknown as { _id?: Types.ObjectId })._id?.toString(),
+          id: item._id?.toString(),
           attendeeType: item.attendeeType,
           memberId: member ? member.id : item.memberId?.toString(),
           member,

@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { getConnectionToken } from '@nestjs/mongoose';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import compression from 'compression';
+import type { NextFunction, Request, Response } from 'express';
 import type { Connection } from 'mongoose';
 import { AppModule } from './app.module';
 import { AppConfigService } from './core/config/config.service';
@@ -27,7 +28,7 @@ async function bootstrap() {
   // Disable X-Powered-By header and backend fingerprinting
   app.disable('x-powered-by');
   app.use(securityHeadersMiddleware);
-  app.use((_req: any, res: any, next: any) => {
+  app.use((_req: Request, res: Response, next: NextFunction) => {
     res.removeHeader('X-Powered-By');
     res.removeHeader('Server');
     next();

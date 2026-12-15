@@ -9,6 +9,8 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { Cron } from '@nestjs/schedule';
 import { type Model, Types } from 'mongoose';
+import { refId } from '../../../core/utils/ref-id.util';
+import { toTownSummary } from '../../../core/utils/town-summary.util';
 import { User, type UserDocument } from '../../../database/schemas';
 import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
 import { APPROVED_MEMBER_FILTER } from '../../../shared/approved-member-filter';
@@ -75,24 +77,15 @@ export class BirthdayReminderService {
       if (!parsed) continue;
 
       const { birthYear, birthMonth, birthDay } = parsed;
-      const populatedTown = user.homeTownId as unknown as {
-        _id?: Types.ObjectId;
-        id?: string;
-        name?: string;
-      } | null;
-      const townId = populatedTown
-        ? populatedTown._id?.toString() ||
-          populatedTown.id ||
-          user.homeTownId.toString()
-        : undefined;
-      const townName = populatedTown?.name || '';
+      const townId = refId(user.homeTownId);
+      const townName = toTownSummary(user.homeTownId)?.name ?? '';
 
       if (birthMonth === todayMonth && birthDay === todayDay) {
         const ageTurning = referenceDate.getFullYear() - birthYear;
         this.eventEmitter.emit(AppEvent.REMINDER_BIRTHDAY_TODAY, {
           memberId: user._id.toString(),
           memberName: user.fullName,
-          townId: townId ?? '',
+          townId,
           townName,
           age: ageTurning,
         } satisfies BirthdayTodayEvent);
@@ -106,7 +99,7 @@ export class BirthdayReminderService {
         this.eventEmitter.emit(AppEvent.REMINDER_BIRTHDAY_UPCOMING, {
           memberId: user._id.toString(),
           memberName: user.fullName,
-          townId: townId ?? '',
+          townId,
           townName,
           age: ageTurning,
           daysUntil: BIRTHDAY_RULES.ADVANCE_NOTICE_DAYS,
@@ -180,8 +173,7 @@ export class BirthdayReminderService {
         isToday,
         daysUntil,
         phoneNumber: u.phoneNumber,
-        homeTownName:
-          (u.homeTownId as unknown as { name?: string })?.name || undefined,
+        homeTownName: toTownSummary(u.homeTownId)?.name,
       };
 
       list.push(birthdayItem);

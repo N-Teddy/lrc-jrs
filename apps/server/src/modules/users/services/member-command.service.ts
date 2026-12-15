@@ -304,7 +304,7 @@ export class MemberCommandService {
   }
 
   /**
-   * Updates app access, revocation status, or resends temporary credentials
+   * Removes a member by erasing their personal data; their history stays
    */
   async deleteMember(
     id: string,
@@ -378,12 +378,8 @@ export class MemberCommandService {
     return operationResult(null, SuccessCode.MEMBER_DELETED);
   }
 
-  async deleteAll(): Promise<void> {
-    await this.userModel.deleteMany({}).exec();
-  }
-
   /**
-   * Transfer a member to a new town hub with full audit trail
+   * Changes the language used for the app and for messages to this user
    */
   async updateLanguagePreference(
     userId: string,

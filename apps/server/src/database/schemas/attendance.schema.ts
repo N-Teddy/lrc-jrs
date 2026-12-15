@@ -20,7 +20,9 @@ class GuestInfo {
 const GuestInfoSchema = SchemaFactory.createForClass(GuestInfo);
 
 @Schema({ _id: true })
-class AttendanceItem {
+export class AttendanceItem {
+  _id?: Types.ObjectId;
+
   @Prop({
     type: String,
     required: true,

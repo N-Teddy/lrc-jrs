@@ -11,7 +11,6 @@ import type {
   UserMemberTransferredEvent,
   UserMemberUpdatedEvent,
   UserPcAppointedEvent,
-  UserRoleChangedEvent,
   UserTownScopeUpdatedEvent,
 } from '../events/user.events';
 import { NotificationDispatchService } from '../notification-dispatch.service';
@@ -239,25 +238,6 @@ export class UserNotificationListener {
       titleKey: 'notifications:access.revokedBroadcastTitle',
       bodyKey: 'notifications:access.revokedBroadcastBody',
       bodyParams: { name: event.memberName, actor: event.actorName },
-      resource: {
-        entityType: 'ACCESS',
-        entityId: event.userId,
-        townId: event.townId,
-        subTab: 'access',
-      },
-    });
-  }
-
-  @OnAppEvent(AppEvent.USER_ROLE_CHANGED)
-  async onRoleChanged(event: UserRoleChangedEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      recipientIds: [event.userId],
-      level: 'SUCCESS',
-      action: 'ROLE_CHANGED',
-      titleKey: 'notifications:access.roleChangedTitle',
-      bodyKey: 'notifications:access.roleChangedBody',
-      bodyParams: { newRole: event.newRole, actor: event.actorName },
       resource: {
         entityType: 'ACCESS',
         entityId: event.userId,

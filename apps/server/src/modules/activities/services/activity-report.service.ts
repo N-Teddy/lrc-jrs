@@ -111,7 +111,7 @@ export class ActivityReportService {
           fileSize: file.size,
           uploadId: uploadId || undefined,
         };
-        activity.reports.push(reportItem as any);
+        activity.reports.push(reportItem);
       }
       await activity.save();
     } catch (error) {

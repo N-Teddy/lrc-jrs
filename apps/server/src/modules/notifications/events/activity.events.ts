@@ -62,10 +62,3 @@ export interface ActivityDeletedEvent {
   actorId: string;
   actorName: string;
 }
-
-export interface SystemAnnouncementEvent {
-  titleKey: string;
-  bodyKey: string;
-  bodyParams?: Record<string, string | number>;
-  targetRoles?: string[];
-}

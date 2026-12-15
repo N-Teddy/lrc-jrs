@@ -7,7 +7,6 @@ import type {
   ActivityDeletedEvent,
   ActivityReopenedEvent,
   ActivityUpdatedEvent,
-  SystemAnnouncementEvent,
 } from '../events/activity.events';
 import { AppEvent } from '../events/app.events';
 import {
@@ -142,23 +141,6 @@ export class ActivityNotificationListener {
       titleKey: 'notifications:activity.deletedTitle',
       bodyKey: 'notifications:activity.deletedBody',
       bodyParams: { title: event.activityTitle, actor: event.actorName },
-    });
-  }
-
-  @OnAppEvent(AppEvent.SYSTEM_ANNOUNCEMENT)
-  async onSystemAnnouncement(event: SystemAnnouncementEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      target: {
-        global: true,
-        ...(event.targetRoles ? { roles: event.targetRoles as never } : {}),
-      },
-      level: 'INFO',
-      action: 'SYSTEM_ANNOUNCEMENT',
-      titleKey: event.titleKey,
-      bodyKey: event.bodyKey,
-      bodyParams: event.bodyParams,
-      resource: { entityType: 'SYSTEM' },
     });
   }
 }
