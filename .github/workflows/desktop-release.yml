@@ -7,11 +7,40 @@ on:
   workflow_dispatch:
 
 jobs:
+  validate:
+    name: Validate desktop release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+
+      - name: Setup pnpm
+        run: npm install --global pnpm@11.25.0
+
+      - name: Install monorepo dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting and lint
+        run: pnpm exec biome check .
+
+      - name: Build shared workspace packages
+        run: pnpm --filter "./packages/**" build
+
+      - name: Check desktop types
+        run: pnpm --filter @jrs/desktop check-types
+
   release-desktop:
+    needs: validate
     permissions:
       contents: write
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         include:
           - platform: 'ubuntu-22.04'
@@ -69,6 +98,6 @@ jobs:
           tagName: v__VERSION__
           releaseName: 'JR Desktop App v__VERSION__'
           releaseBody: 'See the release notes for what is new in this build.'
-          releaseDraft: false
+          releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
