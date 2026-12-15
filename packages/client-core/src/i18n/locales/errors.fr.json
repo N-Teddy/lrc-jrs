@@ -74,5 +74,20 @@
   "ERR_DRIVE_FOLDER_OTHER_TOWN": "Ce dossier appartient à une autre ville. Choisissez un dossier de votre ville ou un dossier partagé.",
   "ERR_DRIVE_FOLDER_HAS_OTHER_TOWN_FILES": "Ce dossier contient des fichiers ou des dossiers d'une autre ville : vous ne pouvez pas le supprimer.",
   "ERR_MEMBER_ACCESS_REVOKED": "L'accès de ce membre est révoqué. Rétablissez-le avant d'envoyer un nouveau mot de passe.",
-  "ERR_MEMBER_HAS_NO_ACCESS": "Ce membre n'a pas accès à l'application. Accordez-lui l'accès avant d'envoyer un mot de passe."
+  "ERR_MEMBER_HAS_NO_ACCESS": "Ce membre n'a pas accès à l'application. Accordez-lui l'accès avant d'envoyer un mot de passe.",
+  "ERR_CONFLICT": "Cet élément existe déjà ou a été modifié par quelqu'un d'autre. Rechargez la page et réessayez.",
+  "ERR_TOO_MANY_REQUESTS": "Trop de tentatives. Veuillez patienter un instant et réessayer.",
+  "ERR_FILE_TOO_LARGE": "Le fichier est trop volumineux.",
+  "ERR_FILE_TYPE_NOT_ALLOWED": "Ce type de fichier n'est pas accepté, ou le fichier est endommagé.",
+  "ERR_MEMBER_NOT_APPROVED": "L'inscription de ce membre n'est pas encore approuvée. Approuvez-la avant d'accorder l'accès.",
+  "ERR_INVITE_ALREADY_USED": "Ce membre a déjà choisi son mot de passe : l'invitation ne peut plus être renvoyée.",
+  "ERR_LAST_ADMIN": "C'est le dernier administrateur actif : vous ne pouvez pas supprimer ce compte.",
+  "ERR_PC_QUOTA_REACHED": "Cette ville a déjà deux coordinateurs actifs. Remplacez d'abord l'un d'eux.",
+  "ERR_TRANSFER_SAME_TOWN": "Ce membre appartient déjà à cette ville.",
+  "ERR_RESERVATION_NOT_ALLOWED": "Les réservations ne sont pas disponibles pour cette activité.",
+  "ERR_ACTIVITY_CANCELLED": "Cette activité a été annulée.",
+  "ERR_ATTENDANCE_NOT_STARTED": "Les présences s'ouvrent au début de l'activité.",
+  "ERR_ATTENDANCE_DUPLICATE_MEMBER": "Le même membre figure deux fois dans la liste.",
+  "ERR_ATTENDANCE_MEMBER_NOT_ELIGIBLE": "Un membre de la liste n'appartient à aucune ville participant à cette activité.",
+  "ERR_RESERVATION_RATE_LIMITED": "Trop de réservations depuis cet appareil. Veuillez patienter un instant et réessayer."
 }

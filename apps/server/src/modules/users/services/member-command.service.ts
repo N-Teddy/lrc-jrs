@@ -399,7 +399,7 @@ export class MemberCommandService {
         })
         .exec();
       if (activeAdmins <= 1) {
-        throw new ConflictAppException(ErrorCode.BAD_REQUEST);
+        throw new ConflictAppException(ErrorCode.LAST_ADMIN);
       }
     }
 

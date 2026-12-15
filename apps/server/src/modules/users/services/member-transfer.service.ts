@@ -251,7 +251,7 @@ export class MemberTransferService {
     const destTownIdStr = dto.toTownId.toString();
 
     if (currentTownIdStr === destTownIdStr) {
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+      throw new BadRequestAppException(ErrorCode.TRANSFER_SAME_TOWN);
     }
 
     const destTown = await this.verify.requireById(

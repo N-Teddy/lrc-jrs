@@ -10,6 +10,16 @@ import {
 import type { Request, Response } from 'express';
 import { SentryService } from '../sentry/sentry.service';
 
+/** Codes for errors that Nest or a library threw without one of ours. */
+const CODE_BY_STATUS: Partial<Record<number, ErrorCode>> = {
+  [HttpStatus.UNAUTHORIZED]: ErrorCode.UNAUTHORIZED,
+  [HttpStatus.FORBIDDEN]: ErrorCode.FORBIDDEN,
+  [HttpStatus.NOT_FOUND]: ErrorCode.NOT_FOUND,
+  [HttpStatus.CONFLICT]: ErrorCode.CONFLICT,
+  [HttpStatus.PAYLOAD_TOO_LARGE]: ErrorCode.FILE_TOO_LARGE,
+  [HttpStatus.TOO_MANY_REQUESTS]: ErrorCode.TOO_MANY_REQUESTS,
+};
+
 @Catch(NestHttpException)
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger('HttpException');
@@ -45,24 +55,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
       }
     }
 
-    if (!errorCode) {
-      switch (status) {
-        case HttpStatus.NOT_FOUND:
-          errorCode = ErrorCode.NOT_FOUND;
-          break;
-        case HttpStatus.UNAUTHORIZED:
-          errorCode = ErrorCode.UNAUTHORIZED;
-          break;
-        case HttpStatus.FORBIDDEN:
-          errorCode = ErrorCode.FORBIDDEN;
-          break;
-        case HttpStatus.BAD_REQUEST:
-          errorCode = ErrorCode.BAD_REQUEST;
-          break;
-        default:
-          errorCode = ErrorCode.INTERNAL_SERVER_ERROR;
-      }
-    }
+    errorCode ??=
+      CODE_BY_STATUS[status] ??
+      (status < HttpStatus.INTERNAL_SERVER_ERROR
+        ? ErrorCode.BAD_REQUEST
+        : ErrorCode.INTERNAL_SERVER_ERROR);
 
     const errorPayload: ApiErrorResponse = {
       success: false,

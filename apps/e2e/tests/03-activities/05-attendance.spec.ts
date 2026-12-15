@@ -35,7 +35,7 @@ test.describe('Activities — attendance', () => {
       await activities.recordAttendance(ap.accessToken, activity.id, {
         attendees: [],
       }),
-      { status: 400, errorCode: 'ERR_BAD_REQUEST' },
+      { status: 400, errorCode: 'ERR_ATTENDANCE_NOT_STARTED' },
     );
   });
 
@@ -204,7 +204,7 @@ test.describe('Activities — attendance', () => {
       await activities.recordAttendance(ap.accessToken, activity.id, {
         attendees: [],
       }),
-      { status: 400, errorCode: 'ERR_BAD_REQUEST' },
+      { status: 400, errorCode: 'ERR_ACTIVITY_CANCELLED' },
     );
 
     const live = await createActivity(activities, ap.accessToken, 'EDA', {
@@ -272,7 +272,7 @@ test.describe('Activities — attendance', () => {
       });
       await expectAppError(
         await activities.lockAttendance(ap.accessToken, activity.id),
-        { status: 400, errorCode: 'ERR_BAD_REQUEST' },
+        { status: 400, errorCode: 'ERR_ATTENDANCE_NOT_STARTED' },
       );
     });
 

@@ -18,6 +18,7 @@ import {
 } from '../../../core/access/town-access.policy';
 import {
   BadRequestAppException,
+  ConflictAppException,
   NotFoundAppException,
 } from '../../../core/exceptions/app.exception';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
@@ -118,7 +119,7 @@ export class ReservationService {
       activity.isCancelled ||
       activity.endDate <= new Date()
     )
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+      throw new BadRequestAppException(ErrorCode.RESERVATION_NOT_ALLOWED);
     if (!dto.townId.trim()) {
       throw new BadRequestAppException(ErrorCode.TOWN_INVALID_ID);
     }
@@ -352,8 +353,7 @@ export class ReservationService {
     const existing = reservationDoc?.reservations.find(
       (entry) => entry.normalizedName === normalized,
     );
-    if (!reservationDoc)
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+    if (!reservationDoc) throw new ConflictAppException(ErrorCode.CONFLICT);
     if (!existing && reservationDoc) {
       if (reservationDoc.reservations.length >= this.maxReservationsPerActivity)
         throw new BadRequestAppException(ErrorCode.RESERVATION_LIMIT_REACHED);

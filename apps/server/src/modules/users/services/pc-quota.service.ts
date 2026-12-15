@@ -33,7 +33,7 @@ export class PcQuotaService {
       .countDocuments({ homeTownId: townId, ...ACTIVE_PC_FILTER })
       .exec();
     if (activePcs >= MAX_ACTIVE_PCS) {
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+      throw new BadRequestAppException(ErrorCode.PC_QUOTA_REACHED);
     }
   }
 }

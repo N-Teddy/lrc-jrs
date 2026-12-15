@@ -74,5 +74,20 @@
   "ERR_DRIVE_FOLDER_OTHER_TOWN": "This folder belongs to another town. Choose a folder of your town or a shared one.",
   "ERR_DRIVE_FOLDER_HAS_OTHER_TOWN_FILES": "This folder contains files or folders of another town, so you can't delete it.",
   "ERR_MEMBER_ACCESS_REVOKED": "This member's access is revoked. Restore it before sending a new password.",
-  "ERR_MEMBER_HAS_NO_ACCESS": "This member has no app access. Grant access before sending a password."
+  "ERR_MEMBER_HAS_NO_ACCESS": "This member has no app access. Grant access before sending a password.",
+  "ERR_CONFLICT": "This already exists or was changed by someone else. Reload and try again.",
+  "ERR_TOO_MANY_REQUESTS": "Too many attempts. Please wait a moment and try again.",
+  "ERR_FILE_TOO_LARGE": "The file is too large.",
+  "ERR_FILE_TYPE_NOT_ALLOWED": "This file type isn't accepted, or the file is damaged.",
+  "ERR_MEMBER_NOT_APPROVED": "This member's registration has not been approved yet. Approve it before granting access.",
+  "ERR_INVITE_ALREADY_USED": "This member has already set a password, so the invitation can't be sent again.",
+  "ERR_LAST_ADMIN": "This is the last active administrator, so you can't remove this account.",
+  "ERR_PC_QUOTA_REACHED": "This town already has two active coordinators. Replace one of them first.",
+  "ERR_TRANSFER_SAME_TOWN": "This member already belongs to that town.",
+  "ERR_RESERVATION_NOT_ALLOWED": "Reservations are not available for this activity.",
+  "ERR_ACTIVITY_CANCELLED": "This activity has been cancelled.",
+  "ERR_ATTENDANCE_NOT_STARTED": "Attendance opens when the activity starts.",
+  "ERR_ATTENDANCE_DUPLICATE_MEMBER": "The same member is on the list twice.",
+  "ERR_ATTENDANCE_MEMBER_NOT_ELIGIBLE": "A member on the list doesn't belong to a town taking part in this activity.",
+  "ERR_RESERVATION_RATE_LIMITED": "Too many reservations from this device. Please wait a moment and try again."
 }

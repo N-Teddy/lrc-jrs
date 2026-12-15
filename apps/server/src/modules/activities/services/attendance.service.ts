@@ -78,13 +78,13 @@ export class AttendanceService {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
     }
     if (activity.isCancelled) {
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+      throw new BadRequestAppException(ErrorCode.ACTIVITY_CANCELLED);
     }
 
     // STRICT TIMING GUARD: Attendance is forbidden before activity start date
     const now = new Date();
     if (now < activity.startDate) {
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+      throw new BadRequestAppException(ErrorCode.ATTENDANCE_NOT_STARTED);
     }
 
     // Validate duplicate members in payload
@@ -92,7 +92,9 @@ export class AttendanceService {
     for (const item of dto.attendees) {
       if (item.attendeeType === AttendeeType.MEMBER && item.memberId) {
         if (memberIdsSet.has(item.memberId)) {
-          throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+          throw new BadRequestAppException(
+            ErrorCode.ATTENDANCE_DUPLICATE_MEMBER,
+          );
         }
         memberIdsSet.add(item.memberId);
       }
@@ -167,7 +169,9 @@ export class AttendanceService {
         })
         .exec();
       if (matchingMembers !== newMemberIds.length) {
-        throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+        throw new BadRequestAppException(
+          ErrorCode.ATTENDANCE_MEMBER_NOT_ELIGIBLE,
+        );
       }
     }
 
@@ -440,8 +444,11 @@ export class AttendanceService {
       throw new BadRequestAppException(ErrorCode.ATTENDANCE_ALREADY_LOCKED);
     }
 
-    if (activity.isCancelled || activity.startDate > new Date()) {
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+    if (activity.isCancelled) {
+      throw new BadRequestAppException(ErrorCode.ACTIVITY_CANCELLED);
+    }
+    if (activity.startDate > new Date()) {
+      throw new BadRequestAppException(ErrorCode.ATTENDANCE_NOT_STARTED);
     }
 
     // One atomic update: it only applies if the activity has started and is

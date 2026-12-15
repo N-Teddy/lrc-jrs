@@ -105,7 +105,7 @@ export class MemberAccessService {
 
     if (dto.hasAppAccess !== undefined) {
       if (dto.hasAppAccess && user.intakeStatus !== IntakeStatus.APPROVED) {
-        throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+        throw new BadRequestAppException(ErrorCode.MEMBER_NOT_APPROVED);
       }
       const wasAppAccess = user.account.hasAppAccess;
       user.account.hasAppAccess = dto.hasAppAccess;
@@ -140,7 +140,7 @@ export class MemberAccessService {
         throw new BadRequestAppException(ErrorCode.MEMBER_HAS_NO_ACCESS);
       }
       if (!accessGranted && !user.isTemporaryPassword) {
-        throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+        throw new BadRequestAppException(ErrorCode.INVITE_ALREADY_USED);
       }
       needsNewPassword = true;
     }

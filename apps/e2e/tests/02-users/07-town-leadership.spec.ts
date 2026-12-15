@@ -233,7 +233,7 @@ test.describe
       });
       await expectAppError(quota, {
         status: 400,
-        errorCode: 'ERR_BAD_REQUEST',
+        errorCode: 'ERR_PC_QUOTA_REACHED',
       });
       void api;
     });

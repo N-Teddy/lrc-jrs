@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { ForbiddenException, Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { getConnectionToken } from '@nestjs/mongoose';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -60,7 +60,7 @@ async function bootstrap() {
       if (!origin || configService.app.corsAllowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
-        callback(new Error('Origin is not allowed by CORS.'));
+        callback(new ForbiddenException('Origin is not allowed by CORS.'));
       }
     },
     methods: 'GET,HEAD,PATCH,POST,DELETE,OPTIONS',

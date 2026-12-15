@@ -99,7 +99,7 @@ test.describe('Users — town transfer (POST /users/:id/transfer)', () => {
     });
     await expectAppError(response, {
       status: 400,
-      errorCode: 'ERR_BAD_REQUEST',
+      errorCode: 'ERR_TRANSFER_SAME_TOWN',
     });
   });
 

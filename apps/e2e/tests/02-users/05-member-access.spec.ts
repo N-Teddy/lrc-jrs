@@ -181,7 +181,7 @@ test.describe('Users — member access (PATCH /users/:id/access)', () => {
     });
     await expectAppError(response, {
       status: 400,
-      errorCode: 'ERR_BAD_REQUEST',
+      errorCode: 'ERR_INVITE_ALREADY_USED',
     });
   });
 

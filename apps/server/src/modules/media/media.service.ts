@@ -29,7 +29,7 @@ export class MediaService {
 
   async uploadImage(input: ImageUpload): Promise<StoredImage> {
     if (!input.content?.length || !IMAGE_MIME_TYPES.has(input.mimeType)) {
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+      throw new BadRequestAppException(ErrorCode.FILE_TYPE_NOT_ALLOWED);
     }
     return this.images.upload(input);
   }
