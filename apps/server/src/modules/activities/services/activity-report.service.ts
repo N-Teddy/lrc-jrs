@@ -70,13 +70,6 @@ export class ActivityReportService {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_NOT_COMPLETED);
     }
 
-    if (
-      activity.status === ActivityStatus.CANCELLED ||
-      activity.status === ActivityStatus.SCHEDULED
-    ) {
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
-    }
-
     const validFiles = (files || []).filter((f) => f?.buffer);
     if (validFiles.length === 0) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_REPORTS_REQUIRED);

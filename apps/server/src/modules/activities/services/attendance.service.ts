@@ -422,9 +422,10 @@ export class AttendanceService {
       throw new BadRequestAppException(ErrorCode.ATTENDANCE_ALREADY_LOCKED);
     }
 
+    const effectiveStatus = this.activityHelper.effectiveStatus(activity);
     if (
-      activity.status === ActivityStatus.CANCELLED ||
-      activity.status === ActivityStatus.SCHEDULED
+      effectiveStatus === ActivityStatus.CANCELLED ||
+      effectiveStatus === ActivityStatus.SCHEDULED
     ) {
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
     }
