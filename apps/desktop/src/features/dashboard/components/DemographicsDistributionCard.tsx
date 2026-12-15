@@ -27,6 +27,7 @@ export const DemographicsDistributionCard: React.FC<
     demographics.maleCount + demographics.femaleCount,
     1,
   );
+  const totalWithGender = demographics.maleCount + demographics.femaleCount;
 
   const ageGroups = [
     {
@@ -238,51 +239,65 @@ export const DemographicsDistributionCard: React.FC<
 
         {/* Visual Diagram 2: Gender Diverging Balance Bar */}
         <div className="pt-3 border-t border-surface-container flex flex-col gap-2">
-          <div className="flex items-center justify-between text-xs font-bold text-on-surface">
-            <span className="flex items-center gap-1.5 text-[#0284c7]">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7]" />
-              <span>
-                {t('dashboard:demographics.males', {
-                  pct: demographics.malePercentage,
-                  defaultValue: 'Hommes ({{pct}}%)',
-                })}
-              </span>
-            </span>
-            <span className="text-[11px] text-outline font-normal">
-              {t('dashboard:demographics.genderParity', 'Parité des genres')}
-            </span>
-            <span className="flex items-center gap-1.5 text-[#db2777]">
-              <span>
-                {t('dashboard:demographics.females', {
-                  pct: demographics.femalePercentage,
-                  defaultValue: 'Femmes ({{pct}}%)',
-                })}
-              </span>
-              <span className="w-2.5 h-2.5 rounded-full bg-[#db2777]" />
-            </span>
-          </div>
+          {totalWithGender === 0 ? (
+            <p className="py-3 text-center text-xs text-outline">
+              {t(
+                'dashboard:demographics.noGenderData',
+                'Gender data is not available.',
+              )}
+            </p>
+          ) : (
+            <>
+              <div className="flex items-center justify-between text-xs font-bold text-on-surface">
+                <span className="flex items-center gap-1.5 text-[#0284c7]">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7]" />
+                  <span>
+                    {t('dashboard:demographics.males', {
+                      pct: demographics.malePercentage,
+                      defaultValue: 'Hommes ({{pct}}%)',
+                    })}
+                  </span>
+                </span>
+                <span className="text-[11px] text-outline font-normal">
+                  {t(
+                    'dashboard:demographics.genderParity',
+                    'Parité des genres',
+                  )}
+                </span>
+                <span className="flex items-center gap-1.5 text-[#db2777]">
+                  <span>
+                    {t('dashboard:demographics.females', {
+                      pct: demographics.femalePercentage,
+                      defaultValue: 'Femmes ({{pct}}%)',
+                    })}
+                  </span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#db2777]" />
+                </span>
+              </div>
 
-          {/* Diverging Bar Gauge */}
-          <div className="w-full h-3.5 bg-surface-container-low rounded-full overflow-hidden flex border border-surface-container-highest p-0.5">
-            <div
-              style={{ width: `${demographics.malePercentage}%` }}
-              className="bg-[#0284c7] rounded-l-full transition-all duration-700"
-              title={t('dashboard:demographics.maleTitle', {
-                count: demographics.maleCount,
-                pct: demographics.malePercentage,
-                defaultValue: 'Hommes: {{count}} ({{pct}}%)',
-              })}
-            />
-            <div
-              style={{ width: `${demographics.femalePercentage}%` }}
-              className="bg-[#db2777] rounded-r-full transition-all duration-700"
-              title={t('dashboard:demographics.femaleTitle', {
-                count: demographics.femaleCount,
-                pct: demographics.femalePercentage,
-                defaultValue: 'Femmes: {{count}} ({{pct}}%)',
-              })}
-            />
-          </div>
+              {/* Diverging Bar Gauge */}
+              <div className="w-full h-3.5 bg-surface-container-low rounded-full overflow-hidden flex border border-surface-container-highest p-0.5">
+                <div
+                  style={{ width: `${demographics.malePercentage}%` }}
+                  className="bg-[#0284c7] rounded-l-full transition-all duration-700"
+                  title={t('dashboard:demographics.maleTitle', {
+                    count: demographics.maleCount,
+                    pct: demographics.malePercentage,
+                    defaultValue: 'Hommes: {{count}} ({{pct}}%)',
+                  })}
+                />
+                <div
+                  style={{ width: `${demographics.femalePercentage}%` }}
+                  className="bg-[#db2777] rounded-r-full transition-all duration-700"
+                  title={t('dashboard:demographics.femaleTitle', {
+                    count: demographics.femaleCount,
+                    pct: demographics.femalePercentage,
+                    defaultValue: 'Femmes: {{count}} ({{pct}}%)',
+                  })}
+                />
+              </div>
+            </>
+          )}
         </div>
       </div>
 

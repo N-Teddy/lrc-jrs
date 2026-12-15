@@ -1,4 +1,4 @@
-import { useTranslation } from '@jrs/client-core';
+﻿import { useTranslation } from '@jrs/client-core';
 import type { IOperationalAlerts, IRecentTransferItem } from '@jrs/shared';
 import {
   ArrowsLeftRight,
@@ -9,7 +9,6 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../components/Button';
-import { chartColors, colors } from '../../../constants/colors';
 
 interface OperationalAlertsFeedCardProps {
   alerts: IOperationalAlerts;
@@ -27,24 +26,6 @@ export const OperationalAlertsFeedCard: React.FC<
     alerts.unsealedAttendanceCount +
     alerts.missingReportsCount;
 
-  // Compute operational health score (100% when 0 alerts, scales down smoothly)
-  const healthScore = Math.max(
-    10,
-    Math.min(100, Math.round(100 - totalAlertsCount * 1.2)),
-  );
-
-  const gaugeColor =
-    healthScore >= 80
-      ? colors.secondary
-      : healthScore >= 50
-        ? chartColors.deepOrange
-        : colors.primary;
-
-  // Semi-circle arc geometry (radius = 36 => arc length = PI * 36 ~ 113.1)
-  const arcRadius = 36;
-  const arcLength = Math.PI * arcRadius;
-  const arcOffset = arcLength - (healthScore / 100) * arcLength;
-
   return (
     <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
       {/* Header */}
@@ -55,12 +36,12 @@ export const OperationalAlertsFeedCard: React.FC<
           </div>
           <div>
             <h3 className="font-bold text-xs text-on-surface">
-              {t('dashboard:alerts.title', 'Alertes & Santé Opérationnelle')}
+              {t('dashboard:alerts.title', 'Alertes & SantÃ© OpÃ©rationnelle')}
             </h3>
             <p className="text-[11px] text-outline">
               {t(
                 'dashboard:alerts.subtitle',
-                'Actions administratives & Mobilité',
+                'Actions administratives & MobilitÃ©',
               )}
             </p>
           </div>
@@ -70,84 +51,17 @@ export const OperationalAlertsFeedCard: React.FC<
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-tertiary text-[10px] font-bold border border-peach-border-strong">
             {t('dashboard:alerts.toProcess', {
               count: totalAlertsCount,
-              defaultValue: '{{count}} à traiter',
+              defaultValue: '{{count}} Ã  traiter',
             })}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-secondary-subtle text-brand-secondary text-[10px] font-bold border border-secondary-container">
-            {t('dashboard:alerts.upToDate', 'À jour')}
+            {t('dashboard:alerts.upToDate', 'Ã€ jour')}
           </span>
         )}
       </div>
 
       <div className="py-3 flex flex-col gap-4 flex-1">
-        {/* Visual Diagram: Semi-Circular Operational Health Meter */}
-        <div className="p-3 rounded-sm bg-gradient-to-r from-surface-container-low/70 via-white to-surface-container-low/70 border border-surface-container-highest flex items-center justify-between gap-3">
-          <div className="flex flex-col">
-            <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-              {t('dashboard:alerts.complianceIndex', 'Indice de Conformité')}
-            </span>
-            <div className="flex items-baseline gap-1.5 mt-0.5">
-              <span
-                className="text-xl font-black font-mono leading-none"
-                style={{ color: gaugeColor }}
-              >
-                {healthScore}%
-              </span>
-              <span className="text-[11px] font-semibold text-on-surface-variant">
-                {healthScore >= 80
-                  ? t('dashboard:alerts.scoreExcellent', 'Excellente tenue')
-                  : healthScore >= 50
-                    ? t(
-                        'dashboard:alerts.scoreRecommended',
-                        'Actions recommandées',
-                      )
-                    : t(
-                        'dashboard:alerts.scoreRequired',
-                        'Vérifications requises',
-                      )}
-              </span>
-            </div>
-            <p className="text-[10px] text-outline mt-1">
-              {totalAlertsCount === 0
-                ? t(
-                    'dashboard:alerts.allArchived',
-                    'Tous les registres et rapports sont archivés.',
-                  )
-                : t('dashboard:alerts.pendingFormalities', {
-                    count: totalAlertsCount,
-                    defaultValue:
-                      '{{count}} formalité(s) administrative(s) en attente.',
-                  })}
-            </p>
-          </div>
-
-          {/* SVG Semi-Circle Dial */}
-          <div className="relative w-24 h-14 shrink-0 flex items-end justify-center overflow-hidden">
-            <svg viewBox="0 0 100 56" className="w-24 h-14">
-              {/* Background Arc */}
-              <path
-                d="M 14 50 A 36 36 0 0 1 86 50"
-                fill="none"
-                stroke={colors.containerHighest}
-                strokeWidth="7"
-                strokeLinecap="round"
-              />
-              {/* Colored Gauge Fill Arc */}
-              <path
-                d="M 14 50 A 36 36 0 0 1 86 50"
-                fill="none"
-                stroke={gaugeColor}
-                strokeWidth="7"
-                strokeDasharray={arcLength}
-                strokeDashoffset={arcOffset}
-                strokeLinecap="round"
-                className="transition-all duration-700 ease-out"
-              />
-            </svg>
-          </div>
-        </div>
-
         {/* Operational Attention Items */}
         <div className="flex flex-col gap-2">
           {/* Pending Intakes */}
@@ -187,7 +101,7 @@ export const OperationalAlertsFeedCard: React.FC<
                 <span className="text-xs text-on-surface-variant truncate">
                   {t(
                     'dashboard:alerts.unsealedAttendance',
-                    'Registres de présence non scellés',
+                    'Registres de prÃ©sence non scellÃ©s',
                   )}
                 </span>
               </div>
@@ -209,7 +123,7 @@ export const OperationalAlertsFeedCard: React.FC<
                 <span className="text-xs text-on-surface-variant truncate">
                   {t(
                     'dashboard:alerts.missingReports',
-                    'Rapports Drive en attente de dépôt',
+                    'Rapports Drive en attente de dÃ©pÃ´t',
                   )}
                 </span>
               </div>
@@ -233,7 +147,7 @@ export const OperationalAlertsFeedCard: React.FC<
                 onClick={onNavigateToTransfers}
                 className="text-primary-container hover:underline normal-case cursor-pointer text-xs"
               >
-                {t('dashboard:alerts.manage', 'Gérer')}
+                {t('dashboard:alerts.manage', 'GÃ©rer')}
               </Button>
             )}
           </div>
@@ -242,7 +156,7 @@ export const OperationalAlertsFeedCard: React.FC<
             <p className="text-xs text-outline italic py-1">
               {t(
                 'dashboard:alerts.noTransfers',
-                'Aucun transfert récent entre paroisses.',
+                'Aucun transfert rÃ©cent entre paroisses.',
               )}
             </p>
           ) : (
@@ -276,7 +190,7 @@ export const OperationalAlertsFeedCard: React.FC<
                     >
                       {cleanFrom}
                     </span>
-                    <span className="text-outline">→</span>
+                    <span className="text-outline">â†’</span>
                     <span
                       className="bg-on-primary-container text-primary-container px-2 py-0.5 rounded-sm font-bold truncate max-w-[80px]"
                       title={cleanTo}
@@ -297,7 +211,7 @@ export const OperationalAlertsFeedCard: React.FC<
           {t('dashboard:alerts.footerLabel', 'Coordination paroissiale')}
         </span>
         <span className="font-semibold text-primary-container">
-          {t('dashboard:alerts.footerStatus', 'Vérifications actives')}
+          {t('dashboard:alerts.footerStatus', 'VÃ©rifications actives')}
         </span>
       </div>
     </div>

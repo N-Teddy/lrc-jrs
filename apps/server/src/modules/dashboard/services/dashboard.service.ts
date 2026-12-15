@@ -422,13 +422,11 @@ export class DashboardService {
 
     const totalWithGender = maleCount + femaleCount;
     const malePercentage =
-      totalWithGender > 0
-        ? Math.round((maleCount / totalWithGender) * 100)
-        : 50;
+      totalWithGender > 0 ? Math.round((maleCount / totalWithGender) * 100) : 0;
     const femalePercentage =
       totalWithGender > 0
         ? Math.round((femaleCount / totalWithGender) * 100)
-        : 50;
+        : 0;
 
     const demographics: IDemographicsStats = {
       maleCount,
