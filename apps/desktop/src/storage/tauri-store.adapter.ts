@@ -54,6 +54,7 @@ function clearLocal(): void {
 class TauriStoreAdapter implements IStorageAdapter {
   private store: LazyStore | null = null;
   private memoryFallback: Map<string, string> = new Map();
+  private persistSession = true;
 
   constructor(storeFileName = 'jrs-desktop-store.json') {
     try {
@@ -96,6 +97,23 @@ class TauriStoreAdapter implements IStorageAdapter {
     }
   }
 
+  async setSessionPersistence(persist: boolean): Promise<void> {
+    if (persist) {
+      this.persistSession = true;
+      return;
+    }
+
+    for (const key of ['jrs_access_token', 'jrs_refresh_token']) {
+      removeLocal(key);
+      this.memoryFallback.delete(key);
+      if (this.store) {
+        await this.store.delete(key);
+        await this.store.save();
+      }
+    }
+    this.persistSession = false;
+  }
+
   async getItem(key: string): Promise<string | null> {
     try {
       if (this.store) {
@@ -116,11 +134,15 @@ class TauriStoreAdapter implements IStorageAdapter {
   }
 
   async setItem(key: string, value: string): Promise<void> {
-    // 1. Immediately persist in localStorage for synchronous survival
-    writeLocal(key, value);
     this.memoryFallback.set(key, value);
 
-    // 2. Persist in Tauri LazyStore
+    const isSessionToken =
+      key === 'jrs_access_token' || key === 'jrs_refresh_token';
+    if (isSessionToken && !this.persistSession) return;
+
+    // Persist regular app state and opted-in session tokens for restart recovery.
+    writeLocal(key, value);
+
     await this.persistToStore(key, value);
   }
 

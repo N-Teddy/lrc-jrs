@@ -165,6 +165,7 @@
       "passwordLabel": "Mot de passe ou code",
       "passwordPlaceholder": "Entrez votre mot de passe ou code temporaire",
       "forgotPassword": "Mot de passe oublié ?",
+      "keepSignedIn": "Rester connecté sur cet appareil",
       "signInButton": "Se connecter",
       "signingIn": "Connexion en cours...",
       "heroAlt": "Rassemblement de la communauté de jeunes",

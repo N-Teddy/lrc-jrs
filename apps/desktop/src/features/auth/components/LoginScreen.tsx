@@ -3,6 +3,7 @@ import type { IAuthUser } from '@jrs/shared';
 import {
   ArrowRight,
   At,
+  Check,
   CircleNotch,
   EnvelopeSimple,
   Eye,
@@ -45,6 +46,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     setPassword,
     showPassword,
     toggleShowPassword,
+    keepSignedIn,
+    setKeepSignedIn,
     isLoading,
     errorMessage,
     isTempExpired,
@@ -231,6 +234,33 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     )}
                   </Button>
                 </div>
+              </div>
+
+              <div className="pt-0.5">
+                <label
+                  htmlFor="keepSignedIn"
+                  className="inline-flex cursor-pointer items-center gap-2.5"
+                >
+                  <input
+                    type="checkbox"
+                    id="keepSignedIn"
+                    checked={keepSignedIn}
+                    onChange={(e) => setKeepSignedIn(e.target.checked)}
+                    className="sr-only"
+                  />
+                  <div
+                    className={`flex h-4 w-4 items-center justify-center rounded border transition ${
+                      keepSignedIn
+                        ? 'border-secondary bg-secondary text-white'
+                        : 'border-outline-variant bg-white text-transparent'
+                    }`}
+                  >
+                    <Check size={12} weight="bold" />
+                  </div>
+                  <span className="text-xs font-medium text-on-surface">
+                    {t('auth:login.keepSignedIn')}
+                  </span>
+                </label>
               </div>
 
               {/* Primary Action Button: "Sign In →" */}

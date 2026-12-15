@@ -22,7 +22,11 @@ export interface AuthContextValue {
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  signIn: (identifier: string, password: string) => Promise<ILoginResponse>;
+  signIn: (
+    identifier: string,
+    password: string,
+    persistSession?: boolean,
+  ) => Promise<ILoginResponse>;
   signOut: () => Promise<void>;
   updateUser: (user: IAuthUser) => Promise<void>;
   completeSetup: (
@@ -132,7 +136,11 @@ export function AuthProvider({ children, storage, http }: AuthProviderProps) {
   }, [http, clearLocalSession]);
 
   const signIn = useCallback(
-    async (identifier: string, password: string): Promise<ILoginResponse> => {
+    async (
+      identifier: string,
+      password: string,
+      persistSession = true,
+    ): Promise<ILoginResponse> => {
       const res = await http.post<unknown>(
         '/auth/login',
         {
@@ -144,6 +152,8 @@ export function AuthProvider({ children, storage, http }: AuthProviderProps) {
       if (!isLoginResponse(res)) {
         throw new Error('Invalid sign-in response from the server.');
       }
+
+      await storage.setSessionPersistence?.(persistSession);
 
       if (res.accessToken) {
         await storage.setItem('jrs_access_token', res.accessToken);
