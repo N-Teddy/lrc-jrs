@@ -18,6 +18,7 @@ import { useMemo } from 'react';
 import emptyTimelineSvg from '../../../assets/illustrations/empty-timeline.svg';
 import { EmptyState } from '../../../components';
 import { formatDateTime as sharedFormatDateTime } from '../../../shared/dates';
+import { getInitials } from '../../../shared/formatting';
 import { getActivityTypeConfig } from '../utils/activity-ui.utils';
 
 interface ActivityHistoryTimelineProps {
@@ -384,11 +385,9 @@ export const ActivityHistoryTimeline: React.FC<
                     <div className="flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-sm border border-surface-container-highest/60 text-xs">
                       <div className="w-5 h-5 rounded-sm overflow-hidden bg-white border border-surface-container-highest shrink-0 flex items-center justify-center">
                         {log.changedByName ? (
-                          <img
-                            src={`https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(log.changedByName)}`}
-                            alt={log.changedByName}
-                            className="w-full h-full object-cover"
-                          />
+                          <span className="text-[9px] font-bold text-primary-container">
+                            {getInitials(log.changedByName)}
+                          </span>
                         ) : (
                           <User
                             size={13}
