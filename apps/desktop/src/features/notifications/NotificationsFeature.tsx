@@ -12,7 +12,11 @@ import { Buildings } from '@phosphor-icons/react';
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import emptyNotificationsImg from '../../assets/illustrations/empty-notifications.jpg';
-import { EmptyState, type SelectOption } from '../../components';
+import {
+  EmptyState,
+  PaginationControl,
+  type SelectOption,
+} from '../../components';
 import { NotificationCategoryFilter } from '../../constants/enums';
 import { useFilterState } from '../../shared/filtering';
 import { NotificationGroup } from './components/NotificationGroup';
@@ -31,6 +35,7 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
   const { availableTowns, setActiveTownId } = useTownContext();
 
   const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
+  const [page, setPage] = useState(1);
   const {
     search: searchQuery,
     setSearch: setSearchQuery,
@@ -79,7 +84,8 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
     isRefetching,
   } = useNotificationsQuery({
     unreadOnly: activeTab === 'unread',
-    limit: 150,
+    page,
+    limit: 100,
   });
 
   const markReadMutation = useMarkNotificationReadMutation();
@@ -204,7 +210,10 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={(tab) => {
+          setActiveTab(tab);
+          setPage(1);
+        }}
         totalCount={totalCount}
         unreadCount={unreadCount}
         showTownFilter={availableTowns.length > 1}
@@ -319,6 +328,14 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
               onMarkRead={(id) => markReadMutation.mutate(id)}
             />
           ))
+        )}
+        {notificationsResponse && notificationsResponse.totalPages > 1 && (
+          <PaginationControl
+            page={notificationsResponse.page}
+            totalPages={notificationsResponse.totalPages}
+            onPageChange={setPage}
+            className="justify-center"
+          />
         )}
       </div>
     </div>
