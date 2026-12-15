@@ -59,6 +59,8 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
 
   // Form State
   const [outgoingPcId, setOutgoingPcId] = useState<string>('');
+  const [hasInitializedOutgoingPc, setHasInitializedOutgoingPc] =
+    useState(false);
   const [newPcId, setNewPcId] = useState<string>('');
   const [candidateSearch, setCandidateSearch] = useState<string>('');
   const [disposition, setDisposition] = useState<
@@ -70,7 +72,11 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
   const changeTownPcMutation = useChangeTownPcMutation();
 
   // Query all members in selected town to find candidates & active PCs
-  const { data: townMembersResponse } = useAllMembersQuery(
+  const {
+    data: townMembersResponse,
+    isSuccess: isTownMembersLoaded,
+    isFetching: isTownMembersFetching,
+  } = useAllMembersQuery(
     {
       townId: selectedTownId || undefined,
     },
@@ -117,18 +123,38 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
       const town = targetTownId || activeTownId || (towns[0]?.id ?? '');
       setSelectedTownId(town);
       setOutgoingPcId(targetOutgoingPc?.id || '');
+      setHasInitializedOutgoingPc(false);
       setNewPcId('');
       setCandidateSearch('');
       setDisposition('demote_to_member');
     }
   }, [isOpen, targetTownId, targetOutgoingPc, activeTownId, towns]);
 
-  // If town has 1 active PC and no outgoing PC was preselected, default to that PC
+  // Apply the default once after the selected town's PC list has loaded.
   useEffect(() => {
-    if (!outgoingPcId && activePcs.length === 1 && activePcs[0]) {
+    if (
+      !isOpen ||
+      hasInitializedOutgoingPc ||
+      !isTownMembersLoaded ||
+      isTownMembersFetching
+    ) {
+      return;
+    }
+
+    if (targetOutgoingPc?.id) {
+      setOutgoingPcId(targetOutgoingPc.id);
+    } else if (activePcs.length === 1 && activePcs[0]) {
       setOutgoingPcId(activePcs[0].id);
     }
-  }, [activePcs, outgoingPcId]);
+    setHasInitializedOutgoingPc(true);
+  }, [
+    activePcs,
+    hasInitializedOutgoingPc,
+    isOpen,
+    isTownMembersFetching,
+    isTownMembersLoaded,
+    targetOutgoingPc?.id,
+  ]);
 
   if (!isOpen) return null;
 
@@ -244,6 +270,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
               onChange={(val) => {
                 setSelectedTownId(val);
                 setOutgoingPcId('');
+                setHasInitializedOutgoingPc(false);
                 setNewPcId('');
               }}
               options={townOptions}
