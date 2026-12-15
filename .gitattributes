@@ -1,0 +1,7 @@
+# Use LF everywhere. Biome and most tooling write LF; without this, Git for
+# Windows checks files out as CRLF and rewritten files show as modified.
+* text=auto eol=lf
+
+# Windows scripts need CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
