@@ -1,7 +1,8 @@
 import { AUTH_LIFETIMES, type IUser, UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Types } from 'mongoose';
+import { refId } from '../../../core/utils/ref-id.util';
+import { toTownSummary } from '../../../core/utils/town-summary.util';
 import type { UserDocument } from '../../../database/schemas';
 import { isAccountRevoked } from '../../../shared/account-access.util';
 import { AppEvent } from '../../notifications/events/app.events';
@@ -12,16 +13,6 @@ export class UserHelper {
   constructor(private readonly eventEmitter: EventEmitter2) {}
 
   mapUser(doc: UserDocument): IUser {
-    const rawTown = doc.homeTownId as unknown;
-    const hasPopulatedTown =
-      rawTown &&
-      typeof rawTown === 'object' &&
-      'name' in (rawTown as Record<string, unknown>);
-
-    const townObj = hasPopulatedTown
-      ? (rawTown as { _id: Types.ObjectId; name: string; code: string })
-      : undefined;
-
     return {
       id: doc._id.toString(),
       fullName: doc.fullName,
@@ -33,17 +24,8 @@ export class UserHelper {
       isWhatsappVerified: doc.isWhatsappVerified,
       dateOfBirth: doc.dateOfBirth,
       isJr: doc.isJr,
-      homeTownId: townObj
-        ? townObj._id.toString()
-        : doc.homeTownId?.toString() || '',
-      homeTown: townObj
-        ? {
-            id: townObj._id.toString(),
-            name: townObj.name,
-            code: townObj.code,
-            activePcCount: 0,
-          }
-        : undefined,
+      homeTownId: refId(doc.homeTownId),
+      homeTown: toTownSummary(doc.homeTownId),
       role: doc.role,
       isActivePC: doc.role === UserRole.PC,
       isTemporaryPassword: doc.isTemporaryPassword,

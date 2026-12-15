@@ -1,6 +1,4 @@
 import {
-  AUTH_LIFETIMES,
-  DateUtil,
   ErrorCode,
   type IAuthUser,
   type IUser,
@@ -13,7 +11,6 @@ import {
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
 import {
   assertCanChangeMemberContact,
@@ -25,12 +22,11 @@ import {
   ConflictAppException,
   ForbiddenAppException,
 } from '../../../core/exceptions/app.exception';
-import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import { refId } from '../../../core/utils/ref-id.util';
+import { toTownSummary } from '../../../core/utils/town-summary.util';
 import {
-  AccountStatus,
   Town,
   type TownDocument,
   User,
@@ -53,8 +49,10 @@ import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-con
 import type { CreateMemberDto, UpdateMemberDto } from '../dto';
 import { anonymizeUserRecord } from '../helpers/anonymize-user.util';
 import { UserHelper } from '../helpers/user.helper';
+import { MemberLookup } from './member-lookup.service';
 import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';
+import { TemporaryCredentialService } from './temporary-credential.service';
 
 @Injectable()
 export class MemberCommandService {
@@ -65,8 +63,10 @@ export class MemberCommandService {
     private readonly eventEmitter: EventEmitter2,
     private readonly whatsAppContacts: WhatsAppContactVerifierService,
     private readonly verify: VerificationService,
+    private readonly members: MemberLookup,
     private readonly userHelper: UserHelper,
     private readonly sessionRevocation: SessionRevocationService,
+    private readonly temporaryCredentials: TemporaryCredentialService,
     private readonly audit: SecurityAuditService,
     private readonly unitOfWork: UnitOfWork,
   ) {}
@@ -97,52 +97,22 @@ export class MemberCommandService {
 
     // 2. Sanitize and validate phone
     const sanitizedPhone = this.verify.sanitizePhone(dto.phoneNumber);
-
-    await this.verify.assertUnique(
-      this.userModel,
-      { phoneNumber: sanitizedPhone },
-      ErrorCode.MEMBER_ALREADY_EXISTS,
-    );
-
-    // 3. Email uniqueness if provided
     const normalizedEmail = dto.email?.trim().toLowerCase();
-    if (normalizedEmail) {
-      await this.verify.assertUnique(
-        this.userModel,
-        { email: normalizedEmail },
-        ErrorCode.MEMBER_ALREADY_EXISTS,
-      );
-    }
+    await this.members.assertContactFree({
+      phone: sanitizedPhone,
+      email: normalizedEmail,
+    });
 
-    // 4. Validate JR age eligibility
+    // 3. Validate JR age eligibility
     const isJr = isJrAgeEligible(dto.dateOfBirth);
     const assignedRole = UserRole.MEMBER;
     this.verify.assertJrEligible(dto.dateOfBirth, assignedRole);
-
-    // New members always receive standard member access; access changes use the access command.
-    const hasAppAccess = true;
-    let passwordHash: string | undefined;
-    let tempPasswordHash: string | undefined;
-    let tempPasswordExpiresAt: Date | undefined;
-    let isTemporaryPassword = false;
-    let generatedTempPassword: string | undefined;
-
-    if (hasAppAccess) {
-      generatedTempPassword = PasswordGeneratorUtil.generateTemporaryPassword();
-      passwordHash = await bcrypt.hash(generatedTempPassword, 10);
-      tempPasswordHash = passwordHash;
-      tempPasswordExpiresAt = DateUtil.addHours(
-        DateUtil.now(),
-        AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
-      );
-      isTemporaryPassword = true;
-    }
 
     // Check WhatsApp existence
     const isWhatsappVerified =
       await this.whatsAppContacts.isReachable(sanitizedPhone);
 
-    // 6.5 Resolve avatar: uploaded file or generated DiceBear avatar based on gender
+    // 4. Resolve avatar: uploaded file or generated DiceBear avatar based on gender
     let avatarUrl = dto.avatarUrl;
     if (file) {
       avatarUrl = await this.mediaService.uploadAvatar(file);
@@ -159,10 +129,6 @@ export class MemberCommandService {
       phoneNumber: sanitizedPhone,
       email: normalizedEmail || undefined,
       avatarUrl,
-      passwordHash,
-      tempPasswordHash,
-      tempPasswordExpiresAt,
-      isTemporaryPassword,
       dateOfBirth: dto.dateOfBirth,
       isJr,
       role: assignedRole,
@@ -172,32 +138,20 @@ export class MemberCommandService {
       integrationDate: dto.integrationDate,
       isWhatsappVerified,
       account: {
-        status: hasAppAccess
-          ? AccountStatus.MUST_CHANGE_PASSWORD
-          : AccountStatus.PENDING_ACTIVATION,
-        hasAppAccess,
         allowedReadTownIds: [townObjectId.toString()],
         invitedBy: currentUser.id,
         invitedAt: new Date(),
       },
     });
 
+    // New members always get app access; later changes use the access command.
+    const temporaryPassword =
+      await this.temporaryCredentials.prepare(createdUser);
     const savedUser = await createdUser.save();
-
-    // 7. Fire-and-forget delivery of credentials
-    if (hasAppAccess && generatedTempPassword) {
-      this.userHelper.dispatchCredentialsIssued(
-        savedUser._id.toString(),
-        savedUser.fullName,
-        sanitizedPhone,
-        normalizedEmail,
-        generatedTempPassword,
-        savedUser.preferredLanguage || 'fr',
-      );
-    }
+    this.temporaryCredentials.send(savedUser, temporaryPassword);
 
     const populated = await savedUser.populate('homeTownId');
-    const townName = (populated.homeTownId as any)?.name || 'Town';
+    const townName = toTownSummary(populated.homeTownId)?.name ?? 'Town';
 
     this.eventEmitter.emit(AppEvent.USER_MEMBER_REGISTERED, {
       memberId: savedUser._id.toString(),
@@ -224,10 +178,7 @@ export class MemberCommandService {
     file?: Express.Multer.File,
     ipAddress?: string,
   ): Promise<OperationResult<IUser>> {
-    const user = await this.verify.requireById(this.userModel, id, {
-      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
-      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
-    });
+    const user = await this.members.require(id);
 
     assertCanManageMember(currentUser, user);
     const originalContact = {
@@ -236,9 +187,8 @@ export class MemberCommandService {
     };
 
     const sanitizedPhone =
-      dto.phoneNumber !== undefined
-        ? PhoneSanitizer.toInternationalDigits(dto.phoneNumber)
-        : user.phoneNumber;
+      PhoneSanitizer.toInternationalDigits(dto.phoneNumber ?? '') ||
+      user.phoneNumber;
     const normalizedEmail =
       dto.email !== undefined
         ? dto.email.trim().toLowerCase() || undefined
@@ -247,29 +197,12 @@ export class MemberCommandService {
       sanitizedPhone !== user.phoneNumber || normalizedEmail !== user.email;
     if (contactChanged) {
       assertCanChangeMemberContact(currentUser, user);
-    }
-
-    // Check phone uniqueness if modified
-    if (dto.phoneNumber !== undefined) {
-      if (sanitizedPhone && sanitizedPhone !== user.phoneNumber) {
-        await this.verify.assertUnique(
-          this.userModel,
-          { phoneNumber: sanitizedPhone, _id: { $ne: user._id } },
-          ErrorCode.MEMBER_ALREADY_EXISTS,
-        );
-        user.phoneNumber = sanitizedPhone;
-      }
-    }
-
-    // Check email uniqueness if modified
-    if (dto.email !== undefined) {
-      if (normalizedEmail && normalizedEmail !== user.email) {
-        await this.verify.assertUnique(
-          this.userModel,
-          { email: normalizedEmail, _id: { $ne: user._id } },
-          ErrorCode.MEMBER_ALREADY_EXISTS,
-        );
-      }
+      await this.members.assertContactFree({
+        phone: sanitizedPhone,
+        email: normalizedEmail,
+        exceptId: user._id,
+      });
+      user.phoneNumber = sanitizedPhone;
       user.email = normalizedEmail;
     }
 
@@ -378,10 +311,7 @@ export class MemberCommandService {
     currentUser: IAuthUser,
     ipAddress?: string,
   ): Promise<OperationResult<null>> {
-    const user = await this.verify.requireById(this.userModel, id, {
-      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
-      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
-    });
+    const user = await this.members.require(id);
 
     if (user._id.toString() === currentUser.id) {
       throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
@@ -411,7 +341,7 @@ export class MemberCommandService {
       isAccessRevoked: isAccountRevoked(user),
     };
     const populated = await user.populate('homeTownId');
-    const townName = (populated.homeTownId as any)?.name || 'Town';
+    const townName = toTownSummary(populated.homeTownId)?.name ?? 'Town';
     const townIdStr = townId?.toString();
 
     const deletedName = user.fullName;
@@ -464,10 +394,7 @@ export class MemberCommandService {
         message: 'Invalid language. Allowed values are "fr" and "en".',
       });
     }
-    const user = await this.verify.requireById(this.userModel, userId, {
-      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
-      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
-    });
+    const user = await this.members.require(userId);
     user.preferredLanguage = language;
     await user.save();
     return operationResult(

@@ -21,8 +21,6 @@ import {
   AccountStatus,
   Town,
   type TownDocument,
-  User,
-  type UserDocument,
 } from '../../../database/schemas';
 import {
   isAccountRevoked,
@@ -30,7 +28,6 @@ import {
 } from '../../../shared/account-access.util';
 import { IntakeStatus } from '../../../shared/enums';
 import { UnitOfWork } from '../../../shared/unit-of-work.service';
-import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
   UserAccessGrantedEvent,
@@ -40,6 +37,7 @@ import type {
 import type { UpdateAccessDto } from '../dto';
 import { contactOf } from '../helpers/member-contact.util';
 import { UserHelper } from '../helpers/user.helper';
+import { MemberLookup } from './member-lookup.service';
 import { PcQuotaService } from './pc-quota.service';
 import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';
@@ -48,10 +46,9 @@ import { TemporaryCredentialService } from './temporary-credential.service';
 @Injectable()
 export class MemberAccessService {
   constructor(
-    @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
-    private readonly verify: VerificationService,
+    private readonly members: MemberLookup,
     private readonly userHelper: UserHelper,
     private readonly sessionRevocation: SessionRevocationService,
     private readonly temporaryCredentials: TemporaryCredentialService,
@@ -66,10 +63,7 @@ export class MemberAccessService {
     currentUser: IAuthUser,
     ipAddress?: string,
   ): Promise<OperationResult<IUser>> {
-    const user = await this.verify.requireById(this.userModel, id, {
-      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
-      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
-    });
+    const user = await this.members.require(id);
     assertCanManageMemberAccess(currentUser, user);
     const before = {
       hasAppAccess: user.account.hasAppAccess,

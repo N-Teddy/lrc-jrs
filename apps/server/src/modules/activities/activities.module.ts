@@ -20,6 +20,7 @@ import {
   VaultFolder,
   VaultFolderSchema,
 } from '../../database/schemas';
+import { UsersModule } from '../users/users.module';
 import { ActivityCommandController } from './controllers/activity-command.controller';
 import { ActivityQueryController } from './controllers/activity-query.controller';
 import { ActivityReportsController } from './controllers/activity-reports.controller';
@@ -28,6 +29,7 @@ import { DriveAdministrationController } from './controllers/drive-administratio
 import { ReservationController } from './controllers/reservation.controller';
 import { ActivityHelper } from './helpers/activity.helper';
 import { ActivityCommandService } from './services/activity-command.service';
+import { ActivityLookup } from './services/activity-lookup.service';
 import { ActivityQueryService } from './services/activity-query.service';
 import { ActivityReportService } from './services/activity-report.service';
 import { AttendanceService } from './services/attendance.service';
@@ -37,6 +39,7 @@ import { ReservationService } from './services/reservation.service';
 
 @Module({
   imports: [
+    UsersModule,
     MongooseModule.forFeature([
       { name: Activity.name, schema: ActivitySchema },
       { name: ActivityReservation.name, schema: ActivityReservationSchema },
@@ -61,6 +64,7 @@ import { ReservationService } from './services/reservation.service';
     ActivityReportsController,
   ],
   providers: [
+    ActivityLookup,
     ActivityQueryService,
     ActivityCommandService,
     AttendanceService,

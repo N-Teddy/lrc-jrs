@@ -3,7 +3,6 @@ import {
   AttendanceStatus,
   AttendeeType,
   DateUtil,
-  ErrorCode,
   type IActivity,
   type IActivityStats,
   type IMemberAttendanceHistoryItem,
@@ -17,7 +16,11 @@ import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import { scopeTownIds } from '../../../core/access/town-access.policy';
-import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
+import {
+  type QueryCondition,
+  QueryFilterUtil,
+} from '../../../core/utils/query-filter.util';
+import { refId } from '../../../core/utils/ref-id.util';
 import {
   Activity,
   type ActivityDocument,
@@ -25,14 +28,19 @@ import {
   type AttendanceDocument,
   Town,
   type TownDocument,
-  User,
-  type UserDocument,
 } from '../../../database/schemas';
 import { VerificationService } from '../../../shared/verification.service';
+import { MemberLookup } from '../../users/services/member-lookup.service';
 import type { ActivityQueryDto } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
 import { activityStatusFilter } from '../helpers/activity-status.util';
 import { activityTownFilter } from '../helpers/activity-town.util';
+import { emptyActivityTypeCounts } from '../helpers/activity-type.util';
+import {
+  type AttendanceCounts,
+  countPresentByType,
+} from '../helpers/attendance-count.util';
+import { ActivityLookup } from './activity-lookup.service';
 
 @Injectable()
 export class ActivityQueryService {
@@ -43,8 +51,9 @@ export class ActivityQueryService {
     private readonly attendanceModel: Model<AttendanceDocument>,
     @InjectModel(Town.name)
     private readonly townModel: Model<TownDocument>,
-    @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     private readonly verify: VerificationService,
+    private readonly activities: ActivityLookup,
+    private readonly members: MemberLookup,
     private readonly activityHelper: ActivityHelper,
   ) {}
 
@@ -57,7 +66,7 @@ export class ActivityQueryService {
   ): Promise<IPaginatedActivitiesResponse> {
     const { page, limit, skip } = PaginationUtil.normalize(query);
 
-    const andConditions: any[] = [{ isDeleted: false }];
+    const andConditions: QueryCondition[] = [{ isDeleted: false }];
 
     // Query services consume only the canonical scope produced by RolesGuard.
     const townIds = scopeTownIds(scope);
@@ -85,7 +94,7 @@ export class ActivityQueryService {
     ]);
     if (searchCondition) andConditions.push(searchCondition);
 
-    const filter = this.buildAndFilter(andConditions);
+    const filter = QueryFilterUtil.and(...andConditions);
 
     const [total, activities] = await Promise.all([
       this.activityModel.countDocuments(filter).exec(),
@@ -109,15 +118,12 @@ export class ActivityQueryService {
       .lean()
       .exec();
 
-    const attendanceMap = new Map<
-      string,
-      { members: number; guests: number; total: number }
-    >();
+    const attendanceMap = new Map<string, AttendanceCounts>();
 
     for (const record of attendanceRecords) {
       attendanceMap.set(
         record.activityId.toString(),
-        this.activityHelper.countPresentByType(record.attendees),
+        countPresentByType(record.attendees),
       );
     }
 
@@ -142,24 +148,16 @@ export class ActivityQueryService {
     year?: number,
     month?: number,
   ): Promise<IActivityStats> {
-    const andConditions: any[] = [{ isDeleted: false }];
+    const andConditions: QueryCondition[] = [{ isDeleted: false }];
 
     const townIds = scopeTownIds(scope);
     if (townIds) andConditions.push(activityTownFilter(townIds));
 
     this.pushDateRangeFilter(andConditions, year, month);
 
-    const filter = this.buildAndFilter(andConditions);
+    const filter = QueryFilterUtil.and(...andConditions);
 
-    const typeBreakdown: Record<ActivityType, number> = {
-      [ActivityType.MONTHLY_MEETING]: 0,
-      [ActivityType.RECREATIONAL]: 0,
-      [ActivityType.SERVICE]: 0,
-      [ActivityType.CAUSERIE]: 0,
-      [ActivityType.CONFERENCE]: 0,
-      [ActivityType.JPO]: 0,
-      [ActivityType.AG]: 0,
-    };
+    const typeBreakdown = emptyActivityTypeCounts();
     const now = new Date();
     const grouped = await this.activityModel
       .aggregate([
@@ -253,11 +251,7 @@ export class ActivityQueryService {
    * Find single activity by ID
    */
   async findById(id: string): Promise<IActivity> {
-    const doc = await this.verify.requireById(this.activityModel, id, {
-      notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-      invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-      filter: { isDeleted: false },
-    });
+    const doc = await this.activities.require(id);
     await doc.populate([
       { path: 'townId', select: 'name code' },
       { path: 'hostTownId', select: 'name code' },
@@ -270,9 +264,7 @@ export class ActivityQueryService {
 
     return this.activityHelper.mapActivity(
       doc,
-      attendance
-        ? this.activityHelper.countPresentByType(attendance.attendees)
-        : undefined,
+      attendance ? countPresentByType(attendance.attendees) : undefined,
     );
   }
   /**
@@ -281,16 +273,11 @@ export class ActivityQueryService {
   async getMemberAttendanceHistory(
     memberId: string,
   ): Promise<IMemberAttendanceHistoryResponse> {
-    const member = await this.verify.requireById(this.userModel, memberId, {
-      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
-      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
-    });
+    const member = await this.members.require(memberId);
     await member.populate('homeTownId', 'name code');
     const memberObjectId = member._id as Types.ObjectId;
 
-    const memberHomeTownId = this.activityHelper.resolveTownIdString(
-      member.homeTownId,
-    );
+    const memberHomeTownId = refId(member.homeTownId);
 
     // 1. Find all attendance docs containing this member
     const historyFilter = { 'attendees.memberId': memberObjectId };
@@ -331,9 +318,7 @@ export class ActivityQueryService {
       );
       if (!attendee) continue;
 
-      const activityTownId = this.activityHelper.resolveTownIdString(
-        activity.townId,
-      );
+      const activityTownId = refId(activity.townId);
       const isExternal = Boolean(
         activityTownId &&
           memberHomeTownId &&
@@ -492,7 +477,7 @@ export class ActivityQueryService {
   }
 
   private pushDateRangeFilter(
-    andConditions: any[],
+    andConditions: QueryCondition[],
     year?: number,
     month?: number,
   ): void {
@@ -506,11 +491,5 @@ export class ActivityQueryService {
       const { start, end } = DateUtil.utcYearRange(targetYear);
       andConditions.push(QueryFilterUtil.dateRange('startDate', start, end));
     }
-  }
-
-  private buildAndFilter(andConditions: any[]): Record<string, unknown> {
-    return andConditions.length > 1
-      ? { $and: andConditions }
-      : andConditions[0] || {};
   }
 }

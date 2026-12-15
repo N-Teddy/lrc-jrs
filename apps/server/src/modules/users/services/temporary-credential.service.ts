@@ -1,13 +1,16 @@
 import { AUTH_LIFETIMES, DateUtil } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { AccountStatus, type UserDocument } from '../../../database/schemas';
+import { SecretType, TokenService } from '../../../shared/token';
 import { UserHelper } from '../helpers/user.helper';
 
 @Injectable()
 export class TemporaryCredentialService {
-  constructor(private readonly userHelper: UserHelper) {}
+  constructor(
+    private readonly userHelper: UserHelper,
+    private readonly tokens: TokenService,
+  ) {}
 
   /**
    * Gives the user a fresh temporary password and app access, in memory only.
@@ -16,7 +19,7 @@ export class TemporaryCredentialService {
    */
   async prepare(user: UserDocument): Promise<string> {
     const password = PasswordGeneratorUtil.generateTemporaryPassword();
-    const hash = await bcrypt.hash(password, 10);
+    const hash = await this.tokens.hashSecret(password, SecretType.PASSWORD);
     user.passwordHash = hash;
     user.tempPasswordHash = hash;
     user.tempPasswordExpiresAt = DateUtil.addHours(

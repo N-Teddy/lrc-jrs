@@ -9,14 +9,11 @@ import {
 } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { InjectModel } from '@nestjs/mongoose';
-import { type Model, Types } from 'mongoose';
+import { Types } from 'mongoose';
 import {
   BadRequestAppException,
   ForbiddenAppException,
 } from '../../../core/exceptions/app.exception';
-import { Activity, type ActivityDocument } from '../../../database/schemas';
-import { VerificationService } from '../../../shared/verification.service';
 import { DriveFileService } from '../../media/providers/google-drive/drive-file.service';
 import { validateReportUpload } from '../../media/upload-validation.util';
 import { AppEvent } from '../../notifications/events/app.events';
@@ -26,6 +23,7 @@ import type {
 } from '../../notifications/events/report.events';
 import { ActivityHelper } from '../helpers/activity.helper';
 import { activityStatus } from '../helpers/activity-status.util';
+import { ActivityLookup } from './activity-lookup.service';
 import { ActivityQueryService } from './activity-query.service';
 import { DriveFolderOwnershipService } from './drive-folder-ownership.service';
 
@@ -33,11 +31,9 @@ import { DriveFolderOwnershipService } from './drive-folder-ownership.service';
 export class ActivityReportService {
   private readonly logger = new Logger(ActivityReportService.name);
   constructor(
-    @InjectModel(Activity.name)
-    private readonly activityModel: Model<ActivityDocument>,
     private readonly driveFileService: DriveFileService,
     private readonly eventEmitter: EventEmitter2,
-    private readonly verify: VerificationService,
+    private readonly activities: ActivityLookup,
     private readonly activityHelper: ActivityHelper,
     private readonly activityQuery: ActivityQueryService,
     private readonly folderOwnership: DriveFolderOwnershipService,
@@ -55,15 +51,7 @@ export class ActivityReportService {
     folderId?: string,
     uploadId?: string,
   ): Promise<OperationResult<IActivity>> {
-    const activity = await this.verify.requireById(
-      this.activityModel,
-      activityId,
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-        filter: { isDeleted: false },
-      },
-    );
+    const activity = await this.activities.require(activityId);
 
     if (activityStatus(activity) !== ActivityStatus.COMPLETED) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_NOT_COMPLETED);
@@ -164,15 +152,7 @@ export class ActivityReportService {
     currentUser: IAuthUser,
     fileId?: string,
   ): Promise<OperationResult<IActivity>> {
-    const activity = await this.verify.requireById(
-      this.activityModel,
-      activityId,
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-        filter: { isDeleted: false },
-      },
-    );
+    const activity = await this.activities.require(activityId);
 
     const filesToDelete: string[] = [];
     if (fileId) {

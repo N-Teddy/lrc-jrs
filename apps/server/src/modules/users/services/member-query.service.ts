@@ -1,4 +1,4 @@
-import { ErrorCode, type IUser, PaginationUtil } from '@jrs/shared';
+import { type IUser, PaginationUtil } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
@@ -16,15 +16,15 @@ import {
   NOT_REVOKED_FILTER,
 } from '../../../shared/account-access.util';
 import { APPROVED_MEMBER_FILTER } from '../../../shared/approved-member-filter';
-import { VerificationService } from '../../../shared/verification.service';
 import type { MemberQueryDto } from '../dto';
 import { UserHelper } from '../helpers/user.helper';
+import { MemberLookup } from './member-lookup.service';
 
 @Injectable()
 export class MemberQueryService {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
-    private readonly verify: VerificationService,
+    private readonly members: MemberLookup,
     private readonly userHelper: UserHelper,
   ) {}
 
@@ -216,10 +216,7 @@ export class MemberQueryService {
    * Fetches full profile for a single member
    */
   async findMemberDetail(id: string): Promise<IUser> {
-    const user = await this.verify.requireById(this.userModel, id, {
-      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
-      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
-    });
+    const user = await this.members.require(id);
     await user.populate('homeTownId');
     return this.userHelper.mapUser(user);
   }

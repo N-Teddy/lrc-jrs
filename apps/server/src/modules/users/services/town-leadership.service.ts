@@ -1,6 +1,4 @@
 import {
-  AUTH_LIFETIMES,
-  DateUtil,
   ErrorCode,
   type IAuthUser,
   type IUser,
@@ -12,16 +10,13 @@ import {
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
-import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { refId } from '../../../core/utils/ref-id.util';
 import {
   AccountStatus,
   Town,
   type TownDocument,
-  User,
   type UserDocument,
 } from '../../../database/schemas';
 import {
@@ -38,21 +33,24 @@ import type {
 import type { ChangeTownPcDto } from '../dto';
 import { contactOf } from '../helpers/member-contact.util';
 import { UserHelper } from '../helpers/user.helper';
+import { MemberLookup } from './member-lookup.service';
 import { PcQuotaService } from './pc-quota.service';
 import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';
+import { TemporaryCredentialService } from './temporary-credential.service';
 
 @Injectable()
 export class TownLeadershipService {
   constructor(
-    @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
+    private readonly members: MemberLookup,
     private readonly userHelper: UserHelper,
     private readonly pcQuota: PcQuotaService,
     private readonly audit: SecurityAuditService,
     private readonly sessionRevocation: SessionRevocationService,
+    private readonly temporaryCredentials: TemporaryCredentialService,
     private readonly unitOfWork: UnitOfWork,
   ) {}
 
@@ -79,14 +77,7 @@ export class TownLeadershipService {
     const townObjectId = town._id as Types.ObjectId;
 
     // 2. Fetch new PC candidate
-    const newPc = await this.verify.requireById(
-      this.userModel,
-      dto.newPcUserId,
-      {
-        notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
-        invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
-      },
-    );
+    const newPc = await this.members.require(dto.newPcUserId);
 
     // Validate age eligibility for PC (18-30)
     this.verify.assertJrEligible(newPc.dateOfBirth, UserRole.PC);
@@ -106,14 +97,7 @@ export class TownLeadershipService {
         throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
       }
 
-      outgoingPc = await this.verify.requireById(
-        this.userModel,
-        dto.outgoingPcUserId,
-        {
-          notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
-          invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
-        },
-      );
+      outgoingPc = await this.members.require(dto.outgoingPcUserId);
       outgoingBefore = {
         role: outgoingPc.role,
         hasAppAccess: outgoingPc.account.hasAppAccess,
@@ -149,16 +133,7 @@ export class TownLeadershipService {
 
     let generatedPassword: string | undefined;
     if (!newPc.account?.hasAppAccess || isAccountRevoked(newPc)) {
-      newPc.account.hasAppAccess = true;
-      generatedPassword = PasswordGeneratorUtil.generateTemporaryPassword();
-      newPc.passwordHash = await bcrypt.hash(generatedPassword, 10);
-      newPc.tempPasswordHash = newPc.passwordHash;
-      newPc.tempPasswordExpiresAt = DateUtil.addHours(
-        DateUtil.now(),
-        AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
-      );
-      newPc.isTemporaryPassword = true;
-      newPc.account.status = usableAccountStatus(newPc);
+      generatedPassword = await this.temporaryCredentials.prepare(newPc);
     }
 
     await this.unitOfWork.run(async () => {
@@ -199,13 +174,7 @@ export class TownLeadershipService {
     });
 
     if (generatedPassword) {
-      this.userHelper.dispatchCredentialsIssued(
-        newPc._id.toString(),
-        newPc.fullName,
-        newPc.phoneNumber,
-        newPc.email,
-        generatedPassword,
-      );
+      this.temporaryCredentials.send(newPc, generatedPassword);
     }
 
     // Emit a single event — the listener handles new PC, outgoing PC, and town broadcast

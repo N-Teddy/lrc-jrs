@@ -16,6 +16,7 @@ import type { AuthorizedTownScope } from '../../../core/access/access-policy.typ
 import { assertCanTransferMember } from '../../../core/access/member-access.policy';
 import { scopeTownIds } from '../../../core/access/town-access.policy';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
+import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   Town,
   type TownDocument,
@@ -28,6 +29,7 @@ import { AppEvent } from '../../notifications/events/app.events';
 import type { UserMemberTransferredEvent } from '../../notifications/events/user.events';
 import type { TransferQueryDto, TransferTownDto } from '../dto';
 import { UserHelper } from '../helpers/user.helper';
+import { MemberLookup } from './member-lookup.service';
 import { SecurityAuditService } from './security-audit.service';
 import { SessionRevocationService } from './session-revocation.service';
 
@@ -38,6 +40,7 @@ export class MemberTransferService {
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
+    private readonly members: MemberLookup,
     private readonly userHelper: UserHelper,
     private readonly sessionRevocation: SessionRevocationService,
     private readonly audit: SecurityAuditService,
@@ -83,7 +86,7 @@ export class MemberTransferService {
     const itemConditions: Record<string, unknown>[] = [...activeConditions];
     if (query.search?.trim()) {
       const search = new RegExp(
-        query.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+        QueryFilterUtil.escapeRegex(query.search.trim()),
         'i',
       );
       const matchingTownIds = (
@@ -235,10 +238,7 @@ export class MemberTransferService {
     currentUser: IAuthUser,
     ipAddress?: string,
   ): Promise<OperationResult<IUser>> {
-    const user = await this.verify.requireById(this.userModel, userId, {
-      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
-      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
-    });
+    const user = await this.members.require(userId);
 
     assertCanTransferMember(currentUser, user);
 

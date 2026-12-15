@@ -24,8 +24,6 @@ import {
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import { refId } from '../../../core/utils/ref-id.util';
 import {
-  Activity,
-  type ActivityDocument,
   ActivityReservation,
   type ActivityReservationDocument,
   ActivityReservationLink,
@@ -43,6 +41,7 @@ import type {
   CreateReservationLinkDto,
   UpdateReservationSettingsDto,
 } from '../dto';
+import { ActivityLookup } from './activity-lookup.service';
 
 type ReservationMemberRecord = {
   _id: Types.ObjectId;
@@ -65,8 +64,6 @@ type PopulatedReservationEntry = {
 export class ReservationService {
   private readonly maxReservationsPerActivity = 500;
   constructor(
-    @InjectModel(Activity.name)
-    private readonly activityModel: Model<ActivityDocument>,
     @InjectModel(ActivityReservation.name)
     private readonly reservationModel: Model<ActivityReservationDocument>,
     @InjectModel(ActivityReservationLink.name)
@@ -76,6 +73,7 @@ export class ReservationService {
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly verify: VerificationService,
+    private readonly activities: ActivityLookup,
   ) {}
 
   async getSettings(): Promise<IReservationEligibilitySettings> {
@@ -104,15 +102,7 @@ export class ReservationService {
   }
 
   async createLink(dto: CreateReservationLinkDto, user: IAuthUser) {
-    const activity = await this.verify.requireById(
-      this.activityModel,
-      dto.activityId,
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-        filter: { isDeleted: false },
-      },
-    );
+    const activity = await this.activities.require(dto.activityId);
     const eligible = await this.getSettings();
     if (
       !eligible.activityTypes.includes(activity.activityType) ||
@@ -172,15 +162,7 @@ export class ReservationService {
   }
 
   async getTownLinks(activityId: string, user: IAuthUser) {
-    const activity = await this.verify.requireById(
-      this.activityModel,
-      activityId,
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-        filter: { isDeleted: false },
-      },
-    );
+    const activity = await this.activities.require(activityId);
     const links = await this.linkModel
       .find({ activityId: activity._id })
       .populate('townId', 'name code')
@@ -204,15 +186,7 @@ export class ReservationService {
   }
 
   async deactivateLink(activityId: string, linkId: string, user: IAuthUser) {
-    const activity = await this.verify.requireById(
-      this.activityModel,
-      activityId,
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-        filter: { isDeleted: false },
-      },
-    );
+    const activity = await this.activities.require(activityId);
     const link = await this.verify.requireById(this.linkModel, linkId, {
       notFoundCode: ErrorCode.RESERVATION_LINK_NOT_FOUND,
       filter: { activityId: activity._id },
@@ -224,28 +198,12 @@ export class ReservationService {
   }
 
   async getActivityReservations(activityId: string) {
-    const activity = await this.verify.requireById(
-      this.activityModel,
-      activityId,
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-        filter: { isDeleted: false },
-      },
-    );
+    const activity = await this.activities.require(activityId);
     return this.getAttendanceReservations(activity._id.toString());
   }
 
   async searchActivityMembers(activityId: string, query: string) {
-    const activity = await this.verify.requireById(
-      this.activityModel,
-      activityId,
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-        filter: { isDeleted: false },
-      },
-    );
+    const activity = await this.activities.require(activityId);
     const term = query.trim();
     if (term.length < 2) return [];
     const townIds = [
@@ -261,7 +219,7 @@ export class ReservationService {
         'account.hasAppAccess': true,
         ...NOT_REVOKED_FILTER,
         fullName: {
-          $regex: term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+          $regex: QueryFilterUtil.escapeRegex(term),
           $options: 'i',
         },
       })
@@ -282,14 +240,7 @@ export class ReservationService {
     const link = await this.linkModel.findOne({ token }).exec();
     if (!link)
       throw new NotFoundAppException(ErrorCode.RESERVATION_LINK_NOT_FOUND);
-    const activity = await this.verify.requireById(
-      this.activityModel,
-      link.activityId,
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        filter: { isDeleted: false },
-      },
-    );
+    const activity = await this.activities.require(link.activityId);
     await activity.populate('townId', 'name');
     const expired =
       !link.isActive || activity.endDate <= new Date() || activity.isCancelled;
@@ -466,14 +417,7 @@ export class ReservationService {
     const link = await this.linkModel.findOne({ token }).exec();
     if (!link?.isActive)
       throw new NotFoundAppException(ErrorCode.RESERVATION_LINK_EXPIRED);
-    const activity = await this.verify.requireById(
-      this.activityModel,
-      link.activityId,
-      {
-        notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-        filter: { isDeleted: false },
-      },
-    );
+    const activity = await this.activities.require(link.activityId);
     if (activity.endDate <= new Date() || activity.isCancelled)
       throw new BadRequestAppException(ErrorCode.RESERVATION_ACTIVITY_ENDED);
     return { link, activity };

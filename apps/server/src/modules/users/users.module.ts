@@ -21,6 +21,7 @@ import { AccountPersistenceService } from './services/account-persistence.servic
 import { BirthdayReminderService } from './services/birthday-reminder.service';
 import { MemberAccessService } from './services/member-access.service';
 import { MemberCommandService } from './services/member-command.service';
+import { MemberLookup } from './services/member-lookup.service';
 import { MemberQueryService } from './services/member-query.service';
 import { MemberRoleService } from './services/member-role.service';
 import { MemberTransferService } from './services/member-transfer.service';
@@ -51,6 +52,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
   providers: [
     UserHelper,
     AccountPersistenceService,
+    MemberLookup,
     MemberQueryService,
     MemberRoleService,
     MemberCommandService,
@@ -66,6 +68,7 @@ import { TownLeadershipService } from './services/town-leadership.service';
   exports: [
     UserHelper,
     AccountPersistenceService,
+    MemberLookup,
     SessionRevocationService,
     SecurityAuditService,
     TemporaryCredentialService,

@@ -38,6 +38,7 @@ import type {
   RegistrationLinkDeactivatedEvent,
 } from '../../notifications/events/intake.events';
 import { UserHelper } from '../../users/helpers/user.helper';
+import { MemberLookup } from '../../users/services/member-lookup.service';
 import { TemporaryCredentialService } from '../../users/services/temporary-credential.service';
 import {
   type CreateRegistrationLinkDto,
@@ -57,6 +58,7 @@ export class RegistrationLinksService {
     private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
+    private readonly members: MemberLookup,
     private readonly userHelper: UserHelper,
     private readonly temporaryCredentials: TemporaryCredentialService,
     private readonly registrationLinkHelper: RegistrationLinkHelper,
@@ -225,10 +227,7 @@ export class RegistrationLinksService {
     dto: ReviewMemberDto,
     currentUser: IAuthUser,
   ): Promise<OperationResult<{ success: boolean; member: IUser }>> {
-    const member = await this.verify.requireById(this.userModel, memberId, {
-      notFoundCode: ErrorCode.MEMBER_NOT_FOUND,
-      invalidIdCode: ErrorCode.MEMBER_INVALID_ID,
-    });
+    const member = await this.members.require(memberId);
     await member.populate('homeTownId');
 
     this.verify.assertIntakePending(member);
@@ -247,27 +246,21 @@ export class RegistrationLinksService {
           dto.phoneNumber,
         );
         if (sanitizedPhone) {
-          await this.verify.assertUnique(
-            this.userModel,
-            { phoneNumber: sanitizedPhone, _id: { $ne: member._id } },
-            ErrorCode.MEMBER_ALREADY_EXISTS,
-          );
+          await this.members.assertContactFree({
+            phone: sanitizedPhone,
+            exceptId: member._id,
+          });
           member.phoneNumber = sanitizedPhone;
         }
       }
 
       if (dto.email !== undefined) {
         const normalizedEmail = dto.email?.trim().toLowerCase();
-        if (normalizedEmail) {
-          await this.verify.assertUnique(
-            this.userModel,
-            { email: normalizedEmail, _id: { $ne: member._id } },
-            ErrorCode.MEMBER_ALREADY_EXISTS,
-          );
-          member.email = normalizedEmail;
-        } else {
-          member.email = undefined;
-        }
+        await this.members.assertContactFree({
+          email: normalizedEmail,
+          exceptId: member._id,
+        });
+        member.email = normalizedEmail || undefined;
       }
 
       if (dto.gender) {

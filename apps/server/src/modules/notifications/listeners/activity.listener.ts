@@ -10,19 +10,46 @@ import type {
   SystemAnnouncementEvent,
 } from '../events/activity.events';
 import { AppEvent } from '../events/app.events';
-import { NotificationDispatchService } from '../notification-dispatch.service';
+import {
+  type DispatchOptions,
+  NotificationDispatchService,
+} from '../notification-dispatch.service';
 import { OnAppEvent } from '../on-app-event.decorator';
+
+type ActivityNoticeEvent = Pick<
+  ActivityCreatedEvent,
+  'activityId' | 'hostTownId' | 'townIds' | 'actorId'
+>;
+type ActivityNotice = Pick<
+  DispatchOptions,
+  'level' | 'action' | 'titleKey' | 'bodyKey' | 'bodyParams'
+> & { roles?: UserRole[] };
 
 @Injectable()
 export class ActivityNotificationListener {
   constructor(private readonly dispatch: NotificationDispatchService) {}
 
-  @OnAppEvent(AppEvent.ACTIVITY_CREATED)
-  async onActivityCreated(event: ActivityCreatedEvent): Promise<void> {
+  /** Tells the host, venue and included towns about an activity. */
+  private async notifyTowns(
+    event: ActivityNoticeEvent,
+    { roles, ...message }: ActivityNotice,
+  ): Promise<void> {
     await this.dispatch.send({
+      ...message,
       channels: ['in-app', 'push'],
       actorId: event.actorId,
-      target: { townIds: event.townIds },
+      target: { townIds: event.townIds, ...(roles ? { roles } : {}) },
+      resource: {
+        entityType: 'ACTIVITY',
+        entityId: event.activityId,
+        townId: event.hostTownId,
+      },
+    });
+  }
+
+  @OnAppEvent(AppEvent.ACTIVITY_CREATED)
+  async onActivityCreated(event: ActivityCreatedEvent): Promise<void> {
+    await this.notifyTowns(event, {
       level: 'INFO',
       action: 'ACTIVITY_CREATED',
       titleKey: 'notifications:activity.createdTitle',
@@ -31,11 +58,6 @@ export class ActivityNotificationListener {
         title: event.activityTitle,
         date: event.scheduledDate,
         actor: event.actorName,
-      },
-      resource: {
-        entityType: 'ACTIVITY',
-        entityId: event.activityId,
-        townId: event.hostTownId,
       },
     });
   }
@@ -69,96 +91,57 @@ export class ActivityNotificationListener {
     if (event.newDate) bodyParams['newDate'] = event.newDate;
     if (event.newLocation) bodyParams['newLocation'] = event.newLocation;
 
-    await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      actorId: event.actorId,
-      target: { townIds: event.townIds },
+    await this.notifyTowns(event, {
       level: 'INFO',
       action,
       titleKey: 'notifications:activity.updatedTitle',
       bodyKey,
       bodyParams,
-      resource: {
-        entityType: 'ACTIVITY',
-        entityId: event.activityId,
-        townId: event.hostTownId,
-      },
     });
   }
 
   @OnAppEvent(AppEvent.ACTIVITY_CANCELLED)
   async onActivityCancelled(event: ActivityCancelledEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      actorId: event.actorId,
-      target: { townIds: event.townIds },
+    await this.notifyTowns(event, {
       level: 'WARNING',
       action: 'ACTIVITY_CANCELLED',
       titleKey: 'notifications:activity.cancelledTitle',
       bodyKey: 'notifications:activity.cancelledBody',
       bodyParams: { title: event.activityTitle, actor: event.actorName },
-      resource: {
-        entityType: 'ACTIVITY',
-        entityId: event.activityId,
-        townId: event.hostTownId,
-      },
     });
   }
 
   @OnAppEvent(AppEvent.ACTIVITY_REOPENED)
   async onActivityReopened(event: ActivityReopenedEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      actorId: event.actorId,
-      target: { townIds: event.townIds },
+    await this.notifyTowns(event, {
       level: 'INFO',
       action: 'ACTIVITY_REOPENED',
       titleKey: 'notifications:activity.reopenedTitle',
       bodyKey: 'notifications:activity.reopenedBody',
       bodyParams: { title: event.activityTitle, actor: event.actorName },
-      resource: {
-        entityType: 'ACTIVITY',
-        entityId: event.activityId,
-        townId: event.hostTownId,
-      },
     });
   }
 
   @OnAppEvent(AppEvent.ACTIVITY_COMPLETED)
   async onActivityCompleted(event: ActivityCompletedEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      actorId: event.actorId,
-      target: { townIds: event.townIds },
+    await this.notifyTowns(event, {
       level: 'SUCCESS',
       action: 'ACTIVITY_COMPLETED',
       titleKey: 'notifications:activity.completedTitle',
       bodyKey: 'notifications:activity.completedBody',
       bodyParams: { title: event.activityTitle, actor: event.actorName },
-      resource: {
-        entityType: 'ACTIVITY',
-        entityId: event.activityId,
-        townId: event.hostTownId,
-      },
     });
   }
 
   @OnAppEvent(AppEvent.ACTIVITY_DELETED)
   async onActivityDeleted(event: ActivityDeletedEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      actorId: event.actorId,
-      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
+    await this.notifyTowns(event, {
+      roles: [UserRole.AP, UserRole.PC],
       level: 'WARNING',
       action: 'ACTIVITY_DELETED',
       titleKey: 'notifications:activity.deletedTitle',
       bodyKey: 'notifications:activity.deletedBody',
       bodyParams: { title: event.activityTitle, actor: event.actorName },
-      resource: {
-        entityType: 'ACTIVITY',
-        entityId: event.activityId,
-        townId: event.hostTownId,
-      },
     });
   }
 

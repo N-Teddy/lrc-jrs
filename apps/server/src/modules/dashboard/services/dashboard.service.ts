@@ -1,8 +1,6 @@
 import {
   ActivityStatus,
   ActivityType,
-  AttendanceStatus,
-  AttendeeType,
   calculateAge,
   DateUtil,
   type IActivityTypeDistribution,
@@ -33,6 +31,8 @@ import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
 import { APPROVED_MEMBER_FILTER } from '../../../shared/approved-member-filter';
 import { activityStatus } from '../../activities/helpers/activity-status.util';
 import { activityTownFilter } from '../../activities/helpers/activity-town.util';
+import { emptyActivityTypeCounts } from '../../activities/helpers/activity-type.util';
+import { countPresentByType } from '../../activities/helpers/attendance-count.util';
 import { BirthdayReminderService } from '../../users/services/birthday-reminder.service';
 import { DashboardTransferService } from './dashboard-transfer.service';
 
@@ -232,22 +232,11 @@ export class DashboardService {
 
     for (const [index, act] of completedActivitiesHistory.entries()) {
       const att = attendanceMap.get(act._id.toString());
-      let membersPresent = 0;
-      let guestsPresent = 0;
-
-      if (att?.attendees) {
-        for (const item of att.attendees) {
-          if (item.status === AttendanceStatus.PRESENT) {
-            if (item.attendeeType === AttendeeType.GUEST) {
-              guestsPresent++;
-            } else {
-              membersPresent++;
-            }
-          }
-        }
-      }
-
-      const totalPresent = membersPresent + guestsPresent;
+      const {
+        members: membersPresent,
+        guests: guestsPresent,
+        total: totalPresent,
+      } = countPresentByType(att?.attendees);
       const turnoutRate =
         totalMembers > 0
           ? Math.min(100, Math.round((membersPresent / totalMembers) * 100))
@@ -315,15 +304,7 @@ export class DashboardService {
     let completedActivitiesCount = 0;
 
     // Activity Type Distribution
-    const typeCounts: Record<ActivityType, number> = {
-      [ActivityType.MONTHLY_MEETING]: 0,
-      [ActivityType.RECREATIONAL]: 0,
-      [ActivityType.SERVICE]: 0,
-      [ActivityType.CAUSERIE]: 0,
-      [ActivityType.CONFERENCE]: 0,
-      [ActivityType.JPO]: 0,
-      [ActivityType.AG]: 0,
-    };
+    const typeCounts = emptyActivityTypeCounts();
 
     for (const act of periodActivities) {
       if (typeCounts[act.activityType] !== undefined) {

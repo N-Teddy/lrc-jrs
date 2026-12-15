@@ -29,7 +29,6 @@ import {
   type UserDocument,
 } from '../../../database/schemas';
 import { UnitOfWork } from '../../../shared/unit-of-work.service';
-import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
   AttendanceLockedEvent,
@@ -38,6 +37,8 @@ import type {
 } from '../../notifications/events/attendance.events';
 import type { RecordAttendanceDto } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
+import { countPresentByType } from '../helpers/attendance-count.util';
+import { ActivityLookup } from './activity-lookup.service';
 import { ActivityQueryService } from './activity-query.service';
 import { ReservationService } from './reservation.service';
 
@@ -59,7 +60,7 @@ export class AttendanceService {
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
     private readonly eventEmitter: EventEmitter2,
-    private readonly verify: VerificationService,
+    private readonly activities: ActivityLookup,
     private readonly activityHelper: ActivityHelper,
     private readonly activityQuery: ActivityQueryService,
     private readonly reservationService: ReservationService,
@@ -71,7 +72,7 @@ export class AttendanceService {
     dto: RecordAttendanceDto,
     currentUser: IAuthUser,
   ): Promise<OperationResult<IAttendance>> {
-    const activity = await this.requireActivity(activityId);
+    const activity = await this.activities.require(activityId);
 
     // STRICT LOCK & STATUS GUARD: Attendance cannot be modified if finalized and locked or if activity is cancelled
     if (activity.isAttendanceLocked) {
@@ -256,7 +257,7 @@ export class AttendanceService {
     existingAttendance?: AttendanceDocument,
   ): Promise<IAttendance> {
     const activity =
-      existingActivity ?? (await this.requireActivity(activityId));
+      existingActivity ?? (await this.activities.require(activityId));
     await activity.populate([
       { path: 'townId', select: 'name code' },
       { path: 'hostTownId', select: 'name code' },
@@ -277,7 +278,7 @@ export class AttendanceService {
 
     const mappedActivity = this.activityHelper.mapActivity(
       activity,
-      this.activityHelper.countPresentByType(attendanceDoc?.attendees),
+      countPresentByType(attendanceDoc?.attendees),
     );
     const lockState = {
       isLocked: Boolean(activity.isAttendanceLocked),
@@ -409,7 +410,7 @@ export class AttendanceService {
     }
 
     const { members: membersPresent, guests: guestsPresent } =
-      this.activityHelper.countPresentByType(attendanceDoc.attendees);
+      countPresentByType(attendanceDoc.attendees);
 
     return {
       id: attendanceDoc._id.toString(),
@@ -438,7 +439,7 @@ export class AttendanceService {
     currentUser: IAuthUser,
     reason?: string,
   ): Promise<OperationResult<IActivity>> {
-    const activity = await this.requireActivity(activityId);
+    const activity = await this.activities.require(activityId);
 
     if (activity.isAttendanceLocked) {
       throw new BadRequestAppException(ErrorCode.ATTENDANCE_ALREADY_LOCKED);
@@ -476,7 +477,7 @@ export class AttendanceService {
       )
       .exec();
     if (!lockedActivity) {
-      const latest = await this.requireActivity(activityId);
+      const latest = await this.activities.require(activityId);
       throw latest.isAttendanceLocked
         ? new BadRequestAppException(ErrorCode.ATTENDANCE_ALREADY_LOCKED)
         : new ConflictAppException(ErrorCode.ATTENDANCE_VERSION_CONFLICT);
@@ -504,7 +505,7 @@ export class AttendanceService {
     currentUser: IAuthUser,
     reason?: string,
   ): Promise<OperationResult<IActivity>> {
-    const activity = await this.requireActivity(activityId);
+    const activity = await this.activities.require(activityId);
 
     if (!activity.isAttendanceLocked) {
       throw new BadRequestAppException(ErrorCode.ATTENDANCE_NOT_LOCKED);
@@ -540,13 +541,5 @@ export class AttendanceService {
       await this.activityQuery.findById(activityId),
       SuccessCode.ATTENDANCE_UNLOCKED,
     );
-  }
-
-  private requireActivity(activityId: string) {
-    return this.verify.requireById(this.activityModel, activityId, {
-      notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-      invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-      filter: { isDeleted: false },
-    });
   }
 }

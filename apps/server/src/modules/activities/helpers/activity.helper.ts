@@ -1,29 +1,22 @@
 import {
   ACTIVITY_RULES,
-  AttendanceStatus,
-  AttendeeType,
   DateUtil,
   ErrorCode,
   IActivity,
   IActivityChangeLog,
   IActivityReport,
+  type ITown,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
-import { Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions';
 import { refId } from '../../../core/utils/ref-id.util';
+import { toTownSummary } from '../../../core/utils/town-summary.util';
 import { ActivityDocument } from '../../../database/schemas';
 import { activityStatus } from './activity-status.util';
+import type { AttendanceCounts } from './attendance-count.util';
 
 @Injectable()
 export class ActivityHelper {
-  /**
-   * Extract an ID string from a possibly-populated town reference
-   */
-  resolveTownIdString(townRef: unknown): string {
-    return refId(townRef);
-  }
-
   /**
    * Towns that hear about an activity: the host first, then the venue and the
    * included towns. The host also decides who may manage the activity.
@@ -40,25 +33,6 @@ export class ActivityHelper {
       ...(activity.includedTownIds ?? []).map(refId),
     ].filter(Boolean);
     return { hostTownId, townIds: [...new Set(townIds)] };
-  }
-
-  /**
-   * Count PRESENT attendees split by member/guest
-   */
-  countPresentByType(
-    attendees:
-      | ReadonlyArray<{ status?: string; attendeeType?: string }>
-      | null
-      | undefined,
-  ): { members: number; guests: number; total: number } {
-    let members = 0;
-    let guests = 0;
-    for (const item of attendees || []) {
-      if (item.status !== AttendanceStatus.PRESENT) continue;
-      if (item.attendeeType === AttendeeType.MEMBER) members++;
-      else if (item.attendeeType === AttendeeType.GUEST) guests++;
-    }
-    return { members, guests, total: members + guests };
   }
 
   /**
@@ -107,50 +81,14 @@ export class ActivityHelper {
    */
   mapActivity(
     doc: ActivityDocument,
-    attendanceCounts?: { members: number; guests: number; total: number },
+    attendanceCounts?: AttendanceCounts,
   ): IActivity {
-    const rawTown = doc.townId as unknown;
-    const hasTownPopulated =
-      rawTown &&
-      typeof rawTown === 'object' &&
-      'name' in (rawTown as Record<string, unknown>);
-
-    const townObj = hasTownPopulated
-      ? (rawTown as { _id: Types.ObjectId; name: string; code: string })
-      : undefined;
-
-    const rawHostTown = doc.hostTownId as unknown;
-    const hasHostTownPopulated =
-      rawHostTown &&
-      typeof rawHostTown === 'object' &&
-      'name' in (rawHostTown as Record<string, unknown>);
-
-    const hostTownObj = hasHostTownPopulated
-      ? (rawHostTown as { _id: Types.ObjectId; name: string; code: string })
-      : undefined;
-
-    const rawIncludedTowns = ((doc as any).includedTownIds || []) as unknown[];
-    const includedTownIds: string[] = [];
-    const includedTowns: any[] = [];
-
-    for (const item of rawIncludedTowns) {
-      if (
-        item &&
-        typeof item === 'object' &&
-        'name' in (item as Record<string, unknown>)
-      ) {
-        const t = item as { _id: Types.ObjectId; name: string; code: string };
-        includedTownIds.push(t._id.toString());
-        includedTowns.push({
-          id: t._id.toString(),
-          name: t.name,
-          code: t.code,
-          activePcCount: 0,
-        });
-      } else if (item) {
-        includedTownIds.push(item.toString());
-      }
-    }
+    const includedTownRefs: readonly unknown[] = (
+      doc.includedTownIds ?? []
+    ).filter(Boolean);
+    const includedTowns = includedTownRefs
+      .map(toTownSummary)
+      .filter((town): town is ITown => Boolean(town));
 
     const changeHistory: IActivityChangeLog[] = (doc.changeHistory || []).map(
       (log, index) => ({
@@ -196,29 +134,13 @@ export class ActivityHelper {
       activityType: doc.activityType,
       startDate: doc.startDate.toISOString(),
       endDate: doc.endDate.toISOString(),
-      townId: townObj ? townObj._id.toString() : doc.townId?.toString() || '',
-      town: townObj
-        ? {
-            id: townObj._id.toString(),
-            name: townObj.name,
-            code: townObj.code,
-            activePcCount: 0,
-          }
-        : undefined,
+      townId: refId(doc.townId),
+      town: toTownSummary(doc.townId),
       locationVenue: doc.locationVenue,
       notes: doc.notes,
-      hostTownId: hostTownObj
-        ? hostTownObj._id.toString()
-        : doc.hostTownId?.toString() || '',
-      hostTown: hostTownObj
-        ? {
-            id: hostTownObj._id.toString(),
-            name: hostTownObj.name,
-            code: hostTownObj.code,
-            activePcCount: 0,
-          }
-        : undefined,
-      includedTownIds,
+      hostTownId: refId(doc.hostTownId),
+      hostTown: toTownSummary(doc.hostTownId),
+      includedTownIds: includedTownRefs.map(refId),
       includedTowns: includedTowns.length > 0 ? includedTowns : undefined,
       status: activityStatus(doc),
       changeHistory,

@@ -38,6 +38,7 @@ import {
 } from '../helpers/activity-change.util';
 import { activityStatus } from '../helpers/activity-status.util';
 import { activityTownFilter } from '../helpers/activity-town.util';
+import { ActivityLookup } from './activity-lookup.service';
 import { ActivityQueryService } from './activity-query.service';
 
 /** Day/month/year in Cameroon time, whatever timezone the server runs in. */
@@ -53,6 +54,7 @@ export class ActivityCommandService {
     private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
     private readonly verify: VerificationService,
+    private readonly activities: ActivityLookup,
     private readonly activityHelper: ActivityHelper,
     private readonly activityQuery: ActivityQueryService,
   ) {}
@@ -148,11 +150,7 @@ export class ActivityCommandService {
     dto: UpdateActivityDto,
     currentUser: IAuthUser,
   ): Promise<OperationResult<IActivity>> {
-    const activity = await this.verify.requireById(this.activityModel, id, {
-      notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-      invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-      filter: { isDeleted: false },
-    });
+    const activity = await this.activities.require(id);
     assertTownAccess(currentUser, activity.hostTownId.toString(), 'write');
 
     const previousStatus = activityStatus(activity);
@@ -352,11 +350,7 @@ export class ActivityCommandService {
     id: string,
     currentUser: IAuthUser,
   ): Promise<OperationResult<{ success: boolean }>> {
-    const activity = await this.verify.requireById(this.activityModel, id, {
-      notFoundCode: ErrorCode.ACTIVITY_NOT_FOUND,
-      invalidIdCode: ErrorCode.ACTIVITY_INVALID_ID,
-      filter: { isDeleted: false },
-    });
+    const activity = await this.activities.require(id);
 
     if (activity.isAttendanceLocked) {
       throw new BadRequestAppException(ErrorCode.ATTENDANCE_ALREADY_LOCKED);
