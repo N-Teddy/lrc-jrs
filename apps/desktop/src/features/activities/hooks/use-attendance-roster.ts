@@ -249,7 +249,12 @@ export function useAttendanceRoster(activity: IActivity) {
     [membersList],
   );
 
-  const guestsPresentCount = useMemo(() => guestRecords.length, [guestRecords]);
+  const guestsPresentCount = useMemo(
+    () =>
+      guestRecords.filter((guest) => guest.status === AttendanceStatus.PRESENT)
+        .length,
+    [guestRecords],
+  );
 
   const totalPresentCount = membersPresentCount + guestsPresentCount;
   const turnoutRate =
@@ -445,6 +450,24 @@ export function useAttendanceRoster(activity: IActivity) {
     setGuestRecords((prev) => prev.filter((g) => g.id !== id));
   };
 
+  const handleSetGuestStatus = (id: string, status: AttendanceStatus) => {
+    if (!isEditable) return;
+    setGuestRecords((prev) =>
+      prev.map((guest) =>
+        guest.id === id
+          ? {
+              ...guest,
+              status,
+              checkInTime:
+                status === AttendanceStatus.PRESENT
+                  ? guest.checkInTime || new Date().toISOString()
+                  : undefined,
+            }
+          : guest,
+      ),
+    );
+  };
+
   // Submit attendance to backend
   const handleSaveAttendance = async () => {
     if (!isAttendanceReady) return;
@@ -464,13 +487,16 @@ export function useAttendanceRoster(activity: IActivity) {
       });
     }
 
-    // Guests (invited attendees are recorded as present)
+    // Guests retain their recorded status; new walk-ins default to present.
     for (const g of guestRecords) {
       attendeesPayload.push({
         attendeeType: AttendeeType.GUEST,
         guestInfo: g.guestInfo,
-        status: AttendanceStatus.PRESENT,
-        checkInTime: g.checkInTime || new Date().toISOString(),
+        status: g.status,
+        checkInTime:
+          g.status === AttendanceStatus.PRESENT
+            ? g.checkInTime || new Date().toISOString()
+            : undefined,
       });
     }
 
@@ -547,6 +573,7 @@ export function useAttendanceRoster(activity: IActivity) {
     handleMarkAllPresent,
     handleClearAll,
     handleRemoveGuest,
+    handleSetGuestStatus,
     lockMutation,
     unlockMutation,
     recordAttendanceMutation,

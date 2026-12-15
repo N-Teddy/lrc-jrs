@@ -1,4 +1,5 @@
 import { useTranslation } from '@jrs/client-core';
+import { AttendanceStatus } from '@jrs/shared';
 import { Clock, Phone, Trash } from '@phosphor-icons/react';
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
@@ -22,7 +23,9 @@ export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
     isAttendanceLocked,
     isCancelled,
     isUnlocked,
+    isEditable,
     handleRemoveGuest,
+    handleSetGuestStatus,
   } = roster;
 
   return (
@@ -105,6 +108,51 @@ export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
                   {g.guestInfo.notes}
                 </div>
               )}
+
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={`px-2 py-1 rounded-sm text-[10px] font-bold ${
+                    g.status === AttendanceStatus.PRESENT
+                      ? 'bg-secondary-container text-success-text'
+                      : 'bg-surface-container-low text-on-surface-variant'
+                  }`}
+                >
+                  {t(`attendance:status.${g.status.toLowerCase()}`, {
+                    defaultValue:
+                      g.status === AttendanceStatus.PRESENT
+                        ? isFrench
+                          ? 'PrÃ©sent(e)'
+                          : 'Present'
+                        : isFrench
+                          ? 'Absent(e)'
+                          : 'Absent',
+                  })}
+                </span>
+                {canWrite && !isAttendanceLocked && !isCancelled && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    type="button"
+                    onClick={() =>
+                      handleSetGuestStatus(
+                        g.id,
+                        g.status === AttendanceStatus.PRESENT
+                          ? AttendanceStatus.ABSENT
+                          : AttendanceStatus.PRESENT,
+                      )
+                    }
+                    disabled={!isUnlocked || !isEditable}
+                  >
+                    {g.status === AttendanceStatus.PRESENT
+                      ? t('attendance:status.absent', {
+                          defaultValue: isFrench ? 'Absent(e)' : 'Absent',
+                        })
+                      : t('attendance:status.present', {
+                          defaultValue: isFrench ? 'PrÃ©sent(e)' : 'Present',
+                        })}
+                  </Button>
+                )}
+              </div>
 
               {/* Guest Card Footer */}
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-surface-container-highest/60">
