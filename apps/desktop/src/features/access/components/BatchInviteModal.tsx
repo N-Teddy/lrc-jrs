@@ -26,7 +26,7 @@ interface BatchInviteModalProps {
   onBatchInvite: (
     memberIds: string[],
     channel: 'whatsapp' | 'email',
-  ) => Promise<void>;
+  ) => Promise<{ succeeded: string[]; failed: string[] }>;
 }
 
 export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
@@ -42,6 +42,8 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [channel, setChannel] = useState<'whatsapp' | 'email'>('whatsapp');
   const [isSending, setIsSending] = useState(false);
+  const [failedIds, setFailedIds] = useState<string[]>([]);
+  const [succeededCount, setSucceededCount] = useState(0);
 
   // Debounce search input slightly (200ms) to mirror responsive member list tab search
   useEffect(() => {
@@ -104,12 +106,18 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
   const handleSend = async () => {
     if (selectedIds.length === 0) return;
     setIsSending(true);
+    setFailedIds([]);
     try {
-      await onBatchInvite(selectedIds, channel);
-      setSelectedIds([]);
-      setSearch('');
-      setDebouncedSearch('');
-      onClose();
+      const result = await onBatchInvite(selectedIds, channel);
+      setSucceededCount((count) => count + result.succeeded.length);
+      setFailedIds(result.failed);
+      setSelectedIds(result.failed);
+      if (result.failed.length === 0) {
+        setSearch('');
+        setDebouncedSearch('');
+        setSucceededCount(0);
+        onClose();
+      }
     } finally {
       setIsSending(false);
     }
@@ -119,6 +127,8 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
     setSearch('');
     setDebouncedSearch('');
     setSelectedIds([]);
+    setFailedIds([]);
+    setSucceededCount(0);
     onClose();
   };
 
@@ -163,6 +173,26 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
           <X size={16} />
         </Button>
       </div>
+
+      {failedIds.length > 0 && (
+        <div
+          role="status"
+          className="mx-6 mt-4 rounded-md border border-error bg-error-container p-3 text-sm text-on-error-container"
+        >
+          {t('access:modals.batchInvitePartialFailure', {
+            failed: failedIds.length,
+            succeeded: succeededCount,
+            names: failedIds
+              .map((id) => members.find((member) => member.id === id)?.fullName)
+              .filter(Boolean)
+              .join(', '),
+            defaultValue: `${succeededCount} invited; ${failedIds.length} failed. Retry: ${failedIds
+              .map((id) => members.find((member) => member.id === id)?.fullName)
+              .filter(Boolean)
+              .join(', ')}`,
+          })}
+        </div>
+      )}
 
       {/* Channel Selector */}
       <div className="px-6 py-3 bg-surface-container-low/70 border-b border-surface-container flex flex-col gap-2 shrink-0">

@@ -142,14 +142,22 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
   const handleBatchInvite = async (
     memberIds: string[],
     channel: 'whatsapp' | 'email',
-  ) => {
-    if (!canWrite) return;
+  ): Promise<{ succeeded: string[]; failed: string[] }> => {
+    if (!canWrite) return { succeeded: [], failed: memberIds };
+    const succeeded: string[] = [];
+    const failed: string[] = [];
     for (const id of memberIds) {
-      await updateAccessMutation.mutateAsync({
-        id,
-        dto: { hasAppAccess: true, channel },
-      });
+      try {
+        await updateAccessMutation.mutateAsync({
+          id,
+          dto: { hasAppAccess: true, channel },
+        });
+        succeeded.push(id);
+      } catch {
+        failed.push(id);
+      }
     }
+    return { succeeded, failed };
   };
 
   const isCurrentUserAp = user?.role === 'AP';
