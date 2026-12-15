@@ -378,7 +378,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-secondary" />
                 </span>
                 <span className="font-semibold text-on-surface">
-                  {t('dashboard:footer.operational', 'All Systems Operational')}
+                  {t(
+                    'dashboard:footer.liveUpdatesConnected',
+                    'Live updates connected',
+                  )}
                 </span>
               </>
             ) : socketStatus === 'connecting' ? (

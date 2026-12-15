@@ -48,6 +48,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
   children,
 }) => {
   const { user, isAuthenticated, token, signOut } = useAuth();
+  const userId = user?.id;
   const http = useHttp();
   const queryClient = useQueryClient();
 
@@ -68,7 +69,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
   );
 
   useEffect(() => {
-    if (!isAuthenticated || !token || !user) {
+    if (!isAuthenticated || !token || !userId) {
       if (socketRef.current) {
         socketRef.current.disconnect();
         socketRef.current = null;
@@ -247,7 +248,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
     } catch {
       setStatus('disconnected');
     }
-  }, [isAuthenticated, user, token, http, queryClient, signOut]);
+  }, [isAuthenticated, userId, token, http, queryClient, signOut]);
 
   const value = useMemo<WebSocketContextValue>(
     () => ({
