@@ -21,7 +21,9 @@ if (process.platform === 'win32') {
     'D:\\mingw\\mingw64\\lib\\gcc\\x86_64-w64-mingw32\\16.2.0';
   const cargoBin = path.join(os.homedir(), '.cargo', 'bin');
 
-  env.CARGO_TARGET_DIR = 'D:\\cargo-target';
+  if (env.JRS_CARGO_TARGET_DIR?.trim()) {
+    env.CARGO_TARGET_DIR = path.resolve(env.JRS_CARGO_TARGET_DIR.trim());
+  }
 
   const libPaths = [mingwGccLib, mingwLib].filter((p) => fs.existsSync(p));
   if (libPaths.length > 0) {
