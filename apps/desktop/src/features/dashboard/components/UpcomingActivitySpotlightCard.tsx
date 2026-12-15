@@ -10,7 +10,12 @@ import {
 import type React from 'react';
 import { Button } from '../../../components/Button';
 import { colors } from '../../../constants/colors';
-import { formatDate, formatTime } from '../../../shared/dates';
+import {
+  daysUntil,
+  formatDate,
+  formatTime,
+  isToday,
+} from '../../../shared/dates';
 import { getActivityTypeConfig } from '../../activities/utils/activity-ui.utils';
 import { ACTIVITY_TYPE_COLORS } from './ActivityTypeBreakdownCard';
 
@@ -74,6 +79,8 @@ export const UpcomingActivitySpotlightCard: React.FC<
   const typeColor =
     ACTIVITY_TYPE_COLORS[activity.activityType] || colors.primary;
   const start = new Date(activity.startDate);
+  const localDaysUntil = Math.max(0, daysUntil(start) ?? activity.daysUntil);
+  const isActivityToday = isToday(start);
   const formattedDate = formatDate(start, {
     locale: 'fr-FR',
     weekday: 'long',
@@ -107,19 +114,19 @@ export const UpcomingActivitySpotlightCard: React.FC<
               {typeConfig.label}
             </span>
 
-            {activity.isToday ? (
+            {isActivityToday ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-tertiary text-[10px] font-extrabold animate-pulse">
                 <Sparkle size={11} weight="fill" />
                 <span>{t('dashboard:todayBadge', 'Aujourd’hui !')}</span>
               </span>
-            ) : activity.daysUntil === 1 ? (
+            ) : localDaysUntil === 1 ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-on-primary-container text-primary-container text-[10px] font-bold border border-peach-container">
                 {t('dashboard:upcoming.tomorrow', 'Demain')}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant text-[10px] font-bold border border-surface-container-highest">
                 {t('dashboard:upcoming.inDays', {
-                  count: activity.daysUntil,
+                  count: localDaysUntil,
                   defaultValue: 'Dans {{count}} jours',
                 })}
               </span>
