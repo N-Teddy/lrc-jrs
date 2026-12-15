@@ -774,9 +774,8 @@
       "descTotal": "Cycle communautaire enregistré",
       "descUpcoming": "Prochaines sessions planifiées actives",
       "descCompleted": "Archives et journaux audités",
-      "unitTurnout": "Taux de participation",
-      "unitGuests": "Invités touchés",
-      "descAvg": "Participation suivie dans la communauté"
+      "unitPerActivity": "par activité",
+      "descAvg": "Participation moyenne par activité terminée"
     },
     "types": {
       "MONTHLY_MEETING": "Réunion mensuelle",

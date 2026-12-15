@@ -769,9 +769,8 @@
       "descTotal": "Recorded community cycle",
       "descUpcoming": "Next scheduled sessions active",
       "descCompleted": "Archived & audited logs",
-      "unitTurnout": "Turnout Rate",
-      "unitGuests": "Guests reached",
-      "descAvg": "Turnout tracked across community"
+      "unitPerActivity": "per activity",
+      "descAvg": "Average attendance across completed activities"
     },
     "types": {
       "MONTHLY_MEETING": "Monthly Meeting",

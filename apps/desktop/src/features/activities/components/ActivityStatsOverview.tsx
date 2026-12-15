@@ -28,7 +28,6 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
   const upcomingCount = stats?.upcomingCount ?? 0;
   const completedCount = stats?.completedCount ?? 0;
   const avgAttendanceRate = stats?.avgAttendanceRate ?? 0;
-  const totalGuestsReached = stats?.totalGuestsReached ?? 0;
 
   return (
     <StatsOverviewGrid
@@ -94,19 +93,11 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
         }
       />
 
-      {/* 4. Average Attendance Turnout / Guests */}
+      {/* 4. Average attendance per completed activity */}
       <StatsCard
         label={t('activities:stats.avgAttendance')}
-        value={
-          avgAttendanceRate > 0
-            ? `${avgAttendanceRate}%`
-            : `${totalGuestsReached}`
-        }
-        unit={
-          avgAttendanceRate > 0
-            ? t('activities:stats.unitTurnout', 'Turnout Rate')
-            : t('activities:stats.unitGuests', 'Guests reached')
-        }
+        value={completedCount > 0 ? avgAttendanceRate : '—'}
+        unit={t('activities:stats.unitPerActivity', 'per activity')}
         icon={Users}
         footer={
           <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-brand-secondary">
