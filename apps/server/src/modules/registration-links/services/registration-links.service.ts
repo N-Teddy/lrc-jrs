@@ -81,13 +81,24 @@ export class RegistrationLinksService {
       return (town?._id as Types.ObjectId | undefined) ?? null;
     }
     if (!currentUser?.homeTownId) return null;
-    if (currentUser.role === UserRole.MEMBER && townId) {
+    if (
+      (currentUser.role === UserRole.MEMBER ||
+        currentUser.role === UserRole.PC) &&
+      townId
+    ) {
       const town = await this.verify.require(
         this.townModel,
         QueryFilterUtil.townIdentifier(townId),
         { required: false },
       );
-      return (town?._id as Types.ObjectId | undefined) ?? null;
+      if (!town) return null;
+      if (
+        currentUser.role === UserRole.PC &&
+        town._id.toString() !== currentUser.homeTownId.toString()
+      ) {
+        throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+      }
+      return town._id as Types.ObjectId;
     }
     const town = await this.verify.require(
       this.townModel,
