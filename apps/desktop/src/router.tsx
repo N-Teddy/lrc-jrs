@@ -86,9 +86,6 @@ export function AppRouter() {
     if (flow.isAuthenticated && flow.user) {
       setSentryUser({
         id: flow.user.id,
-        role: flow.user.role,
-        townCode: flow.user.homeTownId,
-        email: flow.user.email,
       });
     } else {
       setSentryUser(null);

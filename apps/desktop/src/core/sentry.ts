@@ -2,6 +2,7 @@ import { type ErrorReportContext, ErrorService } from '@jrs/client-core';
 import * as Sentry from '@sentry/react';
 import { desktopConfig } from '../config';
 import { colors } from '../constants/colors';
+import { APP_VERSION } from '../constants/version';
 
 let isInitialized = false;
 
@@ -27,7 +28,7 @@ export function initSentry(): void {
     Sentry.init({
       dsn,
       environment,
-      release: '0.0.4',
+      release: APP_VERSION,
       sampleRate: 1.0,
       tracesSampleRate: 0.1, // Sample 10% of transactions to respect free quota
       attachStacktrace: true,
@@ -36,6 +37,10 @@ export function initSentry(): void {
         if (event.request?.headers) {
           delete event.request.headers.authorization;
           delete event.request.headers.cookie;
+        }
+        if (event.user) {
+          delete event.user.email;
+          delete event.user.username;
         }
         return event;
       },
@@ -48,16 +53,13 @@ export function initSentry(): void {
     ErrorService.registerReporter(
       (error: unknown, context?: ErrorReportContext) => {
         if (!isInitialized) return;
+        if ([400, 401, 403, 404, 409].includes(context?.statusCode ?? -1)) {
+          return;
+        }
 
         Sentry.captureException(error, (scope) => {
           if (context?.screen) {
             scope.setTag('screen', context.screen);
-          }
-          if (context?.userRole) {
-            scope.setTag('user.role', context.userRole);
-          }
-          if (context?.townHub) {
-            scope.setTag('user.town', context.townHub);
           }
           if (context?.statusCode) {
             scope.setTag('http.status', String(context.statusCode));
@@ -67,17 +69,6 @@ export function initSentry(): void {
           }
           if (context?.userId) {
             scope.setUser({ id: context.userId });
-          }
-          if (context?.componentStack) {
-            scope.setExtra('componentStack', context.componentStack);
-          }
-          if (context?.details) {
-            scope.setExtra('details', context.details);
-          }
-          if (context?.extra) {
-            for (const [k, v] of Object.entries(context.extra)) {
-              scope.setExtra(k, v);
-            }
           }
           return scope;
         });
@@ -122,9 +113,6 @@ export function initSentry(): void {
 export function setSentryUser(
   user?: {
     id?: string;
-    role?: string;
-    townCode?: string;
-    email?: string;
   } | null,
 ): void {
   if (!isInitialized) return;
@@ -132,14 +120,7 @@ export function setSentryUser(
   if (user) {
     Sentry.setUser({
       id: user.id,
-      email: user.email,
     });
-    if (user.role) {
-      Sentry.setTag('user.role', user.role);
-    }
-    if (user.townCode) {
-      Sentry.setTag('user.town', user.townCode);
-    }
   } else {
     Sentry.setUser(null);
   }
