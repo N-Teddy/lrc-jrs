@@ -959,7 +959,7 @@
         "sealedTitle": "Attendance Finalized & Sealed",
         "openTitle": "Attendance Open for Check-In",
         "sealedSubtitle": "Locked by {{name}} • Edits disabled without AP override",
-        "openSubtitle": "Active check-in session • Changes are autosaved to hub record",
+        "openSubtitle": "Active check-in session • Save your attendance changes before leaving",
         "unlockAp": "Unlock (AP Override)",
         "finalizeAndLock": "Finalize & Lock Attendance"
       },

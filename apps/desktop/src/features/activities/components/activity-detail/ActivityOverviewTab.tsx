@@ -149,7 +149,7 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
                     })
                   : t(
                       'activities:detail.lockBanner.openSubtitle',
-                      'Active check-in session • Changes are autosaved to hub record',
+                      'Active check-in session • Save your attendance changes before leaving',
                     )}
               </span>
             </div>

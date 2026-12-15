@@ -959,7 +959,7 @@
         "sealedTitle": "Présences clôturées & verrouillées",
         "openTitle": "Pointage des présences ouvert",
         "sealedSubtitle": "Verrouillé par {{name}} • Modifications désactivées sauf dérogation AP",
-        "openSubtitle": "Session de pointage active • Enregistrement automatique",
+        "openSubtitle": "Session de pointage active • Enregistrez vos présences avant de quitter",
         "unlockAp": "Déverrouiller (Dérogation AP)",
         "finalizeAndLock": "Clôturer & verrouiller les présences"
       },

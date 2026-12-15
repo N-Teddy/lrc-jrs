@@ -47,7 +47,21 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
         <Button
           variant="custom"
           type="button"
-          onClick={onBack}
+          onClick={() => {
+            if (
+              isDirty &&
+              !window.confirm(
+                t(
+                  'activities:detail.unsavedAttendanceWarning',
+                  'You have unsaved attendance changes. Leave this page and lose them?',
+                ),
+              )
+            ) {
+              return;
+            }
+
+            onBack();
+          }}
           className="inline-flex items-center gap-2 text-xs font-bold text-outline hover:text-primary-container transition-colors cursor-pointer group"
         >
           <ArrowLeft
