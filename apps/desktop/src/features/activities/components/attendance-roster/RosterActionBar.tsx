@@ -82,7 +82,7 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
         ) : (
           <>
             {/* Timing Guard Demo Simulation Toggle */}
-            {!actuallyStarted && (
+            {import.meta.env.DEV && !actuallyStarted && (
               <Button
                 variant="custom"
                 type="button"
