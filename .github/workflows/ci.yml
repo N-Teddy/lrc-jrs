@@ -46,6 +46,9 @@ jobs:
       - name: Check formatting and lint
         run: pnpm exec biome check .
 
+      - name: Run desktop unit tests
+        run: node --test apps/desktop/scripts/settings-updater.test.cjs
+
       - name: Check types
         run: pnpm check-types
 
