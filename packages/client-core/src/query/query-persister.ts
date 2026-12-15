@@ -52,6 +52,11 @@ export async function saveQueryCache(
   storage: IStorageAdapter,
 ): Promise<void> {
   try {
+    if (queryClient.getQueryCache().getAll().length === 0) {
+      await storage.removeItem(QUERY_CACHE_STORAGE_KEY);
+      return;
+    }
+
     const dehydratedState = dehydrate(queryClient, {
       shouldDehydrateQuery: (query) => {
         // Only persist queries that have valid resolved data and are not in error state
