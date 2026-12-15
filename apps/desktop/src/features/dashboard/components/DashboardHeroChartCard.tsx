@@ -19,7 +19,8 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
   period,
   onPeriodChange,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.language?.startsWith('fr') ? 'fr-FR' : 'en-US';
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const avgAttendance = kpis.averageAttendanceRate || 0;
@@ -145,7 +146,7 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
                 >
                   <div className="text-[10px] font-bold text-slate-400 capitalize">
                     {formatDate(hoveredPoint.date, {
-                      locale: 'fr-FR',
+                      locale: dateLocale,
                       weekday: 'short',
                       day: 'numeric',
                       month: 'short',
@@ -199,7 +200,7 @@ export const DashboardHeroChartCard: React.FC<DashboardHeroChartCardProps> = ({
                   const isHovered = hoveredIndex === index;
 
                   const dateLabel = formatDate(point.date, {
-                    locale: 'fr-FR',
+                    locale: dateLocale,
                     day: 'numeric',
                     month: 'short',
                   });

@@ -28,7 +28,8 @@ interface UpcomingActivitySpotlightCardProps {
 export const UpcomingActivitySpotlightCard: React.FC<
   UpcomingActivitySpotlightCardProps
 > = ({ activity, onOpenActivity, onCreateActivity }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.language?.startsWith('fr') ? 'fr-FR' : 'en-US';
   if (!activity) {
     return (
       <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-5 transition-all hover:border-border-strong">
@@ -82,13 +83,13 @@ export const UpcomingActivitySpotlightCard: React.FC<
   const localDaysUntil = Math.max(0, daysUntil(start) ?? activity.daysUntil);
   const isActivityToday = isToday(start);
   const formattedDate = formatDate(start, {
-    locale: 'fr-FR',
+    locale: dateLocale,
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   });
   const formattedTime = formatTime(start, {
-    locale: 'fr-FR',
+    locale: dateLocale,
     hour: '2-digit',
     minute: '2-digit',
   });

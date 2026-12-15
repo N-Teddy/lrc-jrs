@@ -43,17 +43,13 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   className = '',
   ariaLabel,
 }) => {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const isFrench = i18n.language?.startsWith('fr');
   const monthNames = getMonthNames(isFrench);
   const monthNamesShort = getMonthNamesShort(isFrench);
   const dayNamesShort = getDayNamesShort(isFrench);
   const effectivePlaceholder =
-    placeholder !== 'Select date'
-      ? placeholder
-      : isFrench
-        ? 'Sélectionner une date'
-        : 'Select date';
+    placeholder === 'Select date' ? t('common:selectDate') : placeholder;
 
   const generatedId = useId();
   const inputId = id || generatedId;
@@ -215,7 +211,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                 type="button"
                 onClick={handlePrevMonth}
                 className="w-7 h-7 rounded-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
-                title={isFrench ? 'Mois précédent' : 'Previous month'}
+                title={t('common:previousMonth')}
               >
                 <CaretLeft size={14} weight="bold" />
               </Button>
@@ -224,7 +220,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                 type="button"
                 onClick={handleNextMonth}
                 className="w-7 h-7 rounded-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
-                title={isFrench ? 'Mois suivant' : 'Next month'}
+                title={t('common:nextMonth')}
               >
                 <CaretRight size={14} weight="bold" />
               </Button>
@@ -365,7 +361,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   }}
                   className="font-bold text-primary-container hover:underline cursor-pointer"
                 >
-                  {isFrench ? "Aujourd'hui" : 'Today'}
+                  {t('common:today')}
                 </Button>
                 {value && (
                   <Button
@@ -377,7 +373,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     }}
                     className="font-medium text-outline hover:text-on-surface cursor-pointer"
                   >
-                    {isFrench ? 'Effacer' : 'Clear'}
+                    {t('common:clear')}
                   </Button>
                 )}
               </div>

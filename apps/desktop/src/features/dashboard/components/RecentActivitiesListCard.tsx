@@ -17,7 +17,8 @@ interface RecentActivitiesListCardProps {
 export const RecentActivitiesListCard: React.FC<
   RecentActivitiesListCardProps
 > = ({ activities, onSelectActivity, onViewAll }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.language?.startsWith('fr') ? 'fr-FR' : 'en-US';
   return (
     <div className="bg-white rounded-sm border border-slate-100 shadow-sm p-5 flex flex-col justify-between transition-all hover:border-slate-200">
       {/* Header (Matching Transaction History in Reference Image) */}
@@ -68,7 +69,9 @@ export const RecentActivitiesListCard: React.FC<
             const cfg = getActivityTypeConfig(act.activityType);
             const color =
               ACTIVITY_TYPE_COLORS[act.activityType] || chartColors.greenDark;
-            const dateStr = formatShortDate(act.startDate, { locale: 'fr-FR' });
+            const dateStr = formatShortDate(act.startDate, {
+              locale: dateLocale,
+            });
 
             return (
               <div

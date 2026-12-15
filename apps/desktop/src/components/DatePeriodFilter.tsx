@@ -157,7 +157,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
       const monthObj = months[month - 1];
       return `${monthObj?.short || month} ${year}`;
     }
-    return placeholder || 'Select Period';
+    return placeholder || t('common:selectPeriod');
   }, [year, month, months, placeholder, size, t]);
 
   const isFiltered = year !== undefined || month !== undefined;
@@ -294,7 +294,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                   : 'text-outline hover:text-on-surface'
               }`}
             >
-              Month
+              {t('common:month')}
             </Button>
             <Button
               variant="custom"
@@ -306,7 +306,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                   : 'text-outline hover:text-on-surface'
               }`}
             >
-              Year
+              {t('common:year')}
             </Button>
             <Button
               variant="custom"
@@ -411,7 +411,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                         />
                       ) : (
                         <span className="text-[10px] font-normal text-outline">
-                          All
+                          {t('activities:filters.fullYearShort', 'Full Year')}
                         </span>
                       )}
                     </Button>

@@ -13,7 +13,8 @@ interface AttendanceTrendCardProps {
 export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
   trend,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.language?.startsWith('fr') ? 'fr-FR' : 'en-US';
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   const totalRecorded = trend.reduce((sum, t) => sum + t.totalPresent, 0);
@@ -279,7 +280,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                 const isHovered = hoveredIndex === i;
                 const gPt = guestPoints[i];
                 const dateStr = formatDate(pt.point.date, {
-                  locale: 'fr-FR',
+                  locale: dateLocale,
                   day: 'numeric',
                   month: 'short',
                 });

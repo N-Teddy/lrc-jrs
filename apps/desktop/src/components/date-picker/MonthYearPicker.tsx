@@ -38,15 +38,13 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
   className = '',
   ariaLabel,
 }) => {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const isFrench = i18n.language?.startsWith('fr');
   const monthNamesShort = getMonthNamesShort(isFrench);
   const effectivePlaceholder =
-    placeholder !== 'Select month & year'
-      ? placeholder
-      : isFrench
-        ? 'Sélectionner mois et année'
-        : 'Select month & year';
+    placeholder === 'Select month & year'
+      ? t('common:selectMonthYear')
+      : placeholder;
 
   const generatedId = useId();
   const inputId = id || generatedId;
@@ -153,7 +151,7 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
                 monthValue(viewYear - 1, 11) < minMonth
               }
               className="w-7 h-7 rounded-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
-              title={isFrench ? 'Année précédente' : 'Previous Year'}
+              title={t('common:previousYear')}
             >
               <CaretLeft size={14} weight="bold" />
             </Button>
@@ -168,7 +166,7 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
                 maxMonth !== undefined && monthValue(viewYear + 1, 0) > maxMonth
               }
               className="w-7 h-7 rounded-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
-              title={isFrench ? 'Année suivante' : 'Next Year'}
+              title={t('common:nextYear')}
             >
               <CaretRight size={14} weight="bold" />
             </Button>
@@ -219,7 +217,7 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
               }}
               className="font-bold text-primary-container hover:underline cursor-pointer"
             >
-              {isFrench ? 'Ce mois-ci' : 'This Month'}
+              {t('common:thisMonth')}
             </Button>
             {value && (
               <Button
@@ -231,7 +229,7 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
                 }}
                 className="font-medium text-outline hover:text-on-surface cursor-pointer"
               >
-                {isFrench ? 'Effacer' : 'Clear'}
+                {t('common:clear')}
               </Button>
             )}
           </div>

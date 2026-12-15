@@ -171,7 +171,9 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
             {hasUpdate ? (
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#fff3e0] border border-[#ffe0b2] text-[#b76e00] font-semibold text-xs">
                 <span className="font-bold text-primary-container">
-                  v{availableUpdate?.version} Update Available
+                  {t('dashboard:whatsNewModal.updateAvailableVersion', {
+                    version: availableUpdate?.version,
+                  })}
                 </span>
               </div>
             ) : !error && !isChecking && updater.lastCheckedAt ? (

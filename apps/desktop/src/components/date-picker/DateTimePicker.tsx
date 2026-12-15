@@ -41,14 +41,12 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   minDate,
   maxDate,
 }) => {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const isFrench = i18n.language?.startsWith('fr');
   const effectivePlaceholder =
-    placeholder !== 'Select date & time'
-      ? placeholder
-      : isFrench
-        ? 'Sélectionner date et heure'
-        : 'Select date & time';
+    placeholder === 'Select date & time'
+      ? t('common:selectDateTime')
+      : placeholder;
 
   const generatedId = useId();
   const inputId = id || generatedId;
@@ -112,8 +110,8 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
 
   const displayFormatted = () => {
     if (!value) return '';
-    const [d, t] = value.split('T');
-    return `${formatDisplayDate(d, isFrench)}${t ? (isFrench ? ` à ${t}` : ` at ${t}`) : ''}`;
+    const [datePart, timePart] = value.split('T');
+    return `${formatDisplayDate(datePart, isFrench)}${timePart ? ` ${t('common:at')} ${timePart}` : ''}`;
   };
 
   return (
@@ -146,7 +144,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
           <DatePicker
             value={datePart}
             onChange={handleDateChange}
-            placeholder={isFrench ? 'Sélectionner une date' : 'Select date'}
+            placeholder={t('common:selectDate')}
             className="mb-3"
             minDate={minDate}
             maxDate={maxDate}
@@ -160,7 +158,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
                 weight="duotone"
                 className="text-primary-container"
               />
-              <span>{isFrench ? 'Heure :' : 'Time:'}</span>
+              <span>{t('common:time')}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <CustomSelect<string>
@@ -194,7 +192,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
               onClick={() => setIsOpen(false)}
               className="px-3.5 py-1.5 bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold rounded-sm shadow-xs cursor-pointer"
             >
-              {isFrench ? 'Terminé' : 'Done'}
+              {t('common:done')}
             </Button>
           </div>
         </div>
