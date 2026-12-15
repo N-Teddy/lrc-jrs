@@ -30,7 +30,6 @@ export function useLogin({
   const [identifier, setIdentifier] = useState(initialIdentifier);
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [keepSignedIn, setKeepSignedIn] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isTempExpired, setIsTempExpired] = useState(false);
@@ -137,8 +136,6 @@ export function useLogin({
     setPassword,
     showPassword,
     toggleShowPassword,
-    keepSignedIn,
-    setKeepSignedIn,
     isLoading,
     errorMessage,
     isTempExpired,
