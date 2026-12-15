@@ -46,9 +46,6 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@fontsource/plus-jakarta-sans':
-        specifier: ^5.3.0
-        version: 5.3.0
       '@jrs/client-core':
         specifier: workspace:*
         version: link:../../packages/client-core
@@ -1627,9 +1624,6 @@ packages:
   '@expo/xcpretty@4.4.6':
     resolution: {integrity: sha512-uRaZZ/IsX1WkFW69xxTZtMeRvI5ziD9yoian+FMqdhITkU6NGvIWd5uRMh2Gbo/6xstpQ4v0GtF1V5YatTwzDA==}
     hasBin: true
-
-  '@fontsource/plus-jakarta-sans@5.3.0':
-    resolution: {integrity: sha512-9WRw3G74Ve4cyPApAZSXLPY5DiLOZXDn7Q7dIBjFBpA0Pj56ljDItEdy2UUajjJxRuTg2HkMLO5C3K2nAQORWg==}
 
   '@inquirer/ansi@2.1.1':
     resolution: {integrity: sha512-WwCc5T9554vU/M3W6mztOJvZK/5RgMwQsGlSZSZpKA/H2IfsTWIPdn1WiS8+HHjhe3H0IsmQCXUlDbvGM6vvuA==}
@@ -8630,8 +8624,6 @@ snapshots:
       '@babel/code-frame': 7.29.7
       chalk: 4.1.2
       js-yaml: 5.4.3
-
-  '@fontsource/plus-jakarta-sans@5.3.0': {}
 
   '@inquirer/ansi@2.1.1': {}
 
