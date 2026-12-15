@@ -17,6 +17,7 @@ import {
 } from '../../../database/schemas';
 import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
 import { SecretType, TokenService, TokenType } from '../../../shared/token';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
@@ -39,6 +40,7 @@ export class SessionService {
     private readonly verify: VerificationService,
     private readonly authHelper: AuthHelper,
     private readonly sessionRevocation: SessionRevocationService,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   /**
@@ -127,27 +129,31 @@ export class SessionService {
       SecretType.PASSWORD,
     );
 
-    const updatedUser = await this.userModel.findOneAndUpdate(
-      {
-        _id: user._id,
-        isTemporaryPassword: true,
-        ...NOT_REVOKED_FILTER,
-        tempPasswordHash: { $exists: true, $ne: null },
-      },
-      {
-        $set: {
-          passwordHash,
-          isTemporaryPassword: false,
-          'account.status': AccountStatus.ACTIVE,
+    const updatedUser = await this.unitOfWork.run(async () => {
+      const updated = await this.userModel.findOneAndUpdate(
+        {
+          _id: user._id,
+          isTemporaryPassword: true,
+          ...NOT_REVOKED_FILTER,
+          tempPasswordHash: { $exists: true, $ne: null },
         },
-        $unset: { tempPasswordHash: 1, tempPasswordExpiresAt: 1 },
-      },
-      { new: true, runValidators: true },
-    );
-    if (!updatedUser) {
-      throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
-    }
-    await this.sessionRevocation.revokeUserSessions(updatedUser._id.toString());
+        {
+          $set: {
+            passwordHash,
+            isTemporaryPassword: false,
+            'account.status': AccountStatus.ACTIVE,
+          },
+          $unset: { tempPasswordHash: 1, tempPasswordExpiresAt: 1 },
+        },
+        { returnDocument: 'after', runValidators: true },
+      );
+      if (!updated) {
+        throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
+      }
+      await this.sessionRevocation.revokeStored(updated._id.toString());
+      return updated;
+    });
+    this.sessionRevocation.closeLive(updatedUser._id.toString());
 
     this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
       userId: updatedUser._id.toString(),

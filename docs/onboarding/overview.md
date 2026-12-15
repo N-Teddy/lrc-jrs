@@ -65,7 +65,7 @@ Ensure you have the following installed on your development machine:
 
 - **Node.js**: `v22.0.0` or higher
 - **pnpm**: `v10.0.0` or higher (`corepack enable pnpm`)
-- **MongoDB**: Local MongoDB instance running on `localhost:27017`
+- **MongoDB**: Local MongoDB instance running on `localhost:27017` as a replica set. Start it with `pnpm mongo:start`, then run `pnpm mongo:init` once
 - **Maildev**: Local email testing server on port 1025 / 1080 (`pnpm maildev`)
 - **Rust toolchain & Cargo**: For Tauri v2 desktop compilation (`curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`)
 - **Linux libraries** (if developing on Ubuntu/Debian):

@@ -29,6 +29,7 @@ import {
   usableAccountStatus,
 } from '../../../shared/account-access.util';
 import { IntakeStatus } from '../../../shared/enums';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
@@ -56,6 +57,7 @@ export class MemberAccessService {
     private readonly temporaryCredentials: TemporaryCredentialService,
     private readonly pcQuota: PcQuotaService,
     private readonly audit: SecurityAuditService,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async updateAccess(
@@ -151,39 +153,35 @@ export class MemberAccessService {
       sessionsRevoked = true;
     }
 
-    if (sessionsRevoked) user.lastLogoutAt = new Date();
     const becomesActivePc =
       user.role === UserRole.PC &&
       before.isAccessRevoked &&
       !isAccountRevoked(user);
-    if (becomesActivePc) {
-      await this.pcQuota.withTownLock(user.homeTownId, async () => {
-        await this.pcQuota.assertAvailable(user.homeTownId);
-        await user.save();
-      });
-    } else {
-      await user.save();
-    }
-    if (temporaryPassword) {
-      this.temporaryCredentials.send(user, temporaryPassword);
-    }
     const after = {
       hasAppAccess: user.account.hasAppAccess,
       isAccessRevoked: isAccountRevoked(user),
       allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
     };
-    if (JSON.stringify(before) !== JSON.stringify(after)) {
-      await this.audit.append({
-        actor: currentUser,
-        targetId: user._id.toString(),
-        action: 'MEMBER_ACCESS_CHANGED',
-        before,
-        after,
-        ipAddress,
-      });
-    }
-    if (sessionsRevoked) {
-      await this.sessionRevocation.revokeUserSessions(user._id.toString());
+    await this.unitOfWork.run(async () => {
+      if (becomesActivePc) await this.pcQuota.reservePlace(user.homeTownId);
+      await user.save();
+      if (JSON.stringify(before) !== JSON.stringify(after)) {
+        await this.audit.append({
+          actor: currentUser,
+          targetId: user._id.toString(),
+          action: 'MEMBER_ACCESS_CHANGED',
+          before,
+          after,
+          ipAddress,
+        });
+      }
+      if (sessionsRevoked) {
+        await this.sessionRevocation.revokeStored(user._id.toString());
+      }
+    });
+    if (sessionsRevoked) this.sessionRevocation.closeLive(user._id.toString());
+    if (temporaryPassword) {
+      this.temporaryCredentials.send(user, temporaryPassword);
     }
     const townId = refId(user.homeTownId);
     const populated = await user.populate('homeTownId');

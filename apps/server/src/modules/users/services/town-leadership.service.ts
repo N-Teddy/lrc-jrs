@@ -28,6 +28,7 @@ import {
   isAccountRevoked,
   usableAccountStatus,
 } from '../../../shared/account-access.util';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
@@ -52,6 +53,7 @@ export class TownLeadershipService {
     private readonly pcQuota: PcQuotaService,
     private readonly audit: SecurityAuditService,
     private readonly sessionRevocation: SessionRevocationService,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   /**
@@ -96,7 +98,7 @@ export class TownLeadershipService {
     };
 
     let outgoingPc: UserDocument | null = null;
-    let outgoingBefore: Record<string, unknown> | undefined;
+    let outgoingBefore: Record<string, unknown> = {};
 
     // 3. Handle outgoing PC if specified
     if (dto.outgoingPcUserId) {
@@ -130,67 +132,70 @@ export class TownLeadershipService {
         }
         outgoingPc.account.hasAppAccess = true;
       }
+    }
+    const outgoingRevoked = Boolean(outgoingPc && isAccountRevoked(outgoingPc));
 
-      await outgoingPc.save();
+    newPc.role = UserRole.PC;
+    const previousTownId = newPc.homeTownId?.toString();
+    if (previousTownId && previousTownId !== dto.townId) {
+      newPc.transferHistory.push({
+        fromTownId: previousTownId,
+        toTownId: dto.townId,
+        transferredAt: new Date().toISOString(),
+        transferredBy: currentUser.fullName || currentUser.id,
+      });
+    }
+    newPc.homeTownId = townObjectId;
+
+    let generatedPassword: string | undefined;
+    if (!newPc.account?.hasAppAccess || isAccountRevoked(newPc)) {
+      newPc.account.hasAppAccess = true;
+      generatedPassword = PasswordGeneratorUtil.generateTemporaryPassword();
+      newPc.passwordHash = await bcrypt.hash(generatedPassword, 10);
+      newPc.tempPasswordHash = newPc.passwordHash;
+      newPc.tempPasswordExpiresAt = DateUtil.addHours(
+        DateUtil.now(),
+        AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+      );
+      newPc.isTemporaryPassword = true;
+      newPc.account.status = usableAccountStatus(newPc);
+    }
+
+    await this.unitOfWork.run(async () => {
+      if (outgoingPc) {
+        await outgoingPc.save();
+        await this.audit.append({
+          actor: currentUser,
+          targetId: outgoingPc._id.toString(),
+          action: 'TOWN_PC_REPLACED',
+          before: outgoingBefore,
+          after: {
+            role: outgoingPc.role,
+            hasAppAccess: outgoingPc.account.hasAppAccess,
+            isAccessRevoked: outgoingRevoked,
+          },
+          ipAddress,
+        });
+        if (outgoingRevoked) {
+          await this.sessionRevocation.revokeStored(outgoingPc._id.toString());
+        }
+      }
+      // After the outgoing PC has left, so that the place is free.
+      await this.pcQuota.reservePlace(townObjectId);
+      await newPc.save();
       await this.audit.append({
         actor: currentUser,
-        targetId: outgoingPc._id.toString(),
-        action: 'TOWN_PC_REPLACED',
-        before: outgoingBefore,
+        targetId: newPc._id.toString(),
+        action: 'TOWN_PC_APPOINTED',
+        before: newPcBefore,
         after: {
-          role: outgoingPc.role,
-          hasAppAccess: outgoingPc.account.hasAppAccess,
-          isAccessRevoked: isAccountRevoked(outgoingPc),
+          role: newPc.role,
+          homeTownId: newPc.homeTownId?.toString(),
+          hasAppAccess: newPc.account?.hasAppAccess,
+          isAccessRevoked: isAccountRevoked(newPc),
         },
         ipAddress,
       });
-    }
-
-    let generatedPassword: string | undefined;
-    await this.pcQuota.withTownLock(townObjectId, async () => {
-      await this.pcQuota.assertAvailable(townObjectId);
-
-      // Promote the new PC while the town's quota lock is held.
-      newPc.role = UserRole.PC;
-      const previousTownId = newPc.homeTownId?.toString();
-      if (previousTownId && previousTownId !== dto.townId) {
-        newPc.transferHistory.push({
-          fromTownId: previousTownId,
-          toTownId: dto.townId,
-          transferredAt: new Date().toISOString(),
-          transferredBy: currentUser.fullName || currentUser.id,
-        });
-      }
-      newPc.homeTownId = townObjectId;
-
-      if (!newPc.account?.hasAppAccess || isAccountRevoked(newPc)) {
-        newPc.account.hasAppAccess = true;
-        generatedPassword = PasswordGeneratorUtil.generateTemporaryPassword();
-        newPc.passwordHash = await bcrypt.hash(generatedPassword, 10);
-        newPc.tempPasswordHash = newPc.passwordHash;
-        newPc.tempPasswordExpiresAt = DateUtil.addHours(
-          DateUtil.now(),
-          AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
-        );
-        newPc.isTemporaryPassword = true;
-        newPc.account.status = usableAccountStatus(newPc);
-      }
-
-      await newPc.save();
-    });
-
-    await this.audit.append({
-      actor: currentUser,
-      targetId: newPc._id.toString(),
-      action: 'TOWN_PC_APPOINTED',
-      before: newPcBefore,
-      after: {
-        role: newPc.role,
-        homeTownId: newPc.homeTownId?.toString(),
-        hasAppAccess: newPc.account?.hasAppAccess,
-        isAccessRevoked: isAccountRevoked(newPc),
-      },
-      ipAddress,
     });
 
     if (generatedPassword) {
@@ -217,10 +222,8 @@ export class TownLeadershipService {
       actorName: currentUser.fullName,
     } satisfies UserPcAppointedEvent);
 
-    if (outgoingPc && isAccountRevoked(outgoingPc)) {
-      await this.sessionRevocation.revokeUserSessions(
-        outgoingPc._id.toString(),
-      );
+    if (outgoingPc && outgoingRevoked) {
+      this.sessionRevocation.closeLive(outgoingPc._id.toString());
       this.eventEmitter.emit(AppEvent.USER_ACCESS_REVOKED, {
         userId: outgoingPc._id.toString(),
         memberName: outgoingPc.fullName,

@@ -10,6 +10,7 @@ import {
   User,
   type UserDocument,
 } from '../../database/schemas';
+import { UnitOfWork } from '../../shared/unit-of-work.service';
 import { DriveFileService } from '../media/providers/google-drive/drive-file.service';
 import { anonymizeUserRecord } from '../users/helpers/anonymize-user.util';
 import { SessionRevocationService } from '../users/services/session-revocation.service';
@@ -25,6 +26,7 @@ export class RetentionService {
     private readonly config: AppConfigService,
     private readonly driveFiles: DriveFileService,
     private readonly sessions: SessionRevocationService,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   @Cron(CronExpression.EVERY_DAY_AT_2AM, { timeZone: 'UTC' })
@@ -51,8 +53,11 @@ export class RetentionService {
       try {
         const userId = user._id.toString();
         anonymizeUserRecord(user, 'Deleted applicant');
-        await user.save();
-        await this.sessions.revokeUserSessions(userId);
+        await this.unitOfWork.run(async () => {
+          await user.save();
+          await this.sessions.revokeStored(userId);
+        });
+        this.sessions.closeLive(userId);
       } catch {
         this.logger.warn(`Rejected-applicant retention failed for ${user._id}`);
       }

@@ -75,7 +75,7 @@ Files uploaded as activity reports or registries are stored securely in Google D
 
 ## 3. Database & Mongoose Schemas
 
-- MongoDB connects via the `MONGODB_URI` environment variable.
+- MongoDB connects via the `MONGODB_URI` environment variable. It must be a replica set, also in production, because related changes are saved in transactions (`UnitOfWork`).
 - Schemas are defined in `apps/server/src/modules/*/schemas/*.schema.ts` using `@nestjs/mongoose` decorators (`@Schema()`, `@Prop()`).
 - High-frequency query columns are indexed for performance:
   - `UserSchema`: indexed on `{ townId: 1, role: 1 }`, `{ phoneNumber: 1 }`, `{ email: 1 }`.

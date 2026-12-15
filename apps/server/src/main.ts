@@ -10,6 +10,7 @@ import { AppConfigService } from './core/config/config.service';
 import { setupSwagger } from './core/config/swagger.config';
 import { securityHeadersMiddleware } from './core/middleware/security-headers.middleware';
 import { SentryService } from './core/sentry/sentry.service';
+import { assertTransactionsSupported } from './database/assert-transactions';
 import { normalizeSchemaOnStartup } from './database/migrations/normalize-schema';
 
 async function bootstrap() {
@@ -19,7 +20,9 @@ async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  await normalizeSchemaOnStartup(app.get<Connection>(getConnectionToken()));
+  const connection = app.get<Connection>(getConnectionToken());
+  await assertTransactionsSupported(connection);
+  await normalizeSchemaOnStartup(connection);
 
   // Disable X-Powered-By header and backend fingerprinting
   app.disable('x-powered-by');

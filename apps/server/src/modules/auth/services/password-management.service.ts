@@ -10,6 +10,7 @@ import {
 import { assertStrongPassword } from '../../../core/utils/password-policy.util';
 import { User, type UserDocument } from '../../../database/schemas';
 import { SecretType, TokenService } from '../../../shared/token';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { AuthPasswordChangedEvent } from '../../notifications/events/auth.events';
@@ -25,6 +26,7 @@ export class PasswordManagementService {
     private readonly userModel: Model<UserDocument>,
     private readonly verify: VerificationService,
     private readonly sessionRevocation: SessionRevocationService,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   /**
@@ -50,8 +52,11 @@ export class PasswordManagementService {
       changePasswordDto.newPassword,
       SecretType.PASSWORD,
     );
-    await user.save();
-    await this.sessionRevocation.revokeUserSessions(user._id.toString());
+    await this.unitOfWork.run(async () => {
+      await user.save();
+      await this.sessionRevocation.revokeStored(user._id.toString());
+    });
+    this.sessionRevocation.closeLive(user._id.toString());
 
     this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
       userId: user._id.toString(),

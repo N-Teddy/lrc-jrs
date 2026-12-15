@@ -65,7 +65,7 @@ jrs/
 ### 1. Prerequisites
 - **Node.js**: `v22.0.0` or higher
 - **pnpm**: `v10.0.0` or higher (`corepack enable pnpm`)
-- **MongoDB**: Local MongoDB instance on `localhost:27017`
+- **MongoDB**: Local MongoDB instance on `localhost:27017`, running as a replica set. Start it with `pnpm mongo:start`, then run `pnpm mongo:init` once
 - **Rust Toolchain**: Required for compiling the Tauri desktop app
 
 ### 2. Installation & Setup

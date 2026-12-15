@@ -47,8 +47,18 @@ const LEGACY_USERS = {
     { isActivePC: { $exists: true } },
   ],
 };
-const LEGACY_TOWNS = { activePcCount: { $exists: true } };
-const LEGACY_ACTIVITIES = { report: { $exists: true } };
+const LEGACY_TOWNS = {
+  $or: [
+    { activePcCount: { $exists: true } },
+    { pcAppointmentLockId: { $exists: true } },
+  ],
+};
+const LEGACY_ACTIVITIES = {
+  $or: [
+    { report: { $exists: true } },
+    { attendanceMutationId: { $exists: true } },
+  ],
+};
 const STORED_STATUS = {
   $or: [{ status: { $exists: true } }, { isCancelled: { $exists: false } }],
 };
@@ -148,7 +158,13 @@ export async function normalizeSchema(
     $unset: { 'account.isAccessRevoked': '', isActivePC: '' },
   });
 
-  await towns.updateMany(LEGACY_TOWNS, { $unset: { activePcCount: '' } });
+  await towns.updateMany(LEGACY_TOWNS, {
+    $unset: {
+      activePcCount: '',
+      pcAppointmentLockId: '',
+      pcAppointmentLockAt: '',
+    },
+  });
 
   await activities.updateMany(UNLISTED_REPORT, [
     {
@@ -159,7 +175,9 @@ export async function normalizeSchema(
       },
     },
   ]);
-  await activities.updateMany(LEGACY_ACTIVITIES, { $unset: { report: '' } });
+  await activities.updateMany(LEGACY_ACTIVITIES, {
+    $unset: { report: '', attendanceMutationId: '', attendanceMutationAt: '' },
+  });
   // One pipeline update per activity, so the old value is never lost halfway.
   await activities.updateMany(STORED_STATUS, [
     {

@@ -1,7 +1,10 @@
 import { Logger, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import type { Connection } from 'mongoose';
+import mongoose, { type Connection } from 'mongoose';
 import { AppConfigService } from '../core/config/config.service';
+
+// Every query and save inside UnitOfWork.run joins its transaction by itself.
+mongoose.set('transactionAsyncLocalStorage', true);
 
 @Module({
   imports: [

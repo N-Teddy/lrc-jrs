@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import {
   AttendanceStatus,
   AttendeeType,
@@ -29,6 +28,7 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
@@ -49,8 +49,6 @@ const normalizeAttendeeName = (value: string) =>
     .replace(/\s+/g, ' ')
     .toLowerCase();
 
-const ATTENDANCE_MUTATION_LEASE_MS = 2 * 60 * 1000;
-
 @Injectable()
 export class AttendanceService {
   constructor(
@@ -65,6 +63,7 @@ export class AttendanceService {
     private readonly activityHelper: ActivityHelper,
     private readonly activityQuery: ActivityQueryService,
     private readonly reservationService: ReservationService,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async recordAttendance(
@@ -172,95 +171,76 @@ export class AttendanceService {
       }
     }
 
-    const mutationId = randomUUID();
-    const leaseExpiredAt = new Date(Date.now() - ATTENDANCE_MUTATION_LEASE_MS);
+    const attendanceDoc = await this.saveRoster(
+      activity._id,
+      processedAttendees as unknown as AttendanceDocument['attendees'],
+      dto.expectedVersion,
+      currentUser,
+    );
+    activity.attendanceVersion = dto.expectedVersion + 1;
+
+    this.eventEmitter.emit(AppEvent.ATTENDANCE_RECORDED, {
+      activityId,
+      activityTitle: activity.title,
+      ...this.activityHelper.eventTowns(activity),
+      actorId: currentUser.id,
+      actorName: currentUser.fullName,
+      attendeeCount: processedAttendees.length,
+    } satisfies AttendanceRecordedEvent);
+
+    return operationResult(
+      await this.getAttendance(activityId, activity, attendanceDoc),
+      SuccessCode.ATTENDANCE_RECORDED,
+    );
+  }
+
+  /**
+   * Replaces the roster and raises its version, together. Refuses when someone
+   * else saved or locked it since the user opened it.
+   */
+  private saveRoster(
+    activityId: Types.ObjectId,
+    attendees: AttendanceDocument['attendees'],
+    expectedVersion: number,
+    currentUser: IAuthUser,
+  ): Promise<AttendanceDocument> {
     const versionMatches = [
-      { attendanceVersion: dto.expectedVersion },
-      ...(dto.expectedVersion === 0
+      { attendanceVersion: expectedVersion },
+      ...(expectedVersion === 0
         ? [{ attendanceVersion: { $exists: false } }]
         : []),
     ];
-    const lease = await this.activityModel
-      .findOneAndUpdate(
-        {
-          _id: activity._id,
-          isAttendanceLocked: { $ne: true },
-          isCancelled: false,
-          $and: [
-            { $or: versionMatches },
-            {
-              $or: [
-                { attendanceMutationId: { $exists: false } },
-                { attendanceMutationAt: { $lt: leaseExpiredAt } },
-              ],
-            },
-          ],
-        },
-        {
-          $set: {
-            attendanceMutationId: mutationId,
-            attendanceMutationAt: new Date(),
+    return this.unitOfWork.run(async () => {
+      const claimed = await this.activityModel
+        .updateOne(
+          {
+            _id: activityId,
+            isAttendanceLocked: { $ne: true },
+            isCancelled: false,
+            $or: versionMatches,
           },
-          $inc: { attendanceVersion: 1 },
-        },
-        { new: true },
-      )
-      .exec();
-    if (!lease) {
-      const currentVersion = await this.activityModel
-        .findById(activity._id)
-        .select('attendanceVersion')
-        .lean()
+          { $inc: { attendanceVersion: 1 } },
+        )
         .exec();
-      if ((currentVersion?.attendanceVersion ?? 0) !== dto.expectedVersion) {
-        throw new ConflictAppException(ErrorCode.ATTENDANCE_VERSION_CONFLICT);
-      }
-      throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
-    }
-    activity.attendanceVersion = dto.expectedVersion + 1;
-
-    try {
-      let attendanceDoc = await this.attendanceModel
-        .findOne({ activityId: activity._id })
-        .exec();
-
-      if (!attendanceDoc) {
-        attendanceDoc = new this.attendanceModel({
-          activityId: activity._id,
-          recordedBy: new Types.ObjectId(currentUser.id),
-          recordedAt: new Date(),
-          attendees: processedAttendees,
-        });
-      } else {
-        attendanceDoc.recordedBy = new Types.ObjectId(currentUser.id);
-        attendanceDoc.recordedAt = new Date();
-        attendanceDoc.attendees =
-          processedAttendees as unknown as typeof attendanceDoc.attendees;
+      if (!claimed.modifiedCount) {
+        const current = await this.activityModel
+          .findById(activityId)
+          .select('attendanceVersion')
+          .lean()
+          .exec();
+        throw (current?.attendanceVersion ?? 0) === expectedVersion
+          ? new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED)
+          : new ConflictAppException(ErrorCode.ATTENDANCE_VERSION_CONFLICT);
       }
 
-      await attendanceDoc.save();
-
-      this.eventEmitter.emit(AppEvent.ATTENDANCE_RECORDED, {
-        activityId,
-        activityTitle: activity.title,
-        ...this.activityHelper.eventTowns(activity),
-        actorId: currentUser.id,
-        actorName: currentUser.fullName,
-        attendeeCount: processedAttendees.length,
-      } satisfies AttendanceRecordedEvent);
-
-      const attendance = await this.getAttendance(
-        activityId,
-        activity,
-        attendanceDoc,
-      );
-      return operationResult(attendance, SuccessCode.ATTENDANCE_RECORDED);
-    } finally {
-      await this.activityModel.updateOne(
-        { _id: activity._id, attendanceMutationId: mutationId },
-        { $unset: { attendanceMutationId: 1, attendanceMutationAt: 1 } },
-      );
-    }
+      const roster =
+        (await this.attendanceModel.findOne({ activityId }).exec()) ??
+        new this.attendanceModel({ activityId });
+      roster.recordedBy = new Types.ObjectId(currentUser.id);
+      roster.recordedAt = new Date();
+      roster.attendees = attendees;
+      return roster.save();
+    });
   }
 
   /**
@@ -464,8 +444,8 @@ export class AttendanceService {
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
     }
 
-    // One atomic update: it only applies if the activity has started, is still
-    // open, and nobody is saving the roster at this moment.
+    // One atomic update: it only applies if the activity has started and is
+    // still open. A roster being saved right now is finished first.
     const now = new Date();
     const lockedActivity = await this.activityModel
       .findOneAndUpdate(
@@ -475,14 +455,6 @@ export class AttendanceService {
           isAttendanceLocked: { $ne: true },
           isCancelled: false,
           startDate: { $lte: now },
-          $or: [
-            { attendanceMutationId: { $exists: false } },
-            {
-              attendanceMutationAt: {
-                $lt: new Date(now.getTime() - ATTENDANCE_MUTATION_LEASE_MS),
-              },
-            },
-          ],
         },
         {
           $set: {

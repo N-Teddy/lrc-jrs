@@ -1,8 +1,7 @@
-import { randomUUID } from 'node:crypto';
 import { ErrorCode } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { type Model, Types } from 'mongoose';
+import type { Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import {
   Town,
@@ -12,7 +11,7 @@ import {
 } from '../../../database/schemas';
 import { ACTIVE_PC_FILTER } from '../../../shared/account-access.util';
 
-const LOCK_LEASE_MS = 2 * 60 * 1000;
+const MAX_ACTIVE_PCS = 2;
 
 @Injectable()
 export class PcQuotaService {
@@ -21,51 +20,19 @@ export class PcQuotaService {
     @InjectModel(User.name) private readonly users: Model<UserDocument>,
   ) {}
 
-  async withTownLock<T>(
-    townId: string | Types.ObjectId,
-    action: () => Promise<T>,
-  ): Promise<T> {
-    const objectId =
-      typeof townId === 'string' ? new Types.ObjectId(townId) : townId;
-    const lockId = randomUUID();
-    const staleAt = new Date(Date.now() - LOCK_LEASE_MS);
-    const lock = await this.towns.findOneAndUpdate(
-      {
-        _id: objectId,
-        $or: [
-          { pcAppointmentLockId: { $exists: false } },
-          { pcAppointmentLockAt: { $lt: staleAt } },
-        ],
-      },
-      {
-        $set: { pcAppointmentLockId: lockId, pcAppointmentLockAt: new Date() },
-      },
-      { new: true },
-    );
-    if (!lock) {
-      throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
-    }
-
-    try {
-      return await action();
-    } finally {
-      await this.towns.updateOne(
-        { _id: objectId, pcAppointmentLockId: lockId },
-        { $unset: { pcAppointmentLockId: 1, pcAppointmentLockAt: 1 } },
-      );
-    }
-  }
-
-  async assertAvailable(townId: string | Types.ObjectId): Promise<void> {
-    const objectId =
-      typeof townId === 'string' ? new Types.ObjectId(townId) : townId;
-    const activePcs = await this.users
-      .countDocuments({
-        homeTownId: objectId,
-        ...ACTIVE_PC_FILTER,
-      })
+  /**
+   * Refuses one more active PC when the town is full. Call it inside a
+   * UnitOfWork, before saving the new PC: writing to the town makes two
+   * appointments at the same time collide, so the second one counts again.
+   */
+  async reservePlace(townId: Types.ObjectId): Promise<void> {
+    await this.towns
+      .updateOne({ _id: townId }, { $inc: { pcAppointments: 1 } })
       .exec();
-    if (activePcs >= 2) {
+    const activePcs = await this.users
+      .countDocuments({ homeTownId: townId, ...ACTIVE_PC_FILTER })
+      .exec();
+    if (activePcs >= MAX_ACTIVE_PCS) {
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
     }
   }

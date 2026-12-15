@@ -19,12 +19,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "        Write-Host '[ERROR] mongod.exe not found at ' $mongodPath -ForegroundColor Red;" ^
   "        exit 1;" ^
   "    }" ^
-  "    Start-Process -FilePath $mongodPath -ArgumentList \"--dbpath `\"$dataPath`\" --port 27017 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 0.5\" -WindowStyle Hidden;" ^
+  "    Start-Process -FilePath $mongodPath -ArgumentList \"--dbpath `\"$dataPath`\" --port 27017 --bind_ip 127.0.0.1 --replSet rs0 --wiredTigerCacheSizeGB 0.5\" -WindowStyle Hidden;" ^
   "    Start-Sleep -Seconds 2;" ^
   "    $started = Test-NetConnection -ComputerName 127.0.0.1 -Port 27017 -InformationLevel Quiet;" ^
   "    if ($started) {" ^
   "        Write-Host '[SUCCESS] MongoDB started successfully on 127.0.0.1:27017!' -ForegroundColor Green;" ^
   "        Write-Host '          Memory capped at 512MB (No more OOM crashes).' -ForegroundColor Gray;" ^
+  "        Write-Host '          First time only: run pnpm mongo:init to set up the replica set.' -ForegroundColor Gray;" ^
   "        exit 0;" ^
   "    } else {" ^
   "        Write-Host '[ERROR] Failed to start MongoDB. Please check logs in C:\Users\Teddy\mongodb-data.' -ForegroundColor Red;" ^

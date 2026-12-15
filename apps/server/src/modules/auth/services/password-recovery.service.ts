@@ -22,6 +22,7 @@ import {
   SecretType,
   TokenService,
 } from '../../../shared/token';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
@@ -45,6 +46,7 @@ export class PasswordRecoveryService {
     private readonly verify: VerificationService,
     private readonly authHelper: AuthHelper,
     private readonly sessionRevocation: SessionRevocationService,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   /**
@@ -141,8 +143,6 @@ export class PasswordRecoveryService {
       },
     );
 
-    await this.passwordResetTokens.consume(resetRecord);
-
     const newHash = await this.tokenService.hashSecret(
       resetPasswordDto.newPassword,
       SecretType.PASSWORD,
@@ -155,10 +155,12 @@ export class PasswordRecoveryService {
     if (user.account && !isAccountRevoked(user)) {
       user.account.status = AccountStatus.ACTIVE;
     }
-    await user.save();
-
-    // Revoke all existing sessions for security
-    await this.sessionRevocation.revokeUserSessions(user._id.toString());
+    await this.unitOfWork.run(async () => {
+      await this.passwordResetTokens.consume(resetRecord);
+      await user.save();
+      await this.sessionRevocation.revokeStored(user._id.toString());
+    });
+    this.sessionRevocation.closeLive(user._id.toString());
 
     this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
       userId: user._id.toString(),

@@ -40,7 +40,7 @@ import {
   isAccountRevoked,
   NOT_REVOKED_FILTER,
 } from '../../../shared/account-access.util';
-import { TokenService } from '../../../shared/token/token.service';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { MediaService } from '../../media/media.service';
 import { AppEvent } from '../../notifications/events/app.events';
@@ -66,9 +66,9 @@ export class MemberCommandService {
     private readonly whatsAppContacts: WhatsAppContactVerifierService,
     private readonly verify: VerificationService,
     private readonly userHelper: UserHelper,
-    private readonly tokenService: TokenService,
     private readonly sessionRevocation: SessionRevocationService,
     private readonly audit: SecurityAuditService,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async createMember(
@@ -328,10 +328,9 @@ export class MemberCommandService {
       }
     }
 
-    if (contactChanged) user.lastLogoutAt = new Date();
-    const saved = await user.save();
-    if (contactChanged) {
-      await this.tokenService.revokeAllForUser(user._id);
+    await this.unitOfWork.run(async () => {
+      await user.save();
+      if (!contactChanged) return;
       await this.audit.append({
         actor: currentUser,
         targetId: user._id.toString(),
@@ -340,9 +339,11 @@ export class MemberCommandService {
         after: { phoneNumber: user.phoneNumber, email: user.email },
         ipAddress,
       });
-    }
+      await this.sessionRevocation.revokeStored(user._id.toString());
+    });
+    if (contactChanged) this.sessionRevocation.closeLive(user._id.toString());
 
-    const populated = await saved.populate('homeTownId');
+    const populated = await user.populate('homeTownId');
 
     // Notify member (if edited by leader) and notify Town PC
     const isSensitiveChange =
@@ -415,22 +416,25 @@ export class MemberCommandService {
 
     const deletedName = user.fullName;
     anonymizeUserRecord(user, 'Deleted member');
-    await user.save();
-    await this.audit.append({
-      actor: currentUser,
-      targetId: user._id.toString(),
-      action: 'MEMBER_ANONYMIZED',
-      before,
-      after: {
-        role: user.role,
-        homeTownId: user.homeTownId?.toString(),
-        hasAppAccess: user.account.hasAppAccess,
-        isAccessRevoked: isAccountRevoked(user),
-        isAnonymized: user.isAnonymized,
-      },
-      ipAddress,
+    await this.unitOfWork.run(async () => {
+      await user.save();
+      await this.audit.append({
+        actor: currentUser,
+        targetId: user._id.toString(),
+        action: 'MEMBER_ANONYMIZED',
+        before,
+        after: {
+          role: user.role,
+          homeTownId: refId(user.homeTownId),
+          hasAppAccess: user.account.hasAppAccess,
+          isAccessRevoked: isAccountRevoked(user),
+          isAnonymized: user.isAnonymized,
+        },
+        ipAddress,
+      });
+      await this.sessionRevocation.revokeStored(user._id.toString());
     });
-    await this.sessionRevocation.revokeUserSessions(user._id.toString());
+    this.sessionRevocation.closeLive(user._id.toString());
 
     this.eventEmitter.emit(AppEvent.USER_MEMBER_DELETED, {
       memberId: id,

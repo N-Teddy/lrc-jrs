@@ -22,6 +22,7 @@ import {
   User,
   type UserDocument,
 } from '../../../database/schemas';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { UserMemberTransferredEvent } from '../../notifications/events/user.events';
@@ -40,6 +41,7 @@ export class MemberTransferService {
     private readonly userHelper: UserHelper,
     private readonly sessionRevocation: SessionRevocationService,
     private readonly audit: SecurityAuditService,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async getTransferLedger(query: TransferQueryDto, scope: AuthorizedTownScope) {
@@ -284,20 +286,23 @@ export class MemberTransferService {
     }
     if (user.account) user.account.allowedReadTownIds = [];
 
-    await user.save();
-    await this.audit.append({
-      actor: currentUser,
-      targetId: user._id.toString(),
-      action: 'MEMBER_TRANSFERRED',
-      before,
-      after: {
-        homeTownId: destTownIdStr,
-        role: user.role,
-        allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
-      },
-      ipAddress,
+    await this.unitOfWork.run(async () => {
+      await user.save();
+      await this.audit.append({
+        actor: currentUser,
+        targetId: user._id.toString(),
+        action: 'MEMBER_TRANSFERRED',
+        before,
+        after: {
+          homeTownId: destTownIdStr,
+          role: user.role,
+          allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
+        },
+        ipAddress,
+      });
+      await this.sessionRevocation.revokeStored(user._id.toString());
     });
-    await this.sessionRevocation.revokeUserSessions(user._id.toString());
+    this.sessionRevocation.closeLive(user._id.toString());
 
     const fromTown = currentTownIdStr
       ? await this.verify.require(

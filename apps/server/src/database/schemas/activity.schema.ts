@@ -154,12 +154,6 @@ export class Activity extends BaseDocument {
   @Prop({ type: String, trim: true })
   attendanceLockReason?: string;
 
-  @Prop({ type: String, select: false })
-  attendanceMutationId?: string;
-
-  @Prop({ type: Date, select: false })
-  attendanceMutationAt?: Date;
-
   @Prop({ type: [ActivityReportSchema], default: [] })
   reports: ActivityReport[];
 

@@ -19,11 +19,9 @@ export class Town extends BaseDocument {
   })
   code: string;
 
-  @Prop({ type: String, select: false })
-  pcAppointmentLockId?: string;
-
-  @Prop({ type: Date, select: false })
-  pcAppointmentLockAt?: Date;
+  /** Grows with each PC appointment, so that two at once can't both pass. */
+  @Prop({ type: Number, select: false })
+  pcAppointments?: number;
 }
 
 export const TownSchema = SchemaFactory.createForClass(Town);

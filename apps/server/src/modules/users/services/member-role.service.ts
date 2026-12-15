@@ -17,6 +17,7 @@ import {
 } from '../../../core/exceptions/app.exception';
 import { refId } from '../../../core/utils/ref-id.util';
 import { User, type UserDocument } from '../../../database/schemas';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { UserMemberUpdatedEvent } from '../../notifications/events/user.events';
@@ -34,6 +35,7 @@ export class MemberRoleService {
     private readonly eventEmitter: EventEmitter2,
     private readonly pcQuota: PcQuotaService,
     private readonly audit: SecurityAuditService,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async updateRole(
@@ -59,31 +61,26 @@ export class MemberRoleService {
     if (dto.role === UserRole.PC) {
       this.verify.assertJrEligible(user.dateOfBirth, UserRole.PC);
     }
-    let saved: UserDocument;
-    if (dto.role === UserRole.PC && !wasPc) {
-      if (!user.homeTownId) {
-        throw new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND);
-      }
-      const townId = user.homeTownId;
-      saved = await this.pcQuota.withTownLock(townId, async () => {
-        await this.pcQuota.assertAvailable(townId);
-        user.role = dto.role;
-        return user.save();
-      });
-    } else {
-      user.role = dto.role;
-      saved = await user.save();
+    const becomesPc = dto.role === UserRole.PC && !wasPc;
+    if (becomesPc && !user.homeTownId) {
+      throw new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND);
     }
 
-    const populated = await saved.populate('homeTownId');
-    await this.audit.append({
-      actor,
-      targetId: user._id.toString(),
-      action: 'MEMBER_ROLE_CHANGED',
-      before,
-      after: { role: user.role },
-      ipAddress,
+    user.role = dto.role;
+    await this.unitOfWork.run(async () => {
+      if (becomesPc) await this.pcQuota.reservePlace(user.homeTownId);
+      await user.save();
+      await this.audit.append({
+        actor,
+        targetId: user._id.toString(),
+        action: 'MEMBER_ROLE_CHANGED',
+        before,
+        after: { role: user.role },
+        ipAddress,
+      });
     });
+
+    const populated = await user.populate('homeTownId');
     this.eventEmitter.emit(AppEvent.USER_MEMBER_UPDATED, {
       memberId: user._id.toString(),
       memberName: user.fullName,
