@@ -102,6 +102,7 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
     { q: debouncedQuery, townId: activeTown?.id ?? '', limit: 8 },
     { enabled: isOpen },
   );
+  const isWaiting = query.trim().length >= 2 && debouncedQuery !== query.trim();
 
   const pageShortcuts = useMemo<PageShortcut[]>(() => {
     const shortcuts: PageShortcut[] = [
@@ -141,8 +142,11 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
   }, [query, t, user?.role]);
 
   const backendResults = useMemo(
-    () => search.data?.groups.flatMap((group) => group.results) ?? [],
-    [search.data],
+    () =>
+      isWaiting || search.isLoading || search.isError
+        ? []
+        : (search.data?.groups.flatMap((group) => group.results) ?? []),
+    [isWaiting, search.data, search.isError, search.isLoading],
   );
   const options = useMemo(
     () => [
@@ -197,8 +201,6 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
   };
 
   let optionIndex = pageShortcuts.length;
-  const isWaiting = query.trim().length >= 2 && debouncedQuery !== query.trim();
-
   return (
     <div ref={rootRef} className="relative flex items-center w-full max-w-lg">
       <MagnifyingGlass
