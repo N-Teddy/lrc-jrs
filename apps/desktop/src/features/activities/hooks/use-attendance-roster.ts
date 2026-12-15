@@ -69,8 +69,14 @@ export function useAttendanceRoster(activity: IActivity) {
   const [memberSearch, setMemberSearch] = useState('');
 
   // Queries
-  const { data: attendanceData, isLoading: isAttendanceLoading } =
-    useAttendanceQuery(activity.id);
+  const {
+    data: attendanceData,
+    isLoading: isAttendanceLoading,
+    isFetching: isFetchingAttendance,
+    error: attendanceError,
+    refetch: refetchAttendance,
+  } = useAttendanceQuery(activity.id);
+  const isAttendanceReady = !isAttendanceLoading && !attendanceError;
 
   // Status & timing guards
   const isCancelled = activity.status === ActivityStatus.CANCELLED;
@@ -85,6 +91,7 @@ export function useAttendanceRoster(activity: IActivity) {
   );
   const isEditable =
     !isCancelled &&
+    isAttendanceReady &&
     canManageAttendance &&
     isUnlocked &&
     (!isAttendanceLocked || isCurrentUserAp);
@@ -98,6 +105,7 @@ export function useAttendanceRoster(activity: IActivity) {
   const [unlockReason, setUnlockReason] = useState('');
 
   const handleConfirmLock = async () => {
+    if (!isAttendanceReady) return;
     try {
       await lockMutation.mutateAsync({
         activityId: activity.id,
@@ -439,6 +447,7 @@ export function useAttendanceRoster(activity: IActivity) {
 
   // Submit attendance to backend
   const handleSaveAttendance = async () => {
+    if (!isAttendanceReady) return;
     const attendeesPayload: IRecordAttendanceItemDto[] = [];
 
     // Members (strictly PRESENT or ABSENT)
@@ -521,6 +530,10 @@ export function useAttendanceRoster(activity: IActivity) {
     handleAddGuest,
     isMembersLoading,
     isAttendanceLoading,
+    isAttendanceError: Boolean(attendanceError),
+    isFetchingAttendance,
+    isAttendanceReady,
+    refetchAttendance,
     filteredMembers,
     displayedGuests,
     totalTownMembers,

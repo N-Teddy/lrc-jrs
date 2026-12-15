@@ -6,6 +6,7 @@ import { formatDateTime } from '../../../shared/dates';
 import { useAttendanceRoster } from '../hooks/use-attendance-roster';
 import { ActivitySummaryBanner } from './attendance-roster/ActivitySummaryBanner';
 import { AddGuestModal } from './attendance-roster/AddGuestModal';
+import { AttendanceLoadError } from './attendance-roster/AttendanceLoadError';
 import { GuestsGrid } from './attendance-roster/GuestsGrid';
 import { LockModals } from './attendance-roster/LockModals';
 import { MembersGrid } from './attendance-roster/MembersGrid';
@@ -33,6 +34,10 @@ export const ActivityAttendanceRoster: React.FC<
     isCancelled,
     isUnlocked,
     isAttendanceLocked,
+    isAttendanceError,
+    refetchAttendance,
+    isAttendanceLoading,
+    isFetchingAttendance,
     setIsUnlockModalOpen,
     unlockMutation,
   } = roster;
@@ -156,21 +161,32 @@ export const ActivityAttendanceRoster: React.FC<
 
       {/* 5. Attendance Roster Section */}
       <div className="flex flex-col gap-4">
-        {/* Centralized Cohesive Tab Bar */}
-        <RosterTabsBar roster={roster} />
+        {isAttendanceError ? (
+          <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs">
+            <AttendanceLoadError
+              onRetry={() => void refetchAttendance()}
+              isRetrying={isAttendanceLoading || isFetchingAttendance}
+            />
+          </div>
+        ) : (
+          <>
+            {/* Centralized Cohesive Tab Bar */}
+            <RosterTabsBar roster={roster} />
 
-        {/* Tab Actions Toolbar & Content Container */}
-        <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs overflow-hidden flex flex-col">
-          <RosterToolbar roster={roster} />
+            {/* Tab Actions Toolbar & Content Container */}
+            <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs overflow-hidden flex flex-col">
+              <RosterToolbar roster={roster} />
 
-          {/* Members Roster Tab View */}
-          {activeTab === 'members' && (
-            <MembersGrid activity={activity} roster={roster} />
-          )}
+              {/* Members Roster Tab View */}
+              {activeTab === 'members' && (
+                <MembersGrid activity={activity} roster={roster} />
+              )}
 
-          {/* Guests Tab View */}
-          {activeTab === 'guests' && <GuestsGrid roster={roster} />}
-        </div>
+              {/* Guests Tab View */}
+              {activeTab === 'guests' && <GuestsGrid roster={roster} />}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Add Guest Modal */}

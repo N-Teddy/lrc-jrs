@@ -34,6 +34,7 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
     setIsLockModalOpen,
     handleSaveAttendance,
     isEditable,
+    isAttendanceReady,
     recordAttendanceMutation,
     isDirty,
   } = roster;
@@ -126,7 +127,7 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
                       variant="custom"
                       type="button"
                       onClick={() => setIsLockModalOpen(true)}
-                      disabled={lockMutation.isPending}
+                      disabled={lockMutation.isPending || !isAttendanceReady}
                       className="h-10 px-4 rounded-sm bg-success-text hover:bg-[#233f2c] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       <Lock size={15} weight="bold" />
