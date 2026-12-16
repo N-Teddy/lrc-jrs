@@ -25,7 +25,7 @@ export const AccountRevokedModal: React.FC<AccountRevokedModalProps> = ({
   return (
     <AppModal
       isOpen={isOpen}
-      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/70 p-4 backdrop-blur-[3px] animate-fadeIn"
+      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/70 p-4 backdrop-blur-[3px] animate-in fade-in duration-200"
       panelClassName="w-full max-w-md rounded-xl border border-surface-container-highest bg-white p-7 sm:p-8 shadow-2xl text-center flex flex-col items-center gap-5"
       role="dialog"
       aria-modal="true"

@@ -90,7 +90,8 @@ export function AppRouter() {
   useEffect(() => {
     document.documentElement.classList.toggle(
       'reduce-motion',
-      preferences.reduceMotion,
+      preferences.reduceMotion ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches,
     );
   }, [preferences.reduceMotion]);
   const flow = useDesktopAppFlow();

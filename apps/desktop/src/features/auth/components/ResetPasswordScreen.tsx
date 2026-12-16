@@ -147,7 +147,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
 
           {/* Success State */}
           {isSuccess ? (
-            <div className="rounded-md border border-brand-secondary/20 bg-brand-secondary-subtle p-8 text-center flex flex-col items-center gap-4 animate-fadeIn">
+            <div className="rounded-md border border-brand-secondary/20 bg-brand-secondary-subtle p-8 text-center flex flex-col items-center gap-4 animate-in fade-in duration-200">
               <div className="w-16 h-16 rounded-xl bg-secondary-container text-secondary flex items-center justify-center shadow-xs">
                 <CheckCircle size={36} weight="fill" />
               </div>

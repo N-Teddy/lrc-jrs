@@ -64,7 +64,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
     <AppModal
       isOpen={isOpen}
       onClose={handleClose}
-      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/60 p-4 backdrop-blur-[2px] animate-fadeIn"
+      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/60 p-4 backdrop-blur-[2px] animate-in fade-in duration-200"
       panelClassName="relative w-full max-w-xl rounded-xl border border-surface-container-highest bg-white p-6 sm:p-8 shadow-2xl max-h-[92vh] overflow-y-auto"
       role="dialog"
       aria-modal="true"

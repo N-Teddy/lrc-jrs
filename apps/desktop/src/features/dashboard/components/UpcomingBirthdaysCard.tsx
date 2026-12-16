@@ -56,7 +56,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
           </div>
         </div>
 
-        <div className="text-xs font-black text-slate-700 bg-slate-50 px-2.5 py-1 rounded-full border border-slate-150">
+        <div className="text-xs font-black text-slate-700 bg-slate-50 px-2.5 py-1 rounded-full border border-slate-200">
           {birthdays.length}
         </div>
       </div>

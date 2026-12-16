@@ -64,7 +64,7 @@ const DriveExplorerContent: React.FC = () => {
         }}
         className={`w-full flex flex-col gap-5 relative rounded-xl transition-all ${
           isDraggingOver
-            ? 'ring-2 ring-primary-container ring-dashed bg-surface/60 p-2'
+            ? 'outline-2 outline-dashed outline-primary-container bg-surface/60 p-2'
             : ''
         }`}
       >
