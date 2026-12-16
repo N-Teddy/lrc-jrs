@@ -5,6 +5,7 @@ import type React from 'react';
 import { useState } from 'react';
 import { colors } from '../../../constants/colors';
 import { formatDate } from '../../../shared/dates';
+import { DashboardCard } from './DashboardCard';
 
 interface AttendanceTrendCardProps {
   trend: IAttendanceTrendPoint[];
@@ -43,25 +44,17 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
   const plotHeight = svgHeight - padTop - padBottom;
   const baselineY = padTop + plotHeight;
 
-  // Compute point coordinates
-  const pointsCount = trend.length || 1;
-  const memberPoints = trend.map((t, i) => {
-    const x =
-      pointsCount > 1
-        ? padLeft + (i / (pointsCount - 1)) * plotWidth
-        : padLeft + plotWidth / 2;
-    const y = baselineY - (t.membersPresent / maxVal) * plotHeight;
-    return { x, y, point: t };
-  });
-
-  const guestPoints = trend.map((t, i) => {
-    const x =
-      pointsCount > 1
-        ? padLeft + (i / (pointsCount - 1)) * plotWidth
-        : padLeft + plotWidth / 2;
-    const y = baselineY - (t.guestsPresent / maxVal) * plotHeight;
-    return { x, y, point: t };
-  });
+  const pointsFor = (countOf: (point: IAttendanceTrendPoint) => number) =>
+    trend.map((point, index) => ({
+      point,
+      x:
+        trend.length > 1
+          ? padLeft + (index / (trend.length - 1)) * plotWidth
+          : padLeft + plotWidth / 2,
+      y: baselineY - (countOf(point) / maxVal) * plotHeight,
+    }));
+  const memberPoints = pointsFor((point) => point.membersPresent);
+  const guestPoints = pointsFor((point) => point.guestsPresent);
 
   // Smooth Bézier path helper
   const createSmoothPath = (pts: { x: number; y: number }[]) => {
@@ -88,24 +81,12 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
   const hoveredPoint = hoveredIndex !== null ? trend[hoveredIndex] : null;
 
   return (
-    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-surface-container gap-2">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-sm bg-brand-secondary-subtle text-brand-secondary flex items-center justify-center border border-secondary-container">
-            <ChartLineUp size={18} weight="duotone" />
-          </div>
-          <div>
-            <h3 className="font-bold text-xs text-on-surface">
-              {t('dashboard:trend.title')}
-            </h3>
-            <p className="text-[11px] text-outline">
-              {t('dashboard:trend.subtitle')}
-            </p>
-          </div>
-        </div>
-
-        {/* Legend with Interactive indicators */}
+    <DashboardCard
+      icon={ChartLineUp}
+      iconTone="success"
+      title={t('dashboard:trend.title')}
+      subtitle={t('dashboard:trend.subtitle')}
+      action={
         <div className="flex items-center gap-3 text-[11px]">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-brand-secondary" />
@@ -127,10 +108,13 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
             })}
           </span>
         </div>
-      </div>
-
-      {/* SVG Interactive Spline Curve Chart Canvas */}
-      <div className="relative py-2 flex-1 flex flex-col justify-center">
+      }
+      footer={[
+        t('dashboard:trend.footerLabel'),
+        t('dashboard:trend.footerHint'),
+      ]}
+    >
+      <div>
         {trend.length === 0 ? (
           <div className="my-auto py-8 text-center text-xs text-outline flex flex-col items-center justify-center gap-1.5">
             <Users size={28} className="text-outline/40" />
@@ -159,26 +143,6 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                   <stop
                     offset="100%"
                     stopColor={colors.secondary}
-                    stopOpacity="0.0"
-                  />
-                </linearGradient>
-
-                {/* Terracotta Guest Area Gradient */}
-                <linearGradient
-                  id="guestAreaGradient"
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop
-                    offset="0%"
-                    stopColor={colors.primary}
-                    stopOpacity="0.18"
-                  />
-                  <stop
-                    offset="100%"
-                    stopColor={colors.primary}
                     stopOpacity="0.0"
                   />
                 </linearGradient>
@@ -393,14 +357,6 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
           </div>
         )}
       </div>
-
-      {/* Footer */}
-      <div className="pt-2 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-        <span>{t('dashboard:trend.footerLabel')}</span>
-        <span className="font-semibold text-brand-secondary">
-          {t('dashboard:trend.footerHint')}
-        </span>
-      </div>
-    </div>
+    </DashboardCard>
   );
 };

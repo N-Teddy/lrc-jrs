@@ -10,6 +10,7 @@ import {
   Megaphone,
   UsersThree,
 } from '@phosphor-icons/react';
+import { chartColors, colors } from '../../../constants/colors';
 import {
   formatDate,
   formatShortDate,
@@ -25,6 +26,8 @@ interface BadgeStyle {
 
 interface TypeStyle extends BadgeStyle {
   icon: Icon;
+  /** For charts. */
+  color: string;
 }
 
 interface StatusStyle extends BadgeStyle {
@@ -37,42 +40,49 @@ export type ActivityStatusConfig = StatusStyle & { label: string };
 
 const TYPE_STYLES: Record<ActivityType, TypeStyle> = {
   [ActivityType.MONTHLY_MEETING]: {
+    color: colors.primary,
     badgeBg: 'bg-peach-container/50',
     badgeText: 'text-on-peach-container',
     badgeBorder: 'border-peach-border-strong/50',
     icon: CalendarBlank,
   },
   [ActivityType.SERVICE]: {
+    color: colors.secondary,
     badgeBg: 'bg-brand-secondary-subtle',
     badgeText: 'text-brand-secondary',
     badgeBorder: 'border-secondary-container',
     icon: HandHeart,
   },
   [ActivityType.CONFERENCE]: {
+    color: chartColors.purple,
     badgeBg: 'bg-surface-container-low',
     badgeText: 'text-primary-container',
     badgeBorder: 'border-surface-container-highest',
     icon: GraduationCap,
   },
   [ActivityType.RECREATIONAL]: {
+    color: chartColors.sky,
     badgeBg: 'bg-surface-container',
     badgeText: 'text-on-surface-variant',
     badgeBorder: 'border-surface-container-highest',
     icon: Confetti,
   },
   [ActivityType.CAUSERIE]: {
+    color: chartColors.deepOrange,
     badgeBg: 'bg-tertiary-fixed/40',
     badgeText: 'text-tertiary',
     badgeBorder: 'border-peach-border/50',
     icon: ChatCircleText,
   },
   [ActivityType.JPO]: {
+    color: chartColors.rose,
     badgeBg: 'bg-surface-container-low',
     badgeText: 'text-on-surface',
     badgeBorder: 'border-surface-container-highest',
     icon: Megaphone,
   },
   [ActivityType.AG]: {
+    color: colors.onSurfaceVariant,
     badgeBg: 'bg-tertiary-fixed/60',
     badgeText: 'text-[#8c1d18]',
     badgeBorder: 'border-peach-border',

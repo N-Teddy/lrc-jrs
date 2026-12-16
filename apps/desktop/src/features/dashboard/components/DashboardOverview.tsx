@@ -54,8 +54,8 @@ function DashboardSkeleton() {
         ))}
       </div>
       <div className="grid grid-cols-12 gap-4">
-        <div className="col-span-12 h-80 rounded-sm bg-white lg:col-span-8" />
-        <div className="col-span-12 h-80 rounded-sm bg-white lg:col-span-4" />
+        <div className="col-span-12 h-80 rounded-sm bg-white xl:col-span-7" />
+        <div className="col-span-12 h-80 rounded-sm bg-white xl:col-span-5" />
       </div>
       <div className="grid grid-cols-12 gap-4">
         <div className="col-span-12 h-96 rounded-sm bg-white xl:col-span-7" />
@@ -149,10 +149,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           />
 
           <div className="grid grid-cols-12 items-stretch gap-4">
-            <div className="col-span-12 lg:col-span-8 [&>div]:h-full">
+            <div className="col-span-12 xl:col-span-7">
               <AttendanceTrendCard trend={data.attendanceTrend} />
             </div>
-            <div className="col-span-12 lg:col-span-4 [&>div]:h-full">
+            <div className="col-span-12 xl:col-span-5">
               <ActivityTypeBreakdownCard
                 distribution={data.activityTypeDistribution}
               />
@@ -160,10 +160,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </div>
 
           <div className="grid grid-cols-12 items-stretch gap-4">
-            <div className="col-span-12 xl:col-span-7 [&>div]:h-full">
+            <div className="col-span-12 xl:col-span-7">
               <DemographicsDistributionCard demographics={data.demographics} />
             </div>
-            <div className="col-span-12 xl:col-span-5 [&>div]:h-full">
+            <div className="col-span-12 xl:col-span-5">
               <UpcomingBirthdaysCard
                 birthdays={data.upcomingBirthdays}
                 onTriggerCelebration={setCelebrant}
@@ -172,14 +172,14 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </div>
 
           <div className="grid grid-cols-12 items-stretch gap-4">
-            <div className="col-span-12 xl:col-span-7 [&>div]:h-full">
+            <div className="col-span-12 xl:col-span-7">
               <RecentActivitiesListCard
                 activities={data.recentActivities}
                 onSelectActivity={onOpenActivity}
                 onViewAll={() => onSelectTab('activities')}
               />
             </div>
-            <div className="col-span-12 xl:col-span-5 [&>div]:h-full">
+            <div className="col-span-12 xl:col-span-5">
               <OperationalAlertsFeedCard
                 alerts={data.operationalAlerts}
                 transfers={data.recentTransfers}

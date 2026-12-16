@@ -40,7 +40,6 @@ export const chartColors = {
   deepOrange: '#e65100',
   emerald: '#10b981',
   forest: '#2e7d32',
-  greenDark: '#16a34a',
   orange: '#f97316',
   pink: '#ec4899',
   purple: '#7c3aed',

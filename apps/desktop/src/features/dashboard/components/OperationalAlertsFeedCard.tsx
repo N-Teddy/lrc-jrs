@@ -1,192 +1,172 @@
-﻿import { useTranslation } from '@jrs/client-core';
+import { useTranslation } from '@jrs/client-core';
 import type { IOperationalAlerts, IRecentTransferItem } from '@jrs/shared';
 import {
   ArrowsLeftRight,
   BellSimpleRinging,
   FileText,
+  type Icon,
   LockSimple,
   ShieldCheck,
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../components/Button';
+import { CardBadge, DashboardCard } from './DashboardCard';
 
 interface OperationalAlertsFeedCardProps {
   alerts: IOperationalAlerts;
   transfers: IRecentTransferItem[];
-  onNavigateToIntake?: () => void;
-  onNavigateToTransfers?: () => void;
+  onNavigateToIntake: () => void;
+  onNavigateToTransfers: () => void;
 }
+
+// The server sends the ID when a town no longer exists.
+const isTownId = (name: string) => /^[0-9a-f]{24}$/i.test(name);
 
 export const OperationalAlertsFeedCard: React.FC<
   OperationalAlertsFeedCardProps
 > = ({ alerts, transfers, onNavigateToIntake, onNavigateToTransfers }) => {
   const { t } = useTranslation();
-  const totalAlertsCount =
+  const total =
     alerts.pendingIntakesCount +
     alerts.unsealedAttendanceCount +
     alerts.missingReportsCount;
 
   return (
-    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-5 flex flex-col justify-between transition-all hover:border-border-strong">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-surface-container">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-sm bg-on-primary-container text-primary-container flex items-center justify-center border border-peach-container">
-            <BellSimpleRinging size={18} weight="duotone" />
-          </div>
-          <div>
-            <h3 className="font-bold text-xs text-on-surface">
-              {t('dashboard:alerts.title')}
-            </h3>
-            <p className="text-[11px] text-outline">
-              {t('dashboard:alerts.subtitle')}
-            </p>
-          </div>
-        </div>
-
-        {totalAlertsCount > 0 ? (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-tertiary text-[10px] font-bold border border-peach-border-strong">
-            {t('dashboard:alerts.toProcess', { count: totalAlertsCount })}
-          </span>
+    <DashboardCard
+      icon={BellSimpleRinging}
+      title={t('dashboard:alerts.title')}
+      subtitle={t('dashboard:alerts.subtitle')}
+      action={
+        total > 0 ? (
+          <CardBadge tone="warning">
+            {t('dashboard:alerts.toProcess', { count: total })}
+          </CardBadge>
         ) : (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-secondary-subtle text-brand-secondary text-[10px] font-bold border border-secondary-container">
-            {t('dashboard:alerts.upToDate')}
-          </span>
-        )}
-      </div>
-
-      <div className="py-3 flex flex-col gap-4 flex-1">
-        {/* Operational Attention Items */}
-        <div className="flex flex-col gap-2">
-          {/* Pending Intakes */}
-          {alerts.pendingIntakesCount > 0 && (
-            <div
-              onClick={onNavigateToIntake}
-              className="p-2.5 rounded-sm bg-[#fff5f2] border border-peach-border-strong flex items-center justify-between gap-2.5 cursor-pointer hover:bg-on-primary-container transition-colors"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <ShieldCheck
-                  size={16}
-                  weight="fill"
-                  className="text-primary-container shrink-0"
-                />
-                <span className="text-xs font-bold text-on-surface truncate">
-                  {t('dashboard:alerts.pendingIntakes')}
-                </span>
-              </div>
-              <span className="px-2 py-0.5 rounded-sm bg-primary-container text-white text-[11px] font-bold shrink-0 font-mono">
-                {alerts.pendingIntakesCount}
-              </span>
-            </div>
-          )}
-
-          {/* Unsealed Attendance */}
-          {alerts.unsealedAttendanceCount > 0 && (
-            <div className="p-2.5 rounded-sm bg-surface-container-low border border-surface-container-highest flex items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2 min-w-0">
-                <LockSimple
-                  size={16}
-                  weight="bold"
-                  className="text-outline shrink-0"
-                />
-                <span className="text-xs text-on-surface-variant truncate">
-                  {t('dashboard:alerts.unsealedAttendance')}
-                </span>
-              </div>
-              <span className="px-2 py-0.5 rounded-sm bg-surface-container text-on-surface-variant text-[11px] font-bold shrink-0 font-mono">
-                {alerts.unsealedAttendanceCount}
-              </span>
-            </div>
-          )}
-
-          {/* Missing Drive Reports */}
-          {alerts.missingReportsCount > 0 && (
-            <div className="p-2.5 rounded-sm bg-surface-container-low border border-surface-container-highest flex items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2 min-w-0">
-                <FileText
-                  size={16}
-                  weight="bold"
-                  className="text-outline shrink-0"
-                />
-                <span className="text-xs text-on-surface-variant truncate">
-                  {t('dashboard:alerts.missingReports')}
-                </span>
-              </div>
-              <span className="px-2 py-0.5 rounded-sm bg-surface-container text-on-surface-variant text-[11px] font-bold shrink-0 font-mono">
-                {alerts.missingReportsCount}
-              </span>
-            </div>
-          )}
+          <CardBadge tone="success">{t('dashboard:alerts.upToDate')}</CardBadge>
+        )
+      }
+      footer={[
+        t('dashboard:alerts.footerLabel'),
+        t('dashboard:alerts.footerStatus'),
+      ]}
+    >
+      <div className="flex flex-col gap-4 flex-1">
+        <div className="flex flex-col gap-2 empty:hidden">
+          <AlertRow
+            icon={ShieldCheck}
+            label={t('dashboard:alerts.pendingIntakes')}
+            count={alerts.pendingIntakesCount}
+            onClick={onNavigateToIntake}
+          />
+          <AlertRow
+            icon={LockSimple}
+            label={t('dashboard:alerts.unsealedAttendance')}
+            count={alerts.unsealedAttendanceCount}
+          />
+          <AlertRow
+            icon={FileText}
+            label={t('dashboard:alerts.missingReports')}
+            count={alerts.missingReportsCount}
+          />
         </div>
 
-        {/* Recent Transfers Sub-section with Clean Town Badges */}
-        <div className="pt-2 border-t border-surface-container flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between text-[11px] font-bold text-outline uppercase tracking-wider">
             <span>{t('dashboard:alerts.recentTransfers')}</span>
-            {onNavigateToTransfers && (
-              <Button variant="link" onClick={onNavigateToTransfers}>
-                {t('dashboard:alerts.manage')}
-              </Button>
-            )}
+            <Button variant="link" onClick={onNavigateToTransfers}>
+              {t('dashboard:alerts.manage')}
+            </Button>
           </div>
 
-          {transfers.length === 0 ? (
+          {transfers.length === 0 && (
             <p className="text-xs text-outline italic py-1">
               {t('dashboard:alerts.noTransfers')}
             </p>
-          ) : (
-            transfers.slice(0, 3).map((tr) => {
-              // Sanitize town name if it's a 24-character hex ObjectId
-              const cleanFrom = /^[0-9a-fA-F]{24}$/.test(tr.fromTownName)
-                ? t('dashboard:alerts.originParish')
-                : tr.fromTownName;
-              const cleanTo = /^[0-9a-fA-F]{24}$/.test(tr.toTownName)
-                ? t('dashboard:alerts.hostParish')
-                : tr.toTownName;
-
-              return (
-                <div
-                  key={tr.id}
-                  className="flex items-center justify-between gap-2 text-xs text-on-surface-variant p-1.5 rounded-sm hover:bg-surface-container-low transition-colors"
-                >
-                  <div className="flex items-center gap-1.5 min-w-0 flex-1 truncate">
-                    <ArrowsLeftRight
-                      size={13}
-                      className="text-outline shrink-0"
-                    />
-                    <span className="font-bold text-on-surface truncate">
-                      {tr.memberName}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1 text-[10px] font-semibold shrink-0">
-                    <span
-                      className="bg-surface-container px-2 py-0.5 rounded-sm text-on-surface-variant truncate max-w-[80px]"
-                      title={cleanFrom}
-                    >
-                      {cleanFrom}
-                    </span>
-                    <span className="text-outline">→</span>
-                    <span
-                      className="bg-on-primary-container text-primary-container px-2 py-0.5 rounded-sm font-bold truncate max-w-[80px]"
-                      title={cleanTo}
-                    >
-                      {cleanTo}
-                    </span>
-                  </div>
-                </div>
-              );
-            })
           )}
+          {transfers.slice(0, 3).map((transfer) => (
+            <div
+              key={transfer.id}
+              className="flex items-center gap-2 text-xs p-1.5"
+            >
+              <ArrowsLeftRight size={13} className="text-outline shrink-0" />
+              <span
+                className="font-bold text-on-surface truncate flex-1"
+                title={transfer.memberName}
+              >
+                {transfer.memberName}
+              </span>
+              <TownChip
+                name={
+                  isTownId(transfer.fromTownName)
+                    ? t('dashboard:alerts.originParish')
+                    : transfer.fromTownName
+                }
+                className="bg-surface-container text-on-surface-variant"
+              />
+              <span className="text-outline">→</span>
+              <TownChip
+                name={
+                  isTownId(transfer.toTownName)
+                    ? t('dashboard:alerts.hostParish')
+                    : transfer.toTownName
+                }
+                className="bg-on-primary-container text-primary-container"
+              />
+            </div>
+          ))}
         </div>
       </div>
-
-      {/* Footer */}
-      <div className="pt-2.5 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-        <span>{t('dashboard:alerts.footerLabel')}</span>
-        <span className="font-semibold text-primary-container">
-          {t('dashboard:alerts.footerStatus')}
-        </span>
-      </div>
-    </div>
+    </DashboardCard>
   );
 };
+
+function TownChip({ name, className }: { name: string; className: string }) {
+  return (
+    <span
+      className={`px-2 py-0.5 rounded-sm text-[10px] font-bold truncate max-w-24 shrink-0 ${className}`}
+      title={name}
+    >
+      {name}
+    </span>
+  );
+}
+
+interface AlertRowProps {
+  icon: Icon;
+  label: string;
+  count: number;
+  /** Without it, the row only informs. */
+  onClick?: () => void;
+}
+
+function AlertRow({ icon: RowIcon, label, count, onClick }: AlertRowProps) {
+  if (count === 0) return null;
+  const layout = 'w-full p-2.5 rounded-sm border flex items-center gap-2';
+  const content = (
+    <>
+      <RowIcon size={16} weight="bold" className="shrink-0" />
+      <span className="text-xs font-semibold truncate flex-1 text-left">
+        {label}
+      </span>
+      <span className="px-2 py-0.5 rounded-sm bg-white/70 text-[11px] font-bold font-mono">
+        {count}
+      </span>
+    </>
+  );
+
+  return onClick ? (
+    <Button
+      variant="custom"
+      onClick={onClick}
+      className={`${layout} bg-on-primary-container/50 border-peach-border-strong text-primary-container cursor-pointer hover:bg-on-primary-container transition-colors`}
+    >
+      {content}
+    </Button>
+  ) : (
+    <div
+      className={`${layout} bg-surface-container-low border-surface-container-highest text-on-surface-variant`}
+    >
+      {content}
+    </div>
+  );
+}

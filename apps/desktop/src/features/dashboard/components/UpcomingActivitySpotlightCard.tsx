@@ -9,7 +9,6 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../components/Button';
-import { colors } from '../../../constants/colors';
 import {
   daysUntil,
   formatDate,
@@ -17,7 +16,6 @@ import {
   isToday,
 } from '../../../shared/dates';
 import { getActivityTypeConfig } from '../../activities/utils/activity-ui.utils';
-import { ACTIVITY_TYPE_COLORS } from './ActivityTypeBreakdownCard';
 
 interface UpcomingActivitySpotlightCardProps {
   activity?: IUpcomingActivitySpotlight;
@@ -67,8 +65,7 @@ export const UpcomingActivitySpotlightCard: React.FC<
   }
 
   const typeConfig = getActivityTypeConfig(activity.activityType, t);
-  const typeColor =
-    ACTIVITY_TYPE_COLORS[activity.activityType] || colors.primary;
+  const typeColor = typeConfig.color;
   const start = new Date(activity.startDate);
   const localDaysUntil = Math.max(0, daysUntil(start) ?? activity.daysUntil);
   const isActivityToday = isToday(start);
