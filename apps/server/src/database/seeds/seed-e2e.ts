@@ -1,9 +1,7 @@
-import { Logger } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
 import { getConnectionToken } from '@nestjs/mongoose';
 import type { Connection } from 'mongoose';
 import { SEED_E2E_USERS } from './data/e2e-users.data';
-import { SeedModule } from './seed.module';
+import { runSeedCommand } from './run-seed-command';
 import { TownsSeeder } from './seeders/towns.seeder';
 import { UsersSeeder } from './seeders/users.seeder';
 
@@ -15,11 +13,6 @@ import { UsersSeeder } from './seeders/users.seeder';
  * Safety: the target database name must contain "e2e" (e.g.
  * mongodb://127.0.0.1:27017/lrc-jrs-e2e) unless E2E_ALLOW_DB_RESET=true.
  */
-function parseArgs(): { clean: boolean } {
-  const args = process.argv.slice(2);
-  return { clean: !args.includes('--keep') };
-}
-
 function assertSafeTargetDb(): void {
   const uri = process.env.MONGODB_URI ?? '';
   let dbName = '';
@@ -38,50 +31,16 @@ function assertSafeTargetDb(): void {
   }
 }
 
-async function bootstrap() {
-  const logger = new Logger('SeedE2ECLI');
-  const { clean } = parseArgs();
-  assertSafeTargetDb();
+assertSafeTargetDb();
 
-  try {
-    const app = await NestFactory.createApplicationContext(SeedModule, {
-      logger: ['error', 'warn', 'log'],
-    });
-
-    if (clean) {
-      logger.log('🧹 Dropping E2E database for a clean fixture run...');
-      const connection = app.get<Connection>(getConnectionToken());
-      await connection.dropDatabase();
-    }
-
-    const townsSeeder = app.get(TownsSeeder);
-    const usersSeeder = app.get(UsersSeeder);
-
-    logger.log('📍 Seeding towns...');
-    const townMap = await townsSeeder.seed({ clean: false });
-
-    logger.log(`👥 Seeding ${SEED_E2E_USERS.length} E2E users...`);
-    const summaries = await usersSeeder.seed(townMap, {
-      clean: false,
-      mode: 'dev',
-      users: SEED_E2E_USERS,
-    });
-
-    console.table(
-      summaries.map((u) => ({
-        Name: u.fullName,
-        Role: u.role,
-        Town: u.townCode,
-        Email: u.email,
-      })),
-    );
-
-    await app.close();
-    process.exit(0);
-  } catch (error) {
-    logger.error('Failed to run E2E seed:', error);
-    process.exit(1);
+runSeedCommand('SeedE2ECLI', async (app, logger) => {
+  if (!process.argv.includes('--keep')) {
+    logger.log('Dropping the E2E database for a clean run...');
+    await app.get<Connection>(getConnectionToken()).dropDatabase();
   }
-}
-
-bootstrap();
+  const towns = await app.get(TownsSeeder).seed();
+  const users = await app
+    .get(UsersSeeder)
+    .seed(towns, { users: SEED_E2E_USERS });
+  logger.log(`Seeded ${users.length} E2E users with app access.`);
+});

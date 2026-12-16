@@ -1,148 +1,63 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ActivitiesSeeder } from './seeders/activities.seeder';
 import { TownsSeeder } from './seeders/towns.seeder';
-import {
-  type TransferredMemberSummary,
-  TransfersSeeder,
-} from './seeders/transfers.seeder';
+import { printTransfers, TransfersSeeder } from './seeders/transfers.seeder';
 import { type SeededUserSummary, UsersSeeder } from './seeders/users.seeder';
-
-export interface SeedRunOptions {
-  clean?: boolean;
-  mode?: 'dev' | 'prod';
-  confirmProductionSeed?: boolean;
-}
 
 @Injectable()
 export class SeedService {
   private readonly logger = new Logger(SeedService.name);
 
   constructor(
-    private readonly townsSeeder: TownsSeeder,
-    private readonly usersSeeder: UsersSeeder,
-    private readonly activitiesSeeder: ActivitiesSeeder,
-    private readonly transfersSeeder: TransfersSeeder,
+    private readonly towns: TownsSeeder,
+    private readonly users: UsersSeeder,
+    private readonly activities: ActivitiesSeeder,
+    private readonly transfers: TransfersSeeder,
   ) {}
 
-  async run(options: SeedRunOptions = {}): Promise<void> {
-    const startTime = Date.now();
-    const mode = options.mode || 'dev';
-    const clean = Boolean(options.clean);
-
-    if (mode === 'prod' && (!options.confirmProductionSeed || clean)) {
-      throw new Error(
-        'Production seeding requires --confirm-production-seed and cannot use --clean. This creates a privileged account and should be run once for a new environment.',
-      );
-    }
-
-    this.logger.log('====================================================');
+  /** Production only gets the towns and the first coordinator. */
+  async run({
+    production,
+    clean,
+  }: {
+    production: boolean;
+    clean: boolean;
+  }): Promise<void> {
     this.logger.log(
-      `🌱 STARTING DATABASE SEED (Mode: ${mode.toUpperCase()}, Clean: ${clean})`,
+      `Seeding ${production ? 'production' : 'development'} data (clean: ${clean})`,
     );
-    this.logger.log('====================================================');
+    const townMap = await this.towns.seed({ clean });
+    const users = await this.users.seed(townMap, { clean, production });
 
-    try {
-      // 1. Seed Towns
-      this.logger.log('📍 Phase 1: Seeding Towns...');
-      const townMap = await this.townsSeeder.seed({ clean });
-      this.logger.log(`✅ Seeded ${townMap.size} towns successfully.`);
-
-      // 2. Seed Users
-      this.logger.log('👥 Phase 2: Seeding Users...');
-      const userSummaries = await this.usersSeeder.seed(townMap, {
-        clean,
-        mode,
-      });
-      this.logger.log(
-        `✅ Processed ${userSummaries.length} key users with application access.`,
+    if (!production) {
+      const { totalActivities, totalAttendances } = await this.activities.seed(
+        townMap,
+        { clean },
       );
-
-      // 3. Seed Activities (in dev mode)
-      if (mode !== 'prod') {
-        this.logger.log(
-          '📅 Phase 3: Seeding Activities (2024, 2025, 2026) & Attendances...',
-        );
-        const activityStats = await this.activitiesSeeder.seed(townMap, {
-          clean,
-        });
-        this.logger.log(
-          `✅ Seeded ${activityStats.totalActivities} activities (~50 per year) and ${activityStats.totalAttendances} attendance sheets.`,
-        );
-
-        // 4. Seed Town Transfers strictly for Non-AP and Non-PC Members
-        this.logger.log(
-          '🔄 Phase 4: Initiating Town Transfers for Non-AP / Non-PC Members...',
-        );
-        const transferStats = await this.transfersSeeder.seed(townMap, {
-          clean,
-        });
-        this.logger.log(
-          `✅ Initiated transfers for ${transferStats.transferredMembersCount} members (${transferStats.totalTransfersCount} total historical records created).`,
-        );
-
-        this.printTransfersTable(transferStats.summaries);
-      }
-
-      const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
-      this.logger.log('====================================================');
-      this.logger.log(`🎉 SEEDING COMPLETED SUCCESSFULLY in ${elapsed}s`);
-      this.logger.log('====================================================');
-
-      this.printCredentialsTable(userSummaries);
-    } catch (error) {
-      this.logger.error('❌ Database seeding failed:', error);
-      throw error;
+      this.logger.log(
+        `Seeded ${totalActivities} activities and ${totalAttendances} attendance sheets.`,
+      );
+      printTransfers(await this.transfers.seed(townMap, { clean }));
     }
+
+    this.printUsers(users);
+    this.logger.log('Seeding completed.');
   }
 
-  private printTransfersTable(transfers: TransferredMemberSummary[]): void {
-    if (!transfers.length) return;
-
-    console.log(
-      '\n🔄 SEEDED TOWN TRANSFERS (STRICTLY NON-AP & NON-PC MEMBERS):\n',
-    );
-    console.table(
-      transfers.map((t) => ({
-        Name: t.fullName,
-        Phone: t.phoneNumber,
-        Role: t.role,
-        'Origin Hub': t.originTownCode,
-        'Resident Hub': t.currentTownCode,
-        Transfers: t.totalTransfers,
-        Initiator: t.transferredBy,
-        'Transfer Reason':
-          t.lastReason.length > 55
-            ? `${t.lastReason.substring(0, 52)}...`
-            : t.lastReason,
-      })),
-    );
-  }
-
-  private printCredentialsTable(users: SeededUserSummary[]): void {
+  private printUsers(users: SeededUserSummary[]): void {
     if (!users.length) return;
-
-    // Format a neat console table
-    console.log('\nSeeded user account summary:\n');
+    console.log('\nPeople who can sign in:\n');
     console.table(
-      users.map((u) => ({
-        Name: u.fullName,
-        Role: u.role,
-        Town: u.townCode,
-        Phone: u.phoneNumber,
-        Email: u.email,
-        'Password Type': u.isTemporary
-          ? 'Temporary (Must Change)'
-          : 'Permanent (Direct Login)',
-        'App Access': u.hasAppAccess ? 'Yes' : 'No',
-        'Email Status': !u.hasAppAccess
-          ? '— (No App Access)'
-          : u.emailSent
-            ? '✅ Dispatched'
-            : '⚠️ SMTP Offline (Maildev not running)',
+      users.map((user) => ({
+        Name: user.fullName,
+        Role: user.role,
+        Town: user.townCode,
+        Phone: user.phoneNumber,
+        Email: user.email,
+        Password: user.isTemporary
+          ? `Temporary, email ${user.emailSent ? 'sent' : 'NOT sent'}`
+          : 'Permanent',
       })),
-    );
-    console.log(
-      '\n💡 You can use these credentials to authenticate via POST /api/auth/login\n',
     );
   }
 }

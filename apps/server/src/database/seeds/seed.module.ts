@@ -65,6 +65,5 @@ const documentProvider =
     TransfersSeeder,
     SeedService,
   ],
-  exports: [TransfersSeeder, SeedService],
 })
 export class SeedModule {}

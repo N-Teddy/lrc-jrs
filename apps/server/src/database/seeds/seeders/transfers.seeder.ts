@@ -1,7 +1,7 @@
-import { UserRole } from '@jrs/shared';
+import { DateUtil, UserRole } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { type Model, Types } from 'mongoose';
+import type { Model, Types } from 'mongoose';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import {
   type TownDocument,
@@ -15,12 +15,12 @@ import {
   SEED_NAMED_MEMBER_TRANSFERS,
   SEED_UNNAMED_MEMBER_TRANSFERS,
   type SeedMemberTransferPlan,
+  type SeedTransferStep,
 } from '../data/transfers.data';
 
 export interface TransferredMemberSummary {
   fullName: string;
   phoneNumber: string;
-  role: string;
   originTownCode: string;
   currentTownCode: string;
   totalTransfers: number;
@@ -28,21 +28,24 @@ export interface TransferredMemberSummary {
   transferredBy: string;
 }
 
-export interface TransfersSeedResult {
-  transferredMembersCount: number;
-  totalTransfersCount: number;
-  summaries: TransferredMemberSummary[];
+export function printTransfers(summaries: TransferredMemberSummary[]): void {
+  if (!summaries.length) return;
+  console.log('\nTown transfers:\n');
+  console.table(
+    summaries.map((summary) => ({
+      Name: summary.fullName,
+      Phone: summary.phoneNumber,
+      From: summary.originTownCode,
+      'Now in': summary.currentTownCode,
+      Transfers: summary.totalTransfers,
+      By: summary.transferredBy,
+      Reason:
+        summary.lastReason.length > 55
+          ? `${summary.lastReason.slice(0, 52)}...`
+          : summary.lastReason,
+    })),
+  );
 }
-
-type SeedTransfer = Pick<
-  TownTransfer,
-  | 'memberId'
-  | 'fromTownId'
-  | 'toTownId'
-  | 'transferredAt'
-  | 'transferredBy'
-  | 'reason'
->;
 
 @Injectable()
 export class TransfersSeeder {
@@ -56,227 +59,128 @@ export class TransfersSeeder {
   ) {}
 
   /**
-   * Seeds realistic town transfers strictly for non-AP and non-PC members.
-   * Ensures that neither APs nor PCs have their hub transferred.
+   * Moves the members of the seed plans, then others until `targetCount` is
+   * reached. Only members move: an AP or a PC stays in their town.
    */
   async seed(
     townMap?: Map<string, Types.ObjectId>,
-    options: {
-      clean?: boolean;
-      targetCount?: number;
-    } = {},
-  ): Promise<TransfersSeedResult> {
-    const targetCount = options.targetCount ?? 13;
+    { clean, targetCount = 13 }: { clean?: boolean; targetCount?: number } = {},
+  ): Promise<TransferredMemberSummary[]> {
+    const towns = townMap ?? (await this.buildTownMap());
+    if (clean) await this.resetTransfers();
 
-    // 1. Resolve towns and code <-> ID mappings
-    const resolvedTownMap = townMap || (await this.buildTownMap());
-    const idToCodeMap = new Map<string, string>();
-    for (const [code, id] of resolvedTownMap.entries()) {
-      idToCodeMap.set(id.toString(), code);
-    }
-
-    if (options.clean) {
-      this.logger.warn(
-        'Cleaning / resetting transfer histories for non-AP & non-PC members...',
-      );
-      await this.resetTransfers();
-    }
-
+    const moved: Types.ObjectId[] = [];
     const summaries: TransferredMemberSummary[] = [];
-    const processedUserIds = new Set<string>();
+    const move = async (member: UserDocument, steps: SeedTransferStep[]) => {
+      const summary = await this.moveMember(member, steps, towns);
+      if (!summary) return;
+      moved.push(member._id);
+      summaries.push(summary);
+    };
 
-    const allPlans: SeedMemberTransferPlan[] = [
+    for (const { identifier, transfers } of [
       ...SEED_NAMED_MEMBER_TRANSFERS,
       ...SEED_UNNAMED_MEMBER_TRANSFERS,
-    ];
-
-    // 2. Process predefined seed transfer plans
-    for (const plan of allPlans) {
-      const queryOr: Array<Record<string, any>> = [];
-      if (plan.identifier.phoneNumber) {
-        const sanitized = PhoneSanitizer.toInternationalDigits(
-          plan.identifier.phoneNumber,
-        );
-        queryOr.push({ phoneNumber: sanitized });
-        queryOr.push({ phoneNumber: plan.identifier.phoneNumber });
-      }
-      if (plan.identifier.email) {
-        queryOr.push({ email: plan.identifier.email.toLowerCase().trim() });
-      }
-
-      if (!queryOr.length) continue;
-
-      const user = await this.userModel.findOne({ $or: queryOr }).exec();
-      if (!user) {
-        this.logger.debug(
-          `Member for plan "${plan.memberName || plan.identifier.phoneNumber}" not found. Skipping.`,
-        );
-        continue;
-      }
-
-      // CRITICAL: Strictly guard non-AP and non-PC members only
-      if (user.role === UserRole.AP || user.role === UserRole.PC) {
-        this.logger.warn(
-          `Skipping user ${user.fullName} (${user.phoneNumber}): Role is ${user.role}.`,
-        );
-        continue;
-      }
-
-      const transferRecords: SeedTransfer[] = [];
-      let finalDestTownId: Types.ObjectId | null = null;
-      let originTownCode = plan.initialTownCode || '—';
-
-      for (const step of plan.transfers) {
-        const fromId = resolvedTownMap.get(step.fromTownCode);
-        const toId = resolvedTownMap.get(step.toTownCode);
-
-        if (!fromId || !toId) {
-          this.logger.warn(
-            `Unknown town code '${step.fromTownCode}' or '${step.toTownCode}'. Skipping transfer step.`,
-          );
-          continue;
-        }
-
-        transferRecords.push({
-          memberId: user._id,
-          fromTownId: fromId,
-          toTownId: toId,
-          transferredAt: new Date(step.transferredAt),
-          transferredBy: step.transferredBy,
-          reason: step.reason,
-        });
-
-        finalDestTownId = toId;
-      }
-
-      if (!transferRecords.length || !finalDestTownId) continue;
-
-      user.homeTownId = finalDestTownId;
-      await user.save();
-      await this.replaceTransfers(user._id, transferRecords);
-
-      processedUserIds.add(user._id.toString());
-
-      const lastTransfer = transferRecords[transferRecords.length - 1];
-      const firstTransfer = transferRecords[0];
-      originTownCode =
-        idToCodeMap.get(firstTransfer.fromTownId.toString()) ||
-        plan.initialTownCode ||
-        '—';
-      const destTownCode =
-        idToCodeMap.get(lastTransfer.toTownId.toString()) || '—';
-
-      summaries.push({
-        fullName: user.fullName,
-        phoneNumber: user.phoneNumber,
-        role: user.role,
-        originTownCode,
-        currentTownCode: destTownCode,
-        totalTransfers: transferRecords.length,
-        lastReason: lastTransfer.reason || 'Regional community relocation',
-        transferredBy: lastTransfer.transferredBy,
-      });
-
-      this.logger.log(
-        `📍 Seeded ${transferRecords.length} transfer(s) for ${user.fullName}: [${originTownCode} ➔ ${destTownCode}]`,
-      );
+    ]) {
+      const member = await this.findMember(identifier);
+      if (member) await move(member, transfers);
     }
 
-    // 3. Fallback / dynamic transfer initiation if target count not reached
     if (summaries.length < targetCount) {
-      const remainingCount = targetCount - summaries.length;
-      this.logger.log(
-        `Initiating dynamic transfers for ${remainingCount} additional non-AP/non-PC members...`,
-      );
-
-      const candidateMembers = await this.userModel
-        .find({
-          _id: {
-            $nin: Array.from(processedUserIds).map(
-              (id) => new Types.ObjectId(id),
-            ),
-          },
-          role: UserRole.MEMBER,
-        })
-        .limit(remainingCount)
+      const others = await this.userModel
+        .find({ _id: { $nin: moved }, role: UserRole.MEMBER })
+        .limit(targetCount - summaries.length)
         .exec();
-
-      const townCodes = Array.from(resolvedTownMap.keys());
-
-      for (let i = 0; i < candidateMembers.length; i++) {
-        const member = candidateMembers[i];
-        const currentTownId = member.homeTownId?.toString();
-        const currentCode =
-          idToCodeMap.get(currentTownId || '') || townCodes[0];
-
-        // Pick a different destination town
-        const otherCodes = townCodes.filter((c) => c !== currentCode);
-        const destCode = otherCodes[i % otherCodes.length];
-        const destId = resolvedTownMap.get(destCode);
-
-        if (!destId) continue;
-
-        const reason =
-          SAMPLE_TRANSFER_REASONS[i % SAMPLE_TRANSFER_REASONS.length];
-        const initiator =
-          SAMPLE_TRANSFER_INITIATORS[i % SAMPLE_TRANSFER_INITIATORS.length];
-
-        // Past timestamp (staggered across late 2025 - early 2026)
-        const daysAgo = 15 + ((i * 17) % 180);
-        const transferredAt = new Date(
-          Date.now() - daysAgo * 24 * 60 * 60 * 1000,
-        );
-
-        const transferRecord: SeedTransfer = {
-          memberId: member._id,
-          fromTownId: member.homeTownId,
-          toTownId: destId,
-          transferredAt,
-          transferredBy: initiator,
-          reason,
-        };
-
-        member.homeTownId = destId;
-        await member.save();
-        await this.replaceTransfers(member._id, [transferRecord]);
-
-        processedUserIds.add(member._id.toString());
-
-        summaries.push({
-          fullName: member.fullName,
-          phoneNumber: member.phoneNumber,
-          role: member.role,
-          originTownCode: currentCode,
-          currentTownCode: destCode,
-          totalTransfers: 1,
-          lastReason: reason,
-          transferredBy: initiator,
-        });
-
-        this.logger.log(
-          `📍 Dynamically initiated transfer for ${member.fullName}: [${currentCode} ➔ ${destCode}]`,
-        );
+      for (const [index, member] of others.entries()) {
+        const step = this.sampleStep(index, member, towns);
+        if (step) await move(member, [step]);
       }
     }
+    return summaries;
+  }
 
-    const totalTransfersCount = summaries.reduce(
-      (sum, s) => sum + s.totalTransfers,
-      0,
-    );
+  private findMember({
+    phoneNumber,
+    email,
+  }: SeedMemberTransferPlan['identifier']): Promise<UserDocument | null> {
+    const contacts = [
+      ...(phoneNumber
+        ? [{ phoneNumber: PhoneSanitizer.toInternationalDigits(phoneNumber) }]
+        : []),
+      ...(email ? [{ email: email.toLowerCase().trim() }] : []),
+    ];
+    return this.userModel
+      .findOne({ role: UserRole.MEMBER, $or: contacts })
+      .exec();
+  }
 
+  /** A made-up move, 15 days to 6 months ago, out of the member's town. */
+  private sampleStep(
+    index: number,
+    member: UserDocument,
+    towns: Map<string, Types.ObjectId>,
+  ): SeedTransferStep | undefined {
+    const from = [...towns].find(([, id]) => id.equals(member.homeTownId));
+    if (!from) return undefined;
+    const [fromTownCode] = from;
+    const others = [...towns.keys()].filter((code) => code !== fromTownCode);
+    if (!others.length) return undefined;
     return {
-      transferredMembersCount: summaries.length,
-      totalTransfersCount,
-      summaries,
+      fromTownCode,
+      toTownCode: others[index % others.length],
+      transferredAt: DateUtil.addDays(
+        DateUtil.now(),
+        -(15 + ((index * 17) % 180)),
+      ).toISOString(),
+      transferredBy:
+        SAMPLE_TRANSFER_INITIATORS[index % SAMPLE_TRANSFER_INITIATORS.length],
+      reason: SAMPLE_TRANSFER_REASONS[index % SAMPLE_TRANSFER_REASONS.length],
     };
   }
 
-  private async replaceTransfers(
-    memberId: Types.ObjectId,
-    records: SeedTransfer[],
-  ): Promise<void> {
-    await this.transferModel.deleteMany({ memberId }).exec();
-    await this.transferModel.insertMany(records);
+  /** Replaces the member's transfers and puts them in the last town. */
+  private async moveMember(
+    member: UserDocument,
+    steps: SeedTransferStep[],
+    towns: Map<string, Types.ObjectId>,
+  ): Promise<TransferredMemberSummary | undefined> {
+    const records = steps.flatMap((step) => {
+      const fromTownId = towns.get(step.fromTownCode);
+      const toTownId = towns.get(step.toTownCode);
+      if (!fromTownId || !toTownId) {
+        this.logger.warn(
+          `Unknown town in ${step.fromTownCode} to ${step.toTownCode}. Skipped.`,
+        );
+        return [];
+      }
+      return { step, fromTownId, toTownId };
+    });
+    const first = records.at(0);
+    const last = records.at(-1);
+    if (!first || !last) return undefined;
+
+    member.homeTownId = last.toTownId;
+    await member.save();
+    await this.transferModel.deleteMany({ memberId: member._id }).exec();
+    await this.transferModel.insertMany(
+      records.map(({ step, fromTownId, toTownId }) => ({
+        memberId: member._id,
+        fromTownId,
+        toTownId,
+        transferredAt: new Date(step.transferredAt),
+        transferredBy: step.transferredBy,
+        reason: step.reason,
+      })),
+    );
+    return {
+      fullName: member.fullName,
+      phoneNumber: member.phoneNumber,
+      originTownCode: first.step.fromTownCode,
+      currentTownCode: last.step.toTownCode,
+      totalTransfers: records.length,
+      lastReason: last.step.reason,
+      transferredBy: last.step.transferredBy,
+    };
   }
 
   /** Puts every member back in their first town and clears their transfers. */
@@ -300,15 +204,8 @@ export class TransfersSeeder {
       .exec();
   }
 
-  /**
-   * Helper to fetch all towns and build town code -> ObjectId map.
-   */
-  async buildTownMap(): Promise<Map<string, Types.ObjectId>> {
+  private async buildTownMap(): Promise<Map<string, Types.ObjectId>> {
     const towns = await this.townModel.find().exec();
-    const map = new Map<string, Types.ObjectId>();
-    for (const town of towns) {
-      map.set(town.code, town._id as Types.ObjectId);
-    }
-    return map;
+    return new Map(towns.map(({ code, _id }) => [code, _id]));
   }
 }

@@ -64,10 +64,8 @@ export class ActivitiesSeeder {
     const fallbackCreatorId =
       apUser?._id || pcUsers[0]?._id || new Types.ObjectId();
 
-    let count2024 = 0;
-    let count2025 = 0;
-    let count2026 = 0;
-    let attendanceCount = 0;
+    let totalActivities = 0;
+    let totalAttendances = 0;
 
     for (const item of SEED_ACTIVITIES) {
       const townId = townMap.get(item.townCode);
@@ -107,10 +105,7 @@ export class ActivitiesSeeder {
         activityDoc = await this.activityModel.create(payload);
       }
 
-      const year = item.startDate.getUTCFullYear();
-      if (year === 2024) count2024++;
-      else if (year === 2025) count2025++;
-      else if (year === 2026) count2026++;
+      totalActivities++;
 
       // Seed attendance for activities that have ended
       if (item.endDate < new Date()) {
@@ -158,20 +153,10 @@ export class ActivitiesSeeder {
           },
           { upsert: true, returnDocument: 'after' },
         );
-        attendanceCount++;
+        totalAttendances++;
       }
     }
 
-    this.logger.log(
-      `📊 Seeded ${count2024} activities for 2024, ${count2025} for 2025, and ${count2026} for 2026.`,
-    );
-    this.logger.log(
-      `📋 Seeded attendance sheets for ${attendanceCount} completed activities.`,
-    );
-
-    return {
-      totalActivities: count2024 + count2025 + count2026,
-      totalAttendances: attendanceCount,
-    };
+    return { totalActivities, totalAttendances };
   }
 }

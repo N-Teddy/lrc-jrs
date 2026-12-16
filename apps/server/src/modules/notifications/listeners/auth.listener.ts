@@ -54,10 +54,10 @@ export class AuthNotificationListener {
     fullName,
     code,
     expiresInMinutes,
+    locale,
   }: AuthPasswordResetRequestedEvent): Promise<void> {
-    // This message is only written in French so far
     return this.dispatch.toContact(
-      { phoneNumber, email, locale: 'fr' },
+      { phoneNumber, email, locale },
       { type: 'password-reset', data: { fullName, code, expiresInMinutes } },
     );
   }

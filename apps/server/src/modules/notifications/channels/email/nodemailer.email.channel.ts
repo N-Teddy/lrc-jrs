@@ -5,21 +5,7 @@ import * as nodemailer from 'nodemailer';
 import { AppConfigService } from '../../../../core/config/config.service';
 import { TemplateLoaderUtil } from '../../../../core/utils/template-loader.util';
 import type { Locale, MessageTemplate } from '../message-template.interface';
-
-const SUBJECTS: Record<MessageTemplate['type'], Record<Locale, string>> = {
-  'password-reset': {
-    fr: 'Réinitialisation de votre mot de passe - LRC JRS',
-    en: 'Reset your password - LRC JRS',
-  },
-  'temporary-password': {
-    fr: 'Bienvenue sur LRC JRS - Vos accès temporaires',
-    en: 'Welcome to LRC JRS - Your temporary access credentials',
-  },
-  'access-revoked': {
-    fr: 'Votre accès à LRC JRS a été désactivé',
-    en: 'Your LRC JRS access has been turned off',
-  },
-};
+import { EMAIL_GREETING, emailText } from './email-text';
 
 /** The link behind an email's button. */
 function appLink(to: string, template: MessageTemplate): string {
@@ -81,19 +67,20 @@ export class NodemailerEmailChannel implements OnModuleInit {
     template: MessageTemplate,
     locale: Locale = 'fr',
   ): Promise<boolean> {
-    const html = TemplateLoaderUtil.render(
-      `emails/${template.type}.${locale}.hbs`,
-      {
-        ...template.data,
-        logoUrl: this.logoUrl,
-        loginUrl: appLink(to, template),
-      },
-    );
+    const { subject, ...text } = emailText(template, locale);
+    const html = TemplateLoaderUtil.render('emails/layout.hbs', {
+      ...text,
+      locale,
+      greeting: EMAIL_GREETING[locale],
+      fullName: template.data.fullName,
+      logoUrl: this.logoUrl,
+      appLink: appLink(to, template),
+    });
     try {
       await this.transporter.sendMail({
         from: this.configService.smtp.from,
         to,
-        subject: SUBJECTS[template.type][locale],
+        subject,
         html,
       });
       this.logger.log('Email dispatched');

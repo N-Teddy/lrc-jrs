@@ -1,15 +1,17 @@
 import { AUTH_LIFETIMES, DateUtil } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
-import * as bcrypt from 'bcrypt';
-import { type Connection, type Model, Types } from 'mongoose';
+import type { Connection, Model, Types } from 'mongoose';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import { MediaService } from '../../../modules/media/media.service';
 import { NodemailerEmailChannel } from '../../../modules/notifications/channels/email/nodemailer.email.channel';
-import type { MessageTemplate } from '../../../modules/notifications/channels/message-template.interface';
 import { JifiHubWhatsAppChannel } from '../../../modules/notifications/channels/whatsapp/jifihub.whatsapp.channel';
-import { CredentialService } from '../../../shared/token';
+import {
+  CredentialService,
+  SecretType,
+  TokenService,
+} from '../../../shared/token';
 import {
   AccountStatus,
   PushDevice,
@@ -32,12 +34,9 @@ export interface SeededUserSummary {
   role: string;
   phoneNumber: string;
   email: string;
-  password: string;
   townCode: string;
-  hasAppAccess: boolean;
+  isTemporary: boolean;
   emailSent: boolean;
-  whatsappSent?: boolean;
-  isTemporary?: boolean;
 }
 
 /**
@@ -57,6 +56,7 @@ export class UsersSeeder {
   private readonly logger = new Logger(UsersSeeder.name);
 
   constructor(
+    private readonly tokens: TokenService,
     private readonly credentials: CredentialService,
     private readonly whatsApp: JifiHubWhatsAppChannel,
     private readonly email: NodemailerEmailChannel,
@@ -66,14 +66,14 @@ export class UsersSeeder {
   ) {}
 
   /**
-   * Seeds users using the User model, auto-generates credentials,
-   * and emails users who have application access.
+   * Creates or updates the seed users. Those who must choose a
+   * new password get theirs by WhatsApp and email. Returns who can sign in.
    */
   async seed(
     townMap: Map<string, Types.ObjectId>,
     options: {
       clean?: boolean;
-      mode?: 'dev' | 'prod';
+      production?: boolean;
       users?: SeedUserData[];
     } = {},
   ): Promise<SeededUserSummary[]> {
@@ -89,10 +89,9 @@ export class UsersSeeder {
       }
     }
 
-    const isProd = options.mode === 'prod';
     const usersToSeed: SeedUserData[] =
       options.users ??
-      (isProd
+      (options.production
         ? [SEED_PROD_PC_USER]
         : [
             ...SEED_ADMIN_USERS,
@@ -134,9 +133,6 @@ export class UsersSeeder {
           PasswordGeneratorUtil.generateTemporaryPassword())
         : '';
 
-      const passwordHash = hasAppAccess
-        ? await bcrypt.hash(plainPassword, 10)
-        : undefined;
       const expiresAt = isTemporary
         ? DateUtil.addHours(
             DateUtil.now(),
@@ -153,7 +149,7 @@ export class UsersSeeder {
         .findOne({ phoneNumber: sanitizedPhone })
         .exec();
 
-      if (existing && isProd) {
+      if (existing && options.production) {
         this.logger.warn(
           `Production seed account ${PhoneSanitizer.maskPhoneNumber(sanitizedPhone)} already exists; leaving its credentials and profile unchanged.`,
         );
@@ -207,80 +203,54 @@ export class UsersSeeder {
           })
         : new this.userModel(payload);
       await user.save();
-      if (passwordHash) {
-        await this.credentials.save(user._id, passwordHash, expiresAt);
+      if (hasAppAccess) {
+        await this.credentials.save(
+          user._id,
+          await this.tokens.hashSecret(plainPassword, SecretType.PASSWORD),
+          expiresAt,
+        );
       } else {
         await this.credentials.remove(user._id);
       }
 
-      // Send notification to users who have application access
-      let emailSent = false;
-      let whatsappSent = false;
-      if (hasAppAccess && isTemporary) {
-        const template: MessageTemplate = {
-          type: 'temporary-password',
-          data: {
-            fullName: userData.fullName,
-            tempPassword: plainPassword,
-            expiresInHours: 48,
-          },
-        };
-        // 1. WhatsApp Notification via JiFi Hub
-        try {
-          whatsappSent = await this.whatsApp.sendTemplate(
-            sanitizedPhone,
-            template,
-          );
-          if (whatsappSent) {
-            this.logger.log(
-              `📲 Sent temporary password via WhatsApp to ${PhoneSanitizer.maskPhoneNumber(sanitizedPhone)}`,
-            );
-          }
-        } catch (waErr) {
-          this.logger.warn(
-            `Could not dispatch WhatsApp to ${sanitizedPhone}: ${waErr}`,
-          );
-        }
-
-        // 2. Email Notification via SMTP
-        try {
-          emailSent = await this.email.sendTemplate(userData.email, template);
-          if (emailSent) {
-            this.logger.log(
-              `📧 Sent temporary password email to ${userData.email}`,
-            );
-          }
-        } catch (emailErr) {
-          this.logger.warn(
-            `Could not dispatch email to ${userData.email}: ${emailErr}`,
-          );
-        }
-      }
-
-      if (hasAppAccess) {
-        summaries.push({
-          fullName: userData.fullName,
-          role: userData.role,
-          phoneNumber: sanitizedPhone,
-          email: userData.email,
-          password: plainPassword,
-          townCode: userData.homeTownCode,
-          hasAppAccess: true,
-          emailSent,
-          whatsappSent,
-          isTemporary,
-        });
-      } else {
+      if (!hasAppAccess) {
         noAccessCount++;
+        continue;
       }
+      summaries.push({
+        fullName: userData.fullName,
+        role: userData.role,
+        phoneNumber: sanitizedPhone,
+        email: userData.email,
+        townCode: userData.homeTownCode,
+        isTemporary,
+        emailSent:
+          isTemporary &&
+          (await this.sendTemporaryPassword(user, plainPassword)),
+      });
     }
 
     if (noAccessCount > 0) {
-      this.logger.log(
-        `👥 Successfully seeded ${noAccessCount} standard JR members without application access across towns.`,
-      );
+      this.logger.log(`Seeded ${noAccessCount} members without app access.`);
     }
 
     return summaries;
+  }
+
+  /** Both channels log their own failures. Returns whether the email left. */
+  private async sendTemporaryPassword(
+    { fullName, phoneNumber, email }: UserDocument,
+    tempPassword: string,
+  ): Promise<boolean> {
+    const template = {
+      type: 'temporary-password' as const,
+      data: {
+        fullName,
+        tempPassword,
+        expiresInHours: AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+      },
+    };
+    await this.whatsApp.sendTemplate(phoneNumber, template);
+    return email ? this.email.sendTemplate(email, template) : false;
   }
 }
