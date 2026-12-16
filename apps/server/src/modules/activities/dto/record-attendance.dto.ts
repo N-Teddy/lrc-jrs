@@ -3,7 +3,6 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsArray,
-  IsEnum,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -11,6 +10,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import { IsStringEnum } from '../../../core/utils/is-string-enum.util';
 
 class GuestInfoDto {
   @ApiProperty({ example: 'Jean-Pierre Foko' })
@@ -32,7 +32,7 @@ class GuestInfoDto {
 class RecordAttendanceItemDto {
   @ApiProperty({ enum: AttendeeType, example: AttendeeType.MEMBER })
   @IsNotEmpty()
-  @IsEnum(AttendeeType)
+  @IsStringEnum(AttendeeType)
   attendeeType: AttendeeType;
 
   @ApiPropertyOptional({
@@ -51,7 +51,7 @@ class RecordAttendanceItemDto {
 
   @ApiProperty({ enum: AttendanceStatus, default: AttendanceStatus.PRESENT })
   @IsNotEmpty()
-  @IsEnum(AttendanceStatus)
+  @IsStringEnum(AttendanceStatus)
   status: AttendanceStatus;
 
   @ApiPropertyOptional({

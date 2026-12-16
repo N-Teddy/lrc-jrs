@@ -1,4 +1,9 @@
 {
+  "ts-node": {
+    "swc": true,
+    // ts-node does not know ES2023 and would fall back to ES3.
+    "compilerOptions": { "target": "ES2022" }
+  },
   "compilerOptions": {
     "module": "nodenext",
     "moduleResolution": "nodenext",

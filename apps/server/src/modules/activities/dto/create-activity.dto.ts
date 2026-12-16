@@ -3,11 +3,11 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsArray,
   IsDateString,
-  IsEnum,
   IsNotEmpty,
   IsOptional,
   IsString,
 } from 'class-validator';
+import { IsStringEnum } from '../../../core/utils/is-string-enum.util';
 
 export class CreateActivityDto {
   @ApiProperty({
@@ -24,7 +24,7 @@ export class CreateActivityDto {
     description: 'Canonical activity type',
   })
   @IsNotEmpty()
-  @IsEnum(ActivityType)
+  @IsStringEnum(ActivityType)
   activityType: ActivityType;
 
   @ApiProperty({
@@ -83,6 +83,6 @@ export class CreateActivityDto {
     description: 'Initial activity status (computed automatically if omitted)',
   })
   @IsOptional()
-  @IsEnum(ActivityStatus)
+  @IsStringEnum(ActivityStatus)
   status?: ActivityStatus;
 }

@@ -1,7 +1,8 @@
 import { UserRole } from '@jrs/shared';
 import { ApiPropertyOptional, IntersectionType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsEnum, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsOptional, IsString } from 'class-validator';
+import { IsStringEnum } from '../../../core/utils/is-string-enum.util';
 import { PaginationQueryDto } from '../../../shared/dto/pagination-query.dto';
 import { TownFilterDto } from '../../../shared/dto/town-filter.dto';
 
@@ -14,7 +15,7 @@ export class MemberQueryDto extends IntersectionType(
     description: 'Filter by community role',
   })
   @IsOptional()
-  @IsEnum(UserRole)
+  @IsStringEnum(UserRole)
   role?: UserRole;
 
   @ApiPropertyOptional({

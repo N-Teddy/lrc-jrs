@@ -8,7 +8,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-
+import { IsStringEnum } from '../../../core/utils/is-string-enum.util';
 import { IntakeReviewAction } from '../../../shared/enums';
 
 export class ReviewMemberDto {
@@ -18,7 +18,7 @@ export class ReviewMemberDto {
     description: 'Review decision: APPROVE or REJECT',
   })
   @IsNotEmpty()
-  @IsEnum(IntakeReviewAction)
+  @IsStringEnum(IntakeReviewAction)
   action: IntakeReviewAction;
 
   @ApiPropertyOptional({

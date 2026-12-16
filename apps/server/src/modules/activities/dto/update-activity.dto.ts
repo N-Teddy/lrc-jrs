@@ -1,12 +1,7 @@
 import { ActivityStatus, ActivityType } from '@jrs/shared';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import {
-  IsArray,
-  IsDateString,
-  IsEnum,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsArray, IsDateString, IsOptional, IsString } from 'class-validator';
+import { IsStringEnum } from '../../../core/utils/is-string-enum.util';
 
 export class UpdateActivityDto {
   @ApiPropertyOptional({ example: 'Updated Activity Title' })
@@ -16,7 +11,7 @@ export class UpdateActivityDto {
 
   @ApiPropertyOptional({ enum: ActivityType })
   @IsOptional()
-  @IsEnum(ActivityType)
+  @IsStringEnum(ActivityType)
   activityType?: ActivityType;
 
   @ApiPropertyOptional({ example: '2026-03-20T16:00:00.000Z' })
@@ -41,7 +36,7 @@ export class UpdateActivityDto {
 
   @ApiPropertyOptional({ enum: ActivityStatus })
   @IsOptional()
-  @IsEnum(ActivityStatus)
+  @IsStringEnum(ActivityStatus)
   status?: ActivityStatus;
 
   @ApiPropertyOptional({

@@ -1,9 +1,9 @@
 import { UserRole } from '@jrs/shared';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum } from 'class-validator';
+import { IsStringEnum } from '../../../core/utils/is-string-enum.util';
 
 export class UpdateMemberRoleDto {
   @ApiProperty({ enum: UserRole })
-  @IsEnum(UserRole)
+  @IsStringEnum(UserRole)
   role: UserRole;
 }

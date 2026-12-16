@@ -1,7 +1,8 @@
 import { ActivityStatus, ActivityType } from '@jrs/shared';
 import { ApiPropertyOptional, IntersectionType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { IsStringEnum } from '../../../core/utils/is-string-enum.util';
 import { PaginationQueryDto } from '../../../shared/dto/pagination-query.dto';
 import { TownFilterDto } from '../../../shared/dto/town-filter.dto';
 
@@ -45,7 +46,7 @@ export class ActivityQueryDto extends IntersectionType(
     description: 'Filter by canonical activity type',
   })
   @IsOptional()
-  @IsEnum(ActivityType)
+  @IsStringEnum(ActivityType)
   activityType?: ActivityType;
 
   @ApiPropertyOptional({
@@ -53,6 +54,6 @@ export class ActivityQueryDto extends IntersectionType(
     description: 'Filter by activity status',
   })
   @IsOptional()
-  @IsEnum(ActivityStatus)
+  @IsStringEnum(ActivityStatus)
   status?: ActivityStatus;
 }
