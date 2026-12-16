@@ -5,7 +5,8 @@ import {
   useHttp,
   useTownContext,
 } from '@jrs/client-core';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { type AppLink, useAppLink } from './use-app-link';
 
 export type { AuthFlowScreenState as AuthScreenState };
 
@@ -19,79 +20,27 @@ export function useDesktopAppFlow() {
   // Security Cutoff Modal State
   const [isSessionTerminated, setIsSessionTerminated] = useState(false);
   const [deepLinkCode, setDeepLinkCode] = useState<string | null>(null);
-  const [pendingRecoveryLink, setPendingRecoveryLink] = useState<{
-    identifier: string;
-    code: string | null;
-  } | null>(null);
+  const { link, clearLink } = useAppLink();
 
-  // Deep linking listener (e.g. lrc-jrs://reset-password?code=123456 or lrc-jrs://login)
+  const { setCurrentScreen, setRecoveryIdentifier } = flow;
+  const followLink = useCallback(
+    (appLink: AppLink) => {
+      if (appLink.identifier) setRecoveryIdentifier(appLink.identifier);
+      if (appLink.screen === 'verify-otp') setDeepLinkCode(appLink.code);
+      setCurrentScreen(appLink.screen);
+      clearLink();
+    },
+    [setRecoveryIdentifier, setCurrentScreen, clearLink],
+  );
+
+  // Someone who is signed in confirms before leaving for a password reset.
+  const isRecoveryLinkPending =
+    !isLoading && isAuthenticated && link?.screen === 'verify-otp';
+
+  // A link can start the app, so wait until the saved session is loaded.
   useEffect(() => {
-    let unlisten: (() => void) | undefined;
-
-    const processDeepLink = (rawUrl: string) => {
-      try {
-        const normalized = rawUrl
-          .replace(/^lrc-jrs:\/\//i, 'http://desktop.local/')
-          .replace(/^lrc:\/\//i, 'http://desktop.local/');
-        const parsed = new URL(normalized);
-        const action = (
-          parsed.pathname.replace(/^\//, '') ||
-          parsed.hostname ||
-          ''
-        ).toLowerCase();
-        const code = parsed.searchParams.get('code');
-        const identifier =
-          parsed.searchParams.get('identifier') ||
-          parsed.searchParams.get('email');
-
-        if (action === 'reset-password' || action === 'verify-otp') {
-          if (!identifier) return;
-          const recoveryLink = { identifier, code };
-          if (isAuthenticated) {
-            setPendingRecoveryLink(recoveryLink);
-          } else {
-            flow.setRecoveryIdentifier(identifier);
-            setDeepLinkCode(code);
-            flow.setCurrentScreen('verify-otp');
-          }
-        } else if (action === 'login' || action === 'setup') {
-          if (identifier) {
-            flow.setRecoveryIdentifier(identifier);
-          }
-          flow.setCurrentScreen('login');
-        }
-      } catch {
-        console.warn('Failed to parse deep link URL.');
-      }
-    };
-
-    // Cold start & Runtime URL listeners via Tauri plugin
-    import('@tauri-apps/plugin-deep-link')
-      .then(({ getCurrent, onOpenUrl }) => {
-        getCurrent()
-          .then((urls) => {
-            if (urls && urls.length > 0) {
-              processDeepLink(urls[0]);
-            }
-          })
-          .catch(() => {});
-
-        onOpenUrl((urls) => {
-          if (urls && urls.length > 0) {
-            processDeepLink(urls[0]);
-          }
-        })
-          .then((fn) => {
-            unlisten = fn;
-          })
-          .catch(() => {});
-      })
-      .catch(() => {});
-
-    return () => {
-      if (unlisten) unlisten();
-    };
-  }, [flow.setCurrentScreen, flow.setRecoveryIdentifier, isAuthenticated]);
+    if (link && !isLoading && !isRecoveryLinkPending) followLink(link);
+  }, [link, isLoading, isRecoveryLinkPending, followLink]);
 
   // Listen for session termination events from HTTP client (expired/revoked refresh token)
   useEffect(() => {
@@ -160,12 +109,8 @@ export function useDesktopAppFlow() {
   };
 
   const handleRecoveryLinkDecision = (accept: boolean) => {
-    const recoveryLink = pendingRecoveryLink;
-    setPendingRecoveryLink(null);
-    if (!accept || !recoveryLink) return;
-    flow.setRecoveryIdentifier(recoveryLink.identifier);
-    setDeepLinkCode(recoveryLink.code);
-    flow.setCurrentScreen('verify-otp');
+    if (accept && link) followLink(link);
+    else clearLink();
   };
 
   const handleAcknowledgeSessionTerminated = () => {
@@ -184,7 +129,7 @@ export function useDesktopAppFlow() {
     recoveryChannel: flow.recoveryChannel,
     resetToken: flow.resetToken,
     deepLinkCode,
-    pendingRecoveryLink,
+    isRecoveryLinkPending,
     isSessionTerminated,
     shouldShowRegionSelector,
     handleTownSelected: flow.handleTownSelected,

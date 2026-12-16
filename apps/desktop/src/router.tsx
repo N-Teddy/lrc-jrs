@@ -221,7 +221,7 @@ export function AppRouter() {
       />
 
       <AppModal
-        isOpen={Boolean(flow.pendingRecoveryLink)}
+        isOpen={flow.isRecoveryLinkPending}
         closeOnBackdrop={false}
         aria-label={t('auth:recoveryLink.confirmTitle')}
       >
