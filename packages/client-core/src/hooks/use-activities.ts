@@ -95,6 +95,7 @@ export function useCreateActivityMutation() {
       http.post<IActivity>('/activities', dto),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.activities.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
     },
   });
 }
@@ -106,11 +107,9 @@ export function useUpdateActivityMutation() {
   return useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: IUpdateActivityDto }) =>
       http.patch<IActivity>(`/activities/${id}`, dto),
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.activities.all });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.activities.detail(variables.id),
-      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
     },
   });
 }
@@ -127,6 +126,7 @@ export function useDeleteActivityMutation() {
         queryKey: queryKeys.activities.all,
         predicate: ({ queryKey }) => queryKey[1] !== id,
       });
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
     },
   });
 }

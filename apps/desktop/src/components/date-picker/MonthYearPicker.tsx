@@ -2,7 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useClickOutside } from '../../hooks/use-click-outside';
+import { useDismiss } from '../../hooks/use-dismiss';
 import { Button } from '../Button';
 import {
   formatDisplayMonthYear,
@@ -80,7 +80,7 @@ export const MonthYearPicker: React.FC<MonthYearPickerProps> = ({
     }
   }, [value]);
 
-  useClickOutside(containerRef, () => setIsOpen(false), isOpen);
+  useDismiss([containerRef], () => setIsOpen(false), isOpen);
 
   const handleSelectMonth = (monthIndex: number) => {
     const formatted = `${viewYear}-${padZero(monthIndex + 1)}`;

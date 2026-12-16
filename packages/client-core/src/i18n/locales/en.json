@@ -1165,7 +1165,6 @@
       "retry": "Retry Preview"
     },
     "form": {
-      "completedLocked": "This activity has already taken place and is marked as Completed. Completed activities cannot be modified.",
       "titlePlaceholder": "e.g. Monthly Coordination Meeting & Workshop",
       "hostTown": "Host Town Hub",
       "changeReason": "Documented Change Reason (Audit Log) *",
@@ -1175,12 +1174,26 @@
       "participatingTownsDesc": "Allow other towns to view and participate in this event",
       "noAdditionalTowns": "No additional towns available to include.",
       "interTownActivated": "Inter-Town Visibility Activated",
-      "interTownDesc": "will see this event directly within their local town calendar. Their Contact Persons (PC) will receive inter-town reminders.",
+      "interTownDesc": "Members in {{towns}} will see this event in their town calendar. Their Contact Persons (PC) will receive reminders.",
       "scheduleTiming": "Schedule & Timing",
       "startDateTime": "Start Date & Time",
       "selectStart": "Select start date & time",
       "endDateTime": "End Date & Time",
-      "selectEnd": "Select end date & time"
+      "selectEnd": "Select end date & time",
+      "titleLabel": "Activity title",
+      "titleLength": "{{length}} / {{max}} characters",
+      "editSubtitle": "Change the details, place or schedule",
+      "createSubtitle": "Set the type, place and schedule of the activity",
+      "statusFromSchedule": "Status (from the schedule):",
+      "townsSelected_one": "{{count}} town selected",
+      "townsSelected_other": "{{count}} towns selected",
+      "saveChanges": "Save changes",
+      "noChanges": "No changes to save",
+      "errorTitleRequired": "The activity title is required.",
+      "errorTownRequired": "Please choose a host town.",
+      "errorStartRequired": "The start date and time are required.",
+      "errorStartTooOld": "An activity must start this month or later. Early in the month, you can go back up to 14 days.",
+      "errorReasonRequired": "Please give a reason for this change."
     },
     "roster": {
       "lockedTitle": "Attendance Finalized & Sealed",

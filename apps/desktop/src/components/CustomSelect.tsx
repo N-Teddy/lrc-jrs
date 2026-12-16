@@ -2,6 +2,7 @@ import { CaretDown, Check } from '@phosphor-icons/react';
 import type React from 'react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useDismiss } from '../hooks/use-dismiss';
 import { Button } from './Button';
 
 export interface SelectOption<T = string> {
@@ -142,34 +143,16 @@ export function CustomSelect<T extends string = string>({
     };
   }, [isOpen, updatePosition]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    function handleClickOutside(event: MouseEvent) {
-      const target = event.target as Node;
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(target) &&
-        popoverRef.current &&
-        !popoverRef.current.contains(target)
-      ) {
-        setIsOpen(false);
+  useDismiss(
+    [containerRef, popoverRef],
+    (event) => {
+      setIsOpen(false);
+      if (event.type === 'keydown') {
+        containerRef.current?.querySelector('button')?.focus();
       }
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen]);
+    },
+    isOpen,
+  );
 
   useEffect(() => {
     if (!isOpen) return;
@@ -201,9 +184,6 @@ export function CustomSelect<T extends string = string>({
         event.key === 'Home' ? 0 : options.length - 1,
         event.key === 'Home' ? 1 : -1,
       );
-    } else if (event.key === 'Escape') {
-      setIsOpen(false);
-      containerRef.current?.querySelector('button')?.focus();
     }
   };
 

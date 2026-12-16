@@ -14,6 +14,7 @@ import type React from 'react';
 import { useMemo, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
+import { ActivityFormModal } from '../../activities/components/ActivityFormModal';
 import type { DashboardTabId } from '../hooks/use-dashboard-layout';
 import { ActivityTypeBreakdownCard } from './ActivityTypeBreakdownCard';
 import { AttendanceTrendCard } from './AttendanceTrendCard';
@@ -34,7 +35,6 @@ interface DashboardOverviewProps {
   onSelectTab: (tab: DashboardTabId) => void;
   onOpenActivity: (activityId: string) => void;
   onOpenIntake: () => void;
-  onOpenCreateActivity?: () => void;
 }
 
 function DashboardSkeleton() {
@@ -70,16 +70,16 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   onSelectTab,
   onOpenActivity,
   onOpenIntake,
-  onOpenCreateActivity,
 }) => {
   const { t } = useTranslation();
-  const { activeTown } = useTownContext();
+  const { activeTown, canWrite } = useTownContext();
   const now = useMemo(() => new Date(), []);
   const [dateSelection, setDateSelection] = useState<DashboardDateSelection>({
     period: 'month',
     year: now.getFullYear(),
     month: now.getMonth() + 1,
   });
+  const [isPlanning, setIsPlanning] = useState(false);
   const [celebrant, setCelebrant] = useState<IUpcomingBirthday | null>(null);
 
   const dashboardQuery = useDashboardOverviewQuery({
@@ -155,7 +155,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <UpcomingActivitySpotlightCard
             activity={data.upcomingActivity}
             onOpenActivity={onOpenActivity}
-            onCreateActivity={onOpenCreateActivity}
+            onCreateActivity={canWrite ? () => setIsPlanning(true) : undefined}
           />
 
           <div className="grid grid-cols-12 items-stretch gap-4">
@@ -227,6 +227,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       ) : (
         <DashboardSkeleton />
       )}
+
+      {isPlanning && <ActivityFormModal onClose={() => setIsPlanning(false)} />}
 
       <BirthdayCelebrationOverlay
         celebrants={celebrant ? [celebrant] : []}

@@ -2,12 +2,9 @@ import {
   useActivitiesQuery,
   useActivityDetailQuery,
   useActivityStatsQuery,
-  useCreateActivityMutation,
   useDeleteActivityMutation,
   useTownContext,
-  useTownsQuery,
   useTranslation,
-  useUpdateActivityMutation,
 } from '@jrs/client-core';
 import { ActivityStatus, type ActivityType, type IActivity } from '@jrs/shared';
 import { ArrowLeft, CircleNotch } from '@phosphor-icons/react';
@@ -81,16 +78,13 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   const limit = viewMode === ViewMode.Grid ? 12 : 10;
 
   // Modals State
-  const [isFormModalOpen, setIsFormModalOpen] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
   const [editingActivity, setEditingActivity] = useState<IActivity | null>(
     null,
   );
   const [deletingActivity, setDeletingActivity] = useState<IActivity | null>(
     null,
   );
-
-  const { data: townsData } = useTownsQuery();
-  const towns = townsData || [];
 
   const effectiveTownId = activeTownId || undefined;
 
@@ -125,9 +119,6 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
     openedQuery.data ??
     activities.find((activity) => activity.id === opened?.id);
 
-  // Mutations
-  const createActivityMutation = useCreateActivityMutation();
-  const updateActivityMutation = useUpdateActivityMutation();
   const deleteActivityMutation = useDeleteActivityMutation();
 
   const handleViewDetails = (activity: IActivity) =>
@@ -141,33 +132,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
     onClearInitialActivityId?.();
   };
 
-  const handleEditActivity = (activity: IActivity) => {
-    if (activity.status === ActivityStatus.COMPLETED) {
-      return;
-    }
-    setEditingActivity(activity);
-    setIsFormModalOpen(true);
-  };
-
-  const handleOpenCreateModal = () => {
-    setEditingActivity(null);
-    setIsFormModalOpen(true);
-  };
-
-  const handleFormSubmit = async (formData: any) => {
-    if (editingActivity) {
-      await updateActivityMutation.mutateAsync({
-        id: editingActivity.id,
-        dto: formData,
-      });
-    } else {
-      const { status: _status, changeReason: _cr, ...createPayload } = formData;
-      await createActivityMutation.mutateAsync({
-        ...createPayload,
-        townId: createPayload.townId || activeTownId,
-      });
-    }
-  };
+  const handleOpenCreateModal = () => setIsCreating(true);
 
   const handleConfirmDelete = async (id: string) => {
     await deleteActivityMutation.mutateAsync(id);
@@ -191,7 +156,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
             key={`${opened.id}-${opened.tab}`}
             activity={openedActivity}
             onBack={handleCloseActivity}
-            onEditActivity={handleEditActivity}
+            onEditActivity={setEditingActivity}
             onDeleteActivity={setDeletingActivity}
             initialTab={opened.tab}
           />
@@ -261,7 +226,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
               limit={limit}
               onPageChange={setPage}
               onViewDetails={handleViewDetails}
-              onEditActivity={handleEditActivity}
+              onEditActivity={setEditingActivity}
               onViewHistory={handleViewHistory}
               onDeleteActivity={setDeletingActivity}
               hasActiveFilters={hasActiveFilters}
@@ -277,7 +242,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
               limit={limit}
               onPageChange={setPage}
               onViewDetails={handleViewDetails}
-              onEditActivity={handleEditActivity}
+              onEditActivity={setEditingActivity}
               onViewHistory={handleViewHistory}
               onDeleteActivity={setDeletingActivity}
               hasActiveFilters={hasActiveFilters}
@@ -294,24 +259,20 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
                 setFilters({ year: newYear, month: newMonth });
               }}
               onViewDetails={handleViewDetails}
-              onEditActivity={handleEditActivity}
+              onEditActivity={setEditingActivity}
             />
           )}
         </>
       )}
 
       {/* Modals */}
-      <ActivityFormModal
-        isOpen={isFormModalOpen}
-        onClose={() => setIsFormModalOpen(false)}
-        initialActivity={editingActivity}
-        towns={towns}
-        activeTownId={activeTownId || undefined}
-        onSubmit={handleFormSubmit}
-        isSubmitting={
-          createActivityMutation.isPending || updateActivityMutation.isPending
-        }
-      />
+      {isCreating && <ActivityFormModal onClose={() => setIsCreating(false)} />}
+      {editingActivity && (
+        <ActivityFormModal
+          activity={editingActivity}
+          onClose={() => setEditingActivity(null)}
+        />
+      )}
 
       <DeleteActivityDialog
         isOpen={Boolean(deletingActivity)}

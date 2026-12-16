@@ -10,6 +10,7 @@ import {
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PeriodMode } from '../constants/enums';
+import { useDismiss } from '../hooks/use-dismiss';
 import { formatDate, getRecentYears } from '../shared/dates';
 import { Button } from './Button';
 
@@ -97,34 +98,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
     currentMode === PeriodMode.All ? PeriodMode.Month : currentMode,
   );
 
-  // Close on outside click
-  useEffect(() => {
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-    if (isOpen) {
-      document.addEventListener('mousedown', handleOutsideClick);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
-    };
-  }, [isOpen]);
-
-  // Close on escape
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        setIsOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  useDismiss([containerRef], () => setIsOpen(false), isOpen);
 
   // Formatted months based on current language
   const months = useMemo(() => {

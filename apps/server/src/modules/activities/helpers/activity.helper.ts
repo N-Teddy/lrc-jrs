@@ -1,7 +1,6 @@
 import {
-  ACTIVITY_RULES,
-  DateUtil,
   ErrorCode,
+  earliestActivityStart,
   IActivity,
   IActivityChangeLog,
   IActivityReport,
@@ -48,44 +47,16 @@ export class ActivityHelper {
     };
   }
 
-  /**
-   * Validate that activity startDate complies with date boundaries:
-   * - Cannot be for a month that has passed.
-   * - If it is a new month, it cannot be for more than two weeks back into the previous month.
-   */
+  /** Refuses a start date before 2026 or before `earliestActivityStart`. */
   validateActivityDate(startDate: Date): void {
-    const now = new Date();
     if (startDate.getUTCFullYear() < 2026) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_MIN_YEAR, {
         minYear: 2026,
       });
     }
 
-    const currentMonthStart = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      1,
-      0,
-      0,
-      0,
-      0,
-    );
-
-    if (startDate < currentMonthStart) {
-      const twoWeeksAgo = DateUtil.subtractDays(
-        now,
-        ACTIVITY_RULES.ATTENDANCE_LOOKBACK_DAYS,
-      );
-      const monthsDiff =
-        (now.getFullYear() - startDate.getFullYear()) * 12 +
-        (now.getMonth() - startDate.getMonth());
-
-      if (monthsDiff !== 1 || startDate < twoWeeksAgo) {
-        throw new BadRequestAppException(ErrorCode.ACTIVITY_INVALID_DATE, {
-          message:
-            'Activities cannot be scheduled for past months, except within the 14-day grace window into the previous month.',
-        });
-      }
+    if (startDate < earliestActivityStart()) {
+      throw new BadRequestAppException(ErrorCode.ACTIVITY_INVALID_DATE);
     }
   }
 

@@ -2,7 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import { CaretDown, CaretLeft, CaretRight } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useClickOutside } from '../../hooks/use-click-outside';
+import { useDismiss } from '../../hooks/use-dismiss';
 import { Button } from '../Button';
 import {
   formatDateString,
@@ -96,8 +96,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   }, [value]);
 
   // Click outside to close
-  useClickOutside(
-    containerRef,
+  useDismiss(
+    [containerRef],
     () => {
       setIsOpen(false);
       setViewMode('days');

@@ -55,8 +55,9 @@ export function AppModal({
     (firstFocusable ?? panel)?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && closeOnEscape && onCloseRef.current) {
-        onCloseRef.current();
+      if (event.key === 'Escape') {
+        // A menu or picker inside the modal closes first (see useDismiss).
+        if (closeOnEscape && !event.defaultPrevented) onCloseRef.current?.();
         return;
       }
 

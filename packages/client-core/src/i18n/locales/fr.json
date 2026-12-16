@@ -1165,7 +1165,6 @@
       "retry": "Réessayer l'aperçu"
     },
     "form": {
-      "completedLocked": "Cette activité a déjà eu lieu et est marquée comme terminée. Les activités terminées ne peuvent pas être modifiées.",
       "titlePlaceholder": "ex. Réunion de coordination mensuelle et atelier",
       "hostTown": "Hub de la ville hôte",
       "changeReason": "Motif documenté du changement (Journal d'audit) *",
@@ -1175,12 +1174,26 @@
       "participatingTownsDesc": "Permettre aux autres villes de voir et participer à cet événement",
       "noAdditionalTowns": "Aucune autre ville disponible à inclure.",
       "interTownActivated": "Visibilité inter-villes activée",
-      "interTownDesc": "verront cet événement directement dans leur calendrier municipal. Leurs Référents (PC) recevront des rappels inter-villes.",
+      "interTownDesc": "Les membres de {{towns}} verront cet événement dans le calendrier de leur ville. Leurs Référents (PC) recevront des rappels.",
       "scheduleTiming": "Planning et horaire",
       "startDateTime": "Date & heure de début",
       "selectStart": "Sélectionner la date et l'heure de début",
       "endDateTime": "Date & heure de fin",
-      "selectEnd": "Sélectionner la date et l'heure de fin"
+      "selectEnd": "Sélectionner la date et l'heure de fin",
+      "titleLabel": "Titre de l’activité",
+      "titleLength": "{{length}} / {{max}} caractères",
+      "editSubtitle": "Modifiez les détails, le lieu ou l’horaire",
+      "createSubtitle": "Indiquez le type, le lieu et l’horaire de l’activité",
+      "statusFromSchedule": "Statut (calculé selon l’horaire) :",
+      "townsSelected_one": "{{count}} ville sélectionnée",
+      "townsSelected_other": "{{count}} villes sélectionnées",
+      "saveChanges": "Enregistrer les modifications",
+      "noChanges": "Aucune modification à enregistrer",
+      "errorTitleRequired": "Le titre de l’activité est obligatoire.",
+      "errorTownRequired": "Veuillez choisir une ville hôte.",
+      "errorStartRequired": "La date et l’heure de début sont obligatoires.",
+      "errorStartTooOld": "Une activité doit commencer ce mois-ci ou plus tard. Au début du mois, vous pouvez remonter jusqu’à 14 jours en arrière.",
+      "errorReasonRequired": "Veuillez indiquer le motif de cette modification."
     },
     "roster": {
       "lockedTitle": "Présence finalisée et scellée",

@@ -2,7 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import { Clock } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useClickOutside } from '../../hooks/use-click-outside';
+import { useDismiss } from '../../hooks/use-dismiss';
 import { Button } from '../Button';
 import { CustomSelect } from '../CustomSelect';
 import { DatePicker } from './DatePicker';
@@ -84,7 +84,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
     }
   }, [value]);
 
-  useClickOutside(containerRef, () => setIsOpen(false), isOpen);
+  useDismiss([containerRef], () => setIsOpen(false), isOpen);
 
   const handleDateChange = (newDate: string) => {
     if (!newDate) {

@@ -52,6 +52,7 @@ export const queryKeys = {
     unreadCount: ['notifications', 'unread-count'] as const,
   },
   dashboard: {
+    all: ['dashboard'] as const,
     overview: (params?: unknown) => ['dashboard', 'overview', params] as const,
   },
   search: {
