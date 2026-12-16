@@ -34,6 +34,7 @@ interface ActivityFilterToolbarProps {
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
   onOpenCreateModal: () => void;
+  hasActiveFilters: boolean;
   onClearFilters: () => void;
 }
 
@@ -51,6 +52,7 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
   viewMode,
   onViewModeChange,
   onOpenCreateModal,
+  hasActiveFilters,
   onClearFilters,
 }) => {
   const { t } = useTranslation();
@@ -101,13 +103,6 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
     ],
     [t],
   );
-
-  const hasActiveFilters =
-    Boolean(search) ||
-    year !== undefined ||
-    month !== undefined ||
-    activityType !== 'all' ||
-    status !== 'all';
 
   return (
     <FilterToolbar

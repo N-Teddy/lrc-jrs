@@ -102,7 +102,9 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   const createReservationLink = useCreateActivityReservationLinkMutation(
     activity.id,
   );
-  const reservationSettings = useReservationSettingsQuery();
+  const reservationSettings = useReservationSettingsQuery(
+    canManageReservations,
+  );
   const activitySupportsReservations =
     reservationSettings.data?.activityTypes.includes(activity.activityType) ??
     false;
@@ -185,8 +187,8 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
     setIsCancelModalOpen(false);
   };
 
-  const handleUndoCancel = async () => {
-    await updateActivityMutation.mutateAsync({
+  const handleUndoCancel = () => {
+    updateActivityMutation.mutate({
       id: activity.id,
       dto: {
         status: ActivityStatus.SCHEDULED,

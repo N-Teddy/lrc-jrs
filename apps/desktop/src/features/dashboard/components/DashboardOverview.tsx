@@ -218,11 +218,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
       {isPlanning && <ActivityFormModal onClose={() => setIsPlanning(false)} />}
 
-      <BirthdayCelebrationOverlay
-        celebrants={celebrant ? [celebrant] : []}
-        isOpen={Boolean(celebrant)}
-        onClose={() => setCelebrant(null)}
-      />
+      {celebrant && (
+        <BirthdayCelebrationOverlay
+          celebrant={celebrant}
+          onClose={() => setCelebrant(null)}
+        />
+      )}
     </div>
   );
 };

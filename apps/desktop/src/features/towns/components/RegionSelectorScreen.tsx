@@ -11,8 +11,8 @@ import {
 } from 'react-simple-maps';
 import cameroonGeo from '../../../assets/geo/cameroon-regions.json';
 import { Button } from '../../../components/Button';
-import { ConfirmDestructiveDialog } from '../../../components/ConfirmDestructiveDialog';
 import { LanguageToggle } from '../../../components/LanguageToggle';
+import { SignOutDialog } from '../../../components/SignOutDialog';
 import { colors } from '../../../constants/colors';
 import {
   CAMEROON_REGIONS,
@@ -34,7 +34,6 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
   const isFrench = i18n.language?.startsWith('fr');
   const [isSignOutConfirmOpen, setIsSignOutConfirmOpen] = useState(false);
   const {
-    signOut,
     availableTowns,
     accessibleTownIds,
     selectedTown,
@@ -404,15 +403,9 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
       )}
 
       {/* Sign Out Confirmation */}
-      <ConfirmDestructiveDialog
-        isOpen={isSignOutConfirmOpen}
-        onClose={() => setIsSignOutConfirmOpen(false)}
-        onConfirm={signOut}
-        isConfirming={false}
-        title={t('common:signOut')}
-        subtitle={t('common:confirmLogoutDesc')}
-        message={t('common:logoutConfirmBody')}
-      />
+      {isSignOutConfirmOpen && (
+        <SignOutDialog onClose={() => setIsSignOutConfirmOpen(false)} />
+      )}
     </div>
   );
 };

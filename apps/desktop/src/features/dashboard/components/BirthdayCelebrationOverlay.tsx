@@ -7,13 +7,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { UserAvatar } from '../../../components/UserAvatar';
 import { chartColors, colors } from '../../../constants/colors';
+import { formatDate } from '../../../shared/dates';
 import { getWhatsAppUrl } from '../../../shared/formatting';
 
 interface BirthdayCelebrationOverlayProps {
-  celebrants: IUpcomingBirthday[];
-  isOpen: boolean;
+  celebrant: IUpcomingBirthday;
   onClose: () => void;
-  isSelfCelebrant?: boolean;
 }
 
 const BALLOON_COLORS = [
@@ -41,16 +40,15 @@ const CONFETTI_COLORS = [
 
 export const BirthdayCelebrationOverlay: React.FC<
   BirthdayCelebrationOverlayProps
-> = ({ celebrants, isOpen, onClose, isSelfCelebrant = false }) => {
+> = ({ celebrant, onClose }) => {
   const { t } = useTranslation();
 
   const [animationKey, setAnimationKey] = useState(0);
   const fireworksContainerRef = useRef<HTMLDivElement>(null);
 
-  // Fireworks layer — (re)starts whenever the overlay opens or replays
+  // Fireworks layer — restarts on replay
   // biome-ignore lint/correctness/useExhaustiveDependencies: animationKey intentionally restarts the show
   useEffect(() => {
-    if (!isOpen) return;
     const container = fireworksContainerRef.current;
     if (!container) return;
 
@@ -64,7 +62,7 @@ export const BirthdayCelebrationOverlay: React.FC<
     return () => {
       fireworks.stop(true);
     };
-  }, [isOpen, animationKey]);
+  }, [animationKey]);
 
   // Generate randomized balloons
   // biome-ignore lint/correctness/useExhaustiveDependencies: animationKey is an intentional trigger to regenerate randomized positions
@@ -125,25 +123,19 @@ export const BirthdayCelebrationOverlay: React.FC<
 
   // Keyboard escape handler
   useEffect(() => {
-    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen || celebrants.length === 0) return null;
-
-  const primaryCelebrant = celebrants[0];
-  const hasMultiple = celebrants.length > 1;
+  }, [onClose]);
 
   // Pre-fill WhatsApp greeting message
-  const whatsappUrl = primaryCelebrant.phoneNumber
+  const whatsappUrl = celebrant.phoneNumber
     ? getWhatsAppUrl(
-        primaryCelebrant.phoneNumber,
+        celebrant.phoneNumber,
         t('dashboard:birthdays.whatsappMessage', {
-          name: primaryCelebrant.fullName,
+          name: celebrant.fullName,
         }),
       )
     : undefined;
@@ -265,8 +257,8 @@ export const BirthdayCelebrationOverlay: React.FC<
           <div className="flex items-center gap-4">
             <div className="relative shrink-0">
               <UserAvatar
-                avatarUrl={primaryCelebrant.avatarUrl}
-                name={primaryCelebrant.fullName}
+                avatarUrl={celebrant.avatarUrl}
+                name={celebrant.fullName}
                 size="lg"
                 className="ring-4 ring-primary-container/20 shadow-sm"
               />
@@ -277,53 +269,52 @@ export const BirthdayCelebrationOverlay: React.FC<
 
             <div className="flex flex-col min-w-0 flex-1">
               <h3 className="font-extrabold text-base sm:text-lg text-on-surface truncate leading-tight">
-                {isSelfCelebrant
-                  ? t('dashboard:celebration.selfGreeting', {
-                      name: primaryCelebrant.fullName,
-                    })
-                  : t('dashboard:celebration.otherGreeting', {
-                      name: primaryCelebrant.fullName,
-                    })}
+                {t('dashboard:celebration.otherGreeting', {
+                  name: celebrant.fullName,
+                })}
               </h3>
               <p className="text-xs text-on-surface-variant mt-0.5 font-medium">
-                {primaryCelebrant.ageTurning > 0 ? (
+                {celebrant.ageTurning > 0 ? (
                   <span className="font-bold text-primary-container">
-                    {t('dashboard:celebration.ageToday', {
-                      count: primaryCelebrant.ageTurning,
-                    })}
+                    {celebrant.isToday
+                      ? t('dashboard:celebration.ageToday', {
+                          count: celebrant.ageTurning,
+                        })
+                      : t('dashboard:celebration.ageOn', {
+                          count: celebrant.ageTurning,
+                          date: formatDate(
+                            new Date(
+                              2000,
+                              celebrant.birthMonth - 1,
+                              celebrant.birthDay,
+                            ),
+                            { day: 'numeric', month: 'long' },
+                          ),
+                        })}
                   </span>
                 ) : (
                   <span>{t('dashboard:celebration.newYear')}</span>
                 )}
-                {primaryCelebrant.homeTownName && (
+                {celebrant.homeTownName && (
                   <span className="text-outline">
                     {' '}
                     •{' '}
                     {t('dashboard:celebration.hubPrefix', {
-                      name: primaryCelebrant.homeTownName,
+                      name: celebrant.homeTownName,
                     })}
                   </span>
                 )}
               </p>
-              {hasMultiple && (
-                <p className="text-[11px] text-brand-secondary font-bold mt-1">
-                  {t('dashboard:celebration.others', {
-                    count: celebrants.length - 1,
-                  })}
-                </p>
-              )}
             </div>
           </div>
 
           {/* Motivational Quote / Warm Greeting */}
           <div className="bg-surface-container-low rounded-sm p-3 border border-surface-container-highest text-xs text-on-surface-variant leading-relaxed italic">
-            {isSelfCelebrant
-              ? t('dashboard:celebration.selfQuote')
-              : t('dashboard:celebration.otherQuote', {
-                  town:
-                    primaryCelebrant.homeTownName ||
-                    t('dashboard:celebration.communityFallback'),
-                })}
+            {t('dashboard:celebration.otherQuote', {
+              town:
+                celebrant.homeTownName ||
+                t('dashboard:celebration.communityFallback'),
+            })}
           </div>
 
           {/* Action Buttons */}

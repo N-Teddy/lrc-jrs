@@ -143,6 +143,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
     search.trim() ||
       isFilterActive('activityTypeFilter') ||
       isFilterActive('statusFilter') ||
+      isFilterActive('year') ||
       isFilterActive('month'),
   );
 
@@ -210,6 +211,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
             viewMode={viewMode}
             onViewModeChange={setViewMode}
             onOpenCreateModal={handleOpenCreateModal}
+            hasActiveFilters={hasActiveFilters}
             onClearFilters={handleClearFilters}
           />
 

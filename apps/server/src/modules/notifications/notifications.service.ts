@@ -1,6 +1,7 @@
 import {
   ErrorCode,
   type INotification,
+  NOTIFICATION_CATEGORIES,
   type NotificationQueryDto,
   type OperationResult,
   operationResult,
@@ -47,6 +48,17 @@ export class NotificationsService {
     const filter: QueryFilter<NotificationDocument> = { recipientId: userId };
     if (queryDto.unreadOnly) {
       filter.read = false;
+    }
+    if (queryDto.category) {
+      filter['resource.entityType'] = {
+        $in: [...NOTIFICATION_CATEGORIES[queryDto.category]],
+      };
+    }
+    if (queryDto.townId) {
+      filter.$or = [
+        { townId: queryDto.townId },
+        { 'resource.townId': queryDto.townId },
+      ];
     }
 
     const [docs, total] = await Promise.all([

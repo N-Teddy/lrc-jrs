@@ -41,7 +41,10 @@ export const AccountRevokedModal: React.FC<AccountRevokedModalProps> = ({
         <span className="text-[11px] font-bold uppercase tracking-wider text-error">
           {t('auth:accountRevoked.badge')}
         </span>
-        <h2 id="revoked-title" className="text-xl font-bold text-on-surface">
+        <h2
+          id="account-revoked-title"
+          className="text-xl font-bold text-on-surface"
+        >
           {t('auth:accountRevoked.title')}
         </h2>
       </div>

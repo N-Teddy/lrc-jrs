@@ -27,11 +27,12 @@ interface TownStatsCarouselProps {
 }
 
 interface TownStats {
-  totalMembers: number;
-  activeJrCount: number;
-  activePcCount: number;
+  /** Undefined when the town's figures are unknown: no access or a failed load. */
+  totalMembers?: number;
+  activeJrCount?: number;
+  activePcCount?: number;
   pendingActivationCount: number;
-  activitiesThisMonth: number;
+  activitiesThisMonth?: number;
   isLoading: boolean;
 }
 
@@ -67,11 +68,11 @@ function useTownStats(town: ITown, canAccess: boolean): TownStats {
 
   const memberData = memberStats.data;
   return {
-    totalMembers: memberData?.totalMembers ?? 0,
-    activeJrCount: memberData?.activeJrCount ?? 0,
-    activePcCount: memberData?.activePcCount ?? 0,
+    totalMembers: memberData?.totalMembers,
+    activeJrCount: memberData?.activeJrCount,
+    activePcCount: memberData?.activePcCount,
     pendingActivationCount: memberData?.pendingActivationCount ?? 0,
-    activitiesThisMonth: activityStats.data?.totalActivities ?? 0,
+    activitiesThisMonth: activityStats.data?.totalActivities,
     isLoading: memberStats.isLoading || activityStats.isLoading,
   };
 }
@@ -211,24 +212,24 @@ function TownSlide({
               <StatItem
                 icon={Users}
                 label={t('towns:regionStats.members')}
-                value={loadingValue ?? stats.totalMembers}
+                value={loadingValue ?? stats.totalMembers ?? '—'}
               />
               <StatItem
                 icon={Student}
                 label={t('towns:regionStats.jrs')}
-                value={loadingValue ?? stats.activeJrCount}
+                value={loadingValue ?? stats.activeJrCount ?? '—'}
                 accentClass="border border-brand-secondary/20 bg-brand-secondary-subtle text-brand-secondary"
               />
               <StatItem
                 icon={UserCircleGear}
                 label={t('towns:regionStats.pcs')}
-                value={loadingValue ?? stats.activePcCount}
+                value={loadingValue ?? stats.activePcCount ?? '—'}
                 accentClass="border border-peach-border bg-peach-container text-on-peach-container"
               />
               <StatItem
                 icon={CalendarCheck}
                 label={t('towns:regionStats.activitiesMonth')}
-                value={loadingValue ?? stats.activitiesThisMonth}
+                value={loadingValue ?? stats.activitiesThisMonth ?? '—'}
                 accentClass="border border-surface-container-highest bg-surface-container text-on-surface-variant"
               />
             </div>

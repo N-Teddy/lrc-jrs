@@ -544,20 +544,15 @@
     },
     "celebration": {
       "ageToday": "{{count}} years old today! 🎈",
-      "communityTitle": "🎂 Community Birthday",
       "hubPrefix": "HUB {{name}}",
       "newYear": "A new year celebrated with joy!",
       "otherGreeting": "It's {{name}}'s birthday!",
       "otherQuote": "Don't forget to wish them a wonderful day and show them the kindness of the {{town}} youth!",
-      "others": "+ {{count}} other member(s) are celebrating their birthday today!",
       "replay": "Replay",
       "replayTitle": "Replay the celebration animation",
-      "selfGreeting": "Happy Birthday, {{name}}!",
-      "selfQuote": "The whole JRS community thanks you for your commitment and wishes you a fruitful, radiant year full of success!",
-      "selfTitle": "🎉 Happy Birthday to You!",
       "whatsappCta": "Wish on WhatsApp",
-      "later": "Maybe later",
-      "communityFallback": "Youth Community"
+      "communityFallback": "Youth Community",
+      "ageOn": "{{count}} years old on {{date}} 🎈"
     },
     "compliant": "Compliant",
     "demographics": {
@@ -1685,7 +1680,7 @@
       "suspendDesc": "Temporarily lock portal access without deleting the registry profile.",
       "suspendAction": "Suspend Access",
       "reactivateAction": "Reactivate Access",
-      "deactivateConfirmation": "Are you sure you want to deactivate {{name}}? This permanently deletes their member record and transfer history and cannot be undone.",
+      "deactivateConfirmation": "{{name}} will no longer be able to sign in and will leave the directory. Their personal details are erased; attendance and transfer history is kept without their name. This cannot be undone.",
       "accountStatus": "Account Status",
       "active": "Active",
       "suspended": "Suspended",

@@ -1,5 +1,5 @@
 import { useTranslation } from '@jrs/client-core';
-import { Trash, Warning, X } from '@phosphor-icons/react';
+import { type Icon, Trash, Warning, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { useId, useState } from 'react';
 import { AppModal } from './AppModal';
@@ -19,6 +19,7 @@ export interface ConfirmDestructiveDialogProps {
   /** Info card / details slot rendered in the body. */
   children?: React.ReactNode;
   confirmLabel?: React.ReactNode;
+  confirmIcon?: Icon;
   confirmingLabel?: React.ReactNode;
 }
 
@@ -32,6 +33,7 @@ export function ConfirmDestructiveDialog({
   message,
   children,
   confirmLabel,
+  confirmIcon: ConfirmIcon = Trash,
   confirmingLabel,
 }: ConfirmDestructiveDialogProps): React.ReactElement | null {
   const { t } = useTranslation();
@@ -47,6 +49,8 @@ export function ConfirmDestructiveDialog({
     try {
       await onConfirm();
       onClose();
+    } catch {
+      // HttpService displays the localized API error.
     } finally {
       setIsSubmitting(false);
     }
@@ -110,7 +114,7 @@ export function ConfirmDestructiveDialog({
           loading={busy}
           onClick={handleConfirm}
         >
-          {!busy && <Trash size={15} weight="bold" />}
+          {!busy && <ConfirmIcon size={15} weight="bold" />}
           <span>
             {busy
               ? (confirmingLabel ?? t('common:confirming'))

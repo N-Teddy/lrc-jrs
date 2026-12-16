@@ -16,6 +16,7 @@ import {
   UserAvatar,
 } from '../../../components';
 import { Button } from '../../../components/Button';
+import { SignOutDialog } from '../../../components/SignOutDialog';
 import { desktopConfig } from '../../../config';
 import { formatDate } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
@@ -48,9 +49,10 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigateToSection,
 }) => {
   const { t } = useTranslation();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const { activeTown } = useTownContext();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
   // Close profile dropdown when clicking outside or pressing Escape
@@ -276,7 +278,7 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => {
                   setIsProfileMenuOpen(false);
-                  signOut();
+                  setIsSigningOut(true);
                 }}
                 className="w-full flex items-center gap-2 px-3 py-2 rounded-sm text-xs font-bold text-error hover:bg-error-container transition cursor-pointer"
               >
@@ -287,6 +289,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </div>
       </div>
+      {isSigningOut && <SignOutDialog onClose={() => setIsSigningOut(false)} />}
     </header>
   );
 };

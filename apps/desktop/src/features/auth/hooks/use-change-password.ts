@@ -1,6 +1,6 @@
 import { useChangePasswordMutation, useTranslation } from '@jrs/client-core';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { extractAuthErrorMessage } from '../utils/auth-error.utils';
 import {
   calculatePasswordStrength,
@@ -9,13 +9,9 @@ import {
 
 interface UseChangePasswordOptions {
   onClose: () => void;
-  onSuccess?: () => void;
 }
 
-export function useChangePassword({
-  onClose,
-  onSuccess,
-}: UseChangePasswordOptions) {
+export function useChangePassword({ onClose }: UseChangePasswordOptions) {
   const { t } = useTranslation();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -27,6 +23,10 @@ export function useChangePassword({
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showSuccessToast, setShowSuccessToast] = useState(false);
+
+  // Leaves the confirmation on screen for a moment, unless the user closes it first.
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   const changePasswordMutation = useChangePasswordMutation();
 
@@ -56,6 +56,8 @@ export function useChangePassword({
   };
 
   const handleClose = () => {
+    clearTimeout(closeTimer.current);
+    setShowSuccessToast(false);
     resetForm();
     onClose();
   };
@@ -85,11 +87,7 @@ export function useChangePassword({
 
       setShowSuccessToast(true);
       resetForm();
-      setTimeout(() => {
-        setShowSuccessToast(false);
-        onSuccess?.();
-        onClose();
-      }, 2000);
+      closeTimer.current = setTimeout(handleClose, 2000);
     } catch (err: unknown) {
       setErrorMessage(
         extractAuthErrorMessage(err, t('auth:errors.changeFailed')),

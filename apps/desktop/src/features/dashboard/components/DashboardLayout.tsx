@@ -9,7 +9,7 @@ import type { IAuthUser, NotificationResource } from '@jrs/shared';
 import { ArrowUUpLeft, Bug, Buildings } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import type React from 'react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { AppCrashFallback } from '../../../components';
 import { Button } from '../../../components/Button';
 import { desktopConfig } from '../../../config';
@@ -26,6 +26,7 @@ import { useDashboardLayout } from '../hooks/use-dashboard-layout';
 import { DashboardOverview } from './DashboardOverview';
 import { Header } from './Header';
 import { HubSwitcherPopover } from './HubSwitcherPopover';
+import { SessionDuration } from './SessionDuration';
 import { Sidebar } from './Sidebar';
 
 const ActivitiesFeature = lazy(() =>
@@ -104,20 +105,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     MemberSubTab.Directory,
   );
   const [showDevErrorPreview, setShowDevErrorPreview] = useState(false);
-  const [sessionDuration, setSessionDuration] = useState('0m');
-
-  useEffect(() => {
-    const loginTime = Date.now();
-    const update = () => {
-      const mins = Math.floor((Date.now() - loginTime) / 60000);
-      const h = Math.floor(mins / 60);
-      const m = mins % 60;
-      setSessionDuration(h > 0 ? `${h}h ${m}m` : `${m}m`);
-    };
-    update();
-    const iv = setInterval(update, 30000);
-    return () => clearInterval(iv);
-  }, []);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [selectedMemberTab, setSelectedMemberTab] = useState<
     MemberDetailTab | undefined
@@ -460,11 +447,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 <span>DEV: Review Error Page</span>
               </Button>
             )}
-            <span className="font-sans font-medium text-on-surface-variant">
-              {t('dashboard:footer.connectedDuration', {
-                time: sessionDuration,
-              })}
-            </span>
+            <SessionDuration />
             <span className="text-outline/60">•</span>
             <span className="px-2 py-0.5 rounded-sm bg-surface-container-low border border-surface-container-highest text-on-surface-variant font-bold">
               v{APP_VERSION}

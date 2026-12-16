@@ -92,8 +92,8 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
     setActivityToCancel(null);
   };
 
-  const handleUndoCancel = async (activity: IActivity) => {
-    await updateActivityMutation.mutateAsync({
+  const handleUndoCancel = (activity: IActivity) => {
+    updateActivityMutation.mutate({
       id: activity.id,
       dto: {
         status: ActivityStatus.SCHEDULED,

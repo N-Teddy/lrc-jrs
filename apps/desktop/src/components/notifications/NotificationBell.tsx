@@ -32,7 +32,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
   onOpenNotificationsPage,
 }) => {
   const { t } = useTranslation();
-  const { setActiveTownId, availableTowns } = useTownContext();
+  const { availableTowns } = useTownContext();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -104,19 +104,6 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
     }
 
     if (notification.resource && onNavigateToResource) {
-      // Auto-switch town context if townId is specified and user has access
-      if (notification.resource.townId) {
-        const hasAccess = availableTowns.some(
-          (town) =>
-            town.id === notification.resource?.townId ||
-            town.code?.toLowerCase() ===
-              notification.resource?.townId?.toLowerCase(),
-        );
-        if (hasAccess) {
-          void setActiveTownId(notification.resource.townId);
-        }
-      }
-
       onNavigateToResource(notification.resource);
       setIsOpen(false);
     }

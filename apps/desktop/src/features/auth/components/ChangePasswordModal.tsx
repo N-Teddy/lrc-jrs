@@ -22,13 +22,11 @@ import { PasswordRequirements } from './PasswordRequirements';
 interface ChangePasswordModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess?: () => void;
 }
 
 export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
   isOpen,
   onClose,
-  onSuccess,
 }) => {
   const { t } = useTranslation();
   const {
@@ -56,7 +54,6 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
     handleSubmit,
   } = useChangePassword({
     onClose,
-    onSuccess,
   });
 
   if (!isOpen) return null;

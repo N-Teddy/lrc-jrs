@@ -1,3 +1,4 @@
+import type { NotificationCategory } from '../constants/notification-categories.constant.js';
 import type { UserRole } from '../constants/roles.constant.js';
 
 export type NotificationLevel = 'INFO' | 'SUCCESS' | 'WARNING' | 'ERROR';
@@ -92,6 +93,8 @@ export interface NotificationQueryDto {
   page?: number;
   limit?: number;
   unreadOnly?: boolean;
+  category?: NotificationCategory;
+  townId?: string;
 }
 
 export interface NotificationStatsDto {

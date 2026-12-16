@@ -34,10 +34,9 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
   onNavigateToResource,
 }) => {
   const { t } = useTranslation();
-  const { availableTowns, setActiveTownId } = useTownContext();
+  const { availableTowns } = useTownContext();
 
   const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
-  const [page, setPage] = useState(1);
   const {
     search: searchQuery,
     setSearch: setSearchQuery,
@@ -45,6 +44,8 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
     setFilter,
     reset: resetFilters,
     isFilterActive,
+    page,
+    setPage,
   } = useFilterState<{
     selectedCategory: NotificationCategoryFilter;
     selectedTownFilter: string;
@@ -86,6 +87,8 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
     isRefetching,
   } = useNotificationsQuery({
     unreadOnly: activeTab === 'unread',
+    category: selectedCategory === 'ALL' ? undefined : selectedCategory,
+    townId: selectedTownFilter === 'ALL' ? undefined : selectedTownFilter,
     page,
     limit: 100,
   });
@@ -96,67 +99,15 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
   const allNotifications = notificationsResponse?.data || [];
   const totalCount = notificationsResponse?.total || allNotifications.length;
 
-  // Filter items by category, town, and search query
+  // The server stores keys, not the translated text, so it can't search in it.
   const filteredNotifications = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return allNotifications;
     return allNotifications.filter((item) => {
-      // 1. Category Filter
-      if (selectedCategory !== NotificationCategoryFilter.All) {
-        const entityType =
-          item.resource?.entityType?.toUpperCase() ||
-          item.action?.toUpperCase() ||
-          '';
-        switch (selectedCategory) {
-          case NotificationCategoryFilter.Activity:
-            if (
-              !entityType.includes('ACTIVITY') ||
-              entityType.includes('ATTENDANCE')
-            )
-              return false;
-            break;
-          case NotificationCategoryFilter.Attendance:
-            if (!entityType.includes('ATTENDANCE')) return false;
-            break;
-          case NotificationCategoryFilter.Member:
-            if (
-              !entityType.includes('MEMBER') &&
-              !entityType.includes('INTAKE')
-            )
-              return false;
-            break;
-          case NotificationCategoryFilter.Transfer:
-            if (!entityType.includes('TRANSFER')) return false;
-            break;
-          case NotificationCategoryFilter.Security:
-            if (
-              !entityType.includes('ACCESS') &&
-              !entityType.includes('PASSWORD') &&
-              !entityType.includes('SETUP')
-            )
-              return false;
-            break;
-        }
-      }
-
-      // 2. Town Filter
-      if (selectedTownFilter !== 'ALL') {
-        const itemTown = item.townId || item.resource?.townId;
-        if (!itemTown) return false;
-        const matchesTown =
-          itemTown === selectedTownFilter ||
-          itemTown.toLowerCase() === selectedTownFilter.toLowerCase();
-        if (!matchesTown) return false;
-      }
-
-      // 3. Search Query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const { title, body } = getNotificationText(item, t);
-        if (!`${title} ${body}`.toLowerCase().includes(q)) return false;
-      }
-
-      return true;
+      const { title, body } = getNotificationText(item, t);
+      return `${title} ${body}`.toLowerCase().includes(query);
     });
-  }, [allNotifications, selectedCategory, selectedTownFilter, searchQuery, t]);
+  }, [allNotifications, searchQuery, t]);
 
   // Grouping into chronological sections: Today, Yesterday, Earlier This Week, Older
   const groupedNotifications = useMemo(
@@ -170,16 +121,6 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
     }
 
     if (item.resource && onNavigateToResource) {
-      if (item.resource.townId) {
-        const hasAccess = availableTowns.some(
-          (town) =>
-            town.id === item.resource?.townId ||
-            town.code?.toLowerCase() === item.resource?.townId?.toLowerCase(),
-        );
-        if (hasAccess) {
-          void setActiveTownId(item.resource.townId);
-        }
-      }
       onNavigateToResource(item.resource);
     }
   };
@@ -288,6 +229,15 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
             />
           ))
         )}
+        {searchQuery.trim() &&
+          notificationsResponse &&
+          notificationsResponse.totalPages > 1 && (
+            <p className="text-center text-xs text-outline">
+              {t('notifications:searchThisPage', {
+                count: allNotifications.length,
+              })}
+            </p>
+          )}
         {notificationsResponse && notificationsResponse.totalPages > 1 && (
           <PaginationControl
             page={notificationsResponse.page}

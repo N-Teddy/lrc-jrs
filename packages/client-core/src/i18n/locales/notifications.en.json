@@ -29,6 +29,7 @@
   "filterByHub": "Filter by Hub",
   "allHubs": "All Hubs",
   "searchPlaceholder": "Search notifications by title or details...",
+  "searchThisPage": "Searching the {{count}} notifications on this page.",
   "noResultsTitle": "No notifications found",
   "noResultsSubtitle": "Try adjusting your search query or category filters.",
   "clearFilters": "Clear filters",
