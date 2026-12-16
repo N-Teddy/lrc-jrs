@@ -4,21 +4,19 @@ import {
   ArrowCounterClockwise,
   ArrowRight,
   Copy,
-  DotsThreeVertical,
   Eye,
   Phone,
   ShieldCheck,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
 import emptyTransfersImg from '../../../assets/illustrations/empty-transfers.jpg';
 import {
   EmptyState,
   PaginationControl,
+  RowActionMenu,
   TableSkeleton,
   UserAvatar,
 } from '../../../components';
-import { Button } from '../../../components/Button';
 import { formatShortDate } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import {
@@ -55,29 +53,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
   onClearFilters,
 }) => {
   const { t } = useTranslation(['transfers', 'common']);
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
   const totalPages = Math.ceil(total / limit) || 1;
-
-  useEffect(() => {
-    if (!openMenuId) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setOpenMenuId(null);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpenMenuId(null);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [openMenuId]);
 
   const handleCopyPhone = async (phone: string) => {
     await navigator.clipboard.writeText(phone);
@@ -131,7 +107,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
 
   return (
     <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs overflow-hidden flex flex-col">
-      <div className="overflow-x-auto min-h-[220px]">
+      <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-surface-container-low border-b border-surface-container-highest text-outline text-[11px] font-bold uppercase tracking-wider">
@@ -156,7 +132,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
             </tr>
           </thead>
           <tbody className="text-xs text-on-surface divide-y divide-surface-container">
-            {transfers.map((item, index) => {
+            {transfers.map((item) => {
               const fromTown = townsMap.get(item.fromTownId);
               const toTown = townsMap.get(item.toTownId);
               const direction = getTransferDirection(
@@ -167,22 +143,11 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
               const badge = getDirectionDisplayInfo(direction, t);
               const formattedDate = formatShortDate(item.transferredAt);
 
-              // Open dropdown upwards for bottom rows to prevent vertical table overflow and clipping under table / pagination
-              const openUpwards =
-                transfers.length > 1 &&
-                index >=
-                  Math.max(
-                    1,
-                    transfers.length - (transfers.length >= 5 ? 3 : 2),
-                  );
-
               return (
                 <tr
                   key={item.id}
                   onClick={() => onViewMember(item.memberId)}
-                  className={`hover:bg-surface-container-low/70 transition-colors cursor-pointer group ${
-                    openMenuId === item.id ? 'relative z-30' : ''
-                  }`}
+                  className="hover:bg-surface-container-low/70 transition-colors cursor-pointer group"
                 >
                   {/* 1. Member Info */}
                   <td className="py-3.5 px-4">
@@ -257,63 +222,21 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                   </td>
 
                   {/* 6. Actions */}
-                  <td
-                    className="py-3.5 px-4 text-right"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div
-                      className={`relative inline-flex items-center justify-end ${
-                        openMenuId === item.id ? 'z-30' : ''
-                      }`}
-                      ref={openMenuId === item.id ? menuRef : undefined}
-                    >
-                      <Button
-                        variant="custom"
-                        type="button"
-                        onClick={() =>
-                          setOpenMenuId(openMenuId === item.id ? null : item.id)
-                        }
-                        className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
-                        title={t('common:actions')}
-                      >
-                        <DotsThreeVertical size={16} weight="bold" />
-                      </Button>
-
-                      {openMenuId === item.id && (
-                        <div
-                          className={`absolute right-0 ${
-                            openUpwards
-                              ? 'bottom-full mb-1.5 origin-bottom-right'
-                              : 'top-full mt-1 origin-top-right'
-                          } w-44 bg-white rounded-xl border border-surface-container-highest shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
-                        >
-                          <Button
-                            variant="custom"
-                            type="button"
-                            onClick={() => {
-                              setOpenMenuId(null);
-                              onViewMember(item.memberId);
-                            }}
-                            className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                          >
-                            <Eye size={15} className="text-outline" />
-                            <span>{t('transfers:card.viewMember')}</span>
-                          </Button>
-                          <Button
-                            variant="custom"
-                            type="button"
-                            onClick={() => {
-                              setOpenMenuId(null);
-                              void handleCopyPhone(item.memberPhone);
-                            }}
-                            className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                          >
-                            <Copy size={15} className="text-outline" />
-                            <span>{t('transfers:table.copyPhone')}</span>
-                          </Button>
-                        </div>
-                      )}
-                    </div>
+                  <td className="py-3.5 px-4 text-right">
+                    <RowActionMenu
+                      items={[
+                        {
+                          label: t('transfers:card.viewMember'),
+                          icon: Eye,
+                          onClick: () => onViewMember(item.memberId),
+                        },
+                        {
+                          label: t('transfers:table.copyPhone'),
+                          icon: Copy,
+                          onClick: () => void handleCopyPhone(item.memberPhone),
+                        },
+                      ]}
+                    />
                   </td>
                 </tr>
               );

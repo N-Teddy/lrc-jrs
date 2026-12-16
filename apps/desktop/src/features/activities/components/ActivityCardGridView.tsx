@@ -1,10 +1,5 @@
-import {
-  useAuth,
-  useTownContext,
-  useTranslation,
-  useUpdateActivityMutation,
-} from '@jrs/client-core';
-import { ActivityStatus, type IActivity } from '@jrs/shared';
+import { useTownContext, useTranslation } from '@jrs/client-core';
+import { type IActivity } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
   ArrowRight,
@@ -16,7 +11,6 @@ import {
   UserCheck,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useState } from 'react';
 import emptyActivitiesImg from '../../../assets/illustrations/empty-activities.jpg';
 import {
   CardGridSkeleton,
@@ -24,7 +18,7 @@ import {
   PaginationControl,
 } from '../../../components';
 import { Button } from '../../../components/Button';
-import { canManageActivity } from '../utils/activity-permissions.utils';
+import type { ActivityActions } from '../hooks/use-activity-actions';
 import {
   formatActivityDateRange,
   getActivityStatusConfig,
@@ -32,7 +26,6 @@ import {
   getActivityTypeConfig,
 } from '../utils/activity-ui.utils';
 import { ActivityActionMenu } from './ActivityActionMenu';
-import { CancelActivityModal } from './CancelActivityModal';
 
 interface ActivityCardGridViewProps {
   activities: IActivity[];
@@ -42,9 +35,8 @@ interface ActivityCardGridViewProps {
   limit: number;
   onPageChange: (page: number) => void;
   onViewDetails: (activity: IActivity) => void;
-  onEditActivity: (activity: IActivity) => void;
+  actions: ActivityActions;
   onViewHistory: (activity: IActivity) => void;
-  onDeleteActivity?: (activity: IActivity) => void;
   hasActiveFilters?: boolean;
   onClearFilters?: () => void;
   onPlanActivity?: () => void;
@@ -58,49 +50,15 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
   limit,
   onPageChange,
   onViewDetails,
-  onEditActivity,
+  actions,
   onViewHistory,
-  onDeleteActivity,
   hasActiveFilters = false,
   onClearFilters,
   onPlanActivity,
 }) => {
   const { t } = useTranslation();
-  const { user } = useAuth();
   const { activeTownId } = useTownContext();
-  const updateActivityMutation = useUpdateActivityMutation();
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [activityToCancel, setActivityToCancel] = useState<IActivity | null>(
-    null,
-  );
-
   const totalPages = Math.ceil(total / limit) || 1;
-
-  const handleCancelActivity = (activity: IActivity) => {
-    setActivityToCancel(activity);
-  };
-
-  const handleConfirmCancel = async () => {
-    if (!activityToCancel) return;
-    await updateActivityMutation.mutateAsync({
-      id: activityToCancel.id,
-      dto: {
-        status: ActivityStatus.CANCELLED,
-        changeReason: t('activities:detail.cancelReason'),
-      },
-    });
-    setActivityToCancel(null);
-  };
-
-  const handleUndoCancel = (activity: IActivity) => {
-    updateActivityMutation.mutate({
-      id: activity.id,
-      dto: {
-        status: ActivityStatus.SCHEDULED,
-        changeReason: t('activities:detail.restoreReason'),
-      },
-    });
-  };
 
   if (isLoading) {
     return <CardGridSkeleton cardCount={Math.min(limit, 8)} />;
@@ -195,24 +153,12 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                   </span>
                 </div>
 
-                <div onClick={(e) => e.stopPropagation()}>
-                  <ActivityActionMenu
-                    activity={activity}
-                    isOpen={openMenuId === activity.id}
-                    onToggle={() =>
-                      setOpenMenuId(
-                        openMenuId === activity.id ? null : activity.id,
-                      )
-                    }
-                    onClose={() => setOpenMenuId(null)}
-                    onViewDetails={onViewDetails}
-                    onEditActivity={onEditActivity}
-                    onViewHistory={onViewHistory}
-                    onCancelActivity={handleCancelActivity}
-                    onUndoCancelActivity={handleUndoCancel}
-                    onDeleteActivity={onDeleteActivity}
-                  />
-                </div>
+                <ActivityActionMenu
+                  activity={activity}
+                  actions={actions}
+                  onViewDetails={onViewDetails}
+                  onViewHistory={onViewHistory}
+                />
               </div>
 
               {/* Metadata */}
@@ -295,22 +241,20 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
-                  {canManageActivity(user, activity) &&
-                    activity.status !== ActivityStatus.COMPLETED &&
-                    new Date(activity.endDate).getTime() >= Date.now() && (
-                      <Button
-                        variant="custom"
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onEditActivity(activity);
-                        }}
-                        className="w-7 h-7 rounded text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
-                        title={t('common:edit')}
-                      >
-                        <PencilSimple size={14} weight="bold" />
-                      </Button>
-                    )}
+                  {actions.permissionsFor(activity).canEdit && (
+                    <Button
+                      variant="custom"
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        actions.edit(activity);
+                      }}
+                      className="w-7 h-7 rounded text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
+                      title={t('common:edit')}
+                    >
+                      <PencilSimple size={14} weight="bold" />
+                    </Button>
+                  )}
                   <Button
                     variant="custom"
                     type="button"
@@ -348,15 +292,6 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
           />
         </div>
       )}
-
-      {/* Cancel Activity Confirmation Modal */}
-      <CancelActivityModal
-        isOpen={Boolean(activityToCancel)}
-        onClose={() => setActivityToCancel(null)}
-        onConfirm={handleConfirmCancel}
-        activityTitle={activityToCancel?.title}
-        isLoading={updateActivityMutation.isPending}
-      />
     </div>
   );
 };

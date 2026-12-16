@@ -2,7 +2,6 @@ import {
   useActivitiesQuery,
   useActivityDetailQuery,
   useActivityStatsQuery,
-  useDeleteActivityMutation,
   useTownContext,
   useTranslation,
 } from '@jrs/client-core';
@@ -15,6 +14,7 @@ import { PageHeader } from '../../../components/PageHeader';
 import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
 import { ActivityDetailTab, ViewMode } from '../../../constants/enums';
 import { useFilterState } from '../../../shared/filtering';
+import { useActivityActions } from '../hooks/use-activity-actions';
 import { ActivityCalendarView } from './ActivityCalendarView';
 import { ActivityCardGridView } from './ActivityCardGridView';
 import { ActivityDetailPage } from './ActivityDetailPage';
@@ -22,7 +22,6 @@ import { ActivityFilterToolbar } from './ActivityFilterToolbar';
 import { ActivityFormModal } from './ActivityFormModal';
 import { ActivityStatsOverview } from './ActivityStatsOverview';
 import { ActivityTableView } from './ActivityTableView';
-import { DeleteActivityDialog } from './DeleteActivityDialog';
 
 export interface ActivitiesFeatureProps {
   initialActivityId?: string | null;
@@ -79,13 +78,6 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
 
   // Modals State
   const [isCreating, setIsCreating] = useState(false);
-  const [editingActivity, setEditingActivity] = useState<IActivity | null>(
-    null,
-  );
-  const [deletingActivity, setDeletingActivity] = useState<IActivity | null>(
-    null,
-  );
-
   const effectiveTownId = activeTownId || undefined;
 
   const { data: statsData, isLoading: isStatsLoading } = useActivityStatsQuery({
@@ -119,8 +111,6 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
     openedQuery.data ??
     activities.find((activity) => activity.id === opened?.id);
 
-  const deleteActivityMutation = useDeleteActivityMutation();
-
   const handleViewDetails = (activity: IActivity) =>
     setOpened({ id: activity.id, tab: ActivityDetailTab.Overview });
 
@@ -134,10 +124,11 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
 
   const handleOpenCreateModal = () => setIsCreating(true);
 
-  const handleConfirmDelete = async (id: string) => {
-    await deleteActivityMutation.mutateAsync(id);
-    if (opened?.id === id) handleCloseActivity();
-  };
+  const { actions, dialogs } = useActivityActions({
+    onDeleted: (id) => {
+      if (opened?.id === id) handleCloseActivity();
+    },
+  });
 
   const hasActiveFilters = Boolean(
     search.trim() ||
@@ -157,8 +148,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
             key={`${opened.id}-${opened.tab}`}
             activity={openedActivity}
             onBack={handleCloseActivity}
-            onEditActivity={setEditingActivity}
-            onDeleteActivity={setDeletingActivity}
+            actions={actions}
             initialTab={opened.tab}
           />
         ) : openedQuery.isError || openedQuery.isPaused ? (
@@ -225,9 +215,8 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
               limit={limit}
               onPageChange={setPage}
               onViewDetails={handleViewDetails}
-              onEditActivity={setEditingActivity}
+              actions={actions}
               onViewHistory={handleViewHistory}
-              onDeleteActivity={setDeletingActivity}
               hasActiveFilters={hasActiveFilters}
               onClearFilters={handleClearFilters}
               onPlanActivity={canWrite ? handleOpenCreateModal : undefined}
@@ -241,9 +230,8 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
               limit={limit}
               onPageChange={setPage}
               onViewDetails={handleViewDetails}
-              onEditActivity={setEditingActivity}
+              actions={actions}
               onViewHistory={handleViewHistory}
-              onDeleteActivity={setDeletingActivity}
               hasActiveFilters={hasActiveFilters}
               onClearFilters={handleClearFilters}
               onPlanActivity={canWrite ? handleOpenCreateModal : undefined}
@@ -258,7 +246,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
                 setFilters({ year: newYear, month: newMonth });
               }}
               onViewDetails={handleViewDetails}
-              onEditActivity={setEditingActivity}
+              actions={actions}
             />
           )}
         </>
@@ -266,20 +254,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
 
       {/* Modals */}
       {isCreating && <ActivityFormModal onClose={() => setIsCreating(false)} />}
-      {editingActivity && (
-        <ActivityFormModal
-          activity={editingActivity}
-          onClose={() => setEditingActivity(null)}
-        />
-      )}
-
-      <DeleteActivityDialog
-        isOpen={Boolean(deletingActivity)}
-        onClose={() => setDeletingActivity(null)}
-        activity={deletingActivity}
-        onConfirmDelete={handleConfirmDelete}
-        isDeleting={deleteActivityMutation.isPending}
-      />
+      {dialogs}
     </div>
   );
 };

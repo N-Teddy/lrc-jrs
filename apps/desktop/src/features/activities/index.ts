@@ -7,5 +7,4 @@ export * from './components/ActivityFormModal';
 export * from './components/ActivityHistoryTimeline';
 export * from './components/ActivityStatsOverview';
 export * from './components/ActivityTableView';
-export * from './components/DeleteActivityDialog';
 export * from './utils/activity-ui.utils';

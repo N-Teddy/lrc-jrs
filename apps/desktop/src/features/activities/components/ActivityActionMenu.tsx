@@ -1,175 +1,73 @@
-import { useAuth, useTranslation } from '@jrs/client-core';
-import { ActivityStatus, type IActivity } from '@jrs/shared';
+import { useTranslation } from '@jrs/client-core';
+import type { IActivity } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
   ClockCounterClockwise,
-  DotsThreeVertical,
   Eye,
   PencilSimple,
   Trash,
   XCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { Button } from '../../../components/Button';
-import { isFuture } from '../../../shared/dates';
-import { canManageActivity } from '../utils/activity-permissions.utils';
+import { RowActionMenu } from '../../../components/RowActionMenu';
+import type { ActivityActions } from '../hooks/use-activity-actions';
 
-export interface ActivityActionMenuProps {
+interface ActivityActionMenuProps {
   activity: IActivity;
-  isOpen: boolean;
-  onToggle: () => void;
-  onClose: () => void;
+  actions: ActivityActions;
   onViewDetails: (activity: IActivity) => void;
-  onEditActivity: (activity: IActivity) => void;
   onViewHistory: (activity: IActivity) => void;
-  onCancelActivity?: (activity: IActivity) => void;
-  onUndoCancelActivity?: (activity: IActivity) => void;
-  onDeleteActivity?: (activity: IActivity) => void;
-  openUpwards?: boolean;
 }
 
 export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
   activity,
-  isOpen,
-  onToggle,
-  onClose,
+  actions,
   onViewDetails,
-  onEditActivity,
   onViewHistory,
-  onCancelActivity,
-  onUndoCancelActivity,
-  onDeleteActivity,
-  openUpwards = false,
 }) => {
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const canManage = canManageActivity(user, activity);
-  const historyCount = activity.changeHistory?.length || 0;
-  const isCompleted =
-    activity.status === ActivityStatus.COMPLETED ||
-    new Date(activity.endDate).getTime() < Date.now();
-  const isCancelled = activity.status === ActivityStatus.CANCELLED;
-
-  const isDayOfActivityOrLater = !isFuture(activity.startDate);
+  const { canEdit, canCancel, canRestore, canDelete } =
+    actions.permissionsFor(activity);
 
   return (
-    <div
-      className={`relative inline-flex items-center justify-end shrink-0 ${
-        isOpen ? 'z-30' : ''
-      }`}
-    >
-      <Button
-        variant="custom"
-        type="button"
-        onClick={onToggle}
-        className="w-6 h-6 rounded-md hover:bg-[#eddcd5] text-outline hover:text-primary-container flex items-center justify-center transition-colors cursor-pointer"
-        aria-label={t('activities:actions.menuLabel')}
-      >
-        <DotsThreeVertical size={16} weight="bold" />
-      </Button>
-
-      {isOpen && (
-        <div
-          className={`absolute right-0 ${
-            openUpwards
-              ? 'bottom-full mb-1.5 origin-bottom-right'
-              : 'top-full mt-1 origin-top-right'
-          } w-max min-w-[200px] whitespace-nowrap bg-white rounded-xl border border-surface-container-highest shadow-xl py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
-          onMouseLeave={onClose}
-        >
-          {/* Activity Details Action */}
-          <Button
-            variant="custom"
-            type="button"
-            onClick={() => {
-              onClose();
-              onViewDetails(activity);
-            }}
-            className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
-          >
-            <Eye size={14} weight="bold" className="text-primary-container" />
-            <span>{t('activities:card.details')}</span>
-          </Button>
-
-          {canManage && !isCompleted && (
-            <Button
-              variant="custom"
-              type="button"
-              onClick={() => {
-                onClose();
-                onEditActivity(activity);
-              }}
-              className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
-            >
-              <PencilSimple size={14} weight="bold" />
-              <span>{t('activities:editOrReschedule')}</span>
-            </Button>
-          )}
-
-          {canManage && !isCompleted && !isCancelled && onCancelActivity && (
-            <Button
-              variant="custom"
-              type="button"
-              onClick={() => {
-                onClose();
-                onCancelActivity(activity);
-              }}
-              className="w-full px-3 py-1.5 text-left text-xs text-error hover:bg-error-container flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
-            >
-              <XCircle size={14} weight="bold" />
-              <span>{t('activities:detail.cancelActivity')}</span>
-            </Button>
-          )}
-
-          {canManage && isCancelled && onUndoCancelActivity && (
-            <Button
-              variant="custom"
-              type="button"
-              onClick={() => {
-                onClose();
-                onUndoCancelActivity(activity);
-              }}
-              className="w-full px-3 py-1.5 text-left text-xs text-brand-secondary hover:bg-brand-secondary-subtle flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
-            >
-              <ArrowCounterClockwise size={14} weight="bold" />
-              <span>{t('activities:detail.restoreActivity')}</span>
-            </Button>
-          )}
-
-          <Button
-            variant="custom"
-            type="button"
-            onClick={() => {
-              onClose();
-              onViewHistory(activity);
-            }}
-            className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
-          >
-            <ClockCounterClockwise size={14} weight="bold" />
-            <span>
-              {t('activities:card.viewHistory', {
-                count: historyCount,
-              })}
-            </span>
-          </Button>
-
-          {/* Delete action is forbidden before start date per item 3 */}
-          {canManage && isDayOfActivityOrLater && onDeleteActivity && (
-            <Button
-              variant="custom"
-              type="button"
-              onClick={() => {
-                onClose();
-                onDeleteActivity(activity);
-              }}
-              className="w-full px-3 py-1.5 text-left text-xs text-error hover:bg-error-container flex items-center gap-2 font-semibold cursor-pointer border-t border-surface-container mt-0.5 whitespace-nowrap"
-            >
-              <Trash size={14} weight="bold" />
-              <span>{t('activities:actions.delete')}</span>
-            </Button>
-          )}
-        </div>
-      )}
-    </div>
+    <RowActionMenu
+      items={[
+        {
+          label: t('activities:card.details'),
+          icon: Eye,
+          onClick: () => onViewDetails(activity),
+        },
+        canEdit && {
+          label: t('activities:editOrReschedule'),
+          icon: PencilSimple,
+          onClick: () => actions.edit(activity),
+        },
+        canCancel && {
+          label: t('activities:detail.cancelActivity'),
+          icon: XCircle,
+          tone: 'danger',
+          onClick: () => actions.cancel(activity),
+        },
+        canRestore && {
+          label: t('activities:detail.restoreActivity'),
+          icon: ArrowCounterClockwise,
+          tone: 'positive',
+          onClick: () => actions.restore(activity),
+        },
+        {
+          label: t('activities:card.viewHistory', {
+            count: activity.changeHistory?.length ?? 0,
+          }),
+          icon: ClockCounterClockwise,
+          onClick: () => onViewHistory(activity),
+        },
+        canDelete && {
+          label: t('activities:actions.delete'),
+          icon: Trash,
+          tone: 'danger',
+          onClick: () => actions.remove(activity),
+        },
+      ]}
+    />
   );
 };

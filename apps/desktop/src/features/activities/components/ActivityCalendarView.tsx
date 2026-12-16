@@ -1,5 +1,5 @@
-import { useAuth, useTownContext, useTranslation } from '@jrs/client-core';
-import { ActivityStatus, type IActivity } from '@jrs/shared';
+import { useTownContext, useTranslation } from '@jrs/client-core';
+import { type IActivity } from '@jrs/shared';
 import {
   Buildings,
   CaretLeft,
@@ -20,7 +20,7 @@ import {
   getMonthNames,
   toDateKey,
 } from '../../../shared/dates';
-import { canManageActivity } from '../utils/activity-permissions.utils';
+import type { ActivityActions } from '../hooks/use-activity-actions';
 import { getActivityTypeConfig } from '../utils/activity-ui.utils';
 
 interface ActivityCalendarViewProps {
@@ -30,7 +30,7 @@ interface ActivityCalendarViewProps {
   selectedMonth?: number;
   onMonthChange?: (year: number, month: number) => void;
   onViewDetails: (activity: IActivity) => void;
-  onEditActivity: (activity: IActivity) => void;
+  actions: ActivityActions;
 }
 
 export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
@@ -40,10 +40,9 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
   selectedMonth,
   onMonthChange,
   onViewDetails,
-  onEditActivity,
+  actions,
 }) => {
   const { t } = useTranslation();
-  const { user } = useAuth();
   const { activeTownId } = useTownContext();
   const [currentDate, setCurrentDate] = useState(() => {
     const year = selectedYear ?? new Date().getFullYear();
@@ -378,24 +377,21 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                     <span>{t('activities:card.details')}</span>
                   </Button>
 
-                  {canManageActivity(user, activeActivityModal) &&
-                    activeActivityModal.status !== ActivityStatus.COMPLETED &&
-                    new Date(activeActivityModal.endDate).getTime() >=
-                      Date.now() && (
-                      <Button
-                        variant="custom"
-                        type="button"
-                        onClick={() => {
-                          const act = activeActivityModal;
-                          setActiveActivityModal(null);
-                          onEditActivity(act);
-                        }}
-                        className="py-2 px-3 rounded-sm bg-surface-container-low border border-surface-container-highest text-on-surface-variant hover:text-on-surface font-bold text-xs transition-colors cursor-pointer flex items-center gap-1"
-                      >
-                        <PencilSimple size={15} weight="bold" />
-                        <span>{t('common:edit')}</span>
-                      </Button>
-                    )}
+                  {actions.permissionsFor(activeActivityModal).canEdit && (
+                    <Button
+                      variant="custom"
+                      type="button"
+                      onClick={() => {
+                        const act = activeActivityModal;
+                        setActiveActivityModal(null);
+                        actions.edit(act);
+                      }}
+                      className="py-2 px-3 rounded-sm bg-surface-container-low border border-surface-container-highest text-on-surface-variant hover:text-on-surface font-bold text-xs transition-colors cursor-pointer flex items-center gap-1"
+                    >
+                      <PencilSimple size={15} weight="bold" />
+                      <span>{t('common:edit')}</span>
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>

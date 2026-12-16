@@ -7,7 +7,6 @@ import {
   useReservationSettingsQuery,
   useTownContext,
   useTranslation,
-  useUpdateActivityMutation,
 } from '@jrs/client-core';
 import {
   ActivityStatus,
@@ -34,6 +33,7 @@ import {
   copyTextToClipboard,
   getPublicLinkUrl,
 } from '../../members/components/intake-links/intake-links.utils';
+import type { ActivityActions } from '../hooks/use-activity-actions';
 import { canManageActivity } from '../utils/activity-permissions.utils';
 import {
   formatActivityDateRange,
@@ -49,22 +49,19 @@ import { ActivityOverviewTab } from './activity-detail/ActivityOverviewTab';
 import { ActivityReportsTab } from './activity-detail/ActivityReportsTab';
 import { ActivityReservationsTab } from './activity-detail/ActivityReservationsTab';
 import { DeleteReportDialog } from './activity-detail/DeleteReportDialog';
-import { CancelActivityModal } from './CancelActivityModal';
 import { DriveFilePreviewModal } from './DriveFilePreviewModal';
 
 interface ActivityDetailPageProps {
   activity: IActivity;
   onBack: () => void;
-  onEditActivity: (activity: IActivity) => void;
-  onDeleteActivity?: (activity: IActivity) => void;
+  actions: ActivityActions;
   initialTab?: ActivityDetailTab;
 }
 
 export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   activity,
   onBack,
-  onEditActivity,
-  onDeleteActivity,
+  actions,
   initialTab = ActivityDetailTab.Overview,
 }) => {
   const { t } = useTranslation();
@@ -78,6 +75,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       activity.includedTownIds?.includes(activeTownId),
   );
   const canManage = canManageActivity(user, activity);
+  const permissions = actions.permissionsFor(activity);
   const townIdsForReservation = [
     activity.hostTownId || activity.townId,
     ...(activity.includedTownIds ?? []),
@@ -125,7 +123,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   const history = activity.changeHistory || [];
 
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
-  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [reportToDelete, setReportToDelete] = useState<IActivityReport | null>(
     null,
   );
@@ -135,7 +132,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   const { data: attendanceData } = useAttendanceQuery(activity.id);
 
   const deleteReportMutation = useDeleteActivityReportMutation();
-  const updateActivityMutation = useUpdateActivityMutation();
 
   const isCurrentUserAp = user?.role === 'AP';
   const isLocked = Boolean(
@@ -147,7 +143,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   const isScheduled = activity.status === ActivityStatus.SCHEDULED;
   const isPastActivity = new Date() >= new Date(activity.endDate);
   const isCompleted = activity.status === ActivityStatus.COMPLETED;
-  const isFinished = isCompleted || isPastActivity;
   const canShowReportUi = isCompleted && isPastActivity && !isCancelled;
   const canShowCheckInBanner =
     isLocked || (!isScheduled && !isCancelled && isDayOfActivityOrLater);
@@ -171,31 +166,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
     (activeTabState === ActivityDetailTab.Report && !canShowReportTab)
       ? ActivityDetailTab.Overview
       : activeTabState;
-
-  const handleCancelActivity = () => {
-    setIsCancelModalOpen(true);
-  };
-
-  const handleConfirmCancel = async () => {
-    await updateActivityMutation.mutateAsync({
-      id: activity.id,
-      dto: {
-        status: ActivityStatus.CANCELLED,
-        changeReason: t('activities:detail.cancelReason'),
-      },
-    });
-    setIsCancelModalOpen(false);
-  };
-
-  const handleUndoCancel = () => {
-    updateActivityMutation.mutate({
-      id: activity.id,
-      dto: {
-        status: ActivityStatus.SCHEDULED,
-        changeReason: t('activities:detail.restoreReason'),
-      },
-    });
-  };
 
   const handleDeleteReport = async () => {
     if (!reportToDelete) return;
@@ -266,7 +236,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             <Button
               variant="custom"
               type="button"
-              onClick={handleUndoCancel}
+              onClick={() => actions.restore(activity)}
               className="px-3.5 py-1.5 rounded-md bg-white border border-error-container text-error font-bold hover:bg-error-container transition-colors cursor-pointer self-start sm:self-auto flex items-center gap-1.5"
             >
               <ArrowCounterClockwise size={14} weight="bold" />
@@ -294,11 +264,11 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
         onUploadReport={() => setIsReportModalOpen(true)}
         actions={
           <>
-            {canManage && !isFinished && (
+            {permissions.canEdit && (
               <Button
                 variant="custom"
                 type="button"
-                onClick={() => onEditActivity(activity)}
+                onClick={() => actions.edit(activity)}
                 className="h-11 px-4 rounded-md bg-white border border-surface-container-highest hover:bg-surface-container-low text-on-surface font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
                 <PencilSimple size={16} weight="bold" />
@@ -306,11 +276,11 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               </Button>
             )}
 
-            {canManage && !isCompleted && !isCancelled && (
+            {permissions.canCancel && (
               <Button
                 variant="custom"
                 type="button"
-                onClick={handleCancelActivity}
+                onClick={() => actions.cancel(activity)}
                 className="h-11 px-4 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-error font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
                 <XCircle size={16} weight="bold" />
@@ -318,11 +288,11 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               </Button>
             )}
 
-            {canManage && isCancelled && (
+            {permissions.canRestore && (
               <Button
                 variant="custom"
                 type="button"
-                onClick={handleUndoCancel}
+                onClick={() => actions.restore(activity)}
                 className="h-11 px-4 rounded-md bg-white border border-secondary-container hover:bg-brand-secondary-subtle text-brand-secondary font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
                 <ArrowCounterClockwise size={16} weight="bold" />
@@ -330,12 +300,11 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               </Button>
             )}
 
-            {/* Delete action is forbidden before activity start date per item 3 */}
-            {canManage && isDayOfActivityOrLater && onDeleteActivity && (
+            {permissions.canDelete && (
               <Button
                 variant="custom"
                 type="button"
-                onClick={() => onDeleteActivity(activity)}
+                onClick={() => actions.remove(activity)}
                 className="h-11 px-4 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-error font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
                 <Trash size={16} weight="bold" />
@@ -486,15 +455,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
         isOpen={Boolean(previewFile)}
         onClose={() => setPreviewFile(null)}
         file={previewFile}
-      />
-
-      {/* Cancel Activity Confirmation Modal */}
-      <CancelActivityModal
-        isOpen={isCancelModalOpen}
-        onClose={() => setIsCancelModalOpen(false)}
-        onConfirm={handleConfirmCancel}
-        activityTitle={activity.title}
-        isLoading={updateActivityMutation.isPending}
       />
     </div>
   );

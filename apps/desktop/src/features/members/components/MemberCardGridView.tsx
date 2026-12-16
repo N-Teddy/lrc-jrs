@@ -5,16 +5,12 @@ import {
   ArrowRight,
   Cake,
   ChatCircleText,
-  DotsThreeVertical,
   EnvelopeSimple,
-  Key,
   PencilSimple,
   Phone,
-  Trash,
   UserPlus,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
 import emptyMembersImg from '../../../assets/illustrations/empty-members.jpg';
 import {
   CardGridSkeleton,
@@ -31,6 +27,7 @@ import {
 } from '../../../shared/formatting';
 import type { MemberActions } from '../hooks/use-member-actions';
 import { calculateAge, getRoleDisplayInfo } from '../utils/member-ui.utils';
+import { MemberActionMenu } from './MemberActionMenu';
 
 interface MemberCardGridViewProps {
   members: IUser[];
@@ -61,33 +58,6 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
 }) => {
   const { t } = useTranslation();
   const totalPages = Math.ceil(total / limit) || 1;
-
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  // Close three-dot menu on click outside or Escape
-  useEffect(() => {
-    if (!openMenuId) return;
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setOpenMenuId(null);
-      }
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpenMenuId(null);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [openMenuId]);
 
   if (isLoading) {
     return <CardGridSkeleton cardCount={Math.min(limit, 8)} />;
@@ -170,98 +140,11 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                     </div>
                   </div>
 
-                  {/* Three-dot Action Menu */}
-                  <div
-                    className="relative shrink-0"
-                    onClick={(e) => e.stopPropagation()}
-                    ref={openMenuId === m.id ? menuRef : undefined}
-                  >
-                    <Button
-                      variant="custom"
-                      type="button"
-                      onClick={() =>
-                        setOpenMenuId(openMenuId === m.id ? null : m.id)
-                      }
-                      title={t('members:table.actions')}
-                      className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <DotsThreeVertical size={16} weight="bold" />
-                    </Button>
-
-                    {openMenuId === m.id && (
-                      <div className="absolute right-0 top-full mt-1 w-44 bg-white rounded-lg border border-surface-container-highest shadow-lg py-1 z-30 flex flex-col animate-in fade-in zoom-in-95 duration-100">
-                        {permissions.canEdit && (
-                          <Button
-                            variant="custom"
-                            type="button"
-                            onClick={() => {
-                              setOpenMenuId(null);
-                              actions.edit(m);
-                            }}
-                            className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                          >
-                            <PencilSimple
-                              size={14}
-                              weight="bold"
-                              className="text-outline"
-                            />
-                            <span>{t('members:table.editRecord')}</span>
-                          </Button>
-                        )}
-                        {permissions.canManageAccess && (
-                          <Button
-                            variant="custom"
-                            type="button"
-                            onClick={() => {
-                              setOpenMenuId(null);
-                              actions.manageAccess(m);
-                            }}
-                            className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                          >
-                            <Key
-                              size={14}
-                              weight="bold"
-                              className="text-outline"
-                            />
-                            <span>{t('members:table.manageAccess')}</span>
-                          </Button>
-                        )}
-                        {permissions.canDelete && (
-                          <>
-                            <div className="my-1 border-t border-surface-container" />
-                            <Button
-                              variant="custom"
-                              type="button"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                actions.remove(m);
-                              }}
-                              className="w-full px-3 py-1.5 text-left text-xs text-error hover:bg-error-container/40 flex items-center gap-2 font-medium cursor-pointer"
-                            >
-                              <Trash size={14} weight="bold" />
-                              <span>{t('members:table.deactivateMember')}</span>
-                            </Button>
-                          </>
-                        )}
-                        <Button
-                          variant="custom"
-                          type="button"
-                          onClick={() => {
-                            setOpenMenuId(null);
-                            onViewMember(m.id);
-                          }}
-                          className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                        >
-                          <ArrowRight
-                            size={14}
-                            weight="bold"
-                            className="text-outline"
-                          />
-                          <span>{t('common:details')}</span>
-                        </Button>
-                      </div>
-                    )}
-                  </div>
+                  <MemberActionMenu
+                    member={m}
+                    actions={actions}
+                    onViewMember={onViewMember}
+                  />
                 </div>
 
                 {/* Demographic & Age Badge */}

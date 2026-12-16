@@ -1,9 +1,5 @@
-import {
-  useTownContext,
-  useTranslation,
-  useUpdateActivityMutation,
-} from '@jrs/client-core';
-import { ActivityStatus, type IActivity } from '@jrs/shared';
+import { useTownContext, useTranslation } from '@jrs/client-core';
+import { type IActivity } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
   Buildings,
@@ -12,7 +8,6 @@ import {
   Plus,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useState } from 'react';
 import emptyActivitiesImg from '../../../assets/illustrations/empty-activities.jpg';
 import {
   EmptyState,
@@ -20,13 +15,13 @@ import {
   TableSkeleton,
 } from '../../../components';
 import { Button } from '../../../components/Button';
+import type { ActivityActions } from '../hooks/use-activity-actions';
 import {
   formatActivityDateRange,
   getActivityStatusConfig,
   getActivityTypeConfig,
 } from '../utils/activity-ui.utils';
 import { ActivityActionMenu } from './ActivityActionMenu';
-import { CancelActivityModal } from './CancelActivityModal';
 
 interface ActivityTableViewProps {
   activities: IActivity[];
@@ -36,9 +31,8 @@ interface ActivityTableViewProps {
   limit: number;
   onPageChange: (page: number) => void;
   onViewDetails: (activity: IActivity) => void;
-  onEditActivity: (activity: IActivity) => void;
+  actions: ActivityActions;
   onViewHistory: (activity: IActivity) => void;
-  onDeleteActivity?: (activity: IActivity) => void;
   hasActiveFilters?: boolean;
   onClearFilters?: () => void;
   onPlanActivity?: () => void;
@@ -52,48 +46,15 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
   limit,
   onPageChange,
   onViewDetails,
-  onEditActivity,
+  actions,
   onViewHistory,
-  onDeleteActivity,
   hasActiveFilters = false,
   onClearFilters,
   onPlanActivity,
 }) => {
   const { t } = useTranslation();
   const { activeTownId } = useTownContext();
-  const updateActivityMutation = useUpdateActivityMutation();
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [activityToCancel, setActivityToCancel] = useState<IActivity | null>(
-    null,
-  );
-
   const totalPages = Math.ceil(total / limit) || 1;
-
-  const handleCancelActivity = (activity: IActivity) => {
-    setActivityToCancel(activity);
-  };
-
-  const handleConfirmCancel = async () => {
-    if (!activityToCancel) return;
-    await updateActivityMutation.mutateAsync({
-      id: activityToCancel.id,
-      dto: {
-        status: ActivityStatus.CANCELLED,
-        changeReason: t('activities:detail.cancelReason'),
-      },
-    });
-    setActivityToCancel(null);
-  };
-
-  const handleUndoCancel = (activity: IActivity) => {
-    updateActivityMutation.mutate({
-      id: activity.id,
-      dto: {
-        status: ActivityStatus.SCHEDULED,
-        changeReason: t('activities:detail.restoreReason'),
-      },
-    });
-  };
 
   if (isLoading) {
     return (
@@ -173,7 +134,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-surface-container-highest text-xs text-on-surface">
-            {activities.map((activity, index) => {
+            {activities.map((activity) => {
               const typeConfig = getActivityTypeConfig(
                 activity.activityType,
                 t,
@@ -196,9 +157,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
               return (
                 <tr
                   key={activity.id}
-                  className={`hover:bg-surface-container-low/60 transition-colors group ${
-                    openMenuId === activity.id ? 'relative z-30' : ''
-                  }`}
+                  className="hover:bg-surface-container-low/60 transition-colors group"
                 >
                   {/* Activity & Agenda */}
                   <td className="py-3.5 px-4">
@@ -297,34 +256,12 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
                   </td>
 
                   {/* Actions */}
-                  <td
-                    className="py-3.5 px-4 text-right"
-                    onClick={(e) => e.stopPropagation()}
-                  >
+                  <td className="py-3.5 px-4 text-right">
                     <ActivityActionMenu
                       activity={activity}
-                      isOpen={openMenuId === activity.id}
-                      onToggle={() =>
-                        setOpenMenuId(
-                          openMenuId === activity.id ? null : activity.id,
-                        )
-                      }
-                      onClose={() => setOpenMenuId(null)}
+                      actions={actions}
                       onViewDetails={onViewDetails}
-                      onEditActivity={onEditActivity}
                       onViewHistory={onViewHistory}
-                      onCancelActivity={handleCancelActivity}
-                      onUndoCancelActivity={handleUndoCancel}
-                      onDeleteActivity={onDeleteActivity}
-                      openUpwards={
-                        activities.length > 1 &&
-                        index >=
-                          Math.max(
-                            1,
-                            activities.length -
-                              (activities.length >= 5 ? 3 : 2),
-                          )
-                      }
                     />
                   </td>
                 </tr>
@@ -353,15 +290,6 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
           />
         </div>
       )}
-
-      {/* Cancel Activity Confirmation Modal */}
-      <CancelActivityModal
-        isOpen={Boolean(activityToCancel)}
-        onClose={() => setActivityToCancel(null)}
-        onConfirm={handleConfirmCancel}
-        activityTitle={activityToCancel?.title}
-        isLoading={updateActivityMutation.isPending}
-      />
     </div>
   );
 };

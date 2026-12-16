@@ -575,8 +575,7 @@
     "createActivity": "Planifier une Activité",
     "actions": {
       "delete": "Supprimer l'activité",
-      "newActivity": "Planifier la première activité",
-      "menuLabel": "Actions de l'activité"
+      "newActivity": "Planifier la première activité"
     },
     "activityUpdatedSuccess": "Activité modifiée avec succès !",
     "editActivity": "Modifier l'Activité",

@@ -5,7 +5,6 @@ import {
   ChatCircleText,
   ClockCountdown,
   Crown,
-  DotsThreeVertical,
   EnvelopeSimple,
   Globe,
   Key,
@@ -14,15 +13,14 @@ import {
   User,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
 import emptyAccessSvg from '../../../assets/illustrations/empty-access.svg';
 import {
   EmptyState,
   PaginationControl,
+  RowActionMenu,
   TableSkeleton,
   UserAvatar,
 } from '../../../components';
-import { Button } from '../../../components/Button';
 import {
   formatCameroonPhone,
   getWhatsAppUrl,
@@ -65,33 +63,6 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
 }) => {
   const { t } = useTranslation(['access', 'members', 'common']);
   const isAp = actor?.role === UserRole.AP;
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  // Close menu on click outside or Escape
-  useEffect(() => {
-    if (!openMenuId) return;
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setOpenMenuId(null);
-      }
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpenMenuId(null);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [openMenuId]);
-
   const totalPages = Math.ceil(total / limit) || 1;
 
   if (isLoading) {
@@ -158,7 +129,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-surface-container text-xs text-on-surface">
-            {members.map((m, index) => {
+            {members.map((m) => {
               const roleInfo = getRoleDisplayInfo(m.role, t);
               const { canManageAccess } = getMemberPermissions(actor, m);
               const formattedPhone = formatCameroonPhone(m.phoneNumber);
@@ -166,11 +137,6 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
               const isRevoked = m.account?.isAccessRevoked ?? false;
               const isTempPassword = m.isTemporaryPassword ?? false;
               const allowedTownIds = m.account?.allowedReadTownIds || [];
-
-              // Open dropdown upwards for bottom rows to prevent vertical table overflow and scrollbars
-              const openUpwards =
-                index >= 2 &&
-                index >= members.length - (members.length >= 5 ? 3 : 2);
 
               // Town objects for granted external hubs and home hub
               const externalTowns = allowedTownIds
@@ -285,126 +251,43 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
 
                   {/* 6. Actions */}
                   <td className="py-3.5 px-6 text-right">
-                    <div className="relative inline-flex items-center gap-2 justify-end">
-                      {/* Three-dot dropdown menu */}
-                      <div
-                        className={`relative ${openMenuId === m.id ? 'z-30' : ''}`}
-                        ref={openMenuId === m.id ? menuRef : undefined}
-                      >
-                        <Button
-                          variant="custom"
-                          type="button"
-                          onClick={() =>
-                            setOpenMenuId(openMenuId === m.id ? null : m.id)
-                          }
-                          className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
-                        >
-                          <DotsThreeVertical size={16} weight="bold" />
-                        </Button>
-
-                        {openMenuId === m.id && (
-                          <div
-                            className={`absolute right-0 ${
-                              openUpwards
-                                ? 'bottom-full mb-1.5 origin-bottom-right'
-                                : 'top-full mt-1 origin-top-right'
-                            } w-48 bg-white rounded-xl border border-surface-container-highest shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
-                          >
-                            {canManageAccess && (
-                              <>
-                                <Button
-                                  variant="custom"
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenMenuId(null);
-                                    onOpenManageAccess(m);
-                                  }}
-                                  className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                                >
-                                  <Key size={14} className="text-outline" />
-                                  <span>
-                                    {isTempPassword
-                                      ? t('access:table.resend')
-                                      : t('access:table.manageAccess')}
-                                  </span>
-                                </Button>
-
-                                {isAp && (
-                                  <Button
-                                    variant="custom"
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      onOpenScopeModal(m);
-                                    }}
-                                    className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                                  >
-                                    <Globe size={14} className="text-outline" />
-                                    <span>
-                                      {t('access:table.manageScopes')}
-                                    </span>
-                                  </Button>
-                                )}
-
-                                {isAp && m.role === 'PC' && (
-                                  <Button
-                                    variant="custom"
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      onOpenChangePc(m);
-                                    }}
-                                    className="w-full px-3 py-2 text-left text-xs text-primary-container hover:bg-on-primary-container flex items-center gap-2 font-medium cursor-pointer"
-                                  >
-                                    <Crown size={14} weight="bold" />
-                                    <span>{t('access:changeTownPc')}</span>
-                                  </Button>
-                                )}
-                              </>
-                            )}
-
-                            <Button
-                              variant="custom"
-                              type="button"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                onViewMemberDetail(m.id);
-                              }}
-                              className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                            >
-                              <User size={14} className="text-outline" />
-                              <span>{t('members:table.viewProfile')}</span>
-                            </Button>
-
-                            {canManageAccess && (
-                              <>
-                                <div className="my-1 border-t border-surface-container" />
-                                <Button
-                                  variant="custom"
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenMenuId(null);
-                                    onOpenManageAccess(m);
-                                  }}
-                                  className={`w-full px-3 py-2 text-left text-xs flex items-center gap-2 font-medium cursor-pointer ${
-                                    !isRevoked
-                                      ? 'text-error hover:bg-error-container/40'
-                                      : 'text-success-text hover:bg-secondary-container/40'
-                                  }`}
-                                >
-                                  <Prohibit size={14} weight="bold" />
-                                  <span>
-                                    {!isRevoked
-                                      ? t('access:table.suspend')
-                                      : t('access:table.reactivate')}
-                                  </span>
-                                </Button>
-                              </>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
+                    <RowActionMenu
+                      items={[
+                        {
+                          label: t('members:table.viewProfile'),
+                          icon: User,
+                          onClick: () => onViewMemberDetail(m.id),
+                        },
+                        canManageAccess && {
+                          label: isTempPassword
+                            ? t('access:table.resend')
+                            : t('access:table.manageAccess'),
+                          icon: Key,
+                          onClick: () => onOpenManageAccess(m),
+                        },
+                        canManageAccess &&
+                          isAp && {
+                            label: t('access:table.manageScopes'),
+                            icon: Globe,
+                            onClick: () => onOpenScopeModal(m),
+                          },
+                        canManageAccess &&
+                          isAp &&
+                          m.role === UserRole.PC && {
+                            label: t('access:changeTownPc'),
+                            icon: Crown,
+                            onClick: () => onOpenChangePc(m),
+                          },
+                        canManageAccess && {
+                          label: isRevoked
+                            ? t('access:table.reactivate')
+                            : t('access:table.suspend'),
+                          icon: Prohibit,
+                          tone: isRevoked ? 'positive' : 'danger',
+                          onClick: () => onOpenManageAccess(m),
+                        },
+                      ]}
+                    />
                   </td>
                 </tr>
               );

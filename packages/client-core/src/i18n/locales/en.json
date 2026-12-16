@@ -722,8 +722,7 @@
     },
     "actions": {
       "delete": "Delete activity",
-      "newActivity": "Plan First Activity",
-      "menuLabel": "Activity Actions"
+      "newActivity": "Plan First Activity"
     },
     "editOrReschedule": "Edit / Reschedule",
     "deleteSubtext": "Permanent removal of activity record",

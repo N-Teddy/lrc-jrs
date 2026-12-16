@@ -5,16 +5,11 @@ import {
   ChatCircleText,
   Check,
   Copy,
-  DotsThreeVertical,
   EnvelopeSimple,
-  Eye,
-  Key,
-  PencilSimple,
   Phone,
-  Trash,
   UserPlus,
 } from '@phosphor-icons/react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import emptyMembersImg from '../../../assets/illustrations/empty-members.jpg';
 import {
   EmptyState,
@@ -31,6 +26,7 @@ import {
 } from '../../../shared/formatting';
 import type { MemberActions } from '../hooks/use-member-actions';
 import { calculateAge, getRoleDisplayInfo } from '../utils/member-ui.utils';
+import { MemberActionMenu } from './MemberActionMenu';
 
 interface MemberTableViewProps {
   members: IUser[];
@@ -61,33 +57,6 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
 }) => {
   const { t } = useTranslation();
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  // Close menu on click outside or Escape
-  useEffect(() => {
-    if (!openMenuId) return;
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setOpenMenuId(null);
-      }
-    };
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpenMenuId(null);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [openMenuId]);
-
   const totalPages = Math.ceil(total / limit) || 1;
 
   const handleCopyPhone = (id: string, phone: string, e: React.MouseEvent) => {
@@ -179,16 +148,10 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
             </tr>
           </thead>
           <tbody className="text-xs text-on-surface divide-y divide-surface-container">
-            {members.map((m, index) => {
+            {members.map((m) => {
               const age = calculateAge(m.dateOfBirth);
               const roleInfo = getRoleDisplayInfo(m.role, t);
-              const permissions = actions.permissionsFor(m);
               const formattedPhone = formatCameroonPhone(m.phoneNumber);
-
-              // Open dropdown upwards for bottom rows to prevent vertical table overflow
-              const openUpwards =
-                index >= 2 &&
-                index >= members.length - (members.length >= 5 ? 3 : 2);
 
               return (
                 <tr
@@ -343,101 +306,12 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                   </td>
 
                   {/* 4. Action Menu Dropdown / Modal */}
-                  <td
-                    className="py-3.5 px-4 text-right"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div
-                      className={`relative inline-flex items-center justify-end ${openMenuId === m.id ? 'z-30' : ''}`}
-                      ref={openMenuId === m.id ? menuRef : undefined}
-                    >
-                      <Button
-                        variant="custom"
-                        type="button"
-                        onClick={() =>
-                          setOpenMenuId(openMenuId === m.id ? null : m.id)
-                        }
-                        className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
-                        title={t('common:actions')}
-                      >
-                        <DotsThreeVertical size={16} weight="bold" />
-                      </Button>
-
-                      {openMenuId === m.id && (
-                        <div
-                          className={`absolute right-0 ${
-                            openUpwards
-                              ? 'bottom-full mb-1.5 origin-bottom-right'
-                              : 'top-full mt-1 origin-top-right'
-                          } w-48 bg-white rounded-xl border border-surface-container-highest shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
-                        >
-                          {/* View Profile */}
-                          <Button
-                            variant="custom"
-                            type="button"
-                            onClick={() => {
-                              setOpenMenuId(null);
-                              onViewMember(m.id);
-                            }}
-                            className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                          >
-                            <Eye size={15} className="text-outline" />
-                            <span>{t('members:table.viewProfile')}</span>
-                          </Button>
-
-                          {permissions.canEdit && (
-                            <Button
-                              variant="custom"
-                              type="button"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                actions.edit(m);
-                              }}
-                              className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                            >
-                              <PencilSimple
-                                size={15}
-                                className="text-outline"
-                              />
-                              <span>{t('members:table.editRecord')}</span>
-                            </Button>
-                          )}
-                          {permissions.canManageAccess && (
-                            <Button
-                              variant="custom"
-                              type="button"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                actions.manageAccess(m);
-                              }}
-                              className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                            >
-                              <Key size={15} className="text-outline" />
-                              <span>{t('members:table.manageAccess')}</span>
-                            </Button>
-                          )}
-                          {permissions.canDelete && (
-                            <>
-                              <div className="my-1 border-t border-surface-container" />
-                              <Button
-                                variant="custom"
-                                type="button"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  actions.remove(m);
-                                }}
-                                className="w-full px-3 py-2 text-left text-xs text-error hover:bg-[#fff0ee] flex items-center gap-2 font-medium cursor-pointer"
-                              >
-                                <Trash size={15} className="text-error" />
-                                <span>
-                                  {t('members:table.deactivateMember')}
-                                </span>
-                              </Button>
-                            </>
-                          )}
-                        </div>
-                      )}
-                    </div>
+                  <td className="py-3.5 px-4 text-right">
+                    <MemberActionMenu
+                      member={m}
+                      actions={actions}
+                      onViewMember={onViewMember}
+                    />
                   </td>
                 </tr>
               );
