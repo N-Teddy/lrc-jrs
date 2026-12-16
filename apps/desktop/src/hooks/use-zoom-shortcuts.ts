@@ -1,20 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
+import { isTauri } from '../shared/tauri';
 
 export const ZOOM_STORAGE_KEY = 'jrs_desktop_zoom_level';
 export const MIN_ZOOM = 0.5; // 50%
 export const MAX_ZOOM = 1.5; // 150%
 export const DEFAULT_ZOOM = 1.0; // 100%
 export const ZOOM_STEP = 0.1; // 10% per step
-
-/**
- * Checks whether the application is running inside a Tauri desktop webview.
- */
-export function isTauri(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    ('__TAURI_INTERNALS__' in window || '__TAURI__' in window)
-  );
-}
 
 /**
  * Reads the initial zoom level from localStorage or falls back to default.

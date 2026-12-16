@@ -54,16 +54,15 @@ interface DashboardLayoutProps {
   user: IAuthUser;
   onSwitchRegion: () => void;
   hasMultiTownAccess: boolean;
-  hasUpdate?: boolean;
-  updateVersion?: string | null;
-  onOpenWhatsNew?: () => void;
+  /** Set when a newer version can be installed. */
+  updateVersion: string | undefined;
+  onOpenWhatsNew: () => void;
 }
 
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   user,
   onSwitchRegion,
   hasMultiTownAccess,
-  hasUpdate,
   updateVersion,
   onOpenWhatsNew,
 }) => {
@@ -130,7 +129,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             ? t('dashboard:overview')
             : t(`navigation:${place.tab}`)
         }
-        hasUpdate={hasUpdate}
+        hasUpdate={Boolean(updateVersion)}
         onOpenWhatsNew={onOpenWhatsNew}
       />
 
@@ -140,10 +139,12 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         }`}
       >
         <div className="max-w-[1536px] mx-auto w-full p-4 sm:p-6 lg:p-8">
-          <UpdateAvailableBanner
-            version={updateVersion ?? null}
-            onOpen={onOpenWhatsNew}
-          />
+          {updateVersion && (
+            <UpdateAvailableBanner
+              version={updateVersion}
+              onOpen={onOpenWhatsNew}
+            />
+          )}
           <ExternalTownNotice homeTownId={user.homeTownId} />
 
           <motion.div

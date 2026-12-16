@@ -4,8 +4,8 @@ import type React from 'react';
 import { Button } from '../../components/Button';
 
 interface UpdateAvailableBannerProps {
-  version: string | null;
-  onOpen?: () => void;
+  version: string;
+  onOpen: () => void;
 }
 
 export const UpdateAvailableBanner: React.FC<UpdateAvailableBannerProps> = ({
@@ -13,7 +13,6 @@ export const UpdateAvailableBanner: React.FC<UpdateAvailableBannerProps> = ({
   onOpen,
 }) => {
   const { t } = useTranslation();
-  if (!version) return null;
 
   return (
     <section
@@ -35,7 +34,7 @@ export const UpdateAvailableBanner: React.FC<UpdateAvailableBannerProps> = ({
           </p>
         </div>
       </div>
-      <Button size="sm" onClick={onOpen} disabled={!onOpen}>
+      <Button size="sm" onClick={onOpen}>
         {t('dashboard:viewUpdate')}
       </Button>
     </section>

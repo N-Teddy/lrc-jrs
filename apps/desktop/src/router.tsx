@@ -145,9 +145,8 @@ export function AppRouter() {
             user={flow.user}
             hasMultiTownAccess={flow.hasMultiTownAccess}
             onSwitchRegion={flow.handleSwitchRegion}
-            hasUpdate={updater.hasUpdate}
-            updateVersion={updater.availableUpdate?.version ?? null}
-            onOpenWhatsNew={updater.openWhatsNew}
+            updateVersion={updater.availableUpdate?.version}
+            onOpenWhatsNew={updater.open}
           />
         );
       case 'setup':
@@ -248,7 +247,7 @@ export function AppRouter() {
         </div>
       </AppModal>
 
-      <UpdateModal updater={updater} />
+      {updater.isOpen && <UpdateModal updater={updater} />}
       <ToastContainer />
       <ZoomIndicator zoom={zoom} visible={showIndicator} />
     </>

@@ -396,6 +396,8 @@
       "installed": "Update installed! Please restart the portal to use the new version.",
       "versions": "Releases",
       "current": "Current",
+      "notesAfterInstall": "What is new in this version will be shown here once the update is installed.",
+      "installFailed": "The update could not be installed. Check your connection and try again.",
       "noNewTools": "No new tools introduced in this release.",
       "noFixes": "No specific fixes recorded for this release.",
       "restartLinux": "Please close the application and start it again from your menu.",

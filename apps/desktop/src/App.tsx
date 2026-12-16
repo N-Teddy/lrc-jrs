@@ -11,7 +11,6 @@ export default function App() {
     <CoreProviders
       storageAdapter={tauriStoreAdapter}
       baseUrl={desktopConfig.apiUrl}
-      isDev={desktopConfig.isDev}
     >
       <AppRouter />
     </CoreProviders>

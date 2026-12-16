@@ -8,7 +8,7 @@ export function SettingsModal({
 }: {
   onClose: () => void;
   onChangePassword: () => void;
-  onOpenUpdates?: () => void;
+  onOpenUpdates: () => void;
 }) {
   return (
     <AppModal
@@ -24,13 +24,10 @@ export function SettingsModal({
           onClose();
           onChangePassword();
         }}
-        onOpenUpdates={
-          onOpenUpdates &&
-          (() => {
-            onClose();
-            onOpenUpdates();
-          })
-        }
+        onOpenUpdates={() => {
+          onClose();
+          onOpenUpdates();
+        }}
       />
     </AppModal>
   );

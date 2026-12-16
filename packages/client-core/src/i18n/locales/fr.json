@@ -396,6 +396,8 @@
       "installed": "Mise à jour installée ! Veuillez redémarrer le portail pour appliquer les changements.",
       "versions": "Versions",
       "current": "Actuelle",
+      "notesAfterInstall": "Les nouveautés de cette version seront affichées ici une fois la mise à jour installée.",
+      "installFailed": "La mise à jour n'a pas pu être installée. Vérifiez votre connexion et réessayez.",
       "noNewTools": "Aucun nouvel outil introduit dans cette version.",
       "noFixes": "Aucun correctif spécifique enregistré pour cette version.",
       "restartLinux": "Fermez puis relancez l'application depuis votre menu.",

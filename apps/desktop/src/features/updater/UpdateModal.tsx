@@ -5,259 +5,210 @@ import {
   Check,
   CheckCircle,
   DownloadSimple,
+  type Icon,
   Sparkle,
   Wrench,
-  X,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AppModal } from '../../components/AppModal';
 import { Button } from '../../components/Button';
+import { ModalHeader } from '../../components/ModalHeader';
+import { APP_VERSION } from '../../constants/version';
 import { formatLongDate } from '../../shared/dates';
-import type { useAppUpdater } from './use-app-updater';
-import {
-  getLocalChangelog,
-  getReleaseNotes,
-} from './utils/release-notes-parser';
+import { getReleaseNotes, releaseVersions } from './release-notes';
+import type { AppUpdater } from './use-app-updater';
 
-type AppUpdaterHook = ReturnType<typeof useAppUpdater>;
+const NOTE_TONES = {
+  primary: {
+    icon: 'bg-peach-container text-on-peach-container',
+    count:
+      'bg-surface-container-low text-primary-container border-surface-container-highest',
+    item: 'bg-surface-container-low/70 border-surface-container-highest text-on-surface-variant',
+    dot: 'bg-primary-container',
+  },
+  success: {
+    icon: 'bg-brand-secondary-subtle text-success-text',
+    count:
+      'bg-brand-secondary-subtle text-brand-secondary border-brand-secondary/20',
+    item: 'bg-brand-secondary-subtle/60 border-brand-secondary/20 text-success-text',
+    dot: 'bg-brand-secondary',
+  },
+};
+
+function ReleaseNoteList({
+  icon: ListIcon,
+  title,
+  notes,
+  emptyText,
+  tone,
+}: {
+  icon: Icon;
+  title: string;
+  notes: string[];
+  emptyText: string;
+  tone: keyof typeof NOTE_TONES;
+}): React.ReactElement {
+  const styles = NOTE_TONES[tone];
+  return (
+    <section className="space-y-3">
+      <h3 className="flex items-center gap-2 border-b border-surface-container pb-1.5 text-xs font-bold uppercase tracking-wider text-on-surface">
+        <span
+          className={`flex h-5 w-5 items-center justify-center rounded-md ${styles.icon}`}
+        >
+          <ListIcon size={12} weight="fill" />
+        </span>
+        <span className="flex-1">{title}</span>
+        {notes.length > 0 && (
+          <span
+            className={`rounded-md border px-1.5 text-[11px] ${styles.count}`}
+          >
+            {notes.length}
+          </span>
+        )}
+      </h3>
+
+      {notes.length > 0 ? (
+        <ul className="space-y-2">
+          {notes.map((note) => (
+            <li
+              key={note}
+              className={`flex items-start gap-2.5 rounded-lg border p-2.5 text-xs font-medium leading-relaxed ${styles.item}`}
+            >
+              <span
+                className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${styles.dot}`}
+              />
+              <span>{note}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="rounded-lg border border-dashed border-surface-container-highest p-4 text-center text-xs text-outline">
+          {emptyText}
+        </p>
+      )}
+    </section>
+  );
+}
 
 interface UpdateModalProps {
-  updater: AppUpdaterHook;
+  updater: AppUpdater;
 }
 
 export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
   const { t, i18n } = useTranslation();
   const {
-    isOpen,
-    isChecking,
-    error,
-    isDownloading,
-    isInstalled,
-    downloadProgress,
+    phase,
     availableUpdate,
-    currentVersion,
-    hasUpdate,
-    dismiss,
-    startUpdate,
+    downloadProgress,
+    error,
     checkForUpdates,
+    startUpdate,
+    close,
   } = updater;
+  const newVersion = availableUpdate?.version;
 
-  const changelogEntries = getLocalChangelog();
-  const [selectedVersion, setSelectedVersion] = useState<string | null>(null);
+  const [version, setVersion] = useState(newVersion ?? APP_VERSION);
+  const notes = getReleaseNotes(version, i18n.language === 'en' ? 'en' : 'fr');
+  const versions =
+    newVersion && !releaseVersions.includes(newVersion)
+      ? [newVersion, ...releaseVersions]
+      : releaseVersions;
 
-  useEffect(() => {
-    if (isOpen) setSelectedVersion(null);
-  }, [isOpen]);
-
-  if (!isOpen) {
-    return null;
-  }
-
-  // Active version being viewed
-  const defaultVersion = availableUpdate
-    ? availableUpdate.version
-    : currentVersion;
-  const activeVersion = selectedVersion || defaultVersion;
-  const releaseNotes = getReleaseNotes(
-    activeVersion,
-    activeVersion === availableUpdate?.version ? availableUpdate?.body : null,
-    i18n.language,
-  );
-
-  const isLinux =
-    typeof navigator !== 'undefined' &&
-    navigator.userAgent.toLowerCase().includes('linux');
-
-  // Format date if present
-  const formattedDate = releaseNotes.date
-    ? formatLongDate(releaseNotes.date, { fallback: releaseNotes.date })
-    : '';
+  const isChecking = phase === 'checking';
+  const isDownloading = phase === 'downloading';
+  const isInstalled = phase === 'installed';
 
   return (
     <AppModal
-      isOpen={isOpen}
-      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/40 backdrop-blur-xs p-4 sm:p-6 animate-in fade-in duration-200"
-      panelClassName="relative w-full max-w-3xl overflow-hidden rounded-md bg-white shadow-2xl border border-surface-container-highest flex flex-col max-h-[88vh]"
+      isOpen
+      aria-labelledby="update-modal-title"
+      panelClassName="relative w-full max-w-3xl my-auto bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden max-h-[88vh]"
     >
-      {/* Welcoming Warm Light Header (No Dark Colors) */}
-      <div className="bg-gradient-to-r from-surface via-surface-container-low to-surface p-5 sm:p-6 border-b border-surface-container-highest shrink-0">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-peach-container text-on-peach-container border border-peach-border-strong shadow-xs shrink-0">
-              <Sparkle size={24} weight="fill" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-lg font-bold text-on-surface tracking-tight">
-                  {releaseNotes.title || t('dashboard:whatsNewModal.title')}
-                </h3>
-                <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-white border border-surface-container-highest text-primary-container shadow-2xs">
-                  v{activeVersion}
-                </span>
-              </div>
-              <p className="text-xs text-on-surface-variant mt-0.5">
-                {t('dashboard:whatsNewModal.subtitle')}
-              </p>
-            </div>
-          </div>
+      <ModalHeader
+        icon={Sparkle}
+        titleId="update-modal-title"
+        title={notes?.title ?? t('dashboard:whatsNewModal.title')}
+        subtitle={t('dashboard:whatsNewModal.subtitle')}
+        onClose={isDownloading ? undefined : close}
+      />
 
-          {!isDownloading && !isInstalled && (
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-surface-container bg-surface px-6 py-3 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="px-1.5 text-[11px] font-bold uppercase tracking-wider text-outline">
+            {t('dashboard:whatsNewModal.versions')}
+          </span>
+          {versions.map((entry) => (
             <Button
               variant="custom"
-              onClick={dismiss}
-              className="rounded-md p-1.5 text-outline hover:bg-[#ebdcd5] hover:text-on-surface transition-colors cursor-pointer shrink-0"
-              aria-label={t('common:close')}
+              key={entry}
+              aria-pressed={entry === version}
+              onClick={() => setVersion(entry)}
+              className={`flex cursor-pointer items-center gap-1.5 rounded border px-2.5 py-1 font-semibold transition-colors ${
+                entry === version
+                  ? 'border-surface-container-highest bg-white text-primary-container shadow-2xs'
+                  : 'border-transparent text-on-surface-variant hover:bg-white hover:text-on-surface'
+              }`}
             >
-              <X size={18} weight="bold" />
+              v{entry}
+              {entry === APP_VERSION && (
+                <span className="rounded bg-brand-secondary-subtle px-1 text-[9px] font-bold text-brand-secondary">
+                  {t('dashboard:whatsNewModal.current')}
+                </span>
+              )}
             </Button>
-          )}
+          ))}
         </div>
 
-        {/* Version Switcher Bar & Status Badge */}
-        <div className="mt-4 pt-3 border-t border-[#ebdcd5]/70 flex flex-wrap items-center justify-between gap-3 text-xs">
-          {/* Version Switcher Pills */}
-          <div className="flex items-center gap-1.5 p-1 bg-surface-container-low rounded-md border border-surface-container-highest">
-            <span className="text-[11px] font-bold text-outline px-1.5 uppercase tracking-wider">
-              {t('dashboard:whatsNewModal.versions')}:
+        <div className="flex items-center gap-3">
+          {notes && (
+            <span className="flex items-center gap-1.5 text-outline">
+              <CalendarBlank size={14} weight="bold" />
+              {formatLongDate(notes.date)}
             </span>
-            {changelogEntries.map((entry) => {
-              const cleanEntry = entry.version.replace(/^v/, '');
-              const cleanActive = activeVersion.replace(/^v/, '');
-              const cleanCurrent = currentVersion.replace(/^v/, '');
-              const isSelected = cleanActive === cleanEntry;
-              const isCurrent = cleanCurrent === cleanEntry;
-
-              return (
-                <Button
-                  variant="custom"
-                  key={entry.version}
-                  onClick={() => setSelectedVersion(entry.version)}
-                  className={`px-2.5 py-1 rounded text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    isSelected
-                      ? 'bg-white text-primary-container shadow-2xs border border-surface-container-highest'
-                      : 'text-on-surface-variant hover:text-on-surface hover:bg-white/60'
-                  }`}
-                >
-                  <span>v{entry.version}</span>
-                  {isCurrent && (
-                    <span className="text-[9px] px-1 py-0.2 rounded bg-brand-secondary-subtle text-brand-secondary font-bold">
-                      {t('dashboard:whatsNewModal.current')}
-                    </span>
-                  )}
-                </Button>
-              );
-            })}
-          </div>
-
-          {/* Date / Status Tag */}
-          <div className="flex items-center gap-2">
-            {formattedDate && (
-              <div className="flex items-center gap-1.5 text-outline text-xs">
-                <CalendarBlank size={14} weight="bold" />
-                <span>{formattedDate}</span>
-              </div>
-            )}
-
-            {hasUpdate ? (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#fff3e0] border border-[#ffe0b2] text-[#b76e00] font-semibold text-xs">
-                <span className="font-bold text-primary-container">
-                  {t('dashboard:whatsNewModal.updateAvailableVersion', {
-                    version: availableUpdate?.version,
-                  })}
-                </span>
-              </div>
-            ) : !error && !isChecking && updater.lastCheckedAt ? (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-secondary-subtle border border-[#d2e0d5] text-success-text font-semibold text-xs">
-                <Check
-                  size={14}
-                  weight="bold"
-                  className="text-brand-secondary"
-                />
-                <span>{t('dashboard:whatsNewModal.upToDate')}</span>
-              </div>
-            ) : null}
-          </div>
+          )}
+          {newVersion && !isInstalled && (
+            <span className="rounded-md border border-peach-border bg-on-primary-container px-2.5 py-1 font-bold text-primary-container">
+              {t('dashboard:whatsNewModal.updateAvailableVersion', {
+                version: newVersion,
+              })}
+            </span>
+          )}
+          {phase === 'upToDate' && (
+            <span className="flex items-center gap-1.5 rounded-md border border-brand-secondary/20 bg-brand-secondary-subtle px-2.5 py-1 font-semibold text-success-text">
+              <Check size={14} weight="bold" className="text-brand-secondary" />
+              {t('dashboard:whatsNewModal.upToDate')}
+            </span>
+          )}
         </div>
       </div>
 
-      {/* Scrollable Content Body with 2-Column Responsive Layout */}
-      <div className="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1 bg-white">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {/* Column 1: New Features */}
-          <div className="space-y-3 flex flex-col">
-            <div className="flex items-center justify-between pb-1.5 border-b border-[#f0e6e1]">
-              <div className="flex items-center gap-2 text-xs font-bold text-on-surface uppercase tracking-wider">
-                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-peach-container text-on-peach-container">
-                  <Sparkle size={12} weight="fill" />
-                </span>
-                <span>{t('dashboard:whatsNewModal.featuresTitle')}</span>
-              </div>
-              {releaseNotes.features.length > 0 && (
-                <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-md bg-surface-container-low text-primary-container border border-surface-container-highest">
-                  {releaseNotes.features.length}
-                </span>
-              )}
-            </div>
-
-            {releaseNotes.features.length > 0 ? (
-              <div className="space-y-2 flex-1">
-                {releaseNotes.features.map((feature, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-lg bg-surface-container-low/70 border border-surface-container-highest p-2.5 text-xs text-on-surface-variant leading-relaxed flex items-start gap-2.5 shadow-2xs hover:bg-surface-container-low transition-colors"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-primary-container mt-1.5 shrink-0" />
-                    <span className="flex-1 font-medium">{feature}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="rounded-lg bg-surface-container-low/40 border border-dashed border-surface-container-highest p-4 text-center text-xs text-outline">
-                {t('dashboard:whatsNewModal.noNewTools')}
-              </div>
-            )}
+      <div className="flex-1 space-y-5 overflow-y-auto p-6">
+        {notes ? (
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <ReleaseNoteList
+              icon={Sparkle}
+              title={t('dashboard:whatsNewModal.featuresTitle')}
+              notes={notes.features}
+              emptyText={t('dashboard:whatsNewModal.noNewTools')}
+              tone="primary"
+            />
+            <ReleaseNoteList
+              icon={Wrench}
+              title={t('dashboard:whatsNewModal.fixesTitle')}
+              notes={notes.fixes}
+              emptyText={t('dashboard:whatsNewModal.noFixes')}
+              tone="success"
+            />
           </div>
+        ) : (
+          <p className="rounded-lg border border-dashed border-surface-container-highest p-6 text-center text-sm text-on-surface-variant">
+            {t('dashboard:whatsNewModal.notesAfterInstall')}
+          </p>
+        )}
 
-          {/* Column 2: Improvements & Fixes */}
-          <div className="space-y-3 flex flex-col">
-            <div className="flex items-center justify-between pb-1.5 border-b border-[#e2ece4]">
-              <div className="flex items-center gap-2 text-xs font-bold text-on-surface uppercase tracking-wider">
-                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#d8ebd9] text-success-text">
-                  <Wrench size={12} weight="fill" />
-                </span>
-                <span>{t('dashboard:whatsNewModal.fixesTitle')}</span>
-              </div>
-              {releaseNotes.fixes.length > 0 && (
-                <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-md bg-brand-secondary-subtle text-brand-secondary border border-[#d2e0d5]">
-                  {releaseNotes.fixes.length}
-                </span>
-              )}
-            </div>
-
-            {releaseNotes.fixes.length > 0 ? (
-              <div className="space-y-2 flex-1">
-                {releaseNotes.fixes.map((fix, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-lg bg-brand-secondary-subtle/60 border border-[#d2e0d5] p-2.5 text-xs text-success-text leading-relaxed flex items-start gap-2.5 shadow-2xs hover:bg-brand-secondary-subtle transition-colors"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-brand-secondary mt-1.5 shrink-0" />
-                    <span className="flex-1 font-medium">{fix}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="rounded-lg bg-brand-secondary-subtle/30 border border-dashed border-[#d2e0d5] p-4 text-center text-xs text-outline">
-                {t('dashboard:whatsNewModal.noFixes')}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Download Progress Display */}
         {isDownloading && (
-          <div className="space-y-2.5 pt-2 rounded-lg bg-surface border border-peach-container p-4">
+          <div className="space-y-2.5 rounded-lg border border-peach-container bg-surface p-4">
             <div className="flex items-center justify-between text-xs font-medium text-on-surface">
               <span className="flex items-center gap-2">
                 <ArrowClockwise
@@ -272,111 +223,77 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
             </div>
             <div className="h-2 w-full overflow-hidden rounded-md bg-surface-container-highest">
               <div
-                className="h-full bg-gradient-to-r from-primary-container to-[#d46a3d] transition-all duration-300 ease-out"
+                className="h-full bg-primary-container transition-all duration-300 ease-out"
                 style={{ width: `${downloadProgress}%` }}
               />
             </div>
           </div>
         )}
 
-        {/* Installation Success */}
         {isInstalled && (
-          <div className="rounded-lg bg-brand-secondary-subtle border border-[#d2e0d5] p-4 flex items-start gap-3">
+          <div className="flex items-start gap-3 rounded-lg border border-brand-secondary/20 bg-brand-secondary-subtle p-4">
             <CheckCircle
               size={22}
               weight="fill"
-              className="text-brand-secondary shrink-0 mt-0.5"
+              className="mt-0.5 shrink-0 text-brand-secondary"
             />
-            <div className="text-xs text-success-text leading-relaxed">
-              <strong className="font-bold block mb-0.5">
+            <div className="text-xs leading-relaxed text-success-text">
+              <strong className="mb-0.5 block font-bold">
                 {t('dashboard:whatsNewModal.installed')}
               </strong>
-              {isLinux
+              {navigator.userAgent.includes('Linux')
                 ? t('dashboard:whatsNewModal.restartLinux')
                 : t('dashboard:whatsNewModal.restarting')}
             </div>
           </div>
         )}
+
+        {error && (
+          <p
+            role="alert"
+            className="rounded-md border border-error bg-error-container p-3 text-sm text-on-error-container"
+          >
+            {error}
+          </p>
+        )}
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="mx-6 mb-4 rounded-md border border-error bg-error-container p-3 text-sm text-on-error-container"
-        >
-          {error}
-        </div>
-      )}
-      {/* Footer Actions (Light & Clean) */}
-      <div className="flex items-center justify-between border-t border-surface-container-highest bg-[#faf8f6] px-5 sm:px-6 py-4 shrink-0">
-        <div>
-          {!hasUpdate && !isDownloading && !isInstalled && (
-            <Button
-              variant="custom"
-              onClick={() => checkForUpdates(true)}
-              disabled={isChecking}
-              className="flex items-center gap-2 h-10 text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-50 cursor-pointer px-3 rounded-sm hover:bg-[#ebdcd5]"
-            >
-              <ArrowClockwise
-                size={15}
-                className={
-                  isChecking ? 'animate-spin text-primary-container' : ''
-                }
-              />
-              <span>
+      {!isDownloading && (
+        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-surface-container bg-surface px-6 py-4">
+          {isInstalled ? (
+            <Button onClick={close}>
+              {t('dashboard:whatsNewModal.close')}
+            </Button>
+          ) : newVersion ? (
+            <>
+              <Button variant="outline" onClick={close}>
+                {t('dashboard:whatsNewModal.remindLater')}
+              </Button>
+              <Button onClick={startUpdate} disabled={isChecking}>
+                <DownloadSimple size={16} weight="bold" />
+                {t('dashboard:whatsNewModal.updateNow')}
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="ghost"
+                className="mr-auto"
+                onClick={() => checkForUpdates(true)}
+                loading={isChecking}
+              >
+                {!isChecking && <ArrowClockwise size={15} />}
                 {isChecking
                   ? t('dashboard:whatsNewModal.checking')
                   : t('dashboard:whatsNewModal.checkForUpdates')}
-              </span>
-            </Button>
-          )}
-        </div>
-
-        <div className="flex items-center gap-3">
-          {hasUpdate && !isDownloading && !isInstalled && (
-            <>
-              <Button
-                variant="custom"
-                onClick={dismiss}
-                className="h-10 px-4 text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-[#ebdcd5] rounded-sm transition-colors cursor-pointer"
-              >
-                {t('dashboard:whatsNewModal.remindLater')}
               </Button>
-              <Button
-                variant="primary"
-                size="md"
-                onClick={startUpdate}
-                className="shadow-primary-container/30"
-              >
-                <DownloadSimple size={16} weight="bold" />
-                <span>{t('dashboard:whatsNewModal.updateNow')}</span>
+              <Button variant="outline" onClick={close}>
+                {t('dashboard:whatsNewModal.close')}
               </Button>
             </>
           )}
-
-          {!hasUpdate && !isDownloading && !isInstalled && (
-            <Button variant="outline" size="md" onClick={dismiss}>
-              {t('dashboard:whatsNewModal.close')}
-            </Button>
-          )}
-
-          {isDownloading && (
-            <span className="text-xs text-outline italic">
-              {t('dashboard:whatsNewModal.downloading')}
-            </span>
-          )}
-
-          {isInstalled && (
-            <Button
-              variant="custom"
-              onClick={dismiss}
-              className="h-10 px-5 text-xs font-bold text-white bg-brand-secondary hover:bg-[#3d5a45] rounded-sm shadow-xs transition-all cursor-pointer"
-            >
-              {t('dashboard:whatsNewModal.close')}
-            </Button>
-          )}
         </div>
-      </div>
+      )}
     </AppModal>
   );
 };

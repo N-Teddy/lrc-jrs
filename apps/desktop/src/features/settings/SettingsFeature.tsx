@@ -77,7 +77,7 @@ export function SettingsFeature({
   onClose,
 }: {
   onChangePassword: () => void;
-  onOpenUpdates?: () => void;
+  onOpenUpdates: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();

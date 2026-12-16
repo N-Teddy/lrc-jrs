@@ -29,8 +29,8 @@ interface HeaderProps {
   onOpenSettings: () => void;
   onNavigateToResource: (resource: NotificationResource) => void;
   title: string;
-  hasUpdate?: boolean;
-  onOpenWhatsNew?: () => void;
+  hasUpdate: boolean;
+  onOpenWhatsNew: () => void;
   onNavigateToSection: (tab: DashboardTabId) => void;
 }
 
@@ -41,7 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenSettings,
   onNavigateToResource,
   title,
-  hasUpdate = false,
+  hasUpdate,
   onOpenWhatsNew,
   onNavigateToSection,
 }) => {
@@ -211,7 +211,7 @@ export const Header: React.FC<HeaderProps> = ({
                 variant="custom"
                 onClick={() => {
                   setIsProfileMenuOpen(false);
-                  onOpenWhatsNew?.();
+                  onOpenWhatsNew();
                 }}
                 className="w-full flex items-center justify-between px-3 py-2 rounded-sm text-xs font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition cursor-pointer"
               >

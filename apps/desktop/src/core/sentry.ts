@@ -1,7 +1,6 @@
 import { type ErrorReportContext, ErrorService } from '@jrs/client-core';
 import * as Sentry from '@sentry/react';
 import { desktopConfig } from '../config';
-import { colors } from '../constants/colors';
 import { APP_VERSION } from '../constants/version';
 
 let isInitialized = false;
@@ -52,7 +51,6 @@ export function initSentry(): void {
     // Register Sentry as a telemetry reporter in ErrorService
     ErrorService.registerReporter(
       (error: unknown, context?: ErrorReportContext) => {
-        if (!isInitialized) return;
         if ([400, 401, 403, 404, 409].includes(context?.statusCode ?? -1)) {
           return;
         }
@@ -74,34 +72,6 @@ export function initSentry(): void {
         });
       },
     );
-
-    // Capture unhandled global window errors
-    window.addEventListener('error', (event) => {
-      if (event.error) {
-        Sentry.captureException(event.error);
-      }
-    });
-
-    // Capture unhandled promise rejections
-    window.addEventListener('unhandledrejection', (event) => {
-      if (event.reason) {
-        Sentry.captureException(event.reason);
-      }
-    });
-
-    // Expose convenient test helper in dev mode
-    const win = window as unknown as { testSentry?: () => string | undefined };
-    win.testSentry = () => {
-      const eventId = Sentry.captureException(
-        new Error('LRC JRS Desktop Alert Verification Test'),
-      );
-      console.log(
-        `%c[Sentry Desktop]%c Dispatched test alert to Sentry! Event ID: ${eventId}`,
-        `background: ${colors.primary}; color: white; padding: 2px 4px; border-radius: 4px; font-weight: bold;`,
-        'color: inherit; font-weight: bold;',
-      );
-      return eventId;
-    };
   } catch (err) {
     console.warn('[Sentry Desktop] Initialization error:', err);
   }

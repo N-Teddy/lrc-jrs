@@ -1,238 +1,133 @@
 import { ErrorService, i18n, toast } from '@jrs/client-core';
 import type { Update } from '@tauri-apps/plugin-updater';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import pkg from '../../../package.json';
+import { isTauri } from '../../shared/tauri';
 import { useDesktopPreferences } from '../settings/preferences';
 
-export const CURRENT_APP_VERSION = pkg.version;
-const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
+const FIRST_CHECK_DELAY_MS = 3000;
+const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
-export interface UpdaterStatus {
-  isChecking: boolean;
-  isDownloading: boolean;
-  isInstalled: boolean;
-  downloadProgress: number; // 0 - 100
-  contentLength: number;
-  downloadedBytes: number;
-  availableUpdate: Update | null;
-  error: string | null;
-  lastCheckedAt: Date | null;
-}
+type UpdaterPhase =
+  | 'idle'
+  | 'checking'
+  | 'upToDate'
+  | 'downloading'
+  | 'installed';
+
+export type AppUpdater = ReturnType<typeof useAppUpdater>;
 
 export function useAppUpdater() {
   const { automaticUpdates } = useDesktopPreferences();
-  const checking = useRef(false);
-  const lastCheckedAtRef = useRef<Date | null>(null);
-  const [realVersion, setRealVersion] = useState<string>(CURRENT_APP_VERSION);
-  const [status, setStatus] = useState<UpdaterStatus>({
-    isChecking: false,
-    isDownloading: false,
-    isInstalled: false,
-    downloadProgress: 0,
-    contentLength: 0,
-    downloadedBytes: 0,
-    availableUpdate: null,
-    error: null,
-    lastCheckedAt: null,
-  });
-
+  const [phase, setPhase] = useState<UpdaterPhase>('idle');
+  const [availableUpdate, setAvailableUpdate] = useState<Update | null>(null);
+  const [downloadProgress, setDownloadProgress] = useState(0);
+  const [error, setError] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
-
-  // Dynamically resolve real app version from Tauri runtime
-  useEffect(() => {
-    async function resolveRealVersion() {
-      try {
-        const isTauriEnv =
-          typeof window !== 'undefined' &&
-          ('__TAURI_INTERNALS__' in window || '__TAURI__' in window);
-        if (isTauriEnv) {
-          const { getVersion } = await import('@tauri-apps/api/app');
-          const v = await getVersion();
-          if (v) {
-            setRealVersion(v);
-          }
-        }
-      } catch (err) {
-        console.warn('[Updater] Could not resolve runtime version:', err);
-      }
-    }
-    resolveRealVersion();
-  }, []);
+  /** A check, a download or a finished installation rules out another check. */
+  const isBusy = useRef(false);
+  const lastCheckedAt = useRef(0);
 
   const checkForUpdates = useCallback(async (manual = false) => {
-    // Only check if running inside Tauri environment
-    const isTauriEnv =
-      typeof window !== 'undefined' &&
-      ('__TAURI_INTERNALS__' in window || '__TAURI__' in window);
-
-    if (!isTauriEnv) {
-      const lastCheckedAt = new Date();
-      lastCheckedAtRef.current = lastCheckedAt;
-      if (manual) {
-        setStatus((s) => ({
-          ...s,
-          isChecking: false,
-          lastCheckedAt,
-          error: i18n.t('common:settings.updateUnavailable'),
-        }));
-      }
+    if (isBusy.current) return;
+    if (!isTauri()) {
+      if (manual) setError(i18n.t('common:settings.updateUnavailable'));
       return;
     }
 
-    if (checking.current) return;
-    checking.current = true;
+    isBusy.current = true;
+    setPhase('checking');
+    setError(null);
     try {
-      setStatus((s) => ({ ...s, isChecking: true, error: null }));
       const { check } = await import('@tauri-apps/plugin-updater');
       const update = await check({ timeout: 15000 });
-      const lastCheckedAt = new Date();
-      lastCheckedAtRef.current = lastCheckedAt;
-
-      if (update) {
-        setStatus((s) => ({
-          ...s,
-          isChecking: false,
-          availableUpdate: update,
-          lastCheckedAt,
-          error: null,
-        }));
-        // If manually checked or found update, show modal
-        if (manual) {
-          setIsOpen(true);
-        }
-      } else {
-        setStatus((s) => ({
-          ...s,
-          isChecking: false,
-          availableUpdate: null,
-          lastCheckedAt,
-          error: null,
-        }));
-        if (manual) {
-          toast.info(i18n.t('dashboard:whatsNewModal.upToDate'));
-        }
+      setAvailableUpdate(update);
+      setPhase(update ? 'idle' : 'upToDate');
+      if (manual && !update) {
+        toast.info(i18n.t('dashboard:whatsNewModal.upToDate'));
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn('[Updater] Check failed:', msg);
-      const missing = /404|Could not fetch a valid release JSON/i.test(msg);
-      const lastCheckedAt = new Date();
-      lastCheckedAtRef.current = lastCheckedAt;
-      setStatus((s) => ({
-        ...s,
-        isChecking: false,
-        lastCheckedAt,
-        error: i18n.t(
-          missing
+      const message = err instanceof Error ? err.message : String(err);
+      console.warn('[Updater] Check failed:', message);
+      const isManifestMissing =
+        /404|Could not fetch a valid release JSON/i.test(message);
+      setPhase('idle');
+      setError(
+        i18n.t(
+          isManifestMissing
             ? 'common:settings.updateMissing'
             : 'common:settings.updateFailed',
         ),
-      }));
+      );
     } finally {
-      checking.current = false;
+      lastCheckedAt.current = Date.now();
+      isBusy.current = false;
     }
   }, []);
 
-  const startUpdate = useCallback(async () => {
-    if (!status.availableUpdate) return;
+  const startUpdate = async () => {
+    if (!availableUpdate || isBusy.current) return;
 
+    isBusy.current = true;
+    setPhase('downloading');
+    setDownloadProgress(0);
+    setError(null);
     try {
-      setStatus((s) => ({
-        ...s,
-        isDownloading: true,
-        downloadProgress: 0,
-        downloadedBytes: 0,
-        contentLength: 0,
-        error: null,
-      }));
-
-      let totalSize = 0;
+      let total = 0;
       let downloaded = 0;
-
-      await status.availableUpdate.downloadAndInstall((event) => {
+      await availableUpdate.downloadAndInstall((event) => {
         if (event.event === 'Started') {
-          totalSize = event.data.contentLength ?? 0;
-          setStatus((s) => ({
-            ...s,
-            contentLength: totalSize,
-          }));
+          total = event.data.contentLength ?? 0;
         } else if (event.event === 'Progress') {
           downloaded += event.data.chunkLength;
-          const percent =
-            totalSize > 0 ? Math.round((downloaded / totalSize) * 100) : 0;
-          setStatus((s) => ({
-            ...s,
-            downloadedBytes: downloaded,
-            downloadProgress: percent,
-          }));
-        } else if (event.event === 'Finished') {
-          setStatus((s) => ({
-            ...s,
-            downloadProgress: 100,
-          }));
+          if (total > 0) {
+            setDownloadProgress(Math.round((downloaded / total) * 100));
+          }
+        } else {
+          setDownloadProgress(100);
         }
       });
-
-      setStatus((s) => ({
-        ...s,
-        isDownloading: false,
-        isInstalled: true,
-      }));
+      setPhase('installed');
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.error('[Updater] Download & install failed:', msg);
-      setStatus((s) => ({
-        ...s,
-        isDownloading: false,
-        error: msg,
-      }));
-      ErrorService.handle(err);
+      isBusy.current = false;
+      setPhase('idle');
+      setError(
+        ErrorService.handle(err, {
+          silent: true,
+          customMessage: i18n.t('dashboard:whatsNewModal.installFailed'),
+        }),
+      );
     }
-  }, [status.availableUpdate]);
+  };
 
-  const dismiss = useCallback(() => {
-    setIsOpen(false);
-  }, []);
-
-  const openWhatsNew = useCallback(() => {
-    setIsOpen(true);
-  }, []);
-
-  // Check on launch and occasionally while the app remains open.
+  // Check shortly after launch, then now and then while the app stays open.
   useEffect(() => {
     if (!automaticUpdates) return;
-    const timer = setTimeout(() => {
-      checkForUpdates(false);
-    }, 3000);
 
     const checkIfDue = () => {
-      const lastCheckedAt = lastCheckedAtRef.current;
-      if (
-        lastCheckedAt &&
-        Date.now() - lastCheckedAt.getTime() < UPDATE_CHECK_INTERVAL_MS
-      ) {
-        return;
+      if (Date.now() - lastCheckedAt.current >= CHECK_INTERVAL_MS) {
+        void checkForUpdates();
       }
-      void checkForUpdates(false);
     };
 
-    const interval = window.setInterval(checkIfDue, UPDATE_CHECK_INTERVAL_MS);
+    const firstCheck = setTimeout(checkIfDue, FIRST_CHECK_DELAY_MS);
+    const interval = setInterval(checkIfDue, CHECK_INTERVAL_MS);
     window.addEventListener('focus', checkIfDue);
     return () => {
-      clearTimeout(timer);
-      window.clearInterval(interval);
+      clearTimeout(firstCheck);
+      clearInterval(interval);
       window.removeEventListener('focus', checkIfDue);
     };
   }, [checkForUpdates, automaticUpdates]);
 
   return {
-    ...status,
-    currentVersion: realVersion,
-    hasUpdate: Boolean(status.availableUpdate),
+    phase,
+    availableUpdate,
+    downloadProgress,
+    error,
     isOpen,
     checkForUpdates,
     startUpdate,
-    dismiss,
-    openWhatsNew,
+    open: () => setIsOpen(true),
+    close: () => setIsOpen(false),
   };
 }
