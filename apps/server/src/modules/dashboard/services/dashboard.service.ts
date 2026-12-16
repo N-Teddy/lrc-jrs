@@ -1,16 +1,7 @@
 import {
   ActivityStatus,
-  ActivityType,
-  calculateAge,
   DateUtil,
-  type IActivityTypeDistribution,
-  type IAttendanceTrendPoint,
-  type IDashboardKpis,
   type IDashboardOverviewDto,
-  type IDemographicsStats,
-  type IOperationalAlerts,
-  type IRecentActivitySummary,
-  type IUpcomingActivitySpotlight,
   UserRole,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
@@ -18,7 +9,6 @@ import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import { scopeTownIds } from '../../../core/access/town-access.policy';
-import { toTownSummary } from '../../../core/utils/town-summary.util';
 import {
   Activity,
   type ActivityDocument,
@@ -30,15 +20,23 @@ import {
 } from '../../../database/schemas';
 import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
 import { APPROVED_MEMBER_FILTER } from '../../../shared/approved-member-filter';
-import { activityStatus } from '../../activities/helpers/activity-status.util';
+import {
+  activityStatus,
+  activityStatusFilter,
+} from '../../activities/helpers/activity-status.util';
 import { activityTownFilter } from '../../activities/helpers/activity-town.util';
-import { emptyActivityTypeCounts } from '../../activities/helpers/activity-type.util';
 import { countPresentByType } from '../../activities/helpers/attendance-count.util';
 import { BirthdayReminderService } from '../../users/services/birthday-reminder.service';
 import { TransferLedgerService } from '../../users/services/transfer-ledger.service';
+import {
+  activityTypeDistribution,
+  demographics,
+  spotlight,
+  summarizeTurnouts,
+  type Turnout,
+} from '../dashboard-metrics.util';
 
-/** How many recent activities the attendance trend shows. */
-const TREND_LENGTH = 5;
+const RECENT_TRANSFERS_LIMIT = 4;
 
 export interface DashboardQueryParams {
   period?: 'month' | 'quarter' | 'year';
@@ -46,7 +44,24 @@ export interface DashboardQueryParams {
   month?: number;
 }
 
-const RECENT_TRANSFERS_LIMIT = 4;
+/** The month, quarter or year to report on: the current one by default. */
+function periodRange(
+  { period = 'month', year, month }: DashboardQueryParams,
+  now: Date,
+): { start: Date; end: Date } {
+  const targetYear = year || now.getFullYear();
+  const targetMonth = month || now.getMonth() + 1;
+  if (period === 'month')
+    return DateUtil.utcMonthRange(targetYear, targetMonth);
+  if (period === 'quarter') {
+    const firstMonth = Math.floor((targetMonth - 1) / 3) * 3;
+    return {
+      start: new Date(Date.UTC(targetYear, firstMonth, 1)),
+      end: new Date(Date.UTC(targetYear, firstMonth + 3, 1)),
+    };
+  }
+  return DateUtil.utcYearRange(targetYear);
+}
 
 @Injectable()
 export class DashboardService {
@@ -57,392 +72,132 @@ export class DashboardService {
     private readonly activityModel: Model<ActivityDocument>,
     @InjectModel(Attendance.name)
     private readonly attendanceModel: Model<AttendanceDocument>,
-    private readonly birthdayReminderService: BirthdayReminderService,
+    private readonly birthdays: BirthdayReminderService,
     private readonly ledger: TransferLedgerService,
   ) {}
 
-  /**
-   * Computes the date range for the specified period and year.
-   */
-  private computeDateRange(
-    period: 'month' | 'quarter' | 'year' = 'month',
-    targetYear?: number,
-    targetMonth?: number,
-  ): { startDate: Date; endDate: Date } {
-    const now = DateUtil.now();
-    const year = targetYear || now.getFullYear();
-
-    if (period === 'month') {
-      const month = targetMonth || now.getMonth() + 1;
-      const { start: startDate, end: endDate } = DateUtil.utcMonthRange(
-        year,
-        month,
-      );
-      return { startDate, endDate };
-    }
-
-    if (period === 'quarter') {
-      const month = targetMonth || now.getMonth() + 1;
-      const selectedQuarter = Math.floor((month - 1) / 3);
-      const startMonth = selectedQuarter * 3;
-      const startDate = new Date(Date.UTC(year, startMonth, 1, 0, 0, 0));
-      const endDate = new Date(Date.UTC(year, startMonth + 3, 1, 0, 0, 0));
-      return { startDate, endDate };
-    }
-
-    // Default: 'year'
-    const { start: startDate, end: endDate } = DateUtil.utcYearRange(year);
-    return { startDate, endDate };
-  }
-
-  /**
-   * Aggregates executive dashboard metrics for the requested scope and time horizon.
-   */
+  /** Everything the dashboard shows, for the towns in `scope`. */
   async getOverview(
     params: DashboardQueryParams,
     scope: AuthorizedTownScope,
   ): Promise<IDashboardOverviewDto> {
-    // All filtering uses the canonical scope produced by RolesGuard.
     const townIds = scopeTownIds(scope);
     const activityTowns = townIds ? activityTownFilter(townIds) : {};
     const homeTown = townIds ? { homeTownId: { $in: townIds } } : {};
-    const hostTown = townIds ? { hostTownId: { $in: townIds } } : {};
-
-    // 2. Compute date bounds
     const now = DateUtil.now();
-    const period = params.period || 'month';
-    const { startDate, endDate } = this.computeDateRange(
-      period,
-      params.year || now.getFullYear(),
-      params.month || now.getMonth() + 1,
-    );
-
-    // 3. User Filter
-    const userFilter = {
-      ...NOT_REVOKED_FILTER,
-      ...APPROVED_MEMBER_FILTER,
-      ...homeTown,
-    };
-
-    // 4. Activity Filter
-    const activityFilter: Record<string, unknown> = {
+    const { start, end } = periodRange(params, now);
+    // Only the host town has to close an activity.
+    const toClose = {
       isDeleted: false,
-      startDate: { $gte: startDate, $lt: endDate },
-      ...activityTowns,
+      ...activityStatusFilter(ActivityStatus.COMPLETED, now),
+      ...(townIds ? { hostTownId: { $in: townIds } } : {}),
     };
 
-    // Parallel query execution
     const [
-      totalMembers,
-      activeJrCount,
-      activePcCount,
-      usersForDemographics,
-      periodActivities,
-      allUpcomingActivities,
-      completedActivitiesHistory,
+      members,
+      activities,
+      nextActivity,
       pendingIntakesCount,
       unsealedAttendanceCount,
       missingReportsCount,
-      birthdaysResult,
+      birthdays,
+      recentTransfers,
     ] = await Promise.all([
-      this.userModel.countDocuments(userFilter).exec(),
-      this.userModel.countDocuments({ ...userFilter, isJr: true }).exec(),
       this.userModel
-        .countDocuments({
-          ...userFilter,
-          role: UserRole.PC,
+        .find({
+          ...NOT_REVOKED_FILTER,
+          ...APPROVED_MEMBER_FILTER,
+          ...homeTown,
         })
+        .select('gender dateOfBirth isJr role')
+        .lean()
         .exec(),
-      this.userModel.find(userFilter, 'gender dateOfBirth').exec(),
-      this.activityModel
-        .find(activityFilter)
-        .populate('hostTownId', 'name code')
-        .sort({ startDate: 1 })
-        .exec(),
-      // Future activities from today onwards
       this.activityModel
         .find({
           isDeleted: false,
-          startDate: { $gte: now },
-          isCancelled: false,
+          startDate: { $gte: start, $lt: end },
           ...activityTowns,
         })
-        .populate('hostTownId', 'name code')
-        .sort({ startDate: 1 })
-        .limit(1)
-        .exec(),
-      // Completed activities in the full period for accurate aggregate totals.
-      this.activityModel
-        .find({
-          isDeleted: false,
-          startDate: { $gte: startDate, $lt: endDate },
-          endDate: { $lt: now },
-          isCancelled: false,
-          ...activityTowns,
-        })
-        .populate('hostTownId', 'name code')
         .sort({ startDate: -1 })
+        .lean()
         .exec(),
-      // Operational alerts: Pending Intakes
+      this.activityModel
+        .findOne({
+          isDeleted: false,
+          ...activityStatusFilter(ActivityStatus.SCHEDULED, now),
+          ...activityTowns,
+        })
+        .sort({ startDate: 1 })
+        .populate('hostTownId', 'name code')
+        .lean()
+        .exec(),
       this.userModel
         .countDocuments({
           ...homeTown,
           intakeStatus: IntakeStatus.PENDING_REVIEW,
         })
         .exec(),
-      // Operational alerts: Unsealed Attendance on completed events
       this.activityModel
-        .countDocuments({
-          isDeleted: false,
-          endDate: { $lt: now },
-          isCancelled: false,
-          isAttendanceLocked: { $ne: true },
-          ...hostTown,
-        })
+        .countDocuments({ ...toClose, isAttendanceLocked: { $ne: true } })
         .exec(),
-      // Operational alerts: Missing Reports on completed events
       this.activityModel
-        .countDocuments({
-          isDeleted: false,
-          endDate: { $lt: now },
-          isCancelled: false,
-          reports: { $size: 0 },
-          ...hostTown,
-        })
+        .countDocuments({ ...toClose, reports: { $size: 0 } })
         .exec(),
-      // Birthdays in the current month
-      this.birthdayReminderService.getUpcomingBirthdays(
-        townIds,
-        now.getMonth() + 1,
-        now,
-      ),
+      this.birthdays.getUpcomingBirthdays(townIds, now.getMonth() + 1, now),
+      this.ledger.recent(townIds, RECENT_TRANSFERS_LIMIT),
     ]);
 
-    // 5. Compute Attendance for Completed Activities
-    const completedActivityIds = completedActivitiesHistory.map((a) => a._id);
-    const attendanceDocs = await this.attendanceModel
-      .find({ activityId: { $in: completedActivityIds } })
-      .exec();
-
-    const attendanceMap = new Map<string, AttendanceDocument>();
-    for (const doc of attendanceDocs) {
-      attendanceMap.set(doc.activityId.toString(), doc);
-    }
-
-    let totalAttendanceCount = 0;
-    let totalGuestCount = 0;
-    let totalAttendeesCount = 0;
-
-    const trendPoints: IAttendanceTrendPoint[] = [];
-    const recentActivitiesList: IRecentActivitySummary[] = [];
-
-    for (const [index, act] of completedActivitiesHistory.entries()) {
-      const att = attendanceMap.get(act._id.toString());
-      const {
-        members: membersPresent,
-        guests: guestsPresent,
-        total: totalPresent,
-      } = countPresentByType(att?.attendees);
-      const turnoutRate =
-        totalMembers > 0
-          ? Math.min(100, Math.round((membersPresent / totalMembers) * 100))
-          : 0;
-
-      totalAttendanceCount += membersPresent;
-      totalGuestCount += guestsPresent;
-      totalAttendeesCount += totalPresent;
-
-      if (index < TREND_LENGTH) {
-        trendPoints.push({
-          activityId: act._id.toString(),
-          title: act.title,
-          date: act.startDate.toISOString(),
-          activityType: act.activityType,
-          membersPresent,
-          guestsPresent,
-          totalPresent,
-          turnoutRate,
-        });
-      }
-
-      if (index < 4) {
-        const hasReport = Boolean(act.reports?.length);
-        recentActivitiesList.push({
-          id: act._id.toString(),
-          title: act.title,
-          activityType: act.activityType,
-          startDate: act.startDate.toISOString(),
-          endDate: act.endDate.toISOString(),
-          status: activityStatus(act, now),
-          turnoutRate,
-          totalPresent,
-          hasReport,
-          isAttendanceLocked: Boolean(act.isAttendanceLocked),
-        });
-      }
-    }
-
-    // Reverse trend points so they read chronologically (left to right)
-    trendPoints.reverse();
-
-    // Compute Average Attendance Rate % across completed activities
-    const completedCountInHistory = completedActivitiesHistory.length;
-    const averageAttendanceRate =
-      completedCountInHistory > 0 && totalMembers > 0
-        ? Math.min(
-            100,
-            Math.round(
-              (totalAttendanceCount / completedCountInHistory / totalMembers) *
-                100,
-            ),
-          )
-        : 0;
-
-    const guestAttendanceRate =
-      totalAttendeesCount > 0
-        ? Math.round((totalGuestCount / totalAttendeesCount) * 100)
-        : 0;
-
-    // 6. Upcoming Activities Count in current period
-    let upcomingActivitiesCount = 0;
-    let completedActivitiesCount = 0;
-
-    // Activity Type Distribution
-    const typeCounts = emptyActivityTypeCounts();
-
-    for (const act of periodActivities) {
-      if (typeCounts[act.activityType] !== undefined) {
-        typeCounts[act.activityType]++;
-      }
-      const status = activityStatus(act, now);
-      if (status === ActivityStatus.SCHEDULED) upcomingActivitiesCount++;
-      else if (status === ActivityStatus.COMPLETED) completedActivitiesCount++;
-    }
-
-    const totalPeriodActivities = periodActivities.length;
-    const activityTypeDistribution: IActivityTypeDistribution[] = Object.values(
-      ActivityType,
-    ).map((type) => {
-      const count = typeCounts[type] || 0;
-      return {
-        type,
-        count,
-        percentage:
-          totalPeriodActivities > 0
-            ? Math.round((count / totalPeriodActivities) * 100)
-            : 0,
-      };
-    });
-
-    // 7. Upcoming Activity Spotlight (Nearest future event)
-    let upcomingSpotlight: IUpcomingActivitySpotlight | undefined;
-    if (allUpcomingActivities.length > 0) {
-      const nearest = allUpcomingActivities[0];
-      const start = new Date(nearest.startDate);
-      const diffMs = start.getTime() - now.getTime();
-      const diffHours = Math.max(0, Math.round(diffMs / (1000 * 60 * 60)));
-      const diffDays = Math.max(0, Math.floor(diffHours / 24));
-      const isToday =
-        start.getUTCFullYear() === now.getUTCFullYear() &&
-        start.getUTCMonth() === now.getUTCMonth() &&
-        start.getUTCDate() === now.getUTCDate();
-
-      const hostTownName =
-        toTownSummary(nearest.hostTownId)?.name ?? 'Pôle local';
-
-      upcomingSpotlight = {
-        id: nearest._id.toString(),
-        title: nearest.title,
-        activityType: nearest.activityType,
-        startDate: nearest.startDate.toISOString(),
-        endDate: nearest.endDate.toISOString(),
-        locationVenue: nearest.locationVenue,
-        hostTownName,
-        daysUntil: diffDays,
-        hoursUntil: diffHours,
-        isToday,
-      };
-    }
-
-    // 8. Demographics Analysis
-    let maleCount = 0;
-    let femaleCount = 0;
-    let unspecifiedGenderCount = 0;
-
-    const ageBrackets = {
-      junior18to21: 0,
-      core22to25: 0,
-      senior26to30: 0,
-      mentors30Plus: 0,
-    };
-
-    for (const u of usersForDemographics) {
-      if (u.gender === 'MALE') maleCount++;
-      else if (u.gender === 'FEMALE') femaleCount++;
-      else unspecifiedGenderCount++;
-
-      if (u.dateOfBirth) {
-        const age = calculateAge(u.dateOfBirth);
-        if (age < 22) ageBrackets.junior18to21++;
-        else if (age <= 25) ageBrackets.core22to25++;
-        else if (age <= 30) ageBrackets.senior26to30++;
-        else ageBrackets.mentors30Plus++;
-      }
-    }
-
-    const totalWithGender = maleCount + femaleCount;
-    const malePercentage =
-      totalWithGender > 0 ? Math.round((maleCount / totalWithGender) * 100) : 0;
-    const femalePercentage =
-      totalWithGender > 0
-        ? Math.round((femaleCount / totalWithGender) * 100)
-        : 0;
-
-    const demographics: IDemographicsStats = {
-      maleCount,
-      femaleCount,
-      malePercentage,
-      femalePercentage,
-      unspecifiedGenderCount,
-      ageBrackets,
-    };
-
-    // 9. Recent Town Transfers
-    const recentTransfers = await this.ledger.recent(
-      townIds,
-      RECENT_TRANSFERS_LIMIT,
-    );
-
-    const kpis: IDashboardKpis = {
-      totalMembers,
-      activeJrCount,
-      activePcCount,
-      averageAttendanceRate,
-      totalGuestsReached: totalGuestCount,
-      guestAttendanceRate,
-      upcomingActivitiesCount,
-      completedActivitiesCount,
-    };
-
-    const operationalAlerts: IOperationalAlerts = {
-      pendingIntakesCount,
-      unsealedAttendanceCount,
-      missingReportsCount,
-      recentTransfersCount: recentTransfers.length,
-    };
+    const withStatus = (status: ActivityStatus) =>
+      activities.filter((item) => activityStatus(item, now) === status);
+    const completed = withStatus(ActivityStatus.COMPLETED);
+    const { attendanceTrend, recentActivities, ...attendance } =
+      summarizeTurnouts(await this.turnouts(completed), members.length, now);
 
     return {
-      kpis,
-      attendanceTrend: trendPoints,
-      upcomingActivity: upcomingSpotlight,
-      demographics,
-      activityTypeDistribution,
-      upcomingBirthdays: birthdaysResult.upcomingBirthdays,
-      hasBirthdayToday: birthdaysResult.hasBirthdayToday,
-      todayCelebrants: birthdaysResult.todayCelebrants,
-      recentActivities: recentActivitiesList,
-      operationalAlerts,
+      kpis: {
+        totalMembers: members.length,
+        activeJrCount: members.filter((member) => member.isJr).length,
+        activePcCount: members.filter(({ role }) => role === UserRole.PC)
+          .length,
+        ...attendance,
+        upcomingActivitiesCount: withStatus(ActivityStatus.SCHEDULED).length,
+        completedActivitiesCount: completed.length,
+      },
+      attendanceTrend,
+      upcomingActivity: nextActivity ? spotlight(nextActivity, now) : undefined,
+      demographics: demographics(members),
+      activityTypeDistribution: activityTypeDistribution(activities),
+      upcomingBirthdays: birthdays.upcomingBirthdays,
+      hasBirthdayToday: birthdays.hasBirthdayToday,
+      todayCelebrants: birthdays.todayCelebrants,
+      recentActivities,
+      operationalAlerts: {
+        pendingIntakesCount,
+        unsealedAttendanceCount,
+        missingReportsCount,
+        recentTransfersCount: recentTransfers.length,
+      },
       recentTransfers,
     };
+  }
+
+  /** Adds who came to each of these activities. */
+  private async turnouts(
+    activities: Array<Turnout['activity']>,
+  ): Promise<Turnout[]> {
+    const rosters = await this.attendanceModel
+      .find({ activityId: { $in: activities.map(({ _id }) => _id) } })
+      .select('activityId attendees.attendeeType attendees.status')
+      .lean()
+      .exec();
+    const rosterOf = new Map(
+      rosters.map((roster) => [String(roster.activityId), roster]),
+    );
+    return activities.map((activity) => ({
+      activity,
+      present: countPresentByType(
+        rosterOf.get(String(activity._id))?.attendees,
+      ),
+    }));
   }
 }

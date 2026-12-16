@@ -120,99 +120,73 @@ export class MemberQueryService {
     const filter: Record<string, unknown> = { isAnonymized: { $ne: true } };
     const townIds = scopeTownIds(scope);
     if (townIds) filter.homeTownId = { $in: townIds };
-    const memberFilter = { ...filter, ...APPROVED_MEMBER_FILTER };
     const now = new Date();
     const quarterStart = new Date(
       Date.UTC(now.getUTCFullYear(), Math.floor(now.getUTCMonth() / 3) * 3, 1),
     );
 
-    const [
-      totalMembers,
-      joinedThisQuarter,
-      activeJrCount,
-      activePcCount,
-      appAccessCount,
-      pendingActivationCount,
-      activeAccountCount,
-      pendingSetupCount,
-      suspendedAccountCount,
-    ] = await Promise.all([
-      this.userModel.countDocuments(memberFilter).exec(),
-      this.userModel
-        .countDocuments({ ...memberFilter, createdAt: { $gte: quarterStart } })
-        .exec(),
-      this.userModel.countDocuments({ ...memberFilter, isJr: true }).exec(),
-      this.userModel
-        .countDocuments({
-          ...memberFilter,
-          ...ACTIVE_PC_FILTER,
-        })
-        .exec(),
-      this.userModel
-        .countDocuments({
-          ...memberFilter,
-          'account.hasAppAccess': true,
-        })
-        .exec(),
-      this.userModel
-        .countDocuments({
-          ...filter,
-          $or: [
-            // Intake reviews need approval even though app access is not granted yet.
-            { intakeStatus: IntakeStatus.PENDING_REVIEW },
-            {
-              // Directory-only members are not awaiting account activation.
-              // Invitations use MUST_CHANGE_PASSWORD until first-time setup.
-              'account.hasAppAccess': true,
-              'account.status': {
-                $in: [
-                  AccountStatus.PENDING_ACTIVATION,
-                  AccountStatus.MUST_CHANGE_PASSWORD,
-                ],
-              },
-              intakeStatus: {
-                $nin: [IntakeStatus.PENDING_REVIEW, IntakeStatus.REJECTED],
-              },
-            },
-          ],
-        })
-        .exec(),
-      this.userModel
-        .countDocuments({
-          ...memberFilter,
-          'account.hasAppAccess': true,
-          ...NOT_REVOKED_FILTER,
-          isTemporaryPassword: { $ne: true },
-        })
-        .exec(),
-      this.userModel
-        .countDocuments({
-          ...memberFilter,
-          'account.hasAppAccess': true,
-          ...NOT_REVOKED_FILTER,
-          isTemporaryPassword: true,
-        })
-        .exec(),
-      this.userModel
-        .countDocuments({
-          ...memberFilter,
-          'account.hasAppAccess': true,
-          'account.status': AccountStatus.REVOKED,
-        })
-        .exec(),
-    ]);
-
-    return {
-      totalMembers,
-      joinedThisQuarter,
-      activeJrCount,
-      activePcCount,
-      appAccessCount,
-      pendingActivationCount,
-      activeAccountCount,
-      pendingSetupCount,
-      suspendedAccountCount,
+    const withAccess = {
+      ...APPROVED_MEMBER_FILTER,
+      'account.hasAppAccess': true,
     };
+    const counts = {
+      totalMembers: APPROVED_MEMBER_FILTER,
+      joinedThisQuarter: {
+        ...APPROVED_MEMBER_FILTER,
+        createdAt: { $gte: quarterStart },
+      },
+      activeJrCount: { ...APPROVED_MEMBER_FILTER, isJr: true },
+      activePcCount: { ...APPROVED_MEMBER_FILTER, ...ACTIVE_PC_FILTER },
+      appAccessCount: withAccess,
+      pendingActivationCount: {
+        $or: [
+          // Intake reviews need approval even though app access is not granted yet.
+          { intakeStatus: IntakeStatus.PENDING_REVIEW },
+          {
+            // Directory-only members are not awaiting account activation.
+            // Invitations use MUST_CHANGE_PASSWORD until first-time setup.
+            ...withAccess,
+            'account.status': {
+              $in: [
+                AccountStatus.PENDING_ACTIVATION,
+                AccountStatus.MUST_CHANGE_PASSWORD,
+              ],
+            },
+          },
+        ],
+      },
+      activeAccountCount: {
+        ...withAccess,
+        ...NOT_REVOKED_FILTER,
+        isTemporaryPassword: { $ne: true },
+      },
+      pendingSetupCount: {
+        ...withAccess,
+        ...NOT_REVOKED_FILTER,
+        isTemporaryPassword: true,
+      },
+      suspendedAccountCount: {
+        ...withAccess,
+        'account.status': AccountStatus.REVOKED,
+      },
+    } satisfies Record<string, QueryCondition>;
+
+    const [found] = await this.userModel
+      .aggregate<Record<string, Array<{ count: number }>>>([
+        { $match: filter },
+        {
+          $facet: Object.fromEntries(
+            Object.entries(counts).map(([name, match]) => [
+              name,
+              [{ $match: match }, { $count: 'count' }],
+            ]),
+          ),
+        },
+      ])
+      .exec();
+    return Object.fromEntries(
+      Object.keys(counts).map((name) => [name, found[name][0]?.count ?? 0]),
+    ) as Record<keyof typeof counts, number>;
   }
 
   /**

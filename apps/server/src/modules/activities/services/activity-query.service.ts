@@ -8,7 +8,6 @@ import {
   type IMemberAttendanceHistoryItem,
   type IMemberAttendanceHistoryResponse,
   type IPaginatedActivitiesResponse,
-  type MemberEngagementLevel,
   PaginationUtil,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
@@ -41,6 +40,7 @@ import {
   type AttendanceCounts,
   countPresentByType,
 } from '../helpers/attendance-count.util';
+import { engagement, visitedHubs } from '../helpers/member-engagement.util';
 import { ActivityLookup } from './activity-lookup.service';
 
 @Injectable()
@@ -268,8 +268,9 @@ export class ActivityQueryService {
       attendance ? countPresentByType(attendance.attendees) : undefined,
     );
   }
+
   /**
-   * Retrieve member attendance history and gathering-based engagement analytics
+   * Which activities a member came to or missed, and how engaged they are.
    */
   async getMemberAttendanceHistory(
     memberId: string,
@@ -300,16 +301,6 @@ export class ActivityQueryService {
     ]);
 
     const items: IMemberAttendanceHistoryItem[] = [];
-    const visitedHubsMap = new Map<
-      string,
-      { townId: string; townName: string; townCode: string; visitCount: number }
-    >();
-
-    let totalAttended = 0;
-    let totalAbsent = 0;
-    let externalVisitsCount = 0;
-    let hubAttendedCount = 0;
-
     for (const doc of attendanceDocs) {
       const activity = doc.activityId;
       if (!activity) continue;
@@ -321,35 +312,6 @@ export class ActivityQueryService {
 
       const activityTownId = refId(activity.townId);
       const activityTown = toTownSummary(activity.townId);
-      const isExternal = Boolean(
-        activityTownId &&
-          memberHomeTownId &&
-          activityTownId !== memberHomeTownId,
-      );
-
-      if (attendee.status === AttendanceStatus.PRESENT) {
-        totalAttended++;
-        if (isExternal) {
-          externalVisitsCount++;
-          const hubKey = activityTownId;
-          const existingHub = visitedHubsMap.get(hubKey);
-          if (existingHub) {
-            existingHub.visitCount++;
-          } else {
-            visitedHubsMap.set(hubKey, {
-              townId: activityTownId,
-              townName: activityTown?.name ?? 'External Hub',
-              townCode: activityTown?.code ?? 'EXT',
-              visitCount: 1,
-            });
-          }
-        } else {
-          hubAttendedCount++;
-        }
-      } else if (attendee.status === AttendanceStatus.ABSENT) {
-        totalAbsent++;
-      }
-
       items.push({
         id: doc._id.toString(),
         activityId: activity._id.toString(),
@@ -361,21 +323,28 @@ export class ActivityQueryService {
         townId: activityTownId,
         townName: activityTown?.name ?? '',
         townCode: activityTown?.code ?? '',
-        isExternal,
+        isExternal: Boolean(
+          activityTownId &&
+            memberHomeTownId &&
+            activityTownId !== memberHomeTownId,
+        ),
         status: attendee.status,
-        checkInTime: attendee.checkInTime
-          ? attendee.checkInTime.toISOString()
-          : undefined,
+        checkInTime: attendee.checkInTime?.toISOString(),
       });
     }
 
-    // Sort items by startDate descending (newest first)
-    items.sort(
-      (a, b) =>
-        new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
-    );
+    // Hubs stay in the order the rosters were saved, newest first.
+    const hubs = visitedHubs(items);
+    items.sort((a, b) => b.startDate.localeCompare(a.startDate));
 
-    // 2. Count total activities held in member's home town up to now
+    const present = items.filter(
+      (item) => item.status === AttendanceStatus.PRESENT,
+    );
+    const externalVisitsCount = present.filter(
+      (item) => item.isExternal,
+    ).length;
+    const hubAttendedCount = present.length - externalVisitsCount;
+    // Activities held in the member's home town up to now.
     const hubActivitiesCount = memberHomeTownId
       ? await this.activityModel
           .countDocuments({
@@ -393,72 +362,19 @@ export class ActivityQueryService {
             100,
             Math.round((hubAttendedCount / hubActivitiesCount) * 100),
           )
-        : totalAttended > 0
+        : present.length > 0
           ? 100
           : 0;
 
-    // 3. Gathering-based streaks and engagement classification
-    let consecutiveAttended = 0;
-    let consecutiveMissed = 0;
-
-    for (const item of items) {
-      if (item.status === AttendanceStatus.PRESENT) {
-        if (consecutiveMissed === 0) {
-          consecutiveAttended++;
-        } else {
-          break;
-        }
-      } else if (item.status === AttendanceStatus.ABSENT) {
-        if (consecutiveAttended === 0) {
-          consecutiveMissed++;
-        } else {
-          break;
-        }
-      }
-    }
-
-    // Calculate recent turnout ratio from last 5 gatherings
-    const recentSample = items.slice(0, 5);
-    const recentPresentCount = recentSample.filter(
-      (it) => it.status === AttendanceStatus.PRESENT,
-    ).length;
-    const recentTotalCount = recentSample.length;
-    const recentTurnoutRatio =
-      recentTotalCount > 0
-        ? `${recentPresentCount}/${recentTotalCount}`
-        : '0/0';
-
-    let engagementLevel: MemberEngagementLevel = 'NEW';
-    if (items.length === 0) {
-      engagementLevel = 'NEW';
-    } else if (consecutiveMissed >= 2) {
-      engagementLevel = 'NEEDS_FOLLOW_UP';
-    } else {
-      const recentRate =
-        recentTotalCount > 0
-          ? (recentPresentCount / recentTotalCount) * 100
-          : 0;
-      if (recentRate >= 70) {
-        engagementLevel = 'COMMITTED';
-      } else if (recentRate >= 40) {
-        engagementLevel = 'OCCASIONAL';
-      } else {
-        engagementLevel = 'IRREGULAR';
-      }
-    }
-
     return {
       memberId,
-      totalAttended,
-      totalAbsent,
+      totalAttended: present.length,
+      totalAbsent: items.length - present.length,
       hubActivitiesCount,
       hubAttendanceRate,
       externalVisitsCount,
-      consecutiveAttended,
-      consecutiveMissed,
-      engagementLevel,
-      recentTurnoutRatio,
-      visitedHubs: Array.from(visitedHubsMap.values()),
+      ...engagement(items),
+      visitedHubs: hubs,
       totalRecords,
       isTruncated: totalRecords > attendanceDocs.length,
       items,
