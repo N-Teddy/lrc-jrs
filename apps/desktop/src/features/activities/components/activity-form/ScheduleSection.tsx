@@ -3,7 +3,7 @@ import type { ActivityStatus } from '@jrs/shared';
 import { CalendarBlank, Clock } from '@phosphor-icons/react';
 import type React from 'react';
 import { DateTimePicker } from '../../../../components';
-import { getActivityStatusConfig } from '../../utils/activity-ui.utils';
+import { ActivityStatusBadge } from '../ActivityBadges';
 import { getEarliestStartDay } from './activity-form.utils';
 
 interface ScheduleSectionProps {
@@ -23,7 +23,6 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
 }) => {
   const { t } = useTranslation(['activities', 'common']);
   const earliestDay = getEarliestStartDay();
-  const statusConfig = getActivityStatusConfig(status, t);
 
   return (
     <div className="flex flex-col gap-3 pt-3 border-t border-surface-container">
@@ -86,14 +85,7 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
             {t('activities:form.statusFromSchedule')}
           </span>
         </div>
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${statusConfig.badgeBg} ${statusConfig.badgeText} ${statusConfig.badgeBorder}`}
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${statusConfig.dotColor} ${statusConfig.isPulse ? 'animate-pulse' : ''}`}
-          />
-          {statusConfig.label}
-        </span>
+        <ActivityStatusBadge status={status} />
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ import emptyAttendanceSvg from '../../../../assets/illustrations/empty-attendanc
 import { EmptyState, PaginationControl } from '../../../../components';
 import { Button } from '../../../../components/Button';
 import { formatDate, formatShortTime } from '../../../../shared/dates';
-import { getActivityTypeConfig } from '../../../activities/utils/activity-ui.utils';
+import { ActivityTypeBadge } from '../../../activities/components/ActivityBadges';
 import {
   ATTENDANCE_HISTORY_PAGE_SIZE,
   getAttendanceStatusBadge,
@@ -122,13 +122,8 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
             </thead>
             <tbody className="divide-y divide-surface-container">
               {paginatedItems.map((item: IMemberAttendanceHistoryItem) => {
-                const typeConfig = getActivityTypeConfig(
-                  item.activityType as ActivityType,
-                  t,
-                );
                 const statusBadge = getAttendanceStatusBadge(item.status, t);
                 const StatusIcon = statusBadge.icon;
-                const TypeIcon = typeConfig.icon;
 
                 const formattedDate = formatDate(item.startDate, {
                   weekday: 'short',
@@ -171,14 +166,9 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
                         <span className="font-bold text-on-surface line-clamp-1">
                           {item.activityTitle}
                         </span>
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[10px] font-bold border ${typeConfig.badgeBg} ${typeConfig.badgeText} ${typeConfig.badgeBorder}`}
-                          >
-                            <TypeIcon size={12} weight="bold" />
-                            <span>{typeConfig.label}</span>
-                          </span>
-                        </div>
+                        <ActivityTypeBadge
+                          type={item.activityType as ActivityType}
+                        />
                       </div>
                     </td>
 

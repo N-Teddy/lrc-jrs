@@ -135,7 +135,9 @@
       "updateHint": "See your installed version, release notes, and available updates.",
       "viewUpdates": "View updates",
       "resetHint": "Restore appearance, notifications, startup page, and zoom defaults.",
-      "restore": "Restore defaults"
+      "restore": "Restore defaults",
+      "reservations": "Reservations",
+      "reservationsDescription": "Choose which activity types accept reservations."
     },
     "navigation": "Navigation",
     "openPage": "Open page",
@@ -406,13 +408,11 @@
     },
     "hubSwitcher": {
       "title": "Select Town",
-      "scope": "Active regional scope",
       "activeCount": "{{count}} Active",
       "searchPlaceholder": "Find town by city or code...",
       "current": "Current",
       "noHubsFound": "No matching towns found.",
       "openMapView": "Open Cameroon Map View",
-      "tenRegionsScope": "10 Regions Scope",
       "tryOther": "Try searching with another name or code."
     },
     "footer": {
@@ -833,8 +833,7 @@
       "memberSelected": "Selected member: {{name}}",
       "saveFailed": "Could not save the reservation. Please try again.",
       "saving": "Saving…",
-      "save": "Save reservation",
-      "settingsHint": "Choose which activity types accept reservations."
+      "save": "Save reservation"
     },
     "pdf": {
       "renderError": "Unable to render PDF document",

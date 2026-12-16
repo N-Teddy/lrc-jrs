@@ -13,18 +13,16 @@ import {
 import type React from 'react';
 import type { ReactNode } from 'react';
 import { Button } from '../../../../components/Button';
-import type {
-  formatActivityDateRange,
-  getActivityStatusConfig,
-  getActivityTypeConfig,
-} from '../../utils/activity-ui.utils';
+import type { formatActivityDateRange } from '../../utils/activity-ui.utils';
+import {
+  ActivityStatusBadge,
+  ActivityTypeBadge,
+  InterTownBadge,
+} from '../ActivityBadges';
 
 interface ActivityHeroBannerProps {
   activity: IActivity;
-  typeConfig: ReturnType<typeof getActivityTypeConfig>;
-  statusConfig: ReturnType<typeof getActivityStatusConfig>;
   dateInfo: ReturnType<typeof formatActivityDateRange>;
-  isParticipating: boolean;
   isLocked: boolean;
   isCancelled: boolean;
   isDayOfActivityOrLater: boolean;
@@ -39,10 +37,7 @@ interface ActivityHeroBannerProps {
 
 export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
   activity,
-  typeConfig,
-  statusConfig,
   dateInfo,
-  isParticipating,
   isLocked,
   isCancelled,
   isDayOfActivityOrLater,
@@ -60,42 +55,15 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
     <section className="bg-white rounded-xl border border-surface-container-highest shadow-xs p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
       <div className="flex flex-col gap-3 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-bold border ${typeConfig.badgeBg} ${typeConfig.badgeText} ${typeConfig.badgeBorder}`}
-          >
-            <typeConfig.icon size={14} weight="bold" />
-            <span>{typeConfig.label}</span>
-          </span>
-
-          <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-semibold border ${statusConfig.badgeBg} ${statusConfig.badgeText} ${statusConfig.badgeBorder}`}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${statusConfig.dotColor} ${
-                statusConfig.isPulse ? 'animate-pulse' : ''
-              }`}
-            />
-            <span>{statusConfig.label}</span>
-          </span>
+          <ActivityTypeBadge type={activity.activityType} size="md" />
+          <ActivityStatusBadge status={activity.status} size="md" />
 
           <span className="px-2.5 py-1 rounded-sm text-xs font-mono font-bold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
             {activity.town?.name || activity.town?.code}{' '}
             {t('activities:detail.hub')}
           </span>
 
-          {isParticipating && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-xs font-bold bg-brand-secondary-subtle border border-secondary-container text-brand-secondary">
-              <Buildings size={13} weight="bold" />
-              <span>
-                {t('activities:detail.interTownHost', {
-                  host:
-                    activity.hostTown?.name ||
-                    activity.town?.name ||
-                    t('activities:detail.otherHost'),
-                })}
-              </span>
-            </span>
-          )}
+          <InterTownBadge activity={activity} size="md" />
 
           {isLocked && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-xs font-bold bg-warning-subtle border border-warning-border text-on-peach-container">

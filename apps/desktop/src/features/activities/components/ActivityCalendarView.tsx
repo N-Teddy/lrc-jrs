@@ -1,27 +1,19 @@
-import { useTownContext, useTranslation } from '@jrs/client-core';
+import { useTranslation } from '@jrs/client-core';
 import { type IActivity } from '@jrs/shared';
-import {
-  Buildings,
-  CaretLeft,
-  CaretRight,
-  Clock,
-  Eye,
-  MapPin,
-  PencilSimple,
-} from '@phosphor-icons/react';
+import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityCalendarSkeleton } from '../../../components';
 import { Button } from '../../../components/Button';
 import {
   buildMonthGrid,
-  formatDateTime,
   formatShortTime,
   getMonthNames,
   toDateKey,
 } from '../../../shared/dates';
 import type { ActivityActions } from '../hooks/use-activity-actions';
 import { getActivityTypeConfig } from '../utils/activity-ui.utils';
+import { ActivityPreviewModal } from './ActivityPreviewModal';
 
 interface ActivityCalendarViewProps {
   activities: IActivity[];
@@ -43,7 +35,6 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
   actions,
 }) => {
   const { t } = useTranslation();
-  const { activeTownId } = useTownContext();
   const [currentDate, setCurrentDate] = useState(() => {
     const year = selectedYear ?? new Date().getFullYear();
     const month =
@@ -67,8 +58,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
     }
   }, [selectedYear, selectedMonth]);
 
-  const [activeActivityModal, setActiveActivityModal] =
-    useState<IActivity | null>(null);
+  const [openActivity, setOpenActivity] = useState<IActivity | null>(null);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -247,7 +237,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                       variant="custom"
                       key={act.id}
                       type="button"
-                      onClick={() => setActiveActivityModal(act)}
+                      onClick={() => setOpenActivity(act)}
                       className={`w-full text-left p-1 rounded text-[11px] font-semibold border truncate transition-colors cursor-pointer flex items-center gap-1 ${typeConfig.badgeBg} ${typeConfig.badgeText} ${typeConfig.badgeBorder} hover:brightness-95 hover:border-primary-container/80 shadow-2xs`}
                       title={`${typeConfig.label}: ${act.title} (${time})`}
                     >
@@ -264,139 +254,24 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
         })}
       </div>
 
-      {/* Activity Details Popover / Modal on Click */}
-      {activeActivityModal &&
-        (() => {
-          const modalTypeConfig = getActivityTypeConfig(
-            activeActivityModal.activityType,
-            t,
-          );
-          const ModalTypeIcon = modalTypeConfig.icon;
-          const isHostTown =
-            !activeTownId ||
-            activeTownId ===
-              (activeActivityModal.hostTownId || activeActivityModal.townId);
-          const isParticipating = Boolean(
-            activeTownId &&
-              !isHostTown &&
-              activeActivityModal.includedTownIds?.includes(activeTownId),
-          );
-          return (
-            <div className="fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-              <div className="bg-white rounded-sm border border-surface-container-highest shadow-xl max-w-[627px] w-full p-6 flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-150">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[10px] font-bold border w-fit ${modalTypeConfig.badgeBg} ${modalTypeConfig.badgeText} ${modalTypeConfig.badgeBorder}`}
-                      >
-                        <ModalTypeIcon size={12} weight="bold" />
-                        <span>{modalTypeConfig.label}</span>
-                      </span>
-
-                      {/* Inter-villes / Participating Towns Chip */}
-                      {isParticipating && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-bold border bg-brand-secondary-subtle text-brand-secondary border-secondary-container">
-                          <Buildings size={11} weight="bold" />
-                          <span>
-                            {t('activities:detail.interTownHost', {
-                              host:
-                                activeActivityModal.hostTown?.name ||
-                                activeActivityModal.town?.name ||
-                                t('activities:detail.otherHost'),
-                            })}
-                          </span>
-                        </span>
-                      )}
-                      {!isParticipating &&
-                        (activeActivityModal.includedTownIds?.length ?? 0) >
-                          0 && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-medium border bg-surface-container-low text-primary-container border-surface-container-highest">
-                            <Buildings size={11} weight="duotone" />
-                            <span>
-                              +{activeActivityModal.includedTownIds?.length}{' '}
-                              {activeActivityModal.includedTownIds?.length === 1
-                                ? t('activities:interTown.singleTown')
-                                : t('activities:interTown.multipleTowns')}
-                            </span>
-                          </span>
-                        )}
-                    </div>
-
-                    <h3 className="text-base font-bold text-on-surface leading-snug">
-                      {activeActivityModal.title}
-                    </h3>
-                  </div>
-                  <Button
-                    variant="custom"
-                    type="button"
-                    onClick={() => setActiveActivityModal(null)}
-                    className="p-1 rounded-sm hover:bg-surface-container-low text-outline hover:text-on-surface cursor-pointer"
-                  >
-                    ✕
-                  </Button>
-                </div>
-
-                {activeActivityModal.notes && (
-                  <p className="text-xs text-on-surface-variant bg-surface-container-low p-3 rounded-sm border border-surface-container-highest">
-                    {activeActivityModal.notes}
-                  </p>
-                )}
-
-                <div className="flex flex-col gap-2 text-xs text-on-surface">
-                  <div className="flex items-center gap-2">
-                    <Clock
-                      size={16}
-                      weight="bold"
-                      className="text-primary-container"
-                    />
-                    <span>{formatDateTime(activeActivityModal.startDate)}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <MapPin
-                      size={16}
-                      weight="fill"
-                      className="text-brand-secondary"
-                    />
-                    <span>{activeActivityModal.town?.name || '—'}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 pt-3 border-t border-surface-container-highest">
-                  <Button
-                    variant="custom"
-                    type="button"
-                    onClick={() => {
-                      const act = activeActivityModal;
-                      setActiveActivityModal(null);
-                      onViewDetails(act);
-                    }}
-                    className="flex-1 py-2 px-3 rounded-sm bg-primary-container text-white hover:bg-brand-primary-hover font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Eye size={16} weight="bold" />
-                    <span>{t('activities:card.details')}</span>
-                  </Button>
-
-                  {actions.permissionsFor(activeActivityModal).canEdit && (
-                    <Button
-                      variant="custom"
-                      type="button"
-                      onClick={() => {
-                        const act = activeActivityModal;
-                        setActiveActivityModal(null);
-                        actions.edit(act);
-                      }}
-                      className="py-2 px-3 rounded-sm bg-surface-container-low border border-surface-container-highest text-on-surface-variant hover:text-on-surface font-bold text-xs transition-colors cursor-pointer flex items-center gap-1"
-                    >
-                      <PencilSimple size={15} weight="bold" />
-                      <span>{t('common:edit')}</span>
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </div>
-          );
-        })()}
+      {openActivity && (
+        <ActivityPreviewModal
+          activity={openActivity}
+          onClose={() => setOpenActivity(null)}
+          onViewDetails={() => {
+            setOpenActivity(null);
+            onViewDetails(openActivity);
+          }}
+          onEdit={
+            actions.permissionsFor(openActivity).canEdit
+              ? () => {
+                  setOpenActivity(null);
+                  actions.edit(openActivity);
+                }
+              : undefined
+          }
+        />
+      )}
     </div>
   );
 };

@@ -1,13 +1,14 @@
 import { useTownContext } from '@jrs/client-core';
-import type { IAuthUser, ITown } from '@jrs/shared';
-import type React from 'react';
-import { useMemo, useState } from 'react';
-import { CAMEROON_REGIONS } from '../config/cameroon-map.config';
 import {
   buildIsoToTownsMap,
+  CAMEROON_REGIONS,
+  type IAuthUser,
+  type ITown,
   mapTownCodeToIso,
   TOWN_TO_ISO_MAP,
-} from '../utils/town-iso.utils';
+} from '@jrs/shared';
+import type React from 'react';
+import { useMemo, useState } from 'react';
 
 interface RegionHoverInfo {
   title: string;

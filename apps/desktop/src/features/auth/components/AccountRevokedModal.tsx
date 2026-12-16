@@ -6,81 +6,40 @@ import {
   SignOut,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { AppModal } from '../../../components/AppModal';
-import { Button } from '../../../components/Button';
+import { SessionNoticeModal } from './SessionNoticeModal';
 
-interface AccountRevokedModalProps {
-  isOpen: boolean;
-  onAcknowledge: () => void;
-}
-
-export const AccountRevokedModal: React.FC<AccountRevokedModalProps> = ({
-  isOpen,
+export function AccountRevokedModal({
   onAcknowledge,
-}) => {
+}: {
+  onAcknowledge: () => void;
+}): React.ReactElement {
   const { t } = useTranslation();
-
-  if (!isOpen) return null;
-
   return (
-    <AppModal
-      isOpen={isOpen}
-      overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/70 p-4 backdrop-blur-[3px] animate-in fade-in duration-200"
-      panelClassName="w-full max-w-md rounded-xl border border-surface-container-highest bg-white p-7 sm:p-8 shadow-2xl text-center flex flex-col items-center gap-5"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="account-revoked-title"
+    <SessionNoticeModal
+      icon={ShieldWarning}
+      iconClassName="bg-tertiary-fixed text-tertiary"
+      badge={t('auth:accountRevoked.badge')}
+      title={t('auth:accountRevoked.title')}
+      description={t('auth:accountRevoked.desc')}
+      actionIcon={SignOut}
+      actionLabel={t('auth:accountRevoked.returnToSignIn')}
+      onAction={onAcknowledge}
     >
-      {/* Badge Icon */}
-      <div className="w-16 h-16 rounded-xl bg-tertiary-fixed text-tertiary flex items-center justify-center shadow-inner">
-        <ShieldWarning size={36} weight="fill" />
-      </div>
-
-      {/* Title & Explanation */}
-      <div className="flex flex-col gap-1">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-error">
-          {t('auth:accountRevoked.badge')}
-        </span>
-        <h2
-          id="account-revoked-title"
-          className="text-xl font-bold text-on-surface"
-        >
-          {t('auth:accountRevoked.title')}
-        </h2>
-      </div>
-
-      <p className="text-xs sm:text-sm leading-relaxed text-on-surface-variant">
-        {t('auth:accountRevoked.desc')}
-      </p>
-
-      {/* Contact details card */}
-      <div className="w-full bg-surface-container-low rounded-lg p-4 text-left flex flex-col gap-2.5 border border-surface-container-highest">
+      <div className="text-left flex flex-col gap-2.5 font-medium text-on-surface">
         <span className="text-[11px] font-bold uppercase tracking-wider text-outline">
           {t('auth:accountRevoked.deskTitle')}
         </span>
-        <div className="flex items-center gap-2.5 text-xs font-medium text-on-surface">
+        <div className="flex items-center gap-2.5">
           <EnvelopeSimple size={18} weight="bold" className="text-primary" />
           <a href="mailto:support@lrc-jrs.org" className="hover:underline">
             support@lrc-jrs.org
           </a>
         </div>
-        <div className="flex items-center gap-2.5 text-xs font-medium text-on-surface">
+        <div className="flex items-center gap-2.5">
           <ChatCircleText size={18} weight="bold" className="text-secondary" />
-          <span>{t('auth:supportWhatsapp')}</span>
+          {t('auth:supportWhatsapp')}
         </div>
       </div>
-
-      {/* Action Button */}
-      <Button
-        variant="primary"
-        size="lg"
-        type="button"
-        onClick={onAcknowledge}
-        className="w-full mt-1"
-      >
-        <SignOut size={18} weight="bold" />
-        <span>{t('auth:accountRevoked.returnToSignIn')}</span>
-      </Button>
-    </AppModal>
+    </SessionNoticeModal>
   );
-};
+}

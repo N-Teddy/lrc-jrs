@@ -271,11 +271,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         </div>
       </div>
 
-      {/* Account Revoked Modal (403 Handler) */}
-      <AccountRevokedModal
-        isOpen={isRevokedModalOpen}
-        onAcknowledge={closeRevokedModal}
-      />
+      {isRevokedModalOpen && (
+        <AccountRevokedModal onAcknowledge={closeRevokedModal} />
+      )}
     </div>
   );
 };

@@ -1,5 +1,10 @@
 import { useTranslation } from '@jrs/client-core';
-import type { IAuthUser, ITown } from '@jrs/shared';
+import {
+  CAMEROON_REGIONS,
+  CAMEROON_TOWNS_CONFIG,
+  type IAuthUser,
+  type ITown,
+} from '@jrs/shared';
 import { ArrowRight, MapPin, SignOut } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
@@ -14,10 +19,6 @@ import { Button } from '../../../components/Button';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { SignOutDialog } from '../../../components/SignOutDialog';
 import { colors } from '../../../constants/colors';
-import {
-  CAMEROON_REGIONS,
-  CAMEROON_TOWNS_CONFIG,
-} from '../config/cameroon-map.config';
 import { useRegionSelector } from '../hooks/use-region-selector';
 import { TownStatsCarousel } from './TownStatsCarousel';
 

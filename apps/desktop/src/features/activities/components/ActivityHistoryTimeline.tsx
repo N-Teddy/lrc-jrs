@@ -19,7 +19,7 @@ import emptyTimelineSvg from '../../../assets/illustrations/empty-timeline.svg';
 import { EmptyState } from '../../../components';
 import { formatDateTime as sharedFormatDateTime } from '../../../shared/dates';
 import { getInitials } from '../../../shared/formatting';
-import { getActivityTypeConfig } from '../utils/activity-ui.utils';
+import { ActivityTypeBadge } from './ActivityBadges';
 
 interface ActivityHistoryTimelineProps {
   activity: IActivity;
@@ -99,31 +99,16 @@ export const ActivityHistoryTimeline: React.FC<
 
     // 2. Activity Type
     if (prev.activityType !== undefined || next.activityType !== undefined) {
-      const prevConfig = prev.activityType
-        ? getActivityTypeConfig(prev.activityType, t)
-        : null;
-      const nextConfig = next.activityType
-        ? getActivityTypeConfig(next.activityType, t)
-        : null;
-
       fields.push({
         id: 'activityType',
         label: t('activities:audit.fields.activityType'),
-        prev: prevConfig ? (
-          <span
-            className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[10px] font-bold border ${prevConfig.badgeBg} ${prevConfig.badgeText} ${prevConfig.badgeBorder}`}
-          >
-            {prevConfig.label}
-          </span>
+        prev: prev.activityType ? (
+          <ActivityTypeBadge type={prev.activityType} />
         ) : (
           '—'
         ),
-        current: nextConfig ? (
-          <span
-            className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[10px] font-bold border ${nextConfig.badgeBg} ${nextConfig.badgeText} ${nextConfig.badgeBorder}`}
-          >
-            {nextConfig.label}
-          </span>
+        current: next.activityType ? (
+          <ActivityTypeBadge type={next.activityType} />
         ) : (
           '—'
         ),

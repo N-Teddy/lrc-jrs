@@ -1,9 +1,8 @@
-import { useTownContext, useTranslation } from '@jrs/client-core';
+import { useTranslation } from '@jrs/client-core';
 import { type IActivity } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
   ArrowRight,
-  Buildings,
   CalendarBlank,
   Clock,
   PencilSimple,
@@ -21,11 +20,14 @@ import { Button } from '../../../components/Button';
 import type { ActivityActions } from '../hooks/use-activity-actions';
 import {
   formatActivityDateRange,
-  getActivityStatusConfig,
   getActivityTurnoutStats,
-  getActivityTypeConfig,
 } from '../utils/activity-ui.utils';
 import { ActivityActionMenu } from './ActivityActionMenu';
+import {
+  ActivityStatusBadge,
+  ActivityTypeBadge,
+  InterTownBadge,
+} from './ActivityBadges';
 
 interface ActivityCardGridViewProps {
   activities: IActivity[];
@@ -57,7 +59,6 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
   onPlanActivity,
 }) => {
   const { t } = useTranslation();
-  const { activeTownId } = useTownContext();
   const totalPages = Math.ceil(total / limit) || 1;
 
   if (isLoading) {
@@ -108,22 +109,11 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {activities.map((activity) => {
-          const typeConfig = getActivityTypeConfig(activity.activityType, t);
-          const statusConfig = getActivityStatusConfig(activity.status, t);
           const dateInfo = formatActivityDateRange(
             activity.startDate,
             activity.endDate,
           );
           const turnoutStats = getActivityTurnoutStats(activity);
-          const TypeIcon = typeConfig.icon;
-          const isHostTown =
-            !activeTownId ||
-            activeTownId === (activity.hostTownId || activity.townId);
-          const isParticipating = Boolean(
-            activeTownId &&
-              !isHostTown &&
-              activity.includedTownIds?.includes(activeTownId),
-          );
 
           return (
             <div
@@ -134,23 +124,8 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
               {/* Header: Type, Status & Dropdown */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border truncate ${typeConfig.badgeBg} ${typeConfig.badgeText} ${typeConfig.badgeBorder}`}
-                  >
-                    <TypeIcon size={12} weight="bold" className="shrink-0" />
-                    <span className="truncate">{typeConfig.label}</span>
-                  </span>
-
-                  <span
-                    className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold border shrink-0 ${statusConfig.badgeBg} ${statusConfig.badgeText} ${statusConfig.badgeBorder}`}
-                  >
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full ${statusConfig.dotColor} ${
-                        statusConfig.isPulse ? 'animate-pulse' : ''
-                      }`}
-                    />
-                    <span>{statusConfig.label}</span>
-                  </span>
+                  <ActivityTypeBadge type={activity.activityType} />
+                  <ActivityStatusBadge status={activity.status} />
                 </div>
 
                 <ActivityActionMenu
@@ -163,35 +138,10 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
 
               {/* Metadata */}
               <div className="flex flex-col gap-2">
-                {isParticipating && (
-                  <div className="flex items-center">
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold border bg-brand-secondary-subtle text-brand-secondary border-secondary-container">
-                      <Buildings size={11} weight="bold" />
-                      <span>
-                        {t('activities:detail.interTownHost', {
-                          host:
-                            activity.hostTown?.name ||
-                            activity.town?.name ||
-                            t('activities:detail.otherHost'),
-                        })}
-                      </span>
-                    </span>
-                  </div>
-                )}
-                {!isParticipating &&
-                  (activity.includedTownIds?.length ?? 0) > 0 && (
-                    <div className="flex items-center">
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-medium border bg-surface-container-low text-primary-container border-surface-container-highest">
-                        <Buildings size={11} weight="duotone" />
-                        <span>
-                          +{activity.includedTownIds?.length}{' '}
-                          {activity.includedTownIds?.length === 1
-                            ? t('activities:interTown.singleTown')
-                            : t('activities:interTown.multipleTowns')}
-                        </span>
-                      </span>
-                    </div>
-                  )}
+                <h3 className="text-sm font-bold text-on-surface line-clamp-2 group-hover:text-primary-container transition-colors">
+                  {activity.title}
+                </h3>
+                <InterTownBadge activity={activity} />
 
                 <div className="flex items-center gap-1.5 text-xs text-on-surface-variant">
                   <CalendarBlank

@@ -135,7 +135,9 @@
       "updateHint": "Consultez la version installée, les nouveautés et les mises à jour.",
       "viewUpdates": "Voir les mises à jour",
       "resetHint": "Rétablissez les valeurs par défaut de l’apparence, des notifications, de la page au démarrage et du zoom.",
-      "restore": "Rétablir les valeurs"
+      "restore": "Rétablir les valeurs",
+      "reservations": "Réservations",
+      "reservationsDescription": "Choisissez les types d’activité qui acceptent les réservations."
     },
     "navigation": "Navigation",
     "openPage": "Ouvrir la page",
@@ -406,13 +408,11 @@
     },
     "hubSwitcher": {
       "title": "Sélectionner la ville",
-      "scope": "Périmètre régional",
       "activeCount": "{{count}} Actifs",
       "searchPlaceholder": "Trouver une ville par nom ou code...",
       "current": "Actuel",
       "noHubsFound": "Aucune ville correspondante trouvée.",
       "openMapView": "Ouvrir la carte du Cameroun",
-      "tenRegionsScope": "Périmètre 10 régions",
       "tryOther": "Essayez de chercher avec un autre nom ou code."
     },
     "footer": {
@@ -833,8 +833,7 @@
       "memberSelected": "Membre sélectionné : {{name}}",
       "saveFailed": "Impossible d'enregistrer la réservation. Réessayez.",
       "saving": "Enregistrement…",
-      "save": "Enregistrer la réservation",
-      "settingsHint": "Choisissez les types d’activité qui acceptent les réservations."
+      "save": "Enregistrer la réservation"
     },
     "pdf": {
       "renderError": "Impossible d'afficher le document PDF",

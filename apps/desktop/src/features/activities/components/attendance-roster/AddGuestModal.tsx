@@ -1,11 +1,12 @@
 import { useTranslation } from '@jrs/client-core';
 import type { IGuestInfo } from '@jrs/shared';
-import { X } from '@phosphor-icons/react';
+import { UserPlus } from '@phosphor-icons/react';
 import type React from 'react';
 import { useId, useState } from 'react';
 import { AppModal } from '../../../../components';
 import { Button } from '../../../../components/Button';
 import { Input } from '../../../../components/Input';
+import { ModalHeader } from '../../../../components/ModalHeader';
 import { Textarea } from '../../../../components/Textarea';
 import { formatCameroonPhoneInput } from '../../../../shared/formatting';
 
@@ -46,19 +47,12 @@ export const AddGuestModal: React.FC<AddGuestModalProps> = ({
       closeOnEscape
       aria-labelledby={`${id}-title`}
     >
-      <div className="px-6 py-5 flex items-center justify-between border-b border-surface-container bg-[#faf8f6]/50">
-        <h3 id={`${id}-title`} className="font-bold text-base text-on-surface">
-          {t('attendance:guest.addGuest')}
-        </h3>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onClose}
-          aria-label={t('common:close')}
-        >
-          <X size={16} />
-        </Button>
-      </div>
+      <ModalHeader
+        icon={UserPlus}
+        title={t('attendance:guest.addGuest')}
+        titleId={`${id}-title`}
+        onClose={onClose}
+      />
 
       <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4 text-xs">
         <div className="flex flex-col gap-1.5">

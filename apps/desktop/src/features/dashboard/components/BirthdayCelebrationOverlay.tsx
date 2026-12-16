@@ -4,6 +4,7 @@ import { Cake, Confetti, WhatsappLogo, X } from '@phosphor-icons/react';
 import { Fireworks } from 'fireworks-js';
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { UserAvatar } from '../../../components/UserAvatar';
 import { chartColors, colors } from '../../../constants/colors';
@@ -43,6 +44,9 @@ export const BirthdayCelebrationOverlay: React.FC<
 > = ({ celebrant, onClose }) => {
   const { t } = useTranslation();
 
+  const greeting = t('dashboard:celebration.otherGreeting', {
+    name: celebrant.fullName,
+  });
   const [animationKey, setAnimationKey] = useState(0);
   const fireworksContainerRef = useRef<HTMLDivElement>(null);
 
@@ -121,15 +125,6 @@ export const BirthdayCelebrationOverlay: React.FC<
     setAnimationKey((prev) => prev + 1);
   };
 
-  // Keyboard escape handler
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
-
   // Pre-fill WhatsApp greeting message
   const whatsappUrl = celebrant.phoneNumber
     ? getWhatsAppUrl(
@@ -141,7 +136,14 @@ export const BirthdayCelebrationOverlay: React.FC<
     : undefined;
 
   return (
-    <div className="fixed inset-0 z-50 pointer-events-auto overflow-hidden select-none animate-in fade-in duration-300">
+    <AppModal
+      isOpen
+      onClose={onClose}
+      closeOnEscape
+      aria-label={greeting}
+      overlayClassName="fixed inset-0 z-50 select-none animate-in fade-in duration-300"
+      panelClassName="absolute inset-0 overflow-hidden"
+    >
       {/* Subtle celebratory dark backdrop */}
       <div
         className="absolute inset-0 bg-on-surface/40 backdrop-blur-[2px] transition-opacity"
@@ -269,9 +271,7 @@ export const BirthdayCelebrationOverlay: React.FC<
 
             <div className="flex flex-col min-w-0 flex-1">
               <h3 className="font-extrabold text-base sm:text-lg text-on-surface truncate leading-tight">
-                {t('dashboard:celebration.otherGreeting', {
-                  name: celebrant.fullName,
-                })}
+                {greeting}
               </h3>
               <p className="text-xs text-on-surface-variant mt-0.5 font-medium">
                 {celebrant.ageTurning > 0 ? (
@@ -376,6 +376,6 @@ export const BirthdayCelebrationOverlay: React.FC<
           }
         }
       `}</style>
-    </div>
+    </AppModal>
   );
 };

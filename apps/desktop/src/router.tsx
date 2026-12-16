@@ -216,10 +216,11 @@ export function AppRouter() {
         </ErrorBoundary>
       </MotionConfig>
 
-      <SessionTerminatedModal
-        isOpen={flow.isSessionTerminated}
-        onAcknowledge={flow.handleAcknowledgeSessionTerminated}
-      />
+      {flow.isSessionTerminated && (
+        <SessionTerminatedModal
+          onAcknowledge={flow.handleAcknowledgeSessionTerminated}
+        />
+      )}
 
       <AppModal
         isOpen={flow.isRecoveryLinkPending}

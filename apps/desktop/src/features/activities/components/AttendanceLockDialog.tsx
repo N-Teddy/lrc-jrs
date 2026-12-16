@@ -4,11 +4,12 @@ import {
   useUnlockAttendanceMutation,
 } from '@jrs/client-core';
 import type { IActivity } from '@jrs/shared';
-import { Lock, LockOpen, X } from '@phosphor-icons/react';
+import { Lock, LockOpen } from '@phosphor-icons/react';
 import type React from 'react';
 import { useId, useState } from 'react';
 import { AppModal } from '../../../components';
 import { Button } from '../../../components/Button';
+import { ModalHeader } from '../../../components/ModalHeader';
 import { Textarea } from '../../../components/Textarea';
 
 interface AttendanceLockDialogProps {
@@ -59,32 +60,17 @@ export const AttendanceLockDialog: React.FC<AttendanceLockDialogProps> = ({
       closeOnEscape
       aria-labelledby={titleId}
     >
-      <div className="p-6 border-b border-surface-container flex items-start justify-between bg-[#fffbf9]">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-xl bg-warning-subtle border border-warning-border text-on-peach-container flex items-center justify-center shrink-0">
-            <Icon size={22} weight="bold" />
-          </div>
-          <div className="min-w-0">
-            <h3 id={titleId} className="text-base font-bold text-on-surface">
-              {t(
-                isLocked
-                  ? 'activities:detail.lockPrompt.confirmUnlockTitle'
-                  : 'activities:detail.lockPrompt.confirmLockTitle',
-              )}
-            </h3>
-            <p className="text-xs text-outline truncate">{activity.title}</p>
-          </div>
-        </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onClose}
-          disabled={isSubmitting}
-          aria-label={t('common:close')}
-        >
-          <X size={16} />
-        </Button>
-      </div>
+      <ModalHeader
+        icon={Icon}
+        title={t(
+          isLocked
+            ? 'activities:detail.lockPrompt.confirmUnlockTitle'
+            : 'activities:detail.lockPrompt.confirmLockTitle',
+        )}
+        subtitle={activity.title}
+        titleId={titleId}
+        onClose={isSubmitting ? undefined : onClose}
+      />
 
       <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
         <p className="text-xs text-on-surface-variant leading-relaxed">

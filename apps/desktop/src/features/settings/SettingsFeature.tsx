@@ -288,9 +288,6 @@ export function SettingsFeature({
           )}
           {section === 'reservations' && (
             <>
-              <p className="mt-4 text-xs text-on-surface-variant">
-                {t('activities:reservations.settingsHint')}
-              </p>
               {reservationSettings.isError && (
                 <div
                   role="alert"

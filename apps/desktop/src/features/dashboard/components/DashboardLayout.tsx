@@ -25,7 +25,7 @@ import { UpdateAvailableBanner } from '../../updater/UpdateAvailableBanner';
 import { useDashboardLayout } from '../hooks/use-dashboard-layout';
 import { DashboardOverview } from './DashboardOverview';
 import { Header } from './Header';
-import { HubSwitcherPopover } from './HubSwitcherPopover';
+import { HubSwitcherModal } from './HubSwitcherModal';
 import { SessionDuration } from './SessionDuration';
 import { Sidebar } from './Sidebar';
 
@@ -456,20 +456,20 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </div>
       </footer>
 
-      {/* 4. Active Hub Switcher Popover */}
-      <HubSwitcherPopover
-        isOpen={isHubSwitcherOpen}
-        onClose={closeHubSwitcher}
-        onOpenMapView={onSwitchRegion}
-        hasMultiTownAccess={hasMultiTownAccess}
-      />
+      {isHubSwitcherOpen && (
+        <HubSwitcherModal
+          onClose={closeHubSwitcher}
+          onOpenMapView={onSwitchRegion}
+        />
+      )}
 
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={closeSettings}
-        onChangePassword={openChangePassword}
-        onOpenUpdates={onOpenWhatsNew}
-      />
+      {isSettingsOpen && (
+        <SettingsModal
+          onClose={closeSettings}
+          onChangePassword={openChangePassword}
+          onOpenUpdates={onOpenWhatsNew}
+        />
+      )}
 
       {/* 5. In-App Change Password Modal */}
       {isChangePasswordOpen && (

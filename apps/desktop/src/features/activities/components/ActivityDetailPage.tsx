@@ -34,11 +34,7 @@ import {
 } from '../../members/components/intake-links/intake-links.utils';
 import type { ActivityActions } from '../hooks/use-activity-actions';
 import { canManageActivity } from '../utils/activity-permissions.utils';
-import {
-  formatActivityDateRange,
-  getActivityStatusConfig,
-  getActivityTypeConfig,
-} from '../utils/activity-ui.utils';
+import { formatActivityDateRange } from '../utils/activity-ui.utils';
 import { ActivityAttendanceRoster } from './ActivityAttendanceRoster';
 import { ActivityHistoryTimeline } from './ActivityHistoryTimeline';
 import { ActivityReportUploadModal } from './ActivityReportUploadModal';
@@ -66,13 +62,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   const { t } = useTranslation();
   const { user } = useAuth();
   const { activeTownId } = useTownContext();
-  const isHostTown =
-    !activeTownId || activeTownId === (activity.hostTownId || activity.townId);
-  const isParticipating = Boolean(
-    activeTownId &&
-      !isHostTown &&
-      activity.includedTownIds?.includes(activeTownId),
-  );
   const canManage = canManageActivity(user, activity);
   const permissions = actions.permissionsFor(activity);
   const townIdsForReservation = [
@@ -185,8 +174,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       ? Math.round((summary.membersPresent / membersCount) * 100)
       : 0;
 
-  const typeConfig = getActivityTypeConfig(activity.activityType, t);
-  const statusConfig = getActivityStatusConfig(activity.status, t);
   const dateInfo = formatActivityDateRange(
     activity.startDate,
     activity.endDate,
@@ -233,10 +220,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       {/* 2. Activity Hero Banner */}
       <ActivityHeroBanner
         activity={activity}
-        typeConfig={typeConfig}
-        statusConfig={statusConfig}
         dateInfo={dateInfo}
-        isParticipating={isParticipating}
         isLocked={isLocked}
         isCancelled={isCancelled}
         isDayOfActivityOrLater={isDayOfActivityOrLater}
