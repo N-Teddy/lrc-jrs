@@ -1,4 +1,5 @@
-import { Controller, Get, Head, NotFoundException } from '@nestjs/common';
+import { ErrorCode } from '@jrs/shared';
+import { Controller, Get, Head } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   HealthCheck,
@@ -7,6 +8,7 @@ import {
 } from '@nestjs/terminus';
 import { AppConfigService } from '../../core/config/config.service';
 import { Public } from '../../core/decorators/public.decorator';
+import { NotFoundAppException } from '../../core/exceptions/app.exception';
 
 @ApiTags('Health')
 @Controller()
@@ -55,7 +57,9 @@ export class HealthController {
       'Diagnostic endpoint to trigger a simulated backend error for Sentry verification',
   })
   testSentry() {
-    if (this.config.app.nodeEnv === 'production') throw new NotFoundException();
+    if (this.config.app.nodeEnv === 'production') {
+      throw new NotFoundAppException(ErrorCode.NOT_FOUND);
+    }
     throw new Error(
       'LRC JRS Sentry Diagnostic Verification Error (Backend Test)',
     );

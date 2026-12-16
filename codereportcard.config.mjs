@@ -3,7 +3,6 @@ export default {
   // Additional glob patterns to exclude from scanning
   exclude: [
     '**/apps/e2e/**',
-    '**/apps/server/test/**',
     '**/apps/server/src/database/seeds/**',
     '**/*.config.*',
     '**/*.spec.*',

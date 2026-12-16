@@ -40,7 +40,6 @@ export type AppConfig = {
   media: {
     uploadDir: string | null;
     appUrl: string | null;
-    avatarStyle: string;
     documentProvider: 'google-drive' | 'memory';
     cloudinary: {
       cloudName: string | null;
@@ -48,11 +47,6 @@ export type AppConfig = {
       apiSecret: string | null;
       folder: string | null;
     };
-  };
-  sentry: {
-    dsn: string | null;
-    environment: string;
-    release: string;
   };
   retention: {
     rejectedApplicantDays: number;
@@ -220,7 +214,6 @@ export function loadConfig(
       uploadDir: optionalVar(env, 'UPLOAD_DIR'),
       appUrl:
         optionalVar(env, 'APP_URL') ?? optionalVar(env, 'RENDER_EXTERNAL_URL'),
-      avatarStyle: optionalVar(env, 'MEDIA_AVATAR_STYLE') ?? 'avataaars',
       documentProvider:
         optionalVar(env, 'MEDIA_DOCUMENT_PROVIDER') === 'memory'
           ? 'memory'
@@ -231,17 +224,6 @@ export function loadConfig(
         apiSecret: cloudinaryVar('CLOUDINARY_API_SECRET'),
         folder: optionalVar(env, 'CLOUDINARY_FOLDER'),
       },
-    },
-    sentry: {
-      dsn:
-        optionalVar(env, 'SENTRY_DSN') ??
-        optionalVar(env, 'SENTRY_BACKEND_DSN') ??
-        optionalVar(env, 'SENTRY_SERVER_DSN'),
-      environment: optionalVar(env, 'SENTRY_ENVIRONMENT') ?? nodeEnv,
-      release:
-        optionalVar(env, 'SENTRY_RELEASE') ??
-        optionalVar(env, 'npm_package_version') ??
-        '0.0.1',
     },
     retention: {
       rejectedApplicantDays: retentionDays(

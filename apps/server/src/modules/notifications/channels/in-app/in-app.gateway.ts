@@ -77,7 +77,7 @@ export class InAppGateway
           return next(new Error('User not found'));
         }
 
-        this.verify.assertAccountActive(user, { requireAppAccess: true });
+        this.verify.assertAccountActive(user);
         if (
           payload.iat &&
           user.lastLogoutAt &&
@@ -106,11 +106,7 @@ export class InAppGateway
         return;
       }
 
-      await client.join([
-        `user:${client.data.userId}`,
-        `town:${client.data.homeTownId}`,
-        `role:${client.data.role}`,
-      ]);
+      await client.join([`user:${client.data.userId}`]);
 
       this.logger.log(
         `Connected: user ${client.data.userId} on socket ${client.id}`,

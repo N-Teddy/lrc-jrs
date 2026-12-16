@@ -176,20 +176,14 @@ export function useDeleteActivityReportMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (
-      variables: string | { activityId: string; fileId?: string },
-    ) => {
-      const activityId =
-        typeof variables === 'string' ? variables : variables.activityId;
-      const fileId =
-        typeof variables === 'string' ? undefined : variables.fileId;
-      return fileId
-        ? http.delete<IActivity>(`/activities/${activityId}/report/${fileId}`)
-        : http.delete<IActivity>(`/activities/${activityId}/report`);
-    },
-    onSuccess: (_, variables) => {
-      const activityId =
-        typeof variables === 'string' ? variables : variables.activityId;
+    mutationFn: ({
+      activityId,
+      fileId,
+    }: {
+      activityId: string;
+      fileId: string;
+    }) => http.delete<IActivity>(`/activities/${activityId}/report/${fileId}`),
+    onSuccess: (_, { activityId }) => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.activities.detail(activityId),
       });

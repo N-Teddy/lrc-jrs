@@ -129,9 +129,7 @@ export class RolesGuard implements CanActivate {
     key: string,
   ): unknown {
     return (
-      request[
-        source === 'param' ? 'params' : source === 'header' ? 'headers' : source
-      ]?.[key] ??
+      request[source]?.[key] ??
       (key === 'townId' || key === 'homeTownId'
         ? request.headers?.['x-town-id']
         : undefined)

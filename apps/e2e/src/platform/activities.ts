@@ -197,17 +197,6 @@ export class ActivitiesClient {
     });
   }
 
-  deleteReport(
-    token: string | undefined,
-    id: string,
-    fileId?: string,
-  ): Promise<APIResponse> {
-    const suffix = fileId ? `?fileId=${encodeURIComponent(fileId)}` : '';
-    return this.api.delete(apiPath(`/activities/${id}/report${suffix}`), {
-      headers: this.auth(token),
-    });
-  }
-
   // ---- Drive administration (/activities/report/*) ----
 
   driveFolders(token?: string): Promise<APIResponse> {

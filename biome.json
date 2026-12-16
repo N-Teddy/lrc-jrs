@@ -31,6 +31,39 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": [
+        "**/apps/server/src/**/*.ts",
+        "!**/apps/server/src/core/exceptions/**",
+        "!**/apps/server/src/core/filters/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@nestjs/common": {
+                    "importNames": [
+                      "BadRequestException",
+                      "ConflictException",
+                      "ForbiddenException",
+                      "GoneException",
+                      "NotFoundException",
+                      "UnauthorizedException"
+                    ],
+                    "message": "Use the exceptions from core/exceptions/app.exception, which carry an error code."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "css": {
     "parser": {
       "tailwindDirectives": true

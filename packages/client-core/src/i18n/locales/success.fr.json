@@ -37,7 +37,6 @@
   "SUCCESS_ATTENDANCE_UNLOCKED": "Présence déverrouillée avec succès.",
   "SUCCESS_ACTIVITY_REPORT_UPLOADED": "Rapports d'activité envoyés avec succès.",
   "SUCCESS_ACTIVITY_REPORT_FILE_DELETED": "Fichier de rapport supprimé avec succès.",
-  "SUCCESS_ACTIVITY_REPORTS_DELETED": "Rapports d'activité supprimés avec succès.",
 
   "SUCCESS_DRIVE_FILE_UPLOADED": "Fichiers envoyés sur Google Drive avec succès.",
   "SUCCESS_DRIVE_FILE_DELETED": "Fichier supprimé de Google Drive.",

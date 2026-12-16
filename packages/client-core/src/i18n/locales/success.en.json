@@ -37,7 +37,6 @@
   "SUCCESS_ATTENDANCE_UNLOCKED": "Attendance unlocked successfully.",
   "SUCCESS_ACTIVITY_REPORT_UPLOADED": "Activity reports uploaded successfully.",
   "SUCCESS_ACTIVITY_REPORT_FILE_DELETED": "Report file removed successfully.",
-  "SUCCESS_ACTIVITY_REPORTS_DELETED": "Activity reports removed successfully.",
 
   "SUCCESS_DRIVE_FILE_UPLOADED": "Files uploaded to Google Drive successfully.",
   "SUCCESS_DRIVE_FILE_DELETED": "File removed from Google Drive.",

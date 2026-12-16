@@ -60,7 +60,7 @@ export class SessionService {
       loginDto.password,
       credential?.passwordHash,
     );
-    this.verify.assertAccountActive(user, { requireAppAccess: true });
+    this.verify.assertAccountActive(user);
 
     if (user.isTemporaryPassword) {
       this.tokenService.assertNotExpired(
@@ -136,7 +136,7 @@ export class SessionService {
               params,
             ),
         });
-        this.verify.assertAccountActive(user, { requireAppAccess: true });
+        this.verify.assertAccountActive(user);
         return user;
       },
     );

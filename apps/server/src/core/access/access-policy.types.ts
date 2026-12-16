@@ -1,7 +1,7 @@
 import type { IAuthUser, UserRole } from '@jrs/shared';
 
 export type AccessAction = 'read' | 'write';
-export type TownSource = 'param' | 'query' | 'body' | 'header';
+export type TownSource = 'query' | 'body';
 export type TownResource = 'member' | 'activity' | 'registration-link';
 
 export interface AccessPolicy {

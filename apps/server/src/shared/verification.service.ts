@@ -174,15 +174,14 @@ export class VerificationService {
     }
   }
 
-  /** Account status guard. `requireAppAccess` also rejects missing app access. */
-  assertAccountActive(
-    user: { account?: { status?: AccountStatus; hasAppAccess?: boolean } },
-    opts: { requireAppAccess?: boolean } = {},
-  ): void {
+  /** Refuses a revoked account and one without app access. */
+  assertAccountActive(user: {
+    account?: { status?: AccountStatus; hasAppAccess?: boolean };
+  }): void {
     if (isAccountRevoked(user)) {
       throw new ForbiddenAppException(ErrorCode.AUTH_ACCOUNT_REVOKED);
     }
-    if (opts.requireAppAccess && user.account?.hasAppAccess === false) {
+    if (user.account?.hasAppAccess === false) {
       throw new ForbiddenAppException(ErrorCode.AUTH_NO_APP_ACCESS);
     }
   }

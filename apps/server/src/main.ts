@@ -1,5 +1,6 @@
 import * as path from 'node:path';
-import { ForbiddenException, Logger, ValidationPipe } from '@nestjs/common';
+import { ErrorCode } from '@jrs/shared';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { getConnectionToken } from '@nestjs/mongoose';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -9,6 +10,7 @@ import type { Connection } from 'mongoose';
 import { AppModule } from './app.module';
 import { AppConfigService } from './core/config/config.service';
 import { setupSwagger } from './core/config/swagger.config';
+import { ForbiddenAppException } from './core/exceptions/app.exception';
 import { securityHeadersMiddleware } from './core/middleware/security-headers.middleware';
 import { SentryService } from './core/sentry/sentry.service';
 import { assertTransactionsSupported } from './database/assert-transactions';
@@ -61,7 +63,7 @@ async function bootstrap() {
       if (!origin || configService.app.corsAllowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
-        callback(new ForbiddenException('Origin is not allowed by CORS.'));
+        callback(new ForbiddenAppException(ErrorCode.FORBIDDEN));
       }
     },
     methods: 'GET,HEAD,PATCH,POST,DELETE,OPTIONS',

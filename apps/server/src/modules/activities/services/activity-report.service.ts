@@ -144,52 +144,29 @@ export class ActivityReportService {
     );
   }
 
-  /**
-   * Delete an activity report file (or all reports if fileId not specified)
-   */
+  /** Deletes one report file of an activity. */
   async deleteReport(
     activityId: string,
     currentUser: IAuthUser,
-    fileId?: string,
+    fileId: string,
   ): Promise<OperationResult<IActivity>> {
     const activity = await this.activities.require(activityId);
 
-    const filesToDelete: string[] = [];
-    if (fileId) {
-      const ownsFile = (activity.reports || []).some(
-        (report) => report.fileId === fileId,
-      );
-      if (!ownsFile) {
-        throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
-      }
-      filesToDelete.push(fileId);
-
-      // Remove from reports array
-      activity.reports = (activity.reports || []).filter(
-        (r) => r.fileId !== fileId,
-      );
-    } else {
-      // Bulk delete all reports for this activity
-      for (const rep of activity.reports ?? []) {
-        if (rep.fileId) filesToDelete.push(rep.fileId);
-      }
-      activity.reports = [];
+    const reports = activity.reports ?? [];
+    if (!reports.some((report) => report.fileId === fileId)) {
+      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
     }
-
+    activity.reports = reports.filter((report) => report.fileId !== fileId);
     await activity.save();
 
-    await Promise.all(
-      filesToDelete.map(async (driveFileId) => {
-        try {
-          await this.driveFileService.deleteFile(driveFileId);
-        } catch (error) {
-          this.logger.error(
-            `Report ${driveFileId} was removed from activity metadata but could not be deleted from Drive`,
-            error,
-          );
-        }
-      }),
-    );
+    try {
+      await this.driveFileService.deleteFile(fileId);
+    } catch (error) {
+      this.logger.error(
+        `Report ${fileId} was removed from activity metadata but could not be deleted from Drive`,
+        error,
+      );
+    }
 
     this.eventEmitter.emit(AppEvent.REPORT_DELETED, {
       activityId,
@@ -201,9 +178,7 @@ export class ActivityReportService {
 
     return operationResult(
       await this.activityQuery.findById(activityId),
-      fileId
-        ? SuccessCode.ACTIVITY_REPORT_FILE_DELETED
-        : SuccessCode.ACTIVITY_REPORTS_DELETED,
+      SuccessCode.ACTIVITY_REPORT_FILE_DELETED,
     );
   }
 }

@@ -116,10 +116,14 @@ test.describe('Activities — reports (POST/DELETE /activities/:id/report*)', ()
     expect(afterDelete.data.reports[0].fileId).toBe(data.reports[1].fileId);
     expect(afterDelete.data.report.fileId).toBe(data.reports[1].fileId);
 
-    // Delete all → cleared.
+    // Delete the last one → cleared.
     const cleared = await expectSuccessResponse(
-      await activities.deleteReport(ap.accessToken, activity.id),
-      { successCode: 'SUCCESS_ACTIVITY_REPORTS_DELETED' },
+      await activities.deleteReportFile(
+        ap.accessToken,
+        activity.id,
+        data.reports[1].fileId as string,
+      ),
+      { successCode: 'SUCCESS_ACTIVITY_REPORT_FILE_DELETED' },
     );
     expect(cleared.data.reports).toEqual([]);
     expect(cleared.data.report).toBeUndefined();

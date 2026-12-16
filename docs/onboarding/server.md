@@ -95,10 +95,10 @@ Files uploaded as activity reports or registries are stored securely in Google D
 # Start backend in watch/development mode (port 3500)
 pnpm backend
 
-# Run backend unit tests
-pnpm --filter @jrs/server test
+# Run the end-to-end tests
+pnpm test:e2e
 
 # Lint & type-check
 pnpm biome check apps/server
-pnpm --filter @jrs/server check-types
+pnpm --filter @jrs/server exec tsc --noEmit
 ```

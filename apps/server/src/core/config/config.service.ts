@@ -43,10 +43,6 @@ export class AppConfigService {
     return this.config.media;
   }
 
-  get sentry() {
-    return this.config.sentry;
-  }
-
   get retention() {
     return this.config.retention;
   }

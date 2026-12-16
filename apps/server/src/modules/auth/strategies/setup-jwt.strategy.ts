@@ -33,7 +33,7 @@ export class SetupJwtStrategy extends PassportStrategy(Strategy, 'jwt-setup') {
       errorFactory: () =>
         new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND),
     });
-    this.verify.assertAccountActive(user, { requireAppAccess: true });
+    this.verify.assertAccountActive(user);
     if (!user.isTemporaryPassword) {
       throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
     }

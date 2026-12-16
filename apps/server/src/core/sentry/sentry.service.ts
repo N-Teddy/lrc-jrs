@@ -3,18 +3,7 @@ import * as Sentry from '@sentry/node';
 
 export interface SentryErrorContext {
   method?: string;
-  url?: string;
   path?: string;
-  ip?: string;
-  body?: unknown;
-  params?: Record<string, unknown>;
-  query?: Record<string, unknown>;
-  user?: {
-    userId?: string;
-    role?: string;
-    townCode?: string;
-    email?: string;
-  };
   extra?: Record<string, unknown>;
 }
 
@@ -25,7 +14,7 @@ export class SentryService {
   private static isInitialized = false;
 
   /**
-   * Initializes Sentry using process.env or provided DSN.
+   * Initializes Sentry using process.env.
    * Safe to call multiple times; will only initialize once if DSN is valid.
    *
    * NOTE: This method is intentionally static and reads process.env directly.
@@ -33,7 +22,7 @@ export class SentryService {
    * AppConfigService is not yet available. This is the ONLY place in the app
    * where process.env is read outside of config.ts.
    */
-  static init(customDsn?: string): void {
+  static init(): void {
     if (SentryService.isInitialized) return;
 
     // Attempt to load .env early if running on Node 20+ and DSN is not yet set
@@ -51,7 +40,6 @@ export class SentryService {
     }
 
     const dsn =
-      customDsn ||
       process.env.SENTRY_DSN ||
       process.env.SENTRY_BACKEND_DSN ||
       process.env.SENTRY_SERVER_DSN;
@@ -164,26 +152,6 @@ export class SentryService {
       });
     } catch (err) {
       SentryService.logger.warn('Failed to forward exception to Sentry:', err);
-      return undefined;
-    }
-  }
-
-  /**
-   * Captures an informational or warning message to Sentry
-   */
-  static captureMessage(
-    message: string,
-    level: Sentry.SeverityLevel = 'info',
-    extra?: Record<string, unknown>,
-  ): string | undefined {
-    if (!SentryService.isInitialized) return undefined;
-
-    try {
-      return Sentry.captureMessage(message, {
-        level,
-        extra: SentryService.sanitize(extra) as Record<string, unknown>,
-      });
-    } catch {
       return undefined;
     }
   }

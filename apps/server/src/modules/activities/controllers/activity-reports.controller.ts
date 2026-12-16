@@ -7,7 +7,6 @@ import {
   HttpStatus,
   Param,
   Post,
-  Query,
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
@@ -16,7 +15,6 @@ import {
   ApiBearerAuth,
   ApiConsumes,
   ApiOperation,
-  ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { Authorize } from '../../../core/decorators/authorize.decorator';
@@ -74,22 +72,6 @@ export class ActivityReportsController {
   deleteReportFile(
     @Param('id') id: string,
     @Param('fileId') fileId: string,
-    @CurrentUser() user: IAuthUser,
-  ) {
-    return this.reports.deleteReport(id, user, fileId);
-  }
-
-  @Delete(':id/report')
-  @Authorize({
-    roles: [UserRole.AP, UserRole.PC],
-    action: 'write',
-    resource: { type: 'activity', param: 'id' },
-  })
-  @HttpCode(HttpStatus.OK)
-  @ApiResponse({ status: 200, description: 'Reports removed' })
-  deleteReport(
-    @Param('id') id: string,
-    @Query('fileId') fileId: string | undefined,
     @CurrentUser() user: IAuthUser,
   ) {
     return this.reports.deleteReport(id, user, fileId);
