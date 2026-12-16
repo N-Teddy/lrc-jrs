@@ -15,6 +15,7 @@ import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { ModalHeader } from '../../../components/ModalHeader';
 import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
+import { RoleBadge } from '../../../components/RoleBadge';
 import { Textarea } from '../../../components/Textarea';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import {
@@ -121,8 +122,9 @@ export const TransferMemberModal: React.FC<TransferMemberModalProps> = ({
               <span className="text-xs font-bold text-on-surface truncate">
                 {member.fullName}
               </span>
-              <span className="text-[11px] text-outline">
-                {formatCameroonPhone(member.phoneNumber)} • {member.role}
+              <span className="flex items-center gap-2 mt-0.5 text-[11px] text-outline">
+                <RoleBadge role={member.role} />
+                {formatCameroonPhone(member.phoneNumber)}
               </span>
             </div>
           </div>

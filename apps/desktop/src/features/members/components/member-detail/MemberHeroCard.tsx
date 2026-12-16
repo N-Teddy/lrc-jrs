@@ -12,10 +12,11 @@ import {
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
 import { Button } from '../../../../components/Button';
+import { RoleBadge } from '../../../../components/RoleBadge';
+import { calculateAge } from '../../../../shared/dates';
 import { getWhatsAppUrl } from '../../../../shared/formatting';
 import type { MemberActions } from '../../hooks/use-member-actions';
 import type { MemberPermissions } from '../../utils/member-permissions.utils';
-import { calculateAge, getRoleDisplayInfo } from '../../utils/member-ui.utils';
 
 interface MemberHeroCardProps {
   member: IUser;
@@ -32,7 +33,6 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const age = calculateAge(member.dateOfBirth);
-  const roleInfo = getRoleDisplayInfo(member.role, t);
 
   return (
     <>
@@ -49,11 +49,7 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
               <h1 className="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">
                 {member.fullName}
               </h1>
-              <span
-                className={`inline-flex items-center px-2.5 py-0.5 rounded-sm text-xs font-bold border ${roleInfo.badgeBg} ${roleInfo.badgeText} ${roleInfo.border}`}
-              >
-                {roleInfo.label}
-              </span>
+              <RoleBadge role={member.role} />
               <span className="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface-container text-on-surface-variant text-xs font-mono font-bold">
                 {member.homeTown?.code ?? activeTown?.code ?? 'HUB'}
               </span>

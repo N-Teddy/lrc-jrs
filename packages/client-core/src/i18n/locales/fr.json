@@ -787,7 +787,6 @@
         "uploadReports": "Téléverser des rapports",
         "uploadActivityReports": "Téléverser les rapports d'activité",
         "totalDocuments": "Documents totaux",
-        "filesArchived": "{{count}} fichiers archivés",
         "totalSize": "Taille totale",
         "latestUpload": "Dernier téléversement",
         "recently": "Récemment",

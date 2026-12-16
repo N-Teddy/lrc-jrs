@@ -16,6 +16,7 @@ import {
   UserAvatar,
 } from '../../../components';
 import { Button } from '../../../components/Button';
+import { RoleBadge } from '../../../components/RoleBadge';
 import { SignOutDialog } from '../../../components/SignOutDialog';
 import { desktopConfig } from '../../../config';
 import { formatDate } from '../../../shared/dates';
@@ -179,9 +180,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {user?.fullName || 'User'}
               </span>
               <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="inline-block px-1.5 py-0.2 rounded bg-brand-secondary-subtle text-brand-secondary font-bold text-[10px]">
-                  {user?.role}
-                </span>
+                {user && <RoleBadge role={user.role} />}
                 <span className="text-[10px] text-outline font-medium">
                   {activeTown?.code || ''}
                 </span>

@@ -13,12 +13,11 @@ import type React from 'react';
 import { UserAvatar } from '../../../../components';
 import { Button } from '../../../../components/Button';
 import { Input } from '../../../../components/Input';
-import { formatDate } from '../../../../shared/dates';
+import { calculateAge, formatDate } from '../../../../shared/dates';
 import {
   formatCameroonPhone,
   getWhatsAppUrl,
 } from '../../../../shared/formatting';
-import { calculateAge } from '../../utils/member-ui.utils';
 
 interface IntakeReviewCardProps {
   member: IUser;

@@ -19,14 +19,14 @@ import {
   UserAvatar,
 } from '../../../components';
 import { Button } from '../../../components/Button';
+import { RoleBadge } from '../../../components/RoleBadge';
 import { MemberDetailTab } from '../../../constants/enums';
-import { formatDate } from '../../../shared/dates';
+import { calculateAge, formatDate } from '../../../shared/dates';
 import {
   formatCameroonPhone,
   getWhatsAppUrl,
 } from '../../../shared/formatting';
 import type { MemberActions } from '../hooks/use-member-actions';
-import { calculateAge, getRoleDisplayInfo } from '../utils/member-ui.utils';
 import { MemberActionMenu } from './MemberActionMenu';
 
 interface MemberCardGridViewProps {
@@ -108,7 +108,6 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {members.map((m) => {
           const age = calculateAge(m.dateOfBirth);
-          const roleInfo = getRoleDisplayInfo(m.role, t);
           const permissions = actions.permissionsFor(m);
           const formattedPhone = formatCameroonPhone(m.phoneNumber);
           return (
@@ -131,11 +130,7 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                         {m.fullName}
                       </h3>
                       <div className="flex items-center gap-1.5 mt-0.5">
-                        <span
-                          className={`inline-flex px-2 py-0.5 rounded-sm text-[10px] font-bold border ${roleInfo.badgeBg} ${roleInfo.badgeText} ${roleInfo.border}`}
-                        >
-                          {roleInfo.shortLabel}
-                        </span>
+                        <RoleBadge role={m.role} />
                       </div>
                     </div>
                   </div>

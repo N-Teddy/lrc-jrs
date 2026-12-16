@@ -21,12 +21,12 @@ import {
   TableSkeleton,
   UserAvatar,
 } from '../../../components';
+import { RoleBadge } from '../../../components/RoleBadge';
 import {
   formatCameroonPhone,
   getWhatsAppUrl,
 } from '../../../shared/formatting';
 import { getMemberPermissions } from '../../members/utils/member-permissions.utils';
-import { getRoleDisplayInfo } from '../../members/utils/member-ui.utils';
 
 interface AccountsDirectoryTableProps {
   members: IUser[];
@@ -130,7 +130,6 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
           </thead>
           <tbody className="divide-y divide-surface-container text-xs text-on-surface">
             {members.map((m) => {
-              const roleInfo = getRoleDisplayInfo(m.role, t);
               const { canManageAccess } = getMemberPermissions(actor, m);
               const formattedPhone = formatCameroonPhone(m.phoneNumber);
 
@@ -198,11 +197,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
 
                   {/* 3. Role */}
                   <td className="py-3.5 px-4">
-                    <span
-                      className={`inline-flex px-2 py-0.5 rounded-sm text-[10px] font-bold border ${roleInfo.badgeBg} ${roleInfo.badgeText} ${roleInfo.border}`}
-                    >
-                      {roleInfo.shortLabel}
-                    </span>
+                    <RoleBadge role={m.role} />
                   </td>
 
                   {/* 4. Portal Status */}

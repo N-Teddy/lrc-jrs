@@ -2,8 +2,8 @@ import { useTranslation } from '@jrs/client-core';
 import type { IUser } from '@jrs/shared';
 import type React from 'react';
 import { ConfirmDestructiveDialog } from '../../../components/ConfirmDestructiveDialog';
+import { RoleBadge } from '../../../components/RoleBadge';
 import { formatCameroonPhone } from '../../../shared/formatting';
-import { getRoleDisplayInfo } from '../utils/member-ui.utils';
 
 interface DeleteMemberDialogProps {
   member: IUser;
@@ -37,8 +37,8 @@ export const DeleteMemberDialog: React.FC<DeleteMemberDialogProps> = ({
         <span className="font-bold text-xs text-on-surface">
           {member.fullName}
         </span>
-        <span className="text-[11px] text-outline">
-          {getRoleDisplayInfo(member.role, t).label} •{' '}
+        <span className="flex items-center gap-2 text-[11px] text-outline">
+          <RoleBadge role={member.role} />
           {formatCameroonPhone(member.phoneNumber)}
         </span>
       </div>

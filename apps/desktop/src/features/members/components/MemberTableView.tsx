@@ -16,13 +16,14 @@ import {
   UserAvatar,
 } from '../../../components';
 import { CopyButton } from '../../../components/CopyButton';
+import { RoleBadge } from '../../../components/RoleBadge';
 import { MemberDetailTab } from '../../../constants/enums';
+import { calculateAge } from '../../../shared/dates';
 import {
   formatCameroonPhone,
   getWhatsAppUrl,
 } from '../../../shared/formatting';
 import type { MemberActions } from '../hooks/use-member-actions';
-import { calculateAge, getRoleDisplayInfo } from '../utils/member-ui.utils';
 import { MemberActionMenu } from './MemberActionMenu';
 
 interface MemberTableViewProps {
@@ -130,7 +131,6 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
           <tbody className="text-xs text-on-surface divide-y divide-surface-container">
             {members.map((m) => {
               const age = calculateAge(m.dateOfBirth);
-              const roleInfo = getRoleDisplayInfo(m.role, t);
               const formattedPhone = formatCameroonPhone(m.phoneNumber);
 
               return (
@@ -183,11 +183,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
 
                   {/* 2. Role */}
                   <td className="py-3.5 px-4">
-                    <span
-                      className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${roleInfo.badgeBg} ${roleInfo.badgeText} ${roleInfo.border}`}
-                    >
-                      {roleInfo.shortLabel}
-                    </span>
+                    <RoleBadge role={m.role} />
                   </td>
 
                   {/* 3. Formatted Contact Channels with Icons */}

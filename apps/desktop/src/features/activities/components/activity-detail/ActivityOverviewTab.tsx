@@ -3,6 +3,11 @@ import type { IActivity } from '@jrs/shared';
 import { Info, Lock, LockOpen } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
+import {
+  StatsCard,
+  StatsNote,
+  StatsOverviewGrid,
+} from '../../../../components';
 import { Button } from '../../../../components/Button';
 import { hasUnsavedAttendance } from '../../hooks/use-attendance-roster';
 import { AttendanceLockDialog } from '../AttendanceLockDialog';
@@ -49,59 +54,46 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
 
   return (
     <div className="flex flex-col gap-6 animate-in fade-in duration-150">
-      {/* Turnout KPI Summary Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl p-5 border border-surface-container-highest shadow-2xs flex flex-col justify-between">
-          <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-            {t('activities:detail.kpis.turnoutRate')}
-          </span>
-          <div className="text-3xl font-black text-on-surface mt-2">
-            {turnoutPercent}%
-          </div>
-          <span className="text-[11px] text-outline mt-1">
-            {t('activities:detail.kpis.registeredYouth')}
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl p-5 border border-surface-container-highest shadow-2xs flex flex-col justify-between">
-          <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-            {t('activities:detail.kpis.totalPresent')}
-          </span>
-          <div className="text-3xl font-black text-success-text mt-2">
-            {summary.totalPresent}
-          </div>
-          <span className="text-[11px] text-on-surface-variant mt-1">
-            {t('activities:detail.kpis.presentBreakdown', {
-              members: summary.membersPresent,
-              guests: summary.guestsPresent,
-            })}
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl p-5 border border-surface-container-highest shadow-2xs flex flex-col justify-between">
-          <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-            {t('activities:detail.kpis.membersAbsent')}
-          </span>
-          <div className="text-3xl font-black text-error mt-2">
-            {absentCount}
-          </div>
-          <span className="text-[11px] text-outline mt-1">
-            {t('activities:detail.kpis.homeMembers')}
-          </span>
-        </div>
-
-        <div className="bg-white rounded-xl p-5 border border-surface-container-highest shadow-2xs flex flex-col justify-between">
-          <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-            {t('activities:detail.kpis.externalGuests')}
-          </span>
-          <div className="text-3xl font-black text-primary-container mt-2">
-            {summary.guestsPresent}
-          </div>
-          <span className="text-[11px] text-outline mt-1">
-            {t('activities:detail.kpis.visitorsWelcomed')}
-          </span>
-        </div>
-      </div>
+      <StatsOverviewGrid>
+        <StatsCard
+          label={t('activities:detail.kpis.turnoutRate')}
+          value={`${turnoutPercent}%`}
+          footer={
+            <StatsNote>{t('activities:detail.kpis.registeredYouth')}</StatsNote>
+          }
+        />
+        <StatsCard
+          label={t('activities:detail.kpis.totalPresent')}
+          value={summary.totalPresent}
+          valueClassName="text-success-text"
+          footer={
+            <StatsNote>
+              {t('activities:detail.kpis.presentBreakdown', {
+                members: summary.membersPresent,
+                guests: summary.guestsPresent,
+              })}
+            </StatsNote>
+          }
+        />
+        <StatsCard
+          label={t('activities:detail.kpis.membersAbsent')}
+          value={absentCount}
+          valueClassName="text-error"
+          footer={
+            <StatsNote>{t('activities:detail.kpis.homeMembers')}</StatsNote>
+          }
+        />
+        <StatsCard
+          label={t('activities:detail.kpis.externalGuests')}
+          value={summary.guestsPresent}
+          valueClassName="text-primary-container"
+          footer={
+            <StatsNote>
+              {t('activities:detail.kpis.visitorsWelcomed')}
+            </StatsNote>
+          }
+        />
+      </StatsOverviewGrid>
 
       {/* Lock Status & Roll Call Banner */}
       {canShowCheckInBanner && (

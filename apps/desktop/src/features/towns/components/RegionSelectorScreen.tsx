@@ -17,6 +17,7 @@ import {
 import cameroonGeo from '../../../assets/geo/cameroon-regions.json';
 import { Button } from '../../../components/Button';
 import { LanguageToggle } from '../../../components/LanguageToggle';
+import { RoleBadge } from '../../../components/RoleBadge';
 import { SignOutDialog } from '../../../components/SignOutDialog';
 import { colors } from '../../../constants/colors';
 import { useRegionSelector } from '../hooks/use-region-selector';
@@ -105,9 +106,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
         <LanguageToggle />
 
         <div className="flex h-10 items-center gap-2.5 rounded-sm border border-surface-container-highest bg-white/90 px-3.5 text-xs shadow-xs backdrop-blur-md">
-          <span className="rounded bg-brand-secondary-subtle px-2 py-0.5 text-[11px] font-bold text-brand-secondary">
-            {user.role}
-          </span>
+          <RoleBadge role={user.role} />
           <span className="font-semibold text-on-surface">{user.fullName}</span>
         </div>
 

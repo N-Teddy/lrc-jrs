@@ -20,6 +20,7 @@ import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { Input } from '../../../components/Input';
 import { ModalHeader } from '../../../components/ModalHeader';
+import { RoleBadge } from '../../../components/RoleBadge';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
 interface TownScopeModalProps {
@@ -129,8 +130,7 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
               {member.fullName}
             </div>
             <div className="text-[11px] text-outline flex items-center gap-2 mt-0.5 flex-wrap">
-              <span className="font-semibold">{member.role}</span>
-              <span>•</span>
+              <RoleBadge role={member.role} />
               <span className="font-mono">
                 {formatCameroonPhone(member.phoneNumber)}
               </span>

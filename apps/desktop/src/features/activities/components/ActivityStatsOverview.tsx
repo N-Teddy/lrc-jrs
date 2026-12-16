@@ -9,7 +9,7 @@ import {
   Users,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { StatsCard, StatsOverviewGrid } from '../../../components';
+import { StatsCard, StatsNote, StatsOverviewGrid } from '../../../components';
 
 interface ActivityStatsOverviewProps {
   stats: IActivityStats | undefined;
@@ -31,63 +31,47 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
 
   return (
     <StatsOverviewGrid isLoading={isLoading}>
-      {/* 1. Total Gatherings */}
       <StatsCard
         label={t('activities:stats.totalActivities')}
         value={totalActivities}
         unit={hubName}
         icon={CalendarBlank}
-        footer={
-          <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-on-surface-variant">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
-            <span>{t('activities:stats.descTotal')}</span>
-          </div>
-        }
+        footer={<StatsNote>{t('activities:stats.descTotal')}</StatsNote>}
       />
 
-      {/* 2. Upcoming Gatherings */}
       <StatsCard
         label={t('activities:stats.upcomingActivities')}
         value={upcomingCount}
         icon={FlagBanner}
-        iconClassName="w-10 h-10 rounded-lg bg-brand-secondary-subtle border border-secondary-container flex items-center justify-center text-brand-secondary"
+        iconTone="success"
         footer={
-          <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-brand-secondary">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary animate-pulse" />
-            <span>{t('activities:stats.descUpcoming')}</span>
-          </div>
+          <StatsNote className="text-brand-secondary">
+            {t('activities:stats.descUpcoming')}
+          </StatsNote>
         }
       />
 
-      {/* 3. Completed Sessions */}
       <StatsCard
         label={t('activities:stats.completedActivities')}
         value={completedCount}
         icon={CalendarCheck}
-        iconClassName="w-10 h-10 rounded-lg bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-on-surface"
+        iconTone="neutral"
         footer={
-          <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-outline">
-            <CheckCircle
-              size={14}
-              weight="fill"
-              className="text-brand-secondary"
-            />
-            <span>{t('activities:stats.descCompleted')}</span>
-          </div>
+          <StatsNote icon={CheckCircle} className="text-outline">
+            {t('activities:stats.descCompleted')}
+          </StatsNote>
         }
       />
 
-      {/* 4. Average attendance per completed activity */}
       <StatsCard
         label={t('activities:stats.avgAttendance')}
         value={completedCount > 0 ? averageAttendees : '—'}
         unit={t('activities:stats.unitPerActivity')}
         icon={Users}
         footer={
-          <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-brand-secondary">
-            <TrendUp size={14} weight="bold" />
-            <span>{t('activities:stats.descAvg')}</span>
-          </div>
+          <StatsNote icon={TrendUp} className="text-brand-secondary">
+            {t('activities:stats.descAvg')}
+          </StatsNote>
         }
       />
     </StatsOverviewGrid>

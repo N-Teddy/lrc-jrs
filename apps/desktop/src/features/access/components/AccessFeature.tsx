@@ -112,16 +112,7 @@ export const AccessFeature: React.FC = () => {
       {isError && <QueryErrorNotice onRetry={() => refetch()} />}
 
       {/* 2. Top Security & KPI Cards */}
-      <AccessStatsOverview
-        stats={statsData}
-        totalMembersCount={
-          statsData?.totalMembers ?? membersResponse?.total ?? rawMembers.length
-        }
-        activeAccountsCount={statsData?.activeAccountCount ?? 0}
-        pendingSetupCount={statsData?.pendingSetupCount ?? 0}
-        suspendedCount={statsData?.suspendedAccountCount ?? 0}
-        isLoading={isStatsLoading}
-      />
+      <AccessStatsOverview stats={statsData} isLoading={isStatsLoading} />
 
       {/* 3. Filters Toolbar */}
       <AccessFilterToolbar

@@ -6,6 +6,7 @@ import {
   HardDrives,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { StatTile } from '../../../../components';
 import { Button } from '../../../../components/Button';
 import { formatFileSize } from '../../../../shared/files';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
@@ -96,60 +97,26 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
         </div>
       </div>
 
-      {/* Storage & Indexing KPI Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-        <div className="p-3 rounded-lg bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-1">
-          <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-            {t('drive:stats.documentsIndexed')}
-          </span>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-base font-black text-on-surface">
-              {allFiles.length}
-            </span>
-            <span className="text-[11px] text-outline">
-              {t('drive:unitFiles')}
-            </span>
-          </div>
-        </div>
-
-        <div className="p-3 rounded-lg bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-1">
-          <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-            {t('drive:stats.totalStorage')}
-          </span>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-base font-black text-primary-container">
-              {totalSize(allFiles)}
-            </span>
-          </div>
-        </div>
-
-        <div className="p-3 rounded-lg bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-1">
-          <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-            {t('drive:stats.activeFolders')}
-          </span>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-base font-black text-on-surface">
-              {folderCount}
-            </span>
-            <span className="text-[11px] text-outline">
-              {t('drive:unitFolders')}
-            </span>
-          </div>
-        </div>
-
-        <div className="p-3 rounded-lg bg-white border border-surface-container-highest shadow-2xs flex flex-col gap-1">
-          <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-            {t('drive:stats.currentView')}
-          </span>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-base font-black text-success-text">
-              {visibleFiles.length}
-            </span>
-            <span className="text-[11px] text-outline">
-              ({totalSize(visibleFiles)})
-            </span>
-          </div>
-        </div>
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        <StatTile
+          label={t('drive:stats.documentsIndexed')}
+          value={allFiles.length}
+          hint={t('drive:unitFiles')}
+        />
+        <StatTile
+          label={t('drive:stats.totalStorage')}
+          value={totalSize(allFiles)}
+        />
+        <StatTile
+          label={t('drive:stats.activeFolders')}
+          value={folderCount}
+          hint={t('drive:unitFolders')}
+        />
+        <StatTile
+          label={t('drive:stats.currentView')}
+          value={visibleFiles.length}
+          hint={totalSize(visibleFiles)}
+        />
       </div>
     </div>
   );

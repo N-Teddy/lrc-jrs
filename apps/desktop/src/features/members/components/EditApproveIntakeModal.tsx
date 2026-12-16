@@ -23,7 +23,7 @@ import { Button } from '../../../components/Button';
 import { ChoiceButtons } from '../../../components/ChoiceButtons';
 import { Input } from '../../../components/Input';
 import { PhoneInput } from '../../../components/PhoneInput';
-import { formatDate } from '../../../shared/dates';
+import { calculateAge, formatDate } from '../../../shared/dates';
 import {
   formatCameroonPhoneInput,
   toInternationalCameroonPhone,
@@ -32,7 +32,6 @@ import {
   canAssignIntakeTown,
   getMemberHomeTownId,
 } from '../utils/member-permissions.utils';
-import { calculateAge } from '../utils/member-ui.utils';
 
 export interface EditApproveIntakeModalProps {
   candidate: IUser;

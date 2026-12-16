@@ -28,8 +28,8 @@ import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { Input } from '../../../components/Input';
 import { ModalHeader } from '../../../components/ModalHeader';
+import { calculateAge } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
-import { calculateAge } from '../../members/utils/member-ui.utils';
 
 interface ChangeTownPcModalProps {
   /** The town shown first. Defaults to the active one. */

@@ -1,9 +1,16 @@
 import { useTranslation } from '@jrs/client-core';
 import type { IActivityReport } from '@jrs/shared';
-import { Clock, Eye, HardDrives, Plus, Trash } from '@phosphor-icons/react';
+import {
+  Clock,
+  Eye,
+  Files,
+  HardDrives,
+  Plus,
+  Trash,
+} from '@phosphor-icons/react';
 import type React from 'react';
 import emptyDriveJpg from '../../../../assets/illustrations/empty-drive.jpg';
-import { EmptyState } from '../../../../components';
+import { EmptyState, StatTile } from '../../../../components';
 import { Button } from '../../../../components/Button';
 import { FileIcon } from '../../../../components/FileIcon';
 import { formatDate } from '../../../../shared/dates';
@@ -63,55 +70,24 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
       </div>
 
       {reports.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="p-3.5 rounded-lg bg-surface-container-low/60 border border-surface-container-highest flex items-center gap-3">
-            <div className="w-9 h-9 rounded-md bg-white border border-surface-container-highest text-primary-container flex items-center justify-center font-bold text-xs">
-              {reports.length}
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-                {t('activities:detail.reportsTab.totalDocuments')}
-              </span>
-              <span className="text-xs font-semibold text-on-surface">
-                {t('activities:detail.reportsTab.filesArchived', {
-                  count: reports.length,
-                })}
-              </span>
-            </div>
-          </div>
-          <div className="p-3.5 rounded-lg bg-surface-container-low/60 border border-surface-container-highest flex items-center gap-3">
-            <div className="w-9 h-9 rounded-md bg-white border border-surface-container-highest text-primary-container flex items-center justify-center">
-              <HardDrives size={16} weight="bold" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-                {t('activities:detail.reportsTab.totalSize')}
-              </span>
-              <span className="text-xs font-semibold text-on-surface">
-                {formatFileSize(
-                  reports.reduce(
-                    (sum, report) => sum + (report.fileSize ?? 0),
-                    0,
-                  ),
-                )}
-              </span>
-            </div>
-          </div>
-          <div className="p-3.5 rounded-lg bg-surface-container-low/60 border border-surface-container-highest flex items-center gap-3">
-            <div className="w-9 h-9 rounded-md bg-white border border-surface-container-highest text-primary-container flex items-center justify-center">
-              <Clock size={16} weight="bold" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-                {t('activities:detail.reportsTab.latestUpload')}
-              </span>
-              <span className="text-xs font-semibold text-on-surface">
-                {reports[reports.length - 1]?.uploadedAt
-                  ? formatDate(reports[reports.length - 1].uploadedAt)
-                  : t('activities:detail.reportsTab.recently')}
-              </span>
-            </div>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <StatTile
+            label={t('activities:detail.reportsTab.totalDocuments')}
+            value={reports.length}
+            icon={Files}
+          />
+          <StatTile
+            label={t('activities:detail.reportsTab.totalSize')}
+            value={formatFileSize(
+              reports.reduce((sum, report) => sum + (report.fileSize ?? 0), 0),
+            )}
+            icon={HardDrives}
+          />
+          <StatTile
+            label={t('activities:detail.reportsTab.latestUpload')}
+            value={formatDate(reports[reports.length - 1].uploadedAt)}
+            icon={Clock}
+          />
         </div>
       )}
 

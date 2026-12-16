@@ -8,8 +8,8 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../../components/Button';
+import { RoleBadge } from '../../../../components/RoleBadge';
 import { formatCameroonPhone } from '../../../../shared/formatting';
-import { getRoleDisplayInfo } from '../../utils/member-ui.utils';
 
 interface MemberAccessTabProps {
   member: IUser;
@@ -31,7 +31,6 @@ export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
   const { t } = useTranslation();
   const hasAppAccess = member.account?.hasAppAccess ?? false;
   const isRevoked = member.account?.isAccessRevoked ?? false;
-  const roleInfo = getRoleDisplayInfo(member.role, t);
   const allowedTownIds =
     member.role === 'AP'
       ? towns.map((town) => town.id)
@@ -113,11 +112,7 @@ export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
                   {t('members:detail.assignedRole')}
                 </span>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[11px] font-bold border ${roleInfo.badgeBg} ${roleInfo.badgeText} ${roleInfo.border}`}
-                  >
-                    {roleInfo.label}
-                  </span>
+                  <RoleBadge role={member.role} />
                   {member.isActivePC && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-bold bg-peach-container text-on-peach-container">
                       <Crown size={12} weight="fill" />

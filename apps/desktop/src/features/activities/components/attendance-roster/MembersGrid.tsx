@@ -4,6 +4,7 @@ import { Check, Clock, MapPin, Phone } from '@phosphor-icons/react';
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
 import { Button } from '../../../../components/Button';
+import { RoleBadge } from '../../../../components/RoleBadge';
 import { formatShortTime } from '../../../../shared/dates';
 import { formatCameroonPhone } from '../../../../shared/formatting';
 import type { AttendanceRoster } from '../../hooks/use-attendance-roster';
@@ -70,9 +71,7 @@ export const MembersGrid: React.FC<MembersGridProps> = ({
                   {member.fullName}
                 </span>
                 <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                  <span className="text-[10px] font-semibold text-outline bg-surface-container-low px-1.5 py-0.5 rounded border border-surface-container-highest">
-                    {member.role}
-                  </span>
+                  <RoleBadge role={member.role} />
                   {isFromOtherTown && member.homeTown && (
                     <span
                       className="text-[9px] font-semibold px-1.5 py-0.5 rounded border border-peach-container bg-on-primary-container text-primary-container flex items-center gap-0.5 max-w-[85px]"

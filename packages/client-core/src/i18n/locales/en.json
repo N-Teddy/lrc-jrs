@@ -787,7 +787,6 @@
         "uploadReports": "Upload Reports",
         "uploadActivityReports": "Upload Activity Reports",
         "totalDocuments": "Total Documents",
-        "filesArchived": "{{count}} files archived",
         "totalSize": "Total Size",
         "latestUpload": "Latest Upload",
         "recently": "Recently",

@@ -24,6 +24,7 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { CustomSelect } from '../../components/CustomSelect';
+import { RoleBadge } from '../../components/RoleBadge';
 import { UserAvatar } from '../../components/UserAvatar';
 import { DEFAULT_ZOOM, getInitialZoom } from '../../hooks/use-zoom-shortcuts';
 import { tauriStoreAdapter } from '../../storage/tauri-store.adapter';
@@ -382,10 +383,10 @@ export function SettingsFeature({
                     {user?.email || user?.phoneNumber}
                   </p>
                 </div>
-                {user?.role && (
-                  <span className="ml-auto rounded bg-brand-secondary-subtle px-2 py-1 text-[10px] font-bold text-success-text">
-                    {user.role}
-                  </span>
+                {user && (
+                  <div className="ml-auto">
+                    <RoleBadge role={user.role} />
+                  </div>
                 )}
               </div>
               <SettingRow
