@@ -4,7 +4,8 @@ import type { Connection } from 'mongoose';
 export async function assertTransactionsSupported(
   connection: Connection,
 ): Promise<void> {
-  const hello = await connection.db?.admin().command({ hello: 1 });
+  const hello: { setName?: string; msg?: string } | undefined =
+    await connection.db?.admin().command({ hello: 1 });
   const isReplicaSet = Boolean(hello?.setName);
   const isShardedCluster = hello?.msg === 'isdbgrid';
   if (isReplicaSet || isShardedCluster) return;

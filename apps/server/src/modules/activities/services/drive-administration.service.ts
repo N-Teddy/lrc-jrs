@@ -194,8 +194,8 @@ export class DriveAdministrationService {
     for (const file of files) validateReportUpload(file.buffer, file.mimetype);
     const targetFolderId = folderId?.trim() || undefined;
     await this.folderOwnership.assertCanAddTo(user, targetFolderId);
-    const uploaded = [];
-    const failed = [];
+    const uploaded: Awaited<ReturnType<typeof this.uploadVaultFile>>[] = [];
+    const failed: { index: number; filename: string; message: string }[] = [];
     for (const [index, file] of files.entries()) {
       try {
         uploaded.push(await this.uploadVaultFile(file, targetFolderId, user));

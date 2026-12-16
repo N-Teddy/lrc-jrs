@@ -10,7 +10,6 @@ import type { Request } from 'express';
 import { PublicRateLimitService } from '../rate-limit/public-rate-limit.service';
 
 type LimitedRequest = Request & {
-  body?: Record<string, unknown>;
   params?: Record<string, string>;
 };
 
@@ -72,7 +71,7 @@ export class PublicAuthRateLimitGuard implements CanActivate {
   }
 
   private getAccount(request: LimitedRequest): string | undefined {
-    const body = request.body ?? {};
+    const body: Record<string, unknown> = request.body ?? {};
     const identifier = body.identifier ?? body.email ?? body.phoneNumber;
     if (typeof identifier === 'string' && identifier.trim()) return identifier;
     const token = request.params?.token;

@@ -250,7 +250,8 @@ export async function normalizeSchemaOnStartup(
   connection: Connection,
 ): Promise<void> {
   const summary = await normalizeSchema(connection, { apply: true });
-  if (Object.values(summary).some((count) => count > 0)) {
+  const counts: number[] = Object.values(summary);
+  if (counts.some((count) => count > 0)) {
     new Logger('NormalizeSchema').log(
       `Moved old data to the current schema: ${JSON.stringify(summary)}`,
     );

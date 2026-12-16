@@ -72,16 +72,15 @@ export class InAppGateway
 
   async handleConnection(@ConnectedSocket() client: Socket): Promise<void> {
     try {
-      if (!client.data?.userId) {
+      const { userId }: { userId?: string } = client.data ?? {};
+      if (!userId) {
         client.disconnect(true);
         return;
       }
 
-      await client.join([`user:${client.data.userId}`]);
+      await client.join([`user:${userId}`]);
 
-      this.logger.log(
-        `Connected: user ${client.data.userId} on socket ${client.id}`,
-      );
+      this.logger.log(`Connected: user ${userId} on socket ${client.id}`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
       this.logger.warn(`Socket connection error: ${msg}`);

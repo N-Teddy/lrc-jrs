@@ -114,9 +114,8 @@ export class RegistrationLinksService {
     scope: AuthorizedTownScope,
     currentUser: IAuthUser,
   ): Promise<IRegistrationLink[]> {
-    const filter: Record<string, any> = {};
     const townIds = intakeTownIds(currentUser, scope);
-    if (townIds) filter.homeTownId = { $in: townIds };
+    const filter = townIds ? { homeTownId: { $in: townIds } } : {};
 
     const links = await this.linkModel
       .find(filter)

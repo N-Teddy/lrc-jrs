@@ -20,7 +20,7 @@ mongoose.set('transactionAsyncLocalStorage', true);
                 `MongoDB connected successfully to ${connection.host}:${connection.port}/${connection.name}`,
               );
             });
-            connection.on('error', (error) => {
+            connection.on('error', (error: Error) => {
               logger.error('MongoDB connection error:', error);
             });
             connection.on('disconnected', () => {

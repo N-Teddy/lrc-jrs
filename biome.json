@@ -33,6 +33,17 @@
   },
   "overrides": [
     {
+      "includes": ["**/apps/server/**/*.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noExplicitAny": "error",
+            "noEvolvingTypes": "error"
+          }
+        }
+      }
+    },
+    {
       "includes": [
         "**/apps/server/src/**/*.ts",
         "!**/apps/server/src/core/exceptions/**",

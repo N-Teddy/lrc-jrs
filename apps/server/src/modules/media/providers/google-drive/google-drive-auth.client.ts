@@ -65,7 +65,10 @@ export class GoogleDriveAuthClient {
 
       const jwt = `${unsignedToken}.${signature}`;
 
-      const response = await axios.post(
+      const response = await axios.post<{
+        access_token?: string;
+        expires_in?: number;
+      }>(
         'https://oauth2.googleapis.com/token',
         new URLSearchParams({
           grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',

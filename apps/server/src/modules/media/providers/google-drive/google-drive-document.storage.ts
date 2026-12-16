@@ -75,7 +75,7 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
   ): Promise<IDriveFolderItem> {
     const token = await this.auth.getAccessToken();
     const effectiveParent = this.folderId(parentId);
-    const response = await axios.post(
+    const response = await axios.post<DriveApiFile>(
       `${DRIVE_FILES_URL}?supportsAllDrives=true&fields=id,name,parents`,
       {
         name,
@@ -103,7 +103,7 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
     name: string,
   ): Promise<IDriveFolderItem> {
     const token = await this.auth.getAccessToken();
-    const response = await axios.patch(
+    const response = await axios.patch<DriveApiFile>(
       `${DRIVE_FILES_URL}/${folderId}?supportsAllDrives=true&fields=id,name,parents`,
       { name },
       this.request(token, 10000),
@@ -174,7 +174,7 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
       Buffer.from(options.content.toString('base64')),
       Buffer.from(`\r\n--${boundary}--`),
     ]);
-    const response = await axios.post(
+    const response = await axios.post<DriveApiFile>(
       'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,webViewLink,webContentLink&supportsAllDrives=true',
       body,
       {
@@ -207,23 +207,21 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
 
   async removePublicPermissions(fileId: string): Promise<void> {
     const token = await this.auth.getAccessToken();
-    const response = await axios.get(
-      `${DRIVE_FILES_URL}/${fileId}/permissions`,
-      {
-        params: {
-          fields: 'permissions(id,type)',
-          supportsAllDrives: true,
-          includeItemsFromAllDrives: true,
-        },
-        ...this.request(token, 8000),
+    const response = await axios.get<{
+      permissions?: { id: string; type?: string }[];
+    }>(`${DRIVE_FILES_URL}/${fileId}/permissions`, {
+      params: {
+        fields: 'permissions(id,type)',
+        supportsAllDrives: true,
+        includeItemsFromAllDrives: true,
       },
-    );
+      ...this.request(token, 8000),
+    });
     const publicPermissions = (response.data.permissions ?? []).filter(
-      (permission: { id?: string; type?: string }) =>
-        permission.type === 'anyone' && permission.id,
+      (permission) => permission.type === 'anyone' && permission.id,
     );
     await Promise.all(
-      publicPermissions.map((permission: { id: string }) =>
+      publicPermissions.map((permission) =>
         axios.delete(
           `${DRIVE_FILES_URL}/${fileId}/permissions/${permission.id}?supportsAllDrives=true`,
           this.request(token, 8000),
@@ -234,7 +232,7 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
 
   async getFileStream(fileId: string): Promise<IDriveFileStream | null> {
     const token = await this.auth.getAccessToken();
-    const metadata = await axios.get(
+    const metadata = await axios.get<DriveApiFile>(
       `${DRIVE_FILES_URL}/${fileId}?fields=id,name,mimeType,size&supportsAllDrives=true`,
       this.request(token, 8000),
     );
@@ -245,7 +243,7 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
     const url = googleDocument
       ? `${DRIVE_FILES_URL}/${fileId}/export?mimeType=application/pdf&supportsAllDrives=true`
       : `${DRIVE_FILES_URL}/${fileId}?alt=media&supportsAllDrives=true`;
-    const response = await axios.get(url, {
+    const response = await axios.get<NodeJS.ReadableStream>(url, {
       ...this.request(token, 25000),
       responseType: 'stream',
     });
@@ -255,7 +253,9 @@ export class GoogleDriveDocumentStorage implements DocumentStorageProvider {
     return {
       stream: response.data,
       filename,
-      mimeType: googleDocument ? 'application/pdf' : file.mimeType,
+      mimeType: googleDocument
+        ? 'application/pdf'
+        : (file.mimeType ?? 'application/octet-stream'),
       size: file.size ? Number.parseInt(file.size, 10) : undefined,
     };
   }

@@ -1,9 +1,12 @@
-import { ActivityType } from '@jrs/shared';
+import { ActivityType, type IActivityChangeLog } from '@jrs/shared';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { type Document, Schema as MongooseSchema, Types } from 'mongoose';
 import { BaseDocument, baseSchemaOptions } from '../base.schema';
 
 export type ActivityDocument = Activity & Document;
+
+/** The fields a change touched; the old and the new values have one shape. */
+export type ActivityChangeValues = IActivityChangeLog['newValues'];
 
 @Schema({ _id: false })
 class ActivityChangeLog {
@@ -35,10 +38,10 @@ class ActivityChangeLog {
   changedAt: Date;
 
   @Prop({ type: Object, default: {} })
-  previousValues: Record<string, any>;
+  previousValues: ActivityChangeValues;
 
   @Prop({ type: Object, default: {} })
-  newValues: Record<string, any>;
+  newValues: ActivityChangeValues;
 
   @Prop({ type: String })
   reason?: string;

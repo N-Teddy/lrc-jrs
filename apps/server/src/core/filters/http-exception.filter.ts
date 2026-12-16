@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { SentryService } from '../sentry/sentry.service';
+import { routePath } from '../utils/route-path.util';
 
 /** Codes for errors that Nest or a library threw without one of ours. */
 const CODE_BY_STATUS: Partial<Record<number, ErrorCode>> = {
@@ -28,6 +29,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
+    const path = routePath(request) ?? 'unmatched';
     const status = exception.getStatus();
     const exceptionResponse = exception.getResponse();
 
@@ -68,19 +70,19 @@ export class HttpExceptionFilter implements ExceptionFilter {
       error: errorName,
       message: errorMessage,
       details,
-      path: request.route?.path ?? 'unmatched',
+      path,
       timestamp: new Date().toISOString(),
     };
 
     if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
       this.logger.error(
-        `[${request.method}] ${request.route?.path ?? 'unmatched'} - ${status} (${errorCode})`,
+        `[${request.method}] ${path} - ${status} (${errorCode})`,
       );
 
       // Report internal server errors (500+) to Sentry
       SentryService.captureException(exception, {
         method: request.method,
-        path: request.route?.path ?? 'unmatched',
+        path,
         extra: {
           errorCode,
           errorName,
@@ -88,7 +90,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       });
     } else {
       this.logger.warn(
-        `[${request.method}] ${request.route?.path ?? 'unmatched'} - ${status} (${errorCode})`,
+        `[${request.method}] ${path} - ${status} (${errorCode})`,
       );
     }
 

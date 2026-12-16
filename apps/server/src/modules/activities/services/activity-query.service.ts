@@ -157,7 +157,13 @@ export class ActivityQueryService {
     const typeBreakdown = emptyActivityTypeCounts();
     const now = new Date();
     const grouped = await this.activityModel
-      .aggregate([
+      .aggregate<{
+        _id: ActivityType;
+        count: number;
+        ids: Types.ObjectId[];
+        upcoming: number;
+        completed: number;
+      }>([
         { $match: filter },
         {
           $group: {
@@ -199,14 +205,14 @@ export class ActivityQueryService {
     const totalActivities = grouped.reduce((sum, row) => sum + row.count, 0);
     const upcomingCount = grouped.reduce((sum, row) => sum + row.upcoming, 0);
     const completedCount = grouped.reduce((sum, row) => sum + row.completed, 0);
-    const activityIds = grouped.flatMap((row) => row.ids as Types.ObjectId[]);
+    const activityIds = grouped.flatMap((row) => row.ids);
     for (const row of grouped)
-      if (typeBreakdown[row._id as ActivityType] !== undefined)
-        typeBreakdown[row._id as ActivityType] = row.count;
+      if (typeBreakdown[row._id] !== undefined)
+        typeBreakdown[row._id] = row.count;
 
     const [attendanceStats] = activityIds.length
       ? await this.attendanceModel
-          .aggregate([
+          .aggregate<{ total: number; guests: number }>([
             { $match: { activityId: { $in: activityIds } } },
             { $unwind: '$attendees' },
             { $match: { 'attendees.status': AttendanceStatus.PRESENT } },

@@ -30,7 +30,7 @@ export class MemberQueryDto extends IntersectionType(
     description: 'Filter only JR age-eligible youth (18-30)',
   })
   @IsOptional()
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (value === 'true' || value === true || value === 1 || value === '1') {
       return true;
     }
@@ -46,7 +46,7 @@ export class MemberQueryDto extends IntersectionType(
     description: 'Filter only members with or without platform app access',
   })
   @IsOptional()
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (value === 'true' || value === true || value === 1 || value === '1') {
       return true;
     }
@@ -62,7 +62,7 @@ export class MemberQueryDto extends IntersectionType(
     description: 'Filter by whether app access has been revoked',
   })
   @IsOptional()
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (value === 'true' || value === true || value === 1 || value === '1') {
       return true;
     }
@@ -78,7 +78,7 @@ export class MemberQueryDto extends IntersectionType(
     description: 'Filter by whether the account still has a temporary password',
   })
   @IsOptional()
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (value === 'true' || value === true || value === 1 || value === '1') {
       return true;
     }

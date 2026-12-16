@@ -1,6 +1,9 @@
 import { ActivityStatus, SuccessCode } from '@jrs/shared';
 import { refId } from '../../../core/utils/ref-id.util';
-import type { ActivityDocument } from '../../../database/schemas';
+import type {
+  ActivityChangeValues,
+  ActivityDocument,
+} from '../../../database/schemas';
 import { AppEvent } from '../../notifications/events/app.events';
 import { activityStatus } from './activity-status.util';
 
@@ -25,7 +28,7 @@ const CATEGORY_OF = {
 } as const satisfies Record<string, ActivityChangeCategory>;
 
 type TrackedField = keyof typeof CATEGORY_OF;
-type ActivitySnapshot = Record<TrackedField, string | string[]>;
+type ActivitySnapshot = Required<Pick<ActivityChangeValues, TrackedField>>;
 
 /** The label when an update is about one thing only. */
 const LABEL_OF: Record<Exclude<ActivityChangeCategory, 'status'>, string> = {
@@ -63,6 +66,10 @@ export function compareActivity(
   const categories = new Set<ActivityChangeCategory>();
   const previousValues: Partial<ActivitySnapshot> = {};
   const newValues: Partial<ActivitySnapshot> = {};
+  const record = <F extends TrackedField>(field: F) => {
+    previousValues[field] = before[field];
+    newValues[field] = after[field];
+  };
   for (const field of Object.keys(CATEGORY_OF) as TrackedField[]) {
     const changed =
       field === 'status'
@@ -71,8 +78,7 @@ export function compareActivity(
         : String(before[field]) !== String(after[field]);
     if (!changed) continue;
     categories.add(CATEGORY_OF[field]);
-    previousValues[field] = before[field];
-    newValues[field] = after[field];
+    record(field);
   }
   return { categories, previousValues, newValues };
 }

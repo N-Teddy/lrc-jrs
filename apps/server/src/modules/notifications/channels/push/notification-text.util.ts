@@ -17,5 +17,7 @@ export function notificationText(
       notificationMessages[locale],
     );
   if (typeof text !== 'string') return key;
-  return text.replace(/{{(\w+)}}/g, (_, name) => String(params[name] ?? ''));
+  return text.replace(/{{(\w+)}}/g, (_, name: string) =>
+    String(params[name] ?? ''),
+  );
 }

@@ -10,6 +10,7 @@ import {
 import type { Request, Response } from 'express';
 import { AppConfigService } from '../../core/config/config.service';
 import { SentryService } from '../sentry/sentry.service';
+import { routePath } from '../utils/route-path.util';
 
 const DUPLICATE_KEY = 11000;
 
@@ -72,7 +73,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
-    const path = request.route?.path ?? 'unmatched';
+    const path = routePath(request) ?? 'unmatched';
     const { type, trace } = describe(exception);
     const clientError = asClientError(exception);
 

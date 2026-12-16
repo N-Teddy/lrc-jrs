@@ -103,7 +103,7 @@ export class SentryService {
     }
 
     if (Array.isArray(data)) {
-      return data.map((item) => SentryService.sanitize(item));
+      return data.map((item: unknown) => SentryService.sanitize(item));
     }
 
     const SENSITIVE_KEY_REGEX =

@@ -5,6 +5,7 @@ import {
   Injectable,
   type NestInterceptor,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import type { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -16,7 +17,7 @@ export class TransformResponseInterceptor
     context: ExecutionContext,
     next: CallHandler<unknown>,
   ): Observable<unknown> {
-    const response = context.switchToHttp().getResponse();
+    const response = context.switchToHttp().getResponse<Response>();
     const statusCode = response.statusCode;
 
     return next.handle().pipe(
