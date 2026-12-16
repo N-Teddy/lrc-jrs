@@ -1,15 +1,9 @@
-import { toast, useTranslation } from '@jrs/client-core';
+import { useTranslation } from '@jrs/client-core';
 import type { IUser } from '@jrs/shared';
-import {
-  Check,
-  Copy,
-  Key,
-  ShieldCheck,
-  WhatsappLogo,
-} from '@phosphor-icons/react';
+import { Key, ShieldCheck, WhatsappLogo } from '@phosphor-icons/react';
 import type React from 'react';
-import { useState } from 'react';
 import { Button } from '../../../../components/Button';
+import { CopyButton } from '../../../../components/CopyButton';
 import {
   formatDate,
   formatLongDate,
@@ -33,29 +27,9 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
   onManageAccess,
 }) => {
   const { t } = useTranslation();
-  const [copiedEmail, setCopiedEmail] = useState(false);
-  const [copiedPhone, setCopiedPhone] = useState(false);
   const formattedPhone = formatCameroonPhone(member.phoneNumber, {
     includeCountryCode: true,
   });
-
-  const handleCopyEmail = () => {
-    if (member.email) {
-      navigator.clipboard.writeText(member.email);
-      setCopiedEmail(true);
-      toast.success(t('common:copiedToClipboard'));
-      setTimeout(() => setCopiedEmail(false), 1500);
-    }
-  };
-
-  const handleCopyPhone = () => {
-    if (member.phoneNumber) {
-      navigator.clipboard.writeText(member.phoneNumber);
-      setCopiedPhone(true);
-      toast.success(t('common:copiedToClipboard'));
-      setTimeout(() => setCopiedPhone(false), 1500);
-    }
-  };
 
   return (
     <div
@@ -133,27 +107,10 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
                   )}
                 </div>
                 {member.phoneNumber && (
-                  <Button
-                    variant="custom"
-                    type="button"
-                    onClick={handleCopyPhone}
-                    className="text-outline hover:text-primary-container transition-colors cursor-pointer shrink-0"
-                    title={
-                      copiedPhone
-                        ? t('common:copied')
-                        : t('members:detail.copyPhone')
-                    }
-                  >
-                    {copiedPhone ? (
-                      <Check
-                        size={14}
-                        className="text-brand-secondary"
-                        weight="bold"
-                      />
-                    ) : (
-                      <Copy size={14} />
-                    )}
-                  </Button>
+                  <CopyButton
+                    value={member.phoneNumber}
+                    label={t('members:detail.copyPhone')}
+                  />
                 )}
               </div>
             </div>
@@ -167,19 +124,10 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
                   {member.email || t('common:none')}
                 </span>
                 {member.email && (
-                  <Button
-                    variant="custom"
-                    type="button"
-                    onClick={handleCopyEmail}
-                    className="text-outline hover:text-primary-container transition-colors cursor-pointer"
-                    title={
-                      copiedEmail
-                        ? t('common:copied')
-                        : t('members:detail.copyEmail')
-                    }
-                  >
-                    <Copy size={14} />
-                  </Button>
+                  <CopyButton
+                    value={member.email}
+                    label={t('members:detail.copyEmail')}
+                  />
                 )}
               </div>
             </div>

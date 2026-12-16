@@ -1,41 +1,33 @@
-import { useTranslation } from '@jrs/client-core';
+import {
+  useDeactivateRegistrationLinkMutation,
+  useTranslation,
+} from '@jrs/client-core';
 import type { IRegistrationLink } from '@jrs/shared';
 import type React from 'react';
+import { useState } from 'react';
 import emptyLinksSvg from '../../../../assets/illustrations/empty-links.svg';
-import { EmptyState } from '../../../../components';
+import { ConfirmDestructiveDialog, EmptyState } from '../../../../components';
 import { IntakeLinkCard } from './IntakeLinkCard';
-import type { CopiedItem } from './intake-links.utils';
 
 interface LinksListProps {
   links: IRegistrationLink[];
-  isLoading: boolean;
-  copiedItem: CopiedItem | null;
-  onCopyLink: (token: string, id: string) => void;
-  onCopyCode: (token: string, id: string) => void;
-  onShareWhatsApp: (link: IRegistrationLink) => void;
-  onDeactivate: (linkId: string) => void;
+  isLinkActive: (link: IRegistrationLink) => boolean;
+  newLinkId?: string;
+  townName: string;
   onCreateFirst: () => void;
 }
 
 export const LinksList: React.FC<LinksListProps> = ({
   links,
-  isLoading,
-  copiedItem,
-  onCopyLink,
-  onCopyCode,
-  onShareWhatsApp,
-  onDeactivate,
+  isLinkActive,
+  newLinkId,
+  townName,
   onCreateFirst,
 }) => {
-  const { t } = useTranslation('members');
-
-  if (isLoading) {
-    return (
-      <div className="py-12 flex items-center justify-center text-xs text-outline">
-        {t('members:intakeLinks.loading')}
-      </div>
-    );
-  }
+  const { t } = useTranslation();
+  const [linkToDeactivate, setLinkToDeactivate] =
+    useState<IRegistrationLink | null>(null);
+  const deactivateLink = useDeactivateRegistrationLinkMutation();
 
   if (links.length === 0) {
     return (
@@ -53,23 +45,32 @@ export const LinksList: React.FC<LinksListProps> = ({
   }
 
   return (
-    <div className="flex flex-col gap-2.5 max-h-[420px] overflow-y-auto pr-1">
-      {links.map((link) => {
-        const isExpired =
-          !link.isActive || new Date(link.expiresAt) < new Date();
-        return (
-          <IntakeLinkCard
-            key={link.id}
-            link={link}
-            isExpired={isExpired}
-            copiedItem={copiedItem}
-            onCopyLink={onCopyLink}
-            onCopyCode={onCopyCode}
-            onShareWhatsApp={onShareWhatsApp}
-            onDeactivate={onDeactivate}
-          />
-        );
-      })}
+    <div className="flex flex-col gap-2.5">
+      {links.map((link) => (
+        <IntakeLinkCard
+          key={link.id}
+          link={link}
+          isActive={isLinkActive(link)}
+          isNew={link.id === newLinkId && isLinkActive(link)}
+          townName={townName}
+          onDeactivate={() => setLinkToDeactivate(link)}
+        />
+      ))}
+
+      {linkToDeactivate && (
+        <ConfirmDestructiveDialog
+          isOpen
+          onClose={() => setLinkToDeactivate(null)}
+          onConfirm={async () => {
+            await deactivateLink.mutateAsync(linkToDeactivate.id);
+          }}
+          isConfirming={deactivateLink.isPending}
+          title={t('members:intakeLinks.deactivateTitle')}
+          subtitle={linkToDeactivate.token}
+          message={t('members:intakeLinks.deactivateConfirm')}
+          confirmLabel={t('members:intakeLinks.deactivate')}
+        />
+      )}
     </div>
   );
 };

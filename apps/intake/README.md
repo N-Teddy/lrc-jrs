@@ -27,7 +27,7 @@ The default development proxy forwards `/api` to `http://localhost:3000`, matchi
 
 | Source | Behavior used by this app |
 | --- | --- |
-| `apps/desktop/src/features/members/components/intake-links/intake-links.utils.ts` | Shares `/r/:token` links; defaults locally to port 5174; supports a configured `VITE_INTAKE_URL`. |
+| `apps/desktop/src/shared/public-links.ts` | Shares `/r/:token` links; defaults locally to port 5174; supports a configured `VITE_INTAKE_URL`. |
 | `apps/server/src/modules/registration-links/controllers/public-registration.controller.ts` | Public `GET` and `POST /api/public/registration/:token`; no login required. |
 | `apps/server/src/modules/registration-links/services/public-registration.service.ts` | Returns invitation metadata, its town, available towns, expiry and active status. A submission creates a member pending leader review and returns a reference code. |
 | `apps/server/src/modules/registration-links/dto/public-submit-member.dto.ts` | Requires full name, phone number and birth date. Supports optional email, gender, joining date, note, town and avatar. |

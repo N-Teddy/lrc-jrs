@@ -1,137 +1,139 @@
 import { useTranslation } from '@jrs/client-core';
 import type { IRegistrationLink } from '@jrs/shared';
-import { Check, Copy, Hash, Trash, WhatsappLogo } from '@phosphor-icons/react';
+import {
+  ArrowSquareOut,
+  CheckCircle,
+  Hash,
+  Trash,
+  WhatsappLogo,
+} from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../../components/Button';
+import { CopyButton } from '../../../../components/CopyButton';
 import { formatDate } from '../../../../shared/dates';
-import type { CopiedItem } from './intake-links.utils';
+import { getWhatsAppUrl } from '../../../../shared/formatting';
+import {
+  getPublicLinkUrl,
+  openExternalLink,
+} from '../../../../shared/public-links';
 
 interface IntakeLinkCardProps {
   link: IRegistrationLink;
-  isExpired: boolean;
-  copiedItem: CopiedItem | null;
-  onCopyLink: (token: string, id: string) => void;
-  onCopyCode: (token: string, id: string) => void;
-  onShareWhatsApp: (link: IRegistrationLink) => void;
-  onDeactivate: (linkId: string) => void;
+  isActive: boolean;
+  /** Just created: stands out from the others. */
+  isNew: boolean;
+  townName: string;
+  onDeactivate: () => void;
 }
 
 export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
   link,
-  isExpired,
-  copiedItem,
-  onCopyLink,
-  onCopyCode,
-  onShareWhatsApp,
+  isActive,
+  isNew,
+  townName,
   onDeactivate,
 }) => {
-  const { t } = useTranslation('members');
+  const { t } = useTranslation();
+  const url = getPublicLinkUrl(link.token);
 
   return (
     <div
-      className={`p-3.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${
-        isExpired
-          ? 'bg-surface-container-low/50 border-surface-container-highest opacity-75'
-          : 'bg-white border-surface-container-highest hover:border-primary-container/40 shadow-2xs'
+      className={`p-3.5 rounded-lg border flex flex-col gap-3 ${
+        isNew
+          ? 'bg-secondary-container/40 border-success-border'
+          : isActive
+            ? 'bg-white border-surface-container-highest shadow-2xs'
+            : 'bg-surface-container-low/50 border-surface-container-highest opacity-75'
       }`}
     >
-      <div className="flex flex-col gap-1 min-w-0">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-mono font-bold text-xs px-2 py-0.5 rounded-md bg-surface-container-low text-on-surface border border-surface-container-highest select-all">
-            {link.token}
-          </span>
-          <span
-            className={`px-2 py-0.5 rounded-sm text-[10px] font-bold ${
-              isExpired
-                ? 'bg-error-container text-error border border-peach-border'
-                : 'bg-secondary-container text-success-text border border-success-border'
-            }`}
-          >
-            {isExpired
-              ? t('members:intakeLinks.expired')
-              : t('members:intakeLinks.active')}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 text-[11px] text-outline flex-wrap mt-0.5">
-          <span>
-            {t('members:intakeLinks.expires', {
-              date: formatDate(link.expiresAt),
-            })}
-          </span>
-          <span>•</span>
-          <span>
-            {t('members:intakeLinks.submissions', {
-              count: link.usageCount ?? 0,
-            })}
-          </span>
-        </div>
+      {isNew && (
+        <p className="flex items-center gap-2 text-success-text font-bold text-xs">
+          <CheckCircle size={18} weight="fill" />
+          {t('members:intakeLinks.linkCreatedTitle')}
+        </p>
+      )}
+
+      <div className="flex items-center gap-2 flex-wrap text-[11px] text-outline">
+        <span className="font-mono font-bold text-xs px-2 py-0.5 rounded-md bg-surface-container-low text-on-surface border border-surface-container-highest select-all">
+          {link.token}
+        </span>
+        <span
+          className={`px-2 py-0.5 rounded-sm text-[10px] font-bold border ${
+            isActive
+              ? 'bg-secondary-container text-success-text border-success-border'
+              : 'bg-error-container text-error border-peach-border'
+          }`}
+        >
+          {isActive
+            ? t('members:intakeLinks.active')
+            : t('members:intakeLinks.expired')}
+        </span>
+        <span>
+          {t('members:intakeLinks.expires', {
+            date: formatDate(link.expiresAt),
+          })}
+        </span>
+        <span>•</span>
+        <span>
+          {t('members:intakeLinks.submissions', {
+            count: link.usageCount ?? 0,
+          })}
+        </span>
       </div>
 
-      <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-auto flex-wrap">
-        {!isExpired && (
-          <>
-            <Button
-              variant="custom"
-              type="button"
-              onClick={() => onCopyLink(link.token, link.id)}
-              className="px-2.5 py-1.5 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-xs font-bold text-on-surface-variant flex items-center gap-1 cursor-pointer transition-colors"
-              title={t('members:intakeLinks.copyLinkTitle')}
-            >
-              {copiedItem?.id === link.id && copiedItem?.type === 'link' ? (
-                <Check size={13} className="text-success-text" />
-              ) : (
-                <Copy size={13} />
-              )}
-              <span>
-                {copiedItem?.id === link.id && copiedItem?.type === 'link'
-                  ? t('members:intakeLinks.copiedLink')
-                  : t('members:intakeLinks.copyLink')}
-              </span>
-            </Button>
-
-            <Button
-              variant="custom"
-              type="button"
-              onClick={() => onCopyCode(link.token, link.id)}
-              className="px-2.5 py-1.5 rounded-md bg-white hover:bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface-variant flex items-center gap-1 cursor-pointer transition-colors"
-              title={t('members:intakeLinks.copyCodeTitle')}
-            >
-              {copiedItem?.id === link.id && copiedItem?.type === 'code' ? (
-                <Check size={13} className="text-success-text" />
-              ) : (
-                <Hash size={13} />
-              )}
-              <span>
-                {copiedItem?.id === link.id && copiedItem?.type === 'code'
-                  ? t('members:intakeLinks.copiedCode')
-                  : t('members:intakeLinks.copyCode')}
-              </span>
-            </Button>
-
-            <Button
-              variant="custom"
-              type="button"
-              onClick={() => onShareWhatsApp(link)}
-              className="px-2.5 py-1.5 rounded-md bg-whatsapp/10 hover:bg-whatsapp/20 border border-whatsapp/30 text-whatsapp-dark text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
-              title={t('members:intakeLinks.shareWhatsappTitle')}
-            >
-              <WhatsappLogo size={14} weight="fill" />
-              <span>{t('members:intakeLinks.share')}</span>
-            </Button>
-          </>
-        )}
-        {!isExpired && (
+      {isActive && (
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <CopyButton
+            showLabel
+            value={url}
+            label={t('members:intakeLinks.copyLink')}
+          />
+          <CopyButton
+            showLabel
+            icon={Hash}
+            value={link.token}
+            label={t('members:intakeLinks.copyCode')}
+          />
           <Button
             variant="custom"
-            type="button"
-            onClick={() => onDeactivate(link.id)}
-            className="p-1.5 rounded-md hover:bg-error-container text-outline hover:text-error cursor-pointer transition-colors"
+            onClick={() =>
+              openExternalLink(
+                getWhatsAppUrl(
+                  null,
+                  t('members:intakeLinks.whatsappMessage', {
+                    town: townName,
+                    url,
+                    code: link.token,
+                  }),
+                ),
+              )
+            }
+            className="px-2.5 py-1.5 rounded-md bg-whatsapp/10 hover:bg-whatsapp/20 border border-whatsapp/30 text-whatsapp-dark text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+            title={t('members:intakeLinks.shareWhatsappTitle')}
+          >
+            <WhatsappLogo size={14} weight="fill" />
+            {t('members:intakeLinks.share')}
+          </Button>
+          <Button
+            variant="custom"
+            onClick={() => openExternalLink(url)}
+            className="px-2.5 py-1.5 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+            title={t('members:intakeLinks.previewTitle')}
+          >
+            <ArrowSquareOut size={14} />
+            {t('members:intakeLinks.preview')}
+          </Button>
+          <Button
+            variant="custom"
+            onClick={onDeactivate}
+            className="ml-auto p-1.5 rounded-md hover:bg-error-container text-outline hover:text-error cursor-pointer transition-colors"
             title={t('members:intakeLinks.deactivateTitle')}
+            aria-label={t('members:intakeLinks.deactivateTitle')}
           >
             <Trash size={15} />
           </Button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

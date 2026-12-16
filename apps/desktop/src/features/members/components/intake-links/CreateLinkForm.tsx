@@ -1,132 +1,104 @@
-import { useTranslation } from '@jrs/client-core';
-import { Clock, Plus, ShieldCheck } from '@phosphor-icons/react';
+import {
+  useCreateRegistrationLinkMutation,
+  useTranslation,
+} from '@jrs/client-core';
+import type { IRegistrationLink } from '@jrs/shared';
+import { Plus, ShieldCheck } from '@phosphor-icons/react';
 import type React from 'react';
+import { useState } from 'react';
 import { Button } from '../../../../components/Button';
 
 interface CreateLinkFormProps {
-  expiresInHours: number;
-  onExpiresInHoursChange: (hours: number) => void;
-  onSubmit: (e: React.FormEvent) => void;
-  isPending: boolean;
+  townId?: string;
+  onCreated: (link: IRegistrationLink) => void;
   onClose: () => void;
 }
 
+const LIFESPANS = [
+  { hours: 24, key: 'preset24h' },
+  { hours: 72, key: 'preset3d' },
+  { hours: 168, key: 'preset7d' },
+  { hours: 720, key: 'preset30d' },
+] as const;
+
 export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
-  expiresInHours,
-  onExpiresInHoursChange,
-  onSubmit,
-  isPending,
+  townId,
+  onCreated,
   onClose,
 }) => {
   const { t } = useTranslation();
+  const [expiresInHours, setExpiresInHours] = useState<number>(72);
+  const createLink = useCreateRegistrationLinkMutation();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      onCreated(
+        await createLink.mutateAsync({ homeTownId: townId, expiresInHours }),
+      );
+    } catch {
+      // HttpService displays the localized API error.
+    }
+  };
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-5 py-1">
-      {/* Compact Information Note */}
-      <div className="px-3.5 py-2.5 rounded-lg bg-surface border border-peach-container text-xs flex items-center gap-2.5 text-on-surface-variant">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5 py-1">
+      <p className="px-3.5 py-2.5 rounded-lg bg-surface border border-peach-container flex items-center gap-2.5 text-[11px] leading-relaxed text-on-surface-variant">
         <ShieldCheck
           size={18}
           weight="duotone"
           className="text-primary-container shrink-0"
         />
-        <span className="text-[11px] leading-relaxed">
-          {t('members:intakeLinks.policyDescCompact')}
-        </span>
-      </div>
+        {t('members:intakeLinks.policyDescCompact')}
+      </p>
 
-      {/* Expiration Hours Preset Cards */}
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-on-surface-variant">
-            {t('members:intakeLinks.linkLifespanLabel')}
-          </span>
-          <span className="text-[10px] text-outline">
-            {t('members:intakeLinks.autoDeactivate')}
-          </span>
-        </div>
-
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-xs font-bold text-on-surface-variant">
+          {t('members:intakeLinks.linkLifespanLabel')}
+        </legend>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          {[
-            {
-              label: t('members:intakeLinks.preset24h'),
-              hours: 24,
-              desc: t('members:intakeLinks.preset24hDesc'),
-            },
-            {
-              label: t('members:intakeLinks.preset3d'),
-              hours: 72,
-              desc: t('members:intakeLinks.preset3dDesc'),
-              recommended: true,
-            },
-            {
-              label: t('members:intakeLinks.preset7d'),
-              hours: 168,
-              desc: t('members:intakeLinks.preset7dDesc'),
-            },
-            {
-              label: t('members:intakeLinks.preset30d'),
-              hours: 720,
-              desc: t('members:intakeLinks.preset30dDesc'),
-            },
-          ].map((preset) => {
-            const isSelected = expiresInHours === preset.hours;
+          {LIFESPANS.map(({ hours, key }) => {
+            const isSelected = expiresInHours === hours;
             return (
               <Button
                 variant="custom"
-                key={preset.hours}
-                type="button"
-                onClick={() => onExpiresInHoursChange(preset.hours)}
-                className={`p-3 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 relative ${
+                key={hours}
+                aria-pressed={isSelected}
+                onClick={() => setExpiresInHours(hours)}
+                className={`p-3 rounded-lg border text-left transition-all cursor-pointer flex flex-col gap-1 ${
                   isSelected
-                    ? 'bg-surface border-primary-container shadow-2xs ring-1 ring-primary-container/20'
+                    ? 'bg-surface border-primary-container ring-1 ring-primary-container/20'
                     : 'bg-white border-surface-container-highest hover:bg-surface-container-low'
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`text-xs font-bold ${
-                      isSelected ? 'text-primary-container' : 'text-on-surface'
-                    }`}
-                  >
-                    {preset.label}
-                  </span>
-                  <Clock
-                    size={14}
-                    weight={isSelected ? 'fill' : 'regular'}
-                    className={
-                      isSelected ? 'text-primary-container' : 'text-outline'
-                    }
-                  />
-                </div>
-                <span className="text-[10px] text-outline">{preset.desc}</span>
-                {preset.recommended && (
-                  <span className="absolute -top-2 -right-1 px-1.5 py-0.2 rounded-sm text-[9px] font-bold bg-primary-container text-white shadow-2xs">
-                    {t('members:intakeLinks.recommended')}
-                  </span>
-                )}
+                <span
+                  className={`text-xs font-bold ${
+                    isSelected ? 'text-primary-container' : 'text-on-surface'
+                  }`}
+                >
+                  {t(`members:intakeLinks.${key}`)}
+                </span>
+                <span className="text-[10px] text-outline">
+                  {t(`members:intakeLinks.${key}Desc`)}
+                </span>
               </Button>
             );
           })}
         </div>
-      </div>
+        <span className="text-[10px] text-outline">
+          {t('members:intakeLinks.autoDeactivate')}
+        </span>
+      </fieldset>
 
-      {/* Submit Button */}
       <div className="pt-3 flex items-center justify-end gap-3 border-t border-surface-container">
-        <Button
-          variant="custom"
-          type="button"
-          onClick={onClose}
-          className="h-10 px-4 rounded-sm border border-surface-container-highest text-xs font-bold text-outline hover:text-on-surface-variant hover:bg-surface-container-low transition-all cursor-pointer"
-        >
+        <Button variant="outline" onClick={onClose}>
           {t('common:cancel')}
         </Button>
-        <Button variant="primary" size="md" type="submit" disabled={isPending}>
-          <Plus size={16} weight="bold" />
-          <span>
-            {isPending
-              ? t('members:intakeLinks.generating')
-              : t('members:intakeLinks.generateButton')}
-          </span>
+        <Button type="submit" loading={createLink.isPending}>
+          {!createLink.isPending && <Plus size={16} weight="bold" />}
+          {createLink.isPending
+            ? t('members:intakeLinks.generating')
+            : t('members:intakeLinks.generateButton')}
         </Button>
       </div>
     </form>

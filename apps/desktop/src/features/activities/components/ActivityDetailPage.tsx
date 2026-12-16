@@ -17,7 +17,6 @@ import {
 import {
   ArrowCounterClockwise,
   ArrowLeft,
-  ClipboardText,
   LinkSimple,
   PencilSimple,
   Trash,
@@ -26,12 +25,10 @@ import {
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import { Button } from '../../../components/Button';
+import { CopyButton } from '../../../components/CopyButton';
 import { ActivityDetailTab } from '../../../constants/enums';
 import { isFuture } from '../../../shared/dates';
-import {
-  copyTextToClipboard,
-  getPublicLinkUrl,
-} from '../../members/components/intake-links/intake-links.utils';
+import { getPublicLinkUrl } from '../../../shared/public-links';
 import type { ActivityActions } from '../hooks/use-activity-actions';
 import { canManageActivity } from '../utils/activity-permissions.utils';
 import { formatActivityDateRange } from '../utils/activity-ui.utils';
@@ -307,19 +304,14 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                   activity.town?.name ??
                   townId;
                 return link ? (
-                  <Button
+                  <CopyButton
                     key={townId}
-                    variant="custom"
-                    onClick={() =>
-                      copyTextToClipboard(getPublicLinkUrl(link.token))
-                    }
-                    className="inline-flex items-center gap-2 rounded-md border border-surface-container-highest px-3 py-2 text-xs font-semibold"
-                  >
-                    <ClipboardText size={15} />{' '}
-                    {t('activities:reservations.copyTownLink', {
+                    showLabel
+                    value={getPublicLinkUrl(link.token)}
+                    label={t('activities:reservations.copyTownLink', {
                       town: townName,
                     })}
-                  </Button>
+                  />
                 ) : (
                   <Button
                     key={townId}

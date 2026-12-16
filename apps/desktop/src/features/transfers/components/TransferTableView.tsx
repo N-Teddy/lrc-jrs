@@ -17,6 +17,7 @@ import {
   TableSkeleton,
   UserAvatar,
 } from '../../../components';
+import { copyText } from '../../../shared/clipboard';
 import { formatShortDate } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import {
@@ -56,8 +57,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
   const totalPages = Math.ceil(total / limit) || 1;
 
   const handleCopyPhone = async (phone: string) => {
-    await navigator.clipboard.writeText(phone);
-    toast.success(t('common:copiedToClipboard'));
+    if (await copyText(phone)) toast.success(t('common:copiedToClipboard'));
   };
 
   if (isLoading) {

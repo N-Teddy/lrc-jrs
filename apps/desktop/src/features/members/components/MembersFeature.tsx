@@ -308,13 +308,14 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
 
       {dialogs}
 
-      <IntakeLinksModal
-        isOpen={canWrite && isIntakeLinksModalOpen}
-        onClose={() => setIsIntakeLinksModalOpen(false)}
-        activeTownId={activeTownId || undefined}
-        activeTownName={activeTown?.name ?? t('common:country')}
-        activeTownCode={activeTown ? activeTown.code : 'HUB'}
-      />
+      {canWrite && isIntakeLinksModalOpen && (
+        <IntakeLinksModal
+          onClose={() => setIsIntakeLinksModalOpen(false)}
+          townId={activeTownId || undefined}
+          townName={activeTown?.name ?? t('common:country')}
+          townCode={activeTown ? activeTown.code : 'HUB'}
+        />
+      )}
     </div>
   );
 };

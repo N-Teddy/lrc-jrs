@@ -26,6 +26,9 @@ const DEFAULT_OVERLAY =
 const DEFAULT_PANEL =
   'relative w-full max-w-md my-auto bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden';
 
+/** Open windows, the last one on top. Only that one listens to the keyboard. */
+const openModals: object[] = [];
+
 export function AppModal({
   isOpen,
   onClose,
@@ -54,7 +57,12 @@ export function AppModal({
     const firstFocusable = panel?.querySelector<HTMLElement>(focusableSelector);
     (firstFocusable ?? panel)?.focus();
 
+    const modal = {};
+    openModals.push(modal);
+
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (openModals[openModals.length - 1] !== modal) return;
+
       if (event.key === 'Escape') {
         // A menu or picker inside the modal closes first (see useDismiss).
         if (closeOnEscape && !event.defaultPrevented) onCloseRef.current?.();
@@ -89,6 +97,7 @@ export function AppModal({
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      openModals.splice(openModals.indexOf(modal), 1);
       previousFocusRef.current?.focus();
     };
   }, [isOpen, closeOnEscape]);

@@ -1,11 +1,9 @@
 import {
-  toast,
   useTranslation,
   useUpdateMemberAccessMutation,
 } from '@jrs/client-core';
 import type { IUpdateMemberAccessDto, IUser } from '@jrs/shared';
 import {
-  Copy,
   type Icon,
   Key,
   LockKey,
@@ -17,6 +15,7 @@ import { useState } from 'react';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { LanguageChoice } from '../../../components/ChoiceButtons';
+import { CopyButton } from '../../../components/CopyButton';
 import { ModalHeader } from '../../../components/ModalHeader';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
@@ -220,26 +219,13 @@ function CopyableDetail({
   copyValue?: string;
 }) {
   const { t } = useTranslation();
-  const handleCopy = async (value: string) => {
-    await navigator.clipboard.writeText(value);
-    toast.success(t('common:copiedToClipboard'));
-  };
 
   return (
     <div className="min-w-0">
       <span className="text-outline text-[11px] block">{label}</span>
       <div className="flex items-center gap-1.5 mt-0.5">
         <span className="font-bold text-on-surface truncate">{text}</span>
-        {copyValue && (
-          <Button
-            variant="custom"
-            onClick={() => handleCopy(copyValue)}
-            title={t('common:copy')}
-            className="p-1 rounded-sm text-outline hover:text-primary-container hover:bg-on-primary-container transition-colors cursor-pointer shrink-0"
-          >
-            <Copy size={13} weight="bold" />
-          </Button>
-        )}
+        {copyValue && <CopyButton value={copyValue} label={t('common:copy')} />}
       </div>
     </div>
   );

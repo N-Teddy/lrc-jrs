@@ -3,8 +3,6 @@ import {
   ArrowClockwise,
   CaretDown,
   CaretUp,
-  Check,
-  Copy,
   House,
   WarningOctagon,
 } from '@phosphor-icons/react';
@@ -12,6 +10,7 @@ import type React from 'react';
 import { useState } from 'react';
 import appErrorSvg from '../assets/illustrations/app-error.svg';
 import { Button } from './Button';
+import { CopyButton } from './CopyButton';
 
 export interface AppCrashFallbackProps {
   error: Error | null;
@@ -26,7 +25,6 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
 }) => {
   const { t } = useTranslation();
   const [showDetails, setShowDetails] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const handleReload = () => {
     if (typeof window !== 'undefined') {
@@ -60,18 +58,6 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
   ]
     .filter(Boolean)
     .join('\n');
-
-  const handleCopyDiagnostics = async () => {
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        await navigator.clipboard.writeText(diagnosticText);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-      }
-    } catch {
-      // Fallback copy
-    }
-  };
 
   return (
     <div className="min-h-screen w-full bg-surface flex flex-col items-center justify-center p-6 sm:p-10 select-none animate-in fade-in duration-300">
@@ -147,30 +133,12 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
               <span className="font-mono font-bold">
                 {error?.name || 'Error'}
               </span>
-              <Button
-                variant="custom"
-                type="button"
-                onClick={handleCopyDiagnostics}
-                className="inline-flex items-center gap-1 text-[11px] text-peach-border-strong hover:text-white transition-colors cursor-pointer"
-              >
-                {copied ? (
-                  <>
-                    <Check
-                      size={12}
-                      weight="bold"
-                      className="text-emerald-400"
-                    />
-                    <span className="text-emerald-400">
-                      {t('crash:copied')}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Copy size={12} weight="bold" />
-                    <span>{t('crash:copyDetails')}</span>
-                  </>
-                )}
-              </Button>
+              <CopyButton
+                showLabel
+                value={diagnosticText}
+                label={t('crash:copyDetails')}
+                className="inline-flex items-center gap-1.5 text-[11px] text-peach-border-strong hover:text-white transition-colors cursor-pointer"
+              />
             </div>
             <pre className="text-[11px] font-mono text-surface-container-highest overflow-x-auto max-h-48 whitespace-pre-wrap select-text leading-relaxed">
               {diagnosticText}

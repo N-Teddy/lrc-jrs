@@ -1,15 +1,12 @@
-import { toast, useTranslation } from '@jrs/client-core';
+import { useTranslation } from '@jrs/client-core';
 import type { IUser } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
   ChatCircleText,
-  Check,
-  Copy,
   EnvelopeSimple,
   Phone,
   UserPlus,
 } from '@phosphor-icons/react';
-import { useState } from 'react';
 import emptyMembersImg from '../../../assets/illustrations/empty-members.jpg';
 import {
   EmptyState,
@@ -18,7 +15,7 @@ import {
   TableSkeleton,
   UserAvatar,
 } from '../../../components';
-import { Button } from '../../../components/Button';
+import { CopyButton } from '../../../components/CopyButton';
 import { MemberDetailTab } from '../../../constants/enums';
 import {
   formatCameroonPhone,
@@ -56,24 +53,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
   onRegisterMember,
 }) => {
   const { t } = useTranslation();
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const totalPages = Math.ceil(total / limit) || 1;
-
-  const handleCopyPhone = (id: string, phone: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    navigator.clipboard.writeText(phone);
-    setCopiedId(`phone-${id}`);
-    toast.success(t('common:copiedToClipboard'));
-    setTimeout(() => setCopiedId(null), 1500);
-  };
-
-  const handleCopyEmail = (id: string, email: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    navigator.clipboard.writeText(email);
-    setCopiedId(`email-${id}`);
-    toast.success(t('common:copiedToClipboard'));
-    setTimeout(() => setCopiedId(null), 1500);
-  };
 
   if (isLoading) {
     return (
@@ -222,29 +202,10 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                           <Phone size={13} className="text-outline shrink-0" />
                           <span className="font-bold">{formattedPhone}</span>
                           <div className="flex items-center gap-0.5 ml-0.5">
-                            <Button
-                              variant="custom"
-                              type="button"
-                              onClick={(e) =>
-                                handleCopyPhone(m.id, m.phoneNumber, e)
-                              }
-                              title={
-                                copiedId === `phone-${m.id}`
-                                  ? t('common:copied')
-                                  : t('members:table.copyNumber')
-                              }
-                              className={`w-5 h-5 rounded flex items-center justify-center transition-colors cursor-pointer ${
-                                copiedId === `phone-${m.id}`
-                                  ? 'text-brand-secondary'
-                                  : 'text-outline hover:text-primary-container hover:bg-surface-container-low'
-                              }`}
-                            >
-                              {copiedId === `phone-${m.id}` ? (
-                                <Check size={12} weight="bold" />
-                              ) : (
-                                <Copy size={12} />
-                              )}
-                            </Button>
+                            <CopyButton
+                              value={m.phoneNumber}
+                              label={t('members:detail.copyPhone')}
+                            />
                             {m.isWhatsappVerified && (
                               <a
                                 href={getWhatsAppUrl(m.phoneNumber)}
@@ -275,31 +236,10 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                           <span className="truncate max-w-[170px] hover:text-on-surface transition-colors font-sans">
                             {m.email}
                           </span>
-                          <Button
-                            variant="custom"
-                            type="button"
-                            onClick={(e) => {
-                              if (m.email) {
-                                handleCopyEmail(m.id, m.email, e);
-                              }
-                            }}
-                            title={
-                              copiedId === `email-${m.id}`
-                                ? t('common:copied')
-                                : t('members:detail.copyEmail')
-                            }
-                            className={`w-5 h-5 rounded flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
-                              copiedId === `email-${m.id}`
-                                ? 'text-brand-secondary'
-                                : 'text-outline hover:text-primary-container hover:bg-surface-container-low'
-                            }`}
-                          >
-                            {copiedId === `email-${m.id}` ? (
-                              <Check size={12} weight="bold" />
-                            ) : (
-                              <Copy size={12} />
-                            )}
-                          </Button>
+                          <CopyButton
+                            value={m.email}
+                            label={t('members:detail.copyEmail')}
+                          />
                         </div>
                       )}
                     </div>

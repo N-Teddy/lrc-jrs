@@ -155,7 +155,8 @@
     "missingApi": {
       "title": "La configuration du portail est incomplète",
       "desc": "L'adresse du serveur manque dans cette version. Contactez votre administrateur."
-    }
+    },
+    "copyFailed": "Copie impossible. Sélectionnez le texte et copiez-le vous-même."
   },
   "auth": {
     "login": {
@@ -1072,8 +1073,6 @@
       "preset3d": "3 Jours (72h)",
       "preset7d": "7 Jours",
       "preset30d": "30 Jours",
-      "copiedCode": "Code copié",
-      "copiedLink": "Lien copié",
       "copyCode": "Copier le code",
       "policyDescCompact": "Les inscriptions soumises via ce lien apparaîtront en toute sécurité dans votre file de révision pour approbation avant d'intégrer l'annuaire communautaire.",
       "emptyTitle": "Aucun lien d'inscription pour le moment",
@@ -1081,20 +1080,18 @@
       "createFirst": "Créer le premier lien",
       "codeLabel": "Code :",
       "autoDeactivate": "Se désactive automatiquement après expiration",
-      "recommended": "Rec.",
       "expired": "Expiré",
       "active": "Actif",
       "expires": "Expire : {{date}}",
       "submissions": "{{count}} soumissions",
-      "copyLinkTitle": "Copier le lien d'invitation",
-      "copyCodeTitle": "Copier le code d'invitation",
       "shareWhatsappTitle": "Partager via WhatsApp",
       "share": "Partager",
       "preset24hDesc": "Diffusion rapide",
       "preset3dDesc": "Conseillé",
       "preset7dDesc": "Une semaine",
       "preset30dDesc": "Un mois",
-      "whatsappMessage": "Bonjour ! Voici le lien officiel pour soumettre votre inscription auprès de la communauté LRC ({{town}}) :\n\n{{url}}\n\nCode d'invitation : {{code}}\n\nCe lien est valide pour une durée limitée. Merci de renseigner vos coordonnées."
+      "whatsappMessage": "Bonjour ! Voici le lien officiel pour soumettre votre inscription auprès de la communauté LRC ({{town}}) :\n\n{{url}}\n\nCode d'invitation : {{code}}\n\nCe lien est valide pour une durée limitée. Merci de renseigner vos coordonnées.",
+      "deactivate": "Désactiver"
     },
     "registerMember": "Enregistrer un Membre",
     "stats": {
@@ -1129,7 +1126,6 @@
       "contactChannel": "Contact & Canal",
       "homeHub": "Centre d'attache",
       "actions": "Actions",
-      "copyNumber": "Copier le numéro",
       "whatsappChat": "Discussion WhatsApp",
       "viewProfile": "Voir le profil",
       "editRecord": "Modifier le profil",
@@ -1612,7 +1608,6 @@
     "returnHome": "Retourner à la connexion",
     "technicalDetails": "Diagnostic technique",
     "hideDetails": "Masquer le diagnostic",
-    "copyDetails": "Copier les détails",
-    "copied": "Copié dans le presse-papiers"
+    "copyDetails": "Copier les détails"
   }
 }

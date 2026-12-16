@@ -155,7 +155,8 @@
     "missingApi": {
       "title": "Portal setup is incomplete",
       "desc": "This version is missing the server address. Please contact your administrator."
-    }
+    },
+    "copyFailed": "Could not copy. Select the text and copy it yourself."
   },
   "auth": {
     "login": {
@@ -1072,8 +1073,6 @@
       "preset3d": "3 Days (72h)",
       "preset7d": "7 Days",
       "preset30d": "30 Days",
-      "copiedCode": "Copied Code",
-      "copiedLink": "Copied Link",
       "copyCode": "Copy Code",
       "policyDescCompact": "Registrations submitted via this link will safely appear in your review queue for approval before gaining community directory status.",
       "emptyTitle": "No Intake Links Yet",
@@ -1081,20 +1080,18 @@
       "createFirst": "Create First Link",
       "codeLabel": "Code:",
       "autoDeactivate": "Automatically deactivates after expiration",
-      "recommended": "Rec",
       "expired": "Expired",
       "active": "Active",
       "expires": "Expires: {{date}}",
       "submissions": "{{count}} submissions",
-      "copyLinkTitle": "Copy invitation link",
-      "copyCodeTitle": "Copy invitation code",
       "shareWhatsappTitle": "Share via WhatsApp",
       "share": "Share",
       "preset24hDesc": "Quick outreach",
       "preset3dDesc": "Recommended",
       "preset7dDesc": "One week",
       "preset30dDesc": "One month",
-      "whatsappMessage": "Hello! Here is the official link to register with the LRC community ({{town}}):\n\n{{url}}\n\nInvitation code: {{code}}\n\nThis link is only valid for a limited time. Please fill in your details."
+      "whatsappMessage": "Hello! Here is the official link to register with the LRC community ({{town}}):\n\n{{url}}\n\nInvitation code: {{code}}\n\nThis link is only valid for a limited time. Please fill in your details.",
+      "deactivate": "Deactivate"
     },
     "registerMember": "Register Member",
     "stats": {
@@ -1129,7 +1126,6 @@
       "contactChannel": "Contact & Channel",
       "homeHub": "Home Hub",
       "actions": "Actions",
-      "copyNumber": "Copy Number",
       "whatsappChat": "WhatsApp Chat",
       "viewProfile": "View Profile",
       "editRecord": "Edit Profile",
@@ -1612,7 +1608,6 @@
     "returnHome": "Return to Sign-In",
     "technicalDetails": "Technical Diagnostics",
     "hideDetails": "Hide Diagnostics",
-    "copyDetails": "Copy Diagnostics",
-    "copied": "Copied to clipboard"
+    "copyDetails": "Copy Diagnostics"
   }
 }

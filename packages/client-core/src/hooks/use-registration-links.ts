@@ -24,10 +24,7 @@ export interface IReviewMemberDto {
   gender?: 'MALE' | 'FEMALE';
 }
 
-export function useRegistrationLinksQuery(
-  townId?: string,
-  options?: { enabled?: boolean },
-) {
+export function useRegistrationLinksQuery(townId?: string) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.registrationLinks.list(townId),
@@ -36,7 +33,6 @@ export function useRegistrationLinksQuery(
         params: townId && townId !== 'all' ? { townId } : undefined,
         signal,
       }),
-    enabled: options?.enabled ?? true,
   });
 }
 
