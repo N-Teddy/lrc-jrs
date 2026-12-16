@@ -135,12 +135,8 @@ export class AttendanceService {
       }
     }
 
-    const participatingTownIds = [
-      activity.hostTownId ?? activity.townId,
-      ...(activity.includedTownIds ?? []),
-    ].map((townId) => townId.toString());
-    // Members already on the saved roster stay valid, even if they have since
-    // transferred to another town.
+    // Anyone may attend, whatever their town, but a new name must be a real
+    // member. Names already on the saved roster are not checked again.
     const savedRoster = memberIdsSet.size
       ? await this.attendanceModel
           .findOne({ activityId: activity._id })
@@ -158,7 +154,6 @@ export class AttendanceService {
       const matchingMembers = await this.userModel
         .countDocuments({
           _id: { $in: newMemberIds },
-          homeTownId: { $in: participatingTownIds },
         })
         .exec();
       if (matchingMembers !== newMemberIds.length) {

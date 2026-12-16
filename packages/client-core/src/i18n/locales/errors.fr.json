@@ -88,6 +88,6 @@
   "ERR_ACTIVITY_CANCELLED": "Cette activité a été annulée.",
   "ERR_ATTENDANCE_NOT_STARTED": "Les présences s'ouvrent au début de l'activité.",
   "ERR_ATTENDANCE_DUPLICATE_MEMBER": "Le même membre figure deux fois dans la liste.",
-  "ERR_ATTENDANCE_MEMBER_NOT_ELIGIBLE": "Un membre de la liste n'appartient à aucune ville participant à cette activité.",
+  "ERR_ATTENDANCE_MEMBER_NOT_ELIGIBLE": "Un membre de la liste n'existe plus. Rechargez la liste et réessayez.",
   "ERR_RESERVATION_RATE_LIMITED": "Trop de réservations depuis cet appareil. Veuillez patienter un instant et réessayer."
 }

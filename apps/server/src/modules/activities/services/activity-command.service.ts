@@ -86,9 +86,6 @@ export class ActivityCommandService {
       dto.includedTownIds,
       hostTownId,
     );
-    for (const includedTownId of includedTownIds) {
-      assertTownAccess(currentUser, includedTownId.toString(), 'write');
-    }
     await this.assertNoOverlappingActivity(startDate, endDate, [
       townId,
       hostTownId,
@@ -172,14 +169,10 @@ export class ActivityCommandService {
       activity.activityType = dto.activityType;
     activity.notes = dto.notes?.trim() ?? activity.notes;
     if (dto.includedTownIds !== undefined) {
-      const includedTownIds = await this.resolveIncludedTownIds(
+      activity.includedTownIds = await this.resolveIncludedTownIds(
         dto.includedTownIds,
         activity.hostTownId,
       );
-      for (const includedTownId of includedTownIds) {
-        assertTownAccess(currentUser, includedTownId.toString(), 'write');
-      }
-      activity.includedTownIds = includedTownIds;
     }
 
     const changes = compareActivity(before, snapshotActivity(activity));
@@ -275,6 +268,7 @@ export class ActivityCommandService {
     return operationResult({ success: true }, SuccessCode.ACTIVITY_DELETED);
   }
 
+  /** Only the host town needs write access: a PC may invite any town. */
   private async resolveIncludedTownIds(
     rawIds: string[] | undefined,
     excludeTownId: Types.ObjectId | null | undefined,

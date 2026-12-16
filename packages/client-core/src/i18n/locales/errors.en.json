@@ -88,6 +88,6 @@
   "ERR_ACTIVITY_CANCELLED": "This activity has been cancelled.",
   "ERR_ATTENDANCE_NOT_STARTED": "Attendance opens when the activity starts.",
   "ERR_ATTENDANCE_DUPLICATE_MEMBER": "The same member is on the list twice.",
-  "ERR_ATTENDANCE_MEMBER_NOT_ELIGIBLE": "A member on the list doesn't belong to a town taking part in this activity.",
+  "ERR_ATTENDANCE_MEMBER_NOT_ELIGIBLE": "A member on the list no longer exists. Reload the list and try again.",
   "ERR_RESERVATION_RATE_LIMITED": "Too many reservations from this device. Please wait a moment and try again."
 }
