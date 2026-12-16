@@ -1,8 +1,8 @@
 import { UserRole } from '@jrs/shared';
 import { ApiPropertyOptional, IntersectionType } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsBoolean, IsOptional, IsString } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 import { IsStringEnum } from '../../../core/utils/is-string-enum.util';
+import { QueryBoolean } from '../../../core/utils/query-boolean.decorator';
 import { PaginationQueryDto } from '../../../shared/dto/pagination-query.dto';
 import { TownFilterDto } from '../../../shared/dto/town-filter.dto';
 
@@ -29,64 +29,24 @@ export class MemberQueryDto extends IntersectionType(
   @ApiPropertyOptional({
     description: 'Filter only JR age-eligible youth (18-30)',
   })
-  @IsOptional()
-  @Transform(({ value }: { value: unknown }) => {
-    if (value === 'true' || value === true || value === 1 || value === '1') {
-      return true;
-    }
-    if (value === 'false' || value === false || value === 0 || value === '0') {
-      return false;
-    }
-    return undefined;
-  })
-  @IsBoolean()
-  isJr?: boolean | string;
+  @QueryBoolean()
+  isJr?: boolean;
 
   @ApiPropertyOptional({
     description: 'Filter only members with or without platform app access',
   })
-  @IsOptional()
-  @Transform(({ value }: { value: unknown }) => {
-    if (value === 'true' || value === true || value === 1 || value === '1') {
-      return true;
-    }
-    if (value === 'false' || value === false || value === 0 || value === '0') {
-      return false;
-    }
-    return undefined;
-  })
-  @IsBoolean()
-  hasAppAccess?: boolean | string;
+  @QueryBoolean()
+  hasAppAccess?: boolean;
 
   @ApiPropertyOptional({
     description: 'Filter by whether app access has been revoked',
   })
-  @IsOptional()
-  @Transform(({ value }: { value: unknown }) => {
-    if (value === 'true' || value === true || value === 1 || value === '1') {
-      return true;
-    }
-    if (value === 'false' || value === false || value === 0 || value === '0') {
-      return false;
-    }
-    return undefined;
-  })
-  @IsBoolean()
-  isAccessRevoked?: boolean | string;
+  @QueryBoolean()
+  isAccessRevoked?: boolean;
 
   @ApiPropertyOptional({
     description: 'Filter by whether the account still has a temporary password',
   })
-  @IsOptional()
-  @Transform(({ value }: { value: unknown }) => {
-    if (value === 'true' || value === true || value === 1 || value === '1') {
-      return true;
-    }
-    if (value === 'false' || value === false || value === 0 || value === '0') {
-      return false;
-    }
-    return undefined;
-  })
-  @IsBoolean()
-  isTemporaryPassword?: boolean | string;
+  @QueryBoolean()
+  isTemporaryPassword?: boolean;
 }

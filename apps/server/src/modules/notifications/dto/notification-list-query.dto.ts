@@ -4,8 +4,8 @@ import {
   type NotificationQueryDto,
 } from '@jrs/shared';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsBoolean, IsIn, IsMongoId, IsOptional } from 'class-validator';
+import { IsIn, IsMongoId, IsOptional } from 'class-validator';
+import { QueryBoolean } from '../../../core/utils/query-boolean.decorator';
 import { PaginationQueryDto } from '../../../shared/dto/pagination-query.dto';
 
 const CATEGORIES = Object.keys(NOTIFICATION_CATEGORIES);
@@ -15,11 +15,7 @@ export class NotificationListQueryDto
   implements NotificationQueryDto
 {
   @ApiPropertyOptional()
-  @IsOptional()
-  @Transform(
-    ({ value }: { value: unknown }) => value === 'true' || value === '1',
-  )
-  @IsBoolean()
+  @QueryBoolean()
   unreadOnly?: boolean;
 
   @ApiPropertyOptional({ enum: CATEGORIES })
