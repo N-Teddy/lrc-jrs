@@ -6,22 +6,24 @@ import {
   useTranslation,
 } from '@jrs/client-core';
 import { ActivityStatus, type ActivityType, type IActivity } from '@jrs/shared';
-import { ArrowLeft, CircleNotch } from '@phosphor-icons/react';
+import { ArrowLeft, CircleNotch, Plus } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
+import emptyActivitiesImg from '../../../assets/illustrations/empty-activities.jpg';
 import { Button } from '../../../components/Button';
 import { PageHeader } from '../../../components/PageHeader';
 import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
+import { RecordList } from '../../../components/RecordList';
 import { ActivityDetailTab, ViewMode } from '../../../constants/enums';
 import { useFilterState } from '../../../shared/filtering';
 import { useActivityActions } from '../hooks/use-activity-actions';
 import { ActivityCalendarView } from './ActivityCalendarView';
-import { ActivityCardGridView } from './ActivityCardGridView';
+import { ActivityCard } from './ActivityCard';
 import { ActivityDetailPage } from './ActivityDetailPage';
 import { ActivityFilterToolbar } from './ActivityFilterToolbar';
 import { ActivityFormModal } from './ActivityFormModal';
 import { ActivityStatsOverview } from './ActivityStatsOverview';
-import { ActivityTableView } from './ActivityTableView';
+import { ActivityTableRow } from './ActivityTableRow';
 
 export interface ActivitiesFeatureProps {
   initialActivityId?: string | null;
@@ -100,11 +102,8 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
     limit: viewMode === ViewMode.Calendar ? 100 : limit,
   };
 
-  const { data: activitiesData, isLoading: isActivitiesLoading } =
-    useActivitiesQuery(queryParams);
-
-  const activities = activitiesData?.items ?? [];
-  const total = activitiesData?.total ?? 0;
+  const activitiesQuery = useActivitiesQuery(queryParams);
+  const activities = activitiesQuery.data?.items ?? [];
 
   const openedQuery = useActivityDetailQuery(opened?.id ?? '');
   const openedActivity =
@@ -206,40 +205,60 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
           />
 
           {/* Multi-View Content */}
-          {viewMode === ViewMode.Table ? (
-            <ActivityTableView
-              activities={activities}
-              isLoading={isActivitiesLoading}
-              total={total}
+          {viewMode !== ViewMode.Calendar ? (
+            <RecordList
+              query={activitiesQuery}
               page={page}
               limit={limit}
               onPageChange={setPage}
-              onViewDetails={handleViewDetails}
-              actions={actions}
-              onViewHistory={handleViewHistory}
-              hasActiveFilters={hasActiveFilters}
-              onClearFilters={handleClearFilters}
-              onPlanActivity={canWrite ? handleOpenCreateModal : undefined}
+              view={viewMode}
+              columns={[
+                t('activities:table.activity'),
+                t('activities:table.type'),
+                t('activities:table.dates'),
+                t('activities:table.status'),
+                t('common:actions'),
+              ]}
+              renderRow={(activity) => (
+                <ActivityTableRow
+                  activity={activity}
+                  actions={actions}
+                  onViewDetails={handleViewDetails}
+                  onViewHistory={handleViewHistory}
+                />
+              )}
+              renderCard={(activity) => (
+                <ActivityCard
+                  activity={activity}
+                  actions={actions}
+                  onViewDetails={handleViewDetails}
+                  onViewHistory={handleViewHistory}
+                />
+              )}
+              image={emptyActivitiesImg}
+              empty={{
+                title: t('activities:table.empty'),
+                description: t('activities:table.emptyDescShort'),
+                action: canWrite
+                  ? {
+                      label: t('activities:actions.newActivity'),
+                      icon: <Plus size={16} weight="bold" />,
+                      onClick: handleOpenCreateModal,
+                    }
+                  : undefined,
+              }}
+              noMatch={{
+                title: t('activities:filters.noMatchesTitle'),
+                description: t('activities:filters.noMatchesDescShort'),
+              }}
+              onClearFilters={hasActiveFilters ? handleClearFilters : undefined}
             />
-          ) : viewMode === ViewMode.Grid ? (
-            <ActivityCardGridView
-              activities={activities}
-              isLoading={isActivitiesLoading}
-              total={total}
-              page={page}
-              limit={limit}
-              onPageChange={setPage}
-              onViewDetails={handleViewDetails}
-              actions={actions}
-              onViewHistory={handleViewHistory}
-              hasActiveFilters={hasActiveFilters}
-              onClearFilters={handleClearFilters}
-              onPlanActivity={canWrite ? handleOpenCreateModal : undefined}
-            />
+          ) : activitiesQuery.isError ? (
+            <QueryErrorNotice onRetry={() => void activitiesQuery.refetch()} />
           ) : (
             <ActivityCalendarView
               activities={activities}
-              isLoading={isActivitiesLoading}
+              isLoading={activitiesQuery.isLoading}
               selectedYear={calendarActiveYear}
               selectedMonth={calendarActiveMonth}
               onMonthChange={(newYear, newMonth) => {

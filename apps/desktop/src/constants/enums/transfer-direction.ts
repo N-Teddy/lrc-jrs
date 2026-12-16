@@ -4,10 +4,3 @@ export enum DirectionFilter {
   Inbound = 'INBOUND',
   Outbound = 'OUTBOUND',
 }
-
-/** Computed direction of a transfer record relative to the active hub. */
-export enum TransferDirection {
-  Inbound = 'INBOUND',
-  Outbound = 'OUTBOUND',
-  CrossHub = 'CROSS_HUB',
-}

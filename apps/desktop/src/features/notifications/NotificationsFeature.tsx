@@ -239,12 +239,13 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
             </p>
           )}
         {notificationsResponse && notificationsResponse.totalPages > 1 && (
-          <PaginationControl
-            page={notificationsResponse.page}
-            totalPages={notificationsResponse.totalPages}
-            onPageChange={setPage}
-            className="justify-center"
-          />
+          <div className="self-center">
+            <PaginationControl
+              page={notificationsResponse.page}
+              totalPages={notificationsResponse.totalPages}
+              onPageChange={setPage}
+            />
+          </div>
         )}
       </div>
     </div>

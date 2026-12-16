@@ -3,7 +3,7 @@ import type { ActivityType, IMemberAttendanceHistoryItem } from '@jrs/shared';
 import { CheckCircle, Clock, MapPin } from '@phosphor-icons/react';
 import type React from 'react';
 import emptyAttendanceSvg from '../../../../assets/illustrations/empty-attendance.svg';
-import { EmptyState, PaginationControl } from '../../../../components';
+import { EmptyState, PageFooter } from '../../../../components';
 import { Button } from '../../../../components/Button';
 import { formatDate, formatShortTime } from '../../../../shared/dates';
 import { ActivityTypeBadge } from '../../../activities/components/ActivityBadges';
@@ -17,7 +17,6 @@ interface AttendanceHistoryTableProps {
   totalRecords: number;
   paginatedItems: IMemberAttendanceHistoryItem[];
   page: number;
-  totalPages: number;
   onPageChange: (page: number) => void;
   selectedHubFilter: string | null;
   onClearHubFilter: () => void;
@@ -30,7 +29,6 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
   totalRecords,
   paginatedItems,
   page,
-  totalPages,
   onPageChange,
   selectedHubFilter,
   onClearHubFilter,
@@ -228,26 +226,13 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
       )}
 
       {/* Attendance Pagination Footer */}
-      {filteredItems.length > 0 && (
-        <div className="p-4 bg-surface-container-low/70 border-t border-surface-container-highest flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-outline">
-          <div>
-            {t('members:attendance.recordsRange', {
-              start: (page - 1) * ATTENDANCE_HISTORY_PAGE_SIZE + 1,
-              end: Math.min(
-                page * ATTENDANCE_HISTORY_PAGE_SIZE,
-                filteredItems.length,
-              ),
-              total: filteredItems.length,
-            })}
-          </div>
-          <PaginationControl
-            page={page}
-            totalPages={totalPages}
-            onPageChange={onPageChange}
-            variant="white"
-          />
-        </div>
-      )}
+      <PageFooter
+        page={page}
+        limit={ATTENDANCE_HISTORY_PAGE_SIZE}
+        total={filteredItems.length}
+        onPageChange={onPageChange}
+        className="bg-surface-container-low border-t"
+      />
     </div>
   );
 };

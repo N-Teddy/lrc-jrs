@@ -1,4 +1,5 @@
 import { useTranslation } from '@jrs/client-core';
+import type { ITransferMetrics } from '@jrs/shared';
 import {
   ArrowDownLeft,
   ArrowsLeftRight,
@@ -11,15 +12,8 @@ import {
 import type React from 'react';
 import { StatsCard, StatsNote, StatsOverviewGrid } from '../../../components';
 
-export interface TransferMetrics {
-  totalRelocations: number;
-  inbound: number;
-  outbound: number;
-  transferredMembersCount: number;
-}
-
 interface TransferStatsOverviewProps {
-  metrics: TransferMetrics;
+  metrics: ITransferMetrics;
   isLoading: boolean;
   hubName: string;
 }

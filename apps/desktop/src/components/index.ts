@@ -15,6 +15,7 @@ export * from './notifications/NotificationBell';
 export * from './PageHeader';
 export * from './PaginationControl';
 export * from './QueryErrorNotice';
+export * from './RecordList';
 export * from './RowActionMenu';
 export * from './SearchInput';
 export * from './SegmentedTabs';

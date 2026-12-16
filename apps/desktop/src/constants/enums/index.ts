@@ -7,6 +7,6 @@ export { MemberSubTab } from './member-sub-tab';
 export { NotificationCategoryFilter } from './notification-category';
 export { PeriodMode } from './period-mode';
 export { SortOrder } from './sort-order';
-export { DirectionFilter, TransferDirection } from './transfer-direction';
+export { DirectionFilter } from './transfer-direction';
 export { UserAvatarSize } from './user-avatar-size';
 export { type TableGridViewMode, ViewMode } from './view-mode';

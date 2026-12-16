@@ -40,10 +40,6 @@
     "next": "Next",
     "previous": "Prev",
     "of": "of",
-    "showingMembers": "Showing {{count}} of {{total}} registered members",
-    "showingActivities": "Showing {{start}} - {{end}} of {{total}} activities",
-    "showingTransfers": "Showing {{count}} of {{total}} recorded relocations",
-    "showingAccounts": "Showing {{count}} of {{total}} registered members",
     "actions": "Actions",
     "tableView": "Table View",
     "gridView": "Grid View",
@@ -156,7 +152,8 @@
       "title": "Portal setup is incomplete",
       "desc": "This version is missing the server address. Please contact your administrator."
     },
-    "copyFailed": "Could not copy. Select the text and copy it yourself."
+    "copyFailed": "Could not copy. Select the text and copy it yourself.",
+    "showingRange": "{{start}} to {{end}} of {{total}}"
   },
   "auth": {
     "login": {
@@ -633,9 +630,7 @@
       "type": "Type",
       "dates": "Date & Time",
       "status": "Status",
-      "actions": "Actions",
-      "empty": "No activities found matching your filters.",
-      "schedule": "Schedule & Date",
+      "empty": "No activities for this period",
       "emptyDescShort": "No scheduled activities in this hub yet.",
       "multiDay": "Multi-Day"
     },
@@ -1124,7 +1119,6 @@
       "role": "Role",
       "contactChannel": "Contact & Channel",
       "homeHub": "Home Hub",
-      "actions": "Actions",
       "whatsappChat": "WhatsApp Chat",
       "viewProfile": "View Profile",
       "editRecord": "Edit Profile",
@@ -1293,7 +1287,6 @@
       "colStatus": "Attendance Status",
       "externalHub": "External Hub",
       "recordsRatio": "{{count}} of {{total}}",
-      "recordsRange": "Showing {{start}} to {{end}} of {{total}} records",
       "followUpWhatsapp": "Hello {{name}}, we noticed you have missed our recent LRC Youth gatherings. We hope you are well, and we are here if you need any support. See you soon!"
     },
     "registry": {
@@ -1367,7 +1360,6 @@
       "role": "Role",
       "status": "Portal Status",
       "crossTownScopes": "Hub Scopes",
-      "actions": "Actions",
       "active": "Active",
       "mustChangePassword": "Temp Code Active",
       "suspended": "Suspended",
@@ -1377,8 +1369,6 @@
       "suspend": "Suspend Access",
       "reactivate": "Reactivate Access",
       "noAccounts": "No accounts found matching criteria",
-      "appAccess": "App Access",
-      "activeTown": "Active Town",
       "noAccountsDesc": "No authenticated accounts in this hub yet.",
       "noFilterMatches": "No accounts found matching criteria",
       "noFilterMatchesDesc": "Try adjusting your search query or filters.",
@@ -1486,12 +1476,9 @@
       "authority": "Authority & Sign-off",
       "date": "Effective Date",
       "reason": "Relocation Reason",
-      "actions": "Actions",
       "noRecords": "No Relocation Records Found",
-      "noRecordsDesc": "No member town transfers match the active search or filters.",
+      "noRecordsDesc": "No member has changed town yet.",
       "copyPhone": "Copy Member Phone",
-      "transferPath": "Transfer Path",
-      "dateAuthorized": "Date Authorized",
       "noFilterMatches": "No relocation records match your filters",
       "noFilterMatchesDesc": "Try adjusting your search terms or filters."
     },

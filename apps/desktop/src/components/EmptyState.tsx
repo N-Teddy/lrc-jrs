@@ -1,16 +1,18 @@
 import type React from 'react';
 import { Button } from './Button';
 
+export interface EmptyStateAction {
+  label: string;
+  onClick: () => void;
+  icon?: React.ReactNode;
+}
+
 interface EmptyStateProps {
   imageSrc: string;
   title: string;
   description?: string;
   badge?: string;
-  primaryAction?: {
-    label: string;
-    onClick: () => void;
-    icon?: React.ReactNode;
-  };
+  primaryAction?: EmptyStateAction;
   size?: keyof typeof IMAGE_SIZES;
   className?: string;
 }

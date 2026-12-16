@@ -2,37 +2,29 @@ import { useTranslation } from '@jrs/client-core';
 import type React from 'react';
 import { Button } from './Button';
 
-export interface PaginationControlProps {
+interface PaginationControlProps {
   page: number;
   totalPages: number;
   onPageChange: (newPage: number) => void;
-  variant?: 'white' | 'cream';
-  className?: string;
 }
 
-export const PaginationControl: React.FC<PaginationControlProps> = ({
+/** Previous and next buttons. Nothing when there is only one page. */
+export function PaginationControl({
   page,
   totalPages,
   onPageChange,
-  variant = 'cream',
-  className = '',
-}) => {
-  const { t } = useTranslation(['common']);
+}: PaginationControlProps): React.ReactElement | null {
+  const { t } = useTranslation();
 
   if (totalPages <= 1) return null;
 
-  const btnBg =
-    variant === 'white'
-      ? 'bg-white hover:bg-surface-container-low'
-      : 'bg-surface-container-low hover:bg-surface-container';
-
   return (
-    <div className={`flex items-center gap-1 ${className}`.trim()}>
+    <div className="flex items-center gap-1 text-xs">
       <Button
-        variant="custom"
+        variant="outline"
+        size="sm"
         disabled={page <= 1}
         onClick={() => onPageChange(page - 1)}
-        className={`px-2.5 py-1 rounded-sm ${btnBg} border border-surface-container-highest text-on-surface font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer`}
       >
         {t('common:prev')}
       </Button>
@@ -40,13 +32,53 @@ export const PaginationControl: React.FC<PaginationControlProps> = ({
         {page} / {totalPages}
       </span>
       <Button
-        variant="custom"
+        variant="outline"
+        size="sm"
         disabled={page >= totalPages}
         onClick={() => onPageChange(page + 1)}
-        className={`px-2.5 py-1 rounded-sm ${btnBg} border border-surface-container-highest text-on-surface font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer`}
       >
         {t('common:next')}
       </Button>
     </div>
   );
-};
+}
+
+interface PageFooterProps {
+  page: number;
+  limit: number;
+  total: number;
+  onPageChange: (newPage: number) => void;
+  className?: string;
+}
+
+/** "11–20 of 34" and the page buttons, below a list. Nothing when there is only one page. */
+export function PageFooter({
+  page,
+  limit,
+  total,
+  onPageChange,
+  className = '',
+}: PageFooterProps): React.ReactElement | null {
+  const { t } = useTranslation();
+
+  if (total <= limit) return null;
+
+  return (
+    <div
+      className={`p-4 border-surface-container-highest flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-outline ${className}`}
+    >
+      <span>
+        {t('common:showingRange', {
+          start: (page - 1) * limit + 1,
+          end: Math.min(page * limit, total),
+          total,
+        })}
+      </span>
+      <PaginationControl
+        page={page}
+        totalPages={Math.ceil(total / limit)}
+        onPageChange={onPageChange}
+      />
+    </div>
+  );
+}

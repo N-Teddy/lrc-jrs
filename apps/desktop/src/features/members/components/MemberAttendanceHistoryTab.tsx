@@ -311,7 +311,6 @@ export const MemberAttendanceHistoryTab: React.FC<
         totalRecords={history.totalRecords ?? history.items.length}
         paginatedItems={paginatedItems}
         page={page}
-        totalPages={totalPages}
         onPageChange={setPage}
         selectedHubFilter={selectedHubFilter}
         onClearHubFilter={() => setFilter('selectedHubFilter', null)}

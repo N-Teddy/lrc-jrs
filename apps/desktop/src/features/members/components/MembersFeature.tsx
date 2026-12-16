@@ -7,11 +7,12 @@ import {
   useTranslation,
 } from '@jrs/client-core';
 import type { UserRole } from '@jrs/shared';
-import { ShieldCheck, UserCheck, Users } from '@phosphor-icons/react';
+import { ShieldCheck, UserCheck, UserPlus, Users } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
+import emptyMembersImg from '../../../assets/illustrations/empty-members.jpg';
 import { PageHeader } from '../../../components/PageHeader';
-import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
+import { RecordList } from '../../../components/RecordList';
 import { SegmentedTabs } from '../../../components/SegmentedTabs';
 import {
   MemberDetailTab,
@@ -24,12 +25,12 @@ import { AccessFeature } from '../../access';
 import { useMemberActions } from '../hooks/use-member-actions';
 import { IntakeLinksModal } from './IntakeLinksModal';
 import { IntakeReviewsTab } from './IntakeReviewsTab';
-import { MemberCardGridView } from './MemberCardGridView';
+import { MemberCard } from './MemberCard';
 import { MemberDetailPage } from './MemberDetailPage';
 import { MemberFilterToolbar } from './MemberFilterToolbar';
 import { MemberFormModal } from './MemberFormModal';
 import { MemberStatsOverview } from './MemberStatsOverview';
-import { MemberTableView } from './MemberTableView';
+import { MemberTableRow } from './MemberTableRow';
 
 export interface MembersFeatureProps {
   initialSubTab?: MemberSubTab;
@@ -107,12 +108,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
     limit,
   };
 
-  const {
-    data: membersData,
-    isLoading: isMembersLoading,
-    isError: isMembersError,
-    refetch: refetchMembers,
-  } = useMembersQuery(queryParams);
+  const membersQuery = useMembersQuery(queryParams);
 
   const canViewAccessTab = user?.role === 'AP' || user?.role === 'PC';
   const visibleSubTab =
@@ -123,9 +119,6 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
 
   const openMember = (id: string, tab?: MemberDetailTab) =>
     setSelectedMember({ id, initialTab: tab });
-
-  const members = membersData?.items ?? [];
-  const total = membersData?.total ?? members.length;
 
   const hasActiveFilters = Boolean(
     search.trim() || isFilterActive('roleFilter') || isFilterActive('isJrOnly'),
@@ -149,9 +142,6 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
         />
       ) : (
         <>
-          {isMembersError && visibleSubTab === MemberSubTab.Directory && (
-            <QueryErrorNotice onRetry={() => refetchMembers()} />
-          )}
           {/* 1. Header & Subtab Bar */}
           <PageHeader
             title={
@@ -167,7 +157,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                 : visibleSubTab === MemberSubTab.Access
                   ? t('access:subtitle')
                   : t('members:intakeReviewsSubtitle', {
-                      town: activeTown ? activeTown.name : 'this Hub',
+                      town: activeTown?.name ?? t('common:country'),
                     })
             }
             actions={
@@ -250,39 +240,52 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
               />
 
               {/* 4. Directory View (Table or Grid) */}
-              {viewMode === ViewMode.Table ? (
-                <MemberTableView
-                  members={members}
-                  isLoading={isMembersLoading}
-                  total={total}
-                  page={page}
-                  limit={limit}
-                  onPageChange={setPage}
-                  onViewMember={openMember}
-                  actions={actions}
-                  hasActiveFilters={hasActiveFilters}
-                  onClearFilters={handleClearFilters}
-                  onRegisterMember={
-                    canWrite ? () => setIsRegisterModalOpen(true) : undefined
-                  }
-                />
-              ) : (
-                <MemberCardGridView
-                  members={members}
-                  isLoading={isMembersLoading}
-                  total={total}
-                  page={page}
-                  limit={limit}
-                  onPageChange={setPage}
-                  onViewMember={openMember}
-                  actions={actions}
-                  hasActiveFilters={hasActiveFilters}
-                  onClearFilters={handleClearFilters}
-                  onRegisterMember={
-                    canWrite ? () => setIsRegisterModalOpen(true) : undefined
-                  }
-                />
-              )}
+              <RecordList
+                query={membersQuery}
+                page={page}
+                limit={limit}
+                onPageChange={setPage}
+                view={viewMode}
+                columns={[
+                  t('members:table.member'),
+                  t('members:table.role'),
+                  t('members:table.contactChannel'),
+                  t('common:actions'),
+                ]}
+                renderRow={(member) => (
+                  <MemberTableRow
+                    member={member}
+                    actions={actions}
+                    onViewMember={openMember}
+                  />
+                )}
+                renderCard={(member) => (
+                  <MemberCard
+                    member={member}
+                    actions={actions}
+                    onViewMember={openMember}
+                  />
+                )}
+                image={emptyMembersImg}
+                empty={{
+                  title: t('members:table.directoryEmpty'),
+                  description: t('members:table.directoryEmptyDesc'),
+                  action: canWrite
+                    ? {
+                        label: t('members:actions.registerMember'),
+                        icon: <UserPlus size={16} weight="bold" />,
+                        onClick: () => setIsRegisterModalOpen(true),
+                      }
+                    : undefined,
+                }}
+                noMatch={{
+                  title: t('members:table.noFilterMatches'),
+                  description: t('members:table.noFilterMatchesDesc'),
+                }}
+                onClearFilters={
+                  hasActiveFilters ? handleClearFilters : undefined
+                }
+              />
 
               {/* 5. Modals */}
               {isRegisterModalOpen && (

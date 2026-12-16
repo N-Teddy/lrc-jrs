@@ -4,10 +4,12 @@ import {
   useTransferLedgerQuery,
   useTranslation,
 } from '@jrs/client-core';
+import type { ITransferMetrics } from '@jrs/shared';
 import type React from 'react';
 import { useMemo, useState } from 'react';
+import emptyTransfersImg from '../../assets/illustrations/empty-transfers.jpg';
 import { PageHeader } from '../../components/PageHeader';
-import { QueryErrorNotice } from '../../components/QueryErrorNotice';
+import { RecordList } from '../../components/RecordList';
 import {
   DirectionFilter,
   MemberDetailTab,
@@ -16,13 +18,10 @@ import {
 } from '../../constants/enums';
 import { useFilterState } from '../../shared/filtering';
 import { MemberDetailPage, TransferMemberModal } from '../members';
-import { TransferCardGridView } from './components/TransferCardGridView';
+import { TransferCard } from './components/TransferCard';
 import { TransferFilterToolbar } from './components/TransferFilterToolbar';
-import {
-  type TransferMetrics,
-  TransferStatsOverview,
-} from './components/TransferStatsOverview';
-import { TransferTableView } from './components/TransferTableView';
+import { TransferStatsOverview } from './components/TransferStatsOverview';
+import { TransferTableRow } from './components/TransferTableRow';
 
 export interface TransfersFeatureProps {
   initialSearch?: string;
@@ -68,12 +67,7 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
   const { townFilter, directionFilter } = filters;
   const limit = viewMode === ViewMode.Grid ? 12 : 10;
   const activeTownId = activeTown?.id;
-  const {
-    data: transferResponse,
-    isLoading: isTransfersLoading,
-    isError,
-    refetch,
-  } = useTransferLedgerQuery({
+  const transfersQuery = useTransferLedgerQuery({
     page,
     limit,
     search: searchQuery,
@@ -88,9 +82,7 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
       isFilterActive('directionFilter'),
   );
 
-  const paginatedTransfers = transferResponse?.items ?? [];
-  const totalTransfers = transferResponse?.total ?? 0;
-  const metrics: TransferMetrics = transferResponse?.metrics ?? {
+  const metrics: ITransferMetrics = transfersQuery.data?.metrics ?? {
     totalRelocations: 0,
     inbound: 0,
     outbound: 0,
@@ -129,13 +121,11 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
         subtitle={t('transfers:description')}
       />
 
-      {isError && <QueryErrorNotice onRetry={() => refetch()} />}
-
       {/* 2. Top Metric Cards */}
       <TransferStatsOverview
         metrics={metrics}
-        isLoading={isTransfersLoading}
-        hubName={activeTown ? activeTown.name : 'Hub'}
+        isLoading={transfersQuery.isLoading}
+        hubName={activeTown?.name ?? t('common:country')}
       />
 
       {/* 3. Filter Toolbar */}
@@ -155,35 +145,47 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
       />
 
       {/* 4. Directory View (Table or Grid) */}
-      {viewMode === 'table' ? (
-        <TransferTableView
-          transfers={paginatedTransfers}
-          isLoading={isTransfersLoading}
-          total={totalTransfers}
-          page={page}
-          limit={limit}
-          onPageChange={setPage}
-          onViewMember={(id) => setSelectedMemberId(id)}
-          activeTownId={activeTownId}
-          townsMap={townsMap}
-          hasActiveFilters={hasActiveFilters}
-          onClearFilters={handleClearFilters}
-        />
-      ) : (
-        <TransferCardGridView
-          transfers={paginatedTransfers}
-          isLoading={isTransfersLoading}
-          total={totalTransfers}
-          page={page}
-          limit={limit}
-          onPageChange={setPage}
-          onViewMember={(id) => setSelectedMemberId(id)}
-          activeTownId={activeTownId}
-          townsMap={townsMap}
-          hasActiveFilters={hasActiveFilters}
-          onClearFilters={handleClearFilters}
-        />
-      )}
+      <RecordList
+        query={transfersQuery}
+        page={page}
+        limit={limit}
+        onPageChange={setPage}
+        view={viewMode}
+        columns={[
+          t('transfers:table.member'),
+          t('transfers:table.route'),
+          t('transfers:table.authority'),
+          t('transfers:table.date'),
+          t('transfers:table.reason'),
+          t('common:actions'),
+        ]}
+        renderRow={(transfer) => (
+          <TransferTableRow
+            transfer={transfer}
+            activeTownId={activeTownId}
+            townsMap={townsMap}
+            onViewMember={setSelectedMemberId}
+          />
+        )}
+        renderCard={(transfer) => (
+          <TransferCard
+            transfer={transfer}
+            activeTownId={activeTownId}
+            townsMap={townsMap}
+            onViewMember={setSelectedMemberId}
+          />
+        )}
+        image={emptyTransfersImg}
+        empty={{
+          title: t('transfers:table.noRecords'),
+          description: t('transfers:table.noRecordsDesc'),
+        }}
+        noMatch={{
+          title: t('transfers:table.noFilterMatches'),
+          description: t('transfers:table.noFilterMatchesDesc'),
+        }}
+        onClearFilters={hasActiveFilters ? handleClearFilters : undefined}
+      />
 
       {/* 5. Initiate Transfer Modal */}
       {isTransferModalOpen && (

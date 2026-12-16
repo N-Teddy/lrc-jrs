@@ -42,10 +42,6 @@
     "next": "Suiv.",
     "previous": "Préc.",
     "of": "sur",
-    "showingMembers": "Affichage de {{count}} sur {{total}} membres enregistrés",
-    "showingActivities": "Affichage de {{start}} - {{end}} sur {{total}} activités",
-    "showingTransfers": "Affichage de {{count}} sur {{total}} mutations enregistrées",
-    "showingAccounts": "Affichage de {{count}} sur {{total}} membres enregistrés",
     "communityName": "Jeunesse Saint-Joseph",
     "upload": "Téléverser",
     "details": "Détails",
@@ -156,7 +152,8 @@
       "title": "La configuration du portail est incomplète",
       "desc": "L'adresse du serveur manque dans cette version. Contactez votre administrateur."
     },
-    "copyFailed": "Copie impossible. Sélectionnez le texte et copiez-le vous-même."
+    "copyFailed": "Copie impossible. Sélectionnez le texte et copiez-le vous-même.",
+    "showingRange": "{{start}} à {{end}} sur {{total}}"
   },
   "auth": {
     "login": {
@@ -636,10 +633,8 @@
       "activity": "Activité",
       "type": "Type",
       "dates": "Date & Heure",
-      "schedule": "Horaires & Date",
       "status": "Statut",
-      "actions": "Actions",
-      "empty": "Aucune activité trouvée correspondant aux critères.",
+      "empty": "Aucune activité pour cette période",
       "emptyDescShort": "Aucune activité planifiée dans ce centre pour le moment.",
       "multiDay": "Multi-jours"
     },
@@ -1124,7 +1119,6 @@
       "role": "Rôle",
       "contactChannel": "Contact & Canal",
       "homeHub": "Centre d'attache",
-      "actions": "Actions",
       "whatsappChat": "Discussion WhatsApp",
       "viewProfile": "Voir le profil",
       "editRecord": "Modifier le profil",
@@ -1293,7 +1287,6 @@
       "colStatus": "Statut de présence",
       "externalHub": "Hub externe",
       "recordsRatio": "{{count}} sur {{total}}",
-      "recordsRange": "Affichage de {{start}} à {{end}} sur {{total}} présences",
       "followUpWhatsapp": "Bonjour {{name}}, nous avons remarqué votre absence aux récentes rencontres de la Jeunesse LRC. Nous espérons que vous vous portez bien et restons disponibles si vous avez besoin d'accompagnement ou de soutien. À très bientôt !"
     },
     "registry": {
@@ -1366,10 +1359,7 @@
       "credentials": "Identifiant & Email",
       "role": "Rôle",
       "status": "Statut Portail",
-      "appAccess": "Accès Application",
-      "activeTown": "Ville Active",
       "crossTownScopes": "Accès Centres",
-      "actions": "Actions",
       "active": "Actif",
       "mustChangePassword": "Code Temporaire Actif",
       "suspended": "Suspendu",
@@ -1483,14 +1473,11 @@
     "table": {
       "member": "Membre de la communauté",
       "route": "Itinéraire de mutation",
-      "transferPath": "Trajet du transfert",
       "authority": "Autorité & Validation",
       "date": "Date d'effet",
-      "dateAuthorized": "Date d'autorisation",
       "reason": "Motif de la mutation",
-      "actions": "Actions",
       "noRecords": "Aucune mutation trouvée",
-      "noRecordsDesc": "Aucune mutation de membre ne correspond aux critères de recherche.",
+      "noRecordsDesc": "Aucun membre n'a encore changé de ville.",
       "copyPhone": "Copier le numéro",
       "noFilterMatches": "Aucun dossier de relocation ne correspond à vos filtres",
       "noFilterMatchesDesc": "Essayez d'ajuster vos termes de recherche ou vos filtres."
