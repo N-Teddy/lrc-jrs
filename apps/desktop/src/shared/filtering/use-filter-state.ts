@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { type TableGridViewMode, ViewMode } from '../../constants/enums';
+import { useDebouncedValue } from '../../hooks/use-debounced-value';
 
 export interface UseFilterStateOptions<
   F extends Record<string, unknown>,
@@ -20,6 +21,8 @@ export interface FilterState<
   M extends ViewMode = TableGridViewMode,
 > {
   search: string;
+  /** The trimmed search, once typing stops. `undefined` when empty: send this. */
+  searchQuery: string | undefined;
   filters: F;
   viewMode: M;
   page: number;
@@ -59,6 +62,8 @@ export function useFilterState<
   );
   const [page, setPage] = useState(options.page ?? 1);
 
+  const searchQuery = useDebouncedValue(search.trim()) || undefined;
+
   const setSearch = useCallback((value: string) => {
     setSearchState(value);
     setPage(1);
@@ -75,10 +80,10 @@ export function useFilterState<
   }, []);
 
   const reset = useCallback(() => {
-    setSearchState(initialSearch);
+    setSearchState('');
     setFiltersState(initialFilters);
     setPage(1);
-  }, [initialFilters, initialSearch]);
+  }, [initialFilters]);
 
   const isFilterActive = useCallback(
     <K extends keyof F>(key: K) => filters[key] !== initialFilters[key],
@@ -93,6 +98,7 @@ export function useFilterState<
   return useMemo(
     () => ({
       search,
+      searchQuery,
       filters,
       viewMode,
       page,
@@ -106,6 +112,7 @@ export function useFilterState<
     }),
     [
       search,
+      searchQuery,
       filters,
       viewMode,
       page,

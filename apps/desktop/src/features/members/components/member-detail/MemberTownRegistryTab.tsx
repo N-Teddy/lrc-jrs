@@ -17,7 +17,7 @@ interface MemberTownRegistryTabProps {
   member: IUser;
   townsMap: Map<string, ITown>;
   activeTown?: ITown | null;
-  canManageMember: boolean;
+  canTransfer: boolean;
   onTransferHub: () => void;
 }
 
@@ -25,7 +25,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
   member,
   townsMap,
   activeTown,
-  canManageMember,
+  canTransfer,
   onTransferHub,
 }) => {
   const { t } = useTranslation();
@@ -66,7 +66,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
             </div>
           </div>
 
-          {canManageMember && (
+          {canTransfer && (
             <Button
               variant="custom"
               type="button"

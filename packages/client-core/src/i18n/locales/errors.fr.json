@@ -89,5 +89,6 @@
   "ERR_ATTENDANCE_NOT_STARTED": "Les présences s'ouvrent au début de l'activité.",
   "ERR_ATTENDANCE_DUPLICATE_MEMBER": "Le même membre figure deux fois dans la liste.",
   "ERR_ATTENDANCE_MEMBER_NOT_ELIGIBLE": "Un membre de la liste n'existe plus. Rechargez la liste et réessayez.",
-  "ERR_RESERVATION_RATE_LIMITED": "Trop de réservations depuis cet appareil. Veuillez patienter un instant et réessayer."
+  "ERR_RESERVATION_RATE_LIMITED": "Trop de réservations depuis cet appareil. Veuillez patienter un instant et réessayer.",
+  "ERR_PHONE_INVALID": "Le numéro de téléphone est incorrect. Il doit avoir 9 chiffres après +237."
 }

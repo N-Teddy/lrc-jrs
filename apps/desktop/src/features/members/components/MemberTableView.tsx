@@ -1,4 +1,4 @@
-import { toast, useTownContext, useTranslation } from '@jrs/client-core';
+import { toast, useTranslation } from '@jrs/client-core';
 import type { IUser } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
@@ -29,6 +29,7 @@ import {
   formatCameroonPhone,
   getCleanDigitsForWhatsApp,
 } from '../../../shared/formatting';
+import type { MemberActions } from '../hooks/use-member-actions';
 import { calculateAge, getRoleDisplayInfo } from '../utils/member-ui.utils';
 
 interface MemberTableViewProps {
@@ -39,10 +40,7 @@ interface MemberTableViewProps {
   limit: number;
   onPageChange: (page: number) => void;
   onViewMember: (memberId: string, tab?: MemberDetailTab) => void;
-  onEditMember: (member: IUser) => void;
-  onManageAccess: (member: IUser) => void;
-  onDeleteMember?: (member: IUser) => void;
-  isCurrentUserAp: boolean;
+  actions: MemberActions;
   hasActiveFilters?: boolean;
   onClearFilters?: () => void;
   onRegisterMember?: () => void;
@@ -56,16 +54,12 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
   limit,
   onPageChange,
   onViewMember,
-  onEditMember,
-  onManageAccess,
-  onDeleteMember,
-  isCurrentUserAp,
+  actions,
   hasActiveFilters = false,
   onClearFilters,
   onRegisterMember,
 }) => {
   const { t } = useTranslation();
-  const { canWrite } = useTownContext();
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -207,6 +201,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
             {members.map((m, index) => {
               const age = calculateAge(m.dateOfBirth);
               const roleInfo = getRoleDisplayInfo(m.role);
+              const permissions = actions.permissionsFor(m);
               const formattedPhone = formatCameroonPhone(m.phoneNumber);
               const cleanDigits = getCleanDigitsForWhatsApp(m.phoneNumber);
               const isEligibleJr =
@@ -412,69 +407,64 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                             </span>
                           </Button>
 
-                          {canWrite && (
+                          {permissions.canEdit && (
+                            <Button
+                              variant="custom"
+                              type="button"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                actions.edit(m);
+                              }}
+                              className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
+                            >
+                              <PencilSimple
+                                size={15}
+                                className="text-outline"
+                              />
+                              <span>
+                                {t('members:table.editRecord', 'Edit Member')}
+                              </span>
+                            </Button>
+                          )}
+                          {permissions.canManageAccess && (
+                            <Button
+                              variant="custom"
+                              type="button"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                actions.manageAccess(m);
+                              }}
+                              className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
+                            >
+                              <Key size={15} className="text-outline" />
+                              <span>
+                                {t(
+                                  'members:table.manageAccess',
+                                  'Manage Access',
+                                )}
+                              </span>
+                            </Button>
+                          )}
+                          {permissions.canDelete && (
                             <>
-                              {/* Edit Record */}
+                              <div className="my-1 border-t border-surface-container" />
                               <Button
                                 variant="custom"
                                 type="button"
                                 onClick={() => {
                                   setOpenMenuId(null);
-                                  onEditMember(m);
+                                  actions.remove(m);
                                 }}
-                                className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
+                                className="w-full px-3 py-2 text-left text-xs text-error hover:bg-[#fff0ee] flex items-center gap-2 font-medium cursor-pointer"
                               >
-                                <PencilSimple
-                                  size={15}
-                                  className="text-outline"
-                                />
-                                <span>
-                                  {t('members:table.editRecord', 'Edit Member')}
-                                </span>
-                              </Button>
-
-                              {/* Manage Access */}
-                              <Button
-                                variant="custom"
-                                type="button"
-                                onClick={() => {
-                                  setOpenMenuId(null);
-                                  onManageAccess(m);
-                                }}
-                                className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                              >
-                                <Key size={15} className="text-outline" />
+                                <Trash size={15} className="text-error" />
                                 <span>
                                   {t(
-                                    'members:table.manageAccess',
-                                    'Manage Access',
+                                    'members:table.deactivateMember',
+                                    'Deactivate Member',
                                   )}
                                 </span>
                               </Button>
-
-                              {/* Deactivate Member */}
-                              {isCurrentUserAp && onDeleteMember && (
-                                <>
-                                  <div className="my-1 border-t border-surface-container" />
-                                  <Button
-                                    variant="custom"
-                                    type="button"
-                                    onClick={() => {
-                                      setOpenMenuId(null);
-                                      onDeleteMember(m);
-                                    }}
-                                    className="w-full px-3 py-2 text-left text-xs text-error hover:bg-[#fff0ee] flex items-center gap-2 font-medium cursor-pointer"
-                                  >
-                                    <Trash size={15} className="text-error" />
-                                    <span>
-                                      {t(
-                                        'members:table.deactivateMember',
-                                        'Deactivate Member',
-                                      )}
-                                    </span>
-                                  </Button>
-                                </>
-                              )}
                             </>
                           )}
                         </div>

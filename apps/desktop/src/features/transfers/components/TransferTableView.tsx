@@ -1,9 +1,8 @@
-import { useTranslation } from '@jrs/client-core';
+import { toast, useTranslation } from '@jrs/client-core';
 import type { ITown } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
   ArrowRight,
-  Check,
   Copy,
   DotsThreeVertical,
   Eye,
@@ -56,7 +55,6 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
   onClearFilters,
 }) => {
   const { t } = useTranslation(['transfers', 'common']);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const totalPages = Math.ceil(total / limit) || 1;
@@ -81,11 +79,9 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
     };
   }, [openMenuId]);
 
-  const handleCopyPhone = (id: string, phone: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    navigator.clipboard.writeText(phone);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 1500);
+  const handleCopyPhone = async (phone: string) => {
+    await navigator.clipboard.writeText(phone);
+    toast.success(t('common:copiedToClipboard'));
   };
 
   if (isLoading) {
@@ -319,30 +315,16 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                           <Button
                             variant="custom"
                             type="button"
-                            onClick={(e) => {
-                              handleCopyPhone(item.id, item.memberPhone, e);
+                            onClick={() => {
                               setOpenMenuId(null);
+                              void handleCopyPhone(item.memberPhone);
                             }}
                             className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                           >
-                            {copiedId === item.id ? (
-                              <>
-                                <Check
-                                  size={15}
-                                  className="text-brand-secondary"
-                                />
-                                <span className="text-brand-secondary">
-                                  {t('common:copied', 'Copied!')}
-                                </span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy size={15} className="text-outline" />
-                                <span>
-                                  {t('transfers:table.copyPhone', 'Copy Phone')}
-                                </span>
-                              </>
-                            )}
+                            <Copy size={15} className="text-outline" />
+                            <span>
+                              {t('transfers:table.copyPhone', 'Copy Phone')}
+                            </span>
                           </Button>
                         </div>
                       )}

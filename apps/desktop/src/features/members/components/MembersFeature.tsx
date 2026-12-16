@@ -1,27 +1,17 @@
 import {
   useAuth,
-  useCreateMemberMutation,
-  useDeleteMemberMutation,
   useMemberStatsQuery,
   useMembersQuery,
   usePendingReviewsQuery,
   useTownContext,
   useTranslation,
-  useUpdateMemberAccessMutation,
-  useUpdateMemberMutation,
-  useUpdateMemberRoleMutation,
 } from '@jrs/client-core';
-import type {
-  ICreateMemberDto,
-  IUpdateMemberDto,
-  IUpdateMemberRoleDto,
-  IUser,
-  UserRole,
-} from '@jrs/shared';
+import type { UserRole } from '@jrs/shared';
 import { ShieldCheck, UserCheck, Users } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { PageHeader } from '../../../components/PageHeader';
+import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
 import { SegmentedTabs } from '../../../components/SegmentedTabs';
 import {
   MemberDetailTab,
@@ -31,18 +21,15 @@ import {
 } from '../../../constants/enums';
 import { useFilterState } from '../../../shared/filtering';
 import { AccessFeature } from '../../access';
-import { DeleteMemberDialog } from './DeleteMemberDialog';
-import { EditMemberModal } from './EditMemberModal';
+import { useMemberActions } from '../hooks/use-member-actions';
 import { IntakeLinksModal } from './IntakeLinksModal';
 import { IntakeReviewsTab } from './IntakeReviewsTab';
-import { ManageAccessModal } from './ManageAccessModal';
 import { MemberCardGridView } from './MemberCardGridView';
 import { MemberDetailPage } from './MemberDetailPage';
 import { MemberFilterToolbar } from './MemberFilterToolbar';
+import { MemberFormModal } from './MemberFormModal';
 import { MemberStatsOverview } from './MemberStatsOverview';
 import { MemberTableView } from './MemberTableView';
-import { PendingIntakeReviewsModal } from './PendingIntakeReviewsModal';
-import { RegisterMemberModal } from './RegisterMemberModal';
 
 export interface MembersFeatureProps {
   initialSubTab?: MemberSubTab;
@@ -63,34 +50,20 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
 
   const [activeSubTab, setActiveSubTab] = useState<MemberSubTab>(initialSubTab);
 
-  useEffect(() => {
-    if (initialSubTab) {
-      setActiveSubTab(initialSubTab);
-    }
-  }, [initialSubTab]);
-
   // Navigation State
   const [selectedMember, setSelectedMember] = useState<{
     id: string;
     initialTab?: MemberDetailTab;
-  } | null>(initialMemberId ? { id: initialMemberId } : null);
-
-  useEffect(() => {
-    if (initialMemberId !== undefined) {
-      setSelectedMember(
-        initialMemberId
-          ? {
-              id: initialMemberId,
-              initialTab: initialMemberTab ?? MemberDetailTab.Identity,
-            }
-          : null,
-      );
-    }
-  }, [initialMemberId, initialMemberTab]);
+  } | null>(
+    initialMemberId
+      ? { id: initialMemberId, initialTab: initialMemberTab }
+      : null,
+  );
 
   // Filter & View State
   const {
     search,
+    searchQuery,
     setSearch,
     filters,
     setFilter,
@@ -113,11 +86,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
   // Modals State
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const [isIntakeLinksModalOpen, setIsIntakeLinksModalOpen] = useState(false);
-  const [isPendingReviewsModalOpen, setIsPendingReviewsModalOpen] =
-    useState(false);
-  const [editingMember, setEditingMember] = useState<IUser | null>(null);
-  const [accessMember, setAccessMember] = useState<IUser | null>(null);
-  const [deletingMember, setDeletingMember] = useState<IUser | null>(null);
+  const { actions, dialogs } = useMemberActions();
 
   // Queries
   const { data: stats, isLoading: isStatsLoading } = useMemberStatsQuery(
@@ -132,9 +101,8 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
   const queryParams = {
     townId: activeTownId || undefined,
     role: roleFilter !== 'all' ? (roleFilter as UserRole) : undefined,
-
     isJr: isJrOnly ? true : undefined,
-    search: search.trim() ? search.trim() : undefined,
+    search: searchQuery,
     page,
     limit,
   };
@@ -146,14 +114,6 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
     refetch: refetchMembers,
   } = useMembersQuery(queryParams);
 
-  // Mutations
-  const createMemberMutation = useCreateMemberMutation();
-  const updateMemberMutation = useUpdateMemberMutation();
-  const updateMemberRoleMutation = useUpdateMemberRoleMutation();
-  const updateAccessMutation = useUpdateMemberAccessMutation();
-  const deleteMemberMutation = useDeleteMemberMutation();
-
-  const isCurrentUserAp = user?.role === 'AP';
   const canViewAccessTab = user?.role === 'AP' || user?.role === 'PC';
   const visibleSubTab =
     (activeSubTab === MemberSubTab.Access && !canViewAccessTab) ||
@@ -161,40 +121,8 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
       ? MemberSubTab.Directory
       : activeSubTab;
 
-  const handleCreateMember = async (dto: ICreateMemberDto | FormData) => {
-    if (typeof FormData !== 'undefined' && dto instanceof FormData) {
-      if (activeTownId && !dto.has('homeTownId')) {
-        dto.append('homeTownId', activeTownId);
-      }
-      await createMemberMutation.mutateAsync(dto);
-    } else {
-      await createMemberMutation.mutateAsync({
-        ...(dto as ICreateMemberDto),
-        homeTownId: activeTownId || undefined,
-      });
-    }
-  };
-
-  const handleUpdateMember = async (
-    id: string,
-    dto: IUpdateMemberDto | FormData,
-  ) => {
-    await updateMemberMutation.mutateAsync({ id, dto });
-  };
-
-  const handleUpdateMemberRole = async (
-    id: string,
-    dto: IUpdateMemberRoleDto,
-  ) => {
-    await updateMemberRoleMutation.mutateAsync({ id, dto });
-  };
-
-  const handleConfirmDelete = async (id: string) => {
-    await deleteMemberMutation.mutateAsync(id);
-    if (selectedMember?.id === id) {
-      setSelectedMember(null);
-    }
-  };
+  const openMember = (id: string, tab?: MemberDetailTab) =>
+    setSelectedMember({ id, initialTab: tab });
 
   const members = membersData?.items ?? [];
   const total = membersData?.total ?? members.length;
@@ -210,32 +138,19 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
           memberId={selectedMember.id}
           initialTab={selectedMember.initialTab}
           onBack={() => setSelectedMember(null)}
-          onEdit={(m) => setEditingMember(m)}
-          onManageAccess={(m) => setAccessMember(m)}
-          onDelete={isCurrentUserAp ? (m) => setDeletingMember(m) : undefined}
-          isCurrentUserAp={isCurrentUserAp}
+          onOpenReviewQueue={
+            canRead
+              ? () => {
+                  setSelectedMember(null);
+                  setActiveSubTab(MemberSubTab.Reviews);
+                }
+              : undefined
+          }
         />
       ) : (
         <>
-          {isMembersError && (
-            <div
-              role="alert"
-              className="rounded-md border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container"
-            >
-              {t(
-                'members:loadFailed',
-                membersData
-                  ? 'Could not refresh members. Showing the last loaded records.'
-                  : 'Members could not be loaded.',
-              )}{' '}
-              <button
-                type="button"
-                className="font-semibold underline"
-                onClick={() => refetchMembers()}
-              >
-                {t('common:tryAgain', 'Try again')}
-              </button>
-            </div>
+          {isMembersError && visibleSubTab === MemberSubTab.Directory && (
+            <QueryErrorNotice onRetry={() => refetchMembers()} />
           )}
           {/* 1. Header & Subtab Bar */}
           <PageHeader
@@ -357,21 +272,13 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                   page={page}
                   limit={limit}
                   onPageChange={setPage}
-                  onViewMember={(id, tab) =>
-                    setSelectedMember({
-                      id,
-                      initialTab: tab || MemberDetailTab.Identity,
-                    })
-                  }
-                  onEditMember={(m) => setEditingMember(m)}
-                  onManageAccess={(m) => setAccessMember(m)}
-                  onDeleteMember={
-                    isCurrentUserAp ? (m) => setDeletingMember(m) : undefined
-                  }
-                  isCurrentUserAp={isCurrentUserAp}
+                  onViewMember={openMember}
+                  actions={actions}
                   hasActiveFilters={hasActiveFilters}
                   onClearFilters={handleClearFilters}
-                  onRegisterMember={() => setIsRegisterModalOpen(true)}
+                  onRegisterMember={
+                    canWrite ? () => setIsRegisterModalOpen(true) : undefined
+                  }
                 />
               ) : (
                 <MemberCardGridView
@@ -381,35 +288,25 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                   page={page}
                   limit={limit}
                   onPageChange={setPage}
-                  onViewMember={(id, tab) =>
-                    setSelectedMember({
-                      id,
-                      initialTab: tab || MemberDetailTab.Identity,
-                    })
-                  }
-                  onEditMember={(m) => setEditingMember(m)}
-                  onManageAccess={(m) => setAccessMember(m)}
-                  onDeleteMember={
-                    isCurrentUserAp ? (m) => setDeletingMember(m) : undefined
-                  }
-                  isCurrentUserAp={isCurrentUserAp}
+                  onViewMember={openMember}
+                  actions={actions}
                   hasActiveFilters={hasActiveFilters}
                   onClearFilters={handleClearFilters}
-                  onRegisterMember={() => setIsRegisterModalOpen(true)}
+                  onRegisterMember={
+                    canWrite ? () => setIsRegisterModalOpen(true) : undefined
+                  }
                 />
               )}
 
               {/* 5. Modals */}
-              <RegisterMemberModal
-                isOpen={isRegisterModalOpen}
-                onClose={() => setIsRegisterModalOpen(false)}
-                onSubmit={handleCreateMember}
-                activeTownName={activeTown ? activeTown.name : 'Hub'}
-                isSubmitting={createMemberMutation.isPending}
-              />
+              {isRegisterModalOpen && (
+                <MemberFormModal
+                  onClose={() => setIsRegisterModalOpen(false)}
+                />
+              )}
             </>
           ) : visibleSubTab === MemberSubTab.Access ? (
-            <AccessFeature showHeader={false} />
+            <AccessFeature />
           ) : (
             <IntakeReviewsTab
               activeTownId={activeTownId || undefined}
@@ -423,34 +320,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
         </>
       )}
 
-      <EditMemberModal
-        isOpen={Boolean(editingMember)}
-        member={editingMember}
-        onClose={() => setEditingMember(null)}
-        onSubmit={handleUpdateMember}
-        onUpdateRole={handleUpdateMemberRole}
-        canManageRoles={isCurrentUserAp}
-        isSubmitting={
-          updateMemberMutation.isPending || updateMemberRoleMutation.isPending
-        }
-      />
-
-      <ManageAccessModal
-        isOpen={Boolean(accessMember)}
-        member={accessMember}
-        onClose={() => setAccessMember(null)}
-        onUpdateAccess={async (id, dto) => {
-          await updateAccessMutation.mutateAsync({ id, dto });
-        }}
-      />
-
-      <DeleteMemberDialog
-        isOpen={Boolean(deletingMember)}
-        member={deletingMember}
-        onClose={() => setDeletingMember(null)}
-        onConfirmDelete={handleConfirmDelete}
-        isDeleting={deleteMemberMutation.isPending}
-      />
+      {dialogs}
 
       <IntakeLinksModal
         isOpen={canWrite && isIntakeLinksModalOpen}
@@ -458,13 +328,6 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
         activeTownId={activeTownId || undefined}
         activeTownName={activeTown ? activeTown.name : 'Hub'}
         activeTownCode={activeTown ? activeTown.code : 'HUB'}
-      />
-
-      <PendingIntakeReviewsModal
-        isOpen={canWrite && isPendingReviewsModalOpen}
-        onClose={() => setIsPendingReviewsModalOpen(false)}
-        activeTownId={activeTownId || undefined}
-        activeTownName={activeTown ? activeTown.name : 'Hub'}
       />
     </div>
   );

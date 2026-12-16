@@ -174,9 +174,9 @@ export class MemberCommandService {
       email: user.email,
     };
 
-    const sanitizedPhone =
-      PhoneSanitizer.toInternationalDigits(dto.phoneNumber ?? '') ||
-      user.phoneNumber;
+    const sanitizedPhone = dto.phoneNumber
+      ? PhoneSanitizer.require(dto.phoneNumber)
+      : user.phoneNumber;
     const normalizedEmail =
       dto.email !== undefined
         ? dto.email.trim().toLowerCase() || undefined

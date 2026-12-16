@@ -1,4 +1,4 @@
-import { useTownContext, useTranslation } from '@jrs/client-core';
+import { useTranslation } from '@jrs/client-core';
 import type { IUser } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
@@ -29,6 +29,7 @@ import {
   formatCameroonPhone,
   getCleanDigitsForWhatsApp,
 } from '../../../shared/formatting';
+import type { MemberActions } from '../hooks/use-member-actions';
 import { calculateAge, getRoleDisplayInfo } from '../utils/member-ui.utils';
 
 interface MemberCardGridViewProps {
@@ -39,10 +40,7 @@ interface MemberCardGridViewProps {
   limit: number;
   onPageChange: (page: number) => void;
   onViewMember: (memberId: string, tab?: MemberDetailTab) => void;
-  onEditMember: (member: IUser) => void;
-  onManageAccess: (member: IUser) => void;
-  onDeleteMember?: (member: IUser) => void;
-  isCurrentUserAp: boolean;
+  actions: MemberActions;
   hasActiveFilters?: boolean;
   onClearFilters?: () => void;
   onRegisterMember?: () => void;
@@ -56,16 +54,12 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
   limit,
   onPageChange,
   onViewMember,
-  onEditMember,
-  onManageAccess,
-  onDeleteMember,
-  isCurrentUserAp,
+  actions,
   hasActiveFilters = false,
   onClearFilters,
   onRegisterMember,
 }) => {
   const { t } = useTranslation();
-  const { canWrite } = useTownContext();
   const totalPages = Math.ceil(total / limit) || 1;
 
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -162,6 +156,7 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
         {members.map((m) => {
           const age = calculateAge(m.dateOfBirth);
           const roleInfo = getRoleDisplayInfo(m.role);
+          const permissions = actions.permissionsFor(m);
           const formattedPhone = formatCameroonPhone(m.phoneNumber);
           const cleanDigits = getCleanDigitsForWhatsApp(m.phoneNumber);
           const isEligibleJr =
@@ -215,61 +210,57 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
 
                     {openMenuId === m.id && (
                       <div className="absolute right-0 top-full mt-1 w-44 bg-white rounded-lg border border-surface-container-highest shadow-lg py-1 z-30 flex flex-col animate-in fade-in zoom-in-95 duration-100">
-                        {canWrite && (
+                        {permissions.canEdit && (
+                          <Button
+                            variant="custom"
+                            type="button"
+                            onClick={() => {
+                              setOpenMenuId(null);
+                              actions.edit(m);
+                            }}
+                            className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
+                          >
+                            <PencilSimple
+                              size={14}
+                              weight="bold"
+                              className="text-outline"
+                            />
+                            <span>{t('members:table.editRecord')}</span>
+                          </Button>
+                        )}
+                        {permissions.canManageAccess && (
+                          <Button
+                            variant="custom"
+                            type="button"
+                            onClick={() => {
+                              setOpenMenuId(null);
+                              actions.manageAccess(m);
+                            }}
+                            className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
+                          >
+                            <Key
+                              size={14}
+                              weight="bold"
+                              className="text-outline"
+                            />
+                            <span>{t('members:table.manageAccess')}</span>
+                          </Button>
+                        )}
+                        {permissions.canDelete && (
                           <>
+                            <div className="my-1 border-t border-surface-container" />
                             <Button
                               variant="custom"
                               type="button"
                               onClick={() => {
                                 setOpenMenuId(null);
-                                onEditMember(m);
+                                actions.remove(m);
                               }}
-                              className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
+                              className="w-full px-3 py-1.5 text-left text-xs text-error hover:bg-error-container/40 flex items-center gap-2 font-medium cursor-pointer"
                             >
-                              <PencilSimple
-                                size={14}
-                                weight="bold"
-                                className="text-outline"
-                              />
-                              <span>{t('members:table.editRecord')}</span>
+                              <Trash size={14} weight="bold" />
+                              <span>{t('members:table.deactivateMember')}</span>
                             </Button>
-
-                            <Button
-                              variant="custom"
-                              type="button"
-                              onClick={() => {
-                                setOpenMenuId(null);
-                                onManageAccess(m);
-                              }}
-                              className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                            >
-                              <Key
-                                size={14}
-                                weight="bold"
-                                className="text-outline"
-                              />
-                              <span>{t('members:table.manageAccess')}</span>
-                            </Button>
-
-                            {isCurrentUserAp && onDeleteMember && (
-                              <>
-                                <div className="my-1 border-t border-surface-container" />
-                                <Button
-                                  variant="custom"
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenMenuId(null);
-                                    onDeleteMember(m);
-                                  }}
-                                  className="w-full px-3 py-1.5 text-left text-xs text-error hover:bg-error-container/40 flex items-center gap-2 font-medium cursor-pointer"
-                                >
-                                  <Trash size={14} weight="bold" />
-                                  <span>
-                                    {t('members:table.deactivateMember')}
-                                  </span>
-                                </Button>
-                              </>
-                            )}
                           </>
                         )}
                         <Button
@@ -363,13 +354,13 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  {canWrite && (
+                  {permissions.canEdit && (
                     <Button
                       variant="custom"
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onEditMember(m);
+                        actions.edit(m);
                       }}
                       className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
                       title={t('common:edit', 'Edit')}

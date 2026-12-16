@@ -63,7 +63,10 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
               )}
             </span>
             <span className="font-bold text-primary-container font-mono">
-              {selectedHubFilter}
+              {
+                filteredItems.find((item) => item.townId === selectedHubFilter)
+                  ?.townName
+              }
             </span>
             <Button
               variant="custom"

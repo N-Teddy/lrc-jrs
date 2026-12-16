@@ -13,28 +13,22 @@ import type React from 'react';
 import { UserAvatar } from '../../../../components';
 import { Button } from '../../../../components/Button';
 import { getCleanDigitsForWhatsApp } from '../../../../shared/formatting';
+import type { MemberActions } from '../../hooks/use-member-actions';
+import type { MemberPermissions } from '../../utils/member-permissions.utils';
 import { calculateAge, getRoleDisplayInfo } from '../../utils/member-ui.utils';
 
 interface MemberHeroCardProps {
   member: IUser;
   activeTown?: ITown | null;
-  canManageMember: boolean;
-  isAp: boolean;
-  onEdit: (member: IUser) => void;
-  onManageAccess: (member: IUser) => void;
-  onDelete?: (member: IUser) => void;
-  onTransferHub: () => void;
+  permissions: MemberPermissions;
+  actions: MemberActions;
 }
 
 export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
   member,
   activeTown,
-  canManageMember,
-  isAp,
-  onEdit,
-  onManageAccess,
-  onDelete,
-  onTransferHub,
+  permissions,
+  actions,
 }) => {
   const { t } = useTranslation();
   const age = calculateAge(member.dateOfBirth);
@@ -92,10 +86,7 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
                 </span>
               </span>
               <span>•</span>
-              <span className="inline-flex items-center gap-1 text-brand-secondary font-semibold">
-                <CheckCircle size={14} weight="fill" />
-                <span>{t('members:detail.statusActive')}</span>
-              </span>
+              <MemberStatus member={member} />
             </div>
           </div>
         </div>
@@ -116,11 +107,11 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
           )}
 
           {/* Edit Profile */}
-          {canManageMember && (
+          {permissions.canEdit && (
             <Button
               variant="custom"
               type="button"
-              onClick={() => onEdit(member)}
+              onClick={() => actions.edit(member)}
               className="flex items-center gap-2 h-10 px-4 rounded-sm bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface text-xs font-bold transition-colors cursor-pointer"
             >
               <PencilSimple size={16} />
@@ -129,12 +120,12 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
           )}
 
           {/* Transfer Hub */}
-          {canManageMember && (
+          {permissions.canTransfer && (
             <Button
               variant="outline"
               size="md"
               type="button"
-              onClick={onTransferHub}
+              onClick={() => actions.transfer(member)}
             >
               <ArrowsLeftRight
                 size={16}
@@ -146,11 +137,11 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
           )}
 
           {/* Manage Access */}
-          {canManageMember && (
+          {permissions.canManageAccess && (
             <Button
               variant="custom"
               type="button"
-              onClick={() => onManageAccess(member)}
+              onClick={() => actions.manageAccess(member)}
               className="flex items-center gap-2 h-10 px-4 rounded-sm bg-on-primary-container hover:bg-peach-container border border-peach-border-strong text-primary-container text-xs font-bold transition-colors cursor-pointer shadow-2xs"
             >
               <Key size={16} weight="bold" />
@@ -158,12 +149,11 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
             </Button>
           )}
 
-          {/* Deactivate (AP Only & canManageMember) */}
-          {canManageMember && isAp && onDelete && (
+          {permissions.canDelete && (
             <Button
               variant="custom"
               type="button"
-              onClick={() => onDelete(member)}
+              onClick={() => actions.remove(member)}
               title={t('members:table.deactivateMember')}
               className="w-10 h-10 rounded-sm hover:bg-error-container text-outline hover:text-error flex items-center justify-center transition-colors cursor-pointer"
             >
@@ -175,3 +165,27 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
     </>
   );
 };
+
+function MemberStatus({ member }: { member: IUser }) {
+  const { t } = useTranslation();
+  if (member.intakeStatus === 'PENDING_REVIEW') {
+    return (
+      <span className="font-semibold text-on-peach-container">
+        {t('members:intake.awaitingApproval')}
+      </span>
+    );
+  }
+  if (member.account.isAccessRevoked) {
+    return (
+      <span className="font-semibold text-error">
+        {t('members:detail.accessSuspended')}
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 text-brand-secondary font-semibold">
+      <CheckCircle size={14} weight="fill" />
+      {t('members:detail.statusActive')}
+    </span>
+  );
+}

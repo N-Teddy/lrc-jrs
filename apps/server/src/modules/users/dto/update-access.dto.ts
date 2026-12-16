@@ -32,13 +32,6 @@ export class UpdateAccessDto {
   resendInvite?: boolean;
 
   @ApiPropertyOptional({
-    description: 'Preferred channel for sending temporary credentials',
-    enum: ['email', 'whatsapp'],
-  })
-  @IsOptional()
-  channel?: 'email' | 'whatsapp';
-
-  @ApiPropertyOptional({
     description: 'Permitted external town IDs for cross-hub read access',
     type: [String],
   })

@@ -1,7 +1,6 @@
 import {
   toast,
   useAllMembersQuery,
-  useAuth,
   useChangeTownPcMutation,
   useTownContext,
   useTownsQuery,
@@ -19,7 +18,7 @@ import {
   X,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   CustomSelect,
   type SelectOption,
@@ -28,39 +27,37 @@ import {
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { Input } from '../../../components/Input';
+import { ModalHeader } from '../../../components/ModalHeader';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import { calculateAge } from '../../members/utils/member-ui.utils';
 
 interface ChangeTownPcModalProps {
-  isOpen: boolean;
+  /** The town shown first. Defaults to the active one. */
+  townId?: string;
+  /** The PC who steps down, when already known. */
+  outgoingPc?: IUser;
   onClose: () => void;
-  targetTownId?: string;
-  targetOutgoingPc?: IUser | null;
-  onSuccess?: () => void;
 }
 
+/** Render only while open. */
 export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
-  isOpen,
+  townId,
+  outgoingPc,
   onClose,
-  targetTownId,
-  targetOutgoingPc,
-  onSuccess,
 }) => {
   const { t } = useTranslation(['access', 'members', 'common']);
-  const { user: currentUser } = useAuth();
   const { activeTownId } = useTownContext();
-
-  const isAP = currentUser?.role === UserRole.AP;
 
   // Selected Town
   const [selectedTownId, setSelectedTownId] = useState<string>(
-    targetTownId || activeTownId || '',
+    townId || activeTownId || '',
   );
 
   // Form State
-  const [outgoingPcId, setOutgoingPcId] = useState<string>('');
-  const [hasInitializedOutgoingPc, setHasInitializedOutgoingPc] =
-    useState(false);
+  // `null` until the person chooses.
+  const [chosenOutgoingId, setChosenOutgoingId] = useState<string | null>(
+    outgoingPc?.id ?? null,
+  );
   const [newPcId, setNewPcId] = useState<string>('');
   const [candidateSearch, setCandidateSearch] = useState<string>('');
   const [disposition, setDisposition] = useState<
@@ -72,11 +69,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
   const changeTownPcMutation = useChangeTownPcMutation();
 
   // Query all members in selected town to find candidates & active PCs
-  const {
-    data: townMembersResponse,
-    isSuccess: isTownMembersLoaded,
-    isFetching: isTownMembersFetching,
-  } = useAllMembersQuery(
+  const { data: townMembersResponse } = useAllMembersQuery(
     {
       townId: selectedTownId || undefined,
     },
@@ -94,6 +87,10 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
         m.role === UserRole.PC && m.isActivePC && !m.account?.isAccessRevoked,
     );
   }, [townMembers]);
+
+  // A town's only PC is the one who steps down, unless the person says otherwise.
+  const outgoingPcId =
+    chosenOutgoingId ?? (activePcs.length === 1 ? activePcs[0].id : '');
 
   // Eligible new PC candidates (Members in this town, aged 18-30, not already active PC)
   const candidateMembers = useMemo(() => {
@@ -117,48 +114,6 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
     });
   }, [candidateMembers, candidateSearch]);
 
-  // Sync props when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      const town = targetTownId || activeTownId || (towns[0]?.id ?? '');
-      setSelectedTownId(town);
-      setOutgoingPcId(targetOutgoingPc?.id || '');
-      setHasInitializedOutgoingPc(false);
-      setNewPcId('');
-      setCandidateSearch('');
-      setDisposition('demote_to_member');
-    }
-  }, [isOpen, targetTownId, targetOutgoingPc, activeTownId, towns]);
-
-  // Apply the default once after the selected town's PC list has loaded.
-  useEffect(() => {
-    if (
-      !isOpen ||
-      hasInitializedOutgoingPc ||
-      !isTownMembersLoaded ||
-      isTownMembersFetching
-    ) {
-      return;
-    }
-
-    if (targetOutgoingPc?.id) {
-      setOutgoingPcId(targetOutgoingPc.id);
-    } else if (activePcs.length === 1 && activePcs[0]) {
-      setOutgoingPcId(activePcs[0].id);
-    }
-    setHasInitializedOutgoingPc(true);
-  }, [
-    activePcs,
-    hasInitializedOutgoingPc,
-    isOpen,
-    isTownMembersFetching,
-    isTownMembersLoaded,
-    targetOutgoingPc?.id,
-  ]);
-
-  if (!isOpen) return null;
-
-  const currentTown = towns.find((t) => t.id === selectedTownId);
   const outgoingMember = townMembers.find((m) => m.id === outgoingPcId);
   const newPcMember = townMembers.find((m) => m.id === newPcId);
 
@@ -208,7 +163,6 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
         outgoingPcUserId: outgoingPcId || undefined,
         outgoingPcDisposition: outgoingPcId ? disposition : undefined,
       });
-      onSuccess?.();
       onClose();
     } catch {
       // HttpService displays the localized API error.
@@ -217,45 +171,27 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
 
   return (
     <AppModal
-      isOpen={isOpen}
-      onClose={onClose}
+      isOpen
+      onClose={changeTownPcMutation.isPending ? undefined : onClose}
+      closeOnBackdrop={false}
+      aria-labelledby="change-pc-title"
       overlayClassName="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
       panelClassName="w-full max-w-2xl bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
     >
-      {/* Header */}
-      <div className="p-6 border-b border-surface-container flex items-start justify-between shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-lg bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center shrink-0">
-            <Crown size={24} weight="duotone" />
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-on-surface">
-              {t('access:modals.title', 'Transition Town PC Leadership')}
-            </h2>
-            <p className="text-xs text-outline mt-0.5">
-              {t(
-                'access:modals.subtitle',
-                "Appoint a new Program Coordinator and adjust the outgoing coordinator's permissions.",
-              )}
-            </p>
-          </div>
-        </div>
-        <Button
-          variant="custom"
-          type="button"
-          onClick={onClose}
-          className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
-        >
-          <X size={16} />
-        </Button>
-      </div>
+      <ModalHeader
+        titleId="change-pc-title"
+        icon={Crown}
+        title={t('access:modals.title')}
+        subtitle={t('access:modals.subtitle')}
+        onClose={onClose}
+      />
 
       {/* Content Form */}
       <form
         onSubmit={handleSubmit}
         className="p-6 flex flex-col gap-5 overflow-y-auto min-h-0"
       >
-        {/* Town Selection (if AP has multi-town oversight) */}
+        {/* Town */}
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="target-town-select"
@@ -263,36 +199,23 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
           >
             {t('access:modals.fieldHub', 'Community Hub / Town')}
           </label>
-          {isAP ? (
-            <CustomSelect
-              id="target-town-select"
-              value={selectedTownId}
-              onChange={(val) => {
-                setSelectedTownId(val);
-                setOutgoingPcId('');
-                setHasInitializedOutgoingPc(false);
-                setNewPcId('');
-              }}
-              options={townOptions}
-              placeholder={t(
-                'access:modals.selectHub',
-                'Select community hub...',
-              )}
-              variant="form"
-              size="sm"
-              className="w-full"
-            />
-          ) : (
-            <div className="p-2.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface flex items-center justify-between">
-              <span>
-                {currentTown?.name ||
-                  t('access:modals.currentTown', 'Current Town')}
-              </span>
-              <span className="font-mono text-[10px] text-outline">
-                {currentTown?.code}
-              </span>
-            </div>
-          )}
+          <CustomSelect
+            id="target-town-select"
+            value={selectedTownId}
+            onChange={(val) => {
+              setSelectedTownId(val);
+              setChosenOutgoingId(null);
+              setNewPcId('');
+            }}
+            options={townOptions}
+            placeholder={t(
+              'access:modals.selectHub',
+              'Select community hub...',
+            )}
+            variant="form"
+            size="sm"
+            className="w-full"
+          />
         </div>
 
         {/* 1. Outgoing PC Selection */}
@@ -325,7 +248,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
               <CustomSelect
                 id="outgoing-pc-select"
                 value={outgoingPcId}
-                onChange={(val) => setOutgoingPcId(val)}
+                onChange={setChosenOutgoingId}
                 options={outgoingOptions}
                 placeholder={t(
                   'access:modals.selectOutgoingPc',
@@ -340,7 +263,9 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
               {outgoingPcId && (
                 <div className="flex flex-col gap-2 mt-2 pt-2 border-t border-surface-container-highest">
                   <span className="text-xs font-bold text-on-surface-variant">
-                    Action for Outgoing PC ({outgoingMember?.fullName}):
+                    {t('access:modals.outgoingAction', {
+                      name: outgoingMember?.fullName,
+                    })}
                   </span>
 
                   <label className="flex items-start gap-2.5 p-2.5 rounded-lg border border-surface-container-highest bg-white hover:bg-surface transition-colors cursor-pointer">
@@ -499,7 +424,9 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-brand-secondary-subtle text-success-text border border-secondary-container">
-                        {age ? `${age} yrs` : '18-30'}
+                        {age === null
+                          ? '18-30'
+                          : t('members:detail.yearsOld', { age })}
                       </span>
                       {member.account?.hasAppAccess && (
                         <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-semibold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
@@ -527,7 +454,6 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                     {newPcMember.fullName}
                   </span>
                   <span className="text-[11px] text-outline">
-                    Age: {calculateAge(newPcMember.dateOfBirth) ?? '—'} • Phone:{' '}
                     {formatCameroonPhone(newPcMember.phoneNumber)}
                   </span>
                 </div>
@@ -558,7 +484,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
           <div className="p-3.5 rounded-lg bg-surface border border-peach-container text-xs flex items-center justify-between gap-3 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <span className="font-bold text-on-surface-variant truncate">
-                {outgoingMember ? outgoingMember.fullName : 'Additional PC'}
+                {outgoingMember?.fullName ?? t('access:modals.additionalPc')}
               </span>
               <ArrowRight
                 size={14}
@@ -568,11 +494,15 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                 {newPcMember.fullName}
               </span>
             </div>
-            <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-peach-container text-on-peach-container shrink-0">
-              {disposition === 'revoke_access' && outgoingMember
-                ? 'Access Revoked'
-                : 'Member Kept'}
-            </span>
+            {outgoingMember && (
+              <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-peach-container text-on-peach-container shrink-0">
+                {t(
+                  disposition === 'revoke_access'
+                    ? 'access:modals.outgoingRevoked'
+                    : 'access:modals.outgoingKept',
+                )}
+              </span>
+            )}
           </div>
         )}
 

@@ -1,23 +1,13 @@
 import {
-  useAllMembersQuery,
-  useAuth,
-  useDeleteMemberMutation,
   useTownContext,
   useTownsQuery,
   useTransferLedgerQuery,
   useTranslation,
-  useUpdateMemberAccessMutation,
-  useUpdateMemberMutation,
-  useUpdateMemberRoleMutation,
 } from '@jrs/client-core';
-import type {
-  IUpdateMemberDto,
-  IUpdateMemberRoleDto,
-  IUser,
-} from '@jrs/shared';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { PageHeader } from '../../components/PageHeader';
+import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import {
   DirectionFilter,
   MemberDetailTab,
@@ -25,13 +15,7 @@ import {
   ViewMode,
 } from '../../constants/enums';
 import { useFilterState } from '../../shared/filtering';
-import {
-  DeleteMemberDialog,
-  EditMemberModal,
-  ManageAccessModal,
-  MemberDetailPage,
-} from '../members';
-import { InitiateTransferModal } from './components/InitiateTransferModal';
+import { MemberDetailPage, TransferMemberModal } from '../members';
 import { TransferCardGridView } from './components/TransferCardGridView';
 import { TransferFilterToolbar } from './components/TransferFilterToolbar';
 import {
@@ -48,19 +32,9 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
   initialSearch,
 }) => {
   const { t } = useTranslation(['transfers', 'common']);
-  const { user } = useAuth();
   const { activeTown, canWrite } = useTownContext();
   const { data: towns = [] } = useTownsQuery();
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
-
-  // Load members only when the transfer form needs its source list.
-  const { data: membersResponse } = useAllMembersQuery(undefined, {
-    enabled: isTransferModalOpen,
-  });
-
-  const members: IUser[] = useMemo(() => {
-    return membersResponse?.items || [];
-  }, [membersResponse]);
 
   // Lookup map for towns by ID
   const townsMap = useMemo(() => {
@@ -73,6 +47,7 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
   // Filter & View State
   const {
     search,
+    searchQuery,
     setSearch,
     filters,
     setFilter,
@@ -86,41 +61,26 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
     { townFilter: string; directionFilter: DirectionFilter },
     TableGridViewMode
   >({
+    search: initialSearch,
     filters: { townFilter: 'ALL', directionFilter: DirectionFilter.All },
     viewMode: ViewMode.Table,
   });
   const { townFilter, directionFilter } = filters;
-  useEffect(() => {
-    if (initialSearch) setSearch(initialSearch);
-  }, [initialSearch, setSearch]);
   const limit = viewMode === ViewMode.Grid ? 12 : 10;
   const activeTownId = activeTown?.id;
-  const { data: transferResponse, isLoading: isTransfersLoading } =
-    useTransferLedgerQuery({
-      page,
-      limit,
-      search: search.trim() || undefined,
-      townId: townFilter === 'ALL' ? undefined : townFilter,
-      activeTownId,
-      direction: directionFilter,
-    });
-
-  const handleSearchChange = (value: string) => {
-    setPage(1);
-    setSearch(value);
-  };
-  const handleTownFilterChange = (value: string) => {
-    setPage(1);
-    setFilter('townFilter', value);
-  };
-  const handleDirectionFilterChange = (value: DirectionFilter) => {
-    setPage(1);
-    setFilter('directionFilter', value);
-  };
-  const handleViewModeChange = (value: TableGridViewMode) => {
-    setPage(1);
-    setViewMode(value);
-  };
+  const {
+    data: transferResponse,
+    isLoading: isTransfersLoading,
+    isError,
+    refetch,
+  } = useTransferLedgerQuery({
+    page,
+    limit,
+    search: searchQuery,
+    townId: townFilter === 'ALL' ? undefined : townFilter,
+    activeTownId,
+    direction: directionFilter,
+  });
 
   const hasActiveFilters = Boolean(
     search.trim() ||
@@ -128,17 +88,6 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
       isFilterActive('directionFilter'),
   );
 
-  // Modals State
-  const [editingMember, setEditingMember] = useState<IUser | null>(null);
-  const [accessMember, setAccessMember] = useState<IUser | null>(null);
-  const [deletingMember, setDeletingMember] = useState<IUser | null>(null);
-
-  const updateMemberMutation = useUpdateMemberMutation();
-  const updateMemberRoleMutation = useUpdateMemberRoleMutation();
-  const updateAccessMutation = useUpdateMemberAccessMutation();
-  const deleteMemberMutation = useDeleteMemberMutation();
-
-  const isCurrentUserAp = user?.role === 'AP';
   const paginatedTransfers = transferResponse?.items ?? [];
   const totalTransfers = transferResponse?.total ?? 0;
   const metrics: TransferMetrics = transferResponse?.metrics ?? {
@@ -147,14 +96,6 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
     outbound: 0,
     transferredMembersCount: 0,
   };
-
-  // Eligible members for transfer (defaults to active town if specified)
-  const eligibleMembersForTransfer = useMemo(() => {
-    return members.filter((m) => {
-      if (!activeTownId) return true;
-      return m.homeTownId === activeTownId;
-    });
-  }, [members, activeTownId]);
 
   const townSelectOptions = useMemo(() => {
     return [
@@ -172,55 +113,11 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
   // If a single member detail page is selected
   if (selectedMemberId) {
     return (
-      <div className="w-full flex flex-col gap-6">
-        <MemberDetailPage
-          memberId={selectedMemberId}
-          initialTab={MemberDetailTab.Transfers}
-          onBack={() => setSelectedMemberId(null)}
-          onEdit={(m) => setEditingMember(m)}
-          onManageAccess={(m) => setAccessMember(m)}
-          onDelete={isCurrentUserAp ? (m) => setDeletingMember(m) : undefined}
-          isCurrentUserAp={isCurrentUserAp}
-        />
-
-        <EditMemberModal
-          isOpen={Boolean(editingMember)}
-          member={editingMember}
-          onClose={() => setEditingMember(null)}
-          onSubmit={async (id: string, dto: IUpdateMemberDto | FormData) => {
-            await updateMemberMutation.mutateAsync({ id, dto });
-          }}
-          onUpdateRole={async (id: string, dto: IUpdateMemberRoleDto) => {
-            await updateMemberRoleMutation.mutateAsync({ id, dto });
-          }}
-          canManageRoles={isCurrentUserAp}
-          isSubmitting={
-            updateMemberMutation.isPending || updateMemberRoleMutation.isPending
-          }
-        />
-
-        <ManageAccessModal
-          isOpen={Boolean(accessMember)}
-          member={accessMember}
-          onClose={() => setAccessMember(null)}
-          onUpdateAccess={async (id, dto) => {
-            await updateAccessMutation.mutateAsync({ id, dto });
-          }}
-        />
-
-        <DeleteMemberDialog
-          isOpen={Boolean(deletingMember)}
-          member={deletingMember}
-          onClose={() => setDeletingMember(null)}
-          onConfirmDelete={async (id: string) => {
-            await deleteMemberMutation.mutateAsync(id);
-            if (selectedMemberId === id) {
-              setSelectedMemberId(null);
-            }
-          }}
-          isDeleting={deleteMemberMutation.isPending}
-        />
-      </div>
+      <MemberDetailPage
+        memberId={selectedMemberId}
+        initialTab={MemberDetailTab.Transfers}
+        onBack={() => setSelectedMemberId(null)}
+      />
     );
   }
 
@@ -238,6 +135,8 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
         titleClassName="text-2xl font-extrabold text-on-surface tracking-tight"
       />
 
+      {isError && <QueryErrorNotice onRetry={() => refetch()} />}
+
       {/* 2. Top Metric Cards */}
       <TransferStatsOverview
         metrics={metrics}
@@ -248,14 +147,14 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
       {/* 3. Filter Toolbar */}
       <TransferFilterToolbar
         search={search}
-        onSearchChange={handleSearchChange}
+        onSearchChange={setSearch}
         townFilter={townFilter}
-        onTownFilterChange={handleTownFilterChange}
+        onTownFilterChange={(value) => setFilter('townFilter', value)}
         directionFilter={directionFilter}
-        onDirectionFilterChange={handleDirectionFilterChange}
+        onDirectionFilterChange={(value) => setFilter('directionFilter', value)}
         townOptions={townSelectOptions}
         viewMode={viewMode}
-        onViewModeChange={handleViewModeChange}
+        onViewModeChange={setViewMode}
         onOpenTransferModal={() => setIsTransferModalOpen(true)}
         canWrite={canWrite}
         hubName={activeTown?.name}
@@ -293,13 +192,9 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
       )}
 
       {/* 5. Initiate Transfer Modal */}
-      <InitiateTransferModal
-        isOpen={isTransferModalOpen}
-        onClose={() => setIsTransferModalOpen(false)}
-        eligibleMembers={eligibleMembersForTransfer}
-        towns={towns}
-        activeTown={activeTown}
-      />
+      {isTransferModalOpen && (
+        <TransferMemberModal onClose={() => setIsTransferModalOpen(false)} />
+      )}
     </div>
   );
 };

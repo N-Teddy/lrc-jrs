@@ -8,6 +8,7 @@ import type {
 } from '@jrs/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useHttp } from '../context/http.context';
+import { keepPreviousPage } from '../query/keep-previous-page';
 import { queryKeys } from '../query/query-keys';
 
 export function useActivitiesQuery(query?: IActivityQueryDto) {
@@ -19,6 +20,7 @@ export function useActivitiesQuery(query?: IActivityQueryDto) {
         params: query as Record<string, any>,
         signal,
       }),
+    placeholderData: keepPreviousPage(query),
   });
 }
 
@@ -119,8 +121,12 @@ export function useDeleteActivityMutation() {
 
   return useMutation({
     mutationFn: (id: string) => http.delete(`/activities/${id}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.activities.all });
+    onSuccess: (_, id) => {
+      // Not the deleted activity's own page: reloading it would fail.
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.activities.all,
+        predicate: ({ queryKey }) => queryKey[1] !== id,
+      });
     },
   });
 }

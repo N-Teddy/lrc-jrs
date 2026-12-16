@@ -1,6 +1,5 @@
 export * from './components/DeleteMemberDialog';
 export * from './components/EditApproveIntakeModal';
-export * from './components/EditMemberModal';
 export * from './components/IntakeLinksModal';
 export * from './components/IntakeReviewsTab';
 export * from './components/ManageAccessModal';
@@ -11,7 +10,6 @@ export * from './components/MemberFilterToolbar';
 export * from './components/MemberStatsOverview';
 export * from './components/MembersFeature';
 export * from './components/MemberTableView';
-export * from './components/PendingIntakeReviewsModal';
-export * from './components/RegisterMemberModal';
-export * from './components/TransferTownModal';
+export * from './components/TransferMemberModal';
+export * from './hooks/use-member-actions';
 export * from './utils/member-ui.utils';

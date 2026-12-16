@@ -1,4 +1,3 @@
-export * from './components/InitiateTransferModal';
 export * from './components/TransferCardGridView';
 export * from './components/TransferFilterToolbar';
 export * from './components/TransferStatsOverview';

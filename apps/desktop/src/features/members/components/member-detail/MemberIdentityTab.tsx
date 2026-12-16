@@ -21,7 +21,7 @@ interface MemberIdentityTabProps {
   member: IUser;
   hasAppAccess: boolean;
   isRevoked: boolean;
-  canManageMember: boolean;
+  canManageAccess: boolean;
   onManageAccess: (member: IUser) => void;
 }
 
@@ -29,7 +29,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
   member,
   hasAppAccess,
   isRevoked,
-  canManageMember,
+  canManageAccess,
   onManageAccess,
 }) => {
   const { t } = useTranslation();
@@ -253,7 +253,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
               </div>
             </div>
 
-            {canManageMember && (
+            {canManageAccess && (
               <Button
                 variant="custom"
                 type="button"

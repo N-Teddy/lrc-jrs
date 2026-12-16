@@ -25,6 +25,7 @@ import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Input } from '../../../components/Input';
+import { useDebouncedValue } from '../../../hooks/use-debounced-value';
 import type { DashboardTabId } from '../hooks/use-dashboard-layout';
 
 interface HeaderGlobalSearchProps {
@@ -68,16 +69,11 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
   const { user } = useAuth();
   const { activeTown } = useTownContext();
   const [query, setQuery] = useState('');
-  const [debouncedQuery, setDebouncedQuery] = useState('');
+  const debouncedQuery = useDebouncedValue(query.trim());
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 300);
-    return () => window.clearTimeout(timer);
-  }, [query]);
 
   useEffect(() => {
     const handleGlobalKey = (event: KeyboardEvent) => {
@@ -160,7 +156,6 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
 
   const closeAndClear = () => {
     setQuery('');
-    setDebouncedQuery('');
     setIsOpen(false);
   };
 

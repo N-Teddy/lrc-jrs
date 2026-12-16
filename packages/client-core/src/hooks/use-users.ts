@@ -13,6 +13,7 @@ import type {
 } from '@jrs/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useHttp } from '../context/http.context';
+import { keepPreviousPage } from '../query/keep-previous-page';
 import { queryKeys } from '../query/query-keys';
 
 export interface ITransferTownDto {
@@ -53,6 +54,7 @@ export function useMembersQuery(
         params: query,
         signal,
       }),
+    placeholderData: keepPreviousPage(query),
     enabled: options?.enabled ?? true,
   });
 }
@@ -104,6 +106,7 @@ export function useTransferLedgerQuery(query: ITransferLedgerQuery) {
         params: query,
         signal,
       }),
+    placeholderData: keepPreviousPage(query),
   });
 }
 
@@ -146,7 +149,6 @@ export function useCreateMemberMutation() {
       http.post<IUser>('/users', dto),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
-      queryClient.invalidateQueries({ queryKey: ['users', 'stats'] });
       queryClient.invalidateQueries({ queryKey: queryKeys.towns.all });
     },
   });
@@ -167,12 +169,8 @@ export function useUpdateMemberMutation() {
       id: string;
       dto: IUpdateMemberDto | FormData;
     }) => http.patch<IUser>(`/users/${id}`, dto),
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
-      queryClient.invalidateQueries({ queryKey: ['users', 'stats'] });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.users.detail(variables.id),
-      });
       queryClient.invalidateQueries({ queryKey: queryKeys.towns.all });
     },
   });
@@ -185,12 +183,8 @@ export function useUpdateMemberRoleMutation() {
   return useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: IUpdateMemberRoleDto }) =>
       http.patch<IUser>(`/users/${id}/role`, dto),
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
-      queryClient.invalidateQueries({ queryKey: ['users', 'stats'] });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.users.detail(variables.id),
-      });
       queryClient.invalidateQueries({ queryKey: queryKeys.towns.all });
     },
   });
@@ -206,12 +200,8 @@ export function useUpdateMemberAccessMutation() {
   return useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: IUpdateMemberAccessDto }) =>
       http.patch<IUser>(`/users/${id}/access`, dto),
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
-      queryClient.invalidateQueries({ queryKey: ['users', 'stats'] });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.users.detail(variables.id),
-      });
     },
   });
 }
@@ -226,18 +216,9 @@ export function useChangeTownPcMutation() {
   return useMutation({
     mutationFn: (dto: IChangeTownPcDto) =>
       http.post<{ newPc: IUser; outgoingPc?: IUser }>('/users/change-pc', dto),
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
-      queryClient.invalidateQueries({ queryKey: ['users', 'stats'] });
       queryClient.invalidateQueries({ queryKey: queryKeys.towns.all });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.users.detail(variables.newPcUserId),
-      });
-      if (variables.outgoingPcUserId) {
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.users.detail(variables.outgoingPcUserId),
-        });
-      }
     },
   });
 }
@@ -251,9 +232,12 @@ export function useDeleteMemberMutation() {
 
   return useMutation({
     mutationFn: (id: string) => http.delete(`/users/${id}`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
-      queryClient.invalidateQueries({ queryKey: ['users', 'stats'] });
+    onSuccess: (_, id) => {
+      // Not the deleted member's own page: reloading it would fail.
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.users.all,
+        predicate: ({ queryKey }) => queryKey[1] !== id,
+      });
       queryClient.invalidateQueries({ queryKey: queryKeys.towns.all });
     },
   });
@@ -282,11 +266,8 @@ export function useTransferTownMutation() {
   return useMutation({
     mutationFn: ({ userId, dto }: { userId: string; dto: ITransferTownDto }) =>
       http.post<IUser>(`/users/${userId}/transfer`, dto),
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.users.detail(variables.userId),
-      });
       queryClient.invalidateQueries({ queryKey: queryKeys.towns.all });
     },
   });

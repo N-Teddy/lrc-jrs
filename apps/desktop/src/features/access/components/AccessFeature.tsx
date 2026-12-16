@@ -4,17 +4,15 @@ import {
   useMembersQuery,
   useTownContext,
   useTownsQuery,
-  useTranslation,
-  useUpdateMemberAccessMutation,
 } from '@jrs/client-core';
-import type { IUpdateMemberAccessDto, IUser, UserRole } from '@jrs/shared';
+import { type IUser, UserRole } from '@jrs/shared';
 import type React from 'react';
-import { useMemo, useState } from 'react';
-import { PageHeader } from '../../../components/PageHeader';
+import { useState } from 'react';
+import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
 import { AccountStateFilter } from '../../../constants/enums';
 import { useFilterState } from '../../../shared/filtering';
-import { ManageAccessModal } from '../../members/components/ManageAccessModal';
 import { MemberDetailPage } from '../../members/components/MemberDetailPage';
+import { useMemberActions } from '../../members/hooks/use-member-actions';
 import { AccessFilterToolbar } from './AccessFilterToolbar';
 import { AccessStatsOverview } from './AccessStatsOverview';
 import { AccountsDirectoryTable } from './AccountsDirectoryTable';
@@ -22,14 +20,7 @@ import { BatchInviteModal } from './BatchInviteModal';
 import { ChangeTownPcModal } from './ChangeTownPcModal';
 import { TownScopeModal } from './TownScopeModal';
 
-export interface AccessFeatureProps {
-  showHeader?: boolean;
-}
-
-export const AccessFeature: React.FC<AccessFeatureProps> = ({
-  showHeader = false,
-}) => {
-  const { t } = useTranslation(['access', 'common']);
+export const AccessFeature: React.FC = () => {
   const { user } = useAuth();
   const { activeTownId, canWrite } = useTownContext();
 
@@ -42,6 +33,7 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
   const selectedTownId = activeTownId || null;
   const {
     search,
+    searchQuery,
     setSearch,
     filters,
     setFilter,
@@ -65,21 +57,20 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
   );
 
   // Modals State
-  const [accessMember, setAccessMember] = useState<IUser | null>(null);
+  const { actions, dialogs } = useMemberActions();
   const [scopeMember, setScopeMember] = useState<IUser | null>(null);
   const [isBatchInviteOpen, setIsBatchInviteOpen] = useState(false);
   const [isChangePcOpen, setIsChangePcOpen] = useState(false);
-  const [changePcTargetPc, setChangePcTargetPc] = useState<IUser | null>(null);
+  const [outgoingPc, setOutgoingPc] = useState<IUser>();
 
   // Towns Query
-  const { data: townsData } = useTownsQuery();
-  const availableTowns = useMemo(() => townsData ?? [], [townsData]);
+  const { data: availableTowns = [] } = useTownsQuery();
 
   // Members Query (Only members with platform app access)
   const queryParams = {
     townId: selectedTownId || undefined,
     role: roleFilter !== 'ALL' ? (roleFilter as UserRole) : undefined,
-    search: search.trim() ? search.trim() : undefined,
+    search: searchQuery,
     hasAppAccess: true,
     isAccessRevoked:
       stateFilter === AccountStateFilter.All
@@ -94,74 +85,17 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
     limit,
   };
 
-  const { data: membersResponse, isLoading: isMembersLoading } =
-    useMembersQuery(queryParams);
+  const {
+    data: membersResponse,
+    isLoading: isMembersLoading,
+    isError,
+    refetch,
+  } = useMembersQuery(queryParams);
   const { data: statsData, isLoading: isStatsLoading } = useMemberStatsQuery(
     selectedTownId || undefined,
   );
 
-  // Offline members for batch onboarding (fetched on demand when modal opens)
-  const { data: offlineMembersResponse } = useMembersQuery(
-    {
-      townId: selectedTownId || undefined,
-      hasAppAccess: false,
-      limit: 100,
-    },
-    { enabled: isBatchInviteOpen },
-  );
-
   const rawMembers = membersResponse?.items ?? [];
-  const offlineMembers = useMemo(() => {
-    return (offlineMembersResponse?.items ?? []).filter(
-      (m) => !m.account?.hasAppAccess,
-    );
-  }, [offlineMembersResponse]);
-
-  // Mutations
-  const updateAccessMutation = useUpdateMemberAccessMutation();
-
-  const handleUpdateAccess = async (
-    memberId: string,
-    dto: IUpdateMemberAccessDto,
-  ) => {
-    if (!canWrite) return;
-    await updateAccessMutation.mutateAsync({ id: memberId, dto });
-  };
-
-  const handleSaveScopes = async (
-    memberId: string,
-    allowedTownIds: string[],
-  ) => {
-    if (!canWrite) return;
-    await updateAccessMutation.mutateAsync({
-      id: memberId,
-      dto: { allowedReadTownIds: allowedTownIds },
-    });
-  };
-
-  const handleBatchInvite = async (
-    memberIds: string[],
-    channel: 'whatsapp' | 'email',
-  ): Promise<{ succeeded: string[]; failed: string[] }> => {
-    if (!canWrite) return { succeeded: [], failed: memberIds };
-    const succeeded: string[] = [];
-    const failed: string[] = [];
-    for (const id of memberIds) {
-      try {
-        await updateAccessMutation.mutateAsync({
-          id,
-          dto: { hasAppAccess: true, channel },
-        });
-        succeeded.push(id);
-      } catch {
-        failed.push(id);
-      }
-    }
-    return { succeeded, failed };
-  };
-
-  const isCurrentUserAp = user?.role === 'AP';
-  const isPrivileged = user?.role === 'AP' || user?.role === 'PC';
 
   // If viewing member profile in detail
   if (selectedMemberDetailId) {
@@ -169,29 +103,13 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
       <MemberDetailPage
         memberId={selectedMemberDetailId}
         onBack={() => setSelectedMemberDetailId(null)}
-        onEdit={() => {}}
-        onManageAccess={(m) => setAccessMember(m)}
-        isCurrentUserAp={isCurrentUserAp}
       />
     );
   }
 
   return (
     <div className="flex flex-col gap-6 animate-in fade-in duration-200">
-      {/* 1. Header Hero Title Strip */}
-      {showHeader && (
-        <PageHeader
-          title={t('access:title') || 'Access & Accounts Command Center'}
-          subtitle={
-            t('access:subtitle') ||
-            'Manage member platform onboarding, temporary passwords, security freezes, and hub jurisdictions'
-          }
-          className="flex flex-col gap-1"
-          contentClassName="contents"
-          titleClassName="text-xl sm:text-2xl font-black text-on-surface tracking-tight"
-          subtitleClassName="text-xs sm:text-sm text-outline"
-        />
-      )}
+      {isError && <QueryErrorNotice onRetry={() => refetch()} />}
 
       {/* 2. Top Security & KPI Cards */}
       <AccessStatsOverview
@@ -215,11 +133,11 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
         onRoleFilterChange={(rf) => setFilter('roleFilter', rf)}
         onOpenBatchInvite={() => setIsBatchInviteOpen(true)}
         onOpenChangePc={() => {
-          setChangePcTargetPc(null);
+          setOutgoingPc(undefined);
           setIsChangePcOpen(true);
         }}
-        canManageTownPc={isCurrentUserAp && canWrite}
-        isPrivileged={isPrivileged && canWrite}
+        canManageTownPc={user?.role === UserRole.AP}
+        isPrivileged={canWrite}
       />
 
       {/* 4. Accounts Directory View */}
@@ -230,63 +148,41 @@ export const AccessFeature: React.FC<AccessFeatureProps> = ({
         page={page}
         limit={limit}
         onPageChange={setPage}
-        onOpenManageAccess={(m) => setAccessMember(m)}
-        onOpenScopeModal={(m) => setScopeMember(m)}
+        onOpenManageAccess={actions.manageAccess}
+        onOpenScopeModal={setScopeMember}
         onOpenChangePc={(pc) => {
-          setChangePcTargetPc(pc);
+          setOutgoingPc(pc);
           setIsChangePcOpen(true);
         }}
-        onViewMemberDetail={(id) => setSelectedMemberDetailId(id)}
+        onViewMemberDetail={setSelectedMemberDetailId}
         availableTowns={availableTowns}
         actor={user}
-        isCurrentUserAp={isCurrentUserAp}
-        canManageAccounts={canWrite}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={handleClearFilters}
       />
 
       {/* 5. Modals */}
-      {/* Individual Access Modal */}
-      <ManageAccessModal
-        isOpen={canWrite && Boolean(accessMember)}
-        onClose={() => setAccessMember(null)}
-        member={accessMember}
-        onUpdateAccess={async (memberId, dto) => {
-          await handleUpdateAccess(memberId, dto);
-          setAccessMember(null);
-        }}
-      />
-
-      {/* Cross-Hub Scope Modal */}
-      <TownScopeModal
-        isOpen={canWrite && Boolean(scopeMember)}
-        onClose={() => setScopeMember(null)}
-        member={scopeMember}
-        availableTowns={availableTowns}
-        onSaveScopes={handleSaveScopes}
-      />
-
-      {/* Batch Onboard Invite Modal */}
-      <BatchInviteModal
-        isOpen={canWrite && isBatchInviteOpen}
-        onClose={() => setIsBatchInviteOpen(false)}
-        offlineMembers={offlineMembers}
-        activeTownId={selectedTownId || undefined}
-        onBatchInvite={handleBatchInvite}
-      />
-
-      {/* Change Town PC Modal */}
-      <ChangeTownPcModal
-        isOpen={canWrite && isChangePcOpen}
-        onClose={() => {
-          setIsChangePcOpen(false);
-          setChangePcTargetPc(null);
-        }}
-        targetTownId={
-          changePcTargetPc?.homeTownId || selectedTownId || undefined
-        }
-        targetOutgoingPc={changePcTargetPc}
-      />
+      {dialogs}
+      {scopeMember && (
+        <TownScopeModal
+          member={scopeMember}
+          availableTowns={availableTowns}
+          onClose={() => setScopeMember(null)}
+        />
+      )}
+      {canWrite && isBatchInviteOpen && (
+        <BatchInviteModal
+          townId={selectedTownId || undefined}
+          onClose={() => setIsBatchInviteOpen(false)}
+        />
+      )}
+      {isChangePcOpen && (
+        <ChangeTownPcModal
+          townId={outgoingPc?.homeTownId || selectedTownId || undefined}
+          outgoingPc={outgoingPc}
+          onClose={() => setIsChangePcOpen(false)}
+        />
+      )}
     </div>
   );
 };

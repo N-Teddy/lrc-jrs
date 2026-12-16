@@ -13,10 +13,11 @@ import {
   X,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import emptyIntakeSvg from '../../../assets/illustrations/empty-intake.svg';
 import { EmptyState } from '../../../components';
 import { Button } from '../../../components/Button';
+import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
 import { SortOrder } from '../../../constants/enums';
 import { matchesSearch, useFilterState } from '../../../shared/filtering';
 import { EditApproveIntakeModal } from './EditApproveIntakeModal';
@@ -45,6 +46,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
     data: pendingMembers = [],
     isLoading,
     isRefetching,
+    isError,
     refetch,
   } = usePendingReviewsQuery(activeTownId, { enabled: canRead });
   const reviewMutation = useReviewMemberMutation();
@@ -57,13 +59,11 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
     setFilter: setGenderFilterWrapped,
     reset: resetFilters,
   } = useFilterState<{ genderFilter: 'ALL' | Gender }>({
+    search: initialSearch,
     filters: { genderFilter: 'ALL' },
   });
   const setGenderFilter = (v: 'ALL' | Gender) =>
     setGenderFilterWrapped('genderFilter', v);
-  useEffect(() => {
-    if (initialSearch) setSearchQuery(initialSearch);
-  }, [initialSearch, setSearchQuery]);
   const [sortOrder, setSortOrder] = useState<SortOrder>(SortOrder.Newest);
 
   // Action State
@@ -133,7 +133,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
     fullName: string;
     townId: string;
     phoneNumber: string;
-    email?: string;
+    email: string;
     gender: Gender;
     dateOfBirth: string;
     grantAppAccess: boolean;
@@ -142,40 +142,29 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
     if (!canWrite || !approvingMember) return;
     setActionError(null);
 
-    const targetName = editedData.fullName.trim() || approvingMember.fullName;
-    try {
-      await reviewMutation.mutateAsync({
-        memberId: approvingMember.id,
-        dto: {
-          action: 'APPROVE',
-          fullName: editedData.fullName.trim() || undefined,
-          phoneNumber: editedData.phoneNumber.trim() || undefined,
-          email: editedData.email?.trim() || undefined,
-          homeTownId: editedData.townId || undefined,
-          gender: editedData.gender,
-          dateOfBirth: editedData.dateOfBirth || undefined,
-          grantAppAccess: editedData.grantAppAccess,
-          notes: editedData.reviewNotes?.trim()
-            ? editedData.reviewNotes.trim()
-            : undefined,
-        },
-      });
+    await reviewMutation.mutateAsync({
+      memberId: approvingMember.id,
+      dto: {
+        action: 'APPROVE',
+        fullName: editedData.fullName,
+        phoneNumber: editedData.phoneNumber,
+        email: editedData.email,
+        homeTownId: editedData.townId || undefined,
+        gender: editedData.gender,
+        dateOfBirth: editedData.dateOfBirth || undefined,
+        grantAppAccess: editedData.grantAppAccess,
+        notes: editedData.reviewNotes,
+      },
+    });
 
-      setApprovingMember(null);
-      setFeedbackMessage({
-        type: 'success',
-        text: t('members:intake.approveSuccess', {
-          name: targetName,
-          defaultValue: `Successfully approved "${targetName}" into Community Directory.`,
-        }),
-      });
-      setTimeout(() => setFeedbackMessage(null), 5000);
-    } catch (err: any) {
-      throw new Error(
-        err?.message ||
-          t('members:intake.approveError', 'Failed to validate member entry.'),
-      );
-    }
+    setApprovingMember(null);
+    setFeedbackMessage({
+      type: 'success',
+      text: t('members:intake.approveSuccess', {
+        name: editedData.fullName,
+      }),
+    });
+    setTimeout(() => setFeedbackMessage(null), 5000);
   };
 
   const handleConfirmRejection = async () => {
@@ -283,6 +272,8 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
             {t('members:intake.loading', 'Loading intake submissions...')}
           </span>
         </div>
+      ) : isError ? (
+        <QueryErrorNotice onRetry={() => refetch()} />
       ) : pendingMembers.length === 0 ? (
         /* Empty State: Zero pending reviews (True Zero State) */
         <EmptyState
@@ -355,14 +346,15 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
       )}
 
       {/* DEDICATED CREATIVE MODAL FOR CANDIDATE REVIEW & EDITING */}
-      <EditApproveIntakeModal
-        isOpen={canWrite && Boolean(approvingMember)}
-        candidate={approvingMember}
-        availableTowns={availableTowns}
-        isSubmitting={reviewMutation.isPending}
-        onClose={() => setApprovingMember(null)}
-        onConfirm={handleConfirmApproval}
-      />
+      {canWrite && approvingMember && (
+        <EditApproveIntakeModal
+          candidate={approvingMember}
+          availableTowns={availableTowns}
+          isSubmitting={reviewMutation.isPending}
+          onClose={() => setApprovingMember(null)}
+          onConfirm={handleConfirmApproval}
+        />
+      )}
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import { useAuth, useTranslation } from '@jrs/client-core';
-import type { ITown, IUser } from '@jrs/shared';
+import type { Gender, ITown, IUser } from '@jrs/shared';
 import {
   Check,
   EnvelopeSimple,
@@ -11,7 +11,7 @@ import {
   X,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   CustomSelect,
   DatePicker,
@@ -20,11 +20,13 @@ import {
 } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
+import { ChoiceButtons } from '../../../components/ChoiceButtons';
 import { Input } from '../../../components/Input';
+import { PhoneInput } from '../../../components/PhoneInput';
 import { formatDate } from '../../../shared/dates';
 import {
-  extractCameroonLocalDigits,
   formatCameroonPhoneInput,
+  toInternationalCameroonPhone,
 } from '../../../shared/formatting';
 import {
   canAssignIntakeTown,
@@ -33,25 +35,25 @@ import {
 import { calculateAge } from '../utils/member-ui.utils';
 
 export interface EditApproveIntakeModalProps {
-  isOpen: boolean;
-  candidate: IUser | null;
+  candidate: IUser;
   availableTowns: ITown[];
   isSubmitting?: boolean;
   onClose: () => void;
+  /** May reject: the API error is then shown and the form stays open. */
   onConfirm: (data: {
     fullName: string;
     townId: string;
     phoneNumber: string;
-    email?: string;
+    /** Empty removes the one they gave. */
+    email: string;
     gender: 'MALE' | 'FEMALE';
     dateOfBirth: string;
     grantAppAccess: boolean;
     reviewNotes?: string;
-  }) => Promise<void> | void;
+  }) => Promise<void>;
 }
 
 export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
-  isOpen,
   candidate,
   availableTowns,
   isSubmitting = false,
@@ -61,60 +63,34 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
   const { t } = useTranslation();
   const { user } = useAuth();
 
-  const [fullName, setFullName] = useState('');
-  const [townId, setTownId] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [email, setEmail] = useState('');
-  const [gender, setGender] = useState<'MALE' | 'FEMALE'>('MALE');
-  const [dateOfBirth, setDateOfBirth] = useState('');
+  const candidateTownId = getMemberHomeTownId(candidate);
+  const allowedTowns = availableTowns.filter((town) =>
+    canAssignIntakeTown(user, candidateTownId, town.id),
+  );
+  const townOptions: SelectOption[] = allowedTowns.map((town) => ({
+    value: town.id,
+    label: `${town.name} (${town.code})`,
+  }));
+
+  const [fullName, setFullName] = useState(candidate.fullName);
+  const [townId, setTownId] = useState(
+    allowedTowns.some((town) => town.id === candidateTownId)
+      ? candidateTownId
+      : '',
+  );
+  const [phoneNumber, setPhoneNumber] = useState(
+    formatCameroonPhoneInput(candidate.phoneNumber),
+  );
+  const [email, setEmail] = useState(candidate.email ?? '');
+  const [gender, setGender] = useState<Gender>(candidate.gender ?? 'MALE');
+  const [dateOfBirth, setDateOfBirth] = useState(
+    candidate.dateOfBirth
+      ? new Date(candidate.dateOfBirth).toISOString().slice(0, 10)
+      : '',
+  );
   const [grantAppAccess, setGrantAppAccess] = useState(false);
   const [reviewNotes, setReviewNotes] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
-
-  // Sync form state whenever candidate changes
-  useEffect(() => {
-    if (candidate) {
-      setFullName(candidate.fullName || '');
-      setPhoneNumber(formatCameroonPhoneInput(candidate.phoneNumber || ''));
-      setEmail(candidate.email || '');
-      setGender(candidate.gender || 'MALE');
-      setDateOfBirth(
-        candidate.dateOfBirth
-          ? new Date(candidate.dateOfBirth).toISOString().split('T')[0]
-          : '',
-      );
-
-      const candidateTownId = getMemberHomeTownId(candidate);
-      const allowedTowns = availableTowns.filter((town) =>
-        canAssignIntakeTown(user, candidateTownId, town.id),
-      );
-      setTownId(
-        allowedTowns.some((town) => town.id === candidateTownId)
-          ? candidateTownId
-          : (allowedTowns[0]?.id ?? ''),
-      );
-      setGrantAppAccess(false);
-      setReviewNotes('');
-      setFormError(null);
-    }
-  }, [candidate, availableTowns, user]);
-
-  const townOptions: SelectOption[] = useMemo(() => {
-    return availableTowns
-      .filter((town) =>
-        canAssignIntakeTown(
-          user,
-          candidate ? getMemberHomeTownId(candidate) : '',
-          town.id,
-        ),
-      )
-      .map((town) => ({
-        value: town.id,
-        label: `${town.name} (${town.code})`,
-      }));
-  }, [availableTowns, candidate, user]);
-
-  if (!isOpen || !candidate) return null;
 
   const calculatedAge = dateOfBirth ? calculateAge(dateOfBirth) : null;
   const todayStr = new Date().toISOString().split('T')[0];
@@ -129,11 +105,13 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
       );
       return;
     }
-    const localPhoneDigits = extractCameroonLocalDigits(phoneNumber);
-    if (!localPhoneDigits) {
-      setFormError(
-        t('members:intake.errors.phoneRequired', 'Phone Number is required'),
-      );
+    const phone = toInternationalCameroonPhone(phoneNumber);
+    if (!phone) {
+      setFormError(t('members:modal.errorInvalidPhone'));
+      return;
+    }
+    if (!dateOfBirth) {
+      setFormError(t('members:modal.errorDobRequired'));
       return;
     }
     if (!townId) {
@@ -150,18 +128,15 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
       await onConfirm({
         fullName: fullName.trim(),
         townId,
-        phoneNumber: `+237${localPhoneDigits}`,
-        email: email.trim() || undefined,
+        phoneNumber: phone,
+        email: email.trim(),
         gender,
-        dateOfBirth: dateOfBirth || candidate.dateOfBirth || '',
+        dateOfBirth,
         grantAppAccess,
         reviewNotes: reviewNotes.trim() || undefined,
       });
-    } catch (err: any) {
-      setFormError(
-        err?.message ||
-          t('members:intake.approveError', 'Failed to validate member entry.'),
-      );
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 
@@ -169,8 +144,9 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
 
   return (
     <AppModal
-      isOpen={isOpen}
-      onClose={onClose}
+      isOpen
+      onClose={isSubmitting ? undefined : onClose}
+      closeOnBackdrop={false}
       overlayClassName="fixed inset-0 z-50 bg-text-primary/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
       panelClassName="relative w-full max-w-[680px] my-auto bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden max-h-[92vh] animate-in zoom-in-95 duration-150"
       role="dialog"
@@ -289,34 +265,23 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 {t('members:intake.editGender', 'Gender')}{' '}
                 <span className="text-primary-container">*</span>
               </span>
-              <div className="grid grid-cols-2 gap-2 h-10">
-                <Button
-                  variant="custom"
-                  type="button"
-                  onClick={() => setGender('MALE')}
-                  className={`flex items-center justify-center gap-2 rounded-md border text-xs font-bold transition-all cursor-pointer ${
-                    gender === 'MALE'
-                      ? 'bg-on-primary-container border-primary-container text-primary-container shadow-xs'
-                      : 'bg-surface-container-low border-surface-container-highest text-on-surface-variant hover:bg-surface-container'
-                  }`}
-                >
-                  <GenderMale size={16} weight="bold" />
-                  <span>{t('members:intake.filterMale', 'Male')}</span>
-                </Button>
-                <Button
-                  variant="custom"
-                  type="button"
-                  onClick={() => setGender('FEMALE')}
-                  className={`flex items-center justify-center gap-2 rounded-md border text-xs font-bold transition-all cursor-pointer ${
-                    gender === 'FEMALE'
-                      ? 'bg-on-primary-container border-primary-container text-primary-container shadow-xs'
-                      : 'bg-surface-container-low border-surface-container-highest text-on-surface-variant hover:bg-surface-container'
-                  }`}
-                >
-                  <GenderFemale size={16} weight="bold" />
-                  <span>{t('members:intake.filterFemale', 'Female')}</span>
-                </Button>
-              </div>
+              <ChoiceButtons
+                label={t('members:intake.editGender')}
+                value={gender}
+                onChange={setGender}
+                options={[
+                  {
+                    value: 'MALE',
+                    label: t('members:modal.male'),
+                    icon: <GenderMale size={16} weight="bold" />,
+                  },
+                  {
+                    value: 'FEMALE',
+                    label: t('members:modal.female'),
+                    icon: <GenderFemale size={16} weight="bold" />,
+                  },
+                ]}
+              />
             </div>
 
             {/* Date of Birth with Custom DatePicker & Age Pill */}
@@ -393,28 +358,11 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 {t('members:intake.editPhone', 'WhatsApp Phone Number')}{' '}
                 <span className="text-primary-container">*</span>
               </label>
-              <div className="flex items-center h-10 w-full bg-white rounded-md border border-[#ded5d0] focus-within:border-primary-container focus-within:ring-1 focus-within:ring-primary-container transition-all overflow-hidden">
-                <div className="px-3 border-r border-surface-container-highest bg-surface-container-low h-full flex items-center gap-1.5 shrink-0 select-none">
-                  <span className="text-xs font-bold text-on-surface-variant">
-                    🇨🇲 +237
-                  </span>
-                </div>
-                <Input
-                  variant="custom"
-                  id="intake-phone"
-                  type="tel"
-                  value={phoneNumber}
-                  onChange={(e) =>
-                    setPhoneNumber(formatCameroonPhoneInput(e.target.value))
-                  }
-                  placeholder={t(
-                    'members:intake.phonePlaceholder',
-                    '6xx xx xx xx',
-                  )}
-                  required
-                  className="flex-1 h-full font-mono"
-                />
-              </div>
+              <PhoneInput
+                id="intake-phone"
+                value={phoneNumber}
+                onChange={setPhoneNumber}
+              />
             </div>
 
             {/* Email Address */}
@@ -566,7 +514,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               ? `${t('members:intake.enrollingInto', 'Assigning member to')}: `
               : ''}
             <strong className="text-primary-container">
-              {selectedTown?.name || 'Selected Town'}
+              {selectedTown?.name}
             </strong>
           </span>
 

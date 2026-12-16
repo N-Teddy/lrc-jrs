@@ -49,6 +49,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   // Filter & View State
   const {
     search,
+    searchQuery,
     setSearch,
     filters,
     setFilter,
@@ -108,7 +109,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
     month: viewMode === ViewMode.Calendar ? calendarActiveMonth : month,
     activityType: activityTypeFilter !== 'all' ? activityTypeFilter : undefined,
     status: statusFilter !== 'all' ? statusFilter : undefined,
-    search: search.trim() ? search.trim() : undefined,
+    search: searchQuery,
     page: viewMode === ViewMode.Calendar ? 1 : page,
     limit: viewMode === ViewMode.Calendar ? 100 : limit,
   };
@@ -169,9 +170,8 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   };
 
   const handleConfirmDelete = async (id: string) => {
-    // Leave the page first: it would try to reload a deleted activity.
-    if (opened?.id === id) handleCloseActivity();
     await deleteActivityMutation.mutateAsync(id);
+    if (opened?.id === id) handleCloseActivity();
   };
 
   const hasActiveFilters = Boolean(

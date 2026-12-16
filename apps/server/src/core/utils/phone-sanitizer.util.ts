@@ -29,10 +29,15 @@ export const PhoneSanitizer = {
     return digits;
   },
 
-  /** The same, or an error when the input holds no digits. */
+  /**
+   * The same, or an error when the number can't be real: 9 digits after 237 for
+   * Cameroon, 8 to 15 digits for other countries.
+   */
   require(input: string): string {
     const digits = PhoneSanitizer.toInternationalDigits(input);
-    if (!digits) throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
+    if (!/^(237\d{9}|(?!237)\d{8,15})$/.test(digits)) {
+      throw new BadRequestAppException(ErrorCode.PHONE_INVALID);
+    }
     return digits;
   },
 

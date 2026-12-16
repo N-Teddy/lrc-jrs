@@ -11,6 +11,35 @@ const ROLE_LEVEL: Record<UserRole, number> = {
   [UserRole.AP]: 2,
 };
 
+export interface MemberPermissions {
+  /** Profile and contact details. */
+  canEdit: boolean;
+  canManageAccess: boolean;
+  canTransfer: boolean;
+  canDelete: boolean;
+}
+
+/** The same rules as the server's `member-access.policy.ts`. */
+export function getMemberPermissions(
+  actor: IAuthUser | null | undefined,
+  member: IUser,
+): MemberPermissions {
+  const canEdit =
+    actor?.role === UserRole.AP ||
+    (actor?.role === UserRole.PC &&
+      member.role !== UserRole.AP &&
+      actor.homeTownId === getMemberHomeTownId(member));
+  const isPcThemselves = actor?.id === member.id && member.role === UserRole.PC;
+  return {
+    canEdit,
+    canManageAccess: canEdit && canManageMemberRole(actor, member),
+    // A PC would lose their role by changing town.
+    canTransfer: canEdit && !isPcThemselves,
+    canDelete: actor?.role === UserRole.AP && actor.id !== member.id,
+  };
+}
+
+/** Changing a role or an access needs a higher role, and never one's own. */
 export function canManageMemberRole(
   actor: IAuthUser | null | undefined,
   member: IUser | null | undefined,

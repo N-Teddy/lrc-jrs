@@ -1,12 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsDateString,
-  IsEmail,
   IsEnum,
   IsNotEmpty,
   IsOptional,
   IsString,
 } from 'class-validator';
+import { IsEmailOrEmpty } from '../../../core/utils/is-email-or-empty.util';
 
 export class CreateMemberDto {
   @ApiProperty({
@@ -29,8 +29,7 @@ export class CreateMemberDto {
     example: 'samuel.eto@lrcjrs.org',
     description: 'Email address of the member',
   })
-  @IsOptional()
-  @IsEmail()
+  @IsEmailOrEmpty()
   email?: string;
 
   @ApiProperty({

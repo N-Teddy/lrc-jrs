@@ -1,5 +1,5 @@
 import { useTranslation } from '@jrs/client-core';
-import type { IAuthUser, ITown, IUser } from '@jrs/shared';
+import { type IAuthUser, type ITown, type IUser, UserRole } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
   ChatCircleText,
@@ -27,7 +27,7 @@ import {
   formatCameroonPhone,
   getCleanDigitsForWhatsApp,
 } from '../../../shared/formatting';
-import { canManageMemberRole } from '../../members/utils/member-permissions.utils';
+import { getMemberPermissions } from '../../members/utils/member-permissions.utils';
 import { getRoleDisplayInfo } from '../../members/utils/member-ui.utils';
 
 interface AccountsDirectoryTableProps {
@@ -39,12 +39,10 @@ interface AccountsDirectoryTableProps {
   onPageChange: (page: number) => void;
   onOpenManageAccess: (member: IUser) => void;
   onOpenScopeModal: (member: IUser) => void;
-  onOpenChangePc?: (member: IUser) => void;
+  onOpenChangePc: (member: IUser) => void;
   onViewMemberDetail: (memberId: string) => void;
   availableTowns: ITown[];
   actor: IAuthUser | null | undefined;
-  isCurrentUserAp: boolean;
-  canManageAccounts: boolean;
   hasActiveFilters?: boolean;
   onClearFilters?: () => void;
 }
@@ -62,12 +60,11 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
   onViewMemberDetail,
   availableTowns,
   actor,
-  isCurrentUserAp,
-  canManageAccounts,
   hasActiveFilters = false,
   onClearFilters,
 }) => {
   const { t } = useTranslation(['access', 'members', 'common']);
+  const isAp = actor?.role === UserRole.AP;
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -185,6 +182,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
           <tbody className="divide-y divide-surface-container text-xs text-on-surface">
             {members.map((m, index) => {
               const roleInfo = getRoleDisplayInfo(m.role);
+              const { canManageAccess } = getMemberPermissions(actor, m);
               const formattedPhone = formatCameroonPhone(m.phoneNumber);
               const cleanDigits = getCleanDigitsForWhatsApp(m.phoneNumber);
 
@@ -343,78 +341,72 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                 : 'top-full mt-1 origin-top-right'
                             } w-48 bg-white rounded-xl border border-surface-container-highest shadow-lg py-1 z-40 flex flex-col animate-in fade-in zoom-in-95 duration-100 text-left`}
                           >
-                            {canManageAccounts &&
-                              canManageMemberRole(actor, m) && (
-                                <>
+                            {canManageAccess && (
+                              <>
+                                <Button
+                                  variant="custom"
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    onOpenManageAccess(m);
+                                  }}
+                                  className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
+                                >
+                                  <Key size={14} className="text-outline" />
+                                  <span>
+                                    {isTempPassword
+                                      ? t(
+                                          'access:table.resend',
+                                          'Resend Credentials',
+                                        )
+                                      : t(
+                                          'access:table.manageAccess',
+                                          'Manage Credentials',
+                                        )}
+                                  </span>
+                                </Button>
+
+                                {isAp && (
                                   <Button
                                     variant="custom"
                                     type="button"
                                     onClick={() => {
                                       setOpenMenuId(null);
-                                      onOpenManageAccess(m);
+                                      onOpenScopeModal(m);
                                     }}
                                     className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                                   >
-                                    <Key size={14} className="text-outline" />
+                                    <Globe size={14} className="text-outline" />
                                     <span>
-                                      {isTempPassword
-                                        ? t(
-                                            'access:table.resend',
-                                            'Resend Credentials',
-                                          )
-                                        : t(
-                                            'access:table.manageAccess',
-                                            'Manage Credentials',
-                                          )}
+                                      {t(
+                                        'access:table.manageScopes',
+                                        'Cross-Hub Scopes',
+                                      )}
                                     </span>
                                   </Button>
+                                )}
 
-                                  {isCurrentUserAp && (
-                                    <Button
-                                      variant="custom"
-                                      type="button"
-                                      onClick={() => {
-                                        setOpenMenuId(null);
-                                        onOpenScopeModal(m);
-                                      }}
-                                      className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
-                                    >
-                                      <Globe
-                                        size={14}
-                                        className="text-outline"
-                                      />
-                                      <span>
-                                        {t(
-                                          'access:table.manageScopes',
-                                          'Cross-Hub Scopes',
-                                        )}
-                                      </span>
-                                    </Button>
-                                  )}
-
-                                  {isCurrentUserAp &&
-                                    onOpenChangePc &&
-                                    m.role === 'PC' && (
-                                      <Button
-                                        variant="custom"
-                                        type="button"
-                                        onClick={() => {
-                                          setOpenMenuId(null);
-                                          onOpenChangePc(m);
-                                        }}
-                                        className="w-full px-3 py-2 text-left text-xs text-primary-container hover:bg-on-primary-container flex items-center gap-2 font-medium cursor-pointer"
-                                      >
-                                        <Crown size={14} weight="bold" />
-                                        <span>
-                                          {t(
-                                            'access:changeTownPc',
-                                            'Change Town PC',
-                                          )}
-                                        </span>
-                                      </Button>
-                                    )}
-                                </>
-                              )}
+                                {isAp && m.role === 'PC' && (
+                                  <Button
+                                    variant="custom"
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenMenuId(null);
+                                      onOpenChangePc(m);
+                                    }}
+                                    className="w-full px-3 py-2 text-left text-xs text-primary-container hover:bg-on-primary-container flex items-center gap-2 font-medium cursor-pointer"
+                                  >
+                                    <Crown size={14} weight="bold" />
+                                    <span>
+                                      {t(
+                                        'access:changeTownPc',
+                                        'Change Town PC',
+                                      )}
+                                    </span>
+                                  </Button>
+                                )}
+                              </>
+                            )}
 
                             <Button
                               variant="custom"
@@ -431,7 +423,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                               </span>
                             </Button>
 
-                            {isCurrentUserAp && (
+                            {canManageAccess && (
                               <>
                                 <div className="my-1 border-t border-surface-container" />
                                 <Button

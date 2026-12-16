@@ -8,8 +8,9 @@ import {
 import type { IReservationPublicMember } from '@jrs/shared';
 import { MagnifyingGlass, UserPlus, UsersThree } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button, Input, UserAvatar } from '../../../../components';
+import { useDebouncedValue } from '../../../../hooks/use-debounced-value';
 
 interface ActivityReservationsTabProps {
   activityId: string;
@@ -23,12 +24,7 @@ export const ActivityReservationsTab: React.FC<
   const [name, setName] = useState('');
   const [selectedMember, setSelectedMember] =
     useState<IReservationPublicMember | null>(null);
-  const [debouncedName, setDebouncedName] = useState('');
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setDebouncedName(name.trim()), 250);
-    return () => window.clearTimeout(timer);
-  }, [name]);
+  const debouncedName = useDebouncedValue(name.trim());
 
   const reservationInfo = useActivityReservationInfoQuery(activityId, token);
   const reservationRoster = useActivityReservationRosterQuery(activityId);
@@ -47,7 +43,6 @@ export const ActivityReservationsTab: React.FC<
       await reservePerson.mutateAsync({ fullName });
       setName('');
       setSelectedMember(null);
-      setDebouncedName('');
     } catch {
       // The shared HTTP client displays the API error.
     }

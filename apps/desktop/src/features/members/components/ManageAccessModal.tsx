@@ -1,472 +1,246 @@
-import { toast, useTranslation } from '@jrs/client-core';
+import {
+  toast,
+  useTranslation,
+  useUpdateMemberAccessMutation,
+} from '@jrs/client-core';
 import type { IUpdateMemberAccessDto, IUser } from '@jrs/shared';
 import {
-  ChatCircleText,
   Copy,
-  EnvelopeSimple,
-  Globe,
+  type Icon,
   Key,
   LockKey,
   PaperPlaneTilt,
   Prohibit,
-  X,
 } from '@phosphor-icons/react';
-import React, { useEffect, useState } from 'react';
+import type React from 'react';
+import { useState } from 'react';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
+import { LanguageChoice } from '../../../components/ChoiceButtons';
+import { ModalHeader } from '../../../components/ModalHeader';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
 interface ManageAccessModalProps {
-  isOpen: boolean;
+  member: IUser;
   onClose: () => void;
-  member: IUser | null;
-  onUpdateAccess: (id: string, dto: IUpdateMemberAccessDto) => Promise<any>;
 }
 
+/** Render only while open. Closes once the chosen action is saved. */
 export const ManageAccessModal: React.FC<ManageAccessModalProps> = ({
-  isOpen,
-  onClose,
   member,
-  onUpdateAccess,
+  onClose,
 }) => {
-  const { t } = useTranslation(['members', 'access', 'common']);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const [inviteChannel, setInviteChannel] = useState<'whatsapp' | 'email'>(
-    'email',
+  const { t } = useTranslation(['members', 'common']);
+  const updateAccess = useUpdateMemberAccessMutation();
+  const [preferredLanguage, setPreferredLanguage] = useState(
+    member.preferredLanguage ?? 'fr',
   );
-  const [preferredLanguage, setPreferredLanguage] = useState<'fr' | 'en'>('fr');
 
-  // Update default channel and language when member changes
-  useEffect(() => {
-    if (member) {
-      setInviteChannel(member.isWhatsappVerified ? 'whatsapp' : 'email');
-      setPreferredLanguage(member.preferredLanguage || 'fr');
-    }
-  }, [member]);
+  const { hasAppAccess, isAccessRevoked } = member.account;
+  const canReceiveCode = Boolean(member.isWhatsappVerified || member.email);
+  const isSaving = updateAccess.isPending;
 
-  if (!isOpen || !member) return null;
-
-  const hasAppAccess = member.account?.hasAppAccess ?? false;
-  const isRevoked = member.account?.isAccessRevoked ?? false;
-  const isActive = hasAppAccess && !isRevoked;
-  const isTemporaryPassword = member.isTemporaryPassword ?? false;
-
-  const handleResendCredentials = async () => {
-    setIsSubmitting(true);
+  const save = async (dto: IUpdateMemberAccessDto) => {
     try {
-      await onUpdateAccess(member.id, {
-        resendInvite: true,
-        preferredLanguage,
-      });
+      await updateAccess.mutateAsync({ id: member.id, dto });
+      onClose();
     } catch {
       // HttpService displays the localized API error.
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
-  const handleInviteToApp = async () => {
-    setIsSubmitting(true);
-    try {
-      await onUpdateAccess(member.id, {
-        hasAppAccess: true,
-        channel: inviteChannel,
-        preferredLanguage,
-      });
-    } catch {
-      // HttpService displays the localized API error.
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleToggleActive = async () => {
-    setIsSubmitting(true);
-    try {
-      const nextRevoked = !isRevoked;
-      await onUpdateAccess(member.id, {
-        isAccessRevoked: nextRevoked,
-      });
-    } catch {
-      // HttpService displays the localized API error.
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const languageChoice = (
+    <LanguageChoice
+      label={t('members:accessModal.preferredLanguage')}
+      value={preferredLanguage}
+      onChange={setPreferredLanguage}
+    />
+  );
 
   return (
     <AppModal
-      isOpen={isOpen}
-      onClose={onClose}
-      overlayClassName="fixed inset-0 z-50 bg-text-primary/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200"
-      panelClassName="relative w-full max-w-[728px] my-auto bg-white rounded-sm border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden"
+      isOpen
+      onClose={isSaving ? undefined : onClose}
+      closeOnEscape
+      aria-labelledby="manage-access-title"
+      panelClassName="relative w-full max-w-[728px] my-auto bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden"
     >
-      {/* Header */}
-      <div className="p-6 pb-4 flex items-start justify-between border-b border-surface-container">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-sm bg-on-primary-container border border-peach-container flex items-center justify-center text-primary-container shrink-0">
-            <Key size={24} weight="duotone" />
-          </div>
-          <div className="flex flex-col">
-            <h2 className="text-base font-bold text-on-surface">
-              {t('members:accessModal.title')}
-            </h2>
-            <p className="text-xs text-outline">
-              {t('members:accessModal.subtitle', { name: member.fullName })}
-            </p>
-          </div>
-        </div>
-        <Button
-          variant="custom"
-          type="button"
-          onClick={onClose}
-          className="w-8 h-8 rounded-sm bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
-        >
-          <X size={18} />
-        </Button>
-      </div>
+      <ModalHeader
+        titleId="manage-access-title"
+        icon={Key}
+        title={t('members:accessModal.title')}
+        subtitle={t('members:accessModal.subtitle', { name: member.fullName })}
+        onClose={onClose}
+      />
 
-      {/* Content Body */}
       <div className="p-6 flex flex-col gap-4">
-        {/* Account Status Card */}
-        <div className="p-4 rounded-sm bg-surface-container-low border border-surface-container-highest flex flex-col gap-3">
-          <div className="flex items-center justify-between pb-2 border-b border-surface-container-highest">
-            <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-              {t('members:accessModal.accountStatus', 'Account Status')}
-            </span>
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm text-[11px] font-bold ${
-                isActive
-                  ? 'bg-secondary-container text-success-text'
-                  : 'bg-error-container text-error'
-              }`}
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  isActive ? 'bg-brand-secondary' : 'bg-error'
-                }`}
-              />
-              {isActive
-                ? t('members:accessModal.active', 'Active')
-                : isRevoked
-                  ? t('members:accessModal.suspended', 'Suspended')
-                  : t('members:accessModal.noAppAccess', 'No App Access')}
-            </span>
-          </div>
+        <AccountSummary member={member} />
 
-          <div className="grid grid-cols-2 gap-3 text-xs">
-            <div>
-              <span className="text-outline text-[11px] block">
-                {t(
-                  'members:accessModal.loginIdentifier',
-                  'Login Identifier (Phone)',
-                )}
-              </span>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="font-mono font-bold text-on-surface">
-                  {formatCameroonPhone(member.phoneNumber)}
-                </span>
-                <Button
-                  variant="custom"
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard.writeText(member.phoneNumber);
-                    toast.success(
-                      t('common:copiedToClipboard', 'Copied to clipboard'),
-                    );
-                  }}
-                  title={t('common:copy', 'Copy')}
-                  className="p-1 rounded-sm text-outline hover:text-primary-container hover:bg-on-primary-container transition-colors cursor-pointer"
-                >
-                  <Copy size={13} weight="bold" />
-                </Button>
-              </div>
-            </div>
-            <div>
-              <span className="text-outline text-[11px] block">
-                {t('members:accessModal.registeredEmail', 'Registered Email')}
-              </span>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="font-medium text-on-surface truncate block">
-                  {member.email || t('members:accessModal.none', 'None')}
-                </span>
-                {member.email && (
-                  <Button
-                    variant="custom"
-                    type="button"
-                    onClick={() => {
-                      if (member.email) {
-                        navigator.clipboard.writeText(member.email);
-                        toast.success(
-                          t('common:copiedToClipboard', 'Copied to clipboard'),
-                        );
-                      }
-                    }}
-                    title={t('common:copy', 'Copy')}
-                    className="p-1 rounded-sm text-outline hover:text-primary-container hover:bg-on-primary-container transition-colors cursor-pointer shrink-0"
-                  >
-                    <Copy size={13} weight="bold" />
-                  </Button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {!hasAppAccess ? (
-          <div className="p-4 rounded-sm bg-white border border-surface-container-highest flex flex-col gap-3 shadow-2xs">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-sm bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-primary-container shrink-0">
-                <PaperPlaneTilt size={20} weight="duotone" />
-              </div>
-              <div className="flex flex-col">
-                <h4 className="text-xs font-bold text-on-surface">
-                  {t('members:accessModal.inviteToApp', 'Invite to App')}
-                </h4>
-                <p className="text-[11px] text-on-surface-variant mt-0.5 leading-relaxed">
-                  {t(
-                    'members:accessModal.inviteDesc',
-                    'Grant this member access to the application and send them login credentials.',
-                  )}
-                </p>
-              </div>
-            </div>
-
-            {/* Preferred Language for Invitation */}
-            <div className="flex flex-col gap-1.5 mt-2">
-              <span className="text-[11px] font-bold text-outline flex items-center gap-1">
-                <Globe size={13} />
-                {t(
-                  'members:accessModal.preferredLanguage',
-                  'Preferred Language',
-                )}
-              </span>
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  variant="custom"
-                  type="button"
-                  onClick={() => setPreferredLanguage('fr')}
-                  className={`py-1.5 px-3 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
-                    preferredLanguage === 'fr'
-                      ? 'bg-on-primary-container text-primary-container border-peach-container'
-                      : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest'
-                  }`}
-                >
-                  <span>🇫🇷</span>
-                  <span>{t('members:accessModal.french', 'Français')}</span>
-                </Button>
-                <Button
-                  variant="custom"
-                  type="button"
-                  onClick={() => setPreferredLanguage('en')}
-                  className={`py-1.5 px-3 rounded-sm text-xs font-semibold flex items-center justify-center gap-1.5 border transition-all cursor-pointer ${
-                    preferredLanguage === 'en'
-                      ? 'bg-on-primary-container text-primary-container border-peach-container'
-                      : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest'
-                  }`}
-                >
-                  <span>🇬🇧</span>
-                  <span>{t('members:accessModal.english', 'English')}</span>
-                </Button>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 mt-2">
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() =>
-                  member.isWhatsappVerified && setInviteChannel('whatsapp')
-                }
-                disabled={!member.isWhatsappVerified}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-sm text-xs font-bold transition-all border ${
-                  inviteChannel === 'whatsapp'
-                    ? 'bg-secondary-container text-success-text border-success-border'
-                    : 'bg-surface-container-low text-outline border-surface-container-highest opacity-60'
-                }`}
-              >
-                <ChatCircleText size={16} weight="fill" />
-                WhatsApp
-              </Button>
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => member.email && setInviteChannel('email')}
-                disabled={!member.email}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-sm text-xs font-bold transition-all border ${
-                  inviteChannel === 'email'
-                    ? 'bg-on-primary-container text-primary-container border-peach-container'
-                    : 'bg-surface-container-low text-outline border-surface-container-highest opacity-60'
-                }`}
-              >
-                <EnvelopeSimple size={16} weight="fill" />
-                Email
-              </Button>
-            </div>
-
-            <Button
-              variant="primary"
-              size="md"
-              type="button"
-              disabled={
-                isSubmitting || (!member.isWhatsappVerified && !member.email)
-              }
-              onClick={handleInviteToApp}
-              className="w-full mt-2"
-            >
-              <PaperPlaneTilt size={16} weight="bold" />
-              <span>
-                {isSubmitting
-                  ? t('members:accessModal.sending', 'Sending...')
-                  : t('members:accessModal.sendInvitation', 'Send Invitation')}
-              </span>
-            </Button>
-          </div>
-        ) : (
-          <>
-            {/* Action 1: Resend Temporary Password (Only if temp password is still active) */}
-            {isTemporaryPassword && (
-              <div className="p-4 rounded-sm bg-white border border-surface-container-highest flex flex-col gap-3 shadow-2xs">
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-sm bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-primary-container shrink-0">
-                    <LockKey size={20} weight="duotone" />
-                  </div>
-                  <div className="flex flex-col">
-                    <h4 className="text-xs font-bold text-on-surface">
-                      {t(
-                        'members:accessModal.resendTempPassword',
-                        'Generate & Resend Temporary Password',
-                      )}
-                    </h4>
-                    <p className="text-[11px] text-on-surface-variant mt-0.5 leading-relaxed">
-                      {t(
-                        'members:accessModal.resendDesc',
-                        "Generates a fresh single-use password valid for 48 hours and sends it immediately to the member's WhatsApp and Email address.",
-                      )}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Language selector for resending */}
-                <div className="flex items-center justify-between text-xs pt-1">
-                  <span className="text-[11px] font-bold text-outline flex items-center gap-1">
-                    <Globe size={13} />
-                    {t(
-                      'members:accessModal.preferredLanguage',
-                      'Preferred Language',
-                    )}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <Button
-                      variant="custom"
-                      type="button"
-                      onClick={() => setPreferredLanguage('fr')}
-                      className={`px-2.5 py-1 rounded-sm text-xs font-semibold border transition-all cursor-pointer ${
-                        preferredLanguage === 'fr'
-                          ? 'bg-on-primary-container text-primary-container border-peach-container'
-                          : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest'
-                      }`}
-                    >
-                      🇫🇷 FR
-                    </Button>
-                    <Button
-                      variant="custom"
-                      type="button"
-                      onClick={() => setPreferredLanguage('en')}
-                      className={`px-2.5 py-1 rounded-sm text-xs font-semibold border transition-all cursor-pointer ${
-                        preferredLanguage === 'en'
-                          ? 'bg-on-primary-container text-primary-container border-peach-container'
-                          : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest'
-                      }`}
-                    >
-                      🇬🇧 EN
-                    </Button>
-                  </div>
-                </div>
-
-                <Button
-                  variant="primary"
-                  size="md"
-                  type="button"
-                  disabled={isSubmitting}
-                  onClick={handleResendCredentials}
-                  className="w-full"
-                >
-                  <PaperPlaneTilt size={16} weight="bold" />
-                  <span>
-                    {isSubmitting
-                      ? t(
-                          'members:accessModal.resending',
-                          'Dispatching credentials...',
-                        )
-                      : t(
-                          'members:accessModal.resendAction',
-                          'Resend Temporary Password',
-                        )}
-                  </span>
-                </Button>
-              </div>
+        {!hasAppAccess && (
+          <ActionCard
+            icon={PaperPlaneTilt}
+            title={t('members:accessModal.inviteToApp')}
+            description={t('members:accessModal.inviteDesc')}
+          >
+            {languageChoice}
+            {!canReceiveCode && (
+              <p className="text-[11px] font-semibold text-error">
+                {t('members:accessModal.noContactChannel')}
+              </p>
             )}
-
-            {/* Action 2: Suspend / Reactivate */}
-            <div className="p-4 rounded-sm bg-white border border-surface-container-highest flex flex-col gap-3 shadow-2xs">
-              <div className="flex items-start gap-3">
-                <div
-                  className={`w-9 h-9 rounded-sm border flex items-center justify-center shrink-0 ${
-                    !isRevoked
-                      ? 'bg-error-container text-error border-peach-border'
-                      : 'bg-secondary-container text-success-text border-success-border'
-                  }`}
-                >
-                  <Prohibit size={20} weight="bold" />
-                </div>
-                <div className="flex flex-col">
-                  <h4 className="text-xs font-bold text-on-surface">
-                    {t(
-                      'members:accessModal.suspendTitle',
-                      'Account Suspension & Status',
-                    )}
-                  </h4>
-                  <p className="text-[11px] text-on-surface-variant mt-0.5 leading-relaxed">
-                    {t(
-                      'members:accessModal.suspendDesc',
-                      'Temporarily lock portal access without deleting the registry profile.',
-                    )}
-                  </p>
-                </div>
-              </div>
-              <Button
-                variant="custom"
-                type="button"
-                disabled={isSubmitting}
-                onClick={handleToggleActive}
-                className={`w-full py-2 px-4 rounded-sm text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 border ${
-                  !isRevoked
-                    ? 'bg-white hover:bg-error-container text-error border-peach-border'
-                    : 'bg-brand-secondary hover:bg-[#3d5b45] text-white border-brand-secondary'
-                }`}
-              >
-                <span>
-                  {!isRevoked
-                    ? t('members:accessModal.suspendAction', 'Suspend Access')
-                    : t(
-                        'members:accessModal.reactivateAction',
-                        'Reactivate Access',
-                      )}
-                </span>
-              </Button>
-            </div>
-          </>
+            <Button
+              loading={isSaving}
+              disabled={!canReceiveCode}
+              onClick={() => save({ hasAppAccess: true, preferredLanguage })}
+            >
+              {t('members:accessModal.sendInvitation')}
+            </Button>
+          </ActionCard>
         )}
-      </div>
 
-      {/* Modal Footer */}
-      <div className="p-4 bg-surface-container-low border-t border-surface-container-highest flex justify-end">
-        <Button variant="outline" size="md" type="button" onClick={onClose}>
-          {t('common:close', 'Close')}
-        </Button>
+        {hasAppAccess && member.isTemporaryPassword && !isAccessRevoked && (
+          <ActionCard
+            icon={LockKey}
+            title={t('members:accessModal.resendTempPassword')}
+            description={t('members:accessModal.resendDesc')}
+          >
+            {languageChoice}
+            <Button
+              loading={isSaving}
+              onClick={() => save({ resendInvite: true, preferredLanguage })}
+            >
+              {t('members:accessModal.resendAction')}
+            </Button>
+          </ActionCard>
+        )}
+
+        {hasAppAccess && (
+          <ActionCard
+            icon={Prohibit}
+            title={t('members:accessModal.suspendTitle')}
+            description={t('members:accessModal.suspendDesc')}
+          >
+            <Button
+              variant={isAccessRevoked ? 'primary' : 'danger'}
+              loading={isSaving}
+              onClick={() => save({ isAccessRevoked: !isAccessRevoked })}
+            >
+              {t(
+                isAccessRevoked
+                  ? 'members:accessModal.reactivateAction'
+                  : 'members:accessModal.suspendAction',
+              )}
+            </Button>
+          </ActionCard>
+        )}
       </div>
     </AppModal>
   );
 };
+
+function ActionCard({
+  icon: CardIcon,
+  title,
+  description,
+  children,
+}: {
+  icon: Icon;
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="p-4 rounded-lg bg-white border border-surface-container-highest flex flex-col gap-3 shadow-2xs">
+      <div className="flex items-start gap-3">
+        <div className="w-9 h-9 rounded-md bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-primary-container shrink-0">
+          <CardIcon size={20} weight="duotone" />
+        </div>
+        <div className="flex flex-col">
+          <h3 className="text-xs font-bold text-on-surface">{title}</h3>
+          <p className="text-[11px] text-on-surface-variant mt-0.5 leading-relaxed">
+            {description}
+          </p>
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function AccountSummary({ member }: { member: IUser }) {
+  const { t } = useTranslation();
+  const { hasAppAccess, isAccessRevoked } = member.account;
+  const isActive = hasAppAccess && !isAccessRevoked;
+  const status = isActive
+    ? t('members:accessModal.active')
+    : isAccessRevoked
+      ? t('members:accessModal.suspended')
+      : t('members:accessModal.noAppAccess');
+
+  return (
+    <section className="p-4 rounded-lg bg-surface-container-low border border-surface-container-highest flex flex-col gap-3">
+      <div className="flex items-center justify-between pb-2 border-b border-surface-container-highest">
+        <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
+          {t('members:accessModal.accountStatus')}
+        </span>
+        <span
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm text-[11px] font-bold ${
+            isActive
+              ? 'bg-secondary-container text-success-text'
+              : 'bg-error-container text-error'
+          }`}
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-current" />
+          {status}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-3 text-xs">
+        <CopyableDetail
+          label={t('members:accessModal.loginIdentifier')}
+          text={formatCameroonPhone(member.phoneNumber)}
+          copyValue={member.phoneNumber}
+        />
+        <CopyableDetail
+          label={t('members:accessModal.registeredEmail')}
+          text={member.email ?? t('members:accessModal.none')}
+          copyValue={member.email}
+        />
+      </div>
+    </section>
+  );
+}
+
+function CopyableDetail({
+  label,
+  text,
+  copyValue,
+}: {
+  label: string;
+  text: string;
+  copyValue?: string;
+}) {
+  const { t } = useTranslation();
+  const handleCopy = async (value: string) => {
+    await navigator.clipboard.writeText(value);
+    toast.success(t('common:copiedToClipboard'));
+  };
+
+  return (
+    <div className="min-w-0">
+      <span className="text-outline text-[11px] block">{label}</span>
+      <div className="flex items-center gap-1.5 mt-0.5">
+        <span className="font-bold text-on-surface truncate">{text}</span>
+        {copyValue && (
+          <Button
+            variant="custom"
+            onClick={() => handleCopy(copyValue)}
+            title={t('common:copy')}
+            className="p-1 rounded-sm text-outline hover:text-primary-container hover:bg-on-primary-container transition-colors cursor-pointer shrink-0"
+          >
+            <Copy size={13} weight="bold" />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

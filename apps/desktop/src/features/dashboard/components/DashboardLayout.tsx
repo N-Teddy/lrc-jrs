@@ -139,6 +139,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const [navNonce, setNavNonce] = useState(0);
 
   const handleNavigateToSection = (tab: typeof activeTab) => {
+    // Remounts the section, so clicking it again returns to its list.
+    setNavNonce((n) => n + 1);
     if (tab === 'members') {
       setSelectedMemberId(null);
       setSelectedMemberTab(undefined);
@@ -255,7 +257,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={toggleSidebar}
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleNavigateToSection}
         onOpenHubSwitcher={openHubSwitcher}
         hasMultiTownAccess={hasMultiTownAccess}
         onOpenSettings={openSettings}
@@ -269,7 +271,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         onOpenChangePassword={openChangePassword}
         onOpenSettings={openSettings}
         onNavigateToResource={handleNavigateToResource}
-        onOpenNotificationsPage={() => setActiveTab('notifications')}
+        onOpenNotificationsPage={() => handleNavigateToSection('notifications')}
         title={tabTitle}
         hasUpdate={hasUpdate}
         onOpenWhatsNew={onOpenWhatsNew}
@@ -368,13 +370,17 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 />
               ) : activeTab === 'access' ? (
                 <MembersFeature
+                  key={`access-${navNonce}`}
                   initialSubTab={MemberSubTab.Access}
                   initialMemberId={selectedMemberId}
                 />
               ) : activeTab === 'reports' ? (
                 <DriveExplorerFeature />
               ) : activeTab === 'transfers' ? (
-                <TransfersFeature initialSearch={transferSearch} />
+                <TransfersFeature
+                  key={`transfers-${navNonce}`}
+                  initialSearch={transferSearch}
+                />
               ) : activeTab === 'notifications' ? (
                 <NotificationsFeature
                   onNavigateToResource={handleNavigateToResource}

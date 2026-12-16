@@ -6,12 +6,12 @@ import { Button } from '../../../../components/Button';
 
 interface MemberPendingBannerProps {
   member: IUser;
-  onBack: () => void;
+  onOpenReviewQueue?: () => void;
 }
 
 export const MemberPendingBanner: React.FC<MemberPendingBannerProps> = ({
   member,
-  onBack,
+  onOpenReviewQueue,
 }) => {
   const { t } = useTranslation();
 
@@ -47,18 +47,20 @@ export const MemberPendingBanner: React.FC<MemberPendingBannerProps> = ({
               </p>
             </div>
           </div>
-          <Button
-            variant="primary"
-            size="md"
-            type="button"
-            onClick={onBack}
-            className="self-start sm:self-auto"
-          >
-            <span>
-              {t('members:intake.goToReviewQueue', 'Go to Review Queue')}
-            </span>
-            <ArrowRight size={14} weight="bold" />
-          </Button>
+          {onOpenReviewQueue && (
+            <Button
+              variant="primary"
+              size="md"
+              type="button"
+              onClick={onOpenReviewQueue}
+              className="self-start sm:self-auto"
+            >
+              <span>
+                {t('members:intake.goToReviewQueue', 'Go to Review Queue')}
+              </span>
+              <ArrowRight size={14} weight="bold" />
+            </Button>
+          )}
         </div>
       )}
     </>

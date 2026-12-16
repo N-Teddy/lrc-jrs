@@ -2,12 +2,12 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
   IsDateString,
-  IsEmail,
   IsEnum,
   IsNotEmpty,
   IsOptional,
   IsString,
 } from 'class-validator';
+import { IsEmailOrEmpty } from '../../../core/utils/is-email-or-empty.util';
 import { IsStringEnum } from '../../../core/utils/is-string-enum.util';
 import { IntakeReviewAction } from '../../../shared/enums';
 
@@ -58,8 +58,7 @@ export class ReviewMemberDto {
     example: 'jean.paul@gmail.com',
     description: 'Updated candidate email address',
   })
-  @IsOptional()
-  @IsEmail()
+  @IsEmailOrEmpty()
   email?: string;
 
   @ApiPropertyOptional({

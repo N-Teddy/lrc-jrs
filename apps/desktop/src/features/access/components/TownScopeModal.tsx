@@ -1,4 +1,7 @@
-import { useTranslation } from '@jrs/client-core';
+import {
+  useTranslation,
+  useUpdateMemberAccessMutation,
+} from '@jrs/client-core';
 import type { ITown, IUser } from '@jrs/shared';
 import {
   Check,
@@ -11,49 +14,36 @@ import {
   X,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { UserAvatar } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { Input } from '../../../components/Input';
+import { ModalHeader } from '../../../components/ModalHeader';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
 interface TownScopeModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  member: IUser | null;
+  member: IUser;
   availableTowns: ITown[];
-  onSaveScopes: (memberId: string, allowedTownIds: string[]) => Promise<void>;
+  onClose: () => void;
 }
 
+/** Render only while open. */
 export const TownScopeModal: React.FC<TownScopeModalProps> = ({
-  isOpen,
-  onClose,
   member,
   availableTowns,
-  onSaveScopes,
+  onClose,
 }) => {
-  const { t } = useTranslation(['access', 'common']);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const { t } = useTranslation(['access', 'members', 'common']);
+  const [selectedIds, setSelectedIds] = useState<string[]>(
+    member.account.allowedReadTownIds ?? [],
+  );
   const [searchQuery, setSearchQuery] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
+  const updateAccess = useUpdateMemberAccessMutation();
 
-  useEffect(() => {
-    if (member) {
-      setSelectedIds(member.account?.allowedReadTownIds || []);
-      setSearchQuery('');
-    }
-  }, [member]);
-
-  const homeTownId = member?.homeTownId;
-  const homeTown = useMemo(() => {
-    if (!homeTownId) return null;
-    return (
-      member?.homeTown ||
-      availableTowns.find((town) => town.id === homeTownId) ||
-      null
-    );
-  }, [member, homeTownId, availableTowns]);
+  const { homeTownId } = member;
+  const homeTown =
+    member.homeTown ?? availableTowns.find((town) => town.id === homeTownId);
 
   const externalTowns = useMemo(() => {
     return availableTowns.filter((town) => town.id !== homeTownId);
@@ -68,8 +58,6 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
         town.code.toLowerCase().includes(q),
     );
   }, [externalTowns, searchQuery]);
-
-  if (!isOpen || !member) return null;
 
   const toggleTown = (townId: string) => {
     if (townId === homeTownId) return; // Protected: home town cannot be toggled
@@ -98,51 +86,35 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
   };
 
   const handleSave = async () => {
-    setIsSaving(true);
     try {
-      // Ensure home town is excluded from external scopes array to prevent duplicate assignment
-      const finalScopes = selectedIds.filter((id) => id !== homeTownId);
-      await onSaveScopes(member.id, finalScopes);
+      await updateAccess.mutateAsync({
+        id: member.id,
+        // The home town is always readable, so it isn't part of the list.
+        dto: {
+          allowedReadTownIds: selectedIds.filter((id) => id !== homeTownId),
+        },
+      });
       onClose();
-    } finally {
-      setIsSaving(false);
+    } catch {
+      // HttpService displays the localized API error.
     }
   };
 
   return (
     <AppModal
-      isOpen={isOpen}
+      isOpen
       onClose={onClose}
+      aria-labelledby="town-scope-title"
       overlayClassName="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
       panelClassName="w-full max-w-2xl bg-white rounded-md border border-surface-container-highest shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
     >
-      {/* Header */}
-      <div className="p-6 border-b border-surface-container flex items-start justify-between shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-lg bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center shrink-0">
-            <Globe size={24} weight="duotone" />
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-on-surface">
-              {t('access:modals.scopesTitle', 'Cross-Hub Read Scopes')}
-            </h2>
-            <p className="text-xs text-outline mt-0.5">
-              {t('access:modals.scopesSubtitle', {
-                name: member.fullName,
-                defaultValue: `Configure read-only access for ${member.fullName} across external hub jurisdictions`,
-              })}
-            </p>
-          </div>
-        </div>
-        <Button
-          variant="custom"
-          type="button"
-          onClick={onClose}
-          className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
-        >
-          <X size={16} />
-        </Button>
-      </div>
+      <ModalHeader
+        titleId="town-scope-title"
+        icon={Globe}
+        title={t('access:modals.scopesTitle')}
+        subtitle={t('access:modals.scopesSubtitle', { name: member.fullName })}
+        onClose={onClose}
+      />
 
       {/* Member Profile Strip */}
       <div className="px-6 py-3.5 bg-surface-container-low border-b border-surface-container-highest flex items-center justify-between shrink-0">
@@ -163,7 +135,9 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
                 {formatCameroonPhone(member.phoneNumber)}
               </span>
               <span>•</span>
-              <span>Home Hub: {homeTown?.name ?? 'Assigned Base Hub'}</span>
+              <span>
+                {t('members:table.homeHub')} : {homeTown?.name ?? '—'}
+              </span>
             </div>
           </div>
         </div>
@@ -377,12 +351,10 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
             variant="primary"
             size="md"
             type="button"
-            disabled={isSaving}
+            loading={updateAccess.isPending}
             onClick={handleSave}
           >
-            {isSaving
-              ? t('common:loading')
-              : t('access:modals.saveScopes', 'Save Scope Permissions')}
+            {t('access:modals.saveScopes')}
           </Button>
         </div>
       </div>

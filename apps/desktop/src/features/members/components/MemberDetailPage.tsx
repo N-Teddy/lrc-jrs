@@ -5,15 +5,15 @@ import {
   useTownsQuery,
   useTranslation,
 } from '@jrs/client-core';
-import { type IUser, UserRole } from '@jrs/shared';
+import { UserRole } from '@jrs/shared';
 import { ArrowLeft, User } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { MemberDetailSkeleton } from '../../../components';
 import { Button } from '../../../components/Button';
 import { MemberDetailTab } from '../../../constants/enums';
 import { ChangeTownPcModal } from '../../access/components/ChangeTownPcModal';
-import { canManageMemberRole } from '../utils/member-permissions.utils';
+import { useMemberActions } from '../hooks/use-member-actions';
 import { MemberAttendanceHistoryTab } from './MemberAttendanceHistoryTab';
 import { MemberAccessTab } from './member-detail/MemberAccessTab';
 import { MemberDetailTabsBar } from './member-detail/MemberDetailTabsBar';
@@ -21,72 +21,42 @@ import { MemberHeroCard } from './member-detail/MemberHeroCard';
 import { MemberIdentityTab } from './member-detail/MemberIdentityTab';
 import { MemberPendingBanner } from './member-detail/MemberPendingBanner';
 import { MemberTownRegistryTab } from './member-detail/MemberTownRegistryTab';
-import { TransferTownModal } from './TransferTownModal';
 
 interface MemberDetailPageProps {
   memberId: string;
   onBack: () => void;
-  onEdit: (member: IUser) => void;
-  onManageAccess: (member: IUser) => void;
-  onDelete?: (member: IUser) => void;
-  isCurrentUserAp: boolean;
+  /** Leave out where the review queue can't be reached. */
+  onOpenReviewQueue?: () => void;
   initialTab?: MemberDetailTab;
 }
 
 export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
   memberId,
   onBack,
-  onEdit,
-  onManageAccess,
-  onDelete,
-  isCurrentUserAp,
+  onOpenReviewQueue,
   initialTab,
 }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { activeTown, canWrite } = useTownContext();
+  const { activeTown } = useTownContext();
   const { data: member, isLoading, error } = useMemberDetailQuery(memberId);
   const { data: towns = [] } = useTownsQuery();
 
-  const [activeDetailTab, setActiveDetailTab] = useState<MemberDetailTab>(
+  const { actions, dialogs } = useMemberActions({ onDeleted: onBack });
+  const [selectedTab, setSelectedTab] = useState<MemberDetailTab>(
     initialTab ?? MemberDetailTab.Identity,
   );
-  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [isChangePcOpen, setIsChangePcOpen] = useState(false);
 
   const townsMap = useMemo(() => new Map(towns.map((t) => [t.id, t])), [towns]);
 
   const hasAppAccess = member?.account?.hasAppAccess ?? false;
 
-  // Sync initialTab when provided
-  useEffect(() => {
-    if (initialTab) {
-      setActiveDetailTab(initialTab);
-    }
-  }, [initialTab]);
-
-  // Auto-switch away from restricted tab if account has no app access
-  useEffect(() => {
-    if (member && !hasAppAccess && activeDetailTab === MemberDetailTab.Access) {
-      setActiveDetailTab(MemberDetailTab.Identity);
-    }
-  }, [member, hasAppAccess, activeDetailTab]);
-
-  // Evaluate permissions: AP has full access across all hubs;
-  // PC can only manage members currently residing in their own assigned hub.
-  const isAp = isCurrentUserAp || user?.role === UserRole.AP;
-  const memberTownId = member?.homeTownId || member?.homeTown?.id;
-  const userTownId = user?.homeTownId;
-  const isMemberInUserTown = Boolean(
-    memberTownId && userTownId && String(memberTownId) === String(userTownId),
-  );
-  const canManageMember =
-    isAp ||
-    (isMemberInUserTown &&
-      canWrite &&
-      (user?.role !== UserRole.PC || member?.role !== UserRole.AP));
-  const canManageMemberAccess =
-    canManageMember && canManageMemberRole(user, member);
+  // The access tab only exists for members who can sign in.
+  const activeDetailTab =
+    selectedTab === MemberDetailTab.Access && !hasAppAccess
+      ? MemberDetailTab.Identity
+      : selectedTab;
 
   if (isLoading) {
     return <MemberDetailSkeleton />;
@@ -119,6 +89,8 @@ export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
     );
   }
 
+  const permissions = actions.permissionsFor(member);
+
   return (
     <div className="flex flex-col gap-6">
       {/* 1. Breadcrumb Bar */}
@@ -138,24 +110,23 @@ export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
         </span>
       </div>
 
-      <MemberPendingBanner member={member} onBack={onBack} />
+      <MemberPendingBanner
+        member={member}
+        onOpenReviewQueue={onOpenReviewQueue}
+      />
 
       {/* 2. Hero Profile Card */}
       <MemberHeroCard
         member={member}
         activeTown={activeTown}
-        canManageMember={canManageMember}
-        isAp={isAp}
-        onEdit={onEdit}
-        onManageAccess={onManageAccess}
-        onDelete={onDelete}
-        onTransferHub={() => setIsTransferModalOpen(true)}
+        permissions={permissions}
+        actions={actions}
       />
 
       {/* 3. Detail Tabs Strip */}
       <MemberDetailTabsBar
         activeTab={activeDetailTab}
-        onChange={setActiveDetailTab}
+        onChange={setSelectedTab}
         hasAppAccess={hasAppAccess}
       />
 
@@ -165,8 +136,8 @@ export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
           member={member}
           hasAppAccess={hasAppAccess}
           isRevoked={member.account?.isAccessRevoked ?? false}
-          canManageMember={canManageMemberAccess}
-          onManageAccess={onManageAccess}
+          canManageAccess={permissions.canManageAccess}
+          onManageAccess={actions.manageAccess}
         />
       )}
 
@@ -176,8 +147,8 @@ export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
           member={member}
           townsMap={townsMap}
           activeTown={activeTown}
-          canManageMember={canManageMember}
-          onTransferHub={() => setIsTransferModalOpen(true)}
+          canTransfer={permissions.canTransfer}
+          onTransferHub={() => actions.transfer(member)}
         />
       )}
 
@@ -191,27 +162,21 @@ export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
         <MemberAccessTab
           member={member}
           towns={towns}
-          canManageMemberAccess={canManageMemberAccess}
-          canManageTownPc={isAp}
-          onManageAccess={onManageAccess}
+          canManageMemberAccess={permissions.canManageAccess}
+          canManageTownPc={user?.role === UserRole.AP}
+          onManageAccess={actions.manageAccess}
           onChangePc={() => setIsChangePcOpen(true)}
         />
       )}
 
-      {/* Transfer Town Modal */}
-      <TransferTownModal
-        isOpen={isTransferModalOpen}
-        onClose={() => setIsTransferModalOpen(false)}
-        member={member}
-      />
-
-      {/* Change Town PC Modal */}
-      <ChangeTownPcModal
-        isOpen={isChangePcOpen}
-        onClose={() => setIsChangePcOpen(false)}
-        targetTownId={member.homeTownId}
-        targetOutgoingPc={member}
-      />
+      {dialogs}
+      {isChangePcOpen && (
+        <ChangeTownPcModal
+          onClose={() => setIsChangePcOpen(false)}
+          townId={member.homeTownId}
+          outgoingPc={member}
+        />
+      )}
     </div>
   );
 };

@@ -66,3 +66,9 @@ export function getCleanDigitsForWhatsApp(
   }
   return phone.replace(/\D/g, '');
 }
+
+/** The number to send to the server, or `null` when it isn't 9 digits long. */
+export function toInternationalCameroonPhone(val: string): string | null {
+  const localDigits = extractCameroonLocalDigits(val);
+  return localDigits.length === 9 ? `+237${localDigits}` : null;
+}

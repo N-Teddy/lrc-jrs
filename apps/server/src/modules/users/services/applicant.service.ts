@@ -208,8 +208,8 @@ export class ApplicantService {
     const exceptId: Types.ObjectId = applicant._id;
     if (dto.fullName?.trim()) applicant.fullName = dto.fullName.trim();
 
-    const phone = PhoneSanitizer.toInternationalDigits(dto.phoneNumber ?? '');
-    if (phone) {
+    if (dto.phoneNumber) {
+      const phone = PhoneSanitizer.require(dto.phoneNumber);
       await this.members.assertContactFree({ phone, exceptId });
       applicant.phoneNumber = phone;
     }

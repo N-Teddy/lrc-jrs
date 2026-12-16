@@ -150,7 +150,6 @@ export interface IUpdateMemberAccessDto {
   hasAppAccess?: boolean;
   isAccessRevoked?: boolean;
   resendInvite?: boolean;
-  channel?: 'email' | 'whatsapp';
   allowedReadTownIds?: string[];
   preferredLanguage?: 'fr' | 'en';
 }
