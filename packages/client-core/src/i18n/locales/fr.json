@@ -275,22 +275,15 @@
     "errors": {
       "invalidCredentials": "Identifiant ou mot de passe invalide. Veuillez vérifier vos identifiants.",
       "tempPasswordExpired": "Votre mot de passe temporaire a expiré. Veuillez utiliser « Mot de passe oublié » ou demander une nouvelle invitation.",
-      "loginUnavailable": "Impossible de joindre le serveur d'authentification. Veuillez vérifier votre connexion.",
       "enterAllDigits": "Veuillez saisir les 6 chiffres de votre code de vérification.",
       "codeExpiredRequestNew": "Ce code de vérification a expiré. Veuillez en demander un nouveau ci-dessous.",
       "maxAttemptsReached": "Nombre maximal de tentatives atteint. Par mesure de sécurité, veuillez demander un nouveau code.",
-      "incorrectCode": "Code de vérification incorrect. Veuillez vérifier et réessayer.",
       "attemptsRemaining_one": "{{count}} tentative restante",
       "attemptsRemaining_other": "{{count}} tentatives restantes",
       "resendFailed": "Échec de l'envoi du code. Veuillez réessayer dans un instant.",
       "resendSuccess": "Un nouveau code de vérification à 6 chiffres a été envoyé.",
       "forgotEmpty": "Veuillez saisir votre numéro de téléphone ou votre adresse e-mail enregistrés.",
-      "forgotInvalid": "Veuillez saisir un numéro de téléphone valide (ex. 693087159) ou une adresse e-mail.",
-      "forgotRequestFailed": "Impossible de demander le code de réinitialisation. Veuillez réessayer.",
-      "resetFailed": "Échec de la réinitialisation du mot de passe. La session a peut-être expiré.",
-      "changeFailed": "Impossible de changer le mot de passe. Veuillez vérifier votre mot de passe actuel.",
-      "setupFailed": "Impossible de terminer la configuration. Veuillez vérifier les critères du mot de passe.",
-      "verifyFailed": "Impossible de vérifier le code. Réessayez."
+      "forgotInvalid": "Veuillez saisir un numéro de téléphone valide (ex. 693087159) ou une adresse e-mail."
     },
     "recoveryLink": {
       "confirmTitle": "Lien de réinitialisation",

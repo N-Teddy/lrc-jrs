@@ -1,7 +1,7 @@
-import { useChangePasswordMutation, useTranslation } from '@jrs/client-core';
+import { useChangePasswordMutation } from '@jrs/client-core';
 import type React from 'react';
 import { useState } from 'react';
-import { extractAuthErrorMessage } from '../utils/auth-error.utils';
+import { authErrorMessage } from '../utils/auth-error.utils';
 import { useNewPassword } from './use-new-password';
 
 interface UseChangePasswordOptions {
@@ -13,7 +13,6 @@ interface UseChangePasswordOptions {
  * confirmation is shown as a notification.
  */
 export function useChangePassword({ onClose }: UseChangePasswordOptions) {
-  const { t } = useTranslation();
   const change = useChangePasswordMutation();
   const [currentPassword, setCurrentPassword] = useState('');
   const password = useNewPassword();
@@ -43,9 +42,7 @@ export function useChangePassword({ onClose }: UseChangePasswordOptions) {
       });
       onClose();
     } catch (err: unknown) {
-      setErrorMessage(
-        extractAuthErrorMessage(err, t('auth:errors.changeFailed')),
-      );
+      setErrorMessage(authErrorMessage(err));
     }
   };
 

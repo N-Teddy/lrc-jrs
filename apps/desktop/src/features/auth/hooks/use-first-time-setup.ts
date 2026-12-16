@@ -1,7 +1,7 @@
-import { useCompleteSetupMutation, useTranslation } from '@jrs/client-core';
+import { useCompleteSetupMutation } from '@jrs/client-core';
 import type React from 'react';
 import { useState } from 'react';
-import { extractAuthErrorMessage } from '../utils/auth-error.utils';
+import { authErrorMessage } from '../utils/auth-error.utils';
 import { useCountdownTimer } from './use-countdown-timer';
 import { useNewPassword } from './use-new-password';
 
@@ -14,7 +14,6 @@ export function useFirstTimeSetup({
   setupToken,
   onSetupComplete,
 }: UseFirstTimeSetupOptions) {
-  const { t } = useTranslation();
   const setup = useCompleteSetupMutation();
   const password = useNewPassword();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -36,9 +35,7 @@ export function useFirstTimeSetup({
       await setup.mutateAsync({ newPassword: password.value, setupToken });
       onSetupComplete();
     } catch (err: unknown) {
-      setErrorMessage(
-        extractAuthErrorMessage(err, t('auth:errors.setupFailed')),
-      );
+      setErrorMessage(authErrorMessage(err));
     }
   };
 

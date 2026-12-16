@@ -18,14 +18,12 @@ interface ResetPasswordScreenProps {
   resetToken: string;
   identifier: string;
   onBackToSignIn: () => void;
-  onPasswordResetComplete: () => void;
 }
 
 export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
   resetToken,
   identifier,
   onBackToSignIn,
-  onPasswordResetComplete,
 }) => {
   const { t } = useTranslation();
   const {
@@ -136,7 +134,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
               <Button
                 variant="primary"
                 size="lg"
-                onClick={onPasswordResetComplete}
+                onClick={onBackToSignIn}
                 className="w-full max-w-xs mt-2"
               >
                 <span>{t('auth:resetPassword.signInHub')}</span>

@@ -1,7 +1,7 @@
-import { useResetPasswordMutation, useTranslation } from '@jrs/client-core';
+import { useResetPasswordMutation } from '@jrs/client-core';
 import type React from 'react';
 import { useState } from 'react';
-import { extractAuthErrorMessage } from '../utils/auth-error.utils';
+import { authErrorMessage } from '../utils/auth-error.utils';
 import { useCountdownTimer } from './use-countdown-timer';
 import { useNewPassword } from './use-new-password';
 
@@ -10,7 +10,6 @@ interface UseResetPasswordOptions {
 }
 
 export function useResetPassword({ resetToken }: UseResetPasswordOptions) {
-  const { t } = useTranslation();
   const reset = useResetPasswordMutation();
   const password = useNewPassword();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -31,9 +30,7 @@ export function useResetPassword({ resetToken }: UseResetPasswordOptions) {
     try {
       await reset.mutateAsync({ resetToken, newPassword: password.value });
     } catch (err: unknown) {
-      setErrorMessage(
-        extractAuthErrorMessage(err, t('auth:errors.resetFailed')),
-      );
+      setErrorMessage(authErrorMessage(err));
     }
   };
 

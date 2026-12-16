@@ -19,11 +19,12 @@ import type React from 'react';
 import { Button } from '../../../components/Button';
 import { Input } from '../../../components/Input';
 import { LanguageToggle } from '../../../components/LanguageToggle';
+import type { AuthChannel } from '../auth-screen';
 import { useVerifyOtp } from '../hooks/use-verify-otp';
 
 interface VerifyOtpScreenProps {
   identifier: string;
-  channel?: 'auto' | 'whatsapp' | 'email';
+  channel: AuthChannel;
   initialCode?: string;
   onBackToChangeContact: () => void;
   onCodeVerified: (resetToken: string) => void;
@@ -31,7 +32,7 @@ interface VerifyOtpScreenProps {
 
 export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
   identifier,
-  channel = 'auto',
+  channel,
   initialCode,
   onBackToChangeContact,
   onCodeVerified,

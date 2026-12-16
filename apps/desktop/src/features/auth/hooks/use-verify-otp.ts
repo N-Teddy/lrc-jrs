@@ -3,59 +3,52 @@ import {
   useTranslation,
   useVerifyResetCodeMutation,
 } from '@jrs/client-core';
+import { ErrorCode } from '@jrs/shared';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import {
-  extractAuthErrorMessage,
-  hasAuthErrorCode,
-} from '../utils/auth-error.utils';
+import type { AuthChannel } from '../auth-screen';
+import { authErrorMessage, hasErrorCode } from '../utils/auth-error.utils';
 import { maskIdentifier } from '../utils/identifier.utils';
 import { useCountdownTimer } from './use-countdown-timer';
 
+const CODE_LENGTH = 6;
+const CODE_LIFETIME_SECONDS = 10 * 60;
+const MAX_ATTEMPTS = 5;
+
+/** One entry per input, empty where there is no digit yet. */
+function toDigits(text = ''): string[] {
+  const digits = text.replace(/\D/g, '');
+  return Array.from({ length: CODE_LENGTH }, (_, i) => digits[i] ?? '');
+}
+
 interface UseVerifyOtpOptions {
   identifier: string;
-  channel?: 'auto' | 'whatsapp' | 'email';
+  channel: AuthChannel;
   initialCode?: string;
   onCodeVerified: (resetToken: string) => void;
 }
 
 export function useVerifyOtp({
   identifier,
-  channel = 'auto',
+  channel,
   initialCode,
   onCodeVerified,
 }: UseVerifyOtpOptions) {
   const { t } = useTranslation();
-  const [digits, setDigits] = useState<string[]>(() => {
-    if (initialCode && /^\d+$/.test(initialCode)) {
-      const arr = initialCode.slice(0, 6).split('');
-      while (arr.length < 6) arr.push('');
-      return arr;
-    }
-    return ['', '', '', '', '', ''];
-  });
-  const [attemptsRemaining, setAttemptsRemaining] = useState(5);
+  const [digits, setDigits] = useState(() => toDigits(initialCode));
+  const [attemptsRemaining, setAttemptsRemaining] = useState(MAX_ATTEMPTS);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLockedOut, setIsLockedOut] = useState(false);
   const [resendNotice, setResendNotice] = useState<string | null>(null);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  // Sync if initialCode arrives asynchronously via deep-link event
-  useEffect(() => {
-    if (initialCode && /^\d+$/.test(initialCode)) {
-      const arr = initialCode.slice(0, 6).split('');
-      while (arr.length < 6) arr.push('');
-      setDigits(arr);
-    }
-  }, [initialCode]);
-
   const {
     secondsRemaining,
     formattedTime,
     isExpired: isTimerExpired,
     resetTimer,
-  } = useCountdownTimer({ initialSeconds: 10 * 60 });
+  } = useCountdownTimer({ initialSeconds: CODE_LIFETIME_SECONDS });
 
   const verifyMutation = useVerifyResetCodeMutation();
   const resendMutation = useForgotPasswordMutation();
@@ -73,7 +66,7 @@ export function useVerifyOtp({
     setErrorMessage(null);
 
     // Auto advance focus
-    if (cleanDigit && index < 5) {
+    if (cleanDigit && index < CODE_LENGTH - 1) {
       inputRefs.current[index + 1]?.focus();
     }
   };
@@ -92,33 +85,28 @@ export function useVerifyOtp({
       }
     } else if (e.key === 'ArrowLeft' && index > 0) {
       inputRefs.current[index - 1]?.focus();
-    } else if (e.key === 'ArrowRight' && index < 5) {
+    } else if (e.key === 'ArrowRight' && index < CODE_LENGTH - 1) {
       inputRefs.current[index + 1]?.focus();
     }
   };
 
   const handlePaste = (e: React.ClipboardEvent) => {
     e.preventDefault();
-    const pasteData = e.clipboardData.getData('text').trim();
-    const numDigits = pasteData.replace(/\D/g, '').slice(0, 6);
-    if (!numDigits) return;
+    const pasted = toDigits(e.clipboardData.getData('text'));
+    if (!pasted[0]) return;
 
-    const newDigits = [...digits];
-    for (let i = 0; i < 6; i++) {
-      newDigits[i] = numDigits[i] || '';
-    }
-    setDigits(newDigits);
+    setDigits(pasted);
     setErrorMessage(null);
 
-    const nextIndex = Math.min(numDigits.length, 5);
-    inputRefs.current[nextIndex]?.focus();
+    const firstEmpty = pasted.indexOf('');
+    inputRefs.current[firstEmpty < 0 ? CODE_LENGTH - 1 : firstEmpty]?.focus();
   };
 
   const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const fullCode = digits.join('');
 
-    if (fullCode.length < 6) {
+    if (fullCode.length < CODE_LENGTH) {
       setErrorMessage(t('auth:errors.enterAllDigits'));
       return;
     }
@@ -142,15 +130,13 @@ export function useVerifyOtp({
         onCodeVerified(response.resetToken);
       }
     } catch (err: unknown) {
-      if (hasAuthErrorCode(err, 'ERR_AUTH_TOO_MANY_ATTEMPTS')) {
+      if (hasErrorCode(err, ErrorCode.AUTH_TOO_MANY_ATTEMPTS)) {
         setIsLockedOut(true);
         setErrorMessage(t('auth:errors.maxAttemptsReached'));
         return;
       }
-      if (!hasAuthErrorCode(err, 'ERR_AUTH_INVALID_VERIFICATION_CODE')) {
-        setErrorMessage(
-          extractAuthErrorMessage(err, t('auth:errors.verifyFailed')),
-        );
+      if (!hasErrorCode(err, ErrorCode.AUTH_INVALID_VERIFICATION_CODE)) {
+        setErrorMessage(authErrorMessage(err));
         return;
       }
 
@@ -161,12 +147,8 @@ export function useVerifyOtp({
         setIsLockedOut(true);
         setErrorMessage(t('auth:errors.maxAttemptsReached'));
       } else {
-        const serverMsg = extractAuthErrorMessage(
-          err,
-          t('auth:errors.incorrectCode'),
-        );
         setErrorMessage(
-          `${serverMsg} (${t('auth:errors.attemptsRemaining', { count: remaining })})`,
+          `${authErrorMessage(err)} (${t('auth:errors.attemptsRemaining', { count: remaining })})`,
         );
       }
     }
@@ -180,9 +162,9 @@ export function useVerifyOtp({
         identifier: identifier.trim(),
         channel,
       });
-      setDigits(['', '', '', '', '', '']);
-      resetTimer(10 * 60);
-      setAttemptsRemaining(5);
+      setDigits(toDigits());
+      resetTimer();
+      setAttemptsRemaining(MAX_ATTEMPTS);
       setIsLockedOut(false);
       setResendNotice(t('auth:errors.resendSuccess'));
       inputRefs.current[0]?.focus();

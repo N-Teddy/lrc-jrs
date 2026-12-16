@@ -1,5 +1,4 @@
 import { useTranslation } from '@jrs/client-core';
-import type { IAuthUser } from '@jrs/shared';
 import {
   ArrowRight,
   At,
@@ -18,17 +17,15 @@ import { Input } from '../../../components/Input';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { desktopConfig } from '../../../config';
 import { APP_VERSION } from '../../../constants/version';
+import type { SetupSession } from '../auth-screen';
 import { useLogin } from '../hooks/use-login';
 import { AccountRevokedModal } from './AccountRevokedModal';
 import { PasswordField } from './PasswordField';
 
 interface LoginScreenProps {
   initialIdentifier?: string;
-  onRequiresPasswordChange: (data: {
-    setupToken: string;
-    user: IAuthUser;
-  }) => void;
-  onForgotPasswordClick?: (identifier: string) => void;
+  onRequiresPasswordChange: (setup: SetupSession) => void;
+  onForgotPasswordClick: (identifier: string) => void;
 }
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
@@ -130,7 +127,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     {isTempExpired && (
                       <Button
                         variant="custom"
-                        onClick={() => onForgotPasswordClick?.(identifier)}
+                        onClick={() => onForgotPasswordClick(identifier)}
                         className="mt-1 inline-flex items-center text-xs font-bold underline hover:text-error"
                       >
                         {t('auth:login.resetNow')}
@@ -190,7 +187,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 labelAction={
                   <Button
                     variant="custom"
-                    onClick={() => onForgotPasswordClick?.(identifier)}
+                    onClick={() => onForgotPasswordClick(identifier)}
                     className="text-xs font-semibold text-primary-container transition hover:text-primary cursor-pointer"
                   >
                     {t('auth:login.forgotPassword')}

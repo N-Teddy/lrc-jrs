@@ -1,12 +1,9 @@
-import { toast, useAuth, useTranslation } from '@jrs/client-core';
-import type { IAuthUser, ILoginResponse } from '@jrs/shared';
+import { ApiError, toast, useAuth, useTranslation } from '@jrs/client-core';
+import { ErrorCode } from '@jrs/shared';
 import type React from 'react';
-import { useEffect, useState } from 'react';
-import {
-  extractAuthErrorMessage,
-  isAuthRevokedError,
-  isAuthTempExpiredError,
-} from '../utils/auth-error.utils';
+import { useState } from 'react';
+import type { SetupSession } from '../auth-screen';
+import { authErrorMessage, hasErrorCode } from '../utils/auth-error.utils';
 import {
   isEmailIdentifier,
   isPhoneIdentifier,
@@ -14,10 +11,7 @@ import {
 
 interface UseLoginOptions {
   initialIdentifier?: string;
-  onRequiresPasswordChange: (data: {
-    setupToken: string;
-    user: IAuthUser;
-  }) => void;
+  onRequiresPasswordChange: (setup: SetupSession) => void;
 }
 
 export function useLogin({
@@ -35,10 +29,6 @@ export function useLogin({
   const [isTempExpired, setIsTempExpired] = useState(false);
   const [isRevokedModalOpen, setIsRevokedModalOpen] = useState(false);
 
-  useEffect(() => {
-    if (initialIdentifier) setIdentifier(initialIdentifier);
-  }, [initialIdentifier]);
-
   const isEmailInput = isEmailIdentifier(identifier);
   const isPhoneInput = isPhoneIdentifier(identifier);
 
@@ -53,11 +43,7 @@ export function useLogin({
     setIsTempExpired(false);
 
     try {
-      const response: ILoginResponse = await signIn(
-        identifier.trim(),
-        password,
-        keepSignedIn,
-      );
+      const response = await signIn(identifier.trim(), password, keepSignedIn);
 
       if (response.requiresPasswordChange && response.setupToken) {
         onRequiresPasswordChange({
@@ -77,29 +63,15 @@ export function useLogin({
         );
       }
     } catch (err: unknown) {
-      if (isAuthRevokedError(err)) {
+      if (hasErrorCode(err, ErrorCode.AUTH_ACCOUNT_REVOKED)) {
         setIsRevokedModalOpen(true);
-      } else if (isAuthTempExpiredError(err)) {
+      } else if (hasErrorCode(err, ErrorCode.AUTH_TEMP_PASSWORD_EXPIRED)) {
         setIsTempExpired(true);
         setErrorMessage(t('auth:errors.tempPasswordExpired'));
+      } else if (err instanceof ApiError && err.statusCode === 401) {
+        setErrorMessage(t('auth:errors.invalidCredentials'));
       } else {
-        const errorObj = err as {
-          statusCode?: number;
-          status?: number;
-          response?: { status?: number };
-        };
-        const status =
-          errorObj?.statusCode ||
-          errorObj?.status ||
-          errorObj?.response?.status;
-
-        if (status === 401) {
-          setErrorMessage(t('auth:errors.invalidCredentials'));
-        } else {
-          setErrorMessage(
-            extractAuthErrorMessage(err, t('auth:errors.loginUnavailable')),
-          );
-        }
+        setErrorMessage(authErrorMessage(err));
       }
     } finally {
       setIsLoading(false);

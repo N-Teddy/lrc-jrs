@@ -77,21 +77,7 @@ export function initSentry(): void {
   }
 }
 
-/**
- * Updates Sentry user context when coordinator/member logs in
- */
-export function setSentryUser(
-  user?: {
-    id?: string;
-  } | null,
-): void {
-  if (!isInitialized) return;
-
-  if (user) {
-    Sentry.setUser({
-      id: user.id,
-    });
-  } else {
-    Sentry.setUser(null);
-  }
+/** Links reported errors to an account ID. No name or email is sent. */
+export function setSentryUser(id: string | undefined): void {
+  if (isInitialized) Sentry.setUser(id ? { id } : null);
 }

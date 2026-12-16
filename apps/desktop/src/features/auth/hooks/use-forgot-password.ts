@@ -1,7 +1,8 @@
 import { useForgotPasswordMutation, useTranslation } from '@jrs/client-core';
 import type React from 'react';
 import { useState } from 'react';
-import { extractAuthErrorMessage } from '../utils/auth-error.utils';
+import type { AuthChannel } from '../auth-screen';
+import { authErrorMessage } from '../utils/auth-error.utils';
 import {
   determineAuthChannel,
   isEmailIdentifier,
@@ -10,15 +11,12 @@ import {
 } from '../utils/identifier.utils';
 
 interface UseForgotPasswordOptions {
-  initialIdentifier?: string;
-  onCodeSent: (
-    identifier: string,
-    channel: 'auto' | 'whatsapp' | 'email',
-  ) => void;
+  initialIdentifier: string;
+  onCodeSent: (identifier: string, channel: AuthChannel) => void;
 }
 
 export function useForgotPassword({
-  initialIdentifier = '',
+  initialIdentifier,
   onCodeSent,
 }: UseForgotPasswordOptions) {
   const { t } = useTranslation();
@@ -63,11 +61,7 @@ export function useForgotPassword({
 
       onCodeSent(cleanId, determinedChannel);
     } catch (err: unknown) {
-      const message = extractAuthErrorMessage(
-        err,
-        t('auth:errors.forgotRequestFailed'),
-      );
-      setErrorMessage(message);
+      setErrorMessage(authErrorMessage(err));
     }
   };
 

@@ -1,12 +1,6 @@
-import {
-  type AuthFlowScreenState,
-  useAuth,
-  useAuthFlowState,
-  useTownContext,
-} from '@jrs/client-core';
+import { useAuth, useTownContext } from '@jrs/client-core';
 import { useMemo } from 'react';
-
-export type { AuthFlowScreenState as MobileAuthScreenState };
+import { useAuthFlowState } from './use-auth-flow-state';
 
 export function useMobileAuthFlow() {
   const { user, isAuthenticated, isLoading, signOut } = useAuth();

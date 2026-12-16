@@ -15,19 +15,17 @@ import type React from 'react';
 import { Button } from '../../../components/Button';
 import { Input } from '../../../components/Input';
 import { LanguageToggle } from '../../../components/LanguageToggle';
+import type { AuthChannel } from '../auth-screen';
 import { useForgotPassword } from '../hooks/use-forgot-password';
 
 interface ForgotPasswordScreenProps {
-  initialIdentifier?: string;
+  initialIdentifier: string;
   onBackToSignIn: () => void;
-  onCodeSent: (
-    identifier: string,
-    channel: 'auto' | 'whatsapp' | 'email',
-  ) => void;
+  onCodeSent: (identifier: string, channel: AuthChannel) => void;
 }
 
 export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
-  initialIdentifier = '',
+  initialIdentifier,
   onBackToSignIn,
   onCodeSent,
 }) => {

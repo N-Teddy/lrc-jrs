@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { AuthScreen } from '../features/auth';
 
 /** What an `lrc-jrs://` link from an email asks the app to open. */
-export type AppLink =
-  | { screen: 'verify-otp'; identifier: string; code: string | null }
-  | { screen: 'login'; identifier: string | null };
+export type AppLink = Extract<AuthScreen, { name: 'login' | 'verify-otp' }>;
 
 function parseAppLink(rawUrl: string): AppLink | null {
   // Browsers parse custom schemes differently, so read it as a web address.
@@ -11,21 +10,24 @@ function parseAppLink(rawUrl: string): AppLink | null {
   if (!URL.canParse(address)) return null;
   const url = new URL(address);
   const identifier =
-    url.searchParams.get('identifier') || url.searchParams.get('email');
+    url.searchParams.get('identifier') ||
+    url.searchParams.get('email') ||
+    undefined;
 
   switch (url.pathname.replace(/^\/|\/$/g, '').toLowerCase()) {
     case 'reset-password':
     case 'verify-otp':
       return identifier
         ? {
-            screen: 'verify-otp',
+            name: 'verify-otp',
             identifier,
-            code: url.searchParams.get('code'),
+            channel: 'auto',
+            code: url.searchParams.get('code') ?? undefined,
           }
         : null;
     case 'login':
     case 'setup':
-      return { screen: 'login', identifier };
+      return { name: 'login', identifier };
     default:
       return null;
   }

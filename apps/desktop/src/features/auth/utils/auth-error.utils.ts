@@ -1,49 +1,11 @@
-import { ErrorService } from '@jrs/client-core';
+import { ApiError, ErrorService } from '@jrs/client-core';
+import type { ErrorCode } from '@jrs/shared';
 
-/**
- * Extracts a localized, user-safe error message from an unknown error rejection.
- * Server error codes are resolved through the errors i18n namespace via
- * ErrorService; raw axios/technical messages never reach the UI.
- */
-export function extractAuthErrorMessage(
-  error: unknown,
-  fallbackMessage: string,
-): string {
-  if (!error) return fallbackMessage;
-
-  try {
-    const localized = ErrorService.handle(error, { silent: true });
-    return localized || fallbackMessage;
-  } catch {
-    return fallbackMessage;
-  }
+/** The translated text for an error, to show inside the form. */
+export function authErrorMessage(error: unknown): string {
+  return ErrorService.handle(error, { silent: true });
 }
 
-export function hasAuthErrorCode(error: unknown, errorCode: string): boolean {
-  if (!error || typeof error !== 'object') return false;
-  const candidate = error as {
-    errorCode?: string;
-    response?: { data?: { errorCode?: string } };
-  };
-  return (
-    candidate.errorCode === errorCode ||
-    candidate.response?.data?.errorCode === errorCode
-  );
-}
-
-/**
- * Checks whether an error signifies a 403 Forbidden / revoked account condition.
- */
-export function isAuthRevokedError(error: unknown): boolean {
-  return hasAuthErrorCode(error, 'ERR_AUTH_ACCOUNT_REVOKED');
-}
-
-/**
- * Checks whether an error signifies an expired temporary credentials condition.
- */
-export function isAuthTempExpiredError(error: unknown): boolean {
-  return (
-    hasAuthErrorCode(error, 'ERR_AUTH_TEMP_PASSWORD_EXPIRED') ||
-    hasAuthErrorCode(error, 'ERR_AUTH_PASSWORD_EXPIRED')
-  );
+export function hasErrorCode(error: unknown, code: ErrorCode): boolean {
+  return error instanceof ApiError && error.errorCode === code;
 }
