@@ -8,7 +8,7 @@ import { getFileIcon } from './report-upload.utils';
 
 interface ExistingReportsSectionProps {
   reports: IActivityReport[];
-  isPrivileged: boolean;
+  canManage: boolean;
   reportToDelete: IActivityReport | null;
   onRequestDelete: (report: IActivityReport) => void;
   onCancelDelete: () => void;
@@ -18,7 +18,7 @@ interface ExistingReportsSectionProps {
 
 export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
   reports,
-  isPrivileged,
+  canManage,
   reportToDelete,
   onRequestDelete,
   onCancelDelete,
@@ -65,7 +65,7 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
-              {isPrivileged && (
+              {canManage && (
                 <Button
                   variant="custom"
                   type="button"

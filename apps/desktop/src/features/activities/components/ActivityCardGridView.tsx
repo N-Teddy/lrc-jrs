@@ -1,4 +1,5 @@
 import {
+  useAuth,
   useTownContext,
   useTranslation,
   useUpdateActivityMutation,
@@ -23,6 +24,7 @@ import {
   PaginationControl,
 } from '../../../components';
 import { Button } from '../../../components/Button';
+import { canManageActivity } from '../utils/activity-permissions.utils';
 import {
   formatActivityDateRange,
   getActivityStatusConfig,
@@ -43,7 +45,6 @@ interface ActivityCardGridViewProps {
   onEditActivity: (activity: IActivity) => void;
   onViewHistory: (activity: IActivity) => void;
   onDeleteActivity?: (activity: IActivity) => void;
-  isPrivileged: boolean;
   hasActiveFilters?: boolean;
   onClearFilters?: () => void;
   onPlanActivity?: () => void;
@@ -60,13 +61,13 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
   onEditActivity,
   onViewHistory,
   onDeleteActivity,
-  isPrivileged,
   hasActiveFilters = false,
   onClearFilters,
   onPlanActivity,
 }) => {
   const { t } = useTranslation();
-  const { canWrite, activeTownId } = useTownContext();
+  const { user } = useAuth();
+  const { activeTownId } = useTownContext();
   const updateActivityMutation = useUpdateActivityMutation();
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [activityToCancel, setActivityToCancel] = useState<IActivity | null>(
@@ -150,7 +151,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
           'No scheduled activities in this hub yet.',
         )}
         primaryAction={
-          isPrivileged && onPlanActivity
+          onPlanActivity
             ? {
                 label: t(
                   'activities:actions.newActivity',
@@ -230,7 +231,6 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                     onCancelActivity={handleCancelActivity}
                     onUndoCancelActivity={handleUndoCancel}
                     onDeleteActivity={onDeleteActivity}
-                    isPrivileged={isPrivileged}
                   />
                 </div>
               </div>
@@ -332,7 +332,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
-                  {canWrite &&
+                  {canManageActivity(user, activity) &&
                     activity.status !== ActivityStatus.COMPLETED &&
                     new Date(activity.endDate).getTime() >= Date.now() && (
                       <Button

@@ -26,8 +26,7 @@ export const MembersGrid: React.FC<MembersGridProps> = ({
     isMembersLoading,
     isAttendanceLoading,
     isAttendanceLocked,
-    canWrite,
-    isUnlocked,
+    isEditable,
     handleToggleMember,
   } = roster;
 
@@ -163,7 +162,7 @@ export const MembersGrid: React.FC<MembersGridProps> = ({
                         </span>
                       )}
                     </>
-                  ) : !canWrite ? (
+                  ) : !isEditable ? (
                     <>
                       <div className="text-[10px] text-outline truncate">
                         {isPresent && checkInTime ? (
@@ -249,9 +248,8 @@ export const MembersGrid: React.FC<MembersGridProps> = ({
                       <Button
                         variant="custom"
                         type="button"
-                        disabled={!isUnlocked}
                         onClick={() => handleToggleMember(member, status)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer disabled:opacity-40 shadow-2xs ${
+                        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer shadow-2xs ${
                           isPresent
                             ? 'bg-brand-secondary hover:bg-[#3d5b45] text-white shadow-xs'
                             : 'bg-surface-container-low hover:bg-surface-container text-on-surface-variant border border-surface-container-highest hover:border-primary-container'

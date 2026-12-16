@@ -17,7 +17,7 @@ interface ActivityOverviewTabProps {
   canShowCheckInBanner: boolean;
   isLocked: boolean;
   isCurrentUserAp: boolean;
-  isPrivileged: boolean;
+  canManage: boolean;
   lockPromptOpen: boolean;
   onLockPromptChange: (open: boolean) => void;
   lockReason: string;
@@ -34,7 +34,7 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
   canShowCheckInBanner,
   isLocked,
   isCurrentUserAp,
-  isPrivileged,
+  canManage,
   lockPromptOpen,
   onLockPromptChange,
   lockReason,
@@ -173,7 +173,7 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
                     </span>
                   </Button>
                 )
-              : isPrivileged && (
+              : canManage && (
                   <Button
                     variant="custom"
                     type="button"

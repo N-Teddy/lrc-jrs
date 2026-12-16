@@ -31,10 +31,12 @@ import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { ActivityDetailTab } from '../../../constants/enums';
+import { isFuture } from '../../../shared/dates';
 import {
   copyTextToClipboard,
   getPublicLinkUrl,
 } from '../../members/components/intake-links/intake-links.utils';
+import { canManageActivity } from '../utils/activity-permissions.utils';
 import {
   formatActivityDateRange,
   getActivityStatusConfig,
@@ -55,25 +57,21 @@ import { DriveFilePreviewModal } from './DriveFilePreviewModal';
 interface ActivityDetailPageProps {
   activity: IActivity;
   onBack: () => void;
-  onTrackAttendance?: (activity: IActivity) => void;
   onEditActivity: (activity: IActivity) => void;
   onDeleteActivity?: (activity: IActivity) => void;
-  isPrivileged: boolean;
   initialTab?: ActivityDetailTab;
 }
 
 export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   activity,
   onBack,
-  onTrackAttendance: _onTrackAttendance,
   onEditActivity,
   onDeleteActivity,
-  isPrivileged,
   initialTab = ActivityDetailTab.Overview,
 }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { canWrite, activeTownId } = useTownContext();
+  const { activeTownId } = useTownContext();
   const isHostTown =
     !activeTownId || activeTownId === (activity.hostTownId || activity.townId);
   const isParticipating = Boolean(
@@ -81,7 +79,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       !isHostTown &&
       activity.includedTownIds?.includes(activeTownId),
   );
-  const canManageActivity = canWrite && (isHostTown || isPrivileged);
+  const canManage = canManageActivity(user, activity);
   const townIdsForReservation = [
     activity.hostTownId || activity.townId,
     ...(activity.includedTownIds ?? []),
@@ -156,30 +154,10 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
     activity.isAttendanceLocked || attendanceData?.isLocked,
   );
 
-  const now = new Date();
-  const startDate = new Date(activity.startDate);
-  const startDay = new Date(
-    startDate.getFullYear(),
-    startDate.getMonth(),
-    startDate.getDate(),
-    0,
-    0,
-    0,
-    0,
-  );
-  const todayDay = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
-    0,
-    0,
-    0,
-    0,
-  );
-  const isDayOfActivityOrLater = todayDay.getTime() >= startDay.getTime();
+  const isDayOfActivityOrLater = !isFuture(activity.startDate);
   const isCancelled = activity.status === ActivityStatus.CANCELLED;
   const isScheduled = activity.status === ActivityStatus.SCHEDULED;
-  const isPastActivity = now >= new Date(activity.endDate);
+  const isPastActivity = new Date() >= new Date(activity.endDate);
   const isCompleted = activity.status === ActivityStatus.COMPLETED;
   const isFinished = isCompleted || isPastActivity;
   const canShowReportUi = isCompleted && isPastActivity && !isCancelled;
@@ -338,7 +316,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               )}
             </span>
           </div>
-          {canManageActivity && (
+          {canManage && (
             <Button
               variant="custom"
               type="button"
@@ -367,7 +345,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
         isLocked={isLocked}
         isCancelled={isCancelled}
         isDayOfActivityOrLater={isDayOfActivityOrLater}
-        canManageActivity={canManageActivity}
+        canManage={canManage}
         canShowReportUi={canShowReportUi}
         reportsCount={reports.length}
         isCurrentUserAp={isCurrentUserAp}
@@ -375,7 +353,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
         onUploadReport={() => setIsReportModalOpen(true)}
         actions={
           <>
-            {canManageActivity && !isFinished && (
+            {canManage && !isFinished && (
               <Button
                 variant="custom"
                 type="button"
@@ -389,7 +367,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               </Button>
             )}
 
-            {canManageActivity && !isCompleted && !isCancelled && (
+            {canManage && !isCompleted && !isCancelled && (
               <Button
                 variant="custom"
                 type="button"
@@ -403,7 +381,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               </Button>
             )}
 
-            {canManageActivity && isCancelled && (
+            {canManage && isCancelled && (
               <Button
                 variant="custom"
                 type="button"
@@ -418,20 +396,17 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
             )}
 
             {/* Delete action is forbidden before activity start date per item 3 */}
-            {canManageActivity &&
-              isPrivileged &&
-              isDayOfActivityOrLater &&
-              onDeleteActivity && (
-                <Button
-                  variant="custom"
-                  type="button"
-                  onClick={() => onDeleteActivity(activity)}
-                  className="h-11 px-4 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-error font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
-                >
-                  <Trash size={16} weight="bold" />
-                  <span>{t('common:delete', 'Delete')}</span>
-                </Button>
-              )}
+            {canManage && isDayOfActivityOrLater && onDeleteActivity && (
+              <Button
+                variant="custom"
+                type="button"
+                onClick={() => onDeleteActivity(activity)}
+                className="h-11 px-4 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-error font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
+              >
+                <Trash size={16} weight="bold" />
+                <span>{t('common:delete', 'Delete')}</span>
+              </Button>
+            )}
           </>
         }
       />
@@ -521,7 +496,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           canShowCheckInBanner={canShowCheckInBanner}
           isLocked={isLocked}
           isCurrentUserAp={isCurrentUserAp}
-          isPrivileged={isPrivileged}
+          canManage={canManage}
           lockPromptOpen={lockPromptOpen}
           onLockPromptChange={setLockPromptOpen}
           lockReason={lockReason}
@@ -533,11 +508,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
 
       {/* TAB 2: ATTENDANCE (Inline interactive roster) */}
       {activeTab === ActivityDetailTab.Attendance && (
-        <ActivityAttendanceRoster
-          activity={activity}
-          isPrivileged={isPrivileged}
-          embedded={true}
-        />
+        <ActivityAttendanceRoster activity={activity} embedded />
       )}
 
       {canShowReservationsTab &&
@@ -553,7 +524,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       {canShowReportUi && activeTab === ActivityDetailTab.Report && (
         <ActivityReportsTab
           reports={reports}
-          isPrivileged={isPrivileged}
+          canManage={canManage}
           onUploadReport={() => setIsReportModalOpen(true)}
           onDeleteReport={setReportToDelete}
           onPreviewFile={setPreviewFile}
@@ -571,7 +542,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           isOpen={isReportModalOpen}
           onClose={() => setIsReportModalOpen(false)}
           activity={activity}
-          isPrivileged={isPrivileged}
+          canManage={canManage}
         />
       )}
 

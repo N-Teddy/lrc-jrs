@@ -19,10 +19,6 @@ export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
   const isFrench = i18n.language?.startsWith('fr');
   const {
     displayedGuests,
-    canWrite,
-    isAttendanceLocked,
-    isCancelled,
-    isUnlocked,
     isEditable,
     handleRemoveGuest,
     handleSetGuestStatus,
@@ -82,13 +78,12 @@ export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
                   </div>
                 </div>
 
-                {canWrite && !isAttendanceLocked && !isCancelled && (
+                {isEditable && (
                   <Button
                     variant="custom"
                     type="button"
                     onClick={() => handleRemoveGuest(g.id)}
-                    disabled={!isUnlocked}
-                    className="w-7 h-7 -mr-1 -mt-1 rounded-lg text-error hover:bg-error-container/60 flex items-center justify-center cursor-pointer transition-colors shrink-0 disabled:opacity-40"
+                    className="w-7 h-7 -mr-1 -mt-1 rounded-lg text-error hover:bg-error-container/60 flex items-center justify-center cursor-pointer transition-colors shrink-0"
                     title={isFrench ? 'Supprimer cet invité' : 'Remove guest'}
                   >
                     <Trash size={14} weight="bold" />
@@ -128,7 +123,7 @@ export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
                           : 'Absent',
                   })}
                 </span>
-                {canWrite && !isAttendanceLocked && !isCancelled && (
+                {isEditable && (
                   <Button
                     variant="outline"
                     size="sm"
@@ -141,7 +136,6 @@ export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
                           : AttendanceStatus.PRESENT,
                       )
                     }
-                    disabled={!isUnlocked || !isEditable}
                   >
                     {g.status === AttendanceStatus.PRESENT
                       ? t('attendance:status.absent', {

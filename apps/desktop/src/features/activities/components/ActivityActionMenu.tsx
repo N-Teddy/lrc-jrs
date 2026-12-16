@@ -1,4 +1,4 @@
-import { useTownContext, useTranslation } from '@jrs/client-core';
+import { useAuth, useTranslation } from '@jrs/client-core';
 import { ActivityStatus, type IActivity } from '@jrs/shared';
 import {
   ArrowCounterClockwise,
@@ -11,6 +11,8 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../components/Button';
+import { isFuture } from '../../../shared/dates';
+import { canManageActivity } from '../utils/activity-permissions.utils';
 
 export interface ActivityActionMenuProps {
   activity: IActivity;
@@ -23,8 +25,6 @@ export interface ActivityActionMenuProps {
   onCancelActivity?: (activity: IActivity) => void;
   onUndoCancelActivity?: (activity: IActivity) => void;
   onDeleteActivity?: (activity: IActivity) => void;
-  isPrivileged: boolean;
-  align?: 'right' | 'left';
   openUpwards?: boolean;
 }
 
@@ -39,42 +39,18 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
   onCancelActivity,
   onUndoCancelActivity,
   onDeleteActivity,
-  isPrivileged,
-  align = 'right',
   openUpwards = false,
 }) => {
   const { t } = useTranslation();
-  const { canWrite, activeTownId } = useTownContext();
-  const isHostTown =
-    !activeTownId || activeTownId === (activity.hostTownId || activity.townId);
-  const canManageActivity = canWrite && (isHostTown || isPrivileged);
+  const { user } = useAuth();
+  const canManage = canManageActivity(user, activity);
   const historyCount = activity.changeHistory?.length || 0;
   const isCompleted =
     activity.status === ActivityStatus.COMPLETED ||
     new Date(activity.endDate).getTime() < Date.now();
   const isCancelled = activity.status === ActivityStatus.CANCELLED;
 
-  const startDate = new Date(activity.startDate);
-  const now = new Date();
-  const startDay = new Date(
-    startDate.getFullYear(),
-    startDate.getMonth(),
-    startDate.getDate(),
-    0,
-    0,
-    0,
-    0,
-  );
-  const todayDay = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate(),
-    0,
-    0,
-    0,
-    0,
-  );
-  const isDayOfActivityOrLater = todayDay.getTime() >= startDay.getTime();
+  const isDayOfActivityOrLater = !isFuture(activity.startDate);
 
   return (
     <div
@@ -94,7 +70,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
 
       {isOpen && (
         <div
-          className={`absolute ${align === 'right' ? 'right-0' : 'left-0'} ${
+          className={`absolute right-0 ${
             openUpwards
               ? 'bottom-full mb-1.5 origin-bottom-right'
               : 'top-full mt-1 origin-top-right'
@@ -115,7 +91,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
             <span>{t('activities:card.details', 'Details')}</span>
           </Button>
 
-          {canManageActivity && !isCompleted && (
+          {canManage && !isCompleted && (
             <Button
               variant="custom"
               type="button"
@@ -132,27 +108,24 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
             </Button>
           )}
 
-          {canManageActivity &&
-            !isCompleted &&
-            !isCancelled &&
-            onCancelActivity && (
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onCancelActivity(activity);
-                }}
-                className="w-full px-3 py-1.5 text-left text-xs text-error hover:bg-error-container flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
-              >
-                <XCircle size={14} weight="bold" />
-                <span>
-                  {t('activities:detail.cancelActivity', 'Cancel Activity')}
-                </span>
-              </Button>
-            )}
+          {canManage && !isCompleted && !isCancelled && onCancelActivity && (
+            <Button
+              variant="custom"
+              type="button"
+              onClick={() => {
+                onClose();
+                onCancelActivity(activity);
+              }}
+              className="w-full px-3 py-1.5 text-left text-xs text-error hover:bg-error-container flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
+            >
+              <XCircle size={14} weight="bold" />
+              <span>
+                {t('activities:detail.cancelActivity', 'Cancel Activity')}
+              </span>
+            </Button>
+          )}
 
-          {canManageActivity && isCancelled && onUndoCancelActivity && (
+          {canManage && isCancelled && onUndoCancelActivity && (
             <Button
               variant="custom"
               type="button"
@@ -187,23 +160,20 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
           </Button>
 
           {/* Delete action is forbidden before start date per item 3 */}
-          {canManageActivity &&
-            isPrivileged &&
-            isDayOfActivityOrLater &&
-            onDeleteActivity && (
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onDeleteActivity(activity);
-                }}
-                className="w-full px-3 py-1.5 text-left text-xs text-error hover:bg-error-container flex items-center gap-2 font-semibold cursor-pointer border-t border-surface-container mt-0.5 whitespace-nowrap"
-              >
-                <Trash size={14} weight="bold" />
-                <span>{t('activities:actions.delete')}</span>
-              </Button>
-            )}
+          {canManage && isDayOfActivityOrLater && onDeleteActivity && (
+            <Button
+              variant="custom"
+              type="button"
+              onClick={() => {
+                onClose();
+                onDeleteActivity(activity);
+              }}
+              className="w-full px-3 py-1.5 text-left text-xs text-error hover:bg-error-container flex items-center gap-2 font-semibold cursor-pointer border-t border-surface-container mt-0.5 whitespace-nowrap"
+            >
+              <Trash size={14} weight="bold" />
+              <span>{t('activities:actions.delete')}</span>
+            </Button>
+          )}
         </div>
       )}
     </div>

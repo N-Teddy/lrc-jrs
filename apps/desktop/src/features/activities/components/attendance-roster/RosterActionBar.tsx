@@ -18,7 +18,7 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
 }) => {
   const {
     t,
-    canWrite,
+    canManageAttendance,
     actuallyStarted,
     simulatedUnlocked,
     setSimulatedUnlocked,
@@ -29,7 +29,6 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
     unlockMutation,
     isScheduled,
     isUnlocked,
-    isPrivileged,
     lockMutation,
     setIsLockModalOpen,
     handleSaveAttendance,
@@ -74,7 +73,7 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
       )}
 
       <div className="flex items-center gap-2.5">
-        {!canWrite ? (
+        {!canManageAttendance ? (
           <span className="px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs font-bold text-outline flex items-center gap-1.5">
             <Lock size={14} weight="bold" />
             {t('activities:roster.readOnlyHub', 'Read-Only Hub')}
@@ -135,8 +134,7 @@ export const RosterActionBar: React.FC<RosterActionBarProps> = ({
                     </Button>
                   )
                 : !isScheduled &&
-                  isUnlocked &&
-                  isPrivileged && (
+                  isUnlocked && (
                     <Button
                       variant="custom"
                       type="button"

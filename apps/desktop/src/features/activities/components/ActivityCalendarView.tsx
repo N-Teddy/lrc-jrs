@@ -1,4 +1,4 @@
-import { useTownContext, useTranslation } from '@jrs/client-core';
+import { useAuth, useTownContext, useTranslation } from '@jrs/client-core';
 import { ActivityStatus, type IActivity } from '@jrs/shared';
 import {
   Buildings,
@@ -19,6 +19,7 @@ import {
   formatDateTime,
   toDateKey,
 } from '../../../shared/dates';
+import { canManageActivity } from '../utils/activity-permissions.utils';
 import {
   formatActivityTime,
   getActivityTypeConfig,
@@ -44,7 +45,8 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
   onEditActivity,
 }) => {
   const { t, i18n } = useTranslation();
-  const { canWrite, activeTownId } = useTownContext();
+  const { user } = useAuth();
+  const { activeTownId } = useTownContext();
   const [currentDate, setCurrentDate] = useState(() => {
     const year = selectedYear ?? new Date().getFullYear();
     const month =
@@ -393,7 +395,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                     <span>{t('activities:card.details', 'Details')}</span>
                   </Button>
 
-                  {canWrite &&
+                  {canManageActivity(user, activeActivityModal) &&
                     activeActivityModal.status !== ActivityStatus.COMPLETED &&
                     new Date(activeActivityModal.endDate).getTime() >=
                       Date.now() && (

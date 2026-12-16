@@ -2,7 +2,6 @@ import {
   useActivitiesQuery,
   useActivityDetailQuery,
   useActivityStatsQuery,
-  useAuth,
   useCreateActivityMutation,
   useDeleteActivityMutation,
   useTownContext,
@@ -44,8 +43,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   onClearInitialActivityId,
 }) => {
   const { t } = useTranslation();
-  const { user } = useAuth();
-  const { activeTown, activeTownId } = useTownContext();
+  const { activeTown, activeTownId, canWrite } = useTownContext();
 
   // Navigation State
   const [subView, setSubView] = useState<ActivitySubView>(ActivitySubView.List);
@@ -176,18 +174,11 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   const updateActivityMutation = useUpdateActivityMutation();
   const deleteActivityMutation = useDeleteActivityMutation();
 
-  const isPrivileged = user?.role === 'AP' || user?.role === 'PC';
-
   // Navigation Handlers
   const handleViewDetails = (activity: IActivity) => {
     setSelectedActivity(activity);
     setDetailTab(ActivityDetailTab.Overview);
     setSubView(ActivitySubView.Details);
-  };
-
-  const handleTrackAttendance = (activity: IActivity) => {
-    setSelectedActivity(activity);
-    setSubView(ActivitySubView.Attendance);
   };
 
   const handleViewHistory = (activity: IActivity) => {
@@ -278,10 +269,8 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
             setSubView(ActivitySubView.List);
             onClearInitialActivityId?.();
           }}
-          onTrackAttendance={handleTrackAttendance}
           onEditActivity={handleEditActivity}
           onDeleteActivity={(act) => setDeletingActivity(act)}
-          isPrivileged={isPrivileged}
           initialTab={detailTab}
         />
       ) : subView === ActivitySubView.Attendance && selectedActivity ? (
@@ -340,10 +329,9 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
               onEditActivity={handleEditActivity}
               onViewHistory={handleViewHistory}
               onDeleteActivity={(act) => setDeletingActivity(act)}
-              isPrivileged={isPrivileged}
               hasActiveFilters={hasActiveFilters}
               onClearFilters={handleClearFilters}
-              onPlanActivity={handleOpenCreateModal}
+              onPlanActivity={canWrite ? handleOpenCreateModal : undefined}
             />
           ) : viewMode === ViewMode.Grid ? (
             <ActivityCardGridView
@@ -357,10 +345,9 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
               onEditActivity={handleEditActivity}
               onViewHistory={handleViewHistory}
               onDeleteActivity={(act) => setDeletingActivity(act)}
-              isPrivileged={isPrivileged}
               hasActiveFilters={hasActiveFilters}
               onClearFilters={handleClearFilters}
-              onPlanActivity={handleOpenCreateModal}
+              onPlanActivity={canWrite ? handleOpenCreateModal : undefined}
             />
           ) : (
             <ActivityCalendarView

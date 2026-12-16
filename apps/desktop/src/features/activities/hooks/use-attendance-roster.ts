@@ -6,7 +6,6 @@ import {
   useLockAttendanceMutation,
   useMembersQuery,
   useRecordAttendanceMutation,
-  useTownContext,
   useTranslation,
   useUnlockAttendanceMutation,
 } from '@jrs/client-core';
@@ -23,6 +22,7 @@ import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { matchesSearch } from '../../../shared/filtering';
 import { formatCameroonPhoneInput } from '../../../shared/formatting';
+import { canManageActivity } from '../utils/activity-permissions.utils';
 import { isActivityStarted } from '../utils/activity-ui.utils';
 
 export interface MemberAttendanceState {
@@ -56,13 +56,9 @@ function computeRosterSnapshot(
 export function useAttendanceRoster(activity: IActivity) {
   const { t, i18n } = useTranslation(['attendance', 'towns', 'common']);
   const isFrench = i18n.language?.startsWith('fr');
-  const { canWrite, activeTownId } = useTownContext();
   const { user } = useAuth();
   const isCurrentUserAp = user?.role === 'AP';
-  const isHostTown =
-    !activeTownId || activeTownId === (activity.hostTownId || activity.townId);
-  const canManageAttendance = isCurrentUserAp || (canWrite && isHostTown);
-  const isPrivileged = canManageAttendance;
+  const canManageAttendance = canManageActivity(user, activity);
 
   // Active sub-tab: 'members' | 'guests'
   const [activeTab, setActiveTab] = useState<'members' | 'guests'>('members');
@@ -99,7 +95,7 @@ export function useAttendanceRoster(activity: IActivity) {
     isAttendanceReady &&
     canManageAttendance &&
     isUnlocked &&
-    (!isAttendanceLocked || isCurrentUserAp);
+    !isAttendanceLocked;
 
   const lockMutation = useLockAttendanceMutation();
   const unlockMutation = useUnlockAttendanceMutation();
@@ -537,9 +533,7 @@ export function useAttendanceRoster(activity: IActivity) {
   return {
     t,
     isFrench,
-    canWrite,
     canManageAttendance,
-    isPrivileged,
     isCurrentUserAp,
     activeTab,
     setActiveTab,

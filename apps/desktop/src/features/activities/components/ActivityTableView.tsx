@@ -39,7 +39,6 @@ interface ActivityTableViewProps {
   onEditActivity: (activity: IActivity) => void;
   onViewHistory: (activity: IActivity) => void;
   onDeleteActivity?: (activity: IActivity) => void;
-  isPrivileged: boolean;
   hasActiveFilters?: boolean;
   onClearFilters?: () => void;
   onPlanActivity?: () => void;
@@ -56,7 +55,6 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
   onEditActivity,
   onViewHistory,
   onDeleteActivity,
-  isPrivileged,
   hasActiveFilters = false,
   onClearFilters,
   onPlanActivity,
@@ -156,7 +154,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
           'No scheduled activities in this hub yet.',
         )}
         primaryAction={
-          isPrivileged && onPlanActivity
+          onPlanActivity
             ? {
                 label: t(
                   'activities:actions.newActivity',
@@ -348,7 +346,6 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
                       onCancelActivity={handleCancelActivity}
                       onUndoCancelActivity={handleUndoCancel}
                       onDeleteActivity={onDeleteActivity}
-                      isPrivileged={isPrivileged}
                       openUpwards={
                         activities.length > 1 &&
                         index >=

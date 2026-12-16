@@ -18,7 +18,7 @@ import { formatDate } from '../../../../shared/dates';
 
 interface ActivityReportsTabProps {
   reports: IActivityReport[];
-  isPrivileged: boolean;
+  canManage: boolean;
   onUploadReport: () => void;
   onDeleteReport: (report: IActivityReport) => void;
   onPreviewFile: (report: IActivityReport) => void;
@@ -37,7 +37,7 @@ const getFileIcon = (filename: string) => {
 
 export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
   reports,
-  isPrivileged,
+  canManage,
   onUploadReport,
   onDeleteReport,
   onPreviewFile,
@@ -67,7 +67,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
           </div>
         </div>
 
-        {isPrivileged && (
+        {canManage && (
           <Button
             variant="custom"
             type="button"
@@ -164,7 +164,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                     {getFileIcon(rep.filename)}
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    {isPrivileged && (
+                    {canManage && (
                       <Button
                         variant="custom"
                         type="button"
@@ -256,7 +256,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
             'No session minutes or reports attached yet.',
           )}
           primaryAction={
-            isPrivileged
+            canManage
               ? {
                   label: t(
                     'activities:detail.reportsTab.uploadActivityReports',

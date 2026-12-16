@@ -18,12 +18,9 @@ export const RosterToolbar: React.FC<RosterToolbarProps> = ({ roster }) => {
     memberSearch,
     setMemberSearch,
     isSearchingGlobal,
-    canWrite,
-    isAttendanceLocked,
-    isCancelled,
+    isEditable,
     handleMarkAllPresent,
     handleClearAll,
-    isUnlocked,
     isFrench,
     displayedGuests,
     setIsAddGuestModalOpen,
@@ -58,14 +55,13 @@ export const RosterToolbar: React.FC<RosterToolbarProps> = ({ roster }) => {
             )}
           </div>
 
-          {canWrite && !isAttendanceLocked && !isCancelled && (
+          {isEditable && (
             <div className="flex items-center gap-2">
               <Button
                 variant="custom"
                 type="button"
                 onClick={handleMarkAllPresent}
-                disabled={!isUnlocked}
-                className="h-10 px-3.5 rounded-sm bg-white border border-surface-container-highest text-xs font-bold text-brand-secondary hover:bg-brand-secondary-subtle transition-colors cursor-pointer shrink-0 disabled:opacity-40"
+                className="h-10 px-3.5 rounded-sm bg-white border border-surface-container-highest text-xs font-bold text-brand-secondary hover:bg-brand-secondary-subtle transition-colors cursor-pointer shrink-0"
               >
                 {t('attendance:markAllPresent', {
                   defaultValue: isFrench ? 'Tous présents' : 'Mark All Present',
@@ -76,8 +72,7 @@ export const RosterToolbar: React.FC<RosterToolbarProps> = ({ roster }) => {
                 variant="custom"
                 type="button"
                 onClick={handleClearAll}
-                disabled={!isUnlocked}
-                className="h-10 px-3.5 rounded-sm bg-white border border-surface-container-highest text-xs font-bold text-outline hover:bg-surface-container transition-colors cursor-pointer shrink-0 disabled:opacity-40"
+                className="h-10 px-3.5 rounded-sm bg-white border border-surface-container-highest text-xs font-bold text-outline hover:bg-surface-container transition-colors cursor-pointer shrink-0"
               >
                 {t('attendance:clearAll', {
                   defaultValue: isFrench ? 'Tout effacer' : 'Clear All',
@@ -97,13 +92,12 @@ export const RosterToolbar: React.FC<RosterToolbarProps> = ({ roster }) => {
                 ? `${displayedGuests.length} invités enregistrés`
                 : `${displayedGuests.length} guests recorded`}
           </span>
-          {canWrite && !isAttendanceLocked && !isCancelled && (
+          {isEditable && (
             <Button
               variant="custom"
               type="button"
               onClick={() => setIsAddGuestModalOpen(true)}
-              disabled={!isUnlocked}
-              className="h-10 px-4 rounded-sm bg-primary-container text-white font-bold text-xs shadow-xs hover:bg-brand-primary-hover transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+              className="h-10 px-4 rounded-sm bg-primary-container text-white font-bold text-xs shadow-xs hover:bg-brand-primary-hover transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Plus size={16} weight="bold" />
               <span>{t('attendance:guest.addGuest')}</span>

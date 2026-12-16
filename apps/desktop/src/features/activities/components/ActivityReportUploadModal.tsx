@@ -27,12 +27,12 @@ interface ActivityReportUploadModalProps {
   onClose: () => void;
   activity: IActivity;
   onSuccess?: () => void;
-  isPrivileged: boolean;
+  canManage: boolean;
 }
 
 export const ActivityReportUploadModal: React.FC<
   ActivityReportUploadModalProps
-> = ({ isOpen, onClose, activity, onSuccess, isPrivileged }) => {
+> = ({ isOpen, onClose, activity, onSuccess, canManage }) => {
   const { t } = useTranslation(['activities', 'common']);
 
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -227,7 +227,7 @@ export const ActivityReportUploadModal: React.FC<
         {/* Existing Reports Section */}
         <ExistingReportsSection
           reports={existingReports}
-          isPrivileged={isPrivileged}
+          canManage={canManage}
           reportToDelete={reportToDelete}
           onRequestDelete={setReportToDelete}
           onCancelDelete={() => setReportToDelete(null)}

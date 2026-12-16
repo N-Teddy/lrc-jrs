@@ -28,7 +28,7 @@ interface ActivityHeroBannerProps {
   isLocked: boolean;
   isCancelled: boolean;
   isDayOfActivityOrLater: boolean;
-  canManageActivity: boolean;
+  canManage: boolean;
   canShowReportUi: boolean;
   reportsCount: number;
   isCurrentUserAp: boolean;
@@ -46,7 +46,7 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
   isLocked,
   isCancelled,
   isDayOfActivityOrLater,
-  canManageActivity,
+  canManage,
   canShowReportUi,
   reportsCount,
   isCurrentUserAp,
@@ -186,7 +186,7 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
               )}
             </span>
           </div>
-        ) : !canManageActivity ? (
+        ) : !canManage ? (
           <div
             className="h-11 px-5 rounded-md bg-surface-container-low border border-surface-container-highest text-outline font-semibold text-xs flex items-center justify-center gap-2 select-none shadow-2xs"
             title={t(
@@ -246,7 +246,7 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
           </Button>
         )}
 
-        {canShowReportUi && (
+        {canManage && canShowReportUi && (
           <Button
             variant="custom"
             type="button"

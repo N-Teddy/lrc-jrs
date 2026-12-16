@@ -17,7 +17,6 @@ import { RosterToolbar } from './attendance-roster/RosterToolbar';
 interface ActivityAttendanceRosterProps {
   activity: IActivity;
   onBack?: () => void;
-  isPrivileged?: boolean;
   embedded?: boolean;
 }
 
