@@ -103,7 +103,7 @@ export function useTransferLedgerQuery(query: ITransferLedgerQuery) {
 /**
  * Hook to fetch member hub aggregate metrics
  */
-export function useMemberStatsQuery(townId?: string) {
+export function useMemberStatsQuery(townId?: string, enabled = true) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.users.stats(townId),
@@ -112,6 +112,7 @@ export function useMemberStatsQuery(townId?: string) {
         params: townId ? { townId } : undefined,
         signal,
       }),
+    enabled,
   });
 }
 

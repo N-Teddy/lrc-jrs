@@ -1,5 +1,9 @@
-import { queryKeys, useHttp, useTranslation } from '@jrs/client-core';
-import type { IActivityStats, IMemberStats, ITown } from '@jrs/shared';
+import {
+  useActivityStatsQuery,
+  useMemberStatsQuery,
+  useTranslation,
+} from '@jrs/client-core';
+import type { ITown } from '@jrs/shared';
 import { CAMEROON_REGIONS, CAMEROON_TOWNS_CONFIG } from '@jrs/shared';
 import {
   CalendarCheck,
@@ -11,7 +15,6 @@ import {
   UserCircleGear,
   Users,
 } from '@phosphor-icons/react';
-import { useQuery } from '@tanstack/react-query';
 import useEmblaCarousel from 'embla-carousel-react';
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -37,34 +40,15 @@ interface TownStats {
 }
 
 function useTownStats(town: ITown, canAccess: boolean): TownStats {
-  const http = useHttp();
   const now = new Date();
   const year = now.getFullYear();
   const month = now.getMonth() + 1;
 
-  const memberStats = useQuery({
-    queryKey: queryKeys.users.stats(town.id),
-    queryFn: ({ signal }) =>
-      http.get<IMemberStats>('/users/stats', {
-        params: { townId: town.id },
-        signal,
-      }),
-    enabled: Boolean(town.id) && canAccess,
-    retry: false,
-    staleTime: 60_000,
-  });
-
-  const activityStats = useQuery({
-    queryKey: queryKeys.activities.stats({ townId: town.id, year, month }),
-    queryFn: ({ signal }) =>
-      http.get<IActivityStats>('/activities/stats', {
-        params: { townId: town.id, year, month },
-        signal,
-      }),
-    enabled: Boolean(town.id) && canAccess,
-    retry: false,
-    staleTime: 60_000,
-  });
+  const memberStats = useMemberStatsQuery(town.id, canAccess);
+  const activityStats = useActivityStatsQuery(
+    { townId: town.id, year, month },
+    canAccess,
+  );
 
   const memberData = memberStats.data;
   return {

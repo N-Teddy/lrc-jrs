@@ -58,9 +58,6 @@ importers:
       '@sentry/react':
         specifier: ^11.10.0
         version: 11.10.0(react@19.3.0)
-      '@tanstack/react-query':
-        specifier: ^5.108.3
-        version: 5.108.3(@types/react@19.3.0)(react@19.3.0)
       '@tauri-apps/api':
         specifier: ^2
         version: 2.12.5
@@ -8476,13 +8473,6 @@ snapshots:
       react: 19.2.3
     optionalDependencies:
       '@types/react': 19.2.18
-
-  '@tanstack/react-query@5.108.3(@types/react@19.3.0)(react@19.3.0)':
-    dependencies:
-      '@tanstack/query-core': 5.108.3
-      react: 19.3.0
-    optionalDependencies:
-      '@types/react': 19.3.0
 
   '@tauri-apps/api@2.12.5': {}
 

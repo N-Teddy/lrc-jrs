@@ -24,11 +24,10 @@ export function useActivitiesQuery(query?: IActivityQueryDto) {
   });
 }
 
-export function useActivityStatsQuery(params?: {
-  townId?: string;
-  year?: number;
-  month?: number;
-}) {
+export function useActivityStatsQuery(
+  params?: { townId?: string; year?: number; month?: number },
+  enabled = true,
+) {
   const http = useHttp();
   return useQuery({
     queryKey: queryKeys.activities.stats(params),
@@ -37,6 +36,7 @@ export function useActivityStatsQuery(params?: {
         params,
         signal,
       }),
+    enabled,
   });
 }
 
