@@ -92,6 +92,20 @@ function requireJwtSecret(env: Record<string, string | undefined>): string {
   return secret;
 }
 
+// Packaged desktop app: Windows uses http://tauri.localhost, Linux and macOS use
+// tauri://localhost. URL.origin is "null" for custom schemes, so the latter
+// needs an exact match instead of the URL check below.
+const TAURI_CUSTOM_SCHEME_ORIGIN = 'tauri://localhost';
+
+const DEVELOPMENT_CORS_ORIGINS = [
+  'http://localhost:1420', // desktop dev server
+  'http://localhost:5174', // intake dev server
+  'http://tauri.localhost',
+  TAURI_CUSTOM_SCHEME_ORIGIN,
+  'http://localhost:5173',
+  'http://localhost:4173',
+];
+
 function corsAllowedOrigins(
   env: Record<string, string | undefined>,
   nodeEnv: AppConfig['app']['nodeEnv'],
@@ -106,10 +120,11 @@ function corsAllowedOrigins(
   const origins = configured
     ? configured.split(',').map((origin) => origin.trim())
     : nodeEnv === 'development'
-      ? ['http://localhost:5173', 'http://localhost:4173']
+      ? DEVELOPMENT_CORS_ORIGINS
       : [];
 
   for (const origin of origins) {
+    if (origin === TAURI_CUSTOM_SCHEME_ORIGIN) continue;
     try {
       const parsed = new URL(origin);
       if (
