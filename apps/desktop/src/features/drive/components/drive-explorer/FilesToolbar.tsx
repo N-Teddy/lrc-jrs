@@ -47,7 +47,6 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
             <Button
               variant="custom"
               key={type}
-              type="button"
               onClick={() => setFileKind(type)}
               className={`h-full px-2.5 flex items-center rounded-sm text-[11px] font-bold transition-all cursor-pointer ${
                 fileKind === type

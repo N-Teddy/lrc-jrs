@@ -181,10 +181,9 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
         </div>
 
         <Button
-          variant="custom"
-          type="button"
+          variant="ghost"
+          size="icon"
           onClick={onClose}
-          className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer shrink-0"
           aria-label={t('common:close')}
         >
           <X size={18} />
@@ -481,7 +480,6 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
             <Button
               variant="outline"
               size="md"
-              type="button"
               onClick={onClose}
               disabled={isSubmitting}
             >

@@ -40,7 +40,6 @@ export const MemberPendingBanner: React.FC<MemberPendingBannerProps> = ({
             <Button
               variant="primary"
               size="md"
-              type="button"
               onClick={onOpenReviewQueue}
               className="self-start sm:self-auto"
             >

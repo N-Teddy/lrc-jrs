@@ -88,10 +88,8 @@ export const MemberFilterToolbar: React.FC<MemberFilterToolbarProps> = ({
               {/* Reviews Queue Button if any pending */}
               {pendingReviewsCount > 0 && onOpenPendingReviewsModal && (
                 <Button
-                  variant="custom"
-                  type="button"
+                  variant="secondary"
                   onClick={onOpenPendingReviewsModal}
-                  className="h-10 flex items-center gap-1.5 px-3 bg-on-primary-container hover:bg-[#ffe5dc] text-primary-container border border-peach-container rounded-sm text-xs font-bold transition-all cursor-pointer shadow-2xs"
                   title={t('members:reviews.pendingTitle', {
                     count: pendingReviewsCount,
                   })}
@@ -105,12 +103,7 @@ export const MemberFilterToolbar: React.FC<MemberFilterToolbarProps> = ({
               )}
 
               {/* Direct Member Registration Modal */}
-              <Button
-                variant="primary"
-                size="md"
-                type="button"
-                onClick={onOpenRegisterModal}
-              >
+              <Button variant="primary" size="md" onClick={onOpenRegisterModal}>
                 <UserPlus size={18} weight="bold" />
                 <span>{t('members:registerMember')}</span>
               </Button>
@@ -137,7 +130,6 @@ export const MemberFilterToolbar: React.FC<MemberFilterToolbarProps> = ({
       {/* 18–30 JR Toggle Pill */}
       <Button
         variant="custom"
-        type="button"
         onClick={onToggleJrOnly}
         className={`h-10 flex items-center gap-1.5 px-3.5 rounded-sm text-xs font-bold transition-all cursor-pointer border ${
           isJrOnly

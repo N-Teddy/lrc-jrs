@@ -59,7 +59,6 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
           <Button
             variant="outline"
             size="md"
-            type="button"
             onClick={refresh}
             disabled={isRefreshing}
             title={t('drive:refreshTitle')}
@@ -74,21 +73,14 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
           {canAddHere && (
             <>
               <Button
-                variant="custom"
-                type="button"
+                variant="outline"
                 onClick={() => openDialog({ type: 'create-folder' })}
-                className="h-10 px-3.5 rounded-lg bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface-variant text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer"
               >
                 <FolderSimplePlus size={16} weight="bold" />
                 <span>{t('drive:newFolder')}</span>
               </Button>
 
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => openDialog({ type: 'upload' })}
-                className="h-10 px-4 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
-              >
+              <Button onClick={() => openDialog({ type: 'upload' })}>
                 <CloudArrowUp size={18} weight="bold" />
                 <span>{t('drive:uploadDocuments')}</span>
               </Button>

@@ -200,13 +200,13 @@ export const TransferCardGridView: React.FC<TransferCardGridViewProps> = ({
                 </div>
 
                 <Button
-                  variant="custom"
-                  type="button"
+                  variant="secondary"
+                  size="sm"
                   onClick={(e) => {
                     e.stopPropagation();
                     onViewMember(item.memberId);
                   }}
-                  className="h-7 px-2.5 rounded bg-surface-container-low hover:bg-primary-container text-primary-container hover:text-white border border-[#e8d5cc] font-semibold text-xs transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                  className="shrink-0"
                 >
                   <span>{t('transfers:card.viewMember')}</span>
                   <ArrowRight size={12} weight="bold" />

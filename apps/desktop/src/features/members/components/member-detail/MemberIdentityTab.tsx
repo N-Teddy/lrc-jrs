@@ -197,10 +197,9 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
 
             {canManageAccess && (
               <Button
-                variant="custom"
-                type="button"
+                variant="secondary"
                 onClick={() => onManageAccess(member)}
-                className="w-full mt-2 py-2.5 px-4 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-primary-container text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full mt-2"
               >
                 <Key size={16} />
                 <span>{t('members:table.manageAccess')}</span>

@@ -213,10 +213,9 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
             <span>{actionError}</span>
           </div>
           <Button
-            variant="custom"
-            type="button"
+            variant="ghostDanger"
+            size="icon"
             onClick={() => setActionError(null)}
-            className="p-1 hover:bg-peach-border/30 rounded text-error cursor-pointer"
           >
             <X size={15} />
           </Button>
@@ -237,7 +236,6 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
           </div>
           <Button
             variant="custom"
-            type="button"
             onClick={() => setFeedbackMessage(null)}
             className="p-1 hover:bg-black/5 rounded cursor-pointer"
           >

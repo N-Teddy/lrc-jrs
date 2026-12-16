@@ -35,7 +35,7 @@ export const UpdateAvailableBanner: React.FC<UpdateAvailableBannerProps> = ({
           </p>
         </div>
       </div>
-      <Button type="button" size="sm" onClick={onOpen} disabled={!onOpen}>
+      <Button size="sm" onClick={onOpen} disabled={!onOpen}>
         {t('dashboard:viewUpdate')}
       </Button>
     </section>

@@ -83,9 +83,9 @@ export const AvatarField: React.FC<AvatarFieldProps> = ({
             className="hidden"
           />
           <Button
-            variant="custom"
+            variant="outline"
+            size="sm"
             onClick={() => inputRef.current?.click()}
-            className="px-2.5 py-1 rounded-md bg-white border border-surface-container-highest hover:bg-on-primary-container hover:border-primary-container text-on-surface hover:text-primary-container text-[11px] font-bold transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <UploadSimple size={13} weight="bold" />
             <span>{pickLabel}</span>

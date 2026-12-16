@@ -139,10 +139,8 @@ export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
             {canManageMemberAccess && (
               <div className="flex items-center gap-3 pt-3 border-t border-surface-container">
                 <Button
-                  variant="custom"
-                  type="button"
                   onClick={() => onManageAccess(member)}
-                  className="flex-1 py-2.5 px-4 rounded-md bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                  className="flex-1"
                 >
                   <Key size={16} />
                   <span>{t('members:detail.manageAccessAction')}</span>
@@ -172,12 +170,7 @@ export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
                   </div>
                 </div>
                 {canManageTownPc && (
-                  <Button
-                    variant="custom"
-                    type="button"
-                    onClick={() => onChangePc()}
-                    className="py-2 px-3.5 rounded-md bg-white border border-peach-border-strong text-primary-container hover:bg-on-primary-container text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-2xs"
-                  >
+                  <Button variant="secondary" onClick={() => onChangePc()}>
                     <ArrowsLeftRight size={15} weight="bold" />
                     <span>{t('members:detail.transferPcLeadership')}</span>
                   </Button>

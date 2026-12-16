@@ -105,7 +105,6 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
           {!isDownloading && !isInstalled && (
             <Button
               variant="custom"
-              type="button"
               onClick={dismiss}
               className="rounded-md p-1.5 text-outline hover:bg-[#ebdcd5] hover:text-on-surface transition-colors cursor-pointer shrink-0"
               aria-label={t('common:close')}
@@ -133,7 +132,6 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                 <Button
                   variant="custom"
                   key={entry.version}
-                  type="button"
                   onClick={() => setSelectedVersion(entry.version)}
                   className={`px-2.5 py-1 rounded text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                     isSelected
@@ -315,7 +313,6 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
           {!hasUpdate && !isDownloading && !isInstalled && (
             <Button
               variant="custom"
-              type="button"
               onClick={() => checkForUpdates(true)}
               disabled={isChecking}
               className="flex items-center gap-2 h-10 text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-50 cursor-pointer px-3 rounded-sm hover:bg-[#ebdcd5]"
@@ -340,7 +337,6 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
             <>
               <Button
                 variant="custom"
-                type="button"
                 onClick={dismiss}
                 className="h-10 px-4 text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-[#ebdcd5] rounded-sm transition-colors cursor-pointer"
               >
@@ -349,7 +345,6 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
               <Button
                 variant="primary"
                 size="md"
-                type="button"
                 onClick={startUpdate}
                 className="shadow-primary-container/30"
               >
@@ -360,7 +355,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
           )}
 
           {!hasUpdate && !isDownloading && !isInstalled && (
-            <Button variant="outline" size="md" type="button" onClick={dismiss}>
+            <Button variant="outline" size="md" onClick={dismiss}>
               {t('dashboard:whatsNewModal.close')}
             </Button>
           )}
@@ -374,7 +369,6 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
           {isInstalled && (
             <Button
               variant="custom"
-              type="button"
               onClick={dismiss}
               className="h-10 px-5 text-xs font-bold text-white bg-brand-secondary hover:bg-[#3d5a45] rounded-sm shadow-xs transition-all cursor-pointer"
             >

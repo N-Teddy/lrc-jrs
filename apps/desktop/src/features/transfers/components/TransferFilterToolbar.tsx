@@ -86,12 +86,7 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
 
           {/* Initiate Transfer Button (When write access exists) */}
           {canWrite && (
-            <Button
-              variant="primary"
-              size="md"
-              type="button"
-              onClick={onOpenTransferModal}
-            >
+            <Button variant="primary" size="md" onClick={onOpenTransferModal}>
               <ArrowsLeftRight size={18} weight="bold" />
               <span>{t('transfers:initiateTransfer')}</span>
             </Button>

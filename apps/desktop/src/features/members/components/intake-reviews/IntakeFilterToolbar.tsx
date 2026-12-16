@@ -39,7 +39,6 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
         <div className="flex items-center h-10 p-1 bg-surface-container-low rounded-sm border border-surface-container-highest text-xs font-semibold text-outline">
           <Button
             variant="custom"
-            type="button"
             onClick={() => onGenderChange('ALL')}
             className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
               genderFilter === 'ALL'
@@ -51,7 +50,6 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
           </Button>
           <Button
             variant="custom"
-            type="button"
             onClick={() => onGenderChange('MALE')}
             className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
               genderFilter === 'MALE'
@@ -63,7 +61,6 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
           </Button>
           <Button
             variant="custom"
-            type="button"
             onClick={() => onGenderChange('FEMALE')}
             className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
               genderFilter === 'FEMALE'
@@ -79,7 +76,6 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
         <div className="flex items-center h-10 p-1 bg-surface-container-low rounded-sm border border-surface-container-highest text-xs font-semibold text-outline">
           <Button
             variant="custom"
-            type="button"
             onClick={() => onSortChange(SortOrder.Newest)}
             className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
               sortOrder === SortOrder.Newest
@@ -91,7 +87,6 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
           </Button>
           <Button
             variant="custom"
-            type="button"
             onClick={() => onSortChange(SortOrder.Oldest)}
             className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
               sortOrder === SortOrder.Oldest

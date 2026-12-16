@@ -32,12 +32,12 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
       <div className="flex items-center gap-2 flex-wrap min-w-0">
         {selectedFolder && (
           <Button
-            variant="custom"
-            type="button"
+            variant="outline"
+            size="sm"
             onClick={() =>
               selectFolder(tree.parentOf(selectedFolder)?.id ?? null)
             }
-            className="h-8 px-2.5 rounded-lg bg-surface-container-low hover:bg-primary-container text-on-surface-variant hover:text-white border border-surface-container-highest text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-2xs"
+            className="shrink-0"
             title={t('drive:upOneLevel')}
           >
             <ArrowLeft size={13} weight="bold" />
@@ -65,7 +65,6 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
                 )}
                 <Button
                   variant="custom"
-                  type="button"
                   onClick={() => selectFolder(crumb.id)}
                   className={`px-2 py-1 rounded-md transition-all flex items-center gap-1.5 cursor-pointer ${
                     isLast
@@ -99,10 +98,9 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
         {canAddHere && (
           <>
             <Button
-              variant="custom"
-              type="button"
+              variant="outline"
+              size="sm"
               onClick={() => openDialog({ type: 'create-folder' })}
-              className="h-8 px-2.5 rounded-lg bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface-variant text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
               title={t('drive:newFolder')}
             >
               <FolderSimplePlus
@@ -114,10 +112,8 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
             </Button>
 
             <Button
-              variant="custom"
-              type="button"
+              size="sm"
               onClick={() => openDialog({ type: 'upload' })}
-              className="h-8 px-3 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
               title={t('drive:uploadDocuments')}
             >
               <CloudArrowUp size={15} weight="bold" />

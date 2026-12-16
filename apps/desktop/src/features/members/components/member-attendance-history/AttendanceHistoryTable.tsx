@@ -65,7 +65,6 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
             </span>
             <Button
               variant="custom"
-              type="button"
               onClick={onClearHubFilter}
               className="text-error hover:underline cursor-pointer"
             >

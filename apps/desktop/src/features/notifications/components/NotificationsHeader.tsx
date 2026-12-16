@@ -53,7 +53,6 @@ export const NotificationsHeader: React.FC<NotificationsHeaderProps> = ({
         <Button
           variant="outline"
           size="md"
-          type="button"
           onClick={onRefresh}
           disabled={isRefetching}
           title={t('notifications:refresh')}
@@ -70,7 +69,6 @@ export const NotificationsHeader: React.FC<NotificationsHeaderProps> = ({
           <Button
             variant="primary"
             size="md"
-            type="button"
             onClick={onMarkAllRead}
             disabled={isMarkAllPending}
           >

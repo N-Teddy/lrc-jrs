@@ -49,10 +49,8 @@ export const IntakeHeroCard: React.FC<IntakeHeroCardProps> = ({
       <div className="flex items-center gap-2 shrink-0 self-start md:self-auto">
         {onOpenIntakeLinksModal && (
           <Button
-            variant="custom"
-            type="button"
+            variant="outline"
             onClick={onOpenIntakeLinksModal}
-            className="h-10 px-3.5 rounded-sm bg-surface-container-low hover:bg-surface-container text-on-surface-variant border border-surface-container-highest text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
             title={t('members:intake.createLinkTitle')}
           >
             <Link size={15} weight="bold" className="text-primary-container" />
@@ -63,7 +61,6 @@ export const IntakeHeroCard: React.FC<IntakeHeroCardProps> = ({
         <Button
           variant="outline"
           size="md"
-          type="button"
           onClick={onRefresh}
           disabled={isLoading || isRefetching}
           className="text-outline hover:text-on-surface"

@@ -127,13 +127,13 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
 
               {!item.read && (
                 <Button
-                  variant="custom"
-                  type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={(e) => {
                     e.stopPropagation();
                     onMarkRead(item._id);
                   }}
-                  className="pointer-events-auto relative z-10 flex h-7 cursor-pointer items-center gap-1 rounded-sm border border-surface-container-highest bg-white px-2.5 text-[11px] font-semibold text-on-surface-variant transition hover:border-peach-border hover:bg-surface-container-low hover:text-on-surface"
+                  className="pointer-events-auto relative z-10"
                 >
                   <Check size={12} weight="bold" />
                   <span>{t('notifications:markRead')}</span>

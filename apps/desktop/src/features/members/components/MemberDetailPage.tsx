@@ -74,12 +74,7 @@ export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
         <p className="text-xs text-outline mb-6">
           {t('members:detail.memberNotFoundDesc')}
         </p>
-        <Button
-          variant="custom"
-          type="button"
-          onClick={onBack}
-          className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface transition-colors cursor-pointer"
-        >
+        <Button variant="outline" onClick={onBack}>
           {t('members:detail.backToMembers')}
         </Button>
       </div>
@@ -92,12 +87,7 @@ export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
     <div className="flex flex-col gap-6">
       {/* 1. Breadcrumb Bar */}
       <div className="flex items-center gap-2 text-xs text-outline">
-        <Button
-          variant="custom"
-          type="button"
-          onClick={onBack}
-          className="flex items-center gap-1.5 font-bold text-primary-container hover:underline cursor-pointer"
-        >
+        <Button variant="link" onClick={onBack}>
           <ArrowLeft size={16} weight="bold" />
           <span>{t('members:detail.backToMembers')}</span>
         </Button>

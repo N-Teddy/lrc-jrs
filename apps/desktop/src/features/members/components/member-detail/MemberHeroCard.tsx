@@ -98,12 +98,7 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
 
           {/* Edit Profile */}
           {permissions.canEdit && (
-            <Button
-              variant="custom"
-              type="button"
-              onClick={() => actions.edit(member)}
-              className="flex items-center gap-2 h-10 px-4 rounded-sm bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface text-xs font-bold transition-colors cursor-pointer"
-            >
+            <Button variant="outline" onClick={() => actions.edit(member)}>
               <PencilSimple size={16} />
               <span>{t('common:edit')}</span>
             </Button>
@@ -114,7 +109,6 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
             <Button
               variant="outline"
               size="md"
-              type="button"
               onClick={() => actions.transfer(member)}
             >
               <ArrowsLeftRight
@@ -129,10 +123,8 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
           {/* Manage Access */}
           {permissions.canManageAccess && (
             <Button
-              variant="custom"
-              type="button"
+              variant="secondary"
               onClick={() => actions.manageAccess(member)}
-              className="flex items-center gap-2 h-10 px-4 rounded-sm bg-on-primary-container hover:bg-peach-container border border-peach-border-strong text-primary-container text-xs font-bold transition-colors cursor-pointer shadow-2xs"
             >
               <Key size={16} weight="bold" />
               <span>{t('members:table.manageAccess')}</span>
@@ -141,11 +133,10 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
 
           {permissions.canDelete && (
             <Button
-              variant="custom"
-              type="button"
+              variant="ghostDanger"
+              size="icon"
               onClick={() => actions.remove(member)}
               title={t('members:table.deactivateMember')}
-              className="w-10 h-10 rounded-sm hover:bg-error-container text-outline hover:text-error flex items-center justify-center transition-colors cursor-pointer"
             >
               <Trash size={18} />
             </Button>

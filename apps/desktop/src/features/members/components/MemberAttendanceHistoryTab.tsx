@@ -258,12 +258,7 @@ export const MemberAttendanceHistoryTab: React.FC<
         <p className="text-xs text-outline mb-4 max-w-md">
           {t('members:attendance.loadErrorDesc')}
         </p>
-        <Button
-          variant="custom"
-          type="button"
-          onClick={() => refetch()}
-          className="px-4 py-2 rounded-md bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface border border-surface-container-highest transition-colors cursor-pointer"
-        >
+        <Button variant="outline" onClick={() => refetch()}>
           {t('common:tryAgain')}
         </Button>
       </div>

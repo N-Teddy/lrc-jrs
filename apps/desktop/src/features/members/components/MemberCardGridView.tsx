@@ -222,26 +222,24 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                 <div className="flex items-center gap-1 shrink-0">
                   {permissions.canEdit && (
                     <Button
-                      variant="custom"
-                      type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={(e) => {
                         e.stopPropagation();
                         actions.edit(m);
                       }}
-                      className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
                       title={t('common:edit')}
                     >
                       <PencilSimple size={14} weight="bold" />
                     </Button>
                   )}
                   <Button
-                    variant="custom"
-                    type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={(e) => {
                       e.stopPropagation();
                       onViewMember(m.id);
                     }}
-                    className="h-7 px-2.5 rounded-md bg-surface-container-low hover:bg-primary-container text-primary-container hover:text-white border border-[#e8d5cc] font-semibold text-xs transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     <span>{t('common:details')}</span>
                     <ArrowRight size={12} weight="bold" />
@@ -261,11 +259,10 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
           </div>
           <div className="flex items-center gap-1">
             <Button
-              variant="custom"
-              type="button"
+              variant="outline"
+              size="sm"
               disabled={page <= 1}
               onClick={() => onPageChange(page - 1)}
-              className="px-2.5 py-1 rounded-md bg-surface-container-low border border-surface-container-highest text-on-surface font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {t('common:prev')}
             </Button>
@@ -273,11 +270,10 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
               {page} / {totalPages}
             </span>
             <Button
-              variant="custom"
-              type="button"
+              variant="outline"
+              size="sm"
               disabled={page >= totalPages}
               onClick={() => onPageChange(page + 1)}
-              className="px-2.5 py-1 rounded-md bg-surface-container-low border border-surface-container-highest text-on-surface font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               {t('common:next')}
             </Button>

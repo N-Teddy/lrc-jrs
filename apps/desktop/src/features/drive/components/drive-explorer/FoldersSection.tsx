@@ -97,18 +97,17 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
                   {canAddTo(sub) && (
                     <div
                       onClick={(e) => e.stopPropagation()}
-                      className="flex items-center gap-0.5 shrink-0 ml-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute right-2 inset-y-2 pl-1 flex items-center gap-0.5 bg-white rounded-lg opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity"
                     >
                       <Button
-                        variant="custom"
-                        type="button"
+                        variant="ghost"
+                        size="icon"
                         onClick={() =>
                           openDialog({
                             type: 'create-folder',
                             parentId: sub.id,
                           })
                         }
-                        className="p-1 rounded text-outline hover:text-primary-container hover:bg-surface-container-low transition-colors cursor-pointer"
                         title={t('drive:addSubfolder')}
                       >
                         <FolderPlus size={13} weight="bold" />
@@ -116,23 +115,21 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
                       {canManage(sub) && (
                         <>
                           <Button
-                            variant="custom"
-                            type="button"
+                            variant="ghost"
+                            size="icon"
                             onClick={() =>
                               openDialog({ type: 'rename-folder', folder: sub })
                             }
-                            className="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
                             title={t('drive:renameFolder')}
                           >
                             <PencilSimple size={13} weight="bold" />
                           </Button>
                           <Button
-                            variant="custom"
-                            type="button"
+                            variant="ghostDanger"
+                            size="icon"
                             onClick={() =>
                               openDialog({ type: 'delete-folder', folder: sub })
                             }
-                            className="p-1 rounded text-outline hover:text-error hover:bg-[#fff0ed] transition-colors cursor-pointer"
                             title={t('drive:deleteFolderTitle')}
                           >
                             <Trash size={13} weight="bold" />

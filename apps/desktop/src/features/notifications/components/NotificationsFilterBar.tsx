@@ -86,7 +86,6 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
           <div className="flex items-center h-10 rounded-sm border border-surface-container-highest bg-surface-container-low p-0.5">
             <Button
               variant="custom"
-              type="button"
               onClick={() => onTabChange('all')}
               className={`flex h-full cursor-pointer items-center gap-1.5 rounded-sm px-3 text-xs font-bold transition ${
                 activeTab === 'all'
@@ -101,7 +100,6 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
             </Button>
             <Button
               variant="custom"
-              type="button"
               onClick={() => onTabChange('unread')}
               className={`flex h-full cursor-pointer items-center gap-1.5 rounded-sm px-3 text-xs font-bold transition ${
                 activeTab === 'unread'
@@ -144,7 +142,6 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
             <Button
               variant="custom"
               key={chip.id}
-              type="button"
               onClick={() => onCategoryChange(chip.id)}
               className={`flex h-8 shrink-0 cursor-pointer items-center rounded-sm px-3 text-xs font-bold transition-all ${
                 isSelected

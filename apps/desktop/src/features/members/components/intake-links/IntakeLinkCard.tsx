@@ -115,18 +115,19 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
             {t('members:intakeLinks.share')}
           </Button>
           <Button
-            variant="custom"
+            variant="ghost"
+            size="sm"
             onClick={() => openExternalLink(url)}
-            className="px-2.5 py-1.5 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
             title={t('members:intakeLinks.previewTitle')}
           >
             <ArrowSquareOut size={14} />
             {t('members:intakeLinks.preview')}
           </Button>
           <Button
-            variant="custom"
+            variant="ghostDanger"
+            size="icon"
             onClick={onDeactivate}
-            className="ml-auto p-1.5 rounded-md hover:bg-error-container text-outline hover:text-error cursor-pointer transition-colors"
+            className="ml-auto"
             title={t('members:intakeLinks.deactivateTitle')}
             aria-label={t('members:intakeLinks.deactivateTitle')}
           >

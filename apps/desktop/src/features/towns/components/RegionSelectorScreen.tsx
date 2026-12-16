@@ -112,7 +112,6 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
 
         <Button
           variant="custom"
-          type="button"
           onClick={() => setIsSignOutConfirmOpen(true)}
           className="flex h-10 cursor-pointer items-center gap-2 rounded-sm border border-peach-border bg-on-primary-container px-3.5 text-xs font-bold text-error shadow-xs backdrop-blur-md transition hover:bg-error-container"
           title={t('common:signOut')}
@@ -380,7 +379,6 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
             <Button
               variant="primary"
               size="lg"
-              type="button"
               onClick={handleConfirmAndEnter}
               disabled={isEntering}
               className="w-full"

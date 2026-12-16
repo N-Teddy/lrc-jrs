@@ -62,10 +62,8 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
 
           {canTransfer && (
             <Button
-              variant="custom"
-              type="button"
               onClick={() => onTransferHub()}
-              className="px-4 py-2.5 rounded-md bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold transition-all flex items-center gap-2 shadow-2xs cursor-pointer self-start sm:self-auto shrink-0"
+              className="self-start sm:self-auto shrink-0"
             >
               <ArrowsLeftRight size={16} weight="bold" />
               <span>{t('members:detail.transferHub')}</span>

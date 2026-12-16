@@ -81,10 +81,9 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
             </p>
             {canAddHere && (
               <Button
-                variant="custom"
-                type="button"
+                size="sm"
                 onClick={() => openDialog({ type: 'upload' })}
-                className="mt-2 h-8 px-3.5 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
+                className="mt-2"
               >
                 <UploadSimple size={14} weight="bold" />
                 <span>{t('drive:uploadHere')}</span>
@@ -189,12 +188,11 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
 
                   <div className="flex items-center gap-1">
                     <Button
-                      variant="custom"
-                      type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={() =>
                         openDialog({ type: 'preview-file', file: report })
                       }
-                      className="p-1.5 rounded-md hover:bg-surface-container-low text-outline hover:text-primary-container transition-colors cursor-pointer"
                       title={t('drive:previewDocTitle')}
                     >
                       <Eye size={16} weight="bold" />
@@ -202,12 +200,11 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
 
                     {canManage(report) && (
                       <Button
-                        variant="custom"
-                        type="button"
+                        variant="ghostDanger"
+                        size="icon"
                         onClick={() =>
                           openDialog({ type: 'delete-file', file: report })
                         }
-                        className="p-1.5 rounded-md hover:bg-error-container/50 text-outline hover:text-error transition-colors cursor-pointer"
                         title={t('drive:deleteDocTitle')}
                       >
                         <Trash size={16} weight="bold" />
@@ -288,24 +285,22 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-1">
                         <Button
-                          variant="custom"
-                          type="button"
+                          variant="ghost"
+                          size="icon"
                           onClick={() =>
                             openDialog({ type: 'preview-file', file: report })
                           }
-                          className="p-1 rounded text-outline hover:text-primary-container"
                           title={t('drive:previewTitle')}
                         >
                           <Eye size={15} />
                         </Button>
                         {canManage(report) && (
                           <Button
-                            variant="custom"
-                            type="button"
+                            variant="ghostDanger"
+                            size="icon"
                             onClick={() =>
                               openDialog({ type: 'delete-file', file: report })
                             }
-                            className="p-1 rounded text-outline hover:text-error"
                             title={t('drive:deleteTitle')}
                           >
                             <Trash size={15} />

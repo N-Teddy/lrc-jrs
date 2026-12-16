@@ -69,10 +69,9 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
               </span>
               {canWrite && (
                 <Button
-                  variant="custom"
-                  type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={() => onStartApprove(member)}
-                  className="p-1 rounded text-outline hover:text-primary-container hover:bg-surface-container-low transition-colors cursor-pointer"
                   title={t('members:intake.editCandidateDetails')}
                   aria-label={t('members:intake.editDetails')}
                 >
@@ -135,7 +134,6 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
           <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
             <Button
               variant="custom"
-              type="button"
               onClick={() => onStartReject(member)}
               className={`px-3 py-1.5 rounded-md border text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 isRejecting
@@ -149,7 +147,6 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
 
             <Button
               variant="custom"
-              type="button"
               onClick={() => onStartApprove(member)}
               className={`px-3.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${
                 isApproving
@@ -189,7 +186,6 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
             </span>
             <Button
               variant="custom"
-              type="button"
               onClick={onCancelAction}
               className="text-outline hover:text-on-surface cursor-pointer"
             >
@@ -208,18 +204,12 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
           />
 
           <div className="flex items-center justify-end gap-2 pt-0.5">
-            <Button
-              variant="custom"
-              type="button"
-              onClick={onCancelAction}
-              className="h-10 px-4 rounded-sm text-xs font-semibold text-outline hover:bg-black/5 cursor-pointer"
-            >
+            <Button variant="ghost" onClick={onCancelAction}>
               {t('members:intake.cancel')}
             </Button>
             <Button
               variant="danger"
               size="md"
-              type="button"
               onClick={onConfirmRejection}
               disabled={isSubmitting}
             >

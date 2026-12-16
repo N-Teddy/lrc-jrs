@@ -104,7 +104,6 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
                   <Button
                     variant="custom"
                     key={hub.townId}
-                    type="button"
                     onClick={() =>
                       onHubFilterChange(isSelected ? null : hub.townId)
                     }
