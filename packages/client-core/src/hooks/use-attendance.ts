@@ -64,13 +64,11 @@ export function useRecordAttendanceMutation() {
           }
           return response;
         }),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.attendance.byActivity(variables.activityId),
-      });
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.activities.detail(variables.activityId),
-      });
+    onSuccess: (saved, variables) => {
+      queryClient.setQueryData(
+        queryKeys.attendance.byActivity(variables.activityId),
+        saved,
+      );
       queryClient.invalidateQueries({ queryKey: queryKeys.activities.all });
     },
   });

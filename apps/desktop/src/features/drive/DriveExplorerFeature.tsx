@@ -42,7 +42,6 @@ const DriveExplorerContent: React.FC = () => {
             'drive:loadFailed',
             'Could not load Drive files or folders. Showing the last loaded data where available.',
           )}
-          retryLabel={t('common:tryAgain', 'Try again')}
           onRetry={() => {
             void Promise.all([
               explorer.refetchFolders(),

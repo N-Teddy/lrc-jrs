@@ -9,19 +9,15 @@ import {
   useTranslation,
   useUpdateActivityMutation,
 } from '@jrs/client-core';
-import { ActivityStatus, ActivityType, type IActivity } from '@jrs/shared';
-import { CircleNotch } from '@phosphor-icons/react';
+import { ActivityStatus, type ActivityType, type IActivity } from '@jrs/shared';
+import { ArrowLeft, CircleNotch } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
+import { Button } from '../../../components/Button';
 import { PageHeader } from '../../../components/PageHeader';
-import {
-  ActivityDetailTab,
-  ActivitySubTab,
-  ActivitySubView,
-  ViewMode,
-} from '../../../constants/enums';
+import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
+import { ActivityDetailTab, ViewMode } from '../../../constants/enums';
 import { useFilterState } from '../../../shared/filtering';
-import { ActivityAttendanceRoster } from './ActivityAttendanceRoster';
 import { ActivityCalendarView } from './ActivityCalendarView';
 import { ActivityCardGridView } from './ActivityCardGridView';
 import { ActivityDetailPage } from './ActivityDetailPage';
@@ -33,32 +29,21 @@ import { DeleteActivityDialog } from './DeleteActivityDialog';
 
 export interface ActivitiesFeatureProps {
   initialActivityId?: string | null;
-  initialSubTab?: ActivitySubTab;
+  initialTab?: ActivityDetailTab;
   onClearInitialActivityId?: () => void;
 }
 
 export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   initialActivityId,
-  initialSubTab,
+  initialTab = ActivityDetailTab.Overview,
   onClearInitialActivityId,
 }) => {
   const { t } = useTranslation();
   const { activeTown, activeTownId, canWrite } = useTownContext();
 
-  // Navigation State
-  const [subView, setSubView] = useState<ActivitySubView>(ActivitySubView.List);
-  const [selectedActivity, setSelectedActivity] = useState<IActivity | null>(
-    null,
-  );
-  const [detailTab, setDetailTab] = useState<ActivityDetailTab>(
-    initialSubTab === ActivitySubTab.History ||
-      initialSubTab === ActivitySubTab.AuditLog
-      ? ActivityDetailTab.History
-      : initialSubTab === ActivitySubTab.Attendance
-        ? ActivityDetailTab.Attendance
-        : initialSubTab === ActivitySubTab.Report
-          ? ActivityDetailTab.Report
-          : ActivityDetailTab.Overview,
+  // The open activity. Its data always comes from the server's copy.
+  const [opened, setOpened] = useState(
+    initialActivityId ? { id: initialActivityId, tab: initialTab } : null,
   );
 
   // Filter & View State
@@ -131,60 +116,28 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   const { data: activitiesData, isLoading: isActivitiesLoading } =
     useActivitiesQuery(queryParams);
 
-  // Directly fetch activity by ID when navigated from a notification or deep link
-  const { data: directActivity, isLoading: isDirectActivityLoading } =
-    useActivityDetailQuery(initialActivityId || '');
+  const activities = activitiesData?.items ?? [];
+  const total = activitiesData?.total ?? 0;
 
-  useEffect(() => {
-    if (!initialActivityId) {
-      setSubView(ActivitySubView.List);
-      setSelectedActivity(null);
-    }
-  }, [initialActivityId]);
-
-  useEffect(() => {
-    if (!initialActivityId) return;
-
-    const targetActivity =
-      directActivity ||
-      activitiesData?.items?.find((a) => a.id === initialActivityId);
-
-    if (targetActivity) {
-      setSelectedActivity(targetActivity);
-      if (initialSubTab === ActivitySubTab.Attendance) {
-        setSubView(ActivitySubView.Attendance);
-      } else {
-        setSubView(ActivitySubView.Details);
-        if (
-          initialSubTab === ActivitySubTab.AuditLog ||
-          initialSubTab === ActivitySubTab.History
-        ) {
-          setDetailTab(ActivityDetailTab.History);
-        } else if (initialSubTab === ActivitySubTab.Report) {
-          setDetailTab(ActivityDetailTab.Report);
-        } else {
-          setDetailTab(ActivityDetailTab.Overview);
-        }
-      }
-    }
-  }, [initialActivityId, directActivity, activitiesData, initialSubTab]);
+  const openedQuery = useActivityDetailQuery(opened?.id ?? '');
+  const openedActivity =
+    openedQuery.data ??
+    activities.find((activity) => activity.id === opened?.id);
 
   // Mutations
   const createActivityMutation = useCreateActivityMutation();
   const updateActivityMutation = useUpdateActivityMutation();
   const deleteActivityMutation = useDeleteActivityMutation();
 
-  // Navigation Handlers
-  const handleViewDetails = (activity: IActivity) => {
-    setSelectedActivity(activity);
-    setDetailTab(ActivityDetailTab.Overview);
-    setSubView(ActivitySubView.Details);
-  };
+  const handleViewDetails = (activity: IActivity) =>
+    setOpened({ id: activity.id, tab: ActivityDetailTab.Overview });
 
-  const handleViewHistory = (activity: IActivity) => {
-    setSelectedActivity(activity);
-    setDetailTab(ActivityDetailTab.History);
-    setSubView(ActivitySubView.Details);
+  const handleViewHistory = (activity: IActivity) =>
+    setOpened({ id: activity.id, tab: ActivityDetailTab.History });
+
+  const handleCloseActivity = () => {
+    setOpened(null);
+    onClearInitialActivityId?.();
   };
 
   const handleEditActivity = (activity: IActivity) => {
@@ -206,10 +159,6 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
         id: editingActivity.id,
         dto: formData,
       });
-      // If we are currently in audit-log view or attendance view, update selectedActivity
-      if (selectedActivity?.id === editingActivity.id) {
-        setSelectedActivity({ ...selectedActivity, ...formData });
-      }
     } else {
       const { status: _status, changeReason: _cr, ...createPayload } = formData;
       await createActivityMutation.mutateAsync({
@@ -220,11 +169,9 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   };
 
   const handleConfirmDelete = async (id: string) => {
+    // Leave the page first: it would try to reload a deleted activity.
+    if (opened?.id === id) handleCloseActivity();
     await deleteActivityMutation.mutateAsync(id);
-    if (selectedActivity?.id === id) {
-      setSelectedActivity(null);
-      setSubView(ActivitySubView.List);
-    }
   };
 
   const hasActiveFilters = Boolean(
@@ -234,53 +181,41 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
       isFilterActive('month'),
   );
 
-  const rawActivities: IActivity[] = activitiesData?.items || [];
-  const activities = useMemo<IActivity[]>(() => {
-    if (statusFilter === 'all') return rawActivities;
-    return rawActivities.filter((a) => a.status === statusFilter);
-  }, [rawActivities, statusFilter]);
-  const total = activitiesData?.total || 0;
-
-  const currentActivity = selectedActivity
-    ? activities.find((a) => a.id === selectedActivity.id) || selectedActivity
-    : null;
-
   const hubName = activeTown?.name || 'Cameroon';
 
   return (
     <div className="w-full flex flex-col gap-6 animate-in fade-in duration-200">
-      {/* 0. Direct Activity Loading State (when opening from notification) */}
-      {initialActivityId && isDirectActivityLoading && !currentActivity ? (
-        <div className="w-full min-h-[420px] rounded-2xl bg-white border border-surface-container-highest p-12 flex flex-col items-center justify-center gap-3 shadow-xs">
-          <CircleNotch
-            size={32}
-            className="animate-spin text-primary-container"
+      {opened ? (
+        openedActivity ? (
+          <ActivityDetailPage
+            key={`${opened.id}-${opened.tab}`}
+            activity={openedActivity}
+            onBack={handleCloseActivity}
+            onEditActivity={handleEditActivity}
+            onDeleteActivity={setDeletingActivity}
+            initialTab={opened.tab}
           />
-          <p className="text-xs font-bold text-on-surface-variant">
-            {t('common:loading') || 'Loading activity details...'}
-          </p>
-        </div>
-      ) : subView === ActivitySubView.Details && currentActivity ? (
-        /* 1. Activity Detail Screen View (with tabs) */
-        <ActivityDetailPage
-          activity={currentActivity}
-          onBack={() => {
-            setSelectedActivity(null);
-            setSubView(ActivitySubView.List);
-            onClearInitialActivityId?.();
-          }}
-          onEditActivity={handleEditActivity}
-          onDeleteActivity={(act) => setDeletingActivity(act)}
-          initialTab={detailTab}
-        />
-      ) : subView === ActivitySubView.Attendance && selectedActivity ? (
-        /* 2. Attendance Roster View */
-        <ActivityAttendanceRoster
-          activity={selectedActivity}
-          onBack={() => setSubView(ActivitySubView.Details)}
-        />
+        ) : openedQuery.isError || openedQuery.isPaused ? (
+          <div className="flex flex-col items-start gap-3">
+            <Button variant="ghost" onClick={handleCloseActivity}>
+              <ArrowLeft size={16} weight="bold" />
+              {t('activities:detail.backToActivities')}
+            </Button>
+            <QueryErrorNotice onRetry={() => void openedQuery.refetch()} />
+          </div>
+        ) : (
+          <div className="p-16 flex flex-col items-center justify-center text-center gap-3 bg-white rounded-xl border border-surface-container-highest shadow-xs">
+            <CircleNotch
+              size={32}
+              className="animate-spin text-primary-container"
+            />
+            <p className="text-xs font-bold text-on-surface-variant">
+              {t('common:loading')}
+            </p>
+          </div>
+        )
       ) : (
-        /* 3. Main Activities Hub View */
+        /* Main Activities Hub View */
         <>
           {/* 1. Header */}
           <PageHeader
@@ -328,7 +263,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
               onViewDetails={handleViewDetails}
               onEditActivity={handleEditActivity}
               onViewHistory={handleViewHistory}
-              onDeleteActivity={(act) => setDeletingActivity(act)}
+              onDeleteActivity={setDeletingActivity}
               hasActiveFilters={hasActiveFilters}
               onClearFilters={handleClearFilters}
               onPlanActivity={canWrite ? handleOpenCreateModal : undefined}
@@ -344,7 +279,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
               onViewDetails={handleViewDetails}
               onEditActivity={handleEditActivity}
               onViewHistory={handleViewHistory}
-              onDeleteActivity={(act) => setDeletingActivity(act)}
+              onDeleteActivity={setDeletingActivity}
               hasActiveFilters={hasActiveFilters}
               onClearFilters={handleClearFilters}
               onPlanActivity={canWrite ? handleOpenCreateModal : undefined}

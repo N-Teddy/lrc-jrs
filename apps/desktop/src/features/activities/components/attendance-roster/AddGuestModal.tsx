@@ -1,145 +1,136 @@
 import { useTranslation } from '@jrs/client-core';
+import type { IGuestInfo } from '@jrs/shared';
 import { X } from '@phosphor-icons/react';
 import type React from 'react';
+import { useId, useState } from 'react';
+import { AppModal } from '../../../../components';
 import { Button } from '../../../../components/Button';
 import { Input } from '../../../../components/Input';
 import { Textarea } from '../../../../components/Textarea';
-import type { useAttendanceRoster } from '../../hooks/use-attendance-roster';
-
-type RosterState = ReturnType<typeof useAttendanceRoster>;
+import { formatCameroonPhoneInput } from '../../../../shared/formatting';
 
 interface AddGuestModalProps {
-  roster: RosterState;
+  /** Returns false when that name is already on the list. */
+  onAdd: (guest: IGuestInfo) => boolean;
+  onClose: () => void;
 }
 
-export const AddGuestModal: React.FC<AddGuestModalProps> = ({ roster }) => {
-  const { t } = useTranslation(['attendance', 'towns', 'common']);
-  const {
-    setIsAddGuestModalOpen,
-    handleAddGuest,
-    guestName,
-    setGuestName,
-    guestPhone,
-    handleGuestPhoneChange,
-    guestNotes,
-    setGuestNotes,
-  } = roster;
+export const AddGuestModal: React.FC<AddGuestModalProps> = ({
+  onAdd,
+  onClose,
+}) => {
+  const { t } = useTranslation();
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [notes, setNotes] = useState('');
+  const [isDuplicate, setIsDuplicate] = useState(false);
+  const id = useId();
+  const digits = phone.replace(/\D/g, '');
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const added = onAdd({
+      fullName: fullName.trim(),
+      phoneNumber: digits ? `+237${digits}` : undefined,
+      notes: notes.trim() || undefined,
+    });
+    if (added) onClose();
+    else setIsDuplicate(true);
+  };
 
   return (
-    <div className="fixed inset-0 z-50 bg-text-primary/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-md border border-surface-container-highest shadow-2xl max-w-md w-full overflow-hidden flex flex-col animate-in fade-in zoom-in-95 duration-150">
-        <div className="px-6 py-5 flex items-center justify-between border-b border-surface-container bg-[#faf8f6]/50">
-          <h3 className="font-bold text-base text-on-surface">
-            {t('attendance:guest.addGuest')}
-          </h3>
-          <Button
-            variant="custom"
-            type="button"
-            onClick={() => setIsAddGuestModalOpen(false)}
-            className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer"
-          >
-            <X size={16} />
-          </Button>
+    <AppModal
+      isOpen
+      onClose={onClose}
+      closeOnBackdrop={false}
+      closeOnEscape
+      aria-labelledby={`${id}-title`}
+    >
+      <div className="px-6 py-5 flex items-center justify-between border-b border-surface-container bg-[#faf8f6]/50">
+        <h3 id={`${id}-title`} className="font-bold text-base text-on-surface">
+          {t('attendance:guest.addGuest')}
+        </h3>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onClose}
+          aria-label={t('common:close')}
+        >
+          <X size={16} />
+        </Button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4 text-xs">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-name`} className="font-bold text-on-surface">
+            {t('attendance:guest.fullName')}{' '}
+            <span className="text-primary-container">*</span>
+          </label>
+          <Input
+            id={`${id}-name`}
+            required
+            value={fullName}
+            onChange={(event) => {
+              setFullName(event.target.value);
+              setIsDuplicate(false);
+            }}
+            placeholder={t('activities:roster.guestNamePlaceholder')}
+            className="h-10 px-3.5 bg-surface-container-low"
+          />
+          {isDuplicate && (
+            <p role="alert" className="text-error">
+              {t('attendance:duplicateGuestError')}
+            </p>
+          )}
         </div>
 
-        <form
-          onSubmit={handleAddGuest}
-          className="p-6 flex flex-col gap-4 text-xs"
-        >
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="guest-fullname-input"
-              className="font-bold text-on-surface"
-            >
-              {t('attendance:guest.fullName')}{' '}
-              <span className="text-primary-container">*</span>
-            </label>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-phone`} className="font-bold text-on-surface">
+            {t('attendance:guest.phone')}
+          </label>
+          <div className="flex items-center h-10 w-full bg-surface-container-low rounded-md border border-surface-container-highest focus-within:border-primary-container focus-within:bg-white transition-all overflow-hidden">
+            <span className="px-3 border-r border-surface-container-highest font-bold text-on-surface-variant shrink-0 select-none">
+              🇨🇲 +237
+            </span>
             <Input
-              variant="default"
-              size="md"
-              id="guest-fullname-input"
-              type="text"
-              required
-              value={guestName}
-              onChange={(e) => setGuestName(e.target.value)}
-              placeholder={t(
-                'activities:roster.guestNamePlaceholder',
-                'e.g. Marie Claire Fotso',
-              )}
-              className="h-10 px-3.5 bg-surface-container-low"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between">
-              <label
-                htmlFor="guest-phone-input"
-                className="font-bold text-on-surface"
-              >
-                {t('attendance:guest.phoneNumber')}
-              </label>
-              <span className="text-[10px] text-outline font-mono">
-                {guestPhone.replace(/\D/g, '').length}/9 digits
-              </span>
-            </div>
-            <div className="flex items-center h-10 w-full bg-surface-container-low rounded-md border border-surface-container-highest focus-within:border-primary-container focus-within:bg-white transition-all overflow-hidden">
-              <div className="flex items-center gap-1 pl-3 pr-2 border-r border-surface-container-highest bg-surface-container/60 shrink-0 select-none">
-                <span className="text-xs font-bold text-on-surface-variant">
-                  🇨🇲 +237
-                </span>
-              </div>
-              <Input
-                variant="custom"
-                id="guest-phone-input"
-                type="tel"
-                value={guestPhone}
-                onChange={handleGuestPhoneChange}
-                placeholder={t(
-                  'activities:roster.guestPhonePlaceholder',
-                  '6xx xx xx xx',
-                )}
-                maxLength={14}
-                className="flex-1 h-full font-mono"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="guest-notes-input"
-              className="font-bold text-on-surface"
-            >
-              {t('attendance:guest.notes')}
-            </label>
-            <Textarea
-              variant="default"
-              id="guest-notes-input"
-              rows={2}
-              value={guestNotes}
-              onChange={(e) => setGuestNotes(e.target.value)}
-              placeholder={t(
-                'activities:roster.guestNotesPlaceholder',
-                'Invited by, visitor background...',
-              )}
-              className="bg-surface-container-low"
-            />
-          </div>
-
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-surface-container">
-            <Button
               variant="custom"
-              type="button"
-              onClick={() => setIsAddGuestModalOpen(false)}
-              className="h-10 px-4 rounded-sm bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
-            >
-              {t('common:cancel')}
-            </Button>
-            <Button variant="primary" size="md" type="submit">
-              {t('attendance:guest.confirmAdd')}
-            </Button>
+              id={`${id}-phone`}
+              type="tel"
+              value={phone}
+              onChange={(event) =>
+                setPhone(formatCameroonPhoneInput(event.target.value))
+              }
+              placeholder={t('activities:roster.guestPhonePlaceholder')}
+              pattern="[0-9 ]{12}"
+              title={t('activities:roster.phoneNineDigits')}
+              className="flex-1 h-full px-3 font-mono"
+            />
           </div>
-        </form>
-      </div>
-    </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-notes`} className="font-bold text-on-surface">
+            {t('attendance:guest.notes')}
+          </label>
+          <Textarea
+            id={`${id}-notes`}
+            rows={2}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            placeholder={t('activities:roster.guestNotesPlaceholder')}
+            className="bg-surface-container-low"
+          />
+        </div>
+
+        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-surface-container">
+          <Button variant="outline" onClick={onClose}>
+            {t('common:cancel')}
+          </Button>
+          <Button type="submit" disabled={!fullName.trim()}>
+            {t('attendance:guest.confirmAdd')}
+          </Button>
+        </div>
+      </form>
+    </AppModal>
   );
 };

@@ -4,11 +4,9 @@ import {
   useAuth,
   useCreateActivityReservationLinkMutation,
   useDeleteActivityReportMutation,
-  useLockAttendanceMutation,
   useReservationSettingsQuery,
   useTownContext,
   useTranslation,
-  useUnlockAttendanceMutation,
   useUpdateActivityMutation,
 } from '@jrs/client-core';
 import {
@@ -28,7 +26,7 @@ import {
   XCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { ActivityDetailTab } from '../../../constants/enums';
 import { isFuture } from '../../../shared/dates';
@@ -124,28 +122,16 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
 
   const history = activity.changeHistory || [];
 
-  useEffect(() => {
-    if (initialTab === ActivityDetailTab.History && history.length === 0) {
-      setActiveTab(ActivityDetailTab.Overview);
-    } else if (initialTab) {
-      setActiveTab(initialTab);
-    }
-  }, [initialTab, history.length]);
-
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [reportToDelete, setReportToDelete] = useState<IActivityReport | null>(
     null,
   );
   const [previewFile, setPreviewFile] = useState<IActivityReport | null>(null);
-  const [lockPromptOpen, setLockPromptOpen] = useState(false);
-  const [lockReason, setLockReason] = useState('');
 
   // Attendance live data
   const { data: attendanceData } = useAttendanceQuery(activity.id);
 
-  const lockMutation = useLockAttendanceMutation();
-  const unlockMutation = useUnlockAttendanceMutation();
   const deleteReportMutation = useDeleteActivityReportMutation();
   const updateActivityMutation = useUpdateActivityMutation();
 
@@ -255,37 +241,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
     activity.startDate,
     activity.endDate,
   );
-
-  const handleToggleLock = async () => {
-    try {
-      if (isLocked) {
-        if (!isCurrentUserAp) return;
-        await unlockMutation.mutateAsync({
-          activityId: activity.id,
-          reason:
-            lockReason.trim() ||
-            t(
-              'activities:detail.lockPrompt.apOverrideDefaultReason',
-              'AP Administrative Override',
-            ),
-        });
-      } else {
-        await lockMutation.mutateAsync({
-          activityId: activity.id,
-          reason:
-            lockReason.trim() ||
-            t(
-              'activities:detail.lockPrompt.rollCallFinalizedReason',
-              'Roll call finalized',
-            ),
-        });
-      }
-      setLockPromptOpen(false);
-      setLockReason('');
-    } catch {
-      // Handled by mutation error toast
-    }
-  };
 
   return (
     <div className="w-full flex flex-col gap-6 animate-in fade-in duration-200">
@@ -497,18 +452,13 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           isLocked={isLocked}
           isCurrentUserAp={isCurrentUserAp}
           canManage={canManage}
-          lockPromptOpen={lockPromptOpen}
-          onLockPromptChange={setLockPromptOpen}
-          lockReason={lockReason}
-          onLockReasonChange={setLockReason}
-          onToggleLock={handleToggleLock}
-          isLockPending={lockMutation.isPending || unlockMutation.isPending}
+          onOpenAttendance={() => setActiveTab(ActivityDetailTab.Attendance)}
         />
       )}
 
       {/* TAB 2: ATTENDANCE (Inline interactive roster) */}
       {activeTab === ActivityDetailTab.Attendance && (
-        <ActivityAttendanceRoster activity={activity} embedded />
+        <ActivityAttendanceRoster activity={activity} />
       )}
 
       {canShowReservationsTab &&

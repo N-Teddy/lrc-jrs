@@ -150,7 +150,8 @@
     "searching": "Recherche...",
     "retry": "Réessayer",
     "developmentMode": "Mode développement",
-    "loadingDashboard": "Chargement du tableau de bord"
+    "loadingDashboard": "Chargement du tableau de bord",
+    "loadFailed": "Chargement impossible. Vérifiez votre connexion et réessayez."
   },
   "auth": {
     "login": {
@@ -956,7 +957,7 @@
       "manageReportsCount": "Gérer les rapports ({{count}})",
       "uploadReport": "Téléverser un rapport",
       "tabs": {
-        "reservations": "R\u00e9servations",
+        "reservations": "Réservations",
         "overview": "Aperçu",
         "preparation": "Directives & Rappels",
         "preparationCount": "Directives & Rappels ({{completed}}/{{total}})",
@@ -993,7 +994,8 @@
         "confirmUnlock": "Confirmer le déverrouillage",
         "confirmLock": "Confirmer & verrouiller",
         "apOverrideDefaultReason": "Dérogation administrative AP",
-        "rollCallFinalizedReason": "Appel des présences finalisé"
+        "rollCallFinalizedReason": "Appel des présences finalisé",
+        "reason": "Motif"
       },
       "notes": {
         "title": "Ordre du jour & notes de l'activité",
@@ -1051,28 +1053,28 @@
       "confirmCancelText": "Êtes-vous sûr de vouloir annuler cette activité ? Vous pouvez annuler cette action et restaurer l'activité à tout moment."
     },
     "reservations": {
-      "title": "R\u00e9servations de l'activit\u00e9",
-      "hint": "Partagez le lien de votre ville. Toutes les villes utilisent la m\u00eame liste.",
-      "settingsLoadError": "Impossible de charger les param\u00e8tres de r\u00e9servation. R\u00e9essayez avant de les modifier.",
+      "title": "Réservations de l'activité",
+      "hint": "Partagez le lien de votre ville. Toutes les villes utilisent la même liste.",
+      "settingsLoadError": "Impossible de charger les paramètres de réservation. Réessayez avant de les modifier.",
       "copyTownLink": "Copier le lien de {{town}}",
-      "createTownLink": "Cr\u00e9er le lien de {{town}}",
+      "createTownLink": "Créer le lien de {{town}}",
       "rosterTitle": "Personnes inscrites",
-      "rosterHint": "Noms et photos de profil des personnes inscrites \u00e0 cette activit\u00e9.",
-      "loading": "Chargement des r\u00e9servations…",
-      "unavailable": "Le lien de r\u00e9servation est indisponible ou a expir\u00e9.",
-      "emptyTitle": "Aucune r\u00e9servation pour le moment",
-      "emptyHint": "Les personnes inscrites via le lien de l'activit\u00e9 appara\u00eetront ici.",
+      "rosterHint": "Noms et photos de profil des personnes inscrites à cette activité.",
+      "loading": "Chargement des réservations…",
+      "unavailable": "Le lien de réservation est indisponible ou a expiré.",
+      "emptyTitle": "Aucune réservation pour le moment",
+      "emptyHint": "Les personnes inscrites via le lien de l'activité apparaîtront ici.",
       "addTitle": "Inscrire une personne",
-      "addHint": "Recherchez un membre ou saisissez le nom d'un invit\u00e9.",
+      "addHint": "Recherchez un membre ou saisissez le nom d'un invité.",
       "nameLabel": "Nom",
       "namePlaceholder": "Saisissez au moins deux lettres pour rechercher…",
       "memberMatches": "Membres correspondants",
       "searching": "Recherche…",
-      "noMatches": "Aucun membre correspondant. Le nom saisi sera inscrit comme invit\u00e9.",
-      "memberSelected": "Membre s\u00e9lectionn\u00e9 : {{name}}",
-      "saveFailed": "Impossible d'enregistrer la r\u00e9servation. R\u00e9essayez.",
+      "noMatches": "Aucun membre correspondant. Le nom saisi sera inscrit comme invité.",
+      "memberSelected": "Membre sélectionné : {{name}}",
+      "saveFailed": "Impossible d'enregistrer la réservation. Réessayez.",
       "saving": "Enregistrement…",
-      "save": "Enregistrer la r\u00e9servation"
+      "save": "Enregistrer la réservation"
     },
     "reminders": {
       "title": "Directives & Rappels d'Activité",
@@ -1210,7 +1212,16 @@
       "searchPlaceholder": "Rechercher par nom, téléphone ou région dans tous les hubs...",
       "liveSession": "Session en direct",
       "walkIns": "Passages",
-      "active": "Actif"
+      "active": "Actif",
+      "unsaved": "Modifications non enregistrées",
+      "unsavedKept": "Présences non enregistrées. Elles sont gardées tant que l'application reste ouverte : revenez les enregistrer.",
+      "saveBeforeLocking": "Enregistrez vos présences avant de les verrouiller.",
+      "attendanceLoadError": "La liste des présences n'a pas pu être chargée. Elle sera modifiable une fois chargée.",
+      "outOf": "sur {{count}}",
+      "phoneNineDigits": "Le numéro doit avoir 9 chiffres.",
+      "guestsRecorded_one": "{{count}} invité enregistré",
+      "guestsRecorded_other": "{{count}} invités enregistrés",
+      "readOnlyNotice": "Cette activité est organisée par {{town}}. Seuls le PC de cette ville et les AP peuvent gérer les présences."
     }
   },
   "attendance": {
@@ -1277,7 +1288,8 @@
     "followUpConsecutive": "{{count}} rassemblements consécutifs",
     "followUpSeveral": "plusieurs activités communautaires récentes",
     "followUpAdvice": "Un contact de suivi est conseillé pour apporter un soutien communautaire.",
-    "followUpCta": "Envoyer un suivi"
+    "followUpCta": "Envoyer un suivi",
+    "markAbsent": "Marquer absent"
   },
   "members": {
     "directory": "Annuaire de la Communauté",
@@ -1631,7 +1643,7 @@
       "suspendDesc": "Bloquer temporairement l'accès au portail sans supprimer le profil.",
       "suspendAction": "Suspendre l'Accès",
       "reactivateAction": "Réactiver l'Accès",
-      "deactivateConfirmation": "La d\u00e9sactivation de {{name}} supprimera d\u00e9finitivement son dossier de membre et son historique de transfert. Cette action est irr\u00e9versible.",
+      "deactivateConfirmation": "La désactivation de {{name}} supprimera définitivement son dossier de membre et son historique de transfert. Cette action est irréversible.",
       "accountStatus": "Statut du compte",
       "active": "Actif",
       "suspended": "Suspendu",

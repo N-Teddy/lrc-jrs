@@ -150,7 +150,8 @@
     "searching": "Searching...",
     "retry": "Retry",
     "developmentMode": "Development Mode",
-    "loadingDashboard": "Loading dashboard"
+    "loadingDashboard": "Loading dashboard",
+    "loadFailed": "Couldn't load this. Check your connection and try again."
   },
   "auth": {
     "login": {
@@ -993,7 +994,8 @@
         "confirmUnlock": "Confirm Unlock",
         "confirmLock": "Confirm & Seal",
         "apOverrideDefaultReason": "AP Administrative Override",
-        "rollCallFinalizedReason": "Roll call finalized"
+        "rollCallFinalizedReason": "Roll call finalized",
+        "reason": "Reason"
       },
       "notes": {
         "title": "Activity Agenda & Notes",
@@ -1210,7 +1212,16 @@
       "searchPlaceholder": "Search by name, phone, or region across all hubs...",
       "liveSession": "Live Session",
       "walkIns": "Walk-ins",
-      "active": "Active"
+      "active": "Active",
+      "unsaved": "Unsaved changes",
+      "unsavedKept": "Attendance not saved. Your marks are kept while the app stays open: come back to save them.",
+      "saveBeforeLocking": "Save your attendance before locking it.",
+      "attendanceLoadError": "The attendance list couldn't be loaded. You can edit it once it loads.",
+      "outOf": "of {{count}}",
+      "phoneNineDigits": "The number must have 9 digits.",
+      "guestsRecorded_one": "{{count}} guest recorded",
+      "guestsRecorded_other": "{{count}} guests recorded",
+      "readOnlyNotice": "This activity is hosted by {{town}}. Only that town's PC and APs can manage attendance."
     }
   },
   "attendance": {
@@ -1277,7 +1288,8 @@
     "followUpConsecutive": "{{count}} consecutive gatherings",
     "followUpSeveral": "several recent community activities",
     "followUpAdvice": "A check-in is advised to provide community support.",
-    "followUpCta": "Send Follow-Up Check-in"
+    "followUpCta": "Send Follow-Up Check-in",
+    "markAbsent": "Mark absent"
   },
   "members": {
     "directory": "Community Directory",

@@ -1,9 +1,5 @@
 export { AccountStateFilter } from './account-state';
-export {
-  ActivityDetailTab,
-  ActivitySubTab,
-  ActivitySubView,
-} from './activity-view';
+export { ActivityDetailTab } from './activity-view';
 export { AgeCategory } from './age-category';
 export { AttendanceScopeFilter } from './attendance-scope';
 export { DriveSortBy } from './drive-sort-by';

@@ -147,7 +147,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 'dashboard:staleDataNotice',
                 'Could not refresh this dashboard. Showing the last saved data.',
               )}
-              retryLabel={t('common:tryAgain', 'Try again')}
               onRetry={() => dashboardQuery.refetch()}
             />
           )}

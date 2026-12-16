@@ -14,7 +14,7 @@ import { AppCrashFallback } from '../../../components';
 import { Button } from '../../../components/Button';
 import { desktopConfig } from '../../../config';
 import {
-  ActivitySubTab,
+  ActivityDetailTab,
   MemberDetailTab,
   MemberSubTab,
 } from '../../../constants/enums';
@@ -122,9 +122,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const [selectedMemberTab, setSelectedMemberTab] = useState<
     MemberDetailTab | undefined
   >(undefined);
-  const [activitySubTab, setActivitySubTab] = useState<
-    ActivitySubTab | undefined
-  >(undefined);
+  const [activityTab, setActivityTab] = useState<ActivityDetailTab | undefined>(
+    undefined,
+  );
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(
     null,
   );
@@ -146,7 +146,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       setIntakeSearch('');
     } else if (tab === 'activities') {
       setSelectedActivityId(null);
-      setActivitySubTab(undefined);
+      setActivityTab(undefined);
     } else if (tab === 'transfers') {
       setTransferSearch('');
     }
@@ -176,16 +176,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           resource.subTab === 'attendance' ||
           resource.entityType === 'ATTENDANCE'
         ) {
-          setActivitySubTab(ActivitySubTab.Attendance);
+          setActivityTab(ActivityDetailTab.Attendance);
         } else if (
           resource.subTab === 'audit-log' ||
           resource.subTab === 'history'
         ) {
-          setActivitySubTab(ActivitySubTab.History);
+          setActivityTab(ActivityDetailTab.History);
         } else if (resource.subTab === 'report') {
-          setActivitySubTab(ActivitySubTab.Report);
+          setActivityTab(ActivityDetailTab.Report);
         } else {
-          setActivitySubTab(ActivitySubTab.Overview);
+          setActivityTab(ActivityDetailTab.Overview);
         }
         setActiveTab('activities');
         break;
@@ -232,7 +232,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       case 'REPORT':
         if (resource.entityId) {
           setSelectedActivityId(resource.entityId);
-          setActivitySubTab(ActivitySubTab.Report);
+          setActivityTab(ActivityDetailTab.Report);
           setActiveTab('activities');
         } else {
           setActiveTab('reports');
@@ -362,7 +362,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               ) : activeTab === 'activities' ? (
                 <ActivitiesFeature
                   key={`activities-${selectedActivityId || 'all'}-${navNonce}`}
-                  initialSubTab={activitySubTab}
+                  initialTab={activityTab}
                   initialActivityId={selectedActivityId}
                   onClearInitialActivityId={() => setSelectedActivityId(null)}
                 />

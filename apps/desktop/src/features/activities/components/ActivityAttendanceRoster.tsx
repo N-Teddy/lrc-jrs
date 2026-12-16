@@ -1,55 +1,78 @@
+import { useAuth, useTranslation } from '@jrs/client-core';
 import type { IActivity } from '@jrs/shared';
-import { Buildings, Lock, LockOpen, XCircle } from '@phosphor-icons/react';
+import {
+  Buildings,
+  FloppyDisk,
+  Lock,
+  LockOpen,
+  UserCheck,
+  Users,
+  XCircle,
+} from '@phosphor-icons/react';
 import type React from 'react';
+import { useState } from 'react';
 import { Button } from '../../../components/Button';
+import { SegmentedTabs } from '../../../components/SegmentedTabs';
 import { formatDateTime } from '../../../shared/dates';
 import { useAttendanceRoster } from '../hooks/use-attendance-roster';
-import { ActivitySummaryBanner } from './attendance-roster/ActivitySummaryBanner';
+import { AttendanceLockDialog } from './AttendanceLockDialog';
 import { AddGuestModal } from './attendance-roster/AddGuestModal';
 import { AttendanceLoadError } from './attendance-roster/AttendanceLoadError';
 import { GuestsGrid } from './attendance-roster/GuestsGrid';
-import { LockModals } from './attendance-roster/LockModals';
 import { MembersGrid } from './attendance-roster/MembersGrid';
-import { RosterActionBar } from './attendance-roster/RosterActionBar';
-import { RosterTabsBar } from './attendance-roster/RosterTabsBar';
 import { RosterToolbar } from './attendance-roster/RosterToolbar';
+import { TurnoutStrip } from './attendance-roster/TurnoutStrip';
+
+const BADGE = {
+  baseClassName: 'px-2 py-0.5 rounded-full text-[10px] font-bold',
+  activeClassName: 'bg-on-primary-container text-primary-container',
+  inactiveClassName: 'bg-surface-container-highest text-on-surface-variant',
+};
 
 interface ActivityAttendanceRosterProps {
   activity: IActivity;
-  onBack?: () => void;
-  embedded?: boolean;
 }
 
 export const ActivityAttendanceRoster: React.FC<
   ActivityAttendanceRosterProps
-> = ({ activity, onBack, embedded = false }) => {
+> = ({ activity }) => {
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const roster = useAttendanceRoster(activity);
-  const {
-    t,
-    isFrench,
-    canManageAttendance,
-    isCurrentUserAp,
-    activeTab,
-    isCancelled,
-    isUnlocked,
-    isAttendanceLocked,
-    isAttendanceError,
-    refetchAttendance,
-    isAttendanceLoading,
-    isFetchingAttendance,
-    setIsUnlockModalOpen,
-    unlockMutation,
-  } = roster;
+  const { isCancelled, isLocked, isEditable, isSaving, isDirty } = roster;
+  const [tab, setTab] = useState<'members' | 'guests'>('members');
+  const [isAddingGuest, setIsAddingGuest] = useState(false);
+  const [isLockDialogOpen, setIsLockDialogOpen] = useState(false);
 
   return (
-    <div
-      className={`flex flex-col gap-6 ${embedded ? 'w-full' : 'max-w-7xl mx-auto w-full'} animate-in fade-in duration-200`}
-    >
-      {/* 1. Back Navigation & Action Bar */}
-      <RosterActionBar roster={roster} embedded={embedded} onBack={onBack} />
+    <div className="flex flex-col gap-6 w-full animate-in fade-in duration-200">
+      {isEditable && (
+        <div className="flex items-center justify-end gap-2.5">
+          {isDirty && (
+            <span className="text-xs font-semibold text-primary-container">
+              {t('activities:roster.unsaved')}
+            </span>
+          )}
+          <Button
+            variant="outline"
+            onClick={() => setIsLockDialogOpen(true)}
+            disabled={isSaving}
+          >
+            <Lock size={15} weight="bold" />
+            {t('activities:roster.finalizeLock')}
+          </Button>
+          <Button
+            onClick={() => void roster.save()}
+            disabled={!isDirty}
+            loading={isSaving}
+          >
+            <FloppyDisk size={16} weight="bold" />
+            {t('attendance:markAttendance')}
+          </Button>
+        </div>
+      )}
 
-      {/* Read-only Participating Town Notice */}
-      {!canManageAttendance && (
+      {!roster.canManage && (
         <div className="p-3.5 bg-brand-secondary-subtle border border-secondary-container rounded-xl text-success-text flex items-center gap-2.5 text-xs">
           <Buildings
             size={18}
@@ -57,142 +80,161 @@ export const ActivityAttendanceRoster: React.FC<
             className="text-brand-secondary shrink-0"
           />
           <span>
-            {isFrench
-              ? `Activité inter-villes hébergée par ${activity.hostTown?.name || activity.town?.name || 'la ville hôte'}. La saisie et le verrouillage des présences sont réservés à la Personne Contact (PC) hôte ou à un AP.`
-              : `Inter-town activity hosted by ${activity.hostTown?.name || activity.town?.name || 'host town'}. Attendance marking and finalization are reserved for the host Contact Person (PC) or an AP.`}
+            {t('activities:roster.readOnlyNotice', {
+              town: activity.hostTown?.name ?? activity.town?.name ?? '',
+            })}
           </span>
         </div>
       )}
 
-      {/* 2. Activity Summary Banner Card */}
-      <ActivitySummaryBanner
-        activity={activity}
-        roster={roster}
-        embedded={embedded}
-      />
+      <TurnoutStrip totals={roster.totals} />
 
-      {/* Cancelled Activity Notice */}
       {isCancelled && (
-        <div className="bg-error-container/40 border border-peach-border rounded-xl p-4 flex items-start gap-3.5 shadow-2xs">
-          <div className="w-10 h-10 rounded-lg bg-error-container text-error flex items-center justify-center shrink-0">
-            <XCircle size={22} weight="fill" />
-          </div>
-          <div className="flex flex-col gap-0.5">
-            <h3 className="font-bold text-xs text-error">
-              {t(
-                'activities:detail.cancelledNoticeTitle',
-                'Activity Cancelled',
-              )}
-            </h3>
-            <p className="text-xs text-on-surface-variant">
-              {t(
-                'activities:detail.cancelledAttendanceNotice',
-                'This activity has been cancelled. Attendance records cannot be taken, saved, or finalized.',
-              )}
-            </p>
-          </div>
-        </div>
+        <Notice
+          icon={<XCircle size={22} weight="fill" />}
+          title={t('activities:detail.cancelledNoticeTitle')}
+          text={t('activities:detail.cancelledAttendanceNotice')}
+          className="bg-error-container/40 border-peach-border text-error"
+        />
       )}
 
-      {/* 4. Timing Guard Lock Notice */}
-      {!isCancelled && !isUnlocked && (
-        <div className="bg-surface-container-low border border-peach-container rounded-xl p-4 flex items-start gap-3.5">
-          <div className="w-9 h-9 rounded-lg bg-peach-container/60 border border-peach-border-strong flex items-center justify-center text-on-peach-container shrink-0">
-            <Lock size={20} weight="bold" />
-          </div>
-          <div className="flex flex-col gap-1">
-            <h3 className="font-bold text-xs text-on-peach-container">
-              {t('attendance:notStartedTitle')}
-            </h3>
-            <p className="text-xs text-on-surface-variant">
-              {t('attendance:notStartedDesc', {
-                date: formatDateTime(activity.startDate),
-              })}
-            </p>
-          </div>
-        </div>
+      {!isCancelled && !roster.isStarted && (
+        <Notice
+          icon={<Lock size={20} weight="bold" />}
+          title={t('attendance:notStartedTitle')}
+          text={t('attendance:notStartedDesc', {
+            date: formatDateTime(activity.startDate, {
+              locale: i18n.language,
+            }),
+          })}
+          className="bg-surface-container-low border-peach-container text-on-peach-container"
+        />
       )}
 
-      {/* Attendance Finalized & Locked Notice */}
-      {isAttendanceLocked && (
-        <div className="max-w-2xl bg-[#fffbf2] border border-[#fde8bb] rounded-xl p-4 flex items-center justify-between gap-4 flex-wrap shadow-2xs">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-warning-border text-on-peach-container flex items-center justify-center shrink-0">
-              <Lock size={20} weight="bold" />
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <h3 className="font-bold text-xs text-on-peach-container">
-                {t(
-                  'activities:roster.lockedTitle',
-                  'Attendance Finalized & Sealed',
-                )}
-              </h3>
-              <p className="text-xs text-on-surface-variant">
-                {activity.attendanceLockedByName
-                  ? t(
-                      'activities:roster.lockedBy',
-                      'Finalized by {{name}}. Modifying attendance is locked to preserve records.',
-                      { name: activity.attendanceLockedByName },
-                    )
-                  : t(
-                      'activities:roster.lockedDesc',
-                      'Attendance has been officially locked and cannot be edited.',
-                    )}
-              </p>
-            </div>
-          </div>
-          {isCurrentUserAp && (
+      {isLocked && (
+        <Notice
+          icon={<Lock size={20} weight="bold" />}
+          title={t('activities:roster.lockedTitle')}
+          text={
+            activity.attendanceLockedByName
+              ? t('activities:roster.lockedBy', {
+                  name: activity.attendanceLockedByName,
+                })
+              : t('activities:roster.lockedDesc')
+          }
+          className="bg-[#fffbf2] border-[#fde8bb] text-on-peach-container"
+        >
+          {user?.role === 'AP' && (
             <Button
-              variant="custom"
-              type="button"
-              onClick={() => setIsUnlockModalOpen(true)}
-              disabled={unlockMutation.isPending}
-              className="px-3.5 py-1.5 rounded-md bg-white border border-warning-border text-xs font-bold text-on-peach-container hover:bg-[#fffbf0] transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
+              variant="outline"
+              size="sm"
+              onClick={() => setIsLockDialogOpen(true)}
             >
               <LockOpen size={14} weight="bold" />
-              <span>
-                {t('activities:roster.unlockAp', 'Unlock (AP Override)')}
-              </span>
+              {t('activities:roster.unlockAp')}
             </Button>
           )}
+        </Notice>
+      )}
+
+      {roster.isError ? (
+        <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs">
+          <AttendanceLoadError
+            onRetry={roster.retry}
+            isRetrying={roster.isRetrying}
+          />
+        </div>
+      ) : roster.isLoading ? (
+        <p className="p-12 text-center text-xs text-outline animate-pulse">
+          {t('activities:roster.loadingMembers')}
+        </p>
+      ) : (
+        <div className="flex flex-col gap-4">
+          <div className="flex justify-center">
+            <SegmentedTabs
+              tabs={[
+                {
+                  id: 'members',
+                  label: t('attendance:tabs.members'),
+                  icon: Users,
+                  activeIconWeight: 'bold',
+                  inactiveIconWeight: 'regular',
+                  badge: { ...BADGE, content: roster.visibleMembers.length },
+                },
+                {
+                  id: 'guests',
+                  label: t('attendance:tabs.guests'),
+                  icon: UserCheck,
+                  activeIconWeight: 'bold',
+                  inactiveIconWeight: 'regular',
+                  badge: { ...BADGE, content: roster.guests.length },
+                },
+              ]}
+              activeId={tab}
+              onChange={setTab}
+              size="lg"
+              containerClassName="inline-flex items-center border-surface-container-highest p-1.5 rounded-sm shadow-xs"
+              inactiveClassName="text-on-surface-variant hover:text-on-surface hover:bg-white/50 border border-transparent"
+            />
+          </div>
+
+          <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs overflow-hidden">
+            <RosterToolbar
+              roster={roster}
+              tab={tab}
+              onAddGuest={() => setIsAddingGuest(true)}
+            />
+            {tab === 'members' ? (
+              <MembersGrid activity={activity} roster={roster} />
+            ) : (
+              <GuestsGrid roster={roster} />
+            )}
+          </div>
         </div>
       )}
 
-      {/* 5. Attendance Roster Section */}
-      <div className="flex flex-col gap-4">
-        {isAttendanceError ? (
-          <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs">
-            <AttendanceLoadError
-              onRetry={() => void refetchAttendance()}
-              isRetrying={isAttendanceLoading || isFetchingAttendance}
-            />
-          </div>
-        ) : (
-          <>
-            {/* Centralized Cohesive Tab Bar */}
-            <RosterTabsBar roster={roster} />
+      {isAddingGuest && (
+        <AddGuestModal
+          onAdd={roster.addGuest}
+          onClose={() => setIsAddingGuest(false)}
+        />
+      )}
 
-            {/* Tab Actions Toolbar & Content Container */}
-            <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs overflow-hidden flex flex-col">
-              <RosterToolbar roster={roster} />
-
-              {/* Members Roster Tab View */}
-              {activeTab === 'members' && (
-                <MembersGrid activity={activity} roster={roster} />
-              )}
-
-              {/* Guests Tab View */}
-              {activeTab === 'guests' && <GuestsGrid roster={roster} />}
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* Add Guest Modal */}
-      {roster.isAddGuestModalOpen && <AddGuestModal roster={roster} />}
-
-      {/* Lock / Unlock Attendance Modals */}
-      <LockModals activity={activity} roster={roster} />
+      {isLockDialogOpen && (
+        <AttendanceLockDialog
+          activity={activity}
+          isLocked={isLocked}
+          onBeforeLock={isDirty ? roster.save : undefined}
+          onClose={() => setIsLockDialogOpen(false)}
+        />
+      )}
     </div>
   );
 };
+
+interface NoticeProps {
+  icon: React.ReactNode;
+  title: string;
+  text: string;
+  className: string;
+  children?: React.ReactNode;
+}
+
+const Notice: React.FC<NoticeProps> = ({
+  icon,
+  title,
+  text,
+  className,
+  children,
+}) => (
+  <div
+    className={`border rounded-xl p-4 flex items-center gap-3.5 flex-wrap shadow-2xs ${className}`}
+  >
+    <div className="shrink-0">{icon}</div>
+    <div className="flex flex-col gap-0.5 flex-1 min-w-60">
+      <h3 className="font-bold text-xs">{title}</h3>
+      <p className="text-xs text-on-surface-variant">{text}</p>
+    </div>
+    {children}
+  </div>
+);

@@ -3,11 +3,9 @@ import {
   useAllMembersQuery,
   useAttendanceQuery,
   useAuth,
-  useLockAttendanceMutation,
   useMembersQuery,
   useRecordAttendanceMutation,
   useTranslation,
-  useUnlockAttendanceMutation,
 } from '@jrs/client-core';
 import {
   ActivityStatus,
@@ -15,581 +13,247 @@ import {
   AttendeeType,
   type IActivity,
   type IGuestInfo,
-  type IRecordAttendanceItemDto,
-  type IUser,
 } from '@jrs/shared';
-import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDebouncedValue } from '../../../hooks/use-debounced-value';
 import { matchesSearch } from '../../../shared/filtering';
-import { formatCameroonPhoneInput } from '../../../shared/formatting';
 import { canManageActivity } from '../utils/activity-permissions.utils';
 import { isActivityStarted } from '../utils/activity-ui.utils';
+import {
+  applyEdits,
+  buildRoster,
+  editGuest,
+  editMembers,
+  guestKey,
+  hasEdits,
+  type MemberRow,
+  markNow,
+  NO_EDITS,
+  type RosterEdits,
+} from '../utils/roster.utils';
 
-export interface MemberAttendanceState {
-  member: IUser;
-  status: AttendanceStatus;
-  checkInTime?: string;
-}
+const { PRESENT, ABSENT } = AttendanceStatus;
+const isPresent = (row: { status: AttendanceStatus }) => row.status === PRESENT;
+const opposite = (status: AttendanceStatus) =>
+  status === PRESENT ? ABSENT : PRESENT;
 
-export interface GuestAttendanceState {
-  id: string;
-  guestInfo: IGuestInfo;
-  status: AttendanceStatus;
-  checkInTime?: string;
-}
+/** Unsaved marks, kept while the app is open so leaving the page loses nothing. */
+const drafts = new Map<string, RosterEdits>();
+const draftKey = (userId: string | undefined, activityId: string) =>
+  `${userId}:${activityId}`;
 
-function computeRosterSnapshot(
-  membersMap: Map<string, MemberAttendanceState>,
-  guestsList: GuestAttendanceState[],
-): string {
-  const memberPart = Array.from(membersMap.entries())
-    .map(([id, rec]) => `${id}:${rec.status}`)
-    .sort()
-    .join(';');
-  const guestPart = guestsList
-    .map((g) => `${g.id || g.guestInfo?.fullName}:${g.status}`)
-    .sort()
-    .join(';');
-  return `${memberPart}|${guestPart}`;
-}
+export const hasUnsavedAttendance = (
+  userId: string | undefined,
+  activityId: string,
+): boolean => drafts.has(draftKey(userId, activityId));
+
+export type AttendanceRoster = ReturnType<typeof useAttendanceRoster>;
 
 export function useAttendanceRoster(activity: IActivity) {
-  const { t, i18n } = useTranslation(['attendance', 'towns', 'common']);
-  const isFrench = i18n.language?.startsWith('fr');
+  const { t } = useTranslation();
   const { user } = useAuth();
-  const isCurrentUserAp = user?.role === 'AP';
-  const canManageAttendance = canManageActivity(user, activity);
-
-  // Active sub-tab: 'members' | 'guests'
-  const [activeTab, setActiveTab] = useState<'members' | 'guests'>('members');
+  const key = draftKey(user?.id, activity.id);
+  const [draft, setDraft] = useState(() => drafts.get(key) ?? NO_EDITS);
   const [memberSearch, setMemberSearch] = useState('');
 
-  // Queries
-  const {
-    data: attendanceData,
-    isLoading: isAttendanceLoading,
-    isFetching: isFetchingAttendance,
-    error: attendanceError,
-    refetch: refetchAttendance,
-  } = useAttendanceQuery(activity.id);
-  const isAttendanceReady = !isAttendanceLoading && !attendanceError;
-  const [attendanceVersion, setAttendanceVersion] = useState(0);
+  const attendanceQuery = useAttendanceQuery(activity.id);
+  const townMembersQuery = useAllMembersQuery(
+    activity.includedTownIds?.length
+      ? { townIds: [activity.townId, ...activity.includedTownIds].join(',') }
+      : { townId: activity.townId },
+  );
+  const recordAttendance = useRecordAttendanceMutation();
 
-  useEffect(() => {
-    if (attendanceData) setAttendanceVersion(attendanceData.version);
-  }, [attendanceData]);
+  const attendance = attendanceQuery.data;
+  const townMembers = townMembersQuery.data;
+  const isLoading = attendanceQuery.isLoading || townMembersQuery.isLoading;
+  const isError = !isLoading && !(attendance && townMembers);
+  const isReady = !isLoading && !isError;
 
-  // Status & timing guards
   const isCancelled = activity.status === ActivityStatus.CANCELLED;
-  const isScheduled = activity.status === ActivityStatus.SCHEDULED;
-  const actuallyStarted = isActivityStarted(activity.startDate);
-  const [simulatedUnlocked, setSimulatedUnlocked] = useState(false);
-  const isUnlocked = actuallyStarted || simulatedUnlocked;
-
-  // Lock status
-  const isAttendanceLocked = Boolean(
-    activity.isAttendanceLocked || attendanceData?.isLocked,
-  );
+  const isStarted = isActivityStarted(activity.startDate);
+  const isLocked = Boolean(activity.isAttendanceLocked || attendance?.isLocked);
+  const canManage = canManageActivity(user, activity);
   const isEditable =
-    !isCancelled &&
-    isAttendanceReady &&
-    canManageAttendance &&
-    isUnlocked &&
-    !isAttendanceLocked;
+    canManage && isStarted && !isCancelled && !isLocked && isReady;
+  const isSaving = recordAttendance.isPending;
 
-  const lockMutation = useLockAttendanceMutation();
-  const unlockMutation = useUnlockAttendanceMutation();
+  const edits = isEditable ? draft : NO_EDITS;
+  const isDirty = hasEdits(edits);
+  const saved = useMemo(
+    () => buildRoster(townMembers?.items ?? [], attendance),
+    [townMembers, attendance],
+  );
+  const { members, guests } = useMemo(() => {
+    const roster = applyEdits(saved, edits);
+    return {
+      members: [...roster.members.values()],
+      guests: [...roster.guests.values()],
+    };
+  }, [saved, edits]);
 
-  const [isLockModalOpen, setIsLockModalOpen] = useState(false);
-  const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false);
-  const [lockReason, setLockReason] = useState('');
-  const [unlockReason, setUnlockReason] = useState('');
+  const updateDraft = (next: RosterEdits) => {
+    if (hasEdits(next)) drafts.set(key, next);
+    else drafts.delete(key);
+    setDraft(next);
+  };
 
-  const handleConfirmLock = async () => {
-    if (
-      !isAttendanceReady ||
-      lockMutation.isPending ||
-      recordAttendanceMutation.isPending
-    ) {
-      return;
-    }
-    try {
-      if (isDirty) {
-        const saved = await handleSaveAttendance();
-        if (!saved) return;
+  // Tell people who leave with unsaved marks that they can still come back.
+  const isDirtyRef = useRef(isDirty);
+  isDirtyRef.current = isDirty;
+  const translateRef = useRef(t);
+  translateRef.current = t;
+  useEffect(
+    () => () => {
+      if (isDirtyRef.current) {
+        toast.warning(translateRef.current('activities:roster.unsavedKept'));
       }
-
-      await lockMutation.mutateAsync({
-        activityId: activity.id,
-        reason: lockReason.trim() || 'Roll call finalized',
-      });
-      setIsLockModalOpen(false);
-      setLockReason('');
-    } catch {
-      // HttpService displays the localized API error.
-    }
-  };
-
-  const handleConfirmUnlock = async () => {
-    if (!unlockReason.trim()) return;
-    try {
-      await unlockMutation.mutateAsync({
-        activityId: activity.id,
-        reason: unlockReason.trim(),
-      });
-      setIsUnlockModalOpen(false);
-      setLockReason('');
-    } catch {
-      // HttpService displays the localized API error.
-    }
-  };
-
-  // Modals
-  const [isAddGuestModalOpen, setIsAddGuestModalOpen] = useState(false);
-  const [guestName, setGuestName] = useState('');
-  const [guestPhone, setGuestPhone] = useState('');
-  const [guestNotes, setGuestNotes] = useState('');
-
-  // 1. Inter-town or local town hub members (default roster)
-  const isInterTown = (activity.includedTownIds?.length ?? 0) > 0;
-  const rosterTownIds = isInterTown
-    ? [activity.townId, ...(activity.includedTownIds || [])]
-        .filter(Boolean)
-        .join(',')
-    : undefined;
-
-  const { data: membersData, isLoading: isMembersLoading } = useAllMembersQuery(
-    isInterTown ? { townIds: rosterTownIds } : { townId: activity.townId },
+    },
+    [],
   );
 
-  // 2. Global search across all regions when searching
-  const isSearching = Boolean(memberSearch.trim());
-  const { data: globalSearchResults, isLoading: isSearchingGlobal } =
-    useMembersQuery(
-      isSearching
-        ? {
-            search: memberSearch.trim(),
-            townId: 'all',
-            limit: 50,
-          }
-        : undefined,
+  // Someone from a town that isn't invited can still attend, so a search looks
+  // everywhere.
+  const search = memberSearch.trim();
+  const remoteSearch = useDebouncedValue(search);
+  const searchQuery = useMembersQuery(
+    { search: remoteSearch, townId: 'all', limit: 50 },
+    { enabled: isEditable && Boolean(remoteSearch) },
+  );
+  const visibleMembers = useMemo<MemberRow[]>(() => {
+    const listed = isLocked ? members.filter(isPresent) : members;
+    if (!search) return listed;
+    const matches = listed.filter(({ member }) =>
+      [
+        member.fullName,
+        member.phoneNumber,
+        member.role,
+        member.homeTown?.name,
+      ].some((value) => matchesSearch(value, search)),
     );
+    if (!isEditable || search !== remoteSearch) return matches;
+    const listedIds = new Set(listed.map(({ member }) => member.id));
+    const visitors = (searchQuery.data?.items ?? [])
+      .filter((member) => !listedIds.has(member.id))
+      .map((member) => ({ member, status: ABSENT }));
+    return [...matches, ...visitors];
+  }, [members, search, remoteSearch, searchQuery.data, isLocked, isEditable]);
 
-  const recordAttendanceMutation = useRecordAttendanceMutation();
+  const membersPresent = members.filter(isPresent).length;
+  const guestsPresent = guests.filter(isPresent).length;
+  const totalMembers = townMembers?.total ?? members.length;
 
-  // Local state for tracking member selections
-  const [memberRecords, setMemberRecords] = useState<
-    Map<string, MemberAttendanceState>
-  >(new Map());
-
-  // Local state for guests
-  const [guestRecords, setGuestRecords] = useState<GuestAttendanceState[]>([]);
-  const [initialSnapshot, setInitialSnapshot] = useState<string>('');
-
-  // Synchronize initial attendance data and member roster
-  useEffect(() => {
-    if (!membersData?.items) return;
-
-    const newMap = new Map<string, MemberAttendanceState>();
-
-    // 1. Populate all town members with default status ABSENT
-    for (const member of membersData.items) {
-      newMap.set(member.id, {
-        member,
-        status: AttendanceStatus.ABSENT,
-      });
-    }
-
-    const newGuests: GuestAttendanceState[] = [];
-
-    // 2. If existing attendance doc attendees exist, merge them
-    if (attendanceData?.attendees && attendanceData.attendees.length > 0) {
-      for (const att of attendanceData.attendees) {
-        if (att.attendeeType === AttendeeType.MEMBER && att.memberId) {
-          const effectiveStatus =
-            att.status === AttendanceStatus.PRESENT
-              ? AttendanceStatus.PRESENT
-              : AttendanceStatus.ABSENT;
-
-          const existing = newMap.get(att.memberId);
-          if (existing) {
-            existing.status = effectiveStatus;
-            existing.checkInTime = att.checkInTime;
-          } else if (att.member) {
-            // member from another town or unlisted
-            newMap.set(att.memberId, {
-              member: att.member as any,
-              status: effectiveStatus,
-              checkInTime: att.checkInTime,
-            });
-          }
-        } else if (att.attendeeType === AttendeeType.GUEST && att.guestInfo) {
-          newGuests.push({
-            id: att.id || Math.random().toString(),
-            guestInfo: att.guestInfo,
-            status:
-              att.status === AttendanceStatus.PRESENT
-                ? AttendanceStatus.PRESENT
-                : AttendanceStatus.ABSENT,
-            checkInTime: att.checkInTime,
-          });
-        }
-      }
-    }
-
-    setMemberRecords(newMap);
-    setGuestRecords(newGuests);
-    setInitialSnapshot(computeRosterSnapshot(newMap, newGuests));
-  }, [membersData, attendanceData]);
-
-  const currentSnapshot = useMemo(
-    () => computeRosterSnapshot(memberRecords, guestRecords),
-    [memberRecords, guestRecords],
-  );
-  const isDirty = initialSnapshot !== '' && currentSnapshot !== initialSnapshot;
-
-  // Turnout KPI calculations
-  const totalTownMembers = membersData?.total ?? memberRecords.size;
-  const membersList = useMemo(
-    () => Array.from(memberRecords.values()),
-    [memberRecords],
-  );
-
-  const membersPresentCount = useMemo(
-    () =>
-      membersList.filter((m) => m.status === AttendanceStatus.PRESENT).length,
-    [membersList],
-  );
-
-  const guestsPresentCount = useMemo(
-    () =>
-      guestRecords.filter((guest) => guest.status === AttendanceStatus.PRESENT)
-        .length,
-    [guestRecords],
-  );
-
-  const totalPresentCount = membersPresentCount + guestsPresentCount;
-  const turnoutRate =
-    totalTownMembers > 0
-      ? Math.round((membersPresentCount / totalTownMembers) * 100)
-      : 0;
-
-  // Filtered members list: incorporates local roster matches and cross-region search results
-  const filteredMembers = useMemo(() => {
-    // When attendance is locked, only display saved attendee records who were present
-    let list = membersList;
-    if (isAttendanceLocked) {
-      list = list.filter((m) => m.status === AttendanceStatus.PRESENT);
-    }
-
-    if (!isSearching) return list;
-
-    const query = memberSearch.toLowerCase().trim();
-    // 1. Members already registered in this roster that match query
-    const existingMatches = list.filter(
-      (m) =>
-        matchesSearch(m.member.fullName, query) ||
-        matchesSearch(m.member.phoneNumber, query) ||
-        matchesSearch(m.member.role, query) ||
-        matchesSearch(m.member.homeTown?.name, query),
-    );
-
-    if (isAttendanceLocked) {
-      return existingMatches;
-    }
-
-    const existingIds = new Set(list.map((m) => m.member.id));
-
-    // 2. Members from other regions/towns returned by the global search
-    const crossRegionMatches: MemberAttendanceState[] = [];
-    if (globalSearchResults?.items) {
-      for (const user of globalSearchResults.items) {
-        if (!existingIds.has(user.id)) {
-          crossRegionMatches.push({
-            member: user,
-            status: AttendanceStatus.ABSENT,
-          });
-        }
-      }
-    }
-
-    return [...existingMatches, ...crossRegionMatches];
-  }, [
-    membersList,
-    isSearching,
-    memberSearch,
-    globalSearchResults,
-    isAttendanceLocked,
-  ]);
-
-  const displayedGuests = useMemo(() => {
-    return guestRecords;
-  }, [guestRecords]);
-
-  // Handlers for Member Status changes (strictly binary: Present vs Absent)
-  const handleSetMemberStatus = (
-    memberId: string,
-    status: AttendanceStatus,
-    fallbackMember?: IUser,
-  ) => {
-    setMemberRecords((prev) => {
-      const next = new Map(prev);
-      const cur = next.get(memberId);
-      if (cur) {
-        next.set(memberId, {
-          ...cur,
-          status,
-          checkInTime:
-            status === AttendanceStatus.PRESENT
-              ? cur.checkInTime || new Date().toISOString()
-              : undefined,
-        });
-      } else if (fallbackMember) {
-        // Cross-region member added dynamically
-        next.set(memberId, {
-          member: fallbackMember,
-          status,
-          checkInTime:
-            status === AttendanceStatus.PRESENT
-              ? new Date().toISOString()
-              : undefined,
-        });
-      }
-      return next;
-    });
-  };
-
-  const handleToggleMember = (
-    member: IUser,
-    currentStatus: AttendanceStatus,
-  ) => {
-    const nextStatus =
-      currentStatus === AttendanceStatus.PRESENT
-        ? AttendanceStatus.ABSENT
-        : AttendanceStatus.PRESENT;
-    handleSetMemberStatus(member.id, nextStatus, member);
-  };
-
-  const handleMarkAllPresent = () => {
-    const nowIso = new Date().toISOString();
-    setMemberRecords((prev) => {
-      const next = new Map(prev);
-      for (const [id, rec] of next.entries()) {
-        next.set(id, {
-          ...rec,
-          status: AttendanceStatus.PRESENT,
-          checkInTime: rec.checkInTime || nowIso,
-        });
-      }
-      return next;
-    });
-  };
-
-  const handleClearAll = () => {
-    setMemberRecords((prev) => {
-      const next = new Map(prev);
-      for (const [id, rec] of next.entries()) {
-        next.set(id, {
-          ...rec,
-          status: AttendanceStatus.ABSENT,
-          checkInTime: undefined,
-        });
-      }
-      return next;
-    });
-  };
-
-  // Guest Handlers
-  const handleGuestPhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // Strictly restrict to digits only and maximum of 9 numbers
-    const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 9);
-    setGuestPhone(formatCameroonPhoneInput(digitsOnly));
-  };
-
-  const handleAddGuest = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmedName = guestName.trim();
-    if (!trimmedName) return;
-
-    const isDuplicate = guestRecords.some(
-      (g) =>
-        g.guestInfo?.fullName?.trim().toLowerCase() ===
-        trimmedName.toLowerCase(),
-    );
-    if (isDuplicate) {
-      toast.error(
-        t(
-          'attendance:duplicateGuestError',
-          'A guest with this name has already been registered for this activity.',
-        ),
-      );
-      return;
-    }
-
-    const digitsOnly = guestPhone.replace(/\D/g, '');
-    if (digitsOnly.length > 9) {
-      toast.error(
-        isFrench
-          ? 'Le numéro de téléphone ne doit pas dépasser 9 chiffres.'
-          : 'Phone number must not have more than 9 numbers.',
-      );
-      return;
-    }
-
-    const formattedPhoneNumber = digitsOnly ? `+237${digitsOnly}` : undefined;
-
-    setGuestRecords((prev) => [
-      ...prev,
-      {
-        id: Math.random().toString(),
-        guestInfo: {
-          fullName: guestName.trim(),
-          phoneNumber: formattedPhoneNumber,
-          notes: guestNotes.trim() || undefined,
-        },
-        status: AttendanceStatus.PRESENT,
-        checkInTime: new Date().toISOString(),
-      },
-    ]);
-
-    setGuestName('');
-    setGuestPhone('');
-    setGuestNotes('');
-    setIsAddGuestModalOpen(false);
-  };
-
-  const handleRemoveGuest = (id: string) => {
-    setGuestRecords((prev) => prev.filter((g) => g.id !== id));
-  };
-
-  const handleSetGuestStatus = (id: string, status: AttendanceStatus) => {
-    if (!isEditable) return;
-    setGuestRecords((prev) =>
-      prev.map((guest) =>
-        guest.id === id
-          ? {
-              ...guest,
-              status,
-              checkInTime:
-                status === AttendanceStatus.PRESENT
-                  ? guest.checkInTime || new Date().toISOString()
-                  : undefined,
-            }
-          : guest,
+  const setAllMembers = (status: AttendanceStatus) =>
+    updateDraft(
+      editMembers(
+        saved,
+        edits,
+        members
+          .filter((row) => row.status !== status)
+          .map((row) => ({ member: row.member, ...markNow(status) })),
       ),
     );
+
+  const toggleMember = ({ member, status }: MemberRow) =>
+    updateDraft(
+      editMembers(saved, edits, [{ member, ...markNow(opposite(status)) }]),
+    );
+
+  const toggleGuest = (guest: (typeof guests)[number]) =>
+    updateDraft(
+      editGuest(saved, edits, guest.key, {
+        key: guest.key,
+        guestInfo: guest.guestInfo,
+        ...markNow(opposite(guest.status)),
+      }),
+    );
+
+  const removeGuest = (guestId: string) =>
+    updateDraft(editGuest(saved, edits, guestId, null));
+
+  /** Returns false when someone with that name is already on the list. */
+  const addGuest = (guestInfo: IGuestInfo): boolean => {
+    const newKey = guestKey(guestInfo.fullName);
+    if (guests.some((guest) => guest.key === newKey)) return false;
+    updateDraft(
+      editGuest(saved, edits, newKey, {
+        key: newKey,
+        guestInfo,
+        ...markNow(PRESENT),
+      }),
+    );
+    return true;
   };
 
-  // Submit attendance to backend
-  const handleSaveAttendance = async (): Promise<boolean> => {
-    if (!isAttendanceReady) return false;
-    const attendeesPayload: IRecordAttendanceItemDto[] = [];
-
-    // Members (strictly PRESENT or ABSENT)
-    for (const [_, rec] of memberRecords.entries()) {
-      attendeesPayload.push({
-        attendeeType: AttendeeType.MEMBER,
-        memberId: rec.member.id,
-        status:
-          rec.status === AttendanceStatus.PRESENT
-            ? AttendanceStatus.PRESENT
-            : AttendanceStatus.ABSENT,
-        checkInTime:
-          rec.status === AttendanceStatus.PRESENT ? rec.checkInTime : undefined,
-      });
-    }
-
-    // Guests retain their recorded status; new walk-ins default to present.
-    for (const g of guestRecords) {
-      attendeesPayload.push({
-        attendeeType: AttendeeType.GUEST,
-        guestInfo: g.guestInfo,
-        status: g.status,
-        checkInTime:
-          g.status === AttendanceStatus.PRESENT
-            ? g.checkInTime || new Date().toISOString()
-            : undefined,
-      });
-    }
-
+  /** Returns false when saving failed. The error is already on screen. */
+  const save = async (): Promise<boolean> => {
+    if (!attendance) return false;
     try {
-      const savedAttendance = await recordAttendanceMutation.mutateAsync({
+      await recordAttendance.mutateAsync({
         activityId: activity.id,
         dto: {
           activityId: activity.id,
-          expectedVersion: attendanceVersion,
-          attendees: attendeesPayload,
+          expectedVersion: attendance.version,
+          attendees: [
+            ...members.map(({ member, status, checkInTime }) => ({
+              attendeeType: AttendeeType.MEMBER,
+              memberId: member.id,
+              status,
+              checkInTime,
+            })),
+            ...guests.map(({ guestInfo, status, checkInTime }) => ({
+              attendeeType: AttendeeType.GUEST,
+              guestInfo,
+              status,
+              checkInTime,
+            })),
+          ],
         },
       });
-      setAttendanceVersion(savedAttendance.version);
-      setInitialSnapshot(currentSnapshot);
+      updateDraft(NO_EDITS);
       return true;
     } catch {
-      // HttpService displays the localized API error.
+      // Someone else may have saved first: show their marks under ours.
+      void attendanceQuery.refetch();
       return false;
     }
   };
 
   return {
-    t,
-    isFrench,
-    canManageAttendance,
-    isCurrentUserAp,
-    activeTab,
-    setActiveTab,
+    canManage,
+    isLoading,
+    isError,
+    isRetrying: attendanceQuery.isFetching || townMembersQuery.isFetching,
+    retry: () => {
+      if (!attendance) void attendanceQuery.refetch();
+      if (!townMembers) void townMembersQuery.refetch();
+    },
+    isCancelled,
+    isStarted,
+    isLocked,
+    isEditable,
+    isSaving,
+    isDirty,
     memberSearch,
     setMemberSearch,
-    isSearchingGlobal,
-    isCancelled,
-    isScheduled,
-    actuallyStarted,
-    simulatedUnlocked,
-    setSimulatedUnlocked,
-    isUnlocked,
-    isAttendanceLocked,
-    isEditable,
-    isLockModalOpen,
-    setIsLockModalOpen,
-    isUnlockModalOpen,
-    setIsUnlockModalOpen,
-    lockReason,
-    setLockReason,
-    unlockReason,
-    setUnlockReason,
-    handleConfirmLock,
-    handleConfirmUnlock,
-    isAddGuestModalOpen,
-    setIsAddGuestModalOpen,
-    guestName,
-    setGuestName,
-    guestPhone,
-    setGuestPhone,
-    guestNotes,
-    setGuestNotes,
-    handleGuestPhoneChange,
-    handleAddGuest,
-    isMembersLoading,
-    isAttendanceLoading,
-    isAttendanceError: Boolean(attendanceError),
-    isFetchingAttendance,
-    isAttendanceReady,
-    refetchAttendance,
-    filteredMembers,
-    displayedGuests,
-    totalTownMembers,
-    membersPresentCount,
-    guestsPresentCount,
-    totalPresentCount,
-    turnoutRate,
-    isDirty,
-    handleSaveAttendance,
-    handleToggleMember,
-    handleMarkAllPresent,
-    handleClearAll,
-    handleRemoveGuest,
-    handleSetGuestStatus,
-    lockMutation,
-    unlockMutation,
-    recordAttendanceMutation,
+    isSearching: searchQuery.isFetching,
+    visibleMembers,
+    guests,
+    totals: {
+      members: totalMembers,
+      membersPresent,
+      guestsPresent,
+      present: membersPresent + guestsPresent,
+      rate: totalMembers
+        ? Math.round((membersPresent / totalMembers) * 100)
+        : 0,
+    },
+    toggleMember,
+    markAllPresent: () => setAllMembers(PRESENT),
+    clearAll: () => setAllMembers(ABSENT),
+    toggleGuest,
+    removeGuest,
+    addGuest,
+    save,
   };
 }

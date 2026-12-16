@@ -1,9 +1,11 @@
-import { useTranslation } from '@jrs/client-core';
+import { toast, useAuth, useTranslation } from '@jrs/client-core';
 import type { IActivity } from '@jrs/shared';
-import { Info, Lock, LockOpen, WarningCircle } from '@phosphor-icons/react';
+import { Info, Lock, LockOpen } from '@phosphor-icons/react';
 import type React from 'react';
+import { useState } from 'react';
 import { Button } from '../../../../components/Button';
-import { Input } from '../../../../components/Input';
+import { hasUnsavedAttendance } from '../../hooks/use-attendance-roster';
+import { AttendanceLockDialog } from '../AttendanceLockDialog';
 
 interface ActivityOverviewTabProps {
   activity: IActivity;
@@ -18,12 +20,7 @@ interface ActivityOverviewTabProps {
   isLocked: boolean;
   isCurrentUserAp: boolean;
   canManage: boolean;
-  lockPromptOpen: boolean;
-  onLockPromptChange: (open: boolean) => void;
-  lockReason: string;
-  onLockReasonChange: (reason: string) => void;
-  onToggleLock: () => void;
-  isLockPending: boolean;
+  onOpenAttendance: () => void;
 }
 
 export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
@@ -35,14 +32,20 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
   isLocked,
   isCurrentUserAp,
   canManage,
-  lockPromptOpen,
-  onLockPromptChange,
-  lockReason,
-  onLockReasonChange,
-  onToggleLock,
-  isLockPending,
+  onOpenAttendance,
 }) => {
   const { t } = useTranslation();
+  const { user } = useAuth();
+  const [isLockDialogOpen, setIsLockDialogOpen] = useState(false);
+
+  const handleLock = () => {
+    if (hasUnsavedAttendance(user?.id, activity.id)) {
+      toast.warning(t('activities:roster.saveBeforeLocking'));
+      onOpenAttendance();
+    } else {
+      setIsLockDialogOpen(true);
+    }
+  };
 
   return (
     <div className="flex flex-col gap-6 animate-in fade-in duration-150">
@@ -161,7 +164,7 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
                   <Button
                     variant="custom"
                     type="button"
-                    onClick={() => onLockPromptChange(true)}
+                    onClick={() => setIsLockDialogOpen(true)}
                     className="px-3.5 py-1.5 rounded-md bg-white border border-warning-border text-xs font-bold text-on-peach-container hover:bg-[#fffbf0] transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
                   >
                     <LockOpen size={14} weight="bold" />
@@ -177,7 +180,7 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
                   <Button
                     variant="custom"
                     type="button"
-                    onClick={() => onLockPromptChange(true)}
+                    onClick={handleLock}
                     className="px-4 py-2 rounded-md bg-success-text hover:bg-[#233f2c] text-xs font-bold text-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
                   >
                     <Lock size={15} weight="bold" />
@@ -193,91 +196,12 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
         </div>
       )}
 
-      {/* Lock / Unlock Confirmation Prompt */}
-      {canShowCheckInBanner && lockPromptOpen && (
-        <div className="p-5 rounded-xl bg-white border-2 border-primary-container shadow-md flex flex-col gap-3 animate-in fade-in duration-150">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-on-surface flex items-center gap-2">
-              <WarningCircle
-                size={16}
-                weight="bold"
-                className="text-primary-container"
-              />
-              <span>
-                {isLocked
-                  ? t(
-                      'activities:detail.lockPrompt.confirmUnlockTitle',
-                      'Confirm AP Attendance Unlock',
-                    )
-                  : t(
-                      'activities:detail.lockPrompt.confirmLockTitle',
-                      'Confirm Finalizing Attendance',
-                    )}
-              </span>
-            </h4>
-            <Button
-              variant="custom"
-              type="button"
-              onClick={() => onLockPromptChange(false)}
-              className="text-outline hover:text-on-surface text-xs cursor-pointer"
-            >
-              {t('common:cancel', 'Cancel')}
-            </Button>
-          </div>
-          <p className="text-xs text-on-surface-variant">
-            {isLocked
-              ? t(
-                  'activities:detail.lockPrompt.unlockWarning',
-                  'Unlocking this attendance will allow coordinators to alter member check-in states. An audit record will be logged with your administrator credentials.',
-                )
-              : t(
-                  'activities:detail.lockPrompt.lockWarning',
-                  'Once locked, attendance records cannot be modified without an AP administrative override. Ensure all member and guest attendance is accurate.',
-                )}
-          </p>
-          <div className="flex items-center gap-2">
-            <Input
-              variant="default"
-              size="md"
-              type="text"
-              value={lockReason}
-              onChange={(e) => onLockReasonChange(e.target.value)}
-              placeholder={
-                isLocked
-                  ? t(
-                      'activities:detail.lockPrompt.unlockPlaceholder',
-                      'Reason for AP override (e.g. Late check-in correction)...',
-                    )
-                  : t(
-                      'activities:detail.lockPrompt.lockPlaceholder',
-                      'Notes (Optional)...',
-                    )
-              }
-              className="flex-1"
-            />
-            <Button
-              variant="custom"
-              type="button"
-              onClick={onToggleLock}
-              disabled={isLockPending}
-              className={`h-10 px-4 rounded-sm text-xs font-bold text-white transition-colors cursor-pointer shrink-0 ${
-                isLocked
-                  ? 'bg-primary-container hover:bg-brand-primary-hover'
-                  : 'bg-success-text hover:bg-[#233f2c]'
-              }`}
-            >
-              {isLocked
-                ? t(
-                    'activities:detail.lockPrompt.confirmUnlock',
-                    'Confirm Unlock',
-                  )
-                : t(
-                    'activities:detail.lockPrompt.confirmLock',
-                    'Confirm & Seal',
-                  )}
-            </Button>
-          </div>
-        </div>
+      {isLockDialogOpen && (
+        <AttendanceLockDialog
+          activity={activity}
+          isLocked={isLocked}
+          onClose={() => setIsLockDialogOpen(false)}
+        />
       )}
 
       {/* Agenda & Notes Card */}
