@@ -146,30 +146,29 @@ test.describe('Activities — create (POST /activities)', () => {
     );
   });
 
-  test('unknown townId → 404 from the guard; unknown hostTownId → 400', async ({
+  test('unknown townId → 400; unknown hostTownId → 404 from the guard', async ({
     activities,
     auth,
   }) => {
     const ap = await loginAs(auth, 'ap');
-    // The RolesGuard canonicalizes body.townId before the service runs → 404.
     await expectAppError(
       await activities.create(
         ap.accessToken,
         buildActivityPayload('NOPE', { hostTownId: 'DLA' }),
       ),
-      { status: 404, errorCode: 'ERR_TOWN_NOT_FOUND' },
+      { status: 400, errorCode: 'ERR_ACTIVITY_LOCATION_REQUIRED' },
     );
-    // hostTownId is not guard-checked → service returns 400.
+    // The guard looks up the host town to check access, before the service runs.
     await expectAppError(
       await activities.create(
         ap.accessToken,
         buildActivityPayload('DLA', { hostTownId: 'NOPE' }),
       ),
-      { status: 400, errorCode: 'ERR_ACTIVITY_HOST_TOWN_REQUIRED' },
+      { status: 404, errorCode: 'ERR_TOWN_NOT_FOUND' },
     );
   });
 
-  test('resolves includedTownIds: drops unknown ids and the host town', async ({
+  test('resolves includedTownIds: drops the host town, refuses unknown ids', async ({
     api,
     activities,
     auth,
@@ -179,9 +178,9 @@ test.describe('Activities — create (POST /activities)', () => {
     const baf = await requireTownByCode(api, 'BAF');
     const activity = await createActivity(activities, ap.accessToken, 'DLA', {
       title: 'E2E Included Towns',
-      includedTownIds: [yde.id, 'DLA', 'bogus-id', baf.id, yde.id],
+      includedTownIds: [yde.id, 'DLA', baf.id, yde.id],
     });
-    // YDE + BAF kept (deduped); host town DLA and unknown id dropped.
+    // YDE + BAF kept (deduped); host town DLA dropped.
     expect(new Set(activity.includedTownIds)).toEqual(
       new Set([yde.id, baf.id]),
     );
@@ -190,6 +189,14 @@ test.describe('Activities — create (POST /activities)', () => {
       'BAF',
       'YDE',
     ]);
+
+    await expectAppError(
+      await activities.create(
+        ap.accessToken,
+        buildActivityPayload('DLA', { includedTownIds: [yde.id, 'bogus-id'] }),
+      ),
+      { status: 400, errorCode: 'ERR_TOWN_NOT_FOUND' },
+    );
   });
 
   test('accepts town codes as well as ObjectIds', async ({
@@ -211,25 +218,26 @@ test.describe('Activities — create (POST /activities)', () => {
     expect(byId.town?.code).toBe('BAF');
   });
 
-  test('PC can create in own town but the guard scopes on body townId, not hostTownId', async ({
+  test('PC can only create activities hosted by their own town', async ({
     activities,
     auth,
   }) => {
     const pcDla = await loginAs(auth, 'pcDla');
-    // Location in own town, hosted elsewhere → allowed (quirk).
-    const hostedElsewhere = await createActivity(
+    // Their own town may meet somewhere else.
+    const locatedElsewhere = await createActivity(
       activities,
       pcDla.accessToken,
-      'DLA',
-      { title: 'E2E PC Hosted Elsewhere', hostTownId: 'YDE' },
+      'YDE',
+      { title: 'E2E PC Located Elsewhere', hostTownId: 'DLA' },
     );
-    expect(hostedElsewhere.hostTown?.code).toBe('YDE');
+    expect(locatedElsewhere.town?.code).toBe('YDE');
+    expect(locatedElsewhere.hostTown?.code).toBe('DLA');
 
-    // Location in another town → 403 even when hosted in own town.
+    // Another town's activity → 403, even when it takes place in their town.
     await expectAppError(
       await activities.create(
         pcDla.accessToken,
-        buildActivityPayload('YDE', { hostTownId: 'DLA' }),
+        buildActivityPayload('DLA', { hostTownId: 'YDE' }),
       ),
       { status: 403, errorCode: 'ERR_FORBIDDEN' },
     );

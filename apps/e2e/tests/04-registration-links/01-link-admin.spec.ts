@@ -211,7 +211,7 @@ test.describe('Registration links — admin (AP/PC)', () => {
     expect(idx).toBeLessThanOrEqual(2);
   });
 
-  test('list scoping: AP filters by townId; townId=all → 404; PC ignores townId', async ({
+  test('list scoping: AP filters by townId or sees all; PC sees only their own town', async ({
     api,
     auth,
     registrationLinks,
@@ -238,24 +238,25 @@ test.describe('Registration links — admin (AP/PC)', () => {
     expect(ydeTitles).toContain(`${marker} YDE`);
     expect(ydeTitles).not.toContain(`${marker} DLA`);
 
-    // 'all'/'national' are handled in the service but the guard
-    // canonicalizes query.townId first → 404 (same dead-branch bug as /users).
-    await expectAppError(
+    const all = await expectSuccessResponse(
       await registrationLinks.list(ap.accessToken, { townId: 'all' }),
-      { status: 404, errorCode: 'ERR_TOWN_NOT_FOUND' },
+    );
+    expect(all.data.map((l: any) => l.title)).toEqual(
+      expect.arrayContaining([`${marker} YDE`, `${marker} DLA`]),
     );
 
-    // QUIRK: for non-AP the service ignores the townId param entirely and
-    // always scopes to the caller's home town — even though the guard allows
-    // PC cross-town reads.
-    const pcYdeView = await expectSuccessResponse(
+    // A PC may read another town's members, but not its links.
+    await expectAppError(
       await registrationLinks.list(pcDla.accessToken, { townId: 'YDE' }),
+      { status: 403, errorCode: 'ERR_FORBIDDEN' },
     );
-    for (const link of pcYdeView.data) {
+    const own = await expectSuccessResponse(
+      await registrationLinks.list(pcDla.accessToken, { townId: 'all' }),
+    );
+    for (const link of own.data) {
       expect(link.homeTownId).toBe(dla.id);
     }
-    const pcTitles = pcYdeView.data.map((l: any) => l.title);
-    expect(pcTitles).not.toContain(`${marker} YDE`);
+    expect(own.data.map((l: any) => l.title)).toContain(`${marker} DLA`);
   });
 
   test('deactivate flips isActive and is idempotent', async ({

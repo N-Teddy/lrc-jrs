@@ -38,16 +38,13 @@ test.describe('Users — update member (PATCH /users/:id)', () => {
     );
     expect(detail.data.fullName).toBe('E2E Renamed Member');
 
-    // NOTE: preferredLanguage is accepted by UpdateMemberDto but ignored by
-    // MemberCommandService.updateMember — language changes go through
-    // PATCH /users/:id/access or /users/preferences/language instead.
     const langUpdate = await users.update(ap.accessToken, member.id, {
       preferredLanguage: 'en',
     });
     const langBody = await expectSuccessResponse(langUpdate, {
       successCode: 'SUCCESS_MEMBER_UPDATED',
     });
-    expect(langBody.data.preferredLanguage).toBe('fr');
+    expect(langBody.data.preferredLanguage).toBe('en');
   });
 
   test('updates phone number with sanitization', async ({
@@ -126,33 +123,7 @@ test.describe('Users — update member (PATCH /users/:id)', () => {
     expect(body.data.isJr).toBe(true);
   });
 
-  test('updates role and isActivePC flags', async ({ api, auth, users }) => {
-    const ap = await loginAs(auth, 'ap');
-    const eda = await requireTownByCode(api, 'EDA');
-    const member = await createMember(users, ap.accessToken, {
-      homeTownId: eda.id,
-    });
-
-    const roleUpdate = await users.update(ap.accessToken, member.id, {
-      role: 'PC',
-    });
-    const roleBody = await expectSuccessResponse(roleUpdate, {
-      successCode: 'SUCCESS_MEMBER_UPDATED',
-    });
-    expect(roleBody.data.role).toBe('PC');
-    // Note: role change alone does not set isActivePC.
-    expect(roleBody.data.isActivePC).toBe(false);
-
-    const pcUpdate = await users.update(ap.accessToken, member.id, {
-      isActivePC: true,
-    });
-    const pcBody = await expectSuccessResponse(pcUpdate, {
-      successCode: 'SUCCESS_MEMBER_UPDATED',
-    });
-    expect(pcBody.data.isActivePC).toBe(true);
-  });
-
-  test('toggles hasAppAccess via profile update', async ({
+  test('role and app access have their own endpoints', async ({
     api,
     auth,
     users,
@@ -160,22 +131,37 @@ test.describe('Users — update member (PATCH /users/:id)', () => {
     const ap = await loginAs(auth, 'ap');
     const eda = await requireTownByCode(api, 'EDA');
     const member = await createMember(users, ap.accessToken, {
-      hasAppAccess: false,
       homeTownId: eda.id,
     });
-    expect(member.account.hasAppAccess).toBe(false);
 
-    const response = await users.update(ap.accessToken, member.id, {
-      hasAppAccess: true,
-    });
-    const body = await expectSuccessResponse(response, {
-      successCode: 'SUCCESS_MEMBER_UPDATED',
-    });
-    // PATCH only flips the flag — it does not mint credentials (that's the
-    // /access endpoint's job), so login still fails for lack of a password.
-    expect(body.data.account.hasAppAccess).toBe(true);
-    const login = await auth.login(member.phoneNumber, 'any-password');
-    expect(login.status).not.toBe(200);
+    for (const payload of [
+      { role: 'PC' },
+      { isActivePC: true },
+      { hasAppAccess: false },
+    ]) {
+      await expectAppError(
+        await users.update(ap.accessToken, member.id, payload),
+        { status: 400, errorCode: 'ERR_BAD_REQUEST' },
+      );
+    }
+
+    const detail = await expectSuccessResponse(
+      await users.get(ap.accessToken, member.id),
+    );
+    expect(detail.data.role).toBe('MEMBER');
+    expect(detail.data.account.hasAppAccess).toBe(true);
+
+    const promoted = await expectSuccessResponse(
+      await users.updateRole(ap.accessToken, member.id, 'PC'),
+      { successCode: 'SUCCESS_MEMBER_UPDATED' },
+    );
+    expect(promoted.data.role).toBe('PC');
+    expect(promoted.data.isActivePC).toBe(true);
+
+    // Frees the place: a town has at most two active PCs.
+    await expectSuccessResponse(
+      await users.updateRole(ap.accessToken, member.id, 'MEMBER'),
+    );
   });
 
   test('PC can update own-town members but not foreign-town members', async ({

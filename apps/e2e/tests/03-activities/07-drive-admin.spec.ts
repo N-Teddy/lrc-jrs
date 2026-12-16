@@ -4,26 +4,37 @@ import {
   expectAppError,
   expectSuccessResponse,
   loginAs,
-  readJson,
   test,
 } from '../../src/fixtures';
 
 test.describe('Drive administration (/activities/report/*)', () => {
-  test('GET folders and drive-files are readable by any authenticated role', async ({
+  test('GET folders and drive-files are for AP and PC only', async ({
     activities,
     auth,
   }) => {
-    const memberDla = await loginAs(auth, 'memberDla');
-    const folders = await expectSuccessResponse(
-      await activities.driveFolders(memberDla.accessToken),
-    );
-    expect(Array.isArray(folders.data)).toBe(true);
-    expect(folders.data.some((f: any) => f.id === 'e2e-root')).toBe(true);
+    const ap = await loginAs(auth, 'ap');
+    const pcDla = await loginAs(auth, 'pcDla');
+    for (const token of [ap.accessToken, pcDla.accessToken]) {
+      const folders = await expectSuccessResponse(
+        await activities.driveFolders(token),
+      );
+      expect(Array.isArray(folders.data)).toBe(true);
+      const files = await expectSuccessResponse(
+        await activities.driveFiles(token),
+      );
+      expect(Array.isArray(files.data)).toBe(true);
+    }
 
-    const files = await expectSuccessResponse(
+    const memberDla = await loginAs(auth, 'memberDla');
+    for (const response of [
+      await activities.driveFolders(memberDla.accessToken),
       await activities.driveFiles(memberDla.accessToken),
-    );
-    expect(Array.isArray(files.data)).toBe(true);
+    ]) {
+      await expectAppError(response, {
+        status: 403,
+        errorCode: 'ERR_FORBIDDEN',
+      });
+    }
 
     await expectAppError(await activities.driveFolders(undefined), {
       status: 401,
@@ -87,7 +98,7 @@ test.describe('Drive administration (/activities/report/*)', () => {
     expect(after.data.some((f: any) => f.id === folder.id)).toBe(true);
   });
 
-  test('drive upload/list/delete round-trip with public streaming', async ({
+  test('drive upload/list/delete round-trip; a file opens only for signed-in people', async ({
     activities,
     auth,
   }) => {
@@ -109,8 +120,8 @@ test.describe('Drive administration (/activities/report/*)', () => {
       }),
       { successCode: 'SUCCESS_DRIVE_FILE_UPLOADED' },
     );
-    expect(Array.isArray(uploaded.data)).toBe(true);
-    const item = uploaded.data[0];
+    expect(uploaded.data.failed).toEqual([]);
+    const item = uploaded.data.uploaded[0];
     expect(item.fileId).toBeTruthy();
     expect(item.filename).toBe('e2e-vault-note.txt');
     expect(item.webViewLink).toContain('memory://drive/');
@@ -122,29 +133,36 @@ test.describe('Drive administration (/activities/report/*)', () => {
     );
     expect(files.data.some((f: any) => f.fileId === item.fileId)).toBe(true);
 
-    // Public stream — no auth required, correct content type and body.
-    const stream = await activities.driveStream(item.fileId);
-    expect(stream.status()).toBe(200);
-    expect(stream.headers()['content-type']).toContain('text/plain');
-    expect(await stream.text()).toBe(content);
+    await expectAppError(await activities.driveStream(undefined, item.fileId), {
+      status: 401,
+    });
 
-    // Public download — attachment disposition.
-    const download = await activities.driveDownload(item.fileId);
-    expect(download.status()).toBe(200);
-    expect(download.headers()['content-disposition']).toContain('attachment');
+    // Always a download of plain bytes, so a browser never runs an upload.
+    for (const response of [
+      await activities.driveStream(ap.accessToken, item.fileId),
+      await activities.driveDownload(ap.accessToken, item.fileId),
+    ]) {
+      expect(response.status()).toBe(200);
+      expect(response.headers()['content-type']).toContain(
+        'application/octet-stream',
+      );
+      expect(response.headers()['content-disposition']).toContain('attachment');
+      expect(await response.text()).toBe(content);
+    }
 
-    // Unknown file → plain 404 object (NOT the error envelope).
-    const missing = await activities.driveStream('does-not-exist');
-    expect(missing.status()).toBe(404);
-    const missingBody = await readJson(missing);
-    expect(missingBody.success).toBeUndefined();
-    expect(missingBody.message).toContain('File not found');
+    await expectAppError(
+      await activities.driveStream(ap.accessToken, 'does-not-exist'),
+      { status: 404 },
+    );
 
     // AP deletes the file; subsequent stream → 404.
     await expectSuccessResponse(
       await activities.driveDeleteFile(ap.accessToken, item.fileId),
       { successCode: 'SUCCESS_DRIVE_FILE_DELETED' },
     );
-    expect((await activities.driveStream(item.fileId)).status()).toBe(404);
+    await expectAppError(
+      await activities.driveStream(ap.accessToken, item.fileId),
+      { status: 404 },
+    );
   });
 });

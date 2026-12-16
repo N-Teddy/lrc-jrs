@@ -10,6 +10,7 @@ import {
   test,
 } from '../../src/fixtures';
 import type { CapturedWhatsAppMessage } from '../../src/platform/channels/capture';
+import { resetRateLimits } from '../../src/platform/rate-limits';
 import { extractButtonLink, extractOtp, extractOtpFromEmail } from './helpers';
 
 const SEED_PASSWORD = env.E2E_SEED_PASSWORD;
@@ -35,6 +36,8 @@ async function waitForWhatsAppCount(
   );
 }
 
+// One account may ask for three codes an hour, so the tests below share two:
+// the first group uses memberYdeNoAccess, the verification group uses pcYde.
 test.describe('Auth — password recovery (forgot / verify / reset)', () => {
   test('forgot-password sends an OTP over WhatsApp and email', async ({
     auth,
@@ -42,17 +45,16 @@ test.describe('Auth — password recovery (forgot / verify / reset)', () => {
   }) => {
     const principal = PRINCIPALS.memberYdeNoAccess;
 
-    // channel:'email' is accepted but the server resolves WhatsApp first
-    // whenever a phone number exists — assert the actual contract.
     const response = await auth.forgotPassword(principal.identifier, 'email');
     const body = await expectSuccessResponse(response, {
       successCode: 'SUCCESS_AUTH_OTP_SENT',
     });
 
     expect(body.data.sent).toBe(true);
-    expect(body.data.channel).toBe('whatsapp');
-    expect(body.data.maskedDestination).toBe('237••••••005');
     expect(body.data.expiresInMinutes).toBe(10);
+    // Naming the channel or the number would show that the account exists.
+    expect(body.data.channel).toBeUndefined();
+    expect(body.data.maskedDestination).toBeUndefined();
 
     // The OTP is delivered on both channels with the same code.
     const wa = await captures.waitForWhatsAppMessage((m) =>
@@ -106,7 +108,8 @@ test.describe('Auth — password recovery (forgot / verify / reset)', () => {
 
     // Same anti-enumeration shape, but nothing is actually delivered.
     expect(body.data.sent).toBe(true);
-    expect(body.data.channel).toBe('auto');
+    expect(body.data.expiresInMinutes).toBe(10);
+    expect(body.data.channel).toBeUndefined();
     expect(body.data.maskedDestination).toBeUndefined();
 
     await sleep(1_000);
@@ -158,10 +161,10 @@ test.describe('Auth — password recovery (forgot / verify / reset)', () => {
     auth,
     captures,
   }) => {
-    const principal = PRINCIPALS.memberYdeNoAccess;
+    const principal = PRINCIPALS.pcYde;
     await auth.forgotPassword(principal.identifier);
     const wa = await captures.waitForWhatsAppMessage((m) =>
-      m.to.includes('237679000005'),
+      m.to.includes('237679000003'),
     );
     const realCode = extractOtp(wa.text);
     const wrongCode = realCode === '000000' ? '111111' : '000000';
@@ -183,10 +186,10 @@ test.describe('Auth — password recovery (forgot / verify / reset)', () => {
     auth,
     captures,
   }) => {
-    const principal = PRINCIPALS.memberYdeNoAccess;
+    const principal = PRINCIPALS.pcYde;
     await auth.forgotPassword(principal.identifier);
     const wa = await captures.waitForWhatsAppMessage((m) =>
-      m.to.includes('237679000005'),
+      m.to.includes('237679000003'),
     );
     const code = extractOtp(wa.text);
 
@@ -220,10 +223,10 @@ test.describe('Auth — password recovery (forgot / verify / reset)', () => {
     auth,
     captures,
   }) => {
-    const principal = PRINCIPALS.memberYdeNoAccess;
+    const principal = PRINCIPALS.pcYde;
     await auth.forgotPassword(principal.identifier);
     const wa = await captures.waitForWhatsAppMessage((m) =>
-      m.to.includes('237679000005'),
+      m.to.includes('237679000003'),
     );
     const realCode = extractOtp(wa.text);
     const wrongCode = realCode === '000000' ? '111111' : '000000';
@@ -239,6 +242,9 @@ test.describe('Auth — password recovery (forgot / verify / reset)', () => {
       });
     }
 
+    // Otherwise the limit of six requests a minute answers first.
+    await resetRateLimits();
+
     // The 6th attempt trips the attempt cap and burns the code record.
     const locked = await auth.verifyResetCode(principal.identifier, wrongCode);
     await expectAppError(locked, {
@@ -253,7 +259,7 @@ test.describe('Auth — password recovery (forgot / verify / reset)', () => {
     );
     await expectAppError(afterLock, {
       status: 400,
-      errorCode: 'ERR_AUTH_INVALID_VERIFICATION_CODE',
+      errorCode: 'ERR_AUTH_TOO_MANY_ATTEMPTS',
     });
   });
 

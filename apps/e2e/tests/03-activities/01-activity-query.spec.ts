@@ -283,26 +283,23 @@ test.describe('Activities — query (GET /activities*)', () => {
     );
   });
 
-  test('non-AP list/stats without townId crash with 500 (bug)', async ({
+  test('PC and MEMBER see their home town when no townId is given', async ({
     activities,
     auth,
   }) => {
-    // BUG: resolveEffectiveTownId passes the user's homeTownId ObjectId into
-    // isAggregateTown() which calls .trim() on it → TypeError → 500.
-    // PC/MEMBER must always pass townId or x-town-id.
     const pcDla = await loginAs(auth, 'pcDla');
     const memberDla = await loginAs(auth, 'memberDla');
     for (const token of [pcDla.accessToken, memberDla.accessToken]) {
-      await expectAppError(await activities.list(token), {
-        status: 500,
-        errorCode: 'ERR_INTERNAL_SERVER',
-      });
-      await expectAppError(await activities.stats(token), {
-        status: 500,
-        errorCode: 'ERR_INTERNAL_SERVER',
-      });
+      const byDefault = await expectSuccessResponse(
+        await activities.list(token),
+      );
+      const home = await expectSuccessResponse(
+        await activities.list(token, { townId: 'DLA' }),
+      );
+      expect(byDefault.data.items).toEqual(home.data.items);
+      await expectSuccessResponse(await activities.stats(token));
     }
-    // AP without townId works fine (no scoping fallback).
+    // AP without townId sees every town.
     const ap = await loginAs(auth, 'ap');
     await expectSuccessResponse(await activities.list(ap.accessToken));
     await expectSuccessResponse(await activities.stats(ap.accessToken));
@@ -313,13 +310,11 @@ test.describe('Activities — query (GET /activities*)', () => {
     auth,
   }) => {
     const ap = await loginAs(auth, 'ap');
-    await expectSuccessResponse(
-      await activities.list(ap.accessToken, { townId: 'all' }),
-    );
-    await expectAppError(
-      await activities.list(ap.accessToken, { townId: 'national' }),
-      { status: 404, errorCode: 'ERR_TOWN_NOT_FOUND' },
-    );
+    for (const townId of ['all', 'national']) {
+      await expectSuccessResponse(
+        await activities.list(ap.accessToken, { townId }),
+      );
+    }
     await expectAppError(
       await activities.list(ap.accessToken, { townId: 'NOPE' }),
       { status: 404, errorCode: 'ERR_TOWN_NOT_FOUND' },

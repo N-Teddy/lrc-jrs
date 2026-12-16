@@ -125,14 +125,14 @@ test.describe
       expect(body.data.outgoingPc.account.isAccessRevoked).toBe(true);
       expect(body.data.outgoingPc.account.hasAppAccess).toBe(false);
 
-      // The revoked PC can no longer log in — rejection happens before the
-      // password is even checked.
+      // The revoked PC can't log in. A wrong password gets the general answer,
+      // so nobody can find out from outside that the account was revoked.
       const deniedLogin = await auth.login(
         pcB.phoneNumber,
         'irrelevant-password',
       );
-      expect(deniedLogin.status).toBe(403);
-      expect(deniedLogin.body?.errorCode).toBe('ERR_AUTH_ACCOUNT_REVOKED');
+      expect(deniedLogin.status).toBe(401);
+      expect(deniedLogin.body?.errorCode).toBe('ERR_AUTH_INVALID_CREDENTIALS');
       void api;
     });
 
@@ -147,6 +147,9 @@ test.describe
         hasAppAccess: false,
         homeTownId: ydeId,
       });
+      const first = extractTempPassword(
+        (await waitForCredentialsMessage(captures, pcD.phoneNumber)).text,
+      );
 
       const response = await users.changePc(apToken, {
         townId: ydeId,
@@ -162,8 +165,12 @@ test.describe
       expect(body.data.newPc.role).toBe('PC');
       expect(body.data.newPc.account.hasAppAccess).toBe(true);
 
-      // Credentials were generated and dispatched because the candidate had none.
-      const msg = await waitForCredentialsMessage(captures, pcD.phoneNumber);
+      // The candidate could not sign in, so a new password was sent.
+      const msg = await waitForCredentialsMessage(
+        captures,
+        pcD.phoneNumber,
+        first,
+      );
       const tempPassword = extractTempPassword(msg.text);
       const login = await auth.login(pcD.phoneNumber, tempPassword);
       expectLoginSuccess(login, 'SUCCESS_AUTH_TEMP_PASSWORD_VERIFIED');

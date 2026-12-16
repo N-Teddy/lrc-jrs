@@ -211,21 +211,15 @@ test.describe('Users — query (GET /users, /users/stats, /users/:id)', () => {
     await expectAppError(denied, { status: 403, errorCode: 'ERR_FORBIDDEN' });
   });
 
-  test('townIds filter is not town-scope checked for MEMBER (contract quirk)', async ({
+  test('townIds filter is limited to the towns a MEMBER may read', async ({
     auth,
     users,
   }) => {
-    // The guard only inspects `townId`/`x-town-id`; `townIds` bypasses member
-    // scoping. Assert current behavior — flagged for review.
     const member = await loginAs(auth, 'memberDla');
     const response = await users.list(member.accessToken, {
       townIds: 'YDE',
     });
-    const body = await readJson(response);
-    expect([200]).toContain(response.status());
-    if (response.status() === 200) {
-      expect(body.data.total).toBe(YDE_USERS);
-    }
+    await expectAppError(response, { status: 403, errorCode: 'ERR_FORBIDDEN' });
   });
 
   test('rejects invalid query params', async ({ auth, users }) => {

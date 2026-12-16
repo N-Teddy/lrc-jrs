@@ -22,7 +22,7 @@ test.describe('Auth — login', () => {
     expect(data.accessToken!.split('.')).toHaveLength(3);
     expect(decodeJwtPayload(data.accessToken!).purpose).toBe('access');
     expect(data.refreshToken).toMatch(/^[a-f0-9]{64}$/);
-    expect(data.expiresIn).toBe(604800);
+    expect(data.expiresIn).toBe(2592000);
     expect(data.requiresPasswordChange).toBe(false);
     expectUserShape(data.user);
     expect(data.user!.email).toBe(principal.identifier);
@@ -90,15 +90,16 @@ test.describe('Auth — login', () => {
     expect(result.body.errorCode).toBe('ERR_AUTH_INVALID_CREDENTIALS');
   });
 
-  test('rejects a user without app access with ERR_AUTH_NO_APP_ACCESS', async ({
+  test('a user without app access gets the general refusal', async ({
     auth,
   }) => {
+    // They have no password, so the answer never mentions the missing access.
     const principal = PRINCIPALS.memberYdeNoAccess;
     const result = await auth.login(principal.identifier, principal.password);
 
-    expect(result.status).toBe(403);
+    expect(result.status).toBe(401);
     expect(result.body.success).toBe(false);
-    expect(result.body.errorCode).toBe('ERR_AUTH_NO_APP_ACCESS');
+    expect(result.body.errorCode).toBe('ERR_AUTH_INVALID_CREDENTIALS');
   });
 
   test('rejects invalid payloads with 400', async ({ api }) => {

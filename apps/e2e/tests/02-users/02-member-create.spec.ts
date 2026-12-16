@@ -70,38 +70,29 @@ test.describe('Users — create member (POST /users)', () => {
     expect(tempLogin.data.setupToken).toBeTruthy();
   });
 
-  test('creates a member without app access and sends no credentials', async ({
-    api,
+  test('refuses to choose app access at creation: every new member gets it', async ({
     auth,
     captures,
     users,
   }) => {
     const ap = await loginAs(auth, 'ap');
-    await requireTownByCode(api, 'DLA');
+    const payload = buildMemberPayload({ homeTownId: 'DLA' });
 
-    const member = await createMember(users, ap.accessToken, {
+    // Access is changed later, through PATCH /users/:id/access.
+    const response = await users.create(ap.accessToken, {
+      ...payload,
       hasAppAccess: false,
-      homeTownId: 'DLA',
     });
-    expect(member.account.hasAppAccess).toBe(false);
-
-    // No app access → login is rejected before credentials are checked.
-    const deniedLogin = await auth.login(member.phoneNumber, 'any-password');
-    expect(deniedLogin.status).toBe(403);
-    expect(deniedLogin.body?.errorCode).toBe('ERR_AUTH_NO_APP_ACCESS');
+    await expectAppError(response, {
+      status: 400,
+      errorCode: 'ERR_BAD_REQUEST',
+    });
 
     // Give async dispatch a moment, then assert nothing was sent.
     await new Promise((resolve) => setTimeout(resolve, 800));
     const all = await captures.getCaptures();
-    const phoneDigits = member.phoneNumber.replace(/\D/g, '');
-    expect(all.whatsapp.filter((m) => m.to.includes(phoneDigits))).toHaveLength(
-      0,
-    );
-    expect(
-      all.emails.filter((e) =>
-        e.rcptTo.some((r) => r.includes(member.email ?? '∅')),
-      ),
-    ).toHaveLength(0);
+    expect(all.whatsapp).toHaveLength(0);
+    expect(all.emails).toHaveLength(0);
   });
 
   test('creates a PC member and increments the town PC count', async ({
@@ -185,11 +176,11 @@ test.describe('Users — create member (POST /users)', () => {
     });
   });
 
-  test('enforces JR age eligibility by role', async ({ api, auth, users }) => {
+  test('enforces JR age eligibility', async ({ api, auth, users }) => {
     const ap = await loginAs(auth, 'ap');
     const eda = await requireTownByCode(api, 'EDA');
 
-    // MEMBER must be 18-30: a 40-year-old is rejected.
+    // New people always start as MEMBER and must be 18-30.
     const tooOld = await users.create(
       ap.accessToken,
       buildMemberPayload({
@@ -215,27 +206,15 @@ test.describe('Users — create member (POST /users)', () => {
       errorCode: 'ERR_MEMBER_AGE_INELIGIBLE',
     });
 
-    // AP role requires age > 30 — a JR-aged AP is rejected, an adult AP ok.
-    const jrAp = await users.create(
+    // The role can't be chosen here either: PATCH /users/:id/role does that.
+    const withRole = await users.create(
       ap.accessToken,
-      buildMemberPayload({
-        role: 'AP',
-        dateOfBirth: '2000-01-01',
-        homeTownId: eda.id,
-      }),
+      buildMemberPayload({ role: 'AP', homeTownId: eda.id }),
     );
-    await expectAppError(jrAp, {
+    await expectAppError(withRole, {
       status: 400,
-      errorCode: 'ERR_MEMBER_AGE_INELIGIBLE',
+      errorCode: 'ERR_BAD_REQUEST',
     });
-
-    const adultAp = await createMember(users, ap.accessToken, {
-      role: 'AP',
-      dateOfBirth: '1985-01-01',
-      homeTownId: eda.id,
-    });
-    expect(adultAp.role).toBe('AP');
-    expect(adultAp.isJr).toBe(false);
   });
 
   test('rejects unknown town and accepts ObjectId townId', async ({

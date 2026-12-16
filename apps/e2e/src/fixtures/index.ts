@@ -5,6 +5,7 @@ import { ActivitiesClient } from '../platform/activities';
 import { createApiContext } from '../platform/api-client';
 import { AuthClient } from '../platform/auth';
 import { CaptureClient } from '../platform/channels/capture';
+import { resetRateLimits } from '../platform/rate-limits';
 import { RegistrationLinksClient } from '../platform/registration-links';
 import { UsersClient } from '../platform/users';
 import type { PrincipalKey } from './principals';
@@ -30,9 +31,20 @@ interface E2EFixtures {
   activities: ActivitiesClient;
   /** Client for /api/registration-links/* and /api/public/registration/*. */
   registrationLinks: RegistrationLinksClient;
+  /** Runs for every test, so that one test can't use up the limits of the next. */
+  freshRateLimits: undefined;
 }
 
 export const test = base.extend<E2EFixtures>({
+  freshRateLimits: [
+    // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature requires a destructured first argument
+    async ({}, use) => {
+      await resetRateLimits();
+      await use(undefined);
+    },
+    { auto: true },
+  ],
+
   // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature requires a destructured first argument
   api: async ({}, use) => {
     const api = await createApiContext();

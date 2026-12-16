@@ -25,7 +25,7 @@ test.describe('Auth — session (refresh / logout / me)', () => {
     expect(typeof data.accessToken).toBe('string');
     expect(typeof data.refreshToken).toBe('string');
     expect(data.refreshToken).not.toBe(session.refreshToken);
-    expect(data.expiresIn).toBe(604800);
+    expect(data.expiresIn).toBe(2592000);
 
     const me = await auth.me(data.accessToken);
     const meBody = await expectSuccessResponse(me);
@@ -33,7 +33,7 @@ test.describe('Auth — session (refresh / logout / me)', () => {
     expect(meBody.data.id).toBe(session.user?.id);
   });
 
-  test('reusing a rotated refresh token revokes all sessions', async ({
+  test('a rotated refresh token is refused and the new one keeps working', async ({
     auth,
   }) => {
     const session = await loginAs(auth, 'pcDla');
@@ -51,12 +51,11 @@ test.describe('Auth — session (refresh / logout / me)', () => {
       errorCode: 'ERR_AUTH_INVALID_TOKEN',
     });
 
-    // ...and reuse detection revokes every session for the user, so even the
-    // legitimate replacement token no longer works.
-    const afterRevoke = await auth.refresh(rotated.refreshToken);
-    await expectAppError(afterRevoke, {
-      status: 401,
-      errorCode: 'ERR_AUTH_INVALID_TOKEN',
+    // ...but two requests that refresh at the same moment are not an attack:
+    // sessions are only ended when the old token comes back much later.
+    const next = await auth.refresh(rotated.refreshToken);
+    await expectSuccessResponse(next, {
+      successCode: 'SUCCESS_AUTH_TOKEN_REFRESHED',
     });
   });
 

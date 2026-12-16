@@ -86,7 +86,11 @@ export function extractTempPassword(text: string): string {
   return match[0];
 }
 
-/** Polls captures until a WhatsApp message to `phoneDigits` arrives. */
+/**
+ * Polls captures until a WhatsApp message to `phoneDigits` arrives. Every new
+ * member gets a password at creation: pass it as `replacedPassword` to wait for
+ * the one that a later action sends.
+ */
 export async function waitForCredentialsMessage(
   captures: {
     waitForWhatsAppMessage: (
@@ -94,8 +98,13 @@ export async function waitForCredentialsMessage(
     ) => Promise<{ to: string; text: string }>;
   },
   phoneDigits: string,
+  replacedPassword?: string,
 ): Promise<{ to: string; text: string }> {
-  return captures.waitForWhatsAppMessage((m) => m.to.includes(phoneDigits));
+  return captures.waitForWhatsAppMessage(
+    (m) =>
+      m.to.includes(phoneDigits) &&
+      (!replacedPassword || extractTempPassword(m.text) !== replacedPassword),
+  );
 }
 
 /** Asserts a LoginResult succeeded (AuthClient.login returns parsed JSON). */

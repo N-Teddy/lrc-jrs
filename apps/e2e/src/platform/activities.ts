@@ -279,16 +279,20 @@ export class ActivitiesClient {
     });
   }
 
-  /** Public endpoints — no Authorization header. */
-  driveStream(fileId: string): Promise<APIResponse> {
+  driveStream(token: string | undefined, fileId: string): Promise<APIResponse> {
     return this.api.get(
       apiPath(`/activities/report/drive-file/${fileId}/stream`),
+      { headers: this.auth(token) },
     );
   }
 
-  driveDownload(fileId: string): Promise<APIResponse> {
+  driveDownload(
+    token: string | undefined,
+    fileId: string,
+  ): Promise<APIResponse> {
     return this.api.get(
       apiPath(`/activities/report/drive-file/${fileId}/download`),
+      { headers: this.auth(token) },
     );
   }
 }

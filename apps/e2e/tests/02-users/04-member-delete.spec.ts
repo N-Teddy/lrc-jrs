@@ -1,4 +1,5 @@
 import {
+  expect,
   expectAppError,
   expectSuccessResponse,
   loginAs,
@@ -8,7 +9,7 @@ import {
 import { createMember } from './helpers';
 
 test.describe('Users — delete member (DELETE /users/:id)', () => {
-  test('AP deletes a member and they are gone', async ({
+  test('AP deletes a member and their personal details are gone', async ({
     api,
     auth,
     users,
@@ -25,11 +26,23 @@ test.describe('Users — delete member (DELETE /users/:id)', () => {
       successCode: 'SUCCESS_MEMBER_DELETED',
     });
 
-    const detail = await users.get(ap.accessToken, member.id);
-    await expectAppError(detail, {
-      status: 404,
-      errorCode: 'ERR_MEMBER_NOT_FOUND',
-    });
+    // The record stays without a name, so past attendance still counts.
+    const detail = await expectSuccessResponse(
+      await users.get(ap.accessToken, member.id),
+    );
+    expect(detail.data.fullName).toContain('Deleted member');
+    expect(detail.data.account.isAccessRevoked).toBe(true);
+    const text = JSON.stringify(detail.data);
+    expect(text).not.toContain(member.fullName);
+    expect(text).not.toContain(member.phoneNumber);
+    expect(text).not.toContain(member.email);
+
+    const list = await expectSuccessResponse(
+      await users.list(ap.accessToken, { townId: 'EDA', limit: 100 }),
+    );
+    expect(list.data.items.map((item: any) => item.id)).not.toContain(
+      member.id,
+    );
   });
 
   test('PC cannot delete own-town members', async ({ api, auth, users }) => {

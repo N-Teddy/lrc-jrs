@@ -106,35 +106,37 @@ test.describe('Public intake (/public/registration/:token)', () => {
     expect(pending.data.map((m: any) => m.id)).toContain(intake.memberId);
   });
 
-  test('resubmitting the same phone → 409 INTAKE_ALREADY_REVIEWED', async ({
+  test('a phone number that is already known gets the usual answer and creates nobody', async ({
     auth,
     registrationLinks,
+    users,
   }) => {
     const ap = await loginAs(auth, 'ap');
     const link = await createLink(registrationLinks, ap.accessToken);
     const phone = uniquePhone();
     await submitIntake(registrationLinks, link.token, { phoneNumber: phone });
+    const pendingIds = async () => {
+      const pending = await expectSuccessResponse(
+        await registrationLinks.pendingReviews(ap.accessToken),
+      );
+      return pending.data.map((m: any) => m.id).sort();
+    };
+    const before = await pendingIds();
 
-    await expectAppError(
-      await registrationLinks.publicSubmit(link.token, {
-        ...buildIntakePayload({ phoneNumber: phone }),
-      }),
-      { status: 409, errorCode: 'ERR_INTAKE_ALREADY_REVIEWED' },
-    );
-  });
-
-  test('phone of an existing member → 409 MEMBER_ALREADY_EXISTS', async ({
-    auth,
-    registrationLinks,
-  }) => {
-    const ap = await loginAs(auth, 'ap');
-    const link = await createLink(registrationLinks, ap.accessToken);
-    await expectAppError(
-      await registrationLinks.publicSubmit(link.token, {
-        ...buildIntakePayload({ phoneNumber: '+237679000004' }),
-      }),
-      { status: 409, errorCode: 'ERR_MEMBER_ALREADY_EXISTS' },
-    );
+    // A refusal would tell anyone with the link whose number is registered.
+    // An applicant's own number, then memberDla's.
+    for (const phoneNumber of [phone, '+237679000004']) {
+      const repeat = await submitIntake(registrationLinks, link.token, {
+        phoneNumber,
+      });
+      expect(repeat.referenceCode).toMatch(/^JRS-[0-9A-F]{6}$/);
+      expect(before).not.toContain(repeat.memberId);
+      await expectAppError(await users.get(ap.accessToken, repeat.memberId), {
+        status: 404,
+        errorCode: 'ERR_MEMBER_NOT_FOUND',
+      });
+    }
+    expect(await pendingIds()).toEqual(before);
   });
 
   test('rejects DOB outside the JR age range', async ({

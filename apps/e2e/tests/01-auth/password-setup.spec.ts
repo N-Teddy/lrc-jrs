@@ -102,7 +102,7 @@ test.describe('Auth — complete-setup (temporary password flow)', () => {
     expect(typeof data.accessToken).toBe('string');
     expect(data.accessToken.split('.')).toHaveLength(3);
     expect(data.refreshToken).toMatch(/^[a-f0-9]{64}$/);
-    expect(data.expiresIn).toBe(604800);
+    expect(data.expiresIn).toBe(2592000);
     expectUserShape(data.user);
     expect(data.user.account.status).toBe('ACTIVE');
 

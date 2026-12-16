@@ -87,9 +87,13 @@ export async function cleanupAllActivities(
       page: 1,
     });
     const body = await readJson(response);
-    const items: Array<{ id: string }> = body?.data?.items ?? [];
+    const items: CreatedActivity[] = body?.data?.items ?? [];
     if (items.length === 0) return;
     for (const item of items) {
+      // The server refuses to delete an activity whose attendance is locked.
+      if (item.isAttendanceLocked) {
+        await activities.unlockAttendance(cachedApToken, item.id);
+      }
       await activities.remove(cachedApToken, item.id).catch(() => {});
     }
   }

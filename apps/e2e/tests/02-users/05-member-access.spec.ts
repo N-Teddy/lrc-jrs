@@ -65,6 +65,14 @@ test.describe('Users — member access (PATCH /users/:id/access)', () => {
       homeTownId: eda.id,
     });
     expect(member.account.hasAppAccess).toBe(false);
+    // The first password, sent at creation, is replaced by the new grant.
+    const first = extractTempPassword(
+      (await waitForCredentialsMessage(captures, member.phoneNumber)).text,
+    );
+    // Only someone who knows the password learns why they can't sign in.
+    const blocked = await auth.login(member.phoneNumber, first);
+    expect(blocked.status).toBe(403);
+    expect(blocked.body?.errorCode).toBe('ERR_AUTH_NO_APP_ACCESS');
 
     const response = await users.updateAccess(ap.accessToken, member.id, {
       hasAppAccess: true,
@@ -74,8 +82,14 @@ test.describe('Users — member access (PATCH /users/:id/access)', () => {
     });
     expect(body.data.account.hasAppAccess).toBe(true);
 
-    const msg = await waitForCredentialsMessage(captures, member.phoneNumber);
+    const msg = await waitForCredentialsMessage(
+      captures,
+      member.phoneNumber,
+      first,
+    );
     const tempPassword = extractTempPassword(msg.text);
+    const replaced = await auth.login(member.phoneNumber, first);
+    expect(replaced.status).toBe(401);
     const login = await auth.login(member.phoneNumber, tempPassword);
     const loginData = expectLoginSuccess(
       login,

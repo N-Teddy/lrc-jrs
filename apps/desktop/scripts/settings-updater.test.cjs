@@ -114,10 +114,10 @@ function updaterHarness(check, native = true) {
       '../settings/preferences': {
         useDesktopPreferences: () => ({ automaticUpdates: true }),
       },
-      '../../../package.json': { version: '0.0.4' },
+      '../../shared/tauri': { isTauri: () => native },
       '@tauri-apps/plugin-updater': { check },
     },
-    { window: native ? { __TAURI_INTERNALS__: {} } : {}, Date },
+    { Date },
   );
   return {
     render: () => {
@@ -157,8 +157,8 @@ test('concurrent checks share one request and detect available updates', async (
   assert.equal(calls, 1);
   resolve({ version: '0.0.5' });
   await first;
-  assert.equal(harness.render().hasUpdate, true);
-  assert.equal(harness.render().isChecking, false);
+  assert.equal(harness.render().availableUpdate.version, '0.0.5');
+  assert.equal(harness.render().phase, 'idle');
 });
 
 test('browser preview explains update availability without calling native APIs', async () => {

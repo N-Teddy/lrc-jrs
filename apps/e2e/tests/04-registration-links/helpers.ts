@@ -59,7 +59,7 @@ let phoneCounter = 0;
 /** Unique Cameroon-style phone number unlikely to collide across runs. */
 export function uniquePhone(): string {
   phoneCounter += 1;
-  const suffix = `${Date.now().toString(36)}${phoneCounter}`.slice(-8);
+  const suffix = `${Date.now()}${phoneCounter}`.slice(-8);
   return `+2376${suffix.padStart(8, '0').slice(0, 8)}`;
 }
 
