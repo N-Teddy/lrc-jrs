@@ -1,6 +1,13 @@
 import type { NotificationCategory } from '../constants/notification-categories.constant.js';
 import type { UserRole } from '../constants/roles.constant.js';
 
+/** Why the server ended the sessions of someone who is connected. */
+export type SessionEndReason =
+  | 'SIGNED_OUT'
+  | 'ACCESS_REVOKED'
+  /** Password, contact details, town or rights changed. */
+  | 'ACCOUNT_CHANGED';
+
 export type NotificationLevel = 'INFO' | 'SUCCESS' | 'WARNING' | 'ERROR';
 
 export type NotificationAction =

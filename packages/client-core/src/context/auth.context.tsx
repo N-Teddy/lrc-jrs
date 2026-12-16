@@ -28,6 +28,8 @@ export interface AuthContextValue {
     persistSession?: boolean,
   ) => Promise<ILoginResponse>;
   signOut: () => Promise<void>;
+  /** Leaves the session on this device only; the server already ended it. */
+  endLocalSession: () => Promise<void>;
   updateUser: (user: IAuthUser) => Promise<void>;
   completeSetup: (
     newPassword: string,
@@ -66,6 +68,15 @@ export function AuthProvider({ children, storage, http }: AuthProviderProps) {
       storage.removeItem('jrs_cached_towns'),
     ]);
   }, [queryClient, storage]);
+
+  const endLocalSession = useCallback(async (): Promise<void> => {
+    setUser(null);
+    setToken(null);
+    setIsAuthenticated(false);
+    await clearLocalSession().catch((error) => {
+      console.warn('[Auth] Failed to clear local session data:', error);
+    });
+  }, [clearLocalSession]);
 
   // Initialize auth state from secure storage
   useEffect(() => {
@@ -117,12 +128,7 @@ export function AuthProvider({ children, storage, http }: AuthProviderProps) {
   // Synchronize state when session is terminated by http service
   useEffect(() => {
     const unsubscribeUnauthorized = http.onUnauthorizedEvent(() => {
-      setUser(null);
-      setToken(null);
-      setIsAuthenticated(false);
-      void clearLocalSession().catch((error) => {
-        console.warn('[Auth] Failed to clear local session data:', error);
-      });
+      void endLocalSession();
     });
 
     const unsubscribeRefreshed = http.onTokenRefreshed((newToken) => {
@@ -133,7 +139,7 @@ export function AuthProvider({ children, storage, http }: AuthProviderProps) {
       unsubscribeUnauthorized();
       unsubscribeRefreshed();
     };
-  }, [http, clearLocalSession]);
+  }, [http, endLocalSession]);
 
   const signIn = useCallback(
     async (
@@ -188,24 +194,13 @@ export function AuthProvider({ children, storage, http }: AuthProviderProps) {
         )
         .catch(() => {});
     } finally {
-      try {
-        await clearLocalSession();
-      } finally {
-        setUser(null);
-        setToken(null);
-        setIsAuthenticated(false);
-      }
-      toast.info(
-        t('common:toast.signedOut', {
-          defaultValue: 'You have been signed out successfully.',
-        }),
-        {
-          title: t('common:signOut', { defaultValue: 'Sign Out' }),
-          duration: 3500,
-        },
-      );
+      await endLocalSession();
+      toast.info(t('common:toast.signedOut'), {
+        title: t('common:signOut'),
+        duration: 3500,
+      });
     }
-  }, [http, storage, clearLocalSession, t]);
+  }, [http, storage, endLocalSession, t]);
 
   const updateUser = useCallback(
     async (updatedUser: IAuthUser): Promise<void> => {
@@ -262,6 +257,7 @@ export function AuthProvider({ children, storage, http }: AuthProviderProps) {
         isLoading,
         signIn,
         signOut,
+        endLocalSession,
         updateUser,
         completeSetup,
       }}

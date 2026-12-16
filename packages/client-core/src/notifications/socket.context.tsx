@@ -1,4 +1,4 @@
-import type { INotification } from '@jrs/shared';
+import type { INotification, SessionEndReason } from '@jrs/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import React, {
   createContext,
@@ -47,7 +47,7 @@ export interface WebSocketProviderProps {
 export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
   children,
 }) => {
-  const { user, isAuthenticated, token, signOut } = useAuth();
+  const { user, isAuthenticated, token, endLocalSession } = useAuth();
   const userId = user?.id;
   const http = useHttp();
   const queryClient = useQueryClient();
@@ -147,19 +147,17 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
         setStatus('disconnected');
       });
 
-      socket.on('session:terminated', async () => {
-        toast.error(
-          i18n.t(
-            'auth:accountRevoked.title',
-            'Your account access has been revoked by an administrator.',
-          ),
-        );
-        if (socketRef.current) {
-          socketRef.current.disconnect();
-          socketRef.current = null;
-        }
-        await signOut();
-      });
+      socket.on(
+        'session:terminated',
+        ({ reason }: { reason: SessionEndReason }) => {
+          if (reason === 'ACCESS_REVOKED') {
+            toast.error(i18n.t('common:toast.accessRevoked'));
+          } else if (reason === 'ACCOUNT_CHANGED') {
+            toast.info(i18n.t('common:toast.accountChanged'));
+          }
+          void endLocalSession();
+        },
+      );
 
       socket.on('notification:new', (notification: INotification) => {
         // Invalidate queries to refresh inbox & badge count.
@@ -248,7 +246,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
     } catch {
       setStatus('disconnected');
     }
-  }, [isAuthenticated, userId, token, http, queryClient, signOut]);
+  }, [isAuthenticated, userId, token, http, queryClient, endLocalSession]);
 
   const value = useMemo<WebSocketContextValue>(
     () => ({

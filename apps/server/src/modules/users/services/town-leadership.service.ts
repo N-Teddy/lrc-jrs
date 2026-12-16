@@ -125,7 +125,10 @@ export class TownLeadershipService {
           ipAddress,
         });
         if (outgoingRevoked) {
-          await this.sessionRevocation.revokeAll(outgoingPc._id);
+          await this.sessionRevocation.revokeAll(
+            outgoingPc._id,
+            'ACCESS_REVOKED',
+          );
         }
       }
       // After the outgoing PC has left, so that the place is free.

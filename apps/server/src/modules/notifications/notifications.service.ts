@@ -6,6 +6,7 @@ import {
   type OperationResult,
   operationResult,
   PaginationUtil,
+  type SessionEndReason,
   SuccessCode,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
@@ -146,10 +147,8 @@ export class NotificationsService {
     );
   }
 
-  /**
-   * Terminate active socket session for a user whose access was revoked
-   */
-  terminateUserSession(userId: string, reason = 'ACCESS_REVOKED'): void {
+  /** Signs the connected apps of this person out. */
+  terminateUserSession(userId: string, reason: SessionEndReason): void {
     this.notificationsGateway.terminateSession(userId, reason);
   }
 }

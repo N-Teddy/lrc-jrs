@@ -139,7 +139,7 @@ export class SessionService {
     if (refreshToken) {
       await this.tokenService.revokeToken(refreshToken);
     }
-    await this.sessionRevocation.revokeAll(userId);
+    await this.sessionRevocation.revokeAll(userId, 'SIGNED_OUT');
 
     return operationResult({ success: true }, SuccessCode.AUTH_LOGOUT_SUCCESS);
   }

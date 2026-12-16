@@ -1,4 +1,8 @@
-import { ErrorCode, type INotification } from '@jrs/shared';
+import {
+  ErrorCode,
+  type INotification,
+  type SessionEndReason,
+} from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import {
@@ -102,7 +106,7 @@ export class InAppGateway
       .emit('notification:unread_count', { unreadCount });
   }
 
-  terminateSession(userId: string, reason = 'ACCESS_REVOKED'): void {
+  terminateSession(userId: string, reason: SessionEndReason): void {
     const room = `user:${userId}`;
     this.server?.to(room).emit('session:terminated', { userId, reason });
     this.server?.in(room).disconnectSockets(true);

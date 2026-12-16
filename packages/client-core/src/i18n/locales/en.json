@@ -22,7 +22,9 @@
       "welcomeTitle": "Welcome back!",
       "welcomeMessage": "Signed in successfully. Glad to see you, {{name}}!",
       "welcomeGeneric": "Signed in successfully. Welcome back!",
-      "signedOut": "You have been signed out successfully."
+      "signedOut": "You have been signed out successfully.",
+      "accessRevoked": "Your access to the app was removed. Contact your leader.",
+      "accountChanged": "Your account was changed. Sign in again to continue."
     },
     "refresh": "Refresh",
     "required": "Required",

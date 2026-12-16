@@ -24,7 +24,9 @@
       "welcomeTitle": "Bon retour !",
       "welcomeMessage": "Connexion réussie. Ravi de vous revoir, {{name}} !",
       "welcomeGeneric": "Connexion réussie. Bienvenue !",
-      "signedOut": "Vous avez été déconnecté avec succès."
+      "signedOut": "Vous avez été déconnecté avec succès.",
+      "accessRevoked": "Votre accès à l'application a été retiré. Contactez votre responsable.",
+      "accountChanged": "Votre compte a été modifié. Reconnectez-vous pour continuer."
     },
     "refresh": "Actualiser",
     "required": "Requis",

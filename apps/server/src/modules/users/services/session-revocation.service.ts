@@ -1,3 +1,4 @@
+import type { SessionEndReason } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model, Types } from 'mongoose';
@@ -19,16 +20,16 @@ export class SessionRevocationService {
    * Ends every session of the user. Inside a `UnitOfWork`, the apps that are
    * connected right now are signed out once everything is saved.
    */
-  async revokeAll(userId: string | Types.ObjectId): Promise<void> {
+  async revokeAll(
+    userId: string | Types.ObjectId,
+    reason: SessionEndReason,
+  ): Promise<void> {
     await this.userModel
       .updateOne({ _id: userId }, { lastLogoutAt: new Date() })
       .exec();
     await this.tokens.revokeAllForUser(userId);
     this.unitOfWork.afterCommit(() =>
-      this.notifications.terminateUserSession(
-        userId.toString(),
-        'CREDENTIALS_CHANGED',
-      ),
+      this.notifications.terminateUserSession(userId.toString(), reason),
     );
   }
 }

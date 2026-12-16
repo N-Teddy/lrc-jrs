@@ -1,6 +1,5 @@
 import { type NotificationResource, UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
-import { InAppGateway } from '../channels/in-app/in-app.gateway';
 import { AppEvent } from '../events/app.events';
 import type {
   UserAccessGrantedEvent,
@@ -25,10 +24,7 @@ const about = (
 
 @Injectable()
 export class UserNotificationListener {
-  constructor(
-    private readonly dispatch: NotificationDispatchService,
-    private readonly gateway: InAppGateway,
-  ) {}
+  constructor(private readonly dispatch: NotificationDispatchService) {}
 
   @OnAppEvent(AppEvent.USER_CREDENTIALS_ISSUED)
   onCredentialsIssued(event: UserCredentialsIssuedEvent): Promise<void> {
@@ -137,8 +133,6 @@ export class UserNotificationListener {
 
   @OnAppEvent(AppEvent.USER_ACCESS_REVOKED)
   async onAccessRevoked(event: UserAccessRevokedEvent): Promise<void> {
-    this.gateway.terminateSession(event.userId, 'ACCESS_REVOKED');
-
     // They can no longer open the app, so they are told by message
     await this.dispatch.toContact(event, {
       type: 'access-revoked',

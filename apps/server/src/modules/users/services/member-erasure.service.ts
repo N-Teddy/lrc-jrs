@@ -30,7 +30,7 @@ export class MemberErasureService {
       await user.save();
       await this.credentials.remove(user._id);
       await this.pushDevices.removeAll(user._id);
-      await this.sessionRevocation.revokeAll(user._id);
+      await this.sessionRevocation.revokeAll(user._id, 'ACCESS_REVOKED');
       await alongside?.();
     });
   }

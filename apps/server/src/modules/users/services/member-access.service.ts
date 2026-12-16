@@ -165,7 +165,13 @@ export class MemberAccessService {
           ipAddress,
         });
       }
-      if (sessionsRevoked) await this.sessionRevocation.revokeAll(user._id);
+      if (sessionsRevoked) {
+        const locked = isAccountRevoked(user) || !user.account.hasAppAccess;
+        await this.sessionRevocation.revokeAll(
+          user._id,
+          locked ? 'ACCESS_REVOKED' : 'ACCOUNT_CHANGED',
+        );
+      }
     });
     const townId = refId(user.homeTownId);
     const populated = await user.populate('homeTownId');

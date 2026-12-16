@@ -89,7 +89,7 @@ export class MemberTransferService {
         after: auditSnapshot(user),
         ipAddress,
       });
-      await this.sessionRevocation.revokeAll(user._id);
+      await this.sessionRevocation.revokeAll(user._id, 'ACCOUNT_CHANGED');
     });
 
     const fromTown = currentTownIdStr

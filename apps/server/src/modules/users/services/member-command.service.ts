@@ -257,7 +257,7 @@ export class MemberCommandService {
         after: { phoneNumber: user.phoneNumber, email: user.email },
         ipAddress,
       });
-      await this.sessionRevocation.revokeAll(user._id);
+      await this.sessionRevocation.revokeAll(user._id, 'ACCOUNT_CHANGED');
     });
 
     const populated = await user.populate('homeTownId');

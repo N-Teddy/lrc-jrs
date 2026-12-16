@@ -55,7 +55,7 @@ export class PasswordChangeService {
         );
       }
       await this.credentials.save(userId, hash);
-      await this.sessionRevocation.revokeAll(userId);
+      await this.sessionRevocation.revokeAll(userId, 'ACCOUNT_CHANGED');
       return updated;
     });
 
