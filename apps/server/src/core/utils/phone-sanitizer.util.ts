@@ -1,3 +1,6 @@
+import { ErrorCode } from '@jrs/shared';
+import { BadRequestAppException } from '../exceptions/app.exception';
+
 export const PhoneSanitizer = {
   /**
    * Normalizes a phone number into international digits without '+' or symbols.
@@ -23,6 +26,13 @@ export const PhoneSanitizer = {
       digits = `237${digits}`;
     }
 
+    return digits;
+  },
+
+  /** The same, or an error when the input holds no digits. */
+  require(input: string): string {
+    const digits = PhoneSanitizer.toInternationalDigits(input);
+    if (!digits) throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
     return digits;
   },
 

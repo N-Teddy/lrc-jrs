@@ -1,22 +1,17 @@
 import { ErrorCode } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
-import { InjectModel } from '@nestjs/mongoose';
 import { PassportStrategy } from '@nestjs/passport';
-import type { Model } from 'mongoose';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { AppConfigService } from '../../../core/config/config.service';
 import { UnauthorizedAppException } from '../../../core/exceptions/app.exception';
-import { User, type UserDocument } from '../../../database/schemas';
-import type { JwtPayload } from '../../../shared/token';
-import { VerificationService } from '../../../shared/verification.service';
+import { type JwtPayload, SessionAuthenticator } from '../../../shared/token';
 
+/** The token from signing in with a temporary password. */
 @Injectable()
 export class SetupJwtStrategy extends PassportStrategy(Strategy, 'jwt-setup') {
   constructor(
     config: AppConfigService,
-    @InjectModel(User.name)
-    private readonly userModel: Model<UserDocument>,
-    private readonly verify: VerificationService,
+    private readonly sessions: SessionAuthenticator,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -26,14 +21,7 @@ export class SetupJwtStrategy extends PassportStrategy(Strategy, 'jwt-setup') {
   }
 
   async validate(payload: JwtPayload) {
-    if (payload.purpose !== 'setup') {
-      throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
-    }
-    const user = await this.verify.requireById(this.userModel, payload.sub, {
-      errorFactory: () =>
-        new UnauthorizedAppException(ErrorCode.AUTH_USER_NOT_FOUND),
-    });
-    this.verify.assertAccountActive(user);
+    const user = await this.sessions.authenticate(payload, 'setup');
     if (!user.isTemporaryPassword) {
       throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
     }

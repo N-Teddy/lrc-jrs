@@ -1,6 +1,6 @@
 import { AUTH_LIFETIMES, DateUtil } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
-import type { Types } from 'mongoose';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { AccountStatus, type UserDocument } from '../../../database/schemas';
 import {
@@ -8,7 +8,9 @@ import {
   SecretType,
   TokenService,
 } from '../../../shared/token';
-import { UserHelper } from '../helpers/user.helper';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
+import { AppEvent } from '../../notifications/events/app.events';
+import type { UserCredentialsIssuedEvent } from '../../notifications/events/user.events';
 
 export interface TemporaryPassword {
   password: string;
@@ -16,17 +18,14 @@ export interface TemporaryPassword {
   expiresAt: Date;
 }
 
-/**
- * Use in this order: `prepare`, then `store` in the transaction that saves
- * the user, then `send`. A password must never be sent for a change that was
- * not stored.
- */
+/** Call `prepare`, then `issue` in the transaction that saves the user. */
 @Injectable()
 export class TemporaryCredentialService {
   constructor(
-    private readonly userHelper: UserHelper,
     private readonly tokens: TokenService,
     private readonly credentials: CredentialService,
+    private readonly unitOfWork: UnitOfWork,
+    private readonly events: EventEmitter2,
   ) {}
 
   /** Makes a new password and gives the user app access, in memory only. */
@@ -46,22 +45,25 @@ export class TemporaryCredentialService {
     };
   }
 
-  store(
-    userId: Types.ObjectId,
-    { hash, expiresAt }: TemporaryPassword,
+  /**
+   * Stores the password, and delivers it by WhatsApp and email once everything
+   * is saved. It is never sent for a change that was not stored.
+   */
+  async issue(
+    user: UserDocument,
+    { password, hash, expiresAt }: TemporaryPassword,
   ): Promise<void> {
-    return this.credentials.save(userId, hash, expiresAt);
-  }
-
-  /** Delivers the password by WhatsApp and email. */
-  send(user: UserDocument, { password }: TemporaryPassword): void {
-    this.userHelper.dispatchCredentialsIssued(
-      user._id.toString(),
-      user.fullName,
-      user.phoneNumber,
-      user.email,
-      password,
-      user.preferredLanguage || 'fr',
+    await this.credentials.save(user._id, hash, expiresAt);
+    this.unitOfWork.afterCommit(() =>
+      this.events.emit(AppEvent.USER_CREDENTIALS_ISSUED, {
+        userId: user._id.toString(),
+        fullName: user.fullName,
+        temporaryPassword: password,
+        expiresInHours: AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+        phoneNumber: user.phoneNumber,
+        email: user.email,
+        locale: user.preferredLanguage || 'fr',
+      } satisfies UserCredentialsIssuedEvent),
     );
   }
 }

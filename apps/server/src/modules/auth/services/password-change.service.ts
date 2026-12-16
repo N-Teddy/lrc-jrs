@@ -42,8 +42,6 @@ export class PasswordChangeService {
   ): Promise<UserDocument> {
     assertStrongPassword(newPassword);
     const hash = await this.tokens.hashSecret(newPassword, SecretType.PASSWORD);
-    const id = userId.toString();
-
     const user = await this.unitOfWork.run(async () => {
       await alongside?.();
       const updated = await this.accounts.passwordChosen(userId, {
@@ -57,13 +55,12 @@ export class PasswordChangeService {
         );
       }
       await this.credentials.save(userId, hash);
-      await this.sessionRevocation.revokeStored(id);
+      await this.sessionRevocation.revokeAll(userId);
       return updated;
     });
-    this.sessionRevocation.closeLive(id);
 
     this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_CHANGED, {
-      userId: id,
+      userId: userId.toString(),
     } satisfies AuthPasswordChangedEvent);
     return user;
   }

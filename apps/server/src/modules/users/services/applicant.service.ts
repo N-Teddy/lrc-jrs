@@ -1,4 +1,5 @@
 import {
+  ErrorCode,
   type IAuthUser,
   type IUser,
   isJrAgeEligible,
@@ -16,20 +17,18 @@ import {
   assertTownAccess,
   intakeTownIds,
 } from '../../../core/access/town-access.policy';
+import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
-import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import { refId } from '../../../core/utils/ref-id.util';
 import {
   AccountStatus,
   IntakeStatus,
-  Town,
-  type TownDocument,
   User,
   type UserDocument,
 } from '../../../database/schemas';
 import { IntakeReviewAction } from '../../../shared/enums';
+import { TownLookup } from '../../../shared/town-lookup.service';
 import { UnitOfWork } from '../../../shared/unit-of-work.service';
-import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
   IntakeApprovedEvent,
@@ -61,9 +60,8 @@ type ReviewResult = OperationResult<{ success: boolean; member: IUser }>;
 export class ApplicantService {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
-    @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
-    private readonly verify: VerificationService,
+    private readonly towns: TownLookup,
     private readonly members: MemberLookup,
     private readonly userHelper: UserHelper,
     private readonly temporaryCredentials: TemporaryCredentialService,
@@ -118,7 +116,9 @@ export class ApplicantService {
   ): Promise<ReviewResult> {
     const applicant = await this.members.require(id);
     await applicant.populate('homeTownId');
-    this.verify.assertIntakePending(applicant);
+    if (applicant.intakeStatus !== IntakeStatus.PENDING_REVIEW) {
+      throw new BadRequestAppException(ErrorCode.INTAKE_INVALID_STATUS);
+    }
 
     return dto.action === IntakeReviewAction.APPROVE
       ? this.approve(applicant, dto, currentUser)
@@ -149,12 +149,9 @@ export class ApplicantService {
     await this.unitOfWork.run(async () => {
       await applicant.save();
       if (temporaryPassword) {
-        await this.temporaryCredentials.store(applicant._id, temporaryPassword);
+        await this.temporaryCredentials.issue(applicant, temporaryPassword);
       }
     });
-    if (temporaryPassword) {
-      this.temporaryCredentials.send(applicant, temporaryPassword);
-    }
 
     await applicant.populate('homeTownId');
     this.eventEmitter.emit(AppEvent.INTAKE_APPROVED, {
@@ -227,11 +224,7 @@ export class ApplicantService {
       applicant.isJr = isJrAgeEligible(dto.dateOfBirth);
     }
     if (dto.homeTownId) {
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(dto.homeTownId),
-        { required: false },
-      );
+      const town = await this.towns.find(dto.homeTownId);
       if (town) {
         assertTownAccess(currentUser, town._id.toString(), 'write');
         applicant.homeTownId = town._id;

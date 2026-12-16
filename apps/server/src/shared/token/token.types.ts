@@ -1,9 +1,8 @@
 import type { UserRole } from '@jrs/shared';
-import type { Types } from 'mongoose';
 
 export type JwtPurpose = 'access' | 'setup';
 
-export { SecretType, TokenType } from '../enums';
+export { SecretType } from '../enums';
 
 export interface JwtPayload {
   sub: string;
@@ -12,20 +11,6 @@ export interface JwtPayload {
   homeTownId?: string;
   iat?: number;
   exp?: number;
-}
-
-export interface AccessTokenSubject {
-  id: string;
-  role: UserRole;
-  homeTownId: string;
-}
-
-export interface SetupTokenSubject {
-  userId: string;
-}
-
-export interface RefreshTokenSubject {
-  userId: string | Types.ObjectId;
 }
 
 export interface AuthSessionTokens {

@@ -15,10 +15,11 @@ import {
 } from '../../../core/exceptions/app.exception';
 import { refId } from '../../../core/utils/ref-id.util';
 import { UnitOfWork } from '../../../shared/unit-of-work.service';
-import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { UserMemberUpdatedEvent } from '../../notifications/events/user.events';
 import type { UpdateMemberRoleDto } from '../dto';
+import { assertAgeEligible } from '../helpers/assert-age-eligible.util';
+import { auditSnapshot } from '../helpers/audit-snapshot.util';
 import { UserHelper } from '../helpers/user.helper';
 import { MemberLookup } from './member-lookup.service';
 import { PcQuotaService } from './pc-quota.service';
@@ -27,7 +28,6 @@ import { SecurityAuditService } from './security-audit.service';
 @Injectable()
 export class MemberRoleService {
   constructor(
-    private readonly verify: VerificationService,
     private readonly members: MemberLookup,
     private readonly userHelper: UserHelper,
     private readonly eventEmitter: EventEmitter2,
@@ -51,10 +51,10 @@ export class MemberRoleService {
       throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
     }
     const wasPc = user.role === UserRole.PC;
-    const before = { role: user.role };
+    const before = auditSnapshot(user);
 
     if (dto.role === UserRole.PC) {
-      this.verify.assertJrEligible(user.dateOfBirth, UserRole.PC);
+      assertAgeEligible(user.dateOfBirth, UserRole.PC);
     }
     const becomesPc = dto.role === UserRole.PC && !wasPc;
     if (becomesPc && !user.homeTownId) {
@@ -70,7 +70,7 @@ export class MemberRoleService {
         targetId: user._id.toString(),
         action: 'MEMBER_ROLE_CHANGED',
         before,
-        after: { role: user.role },
+        after: auditSnapshot(user),
         ipAddress,
       });
     });

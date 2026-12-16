@@ -15,14 +15,8 @@ import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { assertTownAccess } from '../../../core/access/town-access.policy';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
-import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
-import {
-  Activity,
-  type ActivityDocument,
-  Town,
-  type TownDocument,
-} from '../../../database/schemas';
-import { VerificationService } from '../../../shared/verification.service';
+import { Activity, type ActivityDocument } from '../../../database/schemas';
+import { TownLookup } from '../../../shared/town-lookup.service';
 import type {
   ActivityCreatedEvent,
   ActivityUpdatedEvent,
@@ -50,10 +44,8 @@ export class ActivityCommandService {
   constructor(
     @InjectModel(Activity.name)
     private readonly activityModel: Model<ActivityDocument>,
-    @InjectModel(Town.name)
-    private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
-    private readonly verify: VerificationService,
+    private readonly towns: TownLookup,
     private readonly activities: ActivityLookup,
     private readonly activityHelper: ActivityHelper,
     private readonly activityQuery: ActivityQueryService,
@@ -79,25 +71,15 @@ export class ActivityCommandService {
       );
     }
 
-    const town = await this.verify.require(
-      this.townModel,
-      QueryFilterUtil.townIdentifier(dto.townId),
-      {
-        errorFactory: () =>
-          new BadRequestAppException(ErrorCode.ACTIVITY_LOCATION_REQUIRED),
-      },
+    const { _id: townId } = await this.towns.require(
+      dto.townId,
+      () => new BadRequestAppException(ErrorCode.ACTIVITY_LOCATION_REQUIRED),
     );
-    const townId = town._id as Types.ObjectId;
 
-    const hostTown = await this.verify.require(
-      this.townModel,
-      QueryFilterUtil.townIdentifier(dto.hostTownId),
-      {
-        errorFactory: () =>
-          new BadRequestAppException(ErrorCode.ACTIVITY_HOST_TOWN_REQUIRED),
-      },
+    const { _id: hostTownId } = await this.towns.require(
+      dto.hostTownId,
+      () => new BadRequestAppException(ErrorCode.ACTIVITY_HOST_TOWN_REQUIRED),
     );
-    const hostTownId = hostTown._id as Types.ObjectId;
     assertTownAccess(currentUser, hostTownId.toString(), 'write');
 
     const includedTownIds = await this.resolveIncludedTownIds(
@@ -172,16 +154,12 @@ export class ActivityCommandService {
 
     let newVenueName: string | undefined;
     if (dto.townId) {
-      const newTown = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(dto.townId),
-        {
-          errorFactory: () =>
-            new BadRequestAppException(ErrorCode.ACTIVITY_LOCATION_REQUIRED),
-        },
+      const newTown = await this.towns.require(
+        dto.townId,
+        () => new BadRequestAppException(ErrorCode.ACTIVITY_LOCATION_REQUIRED),
       );
       newVenueName = newTown.name;
-      activity.townId = newTown._id as Types.ObjectId;
+      activity.townId = newTown._id;
     }
 
     // Sending CANCELLED cancels; sending any other status reopens a cancelled
@@ -308,15 +286,10 @@ export class ActivityCommandService {
     }
     const resolvedIds: Types.ObjectId[] = [];
     for (const rawId of identifiers) {
-      const town = await this.verify.require(
-        this.townModel,
-        QueryFilterUtil.townIdentifier(rawId),
-        {
-          errorFactory: () =>
-            new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND),
-        },
+      const { _id: resolved } = await this.towns.require(
+        rawId,
+        () => new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND),
       );
-      const resolved = town._id as Types.ObjectId;
       if (
         !(excludeTownId && resolved.equals(excludeTownId)) &&
         !resolvedIds.some((id) => id.equals(resolved))

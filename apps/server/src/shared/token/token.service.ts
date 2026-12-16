@@ -1,25 +1,20 @@
 import * as crypto from 'node:crypto';
 import { AUTH_LIFETIMES, DateUtil, ErrorCode } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
-import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
+import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { type Model, Types } from 'mongoose';
-import { AppConfigService } from '../../core/config/config.service';
 import { UnauthorizedAppException } from '../../core/exceptions/app.exception';
 import {
   RefreshToken,
   type RefreshTokenDocument,
+  type UserDocument,
 } from '../../database/schemas';
 import {
-  type AccessTokenSubject,
   type AuthSessionTokens,
   type JwtPayload,
-  type JwtPurpose,
-  type RefreshTokenSubject,
   SecretType,
-  type SetupTokenSubject,
-  TokenType,
 } from './token.types';
 
 const SALT_ROUNDS: Record<SecretType, number> = {
@@ -38,7 +33,6 @@ export class TokenService {
 
   constructor(
     private readonly jwtService: JwtService,
-    private readonly configService: AppConfigService,
     @InjectModel(RefreshToken.name)
     private readonly refreshTokenModel: Model<RefreshTokenDocument>,
   ) {}
@@ -81,69 +75,40 @@ export class TokenService {
     }
   }
 
-  generateToken(type: TokenType.ACCESS, subject: AccessTokenSubject): string;
-  generateToken(type: TokenType.SETUP, subject: SetupTokenSubject): string;
-  generateToken(
-    type: TokenType.REFRESH,
-    subject: RefreshTokenSubject,
-  ): Promise<string>;
-  generateToken(
-    type: TokenType,
-    subject: AccessTokenSubject | SetupTokenSubject | RefreshTokenSubject,
-  ): string | Promise<string> {
-    switch (type) {
-      case TokenType.ACCESS:
-        return this.signJwt(
-          {
-            sub: (subject as AccessTokenSubject).id,
-            role: (subject as AccessTokenSubject).role,
-            homeTownId: (subject as AccessTokenSubject).homeTownId,
-            purpose: TokenType.ACCESS,
-          },
-          TokenType.ACCESS,
-        );
-      case TokenType.SETUP:
-        return this.signJwt(
-          {
-            sub: (subject as SetupTokenSubject).userId,
-            purpose: TokenType.SETUP,
-          },
-          TokenType.SETUP,
-        );
-      case TokenType.REFRESH:
-        return this.createRefreshToken((subject as RefreshTokenSubject).userId);
-    }
+  signAccessToken(user: UserDocument): string {
+    const payload: JwtPayload = {
+      sub: user._id.toString(),
+      role: user.role,
+      homeTownId: user.homeTownId.toString(),
+      purpose: 'access',
+    };
+    return this.jwtService.sign(payload);
   }
 
-  async createSession(subject: AccessTokenSubject): Promise<AuthSessionTokens> {
-    const accessToken = this.generateToken(TokenType.ACCESS, subject);
-    const refreshToken = await this.generateToken(TokenType.REFRESH, {
-      userId: subject.id,
+  /** A short token that only allows choosing a password. */
+  signSetupToken(user: UserDocument): string {
+    const payload: JwtPayload = { sub: user._id.toString(), purpose: 'setup' };
+    return this.jwtService.sign(payload, {
+      expiresIn: AUTH_LIFETIMES.SETUP_TOKEN_EXPIRES_IN,
     });
+  }
+
+  async createSession(user: UserDocument): Promise<AuthSessionTokens> {
+    const refreshToken = this.generateOpaqueToken();
+    await this.storeRefreshToken(user._id, refreshToken);
     return {
-      accessToken,
+      accessToken: this.signAccessToken(user),
       refreshToken,
       expiresIn: AUTH_LIFETIMES.REFRESH_TOKEN_SECONDS,
     };
   }
 
-  private signJwt(payload: JwtPayload, purpose: JwtPurpose): string {
-    return this.jwtService.sign(payload, {
-      expiresIn:
-        purpose === TokenType.ACCESS
-          ? (this.configService.jwt.expiresIn as JwtSignOptions['expiresIn'])
-          : AUTH_LIFETIMES.SETUP_TOKEN_EXPIRES_IN,
-    });
-  }
-
-  private async createRefreshToken(
-    userId: string | Types.ObjectId,
-  ): Promise<string> {
-    const normalizedUserId =
-      typeof userId === 'string' ? new Types.ObjectId(userId) : userId;
-    const rawToken = this.generateOpaqueToken();
+  private async storeRefreshToken(
+    userId: Types.ObjectId,
+    rawToken: string,
+  ): Promise<void> {
     await this.refreshTokenModel.create({
-      userId: normalizedUserId,
+      userId,
       tokenHash: this.digestOpaqueToken(rawToken),
       expiresAt: DateUtil.addDays(
         DateUtil.now(),
@@ -151,7 +116,6 @@ export class TokenService {
       ),
       isRevoked: false,
     });
-    return rawToken;
   }
 
   async rotateRefreshToken<T>(
@@ -189,7 +153,6 @@ export class TokenService {
     // must never receive a newly persisted replacement token.
     const subject = await validateSubject(storedToken.userId);
     const replacement = this.generateOpaqueToken();
-    const replacementHash = this.digestOpaqueToken(replacement);
     const claimed = await this.refreshTokenModel.findOneAndUpdate(
       {
         _id: storedToken._id,
@@ -199,7 +162,7 @@ export class TokenService {
       {
         $set: {
           isRevoked: true,
-          replacedByTokenHash: replacementHash,
+          replacedByTokenHash: this.digestOpaqueToken(replacement),
           rotatedAt: DateUtil.now(),
         },
       },
@@ -218,15 +181,7 @@ export class TokenService {
       }
       throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
     }
-    await this.refreshTokenModel.create({
-      userId: claimed.userId,
-      tokenHash: replacementHash,
-      expiresAt: DateUtil.addDays(
-        DateUtil.now(),
-        AUTH_LIFETIMES.REFRESH_TOKEN_DAYS,
-      ),
-      isRevoked: false,
-    });
+    await this.storeRefreshToken(claimed.userId, replacement);
     return {
       userId: claimed.userId,
       refreshToken: replacement,

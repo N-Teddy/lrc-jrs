@@ -10,7 +10,6 @@ import { NodemailerEmailChannel } from '../../../modules/notifications/channels/
 import type { MessageTemplate } from '../../../modules/notifications/channels/message-template.interface';
 import { JifiHubWhatsAppChannel } from '../../../modules/notifications/channels/whatsapp/jifihub.whatsapp.channel';
 import { CredentialService } from '../../../shared/token';
-import { VerificationService } from '../../../shared/verification.service';
 import {
   AccountStatus,
   PushDevice,
@@ -64,7 +63,6 @@ export class UsersSeeder {
     private readonly mediaService: MediaService,
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectConnection() private readonly connection: Connection,
-    private readonly verify: VerificationService,
   ) {}
 
   /**
@@ -151,11 +149,9 @@ export class UsersSeeder {
         .map((code) => townMap.get(code)?.toString())
         .filter((id): id is string => Boolean(id));
 
-      const existing = await this.verify.require(
-        this.userModel,
-        { phoneNumber: sanitizedPhone },
-        { required: false },
-      );
+      const existing = await this.userModel
+        .findOne({ phoneNumber: sanitizedPhone })
+        .exec();
 
       if (existing && isProd) {
         this.logger.warn(

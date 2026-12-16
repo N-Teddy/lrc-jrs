@@ -11,8 +11,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
-import { GoneAppException } from '../../../core/exceptions/app.exception';
-import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
+import {
+  GoneAppException,
+  NotFoundAppException,
+} from '../../../core/exceptions/app.exception';
+import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import { refId } from '../../../core/utils/ref-id.util';
 import { toTownSummary } from '../../../core/utils/town-summary.util';
 import {
@@ -21,13 +24,15 @@ import {
   Town,
   type TownDocument,
 } from '../../../database/schemas';
+import { TownLookup } from '../../../shared/town-lookup.service';
 import { UnitOfWork } from '../../../shared/unit-of-work.service';
-import { VerificationService } from '../../../shared/verification.service';
 import { MediaService } from '../../media/media.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { IntakeSubmittedEvent } from '../../notifications/events/intake.events';
+import { assertAgeEligible } from '../../users/helpers/assert-age-eligible.util';
 import { ApplicantService } from '../../users/services/applicant.service';
 import type { PublicSubmitMemberDto } from '../dto';
+import { assertLinkUsable } from '../helpers/assert-link-usable.util';
 
 export interface PublicSubmissionResult {
   success: boolean;
@@ -46,17 +51,13 @@ export class PublicRegistrationService {
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly mediaService: MediaService,
     private readonly eventEmitter: EventEmitter2,
-    private readonly verify: VerificationService,
+    private readonly towns: TownLookup,
     private readonly applicants: ApplicantService,
     private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async getLinkInfo(token: string): Promise<IRegistrationLinkPublicInfo> {
-    const link = await this.verify.require(
-      this.linkModel,
-      { token },
-      { notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND },
-    );
+    const link = await this.findByToken(token);
     await link.populate('homeTownId');
     const isExpired =
       new Date() > link.expiresAt ||
@@ -90,14 +91,10 @@ export class PublicRegistrationService {
     dto: PublicSubmitMemberDto,
     file?: Express.Multer.File,
   ): Promise<OperationResult<PublicSubmissionResult>> {
-    const link = await this.verify.require(
-      this.linkModel,
-      { token },
-      { notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND },
-    );
-    this.verify.assertLinkUsable(link);
-    const phoneNumber = this.verify.sanitizePhone(dto.phoneNumber);
-    this.verify.assertJrEligible(dto.dateOfBirth, UserRole.MEMBER);
+    const link = await this.findByToken(token);
+    assertLinkUsable(link);
+    const phoneNumber = PhoneSanitizer.require(dto.phoneNumber);
+    assertAgeEligible(dto.dateOfBirth, UserRole.MEMBER);
     const homeTownId = await this.resolveTownId(
       dto.homeTownId,
       link.homeTownId,
@@ -169,11 +166,18 @@ export class PublicRegistrationService {
       )
       .exec();
     if (claimed) return;
-    const current = await this.verify.requireById(this.linkModel, linkId, {
-      notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND,
-    });
-    this.verify.assertLinkUsable(current);
+    const current = await this.linkModel.findById(linkId).exec();
+    if (!current) {
+      throw new NotFoundAppException(ErrorCode.INTAKE_LINK_NOT_FOUND);
+    }
+    assertLinkUsable(current);
     throw new GoneAppException(ErrorCode.INTAKE_LINK_USAGE_EXCEEDED);
+  }
+
+  private async findByToken(token: string): Promise<RegistrationLinkDocument> {
+    const link = await this.linkModel.findOne({ token }).exec();
+    if (!link) throw new NotFoundAppException(ErrorCode.INTAKE_LINK_NOT_FOUND);
+    return link;
   }
 
   private async resolveAvatar(
@@ -203,11 +207,6 @@ export class PublicRegistrationService {
     defaultTownId: Types.ObjectId,
   ): Promise<Types.ObjectId> {
     if (!requestedTownId) return defaultTownId;
-    const town = await this.verify.require(
-      this.townModel,
-      QueryFilterUtil.townIdentifier(requestedTownId),
-      { required: false },
-    );
-    return (town?._id as Types.ObjectId | undefined) ?? defaultTownId;
+    return (await this.towns.find(requestedTownId))?._id ?? defaultTownId;
   }
 }

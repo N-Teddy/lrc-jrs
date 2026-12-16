@@ -11,7 +11,7 @@ import {
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import { type Model, Types } from 'mongoose';
+import type { Model } from 'mongoose';
 import {
   assertCanChangeMemberContact,
   assertCanManageMember,
@@ -23,21 +23,12 @@ import {
   ForbiddenAppException,
 } from '../../../core/exceptions/app.exception';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
-import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import { refId } from '../../../core/utils/ref-id.util';
 import { toTownSummary } from '../../../core/utils/town-summary.util';
-import {
-  Town,
-  type TownDocument,
-  User,
-  type UserDocument,
-} from '../../../database/schemas';
-import {
-  isAccountRevoked,
-  NOT_REVOKED_FILTER,
-} from '../../../shared/account-access.util';
+import { User, type UserDocument } from '../../../database/schemas';
+import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
+import { TownLookup } from '../../../shared/town-lookup.service';
 import { UnitOfWork } from '../../../shared/unit-of-work.service';
-import { VerificationService } from '../../../shared/verification.service';
 import { MediaService } from '../../media/media.service';
 import { JifiHubWhatsAppChannel } from '../../notifications/channels/whatsapp/jifihub.whatsapp.channel';
 import { AppEvent } from '../../notifications/events/app.events';
@@ -47,6 +38,8 @@ import type {
   UserMemberUpdatedEvent,
 } from '../../notifications/events/user.events';
 import type { CreateMemberDto, UpdateMemberDto } from '../dto';
+import { assertAgeEligible } from '../helpers/assert-age-eligible.util';
+import { auditSnapshot } from '../helpers/audit-snapshot.util';
 import { UserHelper } from '../helpers/user.helper';
 import { MemberErasureService } from './member-erasure.service';
 import { MemberLookup } from './member-lookup.service';
@@ -58,11 +51,10 @@ import { TemporaryCredentialService } from './temporary-credential.service';
 export class MemberCommandService {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
-    @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly mediaService: MediaService,
     private readonly eventEmitter: EventEmitter2,
     private readonly whatsApp: JifiHubWhatsAppChannel,
-    private readonly verify: VerificationService,
+    private readonly towns: TownLookup,
     private readonly members: MemberLookup,
     private readonly erasure: MemberErasureService,
     private readonly userHelper: UserHelper,
@@ -88,16 +80,11 @@ export class MemberCommandService {
     if (!normalizedTown) {
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
     }
-    const town = await this.verify.require(
-      this.townModel,
-      QueryFilterUtil.townIdentifier(normalizedTown),
-      { notFoundCode: ErrorCode.TOWN_NOT_FOUND },
-    );
-    const townObjectId = town._id as Types.ObjectId;
+    const { _id: townObjectId } = await this.towns.require(normalizedTown);
     assertTownAccess(currentUser, townObjectId.toString(), 'write');
 
     // 2. Sanitize and validate phone
-    const sanitizedPhone = this.verify.sanitizePhone(dto.phoneNumber);
+    const sanitizedPhone = PhoneSanitizer.require(dto.phoneNumber);
     const normalizedEmail = dto.email?.trim().toLowerCase();
     await this.members.assertContactFree({
       phone: sanitizedPhone,
@@ -106,8 +93,7 @@ export class MemberCommandService {
 
     // 3. Validate JR age eligibility
     const isJr = isJrAgeEligible(dto.dateOfBirth);
-    const assignedRole = UserRole.MEMBER;
-    this.verify.assertJrEligible(dto.dateOfBirth, assignedRole);
+    assertAgeEligible(dto.dateOfBirth, UserRole.MEMBER);
 
     // Check WhatsApp existence
     const isWhatsappVerified = await this.whatsApp.checkContact(sanitizedPhone);
@@ -131,7 +117,7 @@ export class MemberCommandService {
       avatarUrl,
       dateOfBirth: dto.dateOfBirth,
       isJr,
-      role: assignedRole,
+      role: UserRole.MEMBER,
       homeTownId: townObjectId,
       preferredLanguage: dto.preferredLanguage || 'fr',
       gender: dto.gender,
@@ -147,19 +133,17 @@ export class MemberCommandService {
     // New members always get app access; later changes use the access command.
     const temporaryPassword =
       await this.temporaryCredentials.prepare(createdUser);
-    const savedUser = await this.unitOfWork.run(async () => {
-      const saved = await createdUser.save();
-      await this.temporaryCredentials.store(saved._id, temporaryPassword);
-      return saved;
+    await this.unitOfWork.run(async () => {
+      await createdUser.save();
+      await this.temporaryCredentials.issue(createdUser, temporaryPassword);
     });
-    this.temporaryCredentials.send(savedUser, temporaryPassword);
 
-    const populated = await savedUser.populate('homeTownId');
+    const populated = await createdUser.populate('homeTownId');
     const townName = toTownSummary(populated.homeTownId)?.name ?? 'Town';
 
     this.eventEmitter.emit(AppEvent.USER_MEMBER_REGISTERED, {
-      memberId: savedUser._id.toString(),
-      memberName: savedUser.fullName,
+      memberId: createdUser._id.toString(),
+      memberName: createdUser.fullName,
       townId: townObjectId.toString(),
       townName,
       actorId: currentUser.id,
@@ -226,14 +210,11 @@ export class MemberCommandService {
       requestedBirthDate &&
       requestedBirthDate !== storedBirthDate
     ) {
-      const isJr = isJrAgeEligible(dto.dateOfBirth);
-      const roleToCheck = user.role;
-
-      if (roleToCheck === UserRole.MEMBER || roleToCheck === UserRole.PC) {
-        this.verify.assertJrEligible(dto.dateOfBirth, roleToCheck);
+      if (user.role !== UserRole.AP) {
+        assertAgeEligible(dto.dateOfBirth, user.role);
       }
       user.dateOfBirth = dto.dateOfBirth;
-      user.isJr = isJr;
+      user.isJr = isJrAgeEligible(dto.dateOfBirth);
     }
 
     if (dto.gender !== undefined) {
@@ -276,9 +257,8 @@ export class MemberCommandService {
         after: { phoneNumber: user.phoneNumber, email: user.email },
         ipAddress,
       });
-      await this.sessionRevocation.revokeStored(user._id.toString());
+      await this.sessionRevocation.revokeAll(user._id);
     });
-    if (contactChanged) this.sessionRevocation.closeLive(user._id.toString());
 
     const populated = await user.populate('homeTownId');
 
@@ -338,12 +318,7 @@ export class MemberCommandService {
     }
 
     const townId = user.homeTownId;
-    const before = {
-      role: user.role,
-      homeTownId: user.homeTownId?.toString(),
-      hasAppAccess: user.account.hasAppAccess,
-      isAccessRevoked: isAccountRevoked(user),
-    };
+    const before = auditSnapshot(user);
     const populated = await user.populate('homeTownId');
     const townName = toTownSummary(populated.homeTownId)?.name ?? 'Town';
     const townIdStr = townId?.toString();
@@ -355,13 +330,7 @@ export class MemberCommandService {
         targetId: user._id.toString(),
         action: 'MEMBER_ANONYMIZED',
         before,
-        after: {
-          role: user.role,
-          homeTownId: refId(user.homeTownId),
-          hasAppAccess: user.account.hasAppAccess,
-          isAccessRevoked: isAccountRevoked(user),
-          isAnonymized: user.isAnonymized,
-        },
+        after: { ...auditSnapshot(user), isAnonymized: user.isAnonymized },
         ipAddress,
       }),
     );

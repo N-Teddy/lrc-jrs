@@ -1,4 +1,5 @@
-import { UserRole } from '@jrs/shared';
+import { ErrorCode, UserRole } from '@jrs/shared';
+import { ForbiddenAppException } from '../core/exceptions/app.exception';
 import { AccountStatus } from './enums';
 
 /**
@@ -18,6 +19,18 @@ export const ACTIVE_PC_FILTER = {
 export function isAccountRevoked(user: { account?: object | null }): boolean {
   const account = user.account as { status?: string } | null | undefined;
   return account?.status === AccountStatus.REVOKED;
+}
+
+/** Refuses a revoked account and one without app access. */
+export function assertAccountActive(user: {
+  account?: { status?: AccountStatus; hasAppAccess?: boolean };
+}): void {
+  if (isAccountRevoked(user)) {
+    throw new ForbiddenAppException(ErrorCode.AUTH_ACCOUNT_REVOKED);
+  }
+  if (user.account?.hasAppAccess === false) {
+    throw new ForbiddenAppException(ErrorCode.AUTH_NO_APP_ACCESS);
+  }
 }
 
 /** Status of a usable account: temporary passwords must be replaced first. */

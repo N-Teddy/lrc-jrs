@@ -5,7 +5,7 @@ import {
   SuccessCode,
   UserRole,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
@@ -24,8 +24,10 @@ import {
   VaultFile,
   type VaultFileDocument,
 } from '../../../database/schemas';
-import { DriveFileService } from '../../media/providers/google-drive/drive-file.service';
-import { DriveFolderService } from '../../media/providers/google-drive/drive-folder.service';
+import {
+  DOCUMENT_STORAGE,
+  type DocumentStorageProvider,
+} from '../../media/media-storage.interface';
 import type { IDriveFileItem } from '../../media/providers/google-drive/google-drive.types';
 import { validateReportUpload } from '../../media/upload-validation.util';
 import { AppEvent } from '../../notifications/events/app.events';
@@ -60,14 +62,14 @@ export class DriveAdministrationService {
     @InjectModel(VaultFile.name)
     private readonly vaultFiles: Model<VaultFileDocument>,
     private readonly activityHelper: ActivityHelper,
-    private readonly driveFiles: DriveFileService,
-    private readonly driveFolders: DriveFolderService,
+    @Inject(DOCUMENT_STORAGE)
+    private readonly storage: DocumentStorageProvider,
     private readonly folderOwnership: DriveFolderOwnershipService,
     private readonly events: EventEmitter2,
   ) {}
 
   async getFolders() {
-    if (!this.driveFolders.isConfigured()) return [];
+    if (!this.storage.isConfigured()) return [];
     try {
       return await this.folderOwnership.list();
     } catch (error) {
@@ -79,11 +81,11 @@ export class DriveAdministrationService {
   }
 
   async getFileStream(fileId: string, user: IAuthUser) {
-    if (!this.driveFiles.isConfigured()) return null;
+    if (!this.storage.isConfigured()) return null;
     const owner = await this.findOwner(fileId);
     if (!owner) throw new NotFoundAppException(ErrorCode.NOT_FOUND);
     assertTownAccess(user, owner.townId, 'read');
-    return this.driveFiles.getFileStream(fileId);
+    return this.storage.getFileStream(fileId);
   }
 
   private async findOwner(fileId: string): Promise<DriveFileOwner | null> {
@@ -106,10 +108,10 @@ export class DriveAdministrationService {
   }
 
   async getFiles() {
-    let driveFiles: Awaited<ReturnType<DriveFileService['listFiles']>> = [];
-    if (this.driveFiles.isConfigured()) {
+    let driveFiles: IDriveFileItem[] = [];
+    if (this.storage.isConfigured()) {
       try {
-        driveFiles = await this.driveFiles.listFiles();
+        driveFiles = await this.storage.listFiles();
       } catch (error) {
         this.logger.warn(
           `Drive file listing unavailable: ${error instanceof Error ? error.message : String(error)}`,
@@ -175,7 +177,7 @@ export class DriveAdministrationService {
   }
 
   private assertDriveConfigured(): void {
-    if (!this.driveFiles.isConfigured() || !this.driveFolders.isConfigured()) {
+    if (!this.storage.isConfigured()) {
       throw new BadRequestAppException(ErrorCode.DRIVE_NOT_CONFIGURED);
     }
   }
@@ -223,7 +225,7 @@ export class DriveAdministrationService {
     folderId: string | undefined,
     user: IAuthUser,
   ) {
-    const stored = await this.driveFiles.uploadFile({
+    const stored = await this.storage.uploadFile({
       filename: file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_'),
       mimeType: file.mimetype,
       content: file.buffer,
@@ -241,7 +243,7 @@ export class DriveAdministrationService {
         uploadedByName: user.fullName,
       });
     } catch (error) {
-      await this.driveFiles.deleteFile(stored.fileId).catch(() => {
+      await this.storage.deleteFile(stored.fileId).catch(() => {
         this.logger.error(`Could not remove orphan file ${stored.fileId}`);
       });
       throw error;
@@ -268,14 +270,14 @@ export class DriveAdministrationService {
         (report) => report.fileId !== fileId,
       );
       await activity.save();
-      await this.driveFiles.deleteFile(fileId);
+      await this.storage.deleteFile(fileId);
       this.events.emit(
         AppEvent.REPORT_DELETED,
         this.activityHelper.event(activity, user),
       );
     } else {
       // Drive first: if it fails, the record stays and the delete can be retried.
-      await this.driveFiles.deleteFile(fileId);
+      await this.storage.deleteFile(fileId);
       await this.vaultFiles.deleteOne({ fileId }).exec();
     }
     return operationResult(
@@ -296,13 +298,13 @@ export class DriveAdministrationService {
       ? await this.folderOwnership.townOf(parentId)
       : undefined;
     this.folderOwnership.assertOpenTo(user, townId);
-    const folder = await this.driveFolders.createFolder(name.trim(), parentId);
+    const folder = await this.storage.createFolder(name.trim(), parentId);
     if (!townId && user.role === UserRole.PC) {
       townId = String(user.homeTownId);
       try {
         await this.folderOwnership.record(folder.id, townId, user);
       } catch (error) {
-        await this.driveFolders.deleteFolder(folder.id).catch(() => {
+        await this.storage.deleteFolder(folder.id).catch(() => {
           this.logger.error(`Could not remove orphan folder ${folder.id}`);
         });
         throw error;
@@ -320,7 +322,7 @@ export class DriveAdministrationService {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_FOLDER_NAME_EMPTY);
     const townId = await this.folderOwnership.townOf(folderId);
     assertTownAccess(user, townId, 'write');
-    const folder = await this.driveFolders.renameFolder(folderId, name.trim());
+    const folder = await this.storage.renameFolder(folderId, name.trim());
     return operationResult(
       { ...folder, townId },
       SuccessCode.DRIVE_FOLDER_RENAMED,
@@ -351,7 +353,7 @@ export class DriveAdministrationService {
       }
     }
 
-    const result = await this.driveFolders.deleteFolder(folderId);
+    const result = await this.storage.deleteFolder(folderId);
     await this.vaultFiles.deleteMany({ folderId: { $in: folderIds } }).exec();
     await this.folderOwnership.forget(folderIds);
     return operationResult(result, SuccessCode.DRIVE_FOLDER_DELETED);
@@ -359,7 +361,7 @@ export class DriveAdministrationService {
 
   /** Towns that own a file in this folder or below it. */
   private async fileTowns(folderId: string): Promise<string[]> {
-    const files = await this.driveFiles.listFiles(folderId);
+    const files = await this.storage.listFiles(folderId);
     const fileIds = files.map(({ fileId }) => fileId);
     const activities = await this.activities
       .find({ isDeleted: false, 'reports.fileId': { $in: fileIds } })

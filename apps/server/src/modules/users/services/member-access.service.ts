@@ -35,6 +35,7 @@ import type {
   UserTownScopeUpdatedEvent,
 } from '../../notifications/events/user.events';
 import type { UpdateAccessDto } from '../dto';
+import { auditSnapshot } from '../helpers/audit-snapshot.util';
 import { contactOf } from '../helpers/member-contact.util';
 import { UserHelper } from '../helpers/user.helper';
 import { MemberLookup } from './member-lookup.service';
@@ -65,11 +66,7 @@ export class MemberAccessService {
   ): Promise<OperationResult<IUser>> {
     const user = await this.members.require(id);
     assertCanManageMemberAccess(currentUser, user);
-    const before = {
-      hasAppAccess: user.account.hasAppAccess,
-      isAccessRevoked: isAccountRevoked(user),
-      allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
-    };
+    const before = auditSnapshot(user);
 
     if (dto.allowedReadTownIds !== undefined) {
       if (currentUser.role !== UserRole.AP) {
@@ -151,16 +148,12 @@ export class MemberAccessService {
       user.role === UserRole.PC &&
       before.isAccessRevoked &&
       !isAccountRevoked(user);
-    const after = {
-      hasAppAccess: user.account.hasAppAccess,
-      isAccessRevoked: isAccountRevoked(user),
-      allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
-    };
+    const after = auditSnapshot(user);
     await this.unitOfWork.run(async () => {
       if (becomesActivePc) await this.pcQuota.reservePlace(user.homeTownId);
       await user.save();
       if (temporaryPassword) {
-        await this.temporaryCredentials.store(user._id, temporaryPassword);
+        await this.temporaryCredentials.issue(user, temporaryPassword);
       }
       if (JSON.stringify(before) !== JSON.stringify(after)) {
         await this.audit.append({
@@ -172,14 +165,8 @@ export class MemberAccessService {
           ipAddress,
         });
       }
-      if (sessionsRevoked) {
-        await this.sessionRevocation.revokeStored(user._id.toString());
-      }
+      if (sessionsRevoked) await this.sessionRevocation.revokeAll(user._id);
     });
-    if (sessionsRevoked) this.sessionRevocation.closeLive(user._id.toString());
-    if (temporaryPassword) {
-      this.temporaryCredentials.send(user, temporaryPassword);
-    }
     const townId = refId(user.homeTownId);
     const populated = await user.populate('homeTownId');
     if (accessGranted) {

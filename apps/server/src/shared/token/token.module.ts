@@ -7,16 +7,20 @@ import {
   PasswordResetTokenSchema,
   RefreshToken,
   RefreshTokenSchema,
+  User,
   UserCredential,
   UserCredentialSchema,
+  UserSchema,
 } from '../../database/schemas';
 import { CredentialService } from './credential.service';
 import { PasswordResetTokenService } from './password-reset-token.service';
+import { SessionAuthenticator } from './session-authenticator.service';
 import { TokenService } from './token.service';
 
 @Module({
   imports: [
     MongooseModule.forFeature([
+      { name: User.name, schema: UserSchema },
       { name: RefreshToken.name, schema: RefreshTokenSchema },
       { name: PasswordResetToken.name, schema: PasswordResetTokenSchema },
       { name: UserCredential.name, schema: UserCredentialSchema },
@@ -31,9 +35,15 @@ import { TokenService } from './token.service';
       }),
     }),
   ],
-  providers: [TokenService, CredentialService, PasswordResetTokenService],
+  providers: [
+    TokenService,
+    SessionAuthenticator,
+    CredentialService,
+    PasswordResetTokenService,
+  ],
   exports: [
     TokenService,
+    SessionAuthenticator,
     CredentialService,
     PasswordResetTokenService,
     JwtModule,

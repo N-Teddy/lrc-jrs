@@ -26,10 +26,8 @@ import {
   type ActivityDocument,
   Attendance,
   type AttendanceDocument,
-  Town,
-  type TownDocument,
 } from '../../../database/schemas';
-import { VerificationService } from '../../../shared/verification.service';
+import { TownLookup } from '../../../shared/town-lookup.service';
 import { MemberLookup } from '../../users/services/member-lookup.service';
 import type { ActivityQueryDto } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
@@ -50,9 +48,7 @@ export class ActivityQueryService {
     private readonly activityModel: Model<ActivityDocument>,
     @InjectModel(Attendance.name)
     private readonly attendanceModel: Model<AttendanceDocument>,
-    @InjectModel(Town.name)
-    private readonly townModel: Model<TownDocument>,
-    private readonly verify: VerificationService,
+    private readonly towns: TownLookup,
     private readonly activities: ActivityLookup,
     private readonly members: MemberLookup,
     private readonly activityHelper: ActivityHelper,
@@ -386,12 +382,7 @@ export class ActivityQueryService {
   ): Promise<Types.ObjectId | null> {
     if (!id || ['all', 'national'].includes(id.trim().toLowerCase()))
       return null;
-    const town = await this.verify.require(
-      this.townModel,
-      QueryFilterUtil.townIdentifier(id),
-      { required: false },
-    );
-    return (town?._id as Types.ObjectId | undefined) ?? null;
+    return (await this.towns.find(id))?._id ?? null;
   }
 
   private pushDateRangeFilter(

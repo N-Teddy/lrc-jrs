@@ -10,12 +10,8 @@ import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { UnauthorizedAppException } from '../../../core/exceptions/app.exception';
 import { User, type UserDocument } from '../../../database/schemas';
-import {
-  CredentialService,
-  TokenService,
-  TokenType,
-} from '../../../shared/token';
-import { VerificationService } from '../../../shared/verification.service';
+import { assertAccountActive } from '../../../shared/account-access.util';
+import { CredentialService, TokenService } from '../../../shared/token';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { AuthAccountSetupCompleteEvent } from '../../notifications/events/auth.events';
 import { SessionRevocationService } from '../../users/services/session-revocation.service';
@@ -32,7 +28,6 @@ export class SessionService {
     private readonly eventEmitter: EventEmitter2,
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
-    private readonly verify: VerificationService,
     private readonly authHelper: AuthHelper,
     private readonly sessionRevocation: SessionRevocationService,
     private readonly credentials: CredentialService,
@@ -43,24 +38,19 @@ export class SessionService {
    * Universal Login: accepts email or WhatsApp phone number, permanent or temporary password.
    */
   async login(loginDto: LoginDto) {
-    const user = await this.verify.require(
-      this.userModel,
-      this.authHelper.userIdentifierFilter(loginDto.identifier),
-      {
-        errorFactory: (params) =>
-          new UnauthorizedAppException(
-            ErrorCode.AUTH_INVALID_CREDENTIALS,
-            params,
-          ),
-      },
-    );
+    const user = await this.userModel
+      .findOne(this.authHelper.userIdentifierFilter(loginDto.identifier))
+      .exec();
+    if (!user) {
+      throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_CREDENTIALS);
+    }
 
     const credential = await this.credentials.find(user._id);
     await this.tokenService.assertSecretMatches(
       loginDto.password,
       credential?.passwordHash,
     );
-    this.verify.assertAccountActive(user);
+    assertAccountActive(user);
 
     if (user.isTemporaryPassword) {
       this.tokenService.assertNotExpired(
@@ -69,9 +59,7 @@ export class SessionService {
           new UnauthorizedAppException(ErrorCode.AUTH_TEMP_PASSWORD_EXPIRED),
       );
       // This token only allows choosing a password.
-      const setupToken = this.tokenService.generateToken(TokenType.SETUP, {
-        userId: user._id.toString(),
-      });
+      const setupToken = this.tokenService.signSetupToken(user);
       return operationResult(
         {
           requiresPasswordChange: true,
@@ -114,11 +102,7 @@ export class SessionService {
   }
 
   private async startSession(user: UserDocument) {
-    const session = await this.tokenService.createSession({
-      id: user._id.toString(),
-      role: user.role,
-      homeTownId: user.homeTownId.toString(),
-    });
+    const session = await this.tokenService.createSession(user);
     return { ...session, user: this.authHelper.formatUserResponse(user) };
   }
 
@@ -129,26 +113,17 @@ export class SessionService {
     const rotated = await this.tokenService.rotateRefreshToken(
       refreshTokenDto.refreshToken,
       async (userId) => {
-        const user = await this.verify.requireById(this.userModel, userId, {
-          errorFactory: (params) =>
-            new UnauthorizedAppException(
-              ErrorCode.AUTH_ACCOUNT_REVOKED,
-              params,
-            ),
-        });
-        this.verify.assertAccountActive(user);
+        const user = await this.userModel.findById(userId).exec();
+        if (!user) {
+          throw new UnauthorizedAppException(ErrorCode.AUTH_ACCOUNT_REVOKED);
+        }
+        assertAccountActive(user);
         return user;
       },
     );
-    const accessToken = this.tokenService.generateToken(TokenType.ACCESS, {
-      id: rotated.subject._id.toString(),
-      role: rotated.subject.role,
-      homeTownId: rotated.subject.homeTownId.toString(),
-    });
-
     return operationResult(
       {
-        accessToken,
+        accessToken: this.tokenService.signAccessToken(rotated.subject),
         refreshToken: rotated.refreshToken,
         expiresIn: AUTH_LIFETIMES.REFRESH_TOKEN_SECONDS,
       },
@@ -164,7 +139,7 @@ export class SessionService {
     if (refreshToken) {
       await this.tokenService.revokeToken(refreshToken);
     }
-    await this.sessionRevocation.revokeUserSessions(userId);
+    await this.sessionRevocation.revokeAll(userId);
 
     return operationResult({ success: true }, SuccessCode.AUTH_LOGOUT_SUCCESS);
   }

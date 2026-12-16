@@ -40,21 +40,16 @@ export class SecurityAuditService {
     page?: number;
     limit?: number;
   }) {
+    const page = Math.max(1, options.page ?? 1);
+    const limit = Math.min(100, Math.max(1, options.limit ?? 50));
     if (options.targetId && !Types.ObjectId.isValid(options.targetId)) {
-      return {
-        entries: [],
-        total: 0,
-        page: Math.max(1, options.page ?? 1),
-        limit: Math.min(100, Math.max(1, options.limit ?? 50)),
-      };
+      return { entries: [], total: 0, page, limit };
     }
     const filter: Record<string, unknown> = {};
-    if (options.targetId && Types.ObjectId.isValid(options.targetId)) {
+    if (options.targetId) {
       filter.targetId = new Types.ObjectId(options.targetId);
     }
     if (options.action) filter.action = options.action;
-    const page = Math.max(1, options.page ?? 1);
-    const limit = Math.min(100, Math.max(1, options.limit ?? 50));
     const [entries, total] = await Promise.all([
       this.auditModel
         .find(filter)

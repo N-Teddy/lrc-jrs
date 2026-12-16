@@ -25,15 +25,13 @@ export class MemberErasureService {
     label: 'Deleted member' | 'Deleted applicant',
     alongside?: () => Promise<void>,
   ): Promise<void> {
-    const userId = user._id.toString();
     anonymizeUserRecord(user, label);
     await this.unitOfWork.run(async () => {
       await user.save();
       await this.credentials.remove(user._id);
       await this.pushDevices.removeAll(user._id);
-      await this.sessionRevocation.revokeStored(userId);
+      await this.sessionRevocation.revokeAll(user._id);
       await alongside?.();
     });
-    this.sessionRevocation.closeLive(userId);
   }
 }

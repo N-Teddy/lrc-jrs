@@ -14,11 +14,10 @@ import {
   Attendance,
   type AttendanceDocument,
   IntakeStatus,
-  Town,
-  type TownDocument,
   User,
   type UserDocument,
 } from '../../database/schemas';
+import { TownLookup } from '../../shared/town-lookup.service';
 import { activityTownFilter } from '../activities/helpers/activity-town.util';
 import { TransferLedgerService } from '../users/services/transfer-ledger.service';
 import type { GlobalSearchQueryDto } from './dto/global-search-query.dto';
@@ -27,26 +26,21 @@ import type { GlobalSearchQueryDto } from './dto/global-search-query.dto';
 export class SearchService {
   constructor(
     @InjectModel(User.name) private readonly users: Model<UserDocument>,
-    @InjectModel(Town.name) private readonly towns: Model<TownDocument>,
     @InjectModel(Activity.name)
     private readonly activities: Model<ActivityDocument>,
     @InjectModel(Attendance.name)
     private readonly attendance: Model<AttendanceDocument>,
+    private readonly towns: TownLookup,
     private readonly ledger: TransferLedgerService,
   ) {}
 
   async search(query: GlobalSearchQueryDto): Promise<IGlobalSearchResponse> {
     const term = query.q.trim();
     const limit = query.limit ?? 5;
-    const town = await this.towns
-      .findOne(QueryFilterUtil.townIdentifier(query.townId))
-      .select('_id name code')
-      .lean()
-      .exec();
-
+    const town = await this.towns.find(query.townId);
     if (!town) return { query: term, groups: [], total: 0 };
 
-    const townId = town._id as Types.ObjectId;
+    const townId = town._id;
     const regex = new RegExp(QueryFilterUtil.escapeRegex(term), 'i');
     const townFilter = activityTownFilter([townId]);
 

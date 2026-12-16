@@ -2,7 +2,10 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { getModelToken } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
-import { DriveFileService } from '../../modules/media/providers/google-drive/drive-file.service';
+import {
+  DOCUMENT_STORAGE,
+  type DocumentStorageProvider,
+} from '../../modules/media/media-storage.interface';
 import { Activity, type ActivityDocument } from '../schemas';
 import { SeedModule } from './seed.module';
 
@@ -16,8 +19,8 @@ async function removePublicReportPermissions(): Promise<void> {
     const activities = app.get<Model<ActivityDocument>>(
       getModelToken(Activity.name),
     );
-    const driveFiles = app.get(DriveFileService);
-    if (!driveFiles.isConfigured()) {
+    const storage = app.get<DocumentStorageProvider>(DOCUMENT_STORAGE);
+    if (!storage.isConfigured()) {
       throw new Error('Google Drive is not configured.');
     }
 
@@ -35,7 +38,7 @@ async function removePublicReportPermissions(): Promise<void> {
 
     let processed = 0;
     for (const fileId of fileIds) {
-      await driveFiles.removePublicPermissions(fileId);
+      await storage.removePublicPermissions(fileId);
       processed++;
     }
     logger.log(`Removed public permissions from ${processed} report files.`);

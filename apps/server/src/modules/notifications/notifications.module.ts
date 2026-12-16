@@ -1,8 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { EventEmitterModule } from '@nestjs/event-emitter';
-import { JwtModule, type JwtSignOptions } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
-import { AppConfigService } from '../../core/config/config.service';
 import {
   Notification,
   NotificationSchema,
@@ -13,6 +11,7 @@ import {
 } from '../../database/schemas/push-device.schema';
 import { Town, TownSchema } from '../../database/schemas/town.schema';
 import { User, UserSchema } from '../../database/schemas/user.schema';
+import { TokenModule } from '../../shared/token';
 
 // Channels
 import { NodemailerEmailChannel } from './channels/email/nodemailer.email.channel';
@@ -46,15 +45,7 @@ import { PushDeviceService } from './push-device.service';
       { name: User.name, schema: UserSchema },
       { name: Town.name, schema: TownSchema },
     ]),
-    JwtModule.registerAsync({
-      inject: [AppConfigService],
-      useFactory: (cfg: AppConfigService) => ({
-        secret: cfg.jwt.secret,
-        signOptions: {
-          expiresIn: cfg.jwt.expiresIn as JwtSignOptions['expiresIn'],
-        },
-      }),
-    }),
+    TokenModule,
   ],
   controllers: [NotificationInboxController, PushTokenController],
   providers: [

@@ -1,5 +1,5 @@
 import { ErrorCode, type IAuthUser, UserRole } from '@jrs/shared';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { canAccessTown } from '../../../core/access/town-access.policy';
@@ -8,7 +8,10 @@ import {
   VaultFolder,
   type VaultFolderDocument,
 } from '../../../database/schemas';
-import { DriveFolderService } from '../../media/providers/google-drive/drive-folder.service';
+import {
+  DOCUMENT_STORAGE,
+  type DocumentStorageProvider,
+} from '../../media/media-storage.interface';
 import type { IDriveFolderItem } from '../../media/providers/google-drive/google-drive.types';
 
 export type OwnedDriveFolder = IDriveFolderItem & { townId?: string };
@@ -23,11 +26,12 @@ export class DriveFolderOwnershipService {
   constructor(
     @InjectModel(VaultFolder.name)
     private readonly records: Model<VaultFolderDocument>,
-    private readonly driveFolders: DriveFolderService,
+    @Inject(DOCUMENT_STORAGE)
+    private readonly storage: DocumentStorageProvider,
   ) {}
 
   async list(): Promise<OwnedDriveFolder[]> {
-    const folders = await this.driveFolders.listFolders();
+    const folders = await this.storage.listFolders();
     const records = await this.records
       .find()
       .select('folderId townId')

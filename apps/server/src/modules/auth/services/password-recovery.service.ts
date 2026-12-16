@@ -12,7 +12,6 @@ import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { User, type UserDocument } from '../../../database/schemas';
 import { PasswordResetTokenService, TokenService } from '../../../shared/token';
-import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { AuthPasswordResetRequestedEvent } from '../../notifications/events/auth.events';
 import type { ForgotPasswordDto } from '../dto/forgot-password.dto';
@@ -29,7 +28,6 @@ export class PasswordRecoveryService {
     private readonly passwordResetTokens: PasswordResetTokenService,
     @InjectModel(User.name)
     private readonly userModel: Model<UserDocument>,
-    private readonly verify: VerificationService,
     private readonly authHelper: AuthHelper,
     private readonly passwordChange: PasswordChangeService,
   ) {}
@@ -39,11 +37,11 @@ export class PasswordRecoveryService {
    * Always returns success to prevent account enumeration.
    */
   async forgotPassword(forgotPasswordDto: ForgotPasswordDto) {
-    const user = await this.verify.require(
-      this.userModel,
-      this.authHelper.userIdentifierFilter(forgotPasswordDto.identifier),
-      { required: false },
-    );
+    const user = await this.userModel
+      .findOne(
+        this.authHelper.userIdentifierFilter(forgotPasswordDto.identifier),
+      )
+      .exec();
 
     if (!user) {
       await this.tokenService.matchesSecret('not-a-real-reset-code', undefined);
@@ -83,17 +81,16 @@ export class PasswordRecoveryService {
    * Verifies 6-digit OTP code and issues a temporary 15-minute reset token.
    */
   async verifyResetCode(verifyResetCodeDto: VerifyResetCodeDto) {
-    const user = await this.verify.require(
-      this.userModel,
-      this.authHelper.userIdentifierFilter(verifyResetCodeDto.identifier),
-      {
-        errorFactory: (params) =>
-          new BadRequestAppException(
-            ErrorCode.AUTH_INVALID_VERIFICATION_CODE,
-            params,
-          ),
-      },
-    );
+    const user = await this.userModel
+      .findOne(
+        this.authHelper.userIdentifierFilter(verifyResetCodeDto.identifier),
+      )
+      .exec();
+    if (!user) {
+      throw new BadRequestAppException(
+        ErrorCode.AUTH_INVALID_VERIFICATION_CODE,
+      );
+    }
 
     const resetToken = await this.passwordResetTokens.verifyCode(
       user._id as Types.ObjectId,

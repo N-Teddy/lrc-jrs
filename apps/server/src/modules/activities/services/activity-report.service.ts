@@ -7,14 +7,17 @@ import {
   operationResult,
   SuccessCode,
 } from '@jrs/shared';
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Types } from 'mongoose';
 import {
   BadRequestAppException,
   ForbiddenAppException,
 } from '../../../core/exceptions/app.exception';
-import { DriveFileService } from '../../media/providers/google-drive/drive-file.service';
+import {
+  DOCUMENT_STORAGE,
+  type DocumentStorageProvider,
+} from '../../media/media-storage.interface';
 import { validateReportUpload } from '../../media/upload-validation.util';
 import { AppEvent } from '../../notifications/events/app.events';
 import { ActivityHelper } from '../helpers/activity.helper';
@@ -27,7 +30,8 @@ import { DriveFolderOwnershipService } from './drive-folder-ownership.service';
 export class ActivityReportService {
   private readonly logger = new Logger(ActivityReportService.name);
   constructor(
-    private readonly driveFileService: DriveFileService,
+    @Inject(DOCUMENT_STORAGE)
+    private readonly storage: DocumentStorageProvider,
     private readonly eventEmitter: EventEmitter2,
     private readonly activities: ActivityLookup,
     private readonly activityHelper: ActivityHelper,
@@ -72,7 +76,7 @@ export class ActivityReportService {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_REPORTS_REQUIRED);
     }
 
-    if (!this.driveFileService.isConfigured()) {
+    if (!this.storage.isConfigured()) {
       throw new BadRequestAppException(ErrorCode.DRIVE_NOT_CONFIGURED);
     }
 
@@ -88,7 +92,7 @@ export class ActivityReportService {
       const sanitizedTitle = activity.title.replace(/[^a-zA-Z0-9_-]/g, '_');
       for (const file of validFiles) {
         validateReportUpload(file.buffer, file.mimetype);
-        const uploadResult = await this.driveFileService.uploadFile({
+        const uploadResult = await this.storage.uploadFile({
           filename: `Report_${sanitizedTitle}_${Date.now()}_${file.originalname}`,
           mimeType: file.mimetype,
           content: file.buffer,
@@ -114,7 +118,7 @@ export class ActivityReportService {
       await Promise.all(
         uploadedFileIds.map(async (fileId) => {
           try {
-            await this.driveFileService.deleteFile(fileId);
+            await this.storage.deleteFile(fileId);
           } catch (cleanupError) {
             this.logger.error(
               `Failed to clean up orphan report ${fileId}`,
@@ -153,7 +157,7 @@ export class ActivityReportService {
     await activity.save();
 
     try {
-      await this.driveFileService.deleteFile(fileId);
+      await this.storage.deleteFile(fileId);
     } catch (error) {
       this.logger.error(
         `Report ${fileId} was removed from activity metadata but could not be deleted from Drive`,

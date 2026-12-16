@@ -24,7 +24,7 @@ export interface ImageStorageProvider {
 
 export interface DocumentStorageProvider {
   /** Whether the underlying storage credentials are configured and usable. */
-  isConfigured?(): boolean;
+  isConfigured(): boolean;
   listFolders(): Promise<IDriveFolderItem[]>;
   createFolder(name: string, parentId?: string): Promise<IDriveFolderItem>;
   renameFolder(folderId: string, name: string): Promise<IDriveFolderItem>;

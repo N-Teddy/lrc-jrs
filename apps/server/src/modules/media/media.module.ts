@@ -8,8 +8,6 @@ import {
   IMAGE_STORAGE,
   type ImageStorageProvider,
 } from './media-storage.interface';
-import { DriveFileService } from './providers/google-drive/drive-file.service';
-import { DriveFolderService } from './providers/google-drive/drive-folder.service';
 import { GoogleDriveAuthClient } from './providers/google-drive/google-drive-auth.client';
 
 export interface MediaModuleOptions {
@@ -31,17 +29,8 @@ export class MediaModule {
         { provide: DOCUMENT_STORAGE, useExisting: options.documentProvider },
         AvatarService,
         MediaService,
-        DriveFileService,
-        DriveFolderService,
       ],
-      exports: [
-        IMAGE_STORAGE,
-        DOCUMENT_STORAGE,
-        AvatarService,
-        MediaService,
-        DriveFileService,
-        DriveFolderService,
-      ],
+      exports: [IMAGE_STORAGE, DOCUMENT_STORAGE, AvatarService, MediaService],
     };
   }
 }

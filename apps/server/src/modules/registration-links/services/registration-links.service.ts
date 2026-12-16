@@ -16,13 +16,12 @@ import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import { intakeTownIds } from '../../../core/access/town-access.policy';
-import { BadRequestAppException } from '../../../core/exceptions/app.exception';
-import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
-  type RegistrationLinkDocument,
-  type TownDocument,
-} from '../../../database/schemas';
-import { VerificationService } from '../../../shared/verification.service';
+  BadRequestAppException,
+  NotFoundAppException,
+} from '../../../core/exceptions/app.exception';
+import type { RegistrationLinkDocument } from '../../../database/schemas';
+import { TownLookup } from '../../../shared/town-lookup.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { RegistrationLinkDeactivatedEvent } from '../../notifications/events/intake.events';
 import { type CreateRegistrationLinkDto } from '../dto';
@@ -33,10 +32,8 @@ export class RegistrationLinksService {
   constructor(
     @InjectModel('RegistrationLink')
     private readonly linkModel: Model<RegistrationLinkDocument>,
-    @InjectModel('Town')
-    private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
-    private readonly verify: VerificationService,
+    private readonly towns: TownLookup,
     private readonly registrationLinkHelper: RegistrationLinkHelper,
   ) {}
 
@@ -57,15 +54,11 @@ export class RegistrationLinksService {
       throw new BadRequestAppException(ErrorCode.INTAKE_TARGET_TOWN_REQUIRED);
     }
 
-    const targetTown = await this.verify.require(
-      this.townModel,
-      QueryFilterUtil.townIdentifier(targetTownId),
-      {
-        errorFactory: () =>
-          new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND),
-      },
+    const targetTown = await this.towns.require(
+      targetTownId,
+      () => new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND),
     );
-    const townObjectId = targetTown._id as Types.ObjectId;
+    const townObjectId = targetTown._id;
 
     // Determine expiration
     let expiresAt: Date;
@@ -141,19 +134,22 @@ export class RegistrationLinksService {
     linkId: string,
     currentUser: IAuthUser,
   ): Promise<OperationResult<{ success: boolean }>> {
-    const link = await this.verify.requireById(this.linkModel, linkId, {
-      notFoundCode: ErrorCode.INTAKE_LINK_NOT_FOUND,
-      invalidIdCode: ErrorCode.INTAKE_LINK_INVALID_ID,
-    });
+    if (!Types.ObjectId.isValid(linkId)) {
+      throw new BadRequestAppException(ErrorCode.INTAKE_LINK_INVALID_ID, {
+        id: linkId,
+      });
+    }
+    const link = await this.linkModel.findById(linkId).exec();
+    if (!link) {
+      throw new NotFoundAppException(ErrorCode.INTAKE_LINK_NOT_FOUND, {
+        id: linkId,
+      });
+    }
 
     link.isActive = false;
     await link.save();
 
-    const town = await this.verify.require(
-      this.townModel,
-      { _id: link.homeTownId },
-      { required: false },
-    );
+    const town = await this.towns.find(link.homeTownId);
     const townName = town?.name || 'Town';
     const townIdStr = link.homeTownId.toString();
 

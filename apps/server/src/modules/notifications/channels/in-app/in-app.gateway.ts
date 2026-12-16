@@ -1,7 +1,6 @@
-import type { INotification } from '@jrs/shared';
+import { ErrorCode, type INotification } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { InjectModel } from '@nestjs/mongoose';
 import {
   ConnectedSocket,
   OnGatewayConnection,
@@ -10,13 +9,12 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
-import { type Model, Types } from 'mongoose';
 import { Server, Socket } from 'socket.io';
+import { AppException } from '../../../../core/exceptions/app.exception';
 import {
-  User,
-  type UserDocument,
-} from '../../../../database/schemas/user.schema';
-import { VerificationService } from '../../../../shared/verification.service';
+  type JwtPayload,
+  SessionAuthenticator,
+} from '../../../../shared/token';
 
 @Injectable()
 @WebSocketGateway({
@@ -33,8 +31,7 @@ export class InAppGateway
 
   constructor(
     private readonly jwtService: JwtService,
-    @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
-    private readonly verify: VerificationService,
+    private readonly sessions: SessionAuthenticator,
   ) {}
 
   afterInit(server: Server): void {
@@ -51,50 +48,24 @@ export class InAppGateway
           return next(new Error('No auth token provided'));
         }
 
-        const payload = this.jwtService.verify<{
-          sub: string;
-          role: string;
-          homeTownId: string;
-          purpose?: string;
-          iat?: number;
-        }>(token);
-
-        if (
-          payload?.purpose !== 'access' ||
-          !payload.sub ||
-          !Types.ObjectId.isValid(payload.sub)
-        ) {
-          this.logger.warn(`Socket rejected: invalid JWT sub (${socket.id})`);
-          return next(new Error('Invalid access token'));
-        }
-
-        const user = await this.userModel
-          .findById(new Types.ObjectId(payload.sub))
-          .exec();
-
-        if (!user) {
-          this.logger.warn(`Socket rejected: user ${payload.sub} not found`);
-          return next(new Error('User not found'));
-        }
-
-        this.verify.assertAccountActive(user);
-        if (
-          payload.iat &&
-          user.lastLogoutAt &&
-          payload.iat < Math.floor(user.lastLogoutAt.getTime() / 1000)
-        ) {
-          return next(new Error('Session expired'));
-        }
-
-        socket.data.userId = user.id ?? user._id.toString();
-        socket.data.role = user.role;
-        socket.data.homeTownId = user.homeTownId?.toString();
-
+        const user = await this.sessions.authenticate(
+          this.jwtService.verify<JwtPayload>(token),
+          'access',
+        );
+        socket.data.userId = user._id.toString();
         next();
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        this.logger.warn(`Socket authentication error: ${msg}`);
-        next(new Error(msg));
+        // The app asks for a new token when the message says "expired".
+        const reason =
+          err instanceof AppException
+            ? err.errorCode === ErrorCode.AUTH_TOKEN_EXPIRED
+              ? 'Session expired'
+              : err.errorCode
+            : err instanceof Error
+              ? err.message
+              : String(err);
+        this.logger.warn(`Socket rejected: ${reason}`);
+        next(new Error(reason));
       }
     });
   }

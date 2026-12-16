@@ -16,12 +16,6 @@ export enum IntakeReviewAction {
   REJECT = 'REJECT',
 }
 
-export enum TokenType {
-  ACCESS = 'access',
-  SETUP = 'setup',
-  REFRESH = 'refresh',
-}
-
 export enum SecretType {
   PASSWORD = 'password',
   OTP = 'otp',

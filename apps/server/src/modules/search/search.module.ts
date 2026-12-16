@@ -5,8 +5,6 @@ import {
   ActivitySchema,
   Attendance,
   AttendanceSchema,
-  Town,
-  TownSchema,
   User,
   UserSchema,
 } from '../../database/schemas';
@@ -18,7 +16,6 @@ import { SearchService } from './search.service';
   imports: [
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
-      { name: Town.name, schema: TownSchema },
       { name: Activity.name, schema: ActivitySchema },
       { name: Attendance.name, schema: AttendanceSchema },
     ]),

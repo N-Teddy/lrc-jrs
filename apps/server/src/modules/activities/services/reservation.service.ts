@@ -32,14 +32,12 @@ import {
   type ReservationDocument,
   ReservationSettings,
   type ReservationSettingsDocument,
-  Town,
-  type TownDocument,
   User,
   type UserDocument,
 } from '../../../database/schemas';
 import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
+import { TownLookup } from '../../../shared/town-lookup.service';
 import { UnitOfWork } from '../../../shared/unit-of-work.service';
-import { VerificationService } from '../../../shared/verification.service';
 import type {
   CreateReservationLinkDto,
   ReserveDto,
@@ -66,8 +64,7 @@ export class ReservationService {
     @InjectModel(ReservationSettings.name)
     private readonly settingsModel: Model<ReservationSettingsDocument>,
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
-    @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
-    private readonly verify: VerificationService,
+    private readonly towns: TownLookup,
     private readonly activities: ActivityLookup,
     private readonly activityHelper: ActivityHelper,
     private readonly unitOfWork: UnitOfWork,
@@ -110,17 +107,8 @@ export class ReservationService {
     if (!dto.townId.trim()) {
       throw new BadRequestAppException(ErrorCode.TOWN_INVALID_ID);
     }
-    const town = await this.verify.require(
-      this.townModel,
-      QueryFilterUtil.townIdentifier(dto.townId),
-      {
-        errorFactory: () =>
-          new NotFoundAppException(ErrorCode.TOWN_NOT_FOUND, {
-            id: dto.townId,
-          }),
-      },
-    );
-    const townId = town._id as Types.ObjectId;
+    const town = await this.towns.require(dto.townId);
+    const townId = town._id;
     const { townIds } = this.activityHelper.eventTowns(activity);
     if (!townIds.includes(townId.toString()))
       throw new BadRequestAppException(ErrorCode.FORBIDDEN);
@@ -177,10 +165,14 @@ export class ReservationService {
 
   async deactivateLink(activityId: string, linkId: string, user: IAuthUser) {
     const activity = await this.activities.require(activityId);
-    const link = await this.verify.requireById(this.linkModel, linkId, {
-      notFoundCode: ErrorCode.RESERVATION_LINK_NOT_FOUND,
-      filter: { activityId: activity._id },
-    });
+    const link = await this.linkModel
+      .findOne({ _id: linkId, activityId: activity._id })
+      .exec();
+    if (!link) {
+      throw new NotFoundAppException(ErrorCode.RESERVATION_LINK_NOT_FOUND, {
+        id: linkId,
+      });
+    }
     assertTownAccess(user, link.townId.toString(), 'write');
     link.isActive = false;
     await link.save();

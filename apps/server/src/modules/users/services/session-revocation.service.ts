@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import type { Model } from 'mongoose';
+import type { Model, Types } from 'mongoose';
 import { User, type UserDocument } from '../../../database/schemas';
 import { TokenService } from '../../../shared/token';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { NotificationsService } from '../../notifications/notifications.service';
 
 @Injectable()
@@ -11,24 +12,23 @@ export class SessionRevocationService {
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     private readonly tokens: TokenService,
     private readonly notifications: NotificationsService,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
-  /** Ends every session of the user. */
-  async revokeUserSessions(userId: string): Promise<void> {
-    await this.revokeStored(userId);
-    this.closeLive(userId);
-  }
-
-  /** Database part only, for use inside a UnitOfWork. Call `closeLive` after. */
-  async revokeStored(userId: string): Promise<void> {
+  /**
+   * Ends every session of the user. Inside a `UnitOfWork`, the apps that are
+   * connected right now are signed out once everything is saved.
+   */
+  async revokeAll(userId: string | Types.ObjectId): Promise<void> {
     await this.userModel
       .updateOne({ _id: userId }, { lastLogoutAt: new Date() })
       .exec();
     await this.tokens.revokeAllForUser(userId);
-  }
-
-  /** Signs out the apps that are connected right now. */
-  closeLive(userId: string): void {
-    this.notifications.terminateUserSession(userId, 'CREDENTIALS_CHANGED');
+    this.unitOfWork.afterCommit(() =>
+      this.notifications.terminateUserSession(
+        userId.toString(),
+        'CREDENTIALS_CHANGED',
+      ),
+    );
   }
 }

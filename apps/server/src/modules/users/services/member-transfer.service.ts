@@ -9,17 +9,16 @@ import {
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { InjectModel } from '@nestjs/mongoose';
-import { type Model, Types } from 'mongoose';
+import { Types } from 'mongoose';
 import { assertCanTransferMember } from '../../../core/access/member-access.policy';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
 import { refId } from '../../../core/utils/ref-id.util';
-import { Town, type TownDocument } from '../../../database/schemas';
+import { TownLookup } from '../../../shared/town-lookup.service';
 import { UnitOfWork } from '../../../shared/unit-of-work.service';
-import { VerificationService } from '../../../shared/verification.service';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { UserMemberTransferredEvent } from '../../notifications/events/user.events';
 import type { TransferTownDto } from '../dto';
+import { auditSnapshot } from '../helpers/audit-snapshot.util';
 import { UserHelper } from '../helpers/user.helper';
 import { MemberLookup } from './member-lookup.service';
 import { SecurityAuditService } from './security-audit.service';
@@ -29,9 +28,8 @@ import { TransferLedgerService } from './transfer-ledger.service';
 @Injectable()
 export class MemberTransferService {
   constructor(
-    @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly eventEmitter: EventEmitter2,
-    private readonly verify: VerificationService,
+    private readonly towns: TownLookup,
     private readonly members: MemberLookup,
     private readonly userHelper: UserHelper,
     private readonly sessionRevocation: SessionRevocationService,
@@ -51,25 +49,19 @@ export class MemberTransferService {
     assertCanTransferMember(currentUser, user);
 
     const currentTownIdStr = refId(user.homeTownId);
-    const before = {
-      homeTownId: currentTownIdStr,
-      role: user.role,
-      allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
-    };
+    const before = auditSnapshot(user);
     const destTownIdStr = dto.toTownId.toString();
 
     if (currentTownIdStr === destTownIdStr) {
       throw new BadRequestAppException(ErrorCode.TRANSFER_SAME_TOWN);
     }
 
-    const destTown = await this.verify.requireById(
-      this.townModel,
-      dto.toTownId,
-      {
-        notFoundCode: ErrorCode.TOWN_NOT_FOUND,
-        invalidIdCode: ErrorCode.TOWN_INVALID_ID,
-      },
-    );
+    if (!Types.ObjectId.isValid(destTownIdStr)) {
+      throw new BadRequestAppException(ErrorCode.TOWN_INVALID_ID, {
+        id: destTownIdStr,
+      });
+    }
+    const destTown = await this.towns.require(destTownIdStr);
 
     // Update member's home town
     user.homeTownId = new Types.ObjectId(destTownIdStr);
@@ -94,23 +86,14 @@ export class MemberTransferService {
         targetId: user._id.toString(),
         action: 'MEMBER_TRANSFERRED',
         before,
-        after: {
-          homeTownId: destTownIdStr,
-          role: user.role,
-          allowedReadTownIds: [...(user.account.allowedReadTownIds ?? [])],
-        },
+        after: auditSnapshot(user),
         ipAddress,
       });
-      await this.sessionRevocation.revokeStored(user._id.toString());
+      await this.sessionRevocation.revokeAll(user._id);
     });
-    this.sessionRevocation.closeLive(user._id.toString());
 
     const fromTown = currentTownIdStr
-      ? await this.verify.require(
-          this.townModel,
-          { _id: currentTownIdStr },
-          { required: false },
-        )
+      ? await this.towns.find(currentTownIdStr)
       : null;
     const fromTownName = fromTown?.name || 'Former Town';
     const toTownName = destTown.name;

@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { type Model } from 'mongoose';
@@ -10,7 +10,10 @@ import {
   User,
   type UserDocument,
 } from '../../database/schemas';
-import { DriveFileService } from '../media/providers/google-drive/drive-file.service';
+import {
+  DOCUMENT_STORAGE,
+  type DocumentStorageProvider,
+} from '../media/media-storage.interface';
 import { MemberErasureService } from '../users/services/member-erasure.service';
 
 @Injectable()
@@ -22,7 +25,8 @@ export class RetentionService {
     @InjectModel(Activity.name)
     private readonly activities: Model<ActivityDocument>,
     private readonly config: AppConfigService,
-    private readonly driveFiles: DriveFileService,
+    @Inject(DOCUMENT_STORAGE)
+    private readonly storage: DocumentStorageProvider,
     private readonly erasure: MemberErasureService,
   ) {}
 
@@ -56,7 +60,7 @@ export class RetentionService {
   }
 
   private async removeExpiredActivityReports(): Promise<void> {
-    if (!this.driveFiles.isConfigured()) return;
+    if (!this.storage.isConfigured()) return;
     const cutoff = this.daysAgo(this.config.retention.deletedActivityDays);
     const expired = await this.activities
       .find({
@@ -76,7 +80,7 @@ export class RetentionService {
       try {
         for (const fileId of fileIds) {
           try {
-            await this.driveFiles.deleteFile(fileId);
+            await this.storage.deleteFile(fileId);
           } catch (error) {
             if (
               (error as { response?: { status?: number } }).response?.status !==
