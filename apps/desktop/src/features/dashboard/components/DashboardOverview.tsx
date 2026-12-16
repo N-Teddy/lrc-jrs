@@ -13,6 +13,7 @@ import {
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import { Button } from '../../../components/Button';
+import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
 import type { DashboardTabId } from '../hooks/use-dashboard-layout';
 import { ActivityTypeBreakdownCard } from './ActivityTypeBreakdownCard';
 import { AttendanceTrendCard } from './AttendanceTrendCard';
@@ -138,52 +139,17 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         </div>
       </section>
 
-      {dashboardQuery.isLoading ? (
-        <DashboardSkeleton />
-      ) : dashboardQuery.isError && !data ? (
-        <div className="flex min-h-72 flex-col items-center justify-center rounded-sm border border-dashed border-peach-border bg-white px-6 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-sm bg-error-container text-error">
-            <WarningCircle size={25} weight="duotone" />
-          </span>
-          <h2 className="mt-4 text-base font-extrabold text-on-surface">
-            {t('dashboard:errorTitle', 'Dashboard data is unavailable')}
-          </h2>
-          <p className="mt-1 max-w-md text-xs text-outline">
-            {t(
-              'dashboard:errorDescription',
-              'We could not load the analytics for this reporting period. Check your connection and try again.',
-            )}
-          </p>
-          <Button
-            variant="primary"
-            size="sm"
-            type="button"
-            onClick={() => dashboardQuery.refetch()}
-            className="mt-4"
-          >
-            <ArrowClockwise size={15} weight="bold" />
-            {t('common:tryAgain', 'Try again')}
-          </Button>
-        </div>
-      ) : (
+      {data ? (
         <>
-          {dashboardQuery.isError && data && (
-            <div
-              role="status"
-              className="rounded-md border border-warning/30 bg-warning-container px-4 py-3 text-sm text-on-surface-variant"
-            >
-              {t(
+          {dashboardQuery.isError && (
+            <QueryErrorNotice
+              message={t(
                 'dashboard:staleDataNotice',
                 'Could not refresh this dashboard. Showing the last saved data.',
-              )}{' '}
-              <button
-                type="button"
-                className="font-semibold underline"
-                onClick={() => dashboardQuery.refetch()}
-              >
-                {t('common:tryAgain', 'Try again')}
-              </button>
-            </div>
+              )}
+              retryLabel={t('common:tryAgain', 'Try again')}
+              onRetry={() => dashboardQuery.refetch()}
+            />
           )}
           <DashboardKpiBanner kpis={data.kpis} />
 
@@ -234,6 +200,33 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </div>
           </div>
         </>
+      ) : dashboardQuery.isError || dashboardQuery.isPaused ? (
+        <div className="flex min-h-72 flex-col items-center justify-center rounded-sm border border-dashed border-peach-border bg-white px-6 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-sm bg-error-container text-error">
+            <WarningCircle size={25} weight="duotone" />
+          </span>
+          <h2 className="mt-4 text-base font-extrabold text-on-surface">
+            {t('dashboard:errorTitle', 'Dashboard data is unavailable')}
+          </h2>
+          <p className="mt-1 max-w-md text-xs text-outline">
+            {t(
+              'dashboard:errorDescription',
+              'We could not load the analytics for this reporting period. Check your connection and try again.',
+            )}
+          </p>
+          <Button
+            variant="primary"
+            size="sm"
+            type="button"
+            onClick={() => dashboardQuery.refetch()}
+            className="mt-4"
+          >
+            <ArrowClockwise size={15} weight="bold" />
+            {t('common:tryAgain', 'Try again')}
+          </Button>
+        </div>
+      ) : (
+        <DashboardSkeleton />
       )}
 
       <BirthdayCelebrationOverlay

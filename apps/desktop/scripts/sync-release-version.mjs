@@ -6,10 +6,7 @@ import { fileURLToPath } from 'node:url';
 const desktopDirectory = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const repositoryDirectory = resolve(desktopDirectory, '../..');
 const packagePath = resolve(desktopDirectory, 'package.json');
-const tauriConfigPath = resolve(
-  desktopDirectory,
-  'src-tauri/tauri.conf.json',
-);
+const tauriConfigPath = resolve(desktopDirectory, 'src-tauri/tauri.conf.json');
 const cargoManifestPath = resolve(desktopDirectory, 'src-tauri/Cargo.toml');
 const cargoLockPath = resolve(desktopDirectory, 'src-tauri/Cargo.lock');
 
@@ -26,9 +23,10 @@ const tags = execFileSync(
 )
   .split(/\r?\n/)
   .filter((tag) => /^v\d+\.\d+\.\d+$/.test(tag));
-const currentTag = process.env.GITHUB_REF_TYPE === 'tag'
-  ? process.env.GITHUB_REF_NAME
-  : undefined;
+const currentTag =
+  process.env.GITHUB_REF_TYPE === 'tag'
+    ? process.env.GITHUB_REF_NAME
+    : undefined;
 
 if (currentTag && currentTag !== `v${releaseVersion}`) {
   throw new Error(
