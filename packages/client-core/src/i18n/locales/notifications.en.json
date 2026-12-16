@@ -109,129 +109,19 @@
   "memberAccountActivatedBody": "{{name}} has completed account setup and logged in.",
   "driveFolderDeletedTitle": "Vault Folder Deleted",
   "driveFolderDeletedBody": "A document folder was deleted by {{by}}",
-  "registrationLinkDeactivatedTitle": "Registration Link Deactivated",
-  "registrationLinkDeactivatedBody": "The registration link for {{town}} was deactivated early by {{by}}",
   "reminderTemplateUpdatedTitle": "Activity Guidelines Updated",
   "reminderTemplateUpdatedBody": "Checklist guidelines for {{type}} have been updated by leadership.",
-  "activity": {
-    "monthlyDigest": {
-      "title": "Monthly Activity Schedule",
-      "body": "Check out the upcoming community activities planned for this month"
-    },
-    "reminderParticipating": {
-      "title": "Activity Reminder",
-      "body": "Activity {{name}} is starting soon ({{date}})"
-    },
-    "reportWarning": {
-      "title": "Activity Report Due",
-      "body": "The activity report for {{name}} has not yet been submitted"
-    },
-    "createdTitle": "New Activity Added",
-    "createdBody": "{{title}} scheduled for {{date}}",
-    "updatedTitle": "Activity Updated",
-    "updatedBody": "Details for {{title}} have been updated",
-    "rescheduledBody": "{{title}} has been rescheduled to {{newDate}}",
-    "locationChangedBody": "The location for {{title}} has moved to {{newLocation}}",
-    "cancelledTitle": "Activity Cancelled",
-    "cancelledBody": "{{title}} has been cancelled",
-    "reopenedTitle": "Activity Reopened",
-    "reopenedBody": "{{title}} has been reopened",
-    "completedTitle": "Activity Concluded",
-    "completedBody": "{{title}} has concluded. Please finalize attendance and submit reports.",
-    "deletedTitle": "Activity Deleted",
-    "deletedBody": "{{title}} was deleted"
-  },
-  "birthday": {
-    "todayTitle": "🎉 Birthday Today: {{name}} ({{age}} yrs)!",
-    "todayBody": "Today is {{name}}'s birthday ({{age}} yrs, {{town}}). Remember to send warm greetings on behalf of the community!",
-    "upcoming7dTitle": "🎂 Birthday in 7 Days: {{name}} ({{age}} yrs)",
-    "upcoming7dBody": "{{name}} ({{town}}) will turn {{age}} on {{date}}. Remember to prepare greetings."
-  },
   "accessRevokedBroadcastTitle": "Account Access Revoked",
   "accessRevokedBroadcastBody": "Account access for {{name}} has been suspended.",
   "viewNotifications": "View notifications",
   "closeNotifications": "Close notifications",
   "filterCategory": "Category:",
   "refresh": "Refresh notifications",
-  "access": {
-    "grantedTitle": "App Access Granted",
-    "grantedBody": "Your access to the LRC JRS portal is now active",
-    "revokedTitle": "App Access Revoked",
-    "revokedBody": "Your account access has been revoked by administration",
-    "revokedBroadcastTitle": "Account Access Revoked",
-    "revokedBroadcastBody": "Account access for {{name}} has been suspended.",
-    "roleChangedTitle": "Role Updated",
-    "roleChangedBody": "Your role has been updated to {{newRole}}",
-    "townScopeUpdatedTitle": "Additional Town Access Granted",
-    "townScopeUpdatedBody": "Your access has been updated with permissions to view additional towns",
-    "pcAppointedTitle": "Contact Person Appointment",
-    "pcAppointedBody": "{{actor}} appointed you as Contact Person for {{town}}.",
-    "pcSteppedDownTitle": "Contact Person Role Ended",
-    "pcSteppedDownBody": "You are no longer the Contact Person for {{town}} (updated by {{actor}}).",
-    "newPcAnnouncedTitle": "New Contact Person",
-    "newPcAnnouncedBody": "Please welcome {{name}} as the new Contact Person for {{town}}."
-  },
-  "attendance": {
-    "recordedTitle": "Attendance Finalized",
-    "recordedBody": "Attendance for {{title}} has been recorded ({{count}} attendees)",
-    "lockedTitle": "Attendance Locked",
-    "lockedBody": "Attendance for {{title}} has been finalized and locked",
-    "unlockedTitle": "Attendance Unlocked",
-    "unlockedBody": "Attendance for {{title}} was unlocked for modification"
-  },
-  "auth": {
-    "temporaryPasswordTitle": "Temporary Password Issued",
-    "temporaryPasswordBody": "Your temporary password has been generated. Check your email or WhatsApp for your credentials.",
-    "passwordChangedTitle": "Security Alert: Password Changed",
-    "passwordChangedBody": "The password for your account was recently updated",
-    "accountActivatedTitle": "Account Activated",
-    "accountActivatedBody": "{{name}} has completed account setup and logged in.",
-    "passwordResetTitle": "Password Reset Requested",
-    "passwordResetBody": "A password reset code was requested for your account. Check your email or WhatsApp."
-  },
   "drive": {
     "fileUploadedTitle": "New Vault Document",
     "fileUploadedBody": "{{fileName}} has been uploaded for {{title}}",
     "fileDeletedTitle": "Vault Document Removed",
     "fileDeletedBody": "{{fileName}} was removed from {{title}}"
-  },
-  "intake": {
-    "submittedTitle": "New Member Self-Entry",
-    "submittedBody": "{{name}} submitted their member information",
-    "approvedSelfTitle": "Information Validated",
-    "approvedSelfBody": "Your member information has been verified and recorded by {{actor}}",
-    "approvedTitle": "Member Intake Approved",
-    "approvedBody": "The intake for {{name}} was approved by {{actor}}",
-    "rejectedTitle": "Member Intake Rejected",
-    "rejectedBody": "The intake for {{name}} was rejected by {{actor}}",
-    "rejectedApplicantTitle": "Membership Update",
-    "rejectedApplicantBody": "Your membership request has been reviewed. Please contact your local coordinator for more information."
-  },
-  "member": {
-    "registeredTitle": "New Member Joined",
-    "registeredBody": "{{name}} has joined {{town}}",
-    "updatedTitle": "Member Profile Updated",
-    "updatedBody": "Profile details for {{name}} have been updated",
-    "deletedTitle": "Member Removed",
-    "deletedBody": "{{name}} was removed from {{town}}",
-    "transferredSelfTitle": "Town Relocation",
-    "transferredSelfBody": "You have been transferred from {{fromTown}} to {{toTown}}",
-    "transferredTitle": "Town Relocation",
-    "transferredBody": "{{name}} was transferred from {{fromTown}} to {{toTown}}",
-    "updated": {
-      "fullNameBody": "The full name of {{name}} was updated by {{actor}}",
-      "phoneNumberBody": "The phone number of {{name}} was updated by {{actor}}",
-      "emailBody": "The email address of {{name}} was updated by {{actor}}",
-      "dateOfBirthBody": "The date of birth of {{name}} was updated by {{actor}}",
-      "roleBody": "The role of {{name}} was updated by {{actor}}",
-      "homeTownIdBody": "The home town of {{name}} was updated by {{actor}}",
-      "hasAppAccessBody": "App access for {{name}} was updated by {{actor}}",
-      "avatarUrlBody": "The avatar of {{name}} was updated by {{actor}}",
-      "genderBody": "The gender of {{name}} was updated by {{actor}}",
-      "integrationDateBody": "The integration date of {{name}} was updated by {{actor}}",
-      "preferredLanguageBody": "The preferred language of {{name}} was updated by {{actor}}",
-      "isActivePCBody": "The coordinator status of {{name}} was updated by {{actor}}"
-    }
   },
   "reminder": {
     "whatsappTitle": "Activity Reminder",
@@ -244,11 +134,5 @@
     "reportWarningBody": "The activity report for {{title}} has not yet been submitted",
     "monthlyDigestTitle": "Monthly Activity Schedule",
     "monthlyDigestBody": "You have {{total}} activities this month ({{completed}} completed, {{pending}} pending)."
-  },
-  "report": {
-    "uploadedTitle": "Report Uploaded",
-    "uploadedBody": "A report for {{title}} was uploaded by {{actor}}",
-    "deletedTitle": "Report Deleted",
-    "deletedBody": "A report for {{title}} was deleted by {{actor}}"
   }
 }

@@ -109,129 +109,19 @@
   "memberAccountActivatedBody": "{{name}} a activé son compte et s'est connecté.",
   "driveFolderDeletedTitle": "Dossier supprimé",
   "driveFolderDeletedBody": "Un dossier documentaire a été supprimé par {{by}}",
-  "registrationLinkDeactivatedTitle": "Lien d'inscription désactivé",
-  "registrationLinkDeactivatedBody": "Le lien d'inscription pour {{town}} a été désactivé par {{by}}",
   "reminderTemplateUpdatedTitle": "Consignes d'activité mises à jour",
   "reminderTemplateUpdatedBody": "Les consignes de préparation pour l'activité {{type}} ont été mises à jour.",
-  "activity": {
-    "monthlyDigest": {
-      "title": "Planning mensuel des activités",
-      "body": "Découvrez les prochaines activités programmées ce mois-ci"
-    },
-    "reminderParticipating": {
-      "title": "Rappel d'activité",
-      "body": "L'activité {{name}} commence bientôt ({{date}})"
-    },
-    "reportWarning": {
-      "title": "Rapport d'activité attendu",
-      "body": "Le rapport d'activité pour {{name}} n'a pas encore été finalisé"
-    },
-    "createdTitle": "Nouvelle activité programmée",
-    "createdBody": "{{title}} programmée pour le {{date}}",
-    "updatedTitle": "Activité modifiée",
-    "updatedBody": "Les informations de {{title}} ont été mises à jour",
-    "rescheduledBody": "{{title}} a été reprogrammée au {{newDate}}",
-    "locationChangedBody": "Le lieu pour {{title}} a été déplacé à {{newLocation}}",
-    "cancelledTitle": "Activité annulée",
-    "cancelledBody": "{{title}} a été annulée",
-    "reopenedTitle": "Activité réouverte",
-    "reopenedBody": "{{title}} a été réouverte",
-    "completedTitle": "Activité terminée",
-    "completedBody": "{{title}} a pris fin. Veuillez finaliser les présences et déposer le rapport.",
-    "deletedTitle": "Activité supprimée",
-    "deletedBody": "{{title}} a été supprimée"
-  },
-  "birthday": {
-    "todayTitle": "🎉 Anniversaire aujourd'hui : {{name}} ({{age}} ans) !",
-    "todayBody": "C'est l'anniversaire de {{name}} aujourd'hui ({{age}} ans, {{town}}). Pensez à lui envoyer un message de vœux !",
-    "upcoming7dTitle": "🎂 Anniversaire dans 7 jours : {{name}} ({{age}} ans)",
-    "upcoming7dBody": "{{name}} ({{town}}) fêtera ses {{age}} ans le {{date}}. Pensez à lui préparer ses vœux."
-  },
   "accessRevokedBroadcastTitle": "Accès au compte révoqué",
   "accessRevokedBroadcastBody": "L'accès au compte de {{name}} a été suspendu.",
   "viewNotifications": "Voir les notifications",
   "closeNotifications": "Fermer les notifications",
   "filterCategory": "Catégorie :",
   "refresh": "Actualiser les notifications",
-  "access": {
-    "grantedTitle": "Accès à l'application activé",
-    "grantedBody": "Votre accès au portail LRC JRS est désormais actif",
-    "revokedTitle": "Accès à l'application révoqué",
-    "revokedBody": "Votre accès a été révoqué par la coordination",
-    "revokedBroadcastTitle": "Accès au compte révoqué",
-    "revokedBroadcastBody": "L'accès au compte de {{name}} a été suspendu.",
-    "roleChangedTitle": "Rôle modifié",
-    "roleChangedBody": "Votre rôle a été mis à jour : {{newRole}}",
-    "townScopeUpdatedTitle": "Accès étendu à d'autres centres",
-    "townScopeUpdatedBody": "Votre accès a été étendu avec les permissions de consultation pour d'autres centres",
-    "pcAppointedTitle": "Nomination de personne contact",
-    "pcAppointedBody": "{{actor}} vous a nommé(e) personne contact pour {{town}}.",
-    "pcSteppedDownTitle": "Fin du rôle de personne contact",
-    "pcSteppedDownBody": "Vous n'êtes plus personne contact pour {{town}} (modifié par {{actor}}).",
-    "newPcAnnouncedTitle": "Nouvelle personne contact",
-    "newPcAnnouncedBody": "Veuillez accueillir {{name}} en tant que nouvelle personne contact pour {{town}}."
-  },
-  "attendance": {
-    "recordedTitle": "Présences enregistrées",
-    "recordedBody": "La feuille de présence pour {{title}} a été validée ({{count}} participants)",
-    "lockedTitle": "Présences verrouillées",
-    "lockedBody": "La feuille de présence pour {{title}} a été validée et verrouillée",
-    "unlockedTitle": "Présences déverrouillées",
-    "unlockedBody": "La feuille de présence pour {{title}} a été déverrouillée pour révision"
-  },
-  "auth": {
-    "temporaryPasswordTitle": "Mot de passe temporaire généré",
-    "temporaryPasswordBody": "Votre mot de passe temporaire a été généré. Consultez votre e-mail ou WhatsApp pour vos identifiants.",
-    "passwordChangedTitle": "Alerte de sécurité : Mot de passe modifié",
-    "passwordChangedBody": "Le mot de passe de votre compte a été récemment mis à jour",
-    "accountActivatedTitle": "Compte activé",
-    "accountActivatedBody": "{{name}} a activé son compte et s'est connecté.",
-    "passwordResetTitle": "Réinitialisation de mot de passe demandée",
-    "passwordResetBody": "Un code de réinitialisation de mot de passe a été demandé pour votre compte. Consultez votre e-mail ou WhatsApp."
-  },
   "drive": {
     "fileUploadedTitle": "Nouveau document",
     "fileUploadedBody": "{{fileName}} a été ajouté pour {{title}}",
     "fileDeletedTitle": "Document retiré",
     "fileDeletedBody": "{{fileName}} a été retiré de {{title}}"
-  },
-  "intake": {
-    "submittedTitle": "Nouvelle fiche de renseignement",
-    "submittedBody": "{{name}} a renseigné sa fiche de coordonnées",
-    "approvedSelfTitle": "Fiche validée",
-    "approvedSelfBody": "Votre fiche de membre a été validée et enregistrée par {{actor}}",
-    "approvedTitle": "Fiche membre approuvée",
-    "approvedBody": "La fiche de {{name}} a été approuvée par {{actor}}",
-    "rejectedTitle": "Fiche membre refusée",
-    "rejectedBody": "La fiche de {{name}} a été refusée par {{actor}}",
-    "rejectedApplicantTitle": "Mise à jour de votre fiche",
-    "rejectedApplicantBody": "Votre demande d'adhésion a été examinée. Veuillez contacter votre coordinateur local pour plus d'informations."
-  },
-  "member": {
-    "registeredTitle": "Nouveau membre inscrit",
-    "registeredBody": "{{name}} a rejoint la ville de {{town}}",
-    "updatedTitle": "Profil membre mis à jour",
-    "updatedBody": "Les informations du profil de {{name}} ont été mises à jour",
-    "deletedTitle": "Membre retiré",
-    "deletedBody": "{{name}} a été retiré(e) de {{town}}",
-    "transferredSelfTitle": "Mutation de ville",
-    "transferredSelfBody": "Vous avez été transféré(e) de {{fromTown}} vers {{toTown}}",
-    "transferredTitle": "Mutation de ville",
-    "transferredBody": "{{name}} a été transféré de {{fromTown}} vers {{toTown}}",
-    "updated": {
-      "fullNameBody": "Le nom complet de {{name}} a été modifié par {{actor}}",
-      "phoneNumberBody": "Le numéro de téléphone de {{name}} a été modifié par {{actor}}",
-      "emailBody": "L'adresse e-mail de {{name}} a été modifiée par {{actor}}",
-      "dateOfBirthBody": "La date de naissance de {{name}} a été modifiée par {{actor}}",
-      "roleBody": "Le rôle de {{name}} a été modifié par {{actor}}",
-      "homeTownIdBody": "La ville de rattachement de {{name}} a été modifiée par {{actor}}",
-      "hasAppAccessBody": "L'accès à l'application de {{name}} a été modifié par {{actor}}",
-      "avatarUrlBody": "L'avatar de {{name}} a été modifié par {{actor}}",
-      "genderBody": "Le genre de {{name}} a été modifié par {{actor}}",
-      "integrationDateBody": "La date d'intégration de {{name}} a été modifiée par {{actor}}",
-      "preferredLanguageBody": "La langue préférée de {{name}} a été modifiée par {{actor}}",
-      "isActivePCBody": "Le statut de coordinateur de {{name}} a été modifié par {{actor}}"
-    }
   },
   "reminder": {
     "whatsappTitle": "Rappel d'activité",
@@ -244,11 +134,5 @@
     "reportWarningBody": "Le rapport d'activité pour {{title}} n'a pas encore été déposé",
     "monthlyDigestTitle": "Programme mensuel des activités",
     "monthlyDigestBody": "Vous avez {{total}} activités ce mois-ci ({{completed}} terminées, {{pending}} en attente)."
-  },
-  "report": {
-    "uploadedTitle": "Rapport téléversé",
-    "uploadedBody": "Un rapport pour {{title}} a été téléversé par {{actor}}",
-    "deletedTitle": "Rapport supprimé",
-    "deletedBody": "Un rapport pour {{title}} a été supprimé par {{actor}}"
   }
 }

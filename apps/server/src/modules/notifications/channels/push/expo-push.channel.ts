@@ -8,6 +8,7 @@ import type {
   INotificationChannel,
 } from '../channel.interface';
 import { isExpoPushToken } from './expo-push-token.util';
+import { notificationText } from './notification-text.util';
 
 interface ExpoPushMessage {
   to: string;
@@ -56,10 +57,17 @@ export class ExpoPushChannel implements INotificationChannel, OnModuleInit {
     const tokens = (payload.recipientPushTokens ?? []).filter(isExpoPushToken);
     if (tokens.length === 0) return true; // nothing to do — not a failure
 
+    const locale = payload.recipientLocale;
+    const title = notificationText(
+      payload.titleKey,
+      payload.titleParams,
+      locale,
+    );
+    const body = notificationText(payload.bodyKey, payload.bodyParams, locale);
     const messages: ExpoPushMessage[] = tokens.map((token) => ({
       to: token,
-      title: payload.titleKey,
-      body: payload.bodyKey,
+      title,
+      body,
       sound: 'default',
       data: {
         action: payload.action,

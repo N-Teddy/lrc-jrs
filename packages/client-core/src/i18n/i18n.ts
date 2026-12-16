@@ -1,4 +1,4 @@
-import type { SuccessCode } from '@jrs/shared';
+import { notificationMessages, type SuccessCode } from '@jrs/shared';
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './locales/en.json';
@@ -31,7 +31,7 @@ export const resources = {
     drive: fr.drive,
     errors: errorsFr,
     success: successFr,
-    notifications: notificationsFr,
+    notifications: { ...notificationsFr, ...notificationMessages.fr },
   },
   en: {
     common: en.common,
@@ -49,7 +49,7 @@ export const resources = {
     drive: en.drive,
     errors: errorsEn,
     success: successEn,
-    notifications: notificationsEn,
+    notifications: { ...notificationsEn, ...notificationMessages.en },
   },
 } as const;
 
