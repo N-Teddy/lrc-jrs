@@ -1,18 +1,12 @@
 import { useTranslation } from '@jrs/client-core';
 import type { IUpcomingBirthday } from '@jrs/shared';
-import {
-  Cake,
-  Confetti,
-  Gift,
-  Sparkle,
-  WhatsappLogo,
-} from '@phosphor-icons/react';
+import { Cake, Confetti, Gift, Sparkle } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../components/Button';
 import { UserAvatar } from '../../../components/UserAvatar';
 import { formatDate, getMonthNames } from '../../../shared/dates';
-import { getWhatsAppUrl } from '../../../shared/formatting';
 import { DashboardCard } from './DashboardCard';
+import { WhatsAppWishLink } from './WhatsAppWishLink';
 
 /** The day and month, e.g. "22 déc.". Any year will do. */
 const birthdayOf = ({ birthMonth, birthDay }: IUpcomingBirthday) =>
@@ -23,7 +17,7 @@ const birthdayOf = ({ birthMonth, birthDay }: IUpcomingBirthday) =>
 
 interface UpcomingBirthdaysCardProps {
   birthdays: IUpcomingBirthday[];
-  onTriggerCelebration: (celebrant: IUpcomingBirthday) => void;
+  onTriggerCelebration: (celebrants: IUpcomingBirthday[]) => void;
 }
 
 export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
@@ -34,7 +28,8 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
   const today = new Date();
   const capitalizedMonth = getMonthNames('long')[today.getMonth()];
 
-  const todayCount = birthdays.filter((b) => b.isToday).length;
+  const todayCelebrants = birthdays.filter((b) => b.isToday);
+  const todayCount = todayCelebrants.length;
 
   return (
     <DashboardCard
@@ -64,12 +59,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
           </div>
           <Button
             variant="custom"
-            onClick={() => {
-              const celebrant = birthdays.find((b) => b.isToday);
-              if (celebrant) {
-                onTriggerCelebration(celebrant);
-              }
-            }}
+            onClick={() => onTriggerCelebration(todayCelebrants)}
             className="px-3 py-1.5 rounded-sm bg-brand-secondary hover:opacity-90 text-white text-xs font-extrabold shadow-xs transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <Confetti size={14} weight="bold" />
@@ -95,7 +85,7 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                 <Button
                   variant="custom"
                   key={`strip-${b.id}`}
-                  onClick={() => onTriggerCelebration(b)}
+                  onClick={() => onTriggerCelebration([b])}
                   className="flex flex-col items-center gap-1 shrink-0 group cursor-pointer focus:outline-none"
                   title={`${b.fullName} • ${birthdayOf(b)}`}
                 >
@@ -148,126 +138,103 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
             </div>
           </div>
         ) : (
-          birthdays.map((b) => {
-            const whatsappUrl = b.phoneNumber
-              ? getWhatsAppUrl(
-                  b.phoneNumber,
-                  t('dashboard:birthdays.whatsappMessage', {
-                    name: b.fullName,
-                  }),
-                )
-              : undefined;
+          birthdays.map((b) => (
+            <div
+              key={b.id}
+              className={`p-2.5 rounded-sm border transition-all flex items-center justify-between gap-2.5 ${
+                b.isToday
+                  ? 'bg-brand-secondary-subtle border-secondary-container ring-1 ring-brand-secondary/20 shadow-xs'
+                  : 'bg-surface-container-low/40 border-surface-container-highest hover:bg-surface-container-low '
+              }`}
+            >
+              {/* Celebrant Info */}
+              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                <div className="relative shrink-0">
+                  <UserAvatar
+                    avatarUrl={b.avatarUrl}
+                    name={b.fullName}
+                    size="sm"
+                    className={
+                      b.isToday
+                        ? 'border-2 border-brand-secondary bg-brand-secondary-subtle text-brand-secondary'
+                        : undefined
+                    }
+                  />
+                  {b.isToday && (
+                    <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-brand-secondary text-white flex items-center justify-center shadow-xs border border-white">
+                      <Cake size={9} weight="fill" />
+                    </div>
+                  )}
+                </div>
 
-            return (
-              <div
-                key={b.id}
-                className={`p-2.5 rounded-sm border transition-all flex items-center justify-between gap-2.5 ${
-                  b.isToday
-                    ? 'bg-brand-secondary-subtle border-secondary-container ring-1 ring-brand-secondary/20 shadow-xs'
-                    : 'bg-surface-container-low/40 border-surface-container-highest hover:bg-surface-container-low '
-                }`}
-              >
-                {/* Celebrant Info */}
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div className="relative shrink-0">
-                    <UserAvatar
-                      avatarUrl={b.avatarUrl}
-                      name={b.fullName}
-                      size="sm"
-                      className={
-                        b.isToday
-                          ? 'border-2 border-brand-secondary bg-brand-secondary-subtle text-brand-secondary'
-                          : undefined
-                      }
-                    />
-                    {b.isToday && (
-                      <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-brand-secondary text-white flex items-center justify-center shadow-xs border border-white">
-                        <Cake size={9} weight="fill" />
-                      </div>
+                <div className="flex flex-col min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span
+                      className="font-bold text-xs text-on-surface truncate leading-tight"
+                      title={b.fullName}
+                    >
+                      {b.fullName}
+                    </span>
+                    {b.ageTurning > 0 && (
+                      <span className="text-[10px] font-extrabold text-brand-secondary shrink-0">
+                        (
+                        {t('dashboard:birthdays.ageYears', {
+                          count: b.ageTurning,
+                        })}
+                        )
+                      </span>
                     )}
                   </div>
 
-                  <div className="flex flex-col min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span
-                        className="font-bold text-xs text-on-surface truncate leading-tight"
-                        title={b.fullName}
-                      >
-                        {b.fullName}
+                  <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-outline font-medium">
+                    {b.isToday ? (
+                      <span className="font-extrabold text-brand-secondary flex items-center gap-0.5">
+                        <Sparkle size={10} weight="fill" />
+                        <span>{t('dashboard:todayBadge')}</span>
                       </span>
-                      {b.ageTurning > 0 && (
-                        <span className="text-[10px] font-extrabold text-brand-secondary shrink-0">
-                          (
-                          {t('dashboard:birthdays.ageYears', {
-                            count: b.ageTurning,
-                          })}
-                          )
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-1.5 mt-0.5 text-[10px] text-outline font-medium">
-                      {b.isToday ? (
-                        <span className="font-extrabold text-brand-secondary flex items-center gap-0.5">
-                          <Sparkle size={10} weight="fill" />
-                          <span>{t('dashboard:todayBadge')}</span>
-                        </span>
-                      ) : b.daysUntil > 0 ? (
-                        <span className="text-on-surface-variant font-semibold">
-                          {t('dashboard:birthdays.inDays', {
-                            date: birthdayOf(b),
-                            count: b.daysUntil,
-                          })}
-                        </span>
-                      ) : (
-                        <span className="text-outline">
-                          {t('dashboard:birthdays.past', {
-                            date: birthdayOf(b),
-                          })}
-                        </span>
-                      )}
-                      {b.homeTownName && (
-                        <span className="text-outline truncate">
-                          • {b.homeTownName}
-                        </span>
-                      )}
-                    </div>
+                    ) : b.daysUntil > 0 ? (
+                      <span className="text-on-surface-variant font-semibold">
+                        {t('dashboard:birthdays.inDays', {
+                          date: birthdayOf(b),
+                          count: b.daysUntil,
+                        })}
+                      </span>
+                    ) : (
+                      <span className="text-outline">
+                        {t('dashboard:birthdays.past', {
+                          date: birthdayOf(b),
+                        })}
+                      </span>
+                    )}
+                    {b.homeTownName && (
+                      <span className="text-outline truncate">
+                        • {b.homeTownName}
+                      </span>
+                    )}
                   </div>
                 </div>
-
-                {/* Quick Actions */}
-                <div className="flex items-center gap-1 shrink-0">
-                  {b.isToday && (
-                    <Button
-                      variant="custom"
-                      onClick={() => onTriggerCelebration(b)}
-                      className="px-2.5 py-1 rounded-sm bg-brand-secondary hover:opacity-90 text-white text-[10px] font-extrabold shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
-                      title={t('dashboard:birthdays.playTitle')}
-                    >
-                      <Confetti size={12} weight="bold" />
-                      <span className="hidden sm:inline">
-                        {t('dashboard:birthdays.celebrateCta')}
-                      </span>
-                    </Button>
-                  )}
-
-                  {whatsappUrl && (
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="w-8 h-8 rounded-sm bg-brand-secondary-subtle hover:bg-whatsapp text-whatsapp-dark hover:text-white flex items-center justify-center transition-all cursor-pointer shadow-2xs"
-                      title={t('dashboard:birthdays.whatsappTitle', {
-                        name: b.fullName,
-                      })}
-                    >
-                      <WhatsappLogo size={16} weight="fill" />
-                    </a>
-                  )}
-                </div>
               </div>
-            );
-          })
+
+              {/* Quick Actions */}
+              <div className="flex items-center gap-1 shrink-0">
+                {b.isToday && (
+                  <Button
+                    variant="custom"
+                    onClick={() => onTriggerCelebration([b])}
+                    className="px-2.5 py-1 rounded-sm bg-brand-secondary hover:opacity-90 text-white text-[10px] font-extrabold shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
+                    title={t('dashboard:birthdays.playTitle')}
+                  >
+                    <Confetti size={12} weight="bold" />
+                    <span className="hidden sm:inline">
+                      {t('dashboard:birthdays.celebrateCta')}
+                    </span>
+                  </Button>
+                )}
+
+                <WhatsAppWishLink celebrant={b} />
+              </div>
+            </div>
+          ))
         )}
       </div>
     </DashboardCard>

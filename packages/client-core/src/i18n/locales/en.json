@@ -465,12 +465,16 @@
     "celebration": {
       "ageToday": "{{count}} years old today! 🎈",
       "hubPrefix": "HUB {{name}}",
+      "manyQuote": "Don't forget to wish them a wonderful day and show them the kindness of the whole community!",
       "newYear": "A new year celebrated with joy!",
       "otherGreeting": "It's {{name}}'s birthday!",
       "otherQuote": "Don't forget to wish them a wonderful day and show them the kindness of the {{town}} youth!",
       "replay": "Replay",
       "replayTitle": "Replay the celebration animation",
+      "selfGreeting": "Happy birthday {{name}}!",
+      "selfQuote": "All the {{town}} youth wish you a wonderful day and many blessings!",
       "whatsappCta": "Wish on WhatsApp",
+      "you": "you",
       "communityFallback": "Youth Community",
       "ageOn": "{{count}} years old on {{date}} 🎈"
     },

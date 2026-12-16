@@ -80,7 +80,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
     month: now.getMonth() + 1,
   });
   const [isPlanning, setIsPlanning] = useState(false);
-  const [celebrant, setCelebrant] = useState<IUpcomingBirthday | null>(null);
+  const [celebrants, setCelebrants] = useState<IUpcomingBirthday[]>([]);
 
   const dashboardQuery = useDashboardOverviewQuery({
     townId: activeTown?.id,
@@ -166,7 +166,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <div className="col-span-12 xl:col-span-5">
               <UpcomingBirthdaysCard
                 birthdays={data.upcomingBirthdays}
-                onTriggerCelebration={setCelebrant}
+                onTriggerCelebration={setCelebrants}
               />
             </div>
           </div>
@@ -216,10 +216,11 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
       {isPlanning && <ActivityFormModal onClose={() => setIsPlanning(false)} />}
 
-      {celebrant && (
+      {celebrants.length > 0 && (
         <BirthdayCelebrationOverlay
-          celebrant={celebrant}
-          onClose={() => setCelebrant(null)}
+          celebrants={celebrants}
+          currentUserId={user.id}
+          onClose={() => setCelebrants([])}
         />
       )}
     </div>

@@ -1,7 +1,8 @@
 import { useTranslation } from '@jrs/client-core';
 import type { IUpcomingBirthday } from '@jrs/shared';
-import { Cake, Confetti, WhatsappLogo, X } from '@phosphor-icons/react';
+import { Cake, Confetti, X } from '@phosphor-icons/react';
 import { Fireworks } from 'fireworks-js';
+import { useReducedMotionConfig } from 'motion/react';
 import type React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppModal } from '../../../components/AppModal';
@@ -9,10 +10,12 @@ import { Button } from '../../../components/Button';
 import { UserAvatar } from '../../../components/UserAvatar';
 import { chartColors, colors } from '../../../constants/colors';
 import { formatDate } from '../../../shared/dates';
-import { getWhatsAppUrl } from '../../../shared/formatting';
+import { WhatsAppWishLink } from './WhatsAppWishLink';
 
 interface BirthdayCelebrationOverlayProps {
-  celebrant: IUpcomingBirthday;
+  /** One person, or everyone who has their birthday on the same day. */
+  celebrants: IUpcomingBirthday[];
+  currentUserId: string;
   onClose: () => void;
 }
 
@@ -39,14 +42,62 @@ const CONFETTI_COLORS = [
   chartColors.orange,
 ];
 
+/** The age they turn and their town. */
+function CelebrantDetails({ celebrant }: { celebrant: IUpcomingBirthday }) {
+  const { t } = useTranslation();
+  const { ageTurning, birthDay, birthMonth, homeTownName, isToday } = celebrant;
+
+  let age = t('dashboard:celebration.newYear');
+  if (ageTurning > 0) {
+    age = isToday
+      ? t('dashboard:celebration.ageToday', { count: ageTurning })
+      : t('dashboard:celebration.ageOn', {
+          count: ageTurning,
+          date: formatDate(new Date(2000, birthMonth - 1, birthDay), {
+            day: 'numeric',
+            month: 'long',
+          }),
+        });
+  }
+
+  return (
+    <p className="mt-0.5 text-xs font-medium text-outline">
+      <span className="font-bold text-primary-container">{age}</span>
+      {homeTownName &&
+        ` • ${t('dashboard:celebration.hubPrefix', { name: homeTownName })}`}
+    </p>
+  );
+}
+
 export const BirthdayCelebrationOverlay: React.FC<
   BirthdayCelebrationOverlayProps
-> = ({ celebrant, onClose }) => {
+> = ({ celebrants, currentUserId, onClose }) => {
   const { t } = useTranslation();
+  const reduceMotion = useReducedMotionConfig();
 
-  const greeting = t('dashboard:celebration.otherGreeting', {
-    name: celebrant.fullName,
-  });
+  const [celebrant] = celebrants;
+  const isShared = celebrants.length > 1;
+  const isSelf = celebrant.id === currentUserId;
+  const greeting = isShared
+    ? t('dashboard:birthdays.todayMany', { count: celebrants.length })
+    : t(
+        isSelf
+          ? 'dashboard:celebration.selfGreeting'
+          : 'dashboard:celebration.otherGreeting',
+        { name: celebrant.fullName },
+      );
+  const message = isShared
+    ? t('dashboard:celebration.manyQuote')
+    : t(
+        isSelf
+          ? 'dashboard:celebration.selfQuote'
+          : 'dashboard:celebration.otherQuote',
+        {
+          town:
+            celebrant.homeTownName ||
+            t('dashboard:celebration.communityFallback'),
+        },
+      );
   const [animationKey, setAnimationKey] = useState(0);
   const fireworksContainerRef = useRef<HTMLDivElement>(null);
 
@@ -54,7 +105,7 @@ export const BirthdayCelebrationOverlay: React.FC<
   // biome-ignore lint/correctness/useExhaustiveDependencies: animationKey intentionally restarts the show
   useEffect(() => {
     const container = fireworksContainerRef.current;
-    if (!container) return;
+    if (!container || reduceMotion) return;
 
     const fireworks = new Fireworks(container, {
       hue: { min: 0, max: 360 },
@@ -66,7 +117,7 @@ export const BirthdayCelebrationOverlay: React.FC<
     return () => {
       fireworks.stop(true);
     };
-  }, [animationKey]);
+  }, [animationKey, reduceMotion]);
 
   // Generate randomized balloons
   // biome-ignore lint/correctness/useExhaustiveDependencies: animationKey is an intentional trigger to regenerate randomized positions
@@ -124,16 +175,6 @@ export const BirthdayCelebrationOverlay: React.FC<
   const handleReplay = () => {
     setAnimationKey((prev) => prev + 1);
   };
-
-  // Pre-fill WhatsApp greeting message
-  const whatsappUrl = celebrant.phoneNumber
-    ? getWhatsAppUrl(
-        celebrant.phoneNumber,
-        t('dashboard:birthdays.whatsappMessage', {
-          name: celebrant.fullName,
-        }),
-      )
-    : undefined;
 
   return (
     <AppModal
@@ -253,82 +294,73 @@ export const BirthdayCelebrationOverlay: React.FC<
             </Button>
           </div>
 
-          {/* Celebrant Profile & Greeting */}
-          <div className="flex items-center gap-4">
-            <div className="relative shrink-0">
-              <UserAvatar
-                avatarUrl={celebrant.avatarUrl}
-                name={celebrant.fullName}
-                size="lg"
-                className="ring-4 ring-primary-container/20 shadow-sm"
-              />
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary-container text-white flex items-center justify-center shadow-xs border-2 border-white">
-                <Cake size={13} weight="fill" />
-              </div>
-            </div>
-
-            <div className="flex flex-col min-w-0 flex-1">
-              <h3 className="font-extrabold text-base sm:text-lg text-on-surface truncate leading-tight">
+          {isShared ? (
+            <>
+              <h3 className="flex items-center gap-2 text-base sm:text-lg font-extrabold leading-tight text-on-surface">
+                <Cake
+                  size={20}
+                  weight="fill"
+                  className="shrink-0 text-primary-container"
+                />
                 {greeting}
               </h3>
-              <p className="text-xs text-on-surface-variant mt-0.5 font-medium">
-                {celebrant.ageTurning > 0 ? (
-                  <span className="font-bold text-primary-container">
-                    {celebrant.isToday
-                      ? t('dashboard:celebration.ageToday', {
-                          count: celebrant.ageTurning,
-                        })
-                      : t('dashboard:celebration.ageOn', {
-                          count: celebrant.ageTurning,
-                          date: formatDate(
-                            new Date(
-                              2000,
-                              celebrant.birthMonth - 1,
-                              celebrant.birthDay,
-                            ),
-                            { day: 'numeric', month: 'long' },
-                          ),
-                        })}
-                  </span>
-                ) : (
-                  <span>{t('dashboard:celebration.newYear')}</span>
-                )}
-                {celebrant.homeTownName && (
-                  <span className="text-outline">
-                    {' '}
-                    •{' '}
-                    {t('dashboard:celebration.hubPrefix', {
-                      name: celebrant.homeTownName,
-                    })}
-                  </span>
-                )}
-              </p>
+              <ul className="max-h-[38vh] divide-y divide-surface-container overflow-y-auto">
+                {celebrants.map((person) => (
+                  <li
+                    key={person.id}
+                    className="flex items-center gap-3 py-2.5"
+                  >
+                    <UserAvatar
+                      avatarUrl={person.avatarUrl}
+                      name={person.fullName}
+                      size="md"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-on-surface">
+                        {person.fullName}
+                        {person.id === currentUserId &&
+                          ` (${t('dashboard:celebration.you')})`}
+                      </p>
+                      <CelebrantDetails celebrant={person} />
+                    </div>
+                    {person.id !== currentUserId && (
+                      <WhatsAppWishLink celebrant={person} />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <div className="flex items-center gap-4">
+              <div className="relative shrink-0">
+                <UserAvatar
+                  avatarUrl={celebrant.avatarUrl}
+                  name={celebrant.fullName}
+                  size="lg"
+                  className="ring-4 ring-primary-container/20 shadow-sm"
+                />
+                <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-primary-container text-white flex items-center justify-center shadow-xs border-2 border-white">
+                  <Cake size={13} weight="fill" />
+                </div>
+              </div>
+              <div className="flex flex-col min-w-0 flex-1">
+                <h3 className="font-extrabold text-base sm:text-lg text-on-surface leading-tight">
+                  {greeting}
+                </h3>
+                <CelebrantDetails celebrant={celebrant} />
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Motivational Quote / Warm Greeting */}
           <div className="bg-surface-container-low rounded-sm p-3 border border-surface-container-highest text-xs text-on-surface-variant leading-relaxed italic">
-            {t('dashboard:celebration.otherQuote', {
-              town:
-                celebrant.homeTownName ||
-                t('dashboard:celebration.communityFallback'),
-            })}
+            {message}
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-2.5 pt-1 border-t border-surface-container">
-            {whatsappUrl && (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="px-4 py-2 rounded-sm bg-whatsapp hover:bg-[#20bd5a] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
-              >
-                <WhatsappLogo size={16} weight="fill" />
-                <span>{t('dashboard:celebration.whatsappCta')}</span>
-              </a>
-            )}
-          </div>
+          {!isShared && !isSelf && celebrant.phoneNumber && (
+            <div className="flex items-center justify-end pt-3 border-t border-surface-container">
+              <WhatsAppWishLink celebrant={celebrant} withLabel />
+            </div>
+          )}
         </div>
       </div>
 

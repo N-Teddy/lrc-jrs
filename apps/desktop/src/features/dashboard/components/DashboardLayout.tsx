@@ -17,6 +17,7 @@ import {
   type Destination,
   destinationOf,
 } from '../navigation';
+import { BirthdayGreeting } from './BirthdayGreeting';
 import { DashboardOverview } from './DashboardOverview';
 import { ExternalTownNotice } from './ExternalTownNotice';
 import { Header } from './Header';
@@ -198,6 +199,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       </main>
 
       <StatusFooter isSidebarCollapsed={isSidebarCollapsed} />
+
+      <BirthdayGreeting userId={user.id} />
 
       {openWindow === 'towns' && (
         <HubSwitcherModal

@@ -465,12 +465,16 @@
     "celebration": {
       "ageToday": "{{count}} ans aujourd’hui ! 🎈",
       "hubPrefix": "Pôle {{name}}",
+      "manyQuote": "N’hésitez pas à leur souhaiter une merveilleuse journée et à leur témoigner la bienveillance de toute la communauté !",
       "newYear": "Une nouvelle année célébrée dans la joie !",
       "otherGreeting": "C’est l’anniversaire de {{name}} !",
       "otherQuote": "N’hésitez pas à lui souhaiter une merveilleuse journée et à lui témoigner la bienveillance de la jeunesse de {{town}} !",
       "replay": "Rejouer",
       "replayTitle": "Rejouer l’animation de fête",
+      "selfGreeting": "Joyeux anniversaire {{name}} !",
+      "selfQuote": "Toute la jeunesse de {{town}} vous souhaite une merveilleuse journée et de riches bénédictions !",
       "whatsappCta": "Souhaiter sur WhatsApp",
+      "you": "vous",
       "communityFallback": "Communauté de Jeunesse",
       "ageOn": "{{count}} ans le {{date}} 🎈"
     },
