@@ -5,6 +5,7 @@ import { type Model, Types } from 'mongoose';
 import {
   type ActivityDocument,
   type AttendanceDocument,
+  type AttendanceItem,
   type UserDocument,
 } from '../../schemas';
 import { SEED_ACTIVITIES } from '../data/activities.data';
@@ -114,7 +115,7 @@ export class ActivitiesSeeder {
       // Seed attendance for activities that have ended
       if (item.endDate < new Date()) {
         const townMembers = membersByTown.get(townId.toString()) || allMembers;
-        const attendees: any[] = [];
+        const attendees: AttendanceItem[] = [];
 
         // Sample 15-25 members present
         const sampleSize = Math.min(
@@ -151,9 +152,9 @@ export class ActivitiesSeeder {
           { activityId: activityDoc._id },
           {
             activityId: activityDoc._id,
-            items: attendees,
-            takenBy: creatorId,
-            takenAt: item.endDate,
+            attendees,
+            recordedBy: creatorId,
+            recordedAt: item.endDate,
           },
           { upsert: true, returnDocument: 'after' },
         );
