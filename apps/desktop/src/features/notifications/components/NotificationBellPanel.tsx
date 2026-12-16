@@ -87,7 +87,7 @@ export function NotificationBellPanel({
         </div>
       </div>
 
-      <div className="max-h-[420px] space-y-2 overflow-y-auto bg-surface-container-low/35 p-2.5">
+      <div className="scrollbar-brand max-h-[420px] space-y-2 overflow-y-auto bg-surface-container-low/35 p-2.5">
         {isError && <QueryErrorNotice onRetry={() => void refetch()} />}
         {isLoading && <NotificationSkeletons />}
         {data?.data.length === 0 && (

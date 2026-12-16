@@ -153,3 +153,37 @@ html.reduce-motion *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/*
+ * A thin scrollbar in the main colour, without arrow buttons. The standard `scrollbar-color` and
+ * `scrollbar-width` are left out on purpose: once one is set, the browser ignores these rules.
+ */
+@utility scrollbar-brand {
+  &::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  &::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    min-height: 40px;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: var(--color-brand-primary) content-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+    background-color: var(--color-brand-primary-hover);
+  }
+
+  &::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-brand-primary-active);
+  }
+}
