@@ -36,7 +36,7 @@ interface ActivityAttendanceRosterProps {
 export const ActivityAttendanceRoster: React.FC<
   ActivityAttendanceRosterProps
 > = ({ activity }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const roster = useAttendanceRoster(activity);
   const { isCancelled, isLocked, isEditable, isSaving, isDirty } = roster;
@@ -103,9 +103,7 @@ export const ActivityAttendanceRoster: React.FC<
           icon={<Lock size={20} weight="bold" />}
           title={t('attendance:notStartedTitle')}
           text={t('attendance:notStartedDesc', {
-            date: formatDateTime(activity.startDate, {
-              locale: i18n.language,
-            }),
+            date: formatDateTime(activity.startDate),
           })}
           className="bg-surface-container-low border-peach-container text-on-peach-container"
         />

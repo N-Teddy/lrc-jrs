@@ -53,8 +53,6 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
       <StatsCard
         label={t('activities:stats.upcomingActivities')}
         value={upcomingCount}
-        unit="Scheduled"
-        unitClassName="text-xs font-semibold text-brand-secondary"
         icon={FlagBanner}
         iconClassName="w-10 h-10 rounded-lg bg-brand-secondary-subtle border border-secondary-container flex items-center justify-center text-brand-secondary"
         footer={
@@ -69,7 +67,6 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
       <StatsCard
         label={t('activities:stats.completedActivities')}
         value={completedCount}
-        unit="Sessions"
         icon={CalendarCheck}
         iconClassName="w-10 h-10 rounded-lg bg-surface-container-low border border-surface-container-highest flex items-center justify-center text-on-surface"
         footer={

@@ -221,15 +221,14 @@ export function useDriveExplorerData() {
 
       return {
         value: isRoot ? '' : node.id,
-        label: isRoot ? 'JRS (Root)' : node.name,
-        selectedLabel: isRoot ? 'JRS (Root)' : node.path || node.name,
-        description: isRoot ? 'Top-level root directory' : undefined,
+        label: isRoot ? t('drive:rootFolder') : node.name,
+        selectedLabel: isRoot ? t('drive:rootFolder') : node.path || node.name,
         level: node.level,
         disabled: !canAddToDriveFolder(user, node),
         icon: isRoot ? FolderOpen : Folder,
       };
     });
-  }, [treeRoots, folders, user]);
+  }, [treeRoots, folders, user, t]);
 
   // Options for Upload Files Modal (Destination Folder in tree hierarchy order)
   const uploadFolderOptions: SelectOption[] = useMemo(() => {
@@ -245,17 +244,14 @@ export function useDriveExplorerData() {
 
       return {
         value: isRoot ? '' : node.id,
-        label: isRoot ? 'Default JRS Root Folder' : node.name,
-        selectedLabel: isRoot
-          ? 'Default JRS Root Folder'
-          : node.path || node.name,
-        description: isRoot ? 'Base vault directory' : undefined,
+        label: isRoot ? t('drive:rootFolder') : node.name,
+        selectedLabel: isRoot ? t('drive:rootFolder') : node.path || node.name,
         level: node.level,
         disabled: !canAddToDriveFolder(user, node),
         icon: isRoot ? FolderOpen : Folder,
       };
     });
-  }, [treeRoots, folders, user]);
+  }, [treeRoots, folders, user, t]);
 
   const canManage = (item: { townId?: string }) =>
     canManageDriveItem(user, item);

@@ -7,7 +7,7 @@ import { ErrorService } from '@jrs/client-core';
  */
 export function extractAuthErrorMessage(
   error: unknown,
-  fallbackMessage = 'An unexpected error occurred. Please try again.',
+  fallbackMessage: string,
 ): string {
   if (!error) return fallbackMessage;
 

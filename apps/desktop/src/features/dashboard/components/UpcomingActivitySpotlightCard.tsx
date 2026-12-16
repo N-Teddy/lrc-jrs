@@ -13,7 +13,7 @@ import { colors } from '../../../constants/colors';
 import {
   daysUntil,
   formatDate,
-  formatTime,
+  formatShortTime,
   isToday,
 } from '../../../shared/dates';
 import { getActivityTypeConfig } from '../../activities/utils/activity-ui.utils';
@@ -28,8 +28,7 @@ interface UpcomingActivitySpotlightCardProps {
 export const UpcomingActivitySpotlightCard: React.FC<
   UpcomingActivitySpotlightCardProps
 > = ({ activity, onOpenActivity, onCreateActivity }) => {
-  const { t, i18n } = useTranslation();
-  const dateLocale = i18n.language?.startsWith('fr') ? 'fr-FR' : 'en-US';
+  const { t } = useTranslation();
   if (!activity) {
     return (
       <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-5 transition-all hover:border-border-strong">
@@ -68,23 +67,18 @@ export const UpcomingActivitySpotlightCard: React.FC<
     );
   }
 
-  const typeConfig = getActivityTypeConfig(activity.activityType);
+  const typeConfig = getActivityTypeConfig(activity.activityType, t);
   const typeColor =
     ACTIVITY_TYPE_COLORS[activity.activityType] || colors.primary;
   const start = new Date(activity.startDate);
   const localDaysUntil = Math.max(0, daysUntil(start) ?? activity.daysUntil);
   const isActivityToday = isToday(start);
   const formattedDate = formatDate(start, {
-    locale: dateLocale,
     weekday: 'long',
     day: 'numeric',
     month: 'long',
   });
-  const formattedTime = formatTime(start, {
-    locale: dateLocale,
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const formattedTime = formatShortTime(start);
 
   return (
     <div className="relative overflow-hidden bg-gradient-to-br from-[#fff7f5] via-white to-white rounded-sm border border-peach-container shadow-xs p-5 transition-all hover:border-peach-border-strong hover:shadow-sm">

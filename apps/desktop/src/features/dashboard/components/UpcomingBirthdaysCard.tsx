@@ -10,7 +10,8 @@ import {
 import type React from 'react';
 import { Button } from '../../../components/Button';
 import { UserAvatar } from '../../../components/UserAvatar';
-import { formatDate } from '../../../shared/dates';
+import { getMonthNames } from '../../../shared/dates';
+import { getWhatsAppUrl } from '../../../shared/formatting';
 
 interface UpcomingBirthdaysCardProps {
   birthdays: IUpcomingBirthday[];
@@ -21,16 +22,9 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
   birthdays,
   onTriggerCelebration,
 }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const today = new Date();
-  const locale = i18n.language?.startsWith('fr') ? 'fr-FR' : 'en-US';
-  const currentMonthName = formatDate(today, {
-    locale,
-    month: 'long',
-  });
-
-  const capitalizedMonth =
-    currentMonthName.charAt(0).toUpperCase() + currentMonthName.slice(1);
+  const capitalizedMonth = getMonthNames('long')[today.getMonth()];
 
   const todayCount = birthdays.filter((b) => b.isToday).length;
 
@@ -174,9 +168,12 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
         ) : (
           birthdays.map((b) => {
             const whatsappUrl = b.phoneNumber
-              ? `https://wa.me/${b.phoneNumber.replace(/\D/g, '')}?text=${encodeURIComponent(
-                  `Joyeux Anniversaire ${b.fullName} ! 🎂🎉 Toute la communauté JRS te souhaite une excellente journée et de riches bénédictions ! ✨`,
-                )}`
+              ? getWhatsAppUrl(
+                  b.phoneNumber,
+                  t('dashboard:birthdays.whatsappMessage', {
+                    name: b.fullName,
+                  }),
+                )
               : undefined;
 
             return (

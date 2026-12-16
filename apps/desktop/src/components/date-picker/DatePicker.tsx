@@ -3,21 +3,16 @@ import { CaretDown, CaretLeft, CaretRight } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useDismiss } from '../../hooks/use-dismiss';
-import { Button } from '../Button';
 import {
-  formatDateString,
-  formatDisplayDate,
-  getDayNamesShort,
-  getDaysInMonth,
-  getFirstDayOfWeek,
+  daysInMonth,
+  firstWeekdayIndex,
+  formatShortDate,
   getMonthNames,
-  getMonthNamesShort,
-} from './date-utils';
+  getWeekdayNames,
+  toDateKey,
+} from '../../shared/dates';
+import { Button } from '../Button';
 import { PickerTrigger } from './PickerTrigger';
-
-// ==========================================
-// 1. DATE PICKER
-// ==========================================
 
 export interface DatePickerProps {
   value: string; // YYYY-MM-DD
@@ -35,7 +30,7 @@ export interface DatePickerProps {
 export const DatePicker: React.FC<DatePickerProps> = ({
   value,
   onChange,
-  placeholder = 'Select date',
+  placeholder,
   minDate,
   maxDate,
   disabled = false,
@@ -43,13 +38,9 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   className = '',
   ariaLabel,
 }) => {
-  const { i18n, t } = useTranslation();
-  const isFrench = i18n.language?.startsWith('fr');
-  const monthNames = getMonthNames(isFrench);
-  const monthNamesShort = getMonthNamesShort(isFrench);
-  const dayNamesShort = getDayNamesShort(isFrench);
-  const effectivePlaceholder =
-    placeholder === 'Select date' ? t('common:selectDate') : placeholder;
+  const { t } = useTranslation();
+  const monthNames = getMonthNames('long');
+  const effectivePlaceholder = placeholder ?? t('common:selectDate');
 
   const generatedId = useId();
   const inputId = id || generatedId;
@@ -126,24 +117,19 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   };
 
   const handleSelectDay = (day: number) => {
-    const formatted = formatDateString(viewYear, viewMonth, day);
-    onChange(formatted);
+    onChange(toDateKey(new Date(viewYear, viewMonth, day)) ?? '');
     setIsOpen(false);
     setViewMode('days');
   };
 
-  const daysInCurrentMonth = getDaysInMonth(viewYear, viewMonth);
-  const firstDayOffset = getFirstDayOfWeek(viewYear, viewMonth);
-  const daysInPrevMonth = getDaysInMonth(
+  const daysInCurrentMonth = daysInMonth(viewYear, viewMonth);
+  const firstDayOffset = firstWeekdayIndex(viewYear, viewMonth);
+  const daysInPrevMonth = daysInMonth(
     viewMonth === 0 ? viewYear - 1 : viewYear,
     viewMonth === 0 ? 11 : viewMonth - 1,
   );
 
-  const todayStr = formatDateString(
-    new Date().getFullYear(),
-    new Date().getMonth(),
-    new Date().getDate(),
-  );
+  const todayStr = toDateKey(new Date());
 
   // Year range for quick selector (e.g., past 80 years to 5 years in future)
   const currentYear = new Date().getFullYear();
@@ -163,7 +149,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
         ariaLabel={ariaLabel}
         placeholder={effectivePlaceholder}
         displayText={
-          value ? formatDisplayDate(value, isFrench) : effectivePlaceholder
+          value ? formatShortDate(`${value}T00:00`) : effectivePlaceholder
         }
         hasValue={Boolean(value)}
         onClear={() => onChange('')}
@@ -230,7 +216,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           {/* VIEW: Month selector grid */}
           {viewMode === 'months' && (
             <div className="grid grid-cols-3 gap-1.5 py-1">
-              {monthNamesShort.map((mName, idx) => {
+              {getMonthNames('short').map((mName, idx) => {
                 const isSelected = viewMonth === idx;
                 return (
                   <Button
@@ -286,7 +272,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             <>
               {/* Day of Week Headers */}
               <div className="grid grid-cols-7 gap-1 text-center mb-1">
-                {dayNamesShort.map((d) => (
+                {getWeekdayNames().map((d) => (
                   <div
                     key={d}
                     className="h-6 flex items-center justify-center text-[10px] font-bold text-outline uppercase"
@@ -314,7 +300,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                 {/* Current month days */}
                 {Array.from({ length: daysInCurrentMonth }).map((_, idx) => {
                   const day = idx + 1;
-                  const dateStr = formatDateString(viewYear, viewMonth, day);
+                  const dateStr =
+                    toDateKey(new Date(viewYear, viewMonth, day)) ?? '';
                   const isSelected = value === dateStr;
                   const isToday = todayStr === dateStr;
                   const isDisabled = Boolean(

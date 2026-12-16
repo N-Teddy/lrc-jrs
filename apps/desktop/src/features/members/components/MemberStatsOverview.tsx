@@ -95,7 +95,10 @@ export const MemberStatsOverview: React.FC<MemberStatsOverviewProps> = ({
               className="text-brand-secondary shrink-0"
             />
             <span className="truncate font-medium">
-              {`${activePcCount} active in ${hubName}`}
+              {t('members:stats.activeInHub', {
+                count: activePcCount,
+                hub: hubName,
+              })}
             </span>
           </div>
         }

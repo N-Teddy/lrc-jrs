@@ -50,23 +50,23 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
             {
               label: t('members:intakeLinks.preset24h'),
               hours: 24,
-              desc: 'Quick Outreach',
+              desc: t('members:intakeLinks.preset24hDesc'),
             },
             {
               label: t('members:intakeLinks.preset3d'),
               hours: 72,
-              desc: 'Recommended (72h)',
+              desc: t('members:intakeLinks.preset3dDesc'),
               recommended: true,
             },
             {
               label: t('members:intakeLinks.preset7d'),
               hours: 168,
-              desc: 'Weekly Window',
+              desc: t('members:intakeLinks.preset7dDesc'),
             },
             {
               label: t('members:intakeLinks.preset30d'),
               hours: 720,
-              desc: 'Extended Month',
+              desc: t('members:intakeLinks.preset30dDesc'),
             },
           ].map((preset) => {
             const isSelected = expiresInHours === preset.hours;

@@ -1,4 +1,4 @@
-import type { IDriveFolderOption } from '@jrs/client-core';
+import type { IDriveFolderOption, TFunction } from '@jrs/client-core';
 import type { IActivity } from '@jrs/shared';
 import {
   FileDoc,
@@ -20,9 +20,10 @@ export function getFileIcon(filename: string): React.ReactNode {
 
 export function buildReportFolderOptions(
   driveFolders: IDriveFolderOption[] | undefined,
+  t: TFunction,
 ): SelectOption[] {
   if (!driveFolders || driveFolders.length === 0) {
-    return [{ value: '', label: 'Default JRs Root Folder' }];
+    return [{ value: '', label: t('drive:rootFolder') }];
   }
 
   const folderById = new Map<string, IDriveFolderOption>();
@@ -82,11 +83,8 @@ export function buildReportFolderOptions(
 
     return {
       value: node.id,
-      label: isRoot ? 'Default JRs Root Folder' : node.name,
-      selectedLabel: isRoot
-        ? 'Default JRs Root Folder'
-        : node.path || node.name,
-      description: isRoot ? 'Top-level root directory' : undefined,
+      label: isRoot ? t('drive:rootFolder') : node.name,
+      selectedLabel: isRoot ? t('drive:rootFolder') : node.path || node.name,
       level: node.level,
       icon: isRoot ? FolderOpen : Folder,
     };

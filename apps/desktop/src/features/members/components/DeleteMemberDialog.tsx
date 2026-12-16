@@ -38,7 +38,7 @@ export const DeleteMemberDialog: React.FC<DeleteMemberDialogProps> = ({
           {member.fullName}
         </span>
         <span className="text-[11px] text-outline">
-          {getRoleDisplayInfo(member.role).label} •{' '}
+          {getRoleDisplayInfo(member.role, t).label} •{' '}
           {formatCameroonPhone(member.phoneNumber)}
         </span>
       </div>

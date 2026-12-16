@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { UserAvatar } from '../../../components/UserAvatar';
 import { chartColors, colors } from '../../../constants/colors';
+import { getWhatsAppUrl } from '../../../shared/formatting';
 
 interface BirthdayCelebrationOverlayProps {
   celebrants: IUpcomingBirthday[];
@@ -139,9 +140,12 @@ export const BirthdayCelebrationOverlay: React.FC<
 
   // Pre-fill WhatsApp greeting message
   const whatsappUrl = primaryCelebrant.phoneNumber
-    ? `https://wa.me/${primaryCelebrant.phoneNumber.replace(/\D/g, '')}?text=${encodeURIComponent(
-        `Joyeux Anniversaire ${primaryCelebrant.fullName} de la part de toute la communauté JRS ! 🎂🎉 Que cette nouvelle année t'apporte joie, rayonnement et bénédictions ! ✨`,
-      )}`
+    ? getWhatsAppUrl(
+        primaryCelebrant.phoneNumber,
+        t('dashboard:birthdays.whatsappMessage', {
+          name: primaryCelebrant.fullName,
+        }),
+      )
     : undefined;
 
   return (

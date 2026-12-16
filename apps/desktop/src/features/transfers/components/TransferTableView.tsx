@@ -19,9 +19,9 @@ import {
   UserAvatar,
 } from '../../../components';
 import { Button } from '../../../components/Button';
+import { formatShortDate } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import {
-  formatTransferDate,
   getDirectionDisplayInfo,
   getTransferDirection,
   type IFlattenedTransferRecord,
@@ -104,7 +104,6 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
         <EmptyState
           size="lg"
           imageSrc={emptyTransfersImg}
-          imageAlt="No relocation records match filters"
           title={t('transfers:table.noFilterMatches')}
           description={t('transfers:table.noFilterMatchesDesc')}
           primaryAction={
@@ -124,7 +123,6 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
       <EmptyState
         size="lg"
         imageSrc={emptyTransfersImg}
-        imageAlt="No transfer records"
         title={t('transfers:table.noRecords')}
         description={t('transfers:table.noRecordsDesc')}
       />
@@ -167,7 +165,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                 activeTownId,
               );
               const badge = getDirectionDisplayInfo(direction, t);
-              const formattedDate = formatTransferDate(item.transferredAt);
+              const formattedDate = formatShortDate(item.transferredAt);
 
               // Open dropdown upwards for bottom rows to prevent vertical table overflow and clipping under table / pagination
               const openUpwards =
@@ -210,13 +208,13 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                   <td className="py-3.5 px-4">
                     <div className="flex flex-col gap-1.5">
                       <div className="flex items-center gap-1.5 text-xs font-semibold text-on-surface">
-                        <span>{fromTown?.name || 'Origin'}</span>
+                        <span>{fromTown?.name || '—'}</span>
                         <ArrowRight
                           size={11}
                           weight="bold"
                           className="text-primary-container shrink-0"
                         />
-                        <span>{toTown?.name || 'Destination'}</span>
+                        <span>{toTown?.name || '—'}</span>
                       </div>
                       <div>
                         <span

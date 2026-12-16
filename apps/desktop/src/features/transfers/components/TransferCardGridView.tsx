@@ -17,9 +17,9 @@ import {
   UserAvatar,
 } from '../../../components';
 import { Button } from '../../../components/Button';
+import { formatShortDate } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import {
-  formatTransferDate,
   getDirectionDisplayInfo,
   getTransferDirection,
   type IFlattenedTransferRecord,
@@ -65,7 +65,6 @@ export const TransferCardGridView: React.FC<TransferCardGridViewProps> = ({
         <EmptyState
           size="lg"
           imageSrc={emptyTransfersImg}
-          imageAlt="No relocation records match filters"
           title={t('transfers:table.noFilterMatches')}
           description={t('transfers:table.noFilterMatchesDesc')}
           primaryAction={
@@ -85,7 +84,6 @@ export const TransferCardGridView: React.FC<TransferCardGridViewProps> = ({
       <EmptyState
         size="lg"
         imageSrc={emptyTransfersImg}
-        imageAlt="No transfer records"
         title={t('transfers:table.noRecords')}
         description={t('transfers:table.noRecordsDesc')}
       />
@@ -104,7 +102,7 @@ export const TransferCardGridView: React.FC<TransferCardGridViewProps> = ({
             activeTownId,
           );
           const badge = getDirectionDisplayInfo(direction, t);
-          const formattedDate = formatTransferDate(item.transferredAt);
+          const formattedDate = formatShortDate(item.transferredAt);
 
           return (
             <article
@@ -144,10 +142,10 @@ export const TransferCardGridView: React.FC<TransferCardGridViewProps> = ({
                 <div className="flex items-center justify-between text-xs py-1.5 border-y border-surface-container">
                   <div className="flex flex-col min-w-0">
                     <span className="font-semibold text-on-surface truncate">
-                      {fromTown?.name || 'Origin'}
+                      {fromTown?.name || '—'}
                     </span>
                     <span
-                      title={fromTown?.name || 'Origin'}
+                      title={fromTown?.name || '—'}
                       className="text-[10px] font-mono text-outline cursor-help"
                     >
                       {fromTown?.code || '—'}
@@ -160,10 +158,10 @@ export const TransferCardGridView: React.FC<TransferCardGridViewProps> = ({
 
                   <div className="flex flex-col items-end min-w-0 text-right">
                     <span className="font-semibold text-on-surface truncate">
-                      {toTown?.name || 'Destination'}
+                      {toTown?.name || '—'}
                     </span>
                     <span
-                      title={toTown?.name || 'Destination'}
+                      title={toTown?.name || '—'}
                       className="text-[10px] font-mono text-outline cursor-help"
                     >
                       {toTown?.code || '—'}

@@ -17,9 +17,9 @@ import {
 } from '../../../components';
 import { Button } from '../../../components/Button';
 import { desktopConfig } from '../../../config';
+import { formatDate } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import type { DashboardTabId } from '../hooks/use-dashboard-layout';
-import { formatDashboardDate } from '../utils/dashboard.utils';
 import { HeaderGlobalSearch } from './HeaderGlobalSearch';
 
 interface HeaderProps {
@@ -42,12 +42,12 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenSettings,
   onNavigateToResource,
   onOpenNotificationsPage,
-  title = 'Dashboard Overview',
+  title,
   hasUpdate = false,
   onOpenWhatsNew,
   onNavigateToSection,
 }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user, signOut } = useAuth();
   const { activeTown } = useTownContext();
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -80,7 +80,12 @@ export const Header: React.FC<HeaderProps> = ({
     };
   }, [isProfileMenuOpen]);
 
-  const todayFormatted = formatDashboardDate(new Date(), i18n.language);
+  const todayFormatted = formatDate(new Date(), {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 
   return (
     <header
@@ -107,7 +112,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span>{t('common:portal')}</span>
             <span>›</span>
             <span className="font-semibold text-primary-container">
-              {activeTown ? activeTown.name : 'Cameroon'}
+              {activeTown ? activeTown.name : t('common:country')}
             </span>
             <span>›</span>
             <span className="text-on-surface font-medium">{title}</span>

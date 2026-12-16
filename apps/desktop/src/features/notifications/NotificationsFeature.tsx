@@ -253,7 +253,6 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
           /* Empty State */
           <EmptyState
             imageSrc={emptyNotificationsImg}
-            imageAlt="No notifications"
             title={
               hasActiveFilters
                 ? t('notifications:noResultsTitle')

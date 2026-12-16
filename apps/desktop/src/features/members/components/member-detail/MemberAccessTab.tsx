@@ -31,7 +31,7 @@ export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
   const { t } = useTranslation();
   const hasAppAccess = member.account?.hasAppAccess ?? false;
   const isRevoked = member.account?.isAccessRevoked ?? false;
-  const roleInfo = getRoleDisplayInfo(member.role);
+  const roleInfo = getRoleDisplayInfo(member.role, t);
   const allowedTownIds =
     member.role === 'AP'
       ? towns.map((town) => town.id)
@@ -171,7 +171,7 @@ export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
                     <p className="text-xs text-outline">
                       {t('members:detail.pcLeadershipDesc', {
                         name: member.fullName,
-                        town: member.homeTown?.name || 'Assigned Town',
+                        town: member.homeTown?.name || '—',
                       })}
                     </p>
                   </div>
@@ -221,7 +221,7 @@ export const MemberAccessTab: React.FC<MemberAccessTabProps> = ({
               ) : (
                 <span className="text-xs text-outline italic">
                   {t('members:detail.homeHubOnly', {
-                    name: member.homeTown?.name || 'Local',
+                    name: member.homeTown?.name || '—',
                   })}
                 </span>
               )}

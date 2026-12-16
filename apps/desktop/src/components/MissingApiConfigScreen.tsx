@@ -1,4 +1,7 @@
+import { useTranslation } from '@jrs/client-core';
+
 export function MissingApiConfigScreen() {
+  const { t } = useTranslation('common');
   return (
     <main className="flex min-h-screen items-center justify-center bg-surface px-6 py-12">
       <section
@@ -9,11 +12,10 @@ export function MissingApiConfigScreen() {
           id="missing-api-title"
           className="text-xl font-bold text-on-surface"
         >
-          Portal setup is incomplete
+          {t('common:missingApi.title')}
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-on-surface-variant">
-          This build is missing the API address. Please contact your
-          administrator to configure the desktop application.
+          {t('common:missingApi.desc')}
         </p>
       </section>
     </main>

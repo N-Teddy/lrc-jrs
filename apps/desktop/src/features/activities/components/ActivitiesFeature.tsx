@@ -146,7 +146,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
       isFilterActive('month'),
   );
 
-  const hubName = activeTown?.name || 'Cameroon';
+  const hubName = activeTown?.name || t('common:country');
 
   return (
     <div className="w-full flex flex-col gap-6 animate-in fade-in duration-200">

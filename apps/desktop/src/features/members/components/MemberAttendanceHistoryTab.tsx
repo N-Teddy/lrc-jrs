@@ -15,14 +15,12 @@ import { Button } from '../../../components/Button';
 import { AttendanceScopeFilter } from '../../../constants/enums';
 import { getRecentYears } from '../../../shared/dates';
 import { matchesSearch, useFilterState } from '../../../shared/filtering';
-import { getCleanDigitsForWhatsApp } from '../../../shared/formatting';
 import { AttendanceFiltersToolbar } from './member-attendance-history/AttendanceFiltersToolbar';
 import { AttendanceHistoryTable } from './member-attendance-history/AttendanceHistoryTable';
 import { AttendanceKpiGrid } from './member-attendance-history/AttendanceKpiGrid';
 import {
   ATTENDANCE_HISTORY_PAGE_SIZE,
   getEngagementConfig,
-  getFilterLabel,
 } from './member-attendance-history/attendance-history.utils';
 import { FollowUpAlertBanner } from './member-attendance-history/FollowUpAlertBanner';
 
@@ -100,15 +98,15 @@ export const MemberAttendanceHistoryTab: React.FC<
     () => [
       {
         value: 'ALL',
-        label: getFilterLabel(t, 'members:filters.allStatuses', 'All Statuses'),
+        label: t('members:filters.allStatuses'),
       },
       {
         value: AttendanceStatus.PRESENT,
-        label: getFilterLabel(t, 'members:filters.present', 'Present'),
+        label: t('members:filters.present'),
       },
       {
         value: AttendanceStatus.ABSENT,
-        label: getFilterLabel(t, 'members:filters.absent', 'Absent'),
+        label: t('members:filters.absent'),
       },
     ],
     [t],
@@ -119,19 +117,15 @@ export const MemberAttendanceHistoryTab: React.FC<
     () => [
       {
         value: AttendanceScopeFilter.All,
-        label: getFilterLabel(t, 'members:filters.allHubs', 'All Hubs'),
+        label: t('members:filters.allHubs'),
       },
       {
         value: AttendanceScopeFilter.Home,
-        label: getFilterLabel(t, 'members:filters.homeHub', 'Home Hub'),
+        label: t('members:filters.homeHub'),
       },
       {
         value: AttendanceScopeFilter.External,
-        label: getFilterLabel(
-          t,
-          'members:filters.externalVisits',
-          'External Visits',
-        ),
+        label: t('members:filters.externalVisits'),
       },
     ],
     [t],
@@ -227,15 +221,9 @@ export const MemberAttendanceHistoryTab: React.FC<
     isFilterActive('filterYear') ||
     isFilterActive('filterMonth');
 
-  const cleanDigits = getCleanDigitsForWhatsApp(member.phoneNumber);
   const engagement = history
-    ? getEngagementConfig(history.engagementLevel)
+    ? getEngagementConfig(history.engagementLevel, t)
     : null;
-
-  // Hub pre-filled WhatsApp message
-  const followUpMessage = encodeURIComponent(
-    `Bonjour ${member.fullName}, nous avons remarqué votre absence aux récentes rencontres de la Jeunesse LRC. Nous espérons que vous vous portez bien et restons disponibles si vous avez besoin d'accompagnement ou de soutien. À très bientôt !`,
-  );
 
   if (isLoading) {
     return (
@@ -301,8 +289,6 @@ export const MemberAttendanceHistoryTab: React.FC<
         <FollowUpAlertBanner
           member={member}
           consecutiveMissed={history.consecutiveMissed}
-          cleanDigits={cleanDigits}
-          followUpMessage={followUpMessage}
         />
       )}
 

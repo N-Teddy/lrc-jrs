@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { SegmentedTabs } from '../../../components/SegmentedTabs';
+import { getWhatsAppUrl } from '../../../shared/formatting';
 import { CreatedLinkBanner } from './intake-links/CreatedLinkBanner';
 import { CreateLinkForm } from './intake-links/CreateLinkForm';
 import {
@@ -67,10 +68,12 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
   };
 
   const handleShareWhatsApp = async (link: IRegistrationLink) => {
-    const url = getPublicLinkUrl(link.token);
-    const message = `Bonjour ! Voici le lien officiel pour soumettre votre inscription auprès de la communauté LRC (${activeTownName}) :\n\n${url}\n\nCode d'invitation: ${link.token}\n\nCe lien est valide pour une durée limitée. Merci de renseigner vos coordonnées.`;
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
-    await openExternalLink(whatsappUrl);
+    const message = t('members:intakeLinks.whatsappMessage', {
+      town: activeTownName,
+      url: getPublicLinkUrl(link.token),
+      code: link.token,
+    });
+    await openExternalLink(getWhatsAppUrl(null, message));
   };
 
   const handleCreate = async (e: React.FormEvent) => {

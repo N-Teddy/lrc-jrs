@@ -50,7 +50,7 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
                   {rep.filename}
                 </span>
                 <span className="text-[10px] text-outline">
-                  {rep.uploadedByName || 'Coordinator'} ·{' '}
+                  {rep.uploadedByName && `${rep.uploadedByName} · `}
                   {rep.uploadedAt
                     ? formatDate(rep.uploadedAt)
                     : t('activities:reportsModal.recently')}

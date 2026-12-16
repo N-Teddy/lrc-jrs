@@ -16,7 +16,7 @@ import { Input } from '../../../../components/Input';
 import { formatDate } from '../../../../shared/dates';
 import {
   formatCameroonPhone,
-  getCleanDigitsForWhatsApp,
+  getWhatsAppUrl,
 } from '../../../../shared/formatting';
 import { calculateAge } from '../../utils/member-ui.utils';
 
@@ -50,7 +50,6 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
   const { t } = useTranslation();
   const age = calculateAge(member.dateOfBirth);
   const formattedPhone = formatCameroonPhone(member.phoneNumber);
-  const cleanDigits = getCleanDigitsForWhatsApp(member.phoneNumber);
 
   return (
     <div className="p-5 rounded-xl border border-surface-container-highest bg-white shadow-2xs hover:border-primary-container/30 transition-all flex flex-col gap-3.5">
@@ -100,9 +99,9 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
                 <div className="flex items-center gap-1.5 font-mono text-on-surface-variant">
                   <Phone size={13} className="text-outline" />
                   <span>{formattedPhone}</span>
-                  {cleanDigits && (
+                  {formattedPhone && (
                     <a
-                      href={`https://wa.me/${cleanDigits}`}
+                      href={getWhatsAppUrl(member.phoneNumber)}
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-whatsapp hover:text-whatsapp-dark ml-1 font-sans text-[11px] font-semibold cursor-pointer"

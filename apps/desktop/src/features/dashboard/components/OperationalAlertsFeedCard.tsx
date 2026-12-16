@@ -170,7 +170,7 @@ export const OperationalAlertsFeedCard: React.FC<
                     >
                       {cleanFrom}
                     </span>
-                    <span className="text-outline">â†’</span>
+                    <span className="text-outline">→</span>
                     <span
                       className="bg-on-primary-container text-primary-container px-2 py-0.5 rounded-sm font-bold truncate max-w-[80px]"
                       title={cleanTo}

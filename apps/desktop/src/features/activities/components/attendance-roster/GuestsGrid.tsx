@@ -4,7 +4,7 @@ import { Clock, Phone, Trash } from '@phosphor-icons/react';
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
 import { Button } from '../../../../components/Button';
-import { formatTime } from '../../../../shared/dates';
+import { formatShortTime } from '../../../../shared/dates';
 import { formatCameroonPhone } from '../../../../shared/formatting';
 import type { AttendanceRoster } from '../../hooks/use-attendance-roster';
 import { PresenceLabel } from './PresenceLabel';
@@ -14,7 +14,7 @@ interface GuestsGridProps {
 }
 
 export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { guests, isEditable, isSaving, removeGuest, toggleGuest } = roster;
 
   if (guests.length === 0) {
@@ -102,11 +102,7 @@ export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
                 {guest.checkInTime && (
                   <>
                     <Clock size={12} className="text-outline" />
-                    {formatTime(guest.checkInTime, {
-                      locale: i18n.language,
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                    {formatShortTime(guest.checkInTime)}
                   </>
                 )}
               </span>

@@ -204,7 +204,7 @@ export const TownSwitcherSubPanel: React.FC<TownSwitcherSubPanelProps> = ({
                 badgeColor = colors.onPrimaryFixedVariant;
               }
               if (!canAccess) {
-                badgeText = isFrench ? 'Non autorisÃ©' : 'No access';
+                badgeText = isFrench ? 'Non autorisé' : 'No access';
                 badgeBg = colors.surfaceContainerHigh;
                 badgeColor = colors.outline;
               }

@@ -10,16 +10,6 @@ export type DashboardTabId =
   | 'reports'
   | 'notifications';
 
-const TAB_TITLES: Record<DashboardTabId, string> = {
-  dashboard: 'Dashboard Overview',
-  members: 'Members & Directory',
-  activities: 'Activities & Calendar',
-  transfers: 'Town Transfers',
-  access: 'Access & Accounts',
-  reports: 'Reports & Analytics',
-  notifications: 'Notifications & Alerts',
-};
-
 export function useDashboardLayout() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<DashboardTabId>(
@@ -51,6 +41,5 @@ export function useDashboardLayout() {
     isSettingsOpen,
     openSettings,
     closeSettings,
-    currentTabTitle: TAB_TITLES[activeTab],
   };
 }

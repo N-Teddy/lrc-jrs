@@ -162,10 +162,10 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
                   const regionName = isFrench
                     ? regionConfig?.displayNameFr ||
                       geo.properties?.shapeName ||
-                      'Région'
+                      ''
                     : regionConfig?.displayNameEn ||
                       geo.properties?.shapeName ||
-                      'Region';
+                      '';
 
                   let fillColor: string = colors.container;
                   let strokeColor: string = colors.mapStroke;

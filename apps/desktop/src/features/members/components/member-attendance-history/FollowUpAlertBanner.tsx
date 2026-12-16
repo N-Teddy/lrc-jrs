@@ -2,19 +2,16 @@ import { useTranslation } from '@jrs/client-core';
 import type { IUser } from '@jrs/shared';
 import { ChatCircleText, Warning } from '@phosphor-icons/react';
 import type React from 'react';
+import { getWhatsAppUrl } from '../../../../shared/formatting';
 
 interface FollowUpAlertBannerProps {
   member: IUser;
   consecutiveMissed: number;
-  cleanDigits: string;
-  followUpMessage: string;
 }
 
 export const FollowUpAlertBanner: React.FC<FollowUpAlertBannerProps> = ({
   member,
   consecutiveMissed,
-  cleanDigits,
-  followUpMessage,
 }) => {
   const { t } = useTranslation('members');
 
@@ -44,7 +41,10 @@ export const FollowUpAlertBanner: React.FC<FollowUpAlertBannerProps> = ({
 
       {member.phoneNumber && (
         <a
-          href={`https://wa.me/${cleanDigits}?text=${followUpMessage}`}
+          href={getWhatsAppUrl(
+            member.phoneNumber,
+            t('members:attendance.followUpWhatsapp', { name: member.fullName }),
+          )}
           target="_blank"
           rel="noreferrer"
           className="flex items-center gap-2 px-4 py-2.5 rounded-md bg-secondary-container hover:bg-success-border text-success-text text-xs font-bold transition-all shadow-2xs shrink-0 cursor-pointer"

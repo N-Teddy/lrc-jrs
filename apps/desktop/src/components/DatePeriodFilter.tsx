@@ -11,7 +11,7 @@ import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PeriodMode } from '../constants/enums';
 import { useDismiss } from '../hooks/use-dismiss';
-import { formatDate, getRecentYears } from '../shared/dates';
+import { getMonthNames, getRecentYears } from '../shared/dates';
 import { Button } from './Button';
 
 export interface DatePeriodFilterProps {
@@ -35,7 +35,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
   placeholder,
   align,
 }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -100,22 +100,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
 
   useDismiss([containerRef], () => setIsOpen(false), isOpen);
 
-  // Formatted months based on current language
-  const months = useMemo(() => {
-    const lang = i18n.language || 'en';
-    return Array.from({ length: 12 }, (_, i) => {
-      const date = new Date(new Date().getFullYear(), i, 1);
-      const shortName = formatDate(date, { locale: lang, month: 'short' });
-      const fullName = formatDate(date, { locale: lang, month: 'long' });
-      return {
-        monthNum: i + 1,
-        short:
-          shortName.charAt(0).toUpperCase() +
-          shortName.slice(1).replace('.', ''),
-        full: fullName.charAt(0).toUpperCase() + fullName.slice(1),
-      };
-    });
-  }, [i18n.language]);
+  const months = getMonthNames('short').map((name) => name.replace('.', ''));
 
   // Trigger label text
   const label = useMemo(() => {
@@ -128,8 +113,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
         : `${year} (${t('activities:filters.fullYearShort')})`;
     }
     if (year !== undefined && month !== undefined) {
-      const monthObj = months[month - 1];
-      return `${monthObj?.short || month} ${year}`;
+      return `${months[month - 1]} ${year}`;
     }
     return placeholder || t('common:selectPeriod');
   }, [year, month, months, placeholder, size, t]);
@@ -331,21 +315,22 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
 
               {/* 12 Months Grid (4 columns x 3 rows) */}
               <div className="grid grid-cols-4 gap-1.5">
-                {months.map((m) => {
-                  const isSelected = year === viewYear && month === m.monthNum;
+                {months.map((name, index) => {
+                  const monthNumber = index + 1;
+                  const isSelected = year === viewYear && month === monthNumber;
                   return (
                     <Button
                       variant="custom"
-                      key={m.monthNum}
+                      key={name}
                       type="button"
-                      onClick={() => handleSelectMonth(m.monthNum)}
+                      onClick={() => handleSelectMonth(monthNumber)}
                       className={`h-8 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center justify-center ${
                         isSelected
                           ? 'bg-primary-container text-white shadow-xs font-bold'
                           : 'bg-surface-container-low/70 hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface border border-transparent hover:border-surface-container-highest'
                       }`}
                     >
-                      {m.short}
+                      {name}
                     </Button>
                   );
                 })}

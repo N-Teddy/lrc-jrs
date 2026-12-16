@@ -27,7 +27,7 @@ import { Button } from '../../../components/Button';
 import { MemberDetailTab } from '../../../constants/enums';
 import {
   formatCameroonPhone,
-  getCleanDigitsForWhatsApp,
+  getWhatsAppUrl,
 } from '../../../shared/formatting';
 import type { MemberActions } from '../hooks/use-member-actions';
 import { calculateAge, getRoleDisplayInfo } from '../utils/member-ui.utils';
@@ -126,7 +126,6 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
         <EmptyState
           size="lg"
           imageSrc={emptyMembersImg}
-          imageAlt="No members match filters"
           title={t('members:table.noFilterMatches')}
           description={t('members:table.noFilterMatchesDesc')}
           primaryAction={
@@ -146,7 +145,6 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
       <EmptyState
         size="lg"
         imageSrc={emptyMembersImg}
-        imageAlt="No members"
         title={t('members:table.directoryEmpty')}
         description={t('members:table.directoryEmptyDesc')}
         primaryAction={
@@ -183,10 +181,9 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
           <tbody className="text-xs text-on-surface divide-y divide-surface-container">
             {members.map((m, index) => {
               const age = calculateAge(m.dateOfBirth);
-              const roleInfo = getRoleDisplayInfo(m.role);
+              const roleInfo = getRoleDisplayInfo(m.role, t);
               const permissions = actions.permissionsFor(m);
               const formattedPhone = formatCameroonPhone(m.phoneNumber);
-              const cleanDigits = getCleanDigitsForWhatsApp(m.phoneNumber);
               const isEligibleJr =
                 m.isJr ?? (age !== null && age >= 18 && age <= 30);
 
@@ -222,13 +219,18 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                                   : 'bg-surface-container-low text-outline'
                               }`}
                             >
-                              {age} yrs {isEligibleJr && '· JR'}
+                              {t('members:detail.yearsOld', { age })}
+                              {isEligibleJr && ' · JR'}
                             </span>
                           )}
                           {m.gender && (
                             <span
                               className="inline-flex items-center"
-                              title={m.gender === 'MALE' ? 'Male' : 'Female'}
+                              title={t(
+                                m.gender === 'MALE'
+                                  ? 'members:gender.male'
+                                  : 'members:gender.female',
+                              )}
                             >
                               <GenderIcon gender={m.gender} size={14} />
                             </span>
@@ -267,7 +269,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                               }
                               title={
                                 copiedId === `phone-${m.id}`
-                                  ? 'Copied!'
+                                  ? t('common:copied')
                                   : t('members:table.copyNumber')
                               }
                               className={`w-5 h-5 rounded flex items-center justify-center transition-colors cursor-pointer ${
@@ -284,7 +286,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                             </Button>
                             {m.isWhatsappVerified && (
                               <a
-                                href={`https://wa.me/${cleanDigits}`}
+                                href={getWhatsAppUrl(m.phoneNumber)}
                                 target="_blank"
                                 rel="noreferrer"
                                 title={t('members:table.whatsappChat')}
@@ -322,7 +324,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                             }}
                             title={
                               copiedId === `email-${m.id}`
-                                ? 'Copied!'
+                                ? t('common:copied')
                                 : t('members:detail.copyEmail')
                             }
                             className={`w-5 h-5 rounded flex items-center justify-center transition-colors cursor-pointer shrink-0 ${

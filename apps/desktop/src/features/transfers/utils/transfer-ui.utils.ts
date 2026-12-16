@@ -1,6 +1,6 @@
+import type { TFunction } from '@jrs/client-core';
 import type { ITownTransfer } from '@jrs/shared';
 import { TransferDirection } from '../../../constants/enums';
-import { formatShortDate } from '../../../shared/dates';
 
 export type { TransferDirection };
 
@@ -35,34 +35,29 @@ export function getTransferDirection(
 
 export function getDirectionDisplayInfo(
   direction: TransferDirection,
-  t?: any,
+  t: TFunction,
 ): DirectionBadgeInfo {
   switch (direction) {
     case TransferDirection.Inbound:
       return {
-        label: t ? t('transfers:directions.inbound') : 'Inbound',
+        label: t('transfers:directions.inbound'),
         bgClass: 'bg-success-subtle',
         textClass: 'text-success-text',
         borderClass: 'border-secondary-container',
       };
     case TransferDirection.Outbound:
       return {
-        label: t ? t('transfers:directions.outbound') : 'Outbound',
+        label: t('transfers:directions.outbound'),
         bgClass: 'bg-warning-subtle',
         textClass: 'text-on-peach-container',
         borderClass: 'border-warning-border',
       };
     default:
       return {
-        label: t ? t('transfers:directions.interHub') : 'Inter-Hub',
+        label: t('transfers:directions.interHub'),
         bgClass: 'bg-surface-container-low',
         textClass: 'text-on-surface-variant',
         borderClass: 'border-surface-container-highest',
       };
   }
-}
-
-export function formatTransferDate(dateStr?: string | Date): string {
-  if (!dateStr) return 'Recent';
-  return formatShortDate(dateStr, { locale: 'en-GB', fallback: 'Recent' });
 }

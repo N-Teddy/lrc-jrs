@@ -6,8 +6,10 @@ import {
   Check,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
+import { useDismiss } from '../../../hooks/use-dismiss';
+import { getMonthNames } from '../../../shared/dates';
 
 export type DashboardPeriod = 'month' | 'quarter' | 'year';
 
@@ -28,45 +30,21 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
   value,
   onChange,
 }) => {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.language?.startsWith('fr') ? 'fr-FR' : 'en-US';
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState(value);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setDraft(value), [value]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false);
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
-    };
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen]);
+  useDismiss([rootRef], () => setIsOpen(false), isOpen);
 
-  const months = useMemo(
-    () =>
-      Array.from({ length: 12 }, (_, index) => ({
-        value: index + 1,
-        short: new Intl.DateTimeFormat(locale, { month: 'short' }).format(
-          new Date(Date.UTC(2024, index, 1)),
-        ),
-        long: new Intl.DateTimeFormat(locale, { month: 'long' }).format(
-          new Date(Date.UTC(2024, index, 1)),
-        ),
-      })),
-    [locale],
-  );
+  const months = getMonthNames('short').map((name, index) => ({
+    value: index + 1,
+    name: name.replace('.', ''),
+  }));
 
-  const label = useMemo(() => {
+  const getLabel = () => {
     if (value.period === 'year') return String(value.year);
     if (value.period === 'quarter') {
       const quarter = Math.floor((value.month - 1) / 3) + 1;
@@ -75,9 +53,8 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
         year: value.year,
       });
     }
-    const month = months[value.month - 1]?.long ?? '';
-    return `${month.charAt(0).toUpperCase()}${month.slice(1)} ${value.year}`;
-  }, [months, t, value]);
+    return `${getMonthNames('long')[value.month - 1]} ${value.year}`;
+  };
 
   const selectCurrentPeriod = () => {
     const now = new Date();
@@ -106,7 +83,7 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
               {t('dashboard:dateFilter.label')}
             </span>
             <span className="block text-xs font-bold capitalize text-on-surface">
-              {label}
+              {getLabel()}
             </span>
           </span>
         </span>
@@ -192,7 +169,7 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
                           : 'border-transparent text-outline hover:border-surface-container-highest hover:bg-surface-container-low'
                     }`}
                   >
-                    {month.short.replace('.', '')}
+                    {month.name}
                   </Button>
                 );
               })}

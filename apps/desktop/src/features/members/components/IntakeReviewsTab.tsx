@@ -273,7 +273,6 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
         <EmptyState
           size="lg"
           imageSrc={emptyIntakeSvg}
-          imageAlt="No pending submissions"
           badge={t('members:intake.allCaughtUpBadge')}
           badgeVariant="sage"
           title={t('members:intake.allCaughtUpTitle')}
@@ -293,7 +292,6 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
         <EmptyState
           size="lg"
           imageSrc={emptyIntakeSvg}
-          imageAlt="No submissions match criteria"
           title={t('members:intake.noMatchesTitle')}
           description={t('members:intake.noMatchesDescShort')}
           primaryAction={{

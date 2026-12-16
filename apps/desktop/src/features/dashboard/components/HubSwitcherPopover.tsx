@@ -261,7 +261,7 @@ export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({
                   weight="fill"
                   className="text-primary-container"
                 />
-                <span>{t('common:appName')} Hub</span>
+                <span>{t('common:appName')}</span>
               </span>
               <span className="font-mono text-[10px]">
                 {t('dashboard:hubSwitcher.tenRegionsScope')}

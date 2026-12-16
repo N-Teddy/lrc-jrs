@@ -100,10 +100,10 @@ export const ActivityHistoryTimeline: React.FC<
     // 2. Activity Type
     if (prev.activityType !== undefined || next.activityType !== undefined) {
       const prevConfig = prev.activityType
-        ? getActivityTypeConfig(prev.activityType)
+        ? getActivityTypeConfig(prev.activityType, t)
         : null;
       const nextConfig = next.activityType
-        ? getActivityTypeConfig(next.activityType)
+        ? getActivityTypeConfig(next.activityType, t)
         : null;
 
       fields.push({
@@ -304,7 +304,6 @@ export const ActivityHistoryTimeline: React.FC<
           <EmptyState
             size="md"
             imageSrc={emptyTimelineSvg}
-            imageAlt="No modifications recorded"
             title={t('activities:noHistory')}
             description={t('activities:audit.emptyStateDesc')}
           />

@@ -1,5 +1,5 @@
 import { useTranslation } from '@jrs/client-core';
-import type { IMemberStats } from '@jrs/shared';
+import { AUTH_LIFETIMES, type IMemberStats } from '@jrs/shared';
 import {
   CheckCircle,
   ClockCountdown,
@@ -115,7 +115,9 @@ export const AccessStatsOverview: React.FC<AccessStatsOverviewProps> = ({
             {pendingSetupCount}
           </div>
           <p className="text-[11px] text-[#8d6e19] mt-0.5 font-medium">
-            {t('access:stats.tempPasswordActive')} (48h expiry)
+            {t('access:stats.tempPasswordActive', {
+              hours: AUTH_LIFETIMES.TEMPORARY_PASSWORD_HOURS,
+            })}
           </p>
         </div>
       </div>

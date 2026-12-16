@@ -56,17 +56,6 @@ export function formatCameroonPhoneInput(
   return `${localDigits.slice(0, 3)} ${localDigits.slice(3, 5)} ${localDigits.slice(5, 7)} ${localDigits.slice(7, 9)}`;
 }
 
-export function getCleanDigitsForWhatsApp(
-  phone: string | undefined | null,
-): string {
-  if (!phone) return '';
-  const localDigits = extractCameroonLocalDigits(phone);
-  if (localDigits.length === 9) {
-    return `237${localDigits}`;
-  }
-  return phone.replace(/\D/g, '');
-}
-
 /** The number to send to the server, or `null` when it isn't 9 digits long. */
 export function toInternationalCameroonPhone(val: string): string | null {
   const localDigits = extractCameroonLocalDigits(val);

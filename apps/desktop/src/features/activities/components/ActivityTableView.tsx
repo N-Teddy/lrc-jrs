@@ -115,7 +115,6 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
         <EmptyState
           size="lg"
           imageSrc={emptyActivitiesImg}
-          imageAlt="No activities match filters"
           title={t('activities:filters.noMatchesTitle')}
           description={t('activities:filters.noMatchesDescShort')}
           primaryAction={
@@ -135,7 +134,6 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
       <EmptyState
         size="lg"
         imageSrc={emptyActivitiesImg}
-        imageAlt="No activities"
         title={t('activities:table.empty')}
         description={t('activities:table.emptyDescShort')}
         primaryAction={

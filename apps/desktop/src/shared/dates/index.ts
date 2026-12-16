@@ -11,22 +11,20 @@ export {
   daysBetween,
   daysUntil,
   isFuture,
-  isPast,
   isSameDay,
   isToday,
   startOfDay,
 } from './compare';
 export {
   type FormatOptions,
-  formatCompactDate,
   formatDate,
   formatDateTime,
   formatLongDate,
-  formatMonthName,
   formatMonthYear,
   formatShortDate,
   formatShortTime,
-  formatTime,
+  getMonthNames,
+  getWeekdayNames,
 } from './format';
 export { type DateInput, toDate } from './parse';
 export { formatRelativeTime, type TranslateFn } from './relative';

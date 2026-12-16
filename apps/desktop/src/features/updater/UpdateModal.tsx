@@ -71,10 +71,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
 
   // Format date if present
   const formattedDate = releaseNotes.date
-    ? formatLongDate(releaseNotes.date, {
-        locale: i18n.language.startsWith('fr') ? 'fr-FR' : 'en-US',
-        fallback: releaseNotes.date,
-      })
+    ? formatLongDate(releaseNotes.date, { fallback: releaseNotes.date })
     : '';
 
   return (
@@ -297,8 +294,8 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                 {t('dashboard:whatsNewModal.installed')}
               </strong>
               {isLinux
-                ? 'Please close and restart the application from your menu.'
-                : 'The application will now apply the updates.'}
+                ? t('dashboard:whatsNewModal.restartLinux')
+                : t('dashboard:whatsNewModal.restarting')}
             </div>
           </div>
         )}

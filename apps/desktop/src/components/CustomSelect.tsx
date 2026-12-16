@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import { CaretDown, Check } from '@phosphor-icons/react';
 import type React from 'react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -38,7 +39,7 @@ export function CustomSelect<T extends string = string>({
   value,
   onChange,
   options,
-  placeholder = 'Select option...',
+  placeholder,
   disabled = false,
   className = '',
   menuPlacement = 'bottom',
@@ -50,6 +51,7 @@ export function CustomSelect<T extends string = string>({
   disablePortal = false,
   portalContainer,
 }: CustomSelectProps<T>) {
+  const { t } = useTranslation('common');
   const generatedId = useId();
   const selectId = id || generatedId;
   const [isOpen, setIsOpen] = useState(false);
@@ -330,7 +332,7 @@ export function CustomSelect<T extends string = string>({
           <span className="truncate">
             {selectedOption
               ? selectedOption.selectedLabel || selectedOption.label
-              : placeholder}
+              : (placeholder ?? t('common:selectOption'))}
           </span>
           {selectedOption?.badge && (
             <span className="shrink-0">{selectedOption.badge}</span>

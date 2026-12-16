@@ -19,13 +19,6 @@ export function isToday(input: DateInput): boolean {
   return isSameDay(input, new Date());
 }
 
-export function isPast(input: DateInput): boolean {
-  const day = startOfDay(input);
-  const today = startOfDay(new Date());
-  if (!day || !today) return false;
-  return day.getTime() < today.getTime();
-}
-
 export function isFuture(input: DateInput): boolean {
   const day = startOfDay(input);
   const today = startOfDay(new Date());

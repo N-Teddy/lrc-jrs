@@ -35,12 +35,12 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
   const [totalPages, setTotalPages] = useState(1);
   const [scale, setScale] = useState(1.2);
   const [isRendering, setIsRendering] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [hasError, setHasError] = useState(false);
 
   // Load document
   useEffect(() => {
     let isCancelled = false;
-    setLoadError(null);
+    setHasError(false);
     setCurrentPage(1);
 
     const loadingTask = pdfjsLib.getDocument({
@@ -57,7 +57,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
       })
       .catch((err) => {
         if (isCancelled) return;
-        setLoadError(err.message || 'Failed to load PDF document');
+        setHasError(true);
         onError?.(err);
       });
 
@@ -116,7 +116,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
     }
   }, [pdfDoc, currentPage, scale, renderPage]);
 
-  if (loadError) {
+  if (hasError) {
     return (
       <div className="flex flex-col items-center justify-center p-8 text-center gap-3 bg-white rounded-xl border border-surface-container-highest max-w-md mx-auto my-12">
         <div className="w-12 h-12 rounded-lg bg-error-container text-error flex items-center justify-center">
@@ -125,7 +125,6 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         <h4 className="text-sm font-bold text-on-surface">
           {t('activities:pdf.renderError')}
         </h4>
-        <p className="text-xs text-outline">{loadError}</p>
       </div>
     );
   }
@@ -150,7 +149,10 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             <CaretLeft size={16} weight="bold" />
           </Button>
           <span className="text-xs font-semibold px-2 text-white/90">
-            Page {currentPage} / {totalPages}
+            {t('activities:pdf.page', {
+              page: currentPage,
+              total: totalPages,
+            })}
           </span>
           <Button
             variant="custom"

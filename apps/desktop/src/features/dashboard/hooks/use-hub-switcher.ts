@@ -21,8 +21,7 @@ export function useHubSwitcher() {
       const entry = Object.values(CAMEROON_REGIONS).find(
         (r) => r.townCode === upper || r.townCodes?.includes(upper),
       );
-      if (!entry)
-        return lang === 'fr' ? 'Région du Cameroun' : 'Cameroon Region';
+      if (!entry) return lang === 'fr' ? 'Cameroun' : 'Cameroon';
       return lang === 'fr' ? entry.displayNameFr : entry.displayNameEn;
     },
     [],

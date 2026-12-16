@@ -229,7 +229,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
               <MemberStatsOverview
                 stats={stats}
                 isLoading={isStatsLoading}
-                hubName={activeTown ? activeTown.name : 'Hub'}
+                hubName={activeTown?.name ?? t('common:country')}
               />
 
               {/* 3. Filter Toolbar */}
@@ -296,7 +296,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
           ) : (
             <IntakeReviewsTab
               activeTownId={activeTownId || undefined}
-              activeTownName={activeTown ? activeTown.name : 'Hub'}
+              activeTownName={activeTown?.name ?? t('common:country')}
               initialSearch={initialIntakeSearch}
               onOpenIntakeLinksModal={
                 canWrite ? () => setIsIntakeLinksModalOpen(true) : undefined
@@ -312,7 +312,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
         isOpen={canWrite && isIntakeLinksModalOpen}
         onClose={() => setIsIntakeLinksModalOpen(false)}
         activeTownId={activeTownId || undefined}
-        activeTownName={activeTown ? activeTown.name : 'Hub'}
+        activeTownName={activeTown?.name ?? t('common:country')}
         activeTownCode={activeTown ? activeTown.code : 'HUB'}
       />
     </div>

@@ -25,7 +25,7 @@ import {
 import { Button } from '../../../components/Button';
 import {
   formatCameroonPhone,
-  getCleanDigitsForWhatsApp,
+  getWhatsAppUrl,
 } from '../../../shared/formatting';
 import { getMemberPermissions } from '../../members/utils/member-permissions.utils';
 import { getRoleDisplayInfo } from '../../members/utils/member-ui.utils';
@@ -114,7 +114,6 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
         <EmptyState
           size="lg"
           imageSrc={emptyAccessSvg}
-          imageAlt="No accounts match filters"
           title={t('access:table.noFilterMatches')}
           description={t('access:table.noFilterMatchesDesc')}
           primaryAction={
@@ -134,7 +133,6 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
       <EmptyState
         size="lg"
         imageSrc={emptyAccessSvg}
-        imageAlt="No accounts found"
         title={t('access:table.noAccounts')}
         description={t('access:table.noAccountsDesc')}
       />
@@ -161,10 +159,9 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
           </thead>
           <tbody className="divide-y divide-surface-container text-xs text-on-surface">
             {members.map((m, index) => {
-              const roleInfo = getRoleDisplayInfo(m.role);
+              const roleInfo = getRoleDisplayInfo(m.role, t);
               const { canManageAccess } = getMemberPermissions(actor, m);
               const formattedPhone = formatCameroonPhone(m.phoneNumber);
-              const cleanDigits = getCleanDigitsForWhatsApp(m.phoneNumber);
 
               const isRevoked = m.account?.isAccessRevoked ?? false;
               const isTempPassword = m.isTemporaryPassword ?? false;
@@ -214,7 +211,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                         <span className="font-bold">{formattedPhone}</span>
                         {m.isWhatsappVerified && (
                           <a
-                            href={`https://wa.me/${cleanDigits}`}
+                            href={getWhatsAppUrl(m.phoneNumber)}
                             target="_blank"
                             rel="noreferrer"
                             title={t('access:table.verifiedWhatsapp')}
@@ -278,10 +275,10 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                       </div>
                     ) : (
                       <span
-                        title={homeTown?.name || 'Home Hub'}
+                        title={homeTown?.name || t('members:table.homeHub')}
                         className="px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-bold bg-surface-container-low text-on-surface-variant border border-surface-container-highest cursor-help inline-block"
                       >
-                        {homeTown?.code || 'HUB'}
+                        {homeTown?.code || '—'}
                       </span>
                     )}
                   </td>

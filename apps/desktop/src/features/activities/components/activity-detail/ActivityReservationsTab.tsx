@@ -100,7 +100,6 @@ export const ActivityReservationsTab: React.FC<
                   avatarUrl={reservation.avatarUrl}
                   name={reservation.fullName}
                   size="sm"
-                  alt=""
                 />
                 <div className="min-w-0">
                   <p className="truncate text-xs font-semibold text-on-surface">
@@ -177,7 +176,6 @@ export const ActivityReservationsTab: React.FC<
                         avatarUrl={member.avatarUrl}
                         name={member.fullName}
                         size="xs"
-                        alt=""
                       />
                       <span className="min-w-0">
                         <span className="block truncate text-xs font-semibold text-on-surface">

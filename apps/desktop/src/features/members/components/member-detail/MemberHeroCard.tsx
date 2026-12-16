@@ -12,7 +12,7 @@ import {
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
 import { Button } from '../../../../components/Button';
-import { getCleanDigitsForWhatsApp } from '../../../../shared/formatting';
+import { getWhatsAppUrl } from '../../../../shared/formatting';
 import type { MemberActions } from '../../hooks/use-member-actions';
 import type { MemberPermissions } from '../../utils/member-permissions.utils';
 import { calculateAge, getRoleDisplayInfo } from '../../utils/member-ui.utils';
@@ -32,8 +32,7 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const age = calculateAge(member.dateOfBirth);
-  const roleInfo = getRoleDisplayInfo(member.role);
-  const cleanDigits = getCleanDigitsForWhatsApp(member.phoneNumber);
+  const roleInfo = getRoleDisplayInfo(member.role, t);
   const isEligibleJr = member.isJr ?? (age !== null && age >= 18 && age <= 30);
 
   return (
@@ -79,9 +78,7 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
               <span>•</span>
               <span className="flex items-center gap-1">
                 <MapPin size={14} className="text-primary-container" />
-                <span>
-                  {member.homeTown?.name ?? activeTown?.name ?? 'Assigned Hub'}
-                </span>
+                <span>{member.homeTown?.name ?? activeTown?.name ?? '—'}</span>
               </span>
               <span>•</span>
               <MemberStatus member={member} />
@@ -94,7 +91,7 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
           {/* WhatsApp Direct */}
           {member.isWhatsappVerified && (
             <a
-              href={`https://wa.me/${cleanDigits}`}
+              href={getWhatsAppUrl(member.phoneNumber)}
               target="_blank"
               rel="noreferrer"
               className="flex items-center gap-2 h-10 px-4 rounded-sm bg-secondary-container hover:bg-success-border text-success-text text-xs font-bold transition-colors cursor-pointer shadow-2xs"

@@ -44,7 +44,7 @@ export const ActivityTypeBreakdownCard: React.FC<
       accumulatedAngle += strokeDash;
     }
     const color = ACTIVITY_TYPE_COLORS[item.type] || colors.primary;
-    const cfg = getActivityTypeConfig(item.type);
+    const cfg = getActivityTypeConfig(item.type, t);
     return {
       type: item.type,
       count: item.count,

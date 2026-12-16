@@ -238,7 +238,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <span className="text-[10px] text-outline font-mono">
                         {activeTown
                           ? `${t('towns:code')}: ${activeTown.code}`
-                          : 'Cameroon'}
+                          : t('common:country')}
                       </span>
                     </div>
                   </div>

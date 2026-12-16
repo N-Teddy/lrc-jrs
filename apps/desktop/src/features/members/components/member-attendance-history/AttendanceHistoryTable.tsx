@@ -1,11 +1,11 @@
 import { useTranslation } from '@jrs/client-core';
-import { ActivityType, type IMemberAttendanceHistoryItem } from '@jrs/shared';
+import type { ActivityType, IMemberAttendanceHistoryItem } from '@jrs/shared';
 import { CheckCircle, Clock, MapPin } from '@phosphor-icons/react';
 import type React from 'react';
 import emptyAttendanceSvg from '../../../../assets/illustrations/empty-attendance.svg';
 import { EmptyState, PaginationControl } from '../../../../components';
 import { Button } from '../../../../components/Button';
-import { formatDate, formatTime } from '../../../../shared/dates';
+import { formatDate, formatShortTime } from '../../../../shared/dates';
 import { getActivityTypeConfig } from '../../../activities/utils/activity-ui.utils';
 import {
   ATTENDANCE_HISTORY_PAGE_SIZE,
@@ -47,7 +47,10 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
             {t('members:attendance.historyTitle')}
           </h3>
           <span className="px-2 py-0.5 rounded-sm bg-surface-container-low text-outline text-xs font-bold font-mono">
-            {filteredItems.length} of {totalRecords}
+            {t('members:attendance.recordsRatio', {
+              count: filteredItems.length,
+              total: totalRecords,
+            })}
           </span>
         </div>
 
@@ -76,11 +79,6 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
         <EmptyState
           size="md"
           imageSrc={emptyAttendanceSvg}
-          imageAlt={
-            hasActiveFilters
-              ? 'No matching attendance records'
-              : 'No attendance records'
-          }
           title={
             hasActiveFilters
               ? t('members:detail.attendance.noFilterMatches')
@@ -126,37 +124,25 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
               {paginatedItems.map((item: IMemberAttendanceHistoryItem) => {
                 const typeConfig = getActivityTypeConfig(
                   item.activityType as ActivityType,
+                  t,
                 );
-                const statusBadge = getAttendanceStatusBadge(item.status);
+                const statusBadge = getAttendanceStatusBadge(item.status, t);
                 const StatusIcon = statusBadge.icon;
                 const TypeIcon = typeConfig.icon;
 
                 const formattedDate = formatDate(item.startDate, {
-                  locale: 'en-GB',
                   weekday: 'short',
                   day: 'numeric',
                   month: 'short',
                   year: 'numeric',
                 });
 
-                const formattedStartTime = formatTime(item.startDate, {
-                  locale: 'en-GB',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                });
+                const formattedStartTime = formatShortTime(item.startDate);
 
-                const formattedEndTime = formatTime(item.endDate, {
-                  locale: 'en-GB',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                });
+                const formattedEndTime = formatShortTime(item.endDate);
 
                 const formattedCheckIn = item.checkInTime
-                  ? formatTime(item.checkInTime, {
-                      locale: 'en-GB',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })
+                  ? formatShortTime(item.checkInTime)
                   : null;
 
                 return (
@@ -256,12 +242,14 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
       {filteredItems.length > 0 && (
         <div className="p-4 bg-surface-container-low/70 border-t border-surface-container-highest flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-outline">
           <div>
-            Showing {(page - 1) * ATTENDANCE_HISTORY_PAGE_SIZE + 1} to{' '}
-            {Math.min(
-              page * ATTENDANCE_HISTORY_PAGE_SIZE,
-              filteredItems.length,
-            )}{' '}
-            of {filteredItems.length} records
+            {t('members:attendance.recordsRange', {
+              start: (page - 1) * ATTENDANCE_HISTORY_PAGE_SIZE + 1,
+              end: Math.min(
+                page * ATTENDANCE_HISTORY_PAGE_SIZE,
+                filteredItems.length,
+              ),
+              total: filteredItems.length,
+            })}
           </div>
           <PaginationControl
             page={page}

@@ -27,7 +27,7 @@ import { MemberDetailTab } from '../../../constants/enums';
 import { formatDate } from '../../../shared/dates';
 import {
   formatCameroonPhone,
-  getCleanDigitsForWhatsApp,
+  getWhatsAppUrl,
 } from '../../../shared/formatting';
 import type { MemberActions } from '../hooks/use-member-actions';
 import { calculateAge, getRoleDisplayInfo } from '../utils/member-ui.utils';
@@ -99,7 +99,6 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
         <EmptyState
           size="lg"
           imageSrc={emptyMembersImg}
-          imageAlt="No members match filters"
           title={t('members:table.noFilterMatches')}
           description={t('members:table.noFilterMatchesDesc')}
           primaryAction={
@@ -119,7 +118,6 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
       <EmptyState
         size="lg"
         imageSrc={emptyMembersImg}
-        imageAlt="No members"
         title={t('members:table.directoryEmpty')}
         description={t('members:table.directoryEmptyDesc')}
         primaryAction={
@@ -140,10 +138,9 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {members.map((m) => {
           const age = calculateAge(m.dateOfBirth);
-          const roleInfo = getRoleDisplayInfo(m.role);
+          const roleInfo = getRoleDisplayInfo(m.role, t);
           const permissions = actions.permissionsFor(m);
           const formattedPhone = formatCameroonPhone(m.phoneNumber);
-          const cleanDigits = getCleanDigitsForWhatsApp(m.phoneNumber);
           const isEligibleJr =
             m.isJr ?? (age !== null && age >= 18 && age <= 30);
           return (
@@ -273,14 +270,20 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                 {age !== null && (
                   <div className="flex items-center gap-2 px-2.5 py-1.5 bg-surface-container-low rounded-md mb-3.5 text-xs text-on-surface-variant">
                     <Cake size={16} className="text-brand-secondary shrink-0" />
-                    <span className="font-bold">{age} yrs</span>
+                    <span className="font-bold">
+                      {t('members:detail.yearsOld', { age })}
+                    </span>
                     <span className="text-outline">•</span>
                     <span
                       className={`font-semibold ${
                         isEligibleJr ? 'text-brand-secondary' : 'text-outline'
                       }`}
                     >
-                      {isEligibleJr ? 'Eligible Youth' : 'Senior Cohort'}
+                      {t(
+                        isEligibleJr
+                          ? 'members:detail.eligibleYouth'
+                          : 'members:detail.seniorCohort',
+                      )}
                     </span>
                   </div>
                 )}
@@ -299,7 +302,7 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                     </div>
                     {m.isWhatsappVerified && (
                       <a
-                        href={`https://wa.me/${cleanDigits}`}
+                        href={getWhatsAppUrl(m.phoneNumber)}
                         target="_blank"
                         rel="noreferrer"
                         title={t('members:table.whatsappChat')}
@@ -327,15 +330,17 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                   {m.gender && (
                     <span
                       className="inline-flex items-center"
-                      title={m.gender === 'MALE' ? 'Male' : 'Female'}
+                      title={t(
+                        m.gender === 'MALE'
+                          ? 'members:gender.male'
+                          : 'members:gender.female',
+                      )}
                     >
                       <GenderIcon gender={m.gender} size={15} />
                     </span>
                   )}
                   <span className="text-[11px] text-outline font-medium">
-                    {m.integrationDate
-                      ? formatDate(m.integrationDate, { locale: 'en-GB' })
-                      : ''}
+                    {m.integrationDate ? formatDate(m.integrationDate) : ''}
                   </span>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">

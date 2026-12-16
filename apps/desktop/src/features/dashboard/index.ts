@@ -19,6 +19,3 @@ export * from './components/UpcomingBirthdaysCard';
 // Hooks
 export * from './hooks/use-dashboard-layout';
 export * from './hooks/use-hub-switcher';
-
-// Utils
-export * from './utils/dashboard.utils';

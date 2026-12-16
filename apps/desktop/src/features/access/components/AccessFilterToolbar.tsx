@@ -77,7 +77,7 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
       },
       {
         value: 'MEMBER',
-        label: 'Youth Member',
+        label: t('roles:member'),
       },
     ],
     [t],

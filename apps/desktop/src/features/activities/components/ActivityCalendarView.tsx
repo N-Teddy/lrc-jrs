@@ -15,15 +15,13 @@ import { ActivityCalendarSkeleton } from '../../../components';
 import { Button } from '../../../components/Button';
 import {
   buildMonthGrid,
-  formatDate,
   formatDateTime,
+  formatShortTime,
+  getMonthNames,
   toDateKey,
 } from '../../../shared/dates';
 import { canManageActivity } from '../utils/activity-permissions.utils';
-import {
-  formatActivityTime,
-  getActivityTypeConfig,
-} from '../utils/activity-ui.utils';
+import { getActivityTypeConfig } from '../utils/activity-ui.utils';
 
 interface ActivityCalendarViewProps {
   activities: IActivity[];
@@ -44,7 +42,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
   onViewDetails,
   onEditActivity,
 }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { activeTownId } = useTownContext();
   const [currentDate, setCurrentDate] = useState(() => {
@@ -76,12 +74,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
 
-  const monthNameRaw = formatDate(currentDate, {
-    locale: i18n.language || undefined,
-    month: 'long',
-  });
-  const monthName =
-    monthNameRaw.charAt(0).toUpperCase() + monthNameRaw.slice(1);
+  const monthName = getMonthNames('long')[month];
 
   const daysOfWeek = useMemo(
     () => [
@@ -248,7 +241,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
               <div className="flex flex-col gap-1 overflow-y-auto max-h-[85px] overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 {dayActivities.map((act) => {
                   const typeConfig = getActivityTypeConfig(act.activityType, t);
-                  const time = formatActivityTime(act.startDate);
+                  const time = formatShortTime(act.startDate);
 
                   return (
                     <Button
@@ -366,7 +359,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                       weight="fill"
                       className="text-brand-secondary"
                     />
-                    <span>{activeActivityModal.town?.name || 'Local'} Hub</span>
+                    <span>{activeActivityModal.town?.name || '—'}</span>
                   </div>
                 </div>
 

@@ -63,8 +63,8 @@ export const ActivityReportUploadModal: React.FC<
         : [];
 
   const folderOptions: SelectOption[] = useMemo(
-    () => buildReportFolderOptions(driveFolders),
-    [driveFolders],
+    () => buildReportFolderOptions(driveFolders, t),
+    [driveFolders, t],
   );
 
   // Smart folder pre-selection based on activity properties

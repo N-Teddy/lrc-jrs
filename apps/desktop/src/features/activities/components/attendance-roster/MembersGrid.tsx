@@ -4,7 +4,7 @@ import { Check, Clock, MapPin, Phone } from '@phosphor-icons/react';
 import type React from 'react';
 import { UserAvatar } from '../../../../components';
 import { Button } from '../../../../components/Button';
-import { formatTime } from '../../../../shared/dates';
+import { formatShortTime } from '../../../../shared/dates';
 import { formatCameroonPhone } from '../../../../shared/formatting';
 import type { AttendanceRoster } from '../../hooks/use-attendance-roster';
 import { PresenceLabel } from './PresenceLabel';
@@ -18,7 +18,7 @@ export const MembersGrid: React.FC<MembersGridProps> = ({
   activity,
   roster,
 }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { visibleMembers, isLocked, isEditable, isSaving, toggleMember } =
     roster;
   const hostTownId = activity.hostTownId || activity.townId;
@@ -96,11 +96,7 @@ export const MembersGrid: React.FC<MembersGridProps> = ({
                 {checkInTime && (
                   <>
                     <Clock size={12} className="text-outline shrink-0" />
-                    {formatTime(checkInTime, {
-                      locale: i18n.language,
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                    {formatShortTime(checkInTime)}
                   </>
                 )}
               </span>

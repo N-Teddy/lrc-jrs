@@ -88,7 +88,7 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
                   : 'text-outline hover:text-on-surface'
               }`}
             >
-              {type}
+              {t(`drive:typeFilters.${type}`)}
             </Button>
           ))}
         </div>
@@ -126,12 +126,12 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
             {
               mode: ViewMode.Grid,
               icon: SquaresFour,
-              label: 'Grid View',
+              label: t('common:gridView'),
             },
             {
               mode: ViewMode.Table,
               icon: ListBullets,
-              label: 'Table View',
+              label: t('common:tableView'),
             },
           ]}
         />

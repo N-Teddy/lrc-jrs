@@ -97,7 +97,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
               </span>
               <span className="font-bold text-on-surface text-sm">
                 {member.dateOfBirth
-                  ? formatLongDate(member.dateOfBirth, { locale: 'en-GB' })
+                  ? formatLongDate(member.dateOfBirth)
                   : t('common:notRecorded')}
               </span>
             </div>
@@ -108,7 +108,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
               </span>
               <span className="font-bold text-on-surface text-sm">
                 {member.integrationDate
-                  ? formatMonthYear(member.integrationDate, { locale: 'en-GB' })
+                  ? formatMonthYear(member.integrationDate)
                   : t('common:notRecorded')}
               </span>
             </div>
@@ -242,9 +242,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
                   {t('members:detail.registeredOn')}
                 </span>
                 <span className="font-medium text-on-surface">
-                  {member.createdAt
-                    ? formatDate(member.createdAt, { locale: 'en-GB' })
-                    : '—'}
+                  {member.createdAt ? formatDate(member.createdAt) : '—'}
                 </span>
               </div>
             </div>

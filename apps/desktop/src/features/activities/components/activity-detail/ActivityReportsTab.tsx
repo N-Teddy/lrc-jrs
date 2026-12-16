@@ -214,7 +214,6 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
         <EmptyState
           size="sm"
           imageSrc={emptyDriveJpg}
-          imageAlt="No reports attached"
           title={t('activities:detail.reportsTab.noReportsTitle')}
           description={t('activities:detail.reportsTab.noReportsDesc')}
           primaryAction={

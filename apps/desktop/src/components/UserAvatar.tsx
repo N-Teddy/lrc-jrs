@@ -9,7 +9,6 @@ export interface UserAvatarProps {
   name?: string | null;
   size?: UserAvatarSize;
   className?: string;
-  alt?: string;
   fallbackText?: string;
 }
 
@@ -30,7 +29,6 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   name,
   size = 'md',
   className = '',
-  alt,
   fallbackText,
 }) => {
   const [imgError, setImgError] = useState(false);
@@ -48,7 +46,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
       {showImage ? (
         <img
           src={avatarUrl || undefined}
-          alt={alt || name || 'User avatar'}
+          alt={name ?? ''}
           className="w-full h-full object-cover transition-opacity duration-200"
           onError={() => setImgError(true)}
           loading="lazy"

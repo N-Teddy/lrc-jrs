@@ -8,7 +8,6 @@ import {
   FilePdf,
   FileText,
   FileXls,
-  WarningCircle,
   X,
 } from '@phosphor-icons/react';
 import type React from 'react';
@@ -150,12 +149,12 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
     : null;
 
   const displayBadge = isPdf
-    ? 'PDF Document'
+    ? t('drive:formats.pdf')
     : isImage
-      ? 'Image'
+      ? t('drive:formats.image')
       : fileExt
-        ? `${fileExt.toUpperCase()} Document`
-        : 'Google Drive Document';
+        ? t('activities:preview.fileType', { type: fileExt.toUpperCase() })
+        : t('activities:preview.driveDocument');
 
   return (
     <AppModal
@@ -191,7 +190,11 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
               {file.uploadedByName && (
                 <>
                   <span>•</span>
-                  <span>Archived by {file.uploadedByName}</span>
+                  <span>
+                    {t('activities:preview.archivedBy', {
+                      name: file.uploadedByName,
+                    })}
+                  </span>
                 </>
               )}
               {file.uploadedAt && (
@@ -225,7 +228,11 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
             type="button"
             onClick={() => setIsFullscreen(!isFullscreen)}
             className="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface-variant transition-colors cursor-pointer hidden md:flex items-center justify-center"
-            title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+            title={t(
+              isFullscreen
+                ? 'activities:preview.exitFullscreen'
+                : 'activities:preview.fullscreen',
+            )}
           >
             <Eye size={15} weight="bold" />
           </Button>
@@ -247,9 +254,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
         <div className="flex items-center gap-1.5 truncate">
           <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary" />
           <span className="truncate">
-            {isPdf
-              ? 'PDF preview • Served through your authenticated session'
-              : 'Private report • Served through your authenticated session'}
+            {t('activities:preview.privateNote')}
           </span>
         </div>
 
@@ -296,7 +301,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
             <Suspense
               fallback={
                 <div className="flex h-full items-center justify-center text-sm text-outline">
-                  Loading PDF preview...
+                  {t('activities:preview.streaming')}
                 </div>
               }
             >
@@ -320,17 +325,10 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
               </h4>
               <p className="text-xs text-outline leading-relaxed">
                 {hasError
-                  ? 'The embedded document stream could not be loaded in webview. Click below to view in your default browser or download.'
-                  : `This file format (${displayBadge}) can be opened directly in your default browser (Google Docs/Drive) or downloaded to your device.`}
+                  ? t('activities:preview.loadError')
+                  : t('activities:preview.noPreview', { type: displayBadge })}
               </p>
             </div>
-
-            {hasError && (
-              <div className="w-full p-3 rounded-xl bg-warning-subtle border border-warning-border text-on-peach-container text-xs flex items-center gap-2 text-left">
-                <WarningCircle size={18} weight="fill" className="shrink-0" />
-                <span>{t('activities:preview.embedBlocked')}</span>
-              </div>
-            )}
 
             <Button
               variant="custom"

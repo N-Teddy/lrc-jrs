@@ -116,7 +116,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
               </span>
               <span className="font-bold text-on-surface">
                 {member.createdAt
-                  ? formatDate(member.createdAt, { locale: 'en-GB' })
+                  ? formatDate(member.createdAt)
                   : t('members:registry.initialRoll')}
               </span>
             </div>
@@ -181,8 +181,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
               {t('members:registry.transferLedger')}
             </h3>
             <p className="text-xs text-outline mt-0.5">
-              Complete chronological audit record of community transfers,
-              inter-city relocations, and administrative authorizations.
+              {t('members:registry.transferLedgerDesc')}
             </p>
           </div>
 
@@ -242,9 +241,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
 
                       <span className="text-xs font-bold text-outline shrink-0">
                         {record.transferredAt
-                          ? formatDate(record.transferredAt, {
-                              locale: 'en-GB',
-                            })
+                          ? formatDate(record.transferredAt)
                           : t('members:registry.recent')}
                       </span>
                     </div>
@@ -309,7 +306,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
                 </span>
                 <span className="text-xs font-semibold text-outline">
                   {member.createdAt
-                    ? formatDate(member.createdAt, { locale: 'en-GB' })
+                    ? formatDate(member.createdAt)
                     : t('members:registry.active')}
                 </span>
               </div>

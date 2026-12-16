@@ -3,20 +3,12 @@ import { Clock } from '@phosphor-icons/react';
 import type React from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useDismiss } from '../../hooks/use-dismiss';
+import { formatShortDate, toDateKey } from '../../shared/dates';
 import { Button } from '../Button';
 import { CustomSelect } from '../CustomSelect';
 import { DatePicker } from './DatePicker';
-import {
-  formatDateString,
-  formatDisplayDate,
-  HOUR_OPTIONS,
-  MINUTE_OPTIONS,
-} from './date-utils';
+import { HOUR_OPTIONS, MINUTE_OPTIONS } from './date-utils';
 import { PickerTrigger } from './PickerTrigger';
-
-// ==========================================
-// 3. DATE-TIME PICKER (For Activities)
-// ==========================================
 
 export interface DateTimePickerProps {
   value: string; // YYYY-MM-DDTHH:mm
@@ -33,7 +25,7 @@ export interface DateTimePickerProps {
 export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   value,
   onChange,
-  placeholder = 'Select date & time',
+  placeholder,
   disabled = false,
   id,
   className = '',
@@ -41,12 +33,8 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   minDate,
   maxDate,
 }) => {
-  const { i18n, t } = useTranslation();
-  const isFrench = i18n.language?.startsWith('fr');
-  const effectivePlaceholder =
-    placeholder === 'Select date & time'
-      ? t('common:selectDateTime')
-      : placeholder;
+  const { t } = useTranslation();
+  const effectivePlaceholder = placeholder ?? t('common:selectDateTime');
 
   const generatedId = useId();
   const inputId = id || generatedId;
@@ -98,21 +86,13 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   const handleTimeChange = (newHour: string, newMin: string) => {
     setHour(newHour);
     setMinute(newMin);
-    const dateToUse =
-      datePart ||
-      formatDateString(
-        new Date().getFullYear(),
-        new Date().getMonth(),
-        new Date().getDate(),
-      );
+    const dateToUse = datePart || toDateKey(new Date());
     onChange(`${dateToUse}T${newHour}:${newMin}`);
   };
 
-  const displayFormatted = () => {
-    if (!value) return '';
-    const [datePart, timePart] = value.split('T');
-    return `${formatDisplayDate(datePart, isFrench)}${timePart ? ` ${t('common:at')} ${timePart}` : ''}`;
-  };
+  const displayText = value
+    ? `${formatShortDate(value)} ${t('common:at')} ${timePart}`
+    : effectivePlaceholder;
 
   return (
     <div ref={containerRef} className={`relative w-full ${className}`}>
@@ -124,7 +104,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
         onToggle={() => setIsOpen(!isOpen)}
         ariaLabel={ariaLabel}
         placeholder={effectivePlaceholder}
-        displayText={value ? displayFormatted() : effectivePlaceholder}
+        displayText={displayText}
         hasValue={Boolean(value)}
         onClear={() => onChange('')}
         icon={

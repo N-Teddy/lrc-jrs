@@ -3,13 +3,13 @@ import Skeleton from 'react-loading-skeleton';
 import { AppSkeletonTheme } from './AppSkeletonTheme';
 
 export interface TableSkeletonProps {
-  columns?: string[];
+  columns: string[];
   rowCount?: number;
   showPagination?: boolean;
 }
 
 export const TableSkeleton: React.FC<TableSkeletonProps> = ({
-  columns = ['Member', 'Role', 'Contact Channel', 'Actions'],
+  columns,
   rowCount = 8,
   showPagination = true,
 }) => {

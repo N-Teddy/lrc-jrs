@@ -12,7 +12,6 @@ export interface EmptyStateProps {
   badge?: string;
   badgeVariant?: 'sage' | 'terracotta' | 'neutral';
   imageSrc?: string;
-  imageAlt?: string;
   icon?: React.ReactNode;
   title: string;
   description?: string;
@@ -27,7 +26,6 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   badge,
   badgeVariant = 'sage',
   imageSrc,
-  imageAlt = 'Empty state illustration',
   icon,
   title,
   description,
@@ -75,7 +73,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         >
           <img
             src={imageSrc}
-            alt={imageAlt}
+            alt=""
             className="w-full h-full object-contain drop-shadow-sm select-none"
             loading="lazy"
           />

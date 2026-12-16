@@ -155,6 +155,12 @@
     "loadingPortalMessage": "Préparation de votre espace…",
     "errors": {
       "storageUnavailable": "Un emplacement de stockage ne répond pas. Certaines données pourraient manquer au prochain démarrage."
+    },
+    "country": "Cameroun",
+    "selectOption": "Choisir...",
+    "missingApi": {
+      "title": "La configuration du portail est incomplète",
+      "desc": "L'adresse du serveur manque dans cette version. Contactez votre administrateur."
     }
   },
   "auth": {
@@ -436,7 +442,9 @@
       "current": "Actuelle",
       "noRemoteRelease": "Aucune version en ligne trouvée. La compilation est peut-être en cours sur GitHub, ou vous êtes déjà à jour.",
       "noNewTools": "Aucun nouvel outil introduit dans cette version.",
-      "noFixes": "Aucun correctif spécifique enregistré pour cette version."
+      "noFixes": "Aucun correctif spécifique enregistré pour cette version.",
+      "restartLinux": "Fermez puis relancez l'application depuis votre menu.",
+      "restarting": "L'application va maintenant appliquer la mise à jour."
     },
     "reservedWorkspace": "Espace réservé initialisé",
     "comingSoonTitle": "Tableau de Bord & Métriques en Construction",
@@ -531,7 +539,8 @@
       "title": "Anniversaires du Mois",
       "todayMany": "{{count}} Anniversaires aujourd’hui !",
       "todaySingle": "Anniversaire aujourd’hui !",
-      "whatsappTitle": "Souhaiter joyeux anniversaire sur WhatsApp à {{name}}"
+      "whatsappTitle": "Souhaiter joyeux anniversaire sur WhatsApp à {{name}}",
+      "whatsappMessage": "Joyeux anniversaire {{name}} ! 🎂🎉 Toute la communauté JRS te souhaite une excellente journée et de riches bénédictions ! ✨"
     },
     "celebration": {
       "ageToday": "{{count}} ans aujourd’hui ! 🎈",
@@ -1164,7 +1173,8 @@
       "prevPage": "Page précédente",
       "nextPage": "Page suivante",
       "zoomOut": "Zoom arrière",
-      "zoomIn": "Zoom avant"
+      "zoomIn": "Zoom avant",
+      "page": "Page {{page}} / {{total}}"
     },
     "preview": {
       "downloadTitle": "Télécharger le fichier",
@@ -1174,9 +1184,16 @@
       "closeTitle": "Fermer l'aperçu (ÉCHAP)",
       "openInChrome": "Ouvrir dans Chrome/Navigateur →",
       "streaming": "Aperçu du document en streaming...",
-      "embedBlocked": "Google empêche l'intégration de la visionneuse web. Utilisez le bouton ci-dessous pour voir dans votre navigateur.",
       "downloadFile": "Télécharger le fichier",
-      "retry": "Réessayer l'aperçu"
+      "retry": "Réessayer l'aperçu",
+      "fileType": "Document {{type}}",
+      "driveDocument": "Document Google Drive",
+      "archivedBy": "Archivé par {{name}}",
+      "fullscreen": "Plein écran",
+      "exitFullscreen": "Quitter le plein écran",
+      "privateNote": "Document privé, ouvert avec votre compte",
+      "loadError": "L'aperçu n'a pas pu être chargé. Réessayez ou téléchargez le fichier.",
+      "noPreview": "Ce type de fichier ({{type}}) n'a pas d'aperçu. Téléchargez-le pour l'ouvrir."
     },
     "form": {
       "titlePlaceholder": "ex. Réunion de coordination mensuelle et atelier",
@@ -1476,7 +1493,12 @@
       "copyLinkTitle": "Copier le lien d'invitation",
       "copyCodeTitle": "Copier le code d'invitation",
       "shareWhatsappTitle": "Partager via WhatsApp",
-      "share": "Partager"
+      "share": "Partager",
+      "preset24hDesc": "Diffusion rapide",
+      "preset3dDesc": "Conseillé",
+      "preset7dDesc": "Une semaine",
+      "preset30dDesc": "Un mois",
+      "whatsappMessage": "Bonjour ! Voici le lien officiel pour soumettre votre inscription auprès de la communauté LRC ({{town}}) :\n\n{{url}}\n\nCode d'invitation : {{code}}\n\nCe lien est valide pour une durée limitée. Merci de renseigner vos coordonnées."
     },
     "subtitle": "Registre Officiel",
     "registerMember": "Enregistrer un Membre",
@@ -1493,7 +1515,8 @@
       "active": "Actif",
       "offline": "Hors-ligne",
       "joinedThisQuarter": "+{{count}} inscrits ce trimestre",
-      "ageBracket": "Tranche 18–30 ans (Directives Communautaires)"
+      "ageBracket": "Tranche 18–30 ans (Directives Communautaires)",
+      "activeInHub": "{{count}} actif(s) à {{hub}}"
     },
     "filters": {
       "searchPlaceholder": "Rechercher par nom, téléphone (+237...), email...",
@@ -1650,7 +1673,8 @@
       },
       "eligibleYouth": "Jeunesse éligible",
       "memberNotFound": "Membre introuvable",
-      "memberNotFoundDesc": "Le membre demandé n'a pas pu être récupéré depuis le registre actif."
+      "memberNotFoundDesc": "Le membre demandé n'a pas pu être récupéré depuis le registre actif.",
+      "seniorCohort": "Cohorte aînée"
     },
     "accessModal": {
       "title": "Gérer les Accès & Identifiants du Portail",
@@ -1717,7 +1741,10 @@
       "colLocation": "Lieu & hub",
       "colCheckIn": "Heure d'arrivée",
       "colStatus": "Statut de présence",
-      "externalHub": "Hub externe"
+      "externalHub": "Hub externe",
+      "recordsRatio": "{{count}} sur {{total}}",
+      "recordsRange": "Affichage de {{start}} à {{end}} sur {{total}} présences",
+      "followUpWhatsapp": "Bonjour {{name}}, nous avons remarqué votre absence aux récentes rencontres de la Jeunesse LRC. Nous espérons que vous vous portez bien et restons disponibles si vous avez besoin d'accompagnement ou de soutien. À très bientôt !"
     },
     "registry": {
       "title": "Registre officiel du hub et passeport",
@@ -1747,11 +1774,19 @@
       "firstEnrollment": "Inception officielle et première inscription à",
       "activeHub": "Hub actif",
       "active": "Actif",
-      "enrollmentDesc": "Formellement inscrit au registre de la Communauté de Jeunesse du Cameroun sous coordination et supervision administrative actives."
+      "enrollmentDesc": "Formellement inscrit au registre de la Communauté de Jeunesse du Cameroun sous coordination et supervision administrative actives.",
+      "transferLedgerDesc": "Historique complet des transferts du membre entre les villes et des responsables qui les ont autorisés."
     },
     "gender": {
       "male": "Homme",
       "female": "Femme"
+    },
+    "engagement": {
+      "COMMITTED": "Membre assidu",
+      "OCCASIONAL": "Participation occasionnelle",
+      "IRREGULAR": "Participation irrégulière",
+      "NEEDS_FOLLOW_UP": "Suivi nécessaire",
+      "NEW": "Nouveau participant"
     }
   },
   "access": {
@@ -1769,7 +1804,7 @@
       "activeVerified": "Actifs & Vérifiés",
       "permanentPassword": "Mot de passe permanent défini",
       "pendingSetup": "En Attente de Connexion",
-      "tempPasswordActive": "Code temporaire actif",
+      "tempPasswordActive": "Code temporaire actif ({{hours}} h)",
       "suspended": "Suspendus / Révoqués",
       "securityFreeze": "Accès verrouillé pour sécurité"
     },
@@ -2096,7 +2131,15 @@
     "selectFilesToUpload": "Veuillez sélectionner au moins un fichier à téléverser.",
     "folderNameEmpty": "Le nom du dossier ne peut pas être vide.",
     "loadFailed": "Impossible de charger les fichiers ou dossiers. Les dernières données connues sont affichées si elles existent.",
-    "uploadFailedFiles": "Fichiers non envoyés : {{files}}"
+    "uploadFailedFiles": "Fichiers non envoyés : {{files}}",
+    "rootFolder": "Dossier racine JRS",
+    "typeFilters": {
+      "ALL": "Tous",
+      "PDF": "PDF",
+      "DOC": "Documents",
+      "SHEET": "Tableurs",
+      "IMAGE": "Images"
+    }
   },
   "crash": {
     "badge": "Erreur d'application",

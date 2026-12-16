@@ -59,11 +59,10 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
           <EmptyState
             size="lg"
             imageSrc={emptyDriveImg}
-            imageAlt="No documents match filters"
             title={t('drive:noMatchTitle')}
-            description="Try adjusting your search terms or filters."
+            description={t('activities:filters.noMatchesDescShort')}
             primaryAction={{
-              label: 'Reset Filters',
+              label: t('common:clearFilters'),
               icon: <ArrowCounterClockwise size={15} weight="bold" />,
               onClick: () => {
                 setSearchTerm('');
@@ -100,7 +99,6 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
           <EmptyState
             size="lg"
             imageSrc={emptyDriveImg}
-            imageAlt="No documents found"
             title={t('drive:emptyFolder')}
             description={t('drive:emptyFolderDesc')}
             primaryAction={
@@ -187,9 +185,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                 {/* Bottom Row: Date & Actions */}
                 <div className="pt-2.5 border-t border-surface-container flex items-center justify-between text-xs">
                   <span className="text-[11px] text-outline">
-                    {report.uploadedAt
-                      ? formatDate(report.uploadedAt, { locale: 'en-GB' })
-                      : '—'}
+                    {report.uploadedAt ? formatDate(report.uploadedAt) : '—'}
                   </span>
 
                   <div className="flex items-center gap-1">
@@ -283,9 +279,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                     </td>
 
                     <td className="py-3 px-3 text-outline">
-                      {report.uploadedAt
-                        ? formatDate(report.uploadedAt, { locale: 'en-GB' })
-                        : '—'}
+                      {report.uploadedAt ? formatDate(report.uploadedAt) : '—'}
                     </td>
 
                     <td className="py-3 px-4 text-right">
