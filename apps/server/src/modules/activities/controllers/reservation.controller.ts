@@ -4,7 +4,7 @@ import {
   Controller,
   Delete,
   Get,
-  HttpException,
+  HttpStatus,
   Param,
   Patch,
   Post,
@@ -16,6 +16,8 @@ import type { Request } from 'express';
 import { Authorize } from '../../../core/decorators/authorize.decorator';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
 import { Public } from '../../../core/decorators/public.decorator';
+import { AppException } from '../../../core/exceptions/app.exception';
+import { PublicRateLimitService } from '../../../core/rate-limit/public-rate-limit.service';
 import {
   CreateReservationLinkDto,
   ReserveDto,
@@ -23,14 +25,16 @@ import {
 } from '../dto';
 import { ReservationService } from '../services/reservation.service';
 
+/** Higher than for sign-in: one phone may reserve for a whole group. */
+const MAX_RESERVATIONS_PER_MINUTE = 60;
+
 @ApiTags('Activity Reservations')
 @Controller()
 export class ReservationController {
-  private static readonly publicRateBuckets = new Map<
-    string,
-    { startedAt: number; count: number }
-  >();
-  constructor(private readonly reservations: ReservationService) {}
+  constructor(
+    private readonly reservations: ReservationService,
+    private readonly rateLimits: PublicRateLimitService,
+  ) {}
 
   @Get('reservation-settings')
   @ApiBearerAuth()
@@ -112,40 +116,23 @@ export class ReservationController {
 
   @Public()
   @Post('public/reservations/:token')
-  reserve(
+  async reserve(
     @Param('token') token: string,
     @Body() dto: ReserveDto,
     @Req() request: Request,
   ) {
-    this.applyPublicRateLimit(token, request);
-    return this.reservations.reserve(token, dto);
-  }
-
-  private applyPublicRateLimit(token: string, request: Request): void {
-    const now = Date.now();
-    const key = `${request.ip ?? request.socket.remoteAddress ?? 'unknown'}:${token}`;
-    const bucket = ReservationController.publicRateBuckets.get(key);
-    if (!bucket || now - bucket.startedAt >= 60_000) {
-      ReservationController.publicRateBuckets.set(key, {
-        startedAt: now,
-        count: 1,
-      });
-      if (ReservationController.publicRateBuckets.size > 10_000) {
-        for (const [
-          entryKey,
-          value,
-        ] of ReservationController.publicRateBuckets) {
-          if (now - value.startedAt >= 60_000)
-            ReservationController.publicRateBuckets.delete(entryKey);
-        }
-      }
-      return;
-    }
-    bucket.count += 1;
-    if (bucket.count > 60)
-      throw new HttpException(
-        { errorCode: ErrorCode.RESERVATION_RATE_LIMITED },
-        429,
+    const ip = request.ip ?? request.socket.remoteAddress ?? 'unknown';
+    const allowed = await this.rateLimits.consume(
+      'reservation',
+      `${ip}:${token}`,
+      MAX_RESERVATIONS_PER_MINUTE,
+    );
+    if (!allowed) {
+      throw new AppException(
+        ErrorCode.RESERVATION_RATE_LIMITED,
+        HttpStatus.TOO_MANY_REQUESTS,
       );
+    }
+    return this.reservations.reserve(token, dto);
   }
 }

@@ -1,5 +1,8 @@
 import { ActivityStatus, SuccessCode } from '@jrs/shared';
+import { refId } from '../../../core/utils/ref-id.util';
+import type { ActivityDocument } from '../../../database/schemas';
 import { AppEvent } from '../../notifications/events/app.events';
+import { activityStatus } from './activity-status.util';
 
 export type ActivityChangeCategory =
   | 'date'
@@ -9,62 +12,91 @@ export type ActivityChangeCategory =
   | 'participants'
   | 'details';
 
-interface ChangeTypeRule {
-  type: string;
-  requires: ActivityChangeCategory;
-  excludes: readonly ActivityChangeCategory[];
+/** The kind of change each field stands for in the history. */
+const CATEGORY_OF = {
+  startDate: 'date',
+  endDate: 'date',
+  townId: 'location',
+  status: 'status',
+  title: 'details',
+  activityType: 'type',
+  notes: 'details',
+  includedTownIds: 'participants',
+} as const satisfies Record<string, ActivityChangeCategory>;
+
+type TrackedField = keyof typeof CATEGORY_OF;
+type ActivitySnapshot = Record<TrackedField, string | string[]>;
+
+/** The label when an update is about one thing only. */
+const LABEL_OF: Record<Exclude<ActivityChangeCategory, 'status'>, string> = {
+  date: 'RESCHEDULED',
+  location: 'LOCATION_CHANGED',
+  type: 'TYPE_CHANGED',
+  participants: 'PARTICIPANTS_CHANGED',
+  details: 'DETAILS_CHANGED',
+};
+
+/** The fields an update may change, as plain text that can be compared. */
+export function snapshotActivity(activity: ActivityDocument): ActivitySnapshot {
+  return {
+    startDate: activity.startDate.toISOString(),
+    endDate: activity.endDate.toISOString(),
+    townId: refId(activity.townId),
+    status: activityStatus(activity),
+    title: activity.title,
+    activityType: activity.activityType,
+    notes: activity.notes?.trim() ?? '',
+    includedTownIds: (activity.includedTownIds ?? []).map(refId).sort(),
+  };
 }
 
-// Priority-ordered classification rules. 'status' is not listed: it only
-// changes when an activity is cancelled or reopened, which is decided first.
-const CHANGE_TYPE_RULES: readonly ChangeTypeRule[] = [
-  {
-    type: 'RESCHEDULED',
-    requires: 'date',
-    excludes: ['type', 'participants', 'details'],
-  },
-  {
-    type: 'LOCATION_CHANGED',
-    requires: 'location',
-    excludes: ['date', 'type', 'participants', 'details'],
-  },
-  {
-    type: 'TYPE_CHANGED',
-    requires: 'type',
-    excludes: ['date', 'location', 'participants', 'details'],
-  },
-  {
-    type: 'PARTICIPANTS_CHANGED',
-    requires: 'participants',
-    excludes: ['date', 'location', 'type', 'details'],
-  },
-  {
-    type: 'DETAILS_CHANGED',
-    requires: 'details',
-    excludes: ['date', 'location', 'type', 'participants'],
-  },
-];
+export interface ActivityChanges {
+  categories: ReadonlySet<ActivityChangeCategory>;
+  previousValues: Partial<ActivitySnapshot>;
+  newValues: Partial<ActivitySnapshot>;
+}
 
-/**
- * Maps the set of changed categories to a single audit changeType label.
- */
-export function classifyActivityChangeType(
-  categories: ReadonlySet<ActivityChangeCategory>,
-  previousStatus: ActivityStatus,
-  nextStatus: ActivityStatus,
-): string {
-  if (nextStatus === ActivityStatus.CANCELLED && categories.has('status')) {
-    return 'CANCELLED';
+export function compareActivity(
+  before: ActivitySnapshot,
+  after: ActivitySnapshot,
+): ActivityChanges {
+  const categories = new Set<ActivityChangeCategory>();
+  const previousValues: Partial<ActivitySnapshot> = {};
+  const newValues: Partial<ActivitySnapshot> = {};
+  for (const field of Object.keys(CATEGORY_OF) as TrackedField[]) {
+    const changed =
+      field === 'status'
+        ? // The other statuses follow from the dates, nobody chose them.
+          isCancelled(before) !== isCancelled(after)
+        : String(before[field]) !== String(after[field]);
+    if (!changed) continue;
+    categories.add(CATEGORY_OF[field]);
+    previousValues[field] = before[field];
+    newValues[field] = after[field];
   }
-  if (previousStatus === ActivityStatus.CANCELLED && categories.has('status')) {
-    return 'REOPENED';
+  return { categories, previousValues, newValues };
+}
+
+const isCancelled = (snapshot: ActivitySnapshot): boolean =>
+  snapshot.status === ActivityStatus.CANCELLED;
+
+/** The single label the history shows for an update. */
+export function activityChangeLabel({
+  categories,
+  newValues,
+}: ActivityChanges): string {
+  if (categories.has('status')) {
+    return newValues.status === ActivityStatus.CANCELLED
+      ? 'CANCELLED'
+      : 'REOPENED';
   }
-  for (const rule of CHANGE_TYPE_RULES) {
-    if (!categories.has(rule.requires)) continue;
-    if (rule.excludes.some((c) => categories.has(c))) continue;
-    return rule.type;
-  }
-  return 'UPDATED';
+  // A new date often comes with a new place: that is still a reschedule.
+  const named = [...categories].filter(
+    (category) => !(category === 'location' && categories.has('date')),
+  );
+  return named.length === 1
+    ? LABEL_OF[named[0] as keyof typeof LABEL_OF]
+    : 'UPDATED';
 }
 
 /**
@@ -103,128 +135,4 @@ export function resolveUpdateOutcome(
     event: AppEvent.ACTIVITY_UPDATED,
     successCode: SuccessCode.ACTIVITY_UPDATED,
   };
-}
-
-/**
- * Accumulates field-level changes for an activity update: detects real
- * differences, assigns new values, and records audit previous/new values
- * grouped by change category.
- */
-export class ActivityChangeTracker {
-  readonly previousValues: Record<string, any> = {};
-  readonly newValues: Record<string, any> = {};
-  private readonly changedCategories = new Set<ActivityChangeCategory>();
-
-  get categories(): ReadonlySet<ActivityChangeCategory> {
-    return this.changedCategories;
-  }
-
-  get hasChanges(): boolean {
-    return this.changedCategories.size > 0;
-  }
-
-  /** Records a change the caller has already applied. */
-  mark(
-    field: string,
-    category: ActivityChangeCategory,
-    previous: unknown,
-    next: unknown,
-  ): void {
-    this.changedCategories.add(category);
-    this.previousValues[field] = previous;
-    this.newValues[field] = next;
-  }
-
-  /**
-   * Date field: compares by instant, stores ISO strings, optional validation
-   * runs only when the value actually changes.
-   */
-  date(
-    field: string,
-    category: ActivityChangeCategory,
-    current: Date,
-    incomingIso: string | undefined,
-    assign: (value: Date) => void,
-    validate?: (value: Date) => void,
-  ): void {
-    if (incomingIso === undefined) return;
-    const next = new Date(incomingIso);
-    if (current.toISOString() === next.toISOString()) return;
-    validate?.(next);
-    this.mark(field, category, current.toISOString(), next.toISOString());
-    assign(next);
-  }
-
-  /**
-   * Reference field (town ids): compares by string form, stores id strings.
-   */
-  ref<T>(
-    field: string,
-    category: ActivityChangeCategory,
-    current: unknown,
-    incoming: T | undefined,
-    assign: (value: T) => void,
-  ): void {
-    if (incoming === undefined || incoming === null) return;
-    const currentKey = String(current ?? '');
-    const incomingKey = String(incoming);
-    if (currentKey === incomingKey) return;
-    this.mark(field, category, currentKey, incomingKey);
-    assign(incoming);
-  }
-
-  /**
-   * Scalar string field. `compare` optionally normalizes both sides for the
-   * equality check only (audit values keep the raw incoming value).
-   */
-  text(
-    field: string,
-    category: ActivityChangeCategory,
-    current: string | undefined,
-    incoming: string | undefined,
-    assign: (value: string) => void,
-    compare?: (value: string | undefined) => string,
-  ): void {
-    if (incoming === undefined) return;
-    const normalize = compare ?? ((v: string | undefined) => v ?? '');
-    if (normalize(current) === normalize(incoming)) return;
-    this.mark(field, category, current ?? '', incoming);
-    assign(incoming);
-  }
-
-  /**
-   * Identity-compared field (enums).
-   */
-  literal<T>(
-    field: string,
-    category: ActivityChangeCategory,
-    current: T,
-    incoming: T | undefined,
-    assign: (value: T) => void,
-  ): void {
-    if (incoming === undefined || Object.is(current, incoming)) return;
-    this.mark(field, category, current, incoming);
-    assign(incoming);
-  }
-
-  /**
-   * Id-array field: order-insensitive comparison, stores sorted id strings.
-   */
-  idSet<T extends { toString(): string }>(
-    field: string,
-    category: ActivityChangeCategory,
-    current: readonly T[] | undefined,
-    incoming: T[] | undefined,
-    assign: (value: T[]) => void,
-  ): void {
-    if (incoming === undefined) return;
-    const currentIds = (current ?? []).map(String).sort();
-    const incomingIds = incoming.map(String).sort();
-    const equal =
-      currentIds.length === incomingIds.length &&
-      currentIds.every((id, i) => id === incomingIds[i]);
-    if (equal) return;
-    this.mark(field, category, currentIds, incomingIds);
-    assign(incoming);
-  }
 }

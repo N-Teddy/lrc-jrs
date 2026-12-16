@@ -2,7 +2,6 @@ import { randomBytes } from 'node:crypto';
 import {
   ActivityType,
   ErrorCode,
-  type IAttendanceMemberSummary,
   type IAuthUser,
   type IReservation,
   type IReservationEligibilitySettings,
@@ -18,17 +17,19 @@ import {
 } from '../../../core/access/town-access.policy';
 import {
   BadRequestAppException,
-  ConflictAppException,
   NotFoundAppException,
 } from '../../../core/exceptions/app.exception';
+import { normalizeName } from '../../../core/utils/normalize-name.util';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import { refId } from '../../../core/utils/ref-id.util';
 import { toTownSummary } from '../../../core/utils/town-summary.util';
 import {
-  ActivityReservation,
-  type ActivityReservationDocument,
+  Activity,
+  type ActivityDocument,
   ActivityReservationLink,
   type ActivityReservationLinkDocument,
+  Reservation,
+  type ReservationDocument,
   ReservationSettings,
   type ReservationSettingsDocument,
   Town,
@@ -37,36 +38,29 @@ import {
   type UserDocument,
 } from '../../../database/schemas';
 import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import type {
   CreateReservationLinkDto,
+  ReserveDto,
   UpdateReservationSettingsDto,
 } from '../dto';
+import { ActivityHelper } from '../helpers/activity.helper';
+import {
+  ATTENDANCE_MEMBER_FIELDS,
+  toAttendanceMember,
+} from '../helpers/attendance-member.util';
 import { ActivityLookup } from './activity-lookup.service';
 
-type ReservationMemberRecord = {
-  _id: Types.ObjectId;
-  fullName: string;
-  phoneNumber?: string;
-  email?: string;
-  role: UserRole;
-  avatarUrl?: string;
-  homeTownId?: Types.ObjectId | { _id?: Types.ObjectId; name?: string };
-};
-type PopulatedReservationEntry = {
-  _id?: Types.ObjectId;
-  memberId?: ReservationMemberRecord | Types.ObjectId;
-  townId?: Types.ObjectId | { name?: string };
-  fullName: string;
-  normalizedName?: string;
-  reservedAt?: Date;
-};
+const MAX_RESERVATIONS_PER_ACTIVITY = 500;
+
 @Injectable()
 export class ReservationService {
-  private readonly maxReservationsPerActivity = 500;
   constructor(
-    @InjectModel(ActivityReservation.name)
-    private readonly reservationModel: Model<ActivityReservationDocument>,
+    @InjectModel(Activity.name)
+    private readonly activityModel: Model<ActivityDocument>,
+    @InjectModel(Reservation.name)
+    private readonly reservationModel: Model<ReservationDocument>,
     @InjectModel(ActivityReservationLink.name)
     private readonly linkModel: Model<ActivityReservationLinkDocument>,
     @InjectModel(ReservationSettings.name)
@@ -75,6 +69,8 @@ export class ReservationService {
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly verify: VerificationService,
     private readonly activities: ActivityLookup,
+    private readonly activityHelper: ActivityHelper,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async getSettings(): Promise<IReservationEligibilitySettings> {
@@ -125,12 +121,8 @@ export class ReservationService {
       },
     );
     const townId = town._id as Types.ObjectId;
-    const allowedTownIds = [
-      activity.hostTownId,
-      activity.townId,
-      ...(activity.includedTownIds ?? []),
-    ].map(String);
-    if (!allowedTownIds.includes(String(townId)))
+    const { townIds } = this.activityHelper.eventTowns(activity);
+    if (!townIds.includes(townId.toString()))
       throw new BadRequestAppException(ErrorCode.FORBIDDEN);
     const link = await this.linkModel
       .findOneAndUpdate(
@@ -151,15 +143,7 @@ export class ReservationService {
         },
       )
       .exec();
-    return {
-      id: link._id.toString(),
-      token: link.token,
-      activityId: activity._id.toString(),
-      townId: town._id.toString(),
-      townName: town.name,
-      expiresAt: activity.endDate.toISOString(),
-      isActive: link.isActive,
-    };
+    return this.mapLink(link, activity, town.name);
   }
 
   async getTownLinks(activityId: string, user: IAuthUser) {
@@ -170,20 +154,25 @@ export class ReservationService {
       .exec();
     return links
       .filter((link) => canAccessTown(user, refId(link.townId), 'write'))
-      .map((link) => {
-        const town = link.townId as
-          | { _id?: Types.ObjectId; name?: string }
-          | undefined;
-        return {
-          id: link._id.toString(),
-          token: link.token,
-          activityId,
-          townId: town?._id?.toString(),
-          townName: town?.name,
-          expiresAt: activity.endDate.toISOString(),
-          isActive: link.isActive,
-        };
-      });
+      .map((link) =>
+        this.mapLink(link, activity, toTownSummary(link.townId)?.name),
+      );
+  }
+
+  private mapLink(
+    link: ActivityReservationLinkDocument,
+    activity: ActivityDocument,
+    townName: string | undefined,
+  ) {
+    return {
+      id: link._id.toString(),
+      token: link.token,
+      activityId: activity._id.toString(),
+      townId: refId(link.townId),
+      townName,
+      expiresAt: activity.endDate.toISOString(),
+      isActive: link.isActive,
+    };
   }
 
   async deactivateLink(activityId: string, linkId: string, user: IAuthUser) {
@@ -200,18 +189,14 @@ export class ReservationService {
 
   async getActivityReservations(activityId: string) {
     const activity = await this.activities.require(activityId);
-    return this.getAttendanceReservations(activity._id.toString());
+    return this.listForActivity(activity._id);
   }
 
   async searchActivityMembers(activityId: string, query: string) {
     const activity = await this.activities.require(activityId);
     const term = query.trim();
     if (term.length < 2) return [];
-    const townIds = [
-      activity.hostTownId,
-      activity.townId,
-      ...(activity.includedTownIds ?? []),
-    ];
+    const { townIds } = this.activityHelper.eventTowns(activity);
     const members = await this.userModel
       .find({
         homeTownId: { $in: townIds },
@@ -261,151 +246,58 @@ export class ReservationService {
     };
   }
 
-  async reserve(token: string, input: { fullName?: string }) {
-    const { link } = await this.requireUsableLink(token);
-    const fullName = input.fullName?.trim();
+  /** Adds a person to the activity; a person already on the list stays once. */
+  async reserve(token: string, dto: ReserveDto) {
+    const { activityId, townId } = await this.requireUsableLink(token);
+    const fullName = dto.fullName?.trim();
     if (!fullName || fullName.length > 100)
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
-    const name = fullName;
-    const normalized = name
-      .normalize('NFKD')
-      .replace(/\p{M}/gu, '')
-      .toLowerCase()
-      .replace(/\s+/g, ' ')
-      .trim();
-    let reservationDoc = await this.reservationModel
-      .findOne({ activityId: link.activityId })
-      .exec();
-    if (!reservationDoc) {
-      try {
-        reservationDoc = await this.reservationModel.create({
-          activityId: link.activityId,
-          reservations: [],
-        });
-      } catch (error) {
-        if (
-          !(
-            error &&
-            typeof error === 'object' &&
-            'code' in error &&
-            error.code === 11000
-          )
-        )
-          throw error;
-        reservationDoc = await this.reservationModel
-          .findOne({ activityId: link.activityId })
-          .exec();
-      }
-    }
-    const existing = reservationDoc?.reservations.find(
-      (entry) => entry.normalizedName === normalized,
-    );
-    if (!reservationDoc) throw new ConflictAppException(ErrorCode.CONFLICT);
-    if (!existing && reservationDoc) {
-      if (reservationDoc.reservations.length >= this.maxReservationsPerActivity)
-        throw new BadRequestAppException(ErrorCode.RESERVATION_LIMIT_REACHED);
-      const updateResult = await this.reservationModel
+    const person = { activityId, normalizedName: normalizeName(fullName) };
+    await this.unitOfWork.run(async () => {
+      // Every reservation changes the activity first. Two at the same moment
+      // therefore wait for each other, and can't both take the last place.
+      await this.activityModel
         .updateOne(
-          {
-            activityId: link.activityId,
-            'reservations.499': { $exists: false },
-            reservations: {
-              $not: {
-                $elemMatch: { normalizedName: normalized },
-              },
-            },
-          },
-          {
-            $push: {
-              reservations: {
-                fullName: name,
-                normalizedName: normalized,
-                townId: link.townId,
-                reservedAt: new Date(),
-              },
-            },
-          },
+          { _id: activityId },
+          { $inc: { reservationVersion: 1 } },
+          { timestamps: false },
         )
         .exec();
-      if (updateResult.matchedCount === 0) {
-        const latest = await this.reservationModel
-          .findOne({ activityId: link.activityId })
-          .select('reservations')
-          .lean()
-          .exec();
-        const isDuplicate = latest?.reservations.some(
-          (entry) => entry.normalizedName === normalized,
-        );
-        if (
-          !isDuplicate &&
-          (latest?.reservations.length ?? 0) >= this.maxReservationsPerActivity
-        )
-          throw new BadRequestAppException(ErrorCode.RESERVATION_LIMIT_REACHED);
-      }
-    }
-    return {
-      success: true,
-      fullName: name,
-      reservations: [],
-    };
+      if (await this.reservationModel.exists(person).exec()) return;
+      const reserved = await this.reservationModel
+        .countDocuments({ activityId })
+        .exec();
+      if (reserved >= MAX_RESERVATIONS_PER_ACTIVITY)
+        throw new BadRequestAppException(ErrorCode.RESERVATION_LIMIT_REACHED);
+      await new this.reservationModel({
+        ...person,
+        fullName,
+        townId,
+        reservedAt: new Date(),
+      }).save();
+    });
+    return { success: true, fullName, reservations: [] };
   }
 
-  async getAttendanceReservations(
-    activityId: string,
-  ): Promise<Array<IReservation & { member?: IAttendanceMemberSummary }>> {
-    if (!Types.ObjectId.isValid(activityId)) return [];
-    // Mongoose cannot type a populated path inside an array of subdocuments.
-    const doc = (await this.reservationModel
-      .findOne({ activityId: new Types.ObjectId(activityId) })
-      .populate({
-        path: 'reservations.memberId',
-        select: 'fullName phoneNumber email role homeTownId avatarUrl',
-        populate: { path: 'homeTownId', select: 'name' },
-      })
-      .populate({ path: 'reservations.townId', select: 'name' })
+  /** Everyone who reserved, first come first. */
+  async listForActivity(activityId: Types.ObjectId): Promise<IReservation[]> {
+    const reservations = await this.reservationModel
+      .find({ activityId })
+      .sort({ reservedAt: 1, _id: 1 })
+      .populate('memberId', ATTENDANCE_MEMBER_FIELDS)
+      .populate('townId', 'name')
       .lean()
-      .exec()) as unknown as {
-      reservations?: PopulatedReservationEntry[];
-    } | null;
-    return (doc?.reservations ?? []).map((entry, index) => {
-      const member =
-        entry.memberId && !(entry.memberId instanceof Types.ObjectId)
-          ? entry.memberId
-          : undefined;
-      const town =
-        entry.townId && !(entry.townId instanceof Types.ObjectId)
-          ? entry.townId
-          : undefined;
-      const memberTown =
-        member?.homeTownId && !(member.homeTownId instanceof Types.ObjectId)
-          ? member.homeTownId
-          : undefined;
+      .exec();
+    return reservations.map((reservation) => {
+      const member = toAttendanceMember(reservation.memberId);
       return {
-        id: String(entry._id ?? index),
-        memberId: member?._id?.toString(),
-        fullName: String(entry.fullName ?? ''),
+        id: String(reservation._id),
+        memberId: member?.id,
+        fullName: reservation.fullName,
         avatarUrl: member?.avatarUrl,
-        townName: memberTown?.name ?? town?.name,
-        reservedAt:
-          entry.reservedAt instanceof Date
-            ? entry.reservedAt.toISOString()
-            : '',
-        member: member?._id
-          ? {
-              id: member._id.toString(),
-              fullName: member.fullName,
-              phoneNumber: member.phoneNumber ?? '',
-              email: member.email,
-              role: member.role,
-              homeTownId:
-                memberTown?._id?.toString() ??
-                (member.homeTownId instanceof Types.ObjectId
-                  ? member.homeTownId.toString()
-                  : '') ??
-                '',
-              avatarUrl: member.avatarUrl,
-            }
-          : undefined,
+        townName: toTownSummary(reservation.townId)?.name,
+        reservedAt: reservation.reservedAt.toISOString(),
+        member,
       };
     });
   }
@@ -417,6 +309,6 @@ export class ReservationService {
     const activity = await this.activities.require(link.activityId);
     if (activity.endDate <= new Date() || activity.isCancelled)
       throw new BadRequestAppException(ErrorCode.RESERVATION_ACTIVITY_ENDED);
-    return { link, activity };
+    return link;
   }
 }

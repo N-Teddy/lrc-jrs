@@ -9,7 +9,6 @@ import {
   type OperationResult,
   operationResult,
   SuccessCode,
-  UserRole,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -19,6 +18,7 @@ import {
   BadRequestAppException,
   ConflictAppException,
 } from '../../../core/exceptions/app.exception';
+import { normalizeName } from '../../../core/utils/normalize-name.util';
 import { refId } from '../../../core/utils/ref-id.util';
 import {
   Activity,
@@ -34,23 +34,13 @@ import { AppEvent } from '../../notifications/events/app.events';
 import type { RecordAttendanceDto } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
 import { countPresentByType } from '../helpers/attendance-count.util';
+import {
+  ATTENDANCE_MEMBER_FIELDS,
+  toAttendanceMember,
+} from '../helpers/attendance-member.util';
 import { ActivityLookup } from './activity-lookup.service';
 import { ActivityQueryService } from './activity-query.service';
 import { ReservationService } from './reservation.service';
-
-const normalizeAttendeeName = (value: string) =>
-  value
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .trim()
-    .replace(/\s+/g, ' ')
-    .toLowerCase();
-
-/** A member on the roster, as loaded with `populate`. */
-type PopulatedAttendee = Pick<User, 'fullName' | 'homeTownId'> &
-  Partial<Pick<User, 'phoneNumber' | 'email' | 'role' | 'avatarUrl'>> & {
-    _id: Types.ObjectId;
-  };
 
 @Injectable()
 export class AttendanceService {
@@ -261,165 +251,86 @@ export class AttendanceService {
       { path: 'hostTownId', select: 'name code' },
     ]);
 
-    const attendanceDoc = existingAttendance
-      ? await existingAttendance.populate({
-          path: 'attendees.memberId',
-          select: 'fullName phoneNumber email role homeTownId avatarUrl',
-        })
+    const members = {
+      path: 'attendees.memberId',
+      select: ATTENDANCE_MEMBER_FIELDS,
+    };
+    const roster = existingAttendance
+      ? await existingAttendance.populate(members)
       : await this.attendanceModel
           .findOne({ activityId: activity._id })
-          .populate({
-            path: 'attendees.memberId',
-            select: 'fullName phoneNumber email role homeTownId avatarUrl',
-          })
+          .populate(members)
           .exec();
 
-    const mappedActivity = this.activityHelper.mapActivity(
-      activity,
-      countPresentByType(attendanceDoc?.attendees),
-    );
-    const lockState = {
+    const attendees = (roster?.attendees ?? []).map((item): IAttendanceItem => {
+      const member = toAttendanceMember(item.memberId);
+      return {
+        id: item._id?.toString(),
+        attendeeType: item.attendeeType,
+        memberId: member?.id ?? item.memberId?.toString(),
+        member,
+        guestInfo: item.guestInfo
+          ? {
+              fullName: item.guestInfo.fullName,
+              phoneNumber: item.guestInfo.phoneNumber,
+              notes: item.guestInfo.notes,
+            }
+          : undefined,
+        checkInTime: (item.checkInTime ?? new Date()).toISOString(),
+        status: item.status,
+      };
+    });
+    const present = countPresentByType(attendees);
+
+    return {
+      id: roster?._id.toString() ?? '',
+      activityId: activity._id.toString(),
+      activity: this.activityHelper.mapActivity(activity, present),
+      version: activity.attendanceVersion ?? 0,
+      recordedBy: roster?.recordedBy?.toString() ?? '',
+      recordedAt: roster?.recordedAt?.toISOString() ?? '',
       isLocked: Boolean(activity.isAttendanceLocked),
       lockedAt: activity.attendanceLockedAt?.toISOString(),
       lockedBy: activity.attendanceLockedBy?.toString(),
       lockReason: activity.attendanceLockReason,
-    };
-
-    if (!attendanceDoc) {
-      const reservations =
-        await this.reservationService.getAttendanceReservations(
-          activity._id.toString(),
-        );
-      return {
-        id: '',
-        activityId: activity._id.toString(),
-        activity: mappedActivity,
-        version: activity.attendanceVersion ?? 0,
-        recordedBy: '',
-        recordedAt: '',
-        ...lockState,
-        attendees: reservations.map((reservation) =>
-          reservation.memberId
-            ? {
-                attendeeType: AttendeeType.MEMBER,
-                memberId: reservation.memberId,
-                member: reservation.member,
-                checkInTime: reservation.reservedAt,
-                status: AttendanceStatus.ABSENT,
-              }
-            : {
-                attendeeType: AttendeeType.GUEST,
-                guestInfo: { fullName: reservation.fullName },
-                checkInTime: reservation.reservedAt,
-                status: AttendanceStatus.ABSENT,
-              },
-        ),
-        summary: {
-          totalPresent: 0,
-          membersPresent: 0,
-          guestsPresent: 0,
-        },
-      };
-    }
-
-    const attendees: IAttendanceItem[] = (attendanceDoc.attendees || []).map(
-      (item) => {
-        const rawMember = item.memberId as
-          | Types.ObjectId
-          | PopulatedAttendee
-          | undefined;
-        const member =
-          rawMember && 'fullName' in rawMember
-            ? {
-                id: rawMember._id.toString(),
-                fullName: rawMember.fullName,
-                phoneNumber: rawMember.phoneNumber ?? '',
-                email: rawMember.email,
-                role: rawMember.role ?? UserRole.MEMBER,
-                homeTownId: rawMember.homeTownId?.toString() || '',
-                avatarUrl: rawMember.avatarUrl,
-              }
-            : undefined;
-
-        return {
-          id: item._id?.toString(),
-          attendeeType: item.attendeeType,
-          memberId: member ? member.id : item.memberId?.toString(),
-          member,
-          guestInfo: item.guestInfo
-            ? {
-                fullName: item.guestInfo.fullName,
-                phoneNumber: item.guestInfo.phoneNumber,
-                notes: item.guestInfo.notes,
-              }
-            : undefined,
-          checkInTime: item.checkInTime
-            ? item.checkInTime.toISOString()
-            : new Date().toISOString(),
-          status: item.status,
-        };
-      },
-    );
-
-    const reservations =
-      await this.reservationService.getAttendanceReservations(
-        activity._id.toString(),
-      );
-    const recordedMemberIds = new Set(
-      attendees.filter((item) => item.memberId).map((item) => item.memberId),
-    );
-    const recordedNames = new Set(
-      attendees.map((item) =>
-        normalizeAttendeeName(
-          item.member?.fullName ?? item.guestInfo?.fullName ?? '',
-        ),
-      ),
-    );
-    for (const reservation of reservations) {
-      if (recordedNames.has(normalizeAttendeeName(reservation.fullName)))
-        continue;
-      if (reservation.memberId) {
-        if (recordedMemberIds.has(reservation.memberId)) continue;
-        attendees.push({
-          attendeeType: AttendeeType.MEMBER,
-          memberId: reservation.memberId,
-          member: reservation.member,
-          checkInTime: reservation.reservedAt,
-          status: AttendanceStatus.ABSENT,
-        });
-      } else if (
-        !recordedNames.has(reservation.fullName.trim().toLowerCase())
-      ) {
-        attendees.push({
-          attendeeType: AttendeeType.GUEST,
-          guestInfo: { fullName: reservation.fullName },
-          checkInTime: reservation.reservedAt,
-          status: AttendanceStatus.ABSENT,
-        });
-      }
-      recordedNames.add(normalizeAttendeeName(reservation.fullName));
-    }
-
-    const { members: membersPresent, guests: guestsPresent } =
-      countPresentByType(attendanceDoc.attendees);
-
-    return {
-      id: attendanceDoc._id.toString(),
-      activityId: activity._id.toString(),
-      activity: mappedActivity,
-      version: activity.attendanceVersion ?? 0,
-      recordedBy: attendanceDoc.recordedBy?.toString() || '',
-      recordedAt: attendanceDoc.recordedAt
-        ? attendanceDoc.recordedAt.toISOString()
-        : '',
-      ...lockState,
-      attendees,
+      attendees: [
+        ...attendees,
+        ...(await this.reservedButNotListed(activity._id, attendees)),
+      ],
       summary: {
-        totalPresent: membersPresent + guestsPresent,
-        membersPresent,
-        guestsPresent,
+        totalPresent: present.total,
+        membersPresent: present.members,
+        guestsPresent: present.guests,
       },
     };
+  }
+
+  /** People who reserved and aren't on the roster yet, shown as absent. */
+  private async reservedButNotListed(
+    activityId: Types.ObjectId,
+    attendees: readonly IAttendanceItem[],
+  ): Promise<IAttendanceItem[]> {
+    const listed = new Set(
+      attendees.flatMap(({ memberId, member, guestInfo }) => [
+        memberId,
+        normalizeName(member?.fullName ?? guestInfo?.fullName ?? ''),
+      ]),
+    );
+    const reservations =
+      await this.reservationService.listForActivity(activityId);
+    return reservations
+      .filter(
+        ({ memberId, fullName }) =>
+          !(memberId && listed.has(memberId)) &&
+          !listed.has(normalizeName(fullName)),
+      )
+      .map(({ memberId, member, fullName, reservedAt }) => ({
+        ...(memberId
+          ? { attendeeType: AttendeeType.MEMBER, memberId, member }
+          : { attendeeType: AttendeeType.GUEST, guestInfo: { fullName } }),
+        checkInTime: reservedAt,
+        status: AttendanceStatus.ABSENT,
+      }));
   }
 
   /**

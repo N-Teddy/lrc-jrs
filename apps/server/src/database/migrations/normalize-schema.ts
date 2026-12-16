@@ -2,6 +2,7 @@ import { ActivityStatus } from '@jrs/shared';
 import { Logger } from '@nestjs/common';
 import type { Connection } from 'mongoose';
 import { AccountStatus } from '../../shared/enums';
+import { splitReservations } from './split-reservations';
 import { moveCredentials, movePushDevices, moveTransfers } from './split-user';
 
 export interface NormalizeSchemaSummary {
@@ -26,6 +27,8 @@ export interface NormalizeSchemaSummary {
   pushDevicesMoved: number;
   transfersMoved: number;
   credentialsMoved: number;
+  /** Moved from a list per activity to a record each. */
+  reservationsMoved: number;
 }
 
 const FLAGGED_REVOKED = {
@@ -149,6 +152,7 @@ export async function normalizeSchema(
     pushDevicesMoved: await movePushDevices(connection, { apply }),
     transfersMoved: await moveTransfers(connection, { apply }),
     credentialsMoved: await moveCredentials(connection, { apply }),
+    reservationsMoved: await splitReservations(connection, { apply }),
   };
   if (!apply) return summary;
 

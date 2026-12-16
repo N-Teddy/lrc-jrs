@@ -18,5 +18,6 @@ import { PublicRateLimitService } from './public-rate-limit.service';
     PublicRateLimitService,
     { provide: APP_GUARD, useClass: PublicAuthRateLimitGuard },
   ],
+  exports: [PublicRateLimitService],
 })
 export class PublicAuthRateLimitModule {}

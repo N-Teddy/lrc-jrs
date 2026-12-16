@@ -31,9 +31,10 @@ import { AppEvent } from '../../notifications/events/app.events';
 import type { CreateActivityDto, UpdateActivityDto } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
 import {
-  ActivityChangeTracker,
-  classifyActivityChangeType,
+  activityChangeLabel,
+  compareActivity,
   resolveUpdateOutcome,
+  snapshotActivity,
 } from '../helpers/activity-change.util';
 import { activityStatus } from '../helpers/activity-status.util';
 import { activityTownFilter } from '../helpers/activity-town.util';
@@ -153,23 +154,16 @@ export class ActivityCommandService {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
     }
 
-    const diff = new ActivityChangeTracker();
+    const before = snapshotActivity(activity);
 
-    diff.date(
-      'startDate',
-      'date',
-      activity.startDate,
-      dto.startDate,
-      (value) => {
-        activity.startDate = value;
-      },
-      (value) => this.activityHelper.validateActivityDate(value),
-    );
-
-    diff.date('endDate', 'date', activity.endDate, dto.endDate, (value) => {
-      activity.endDate = value;
-    });
-
+    if (dto.startDate !== undefined) {
+      const startDate = new Date(dto.startDate);
+      if (startDate.getTime() !== activity.startDate.getTime()) {
+        this.activityHelper.validateActivityDate(startDate);
+      }
+      activity.startDate = startDate;
+    }
+    if (dto.endDate !== undefined) activity.endDate = new Date(dto.endDate);
     if (activity.endDate < activity.startDate) {
       throw new BadRequestAppException(
         ErrorCode.ACTIVITY_END_DATE_BEFORE_START,
@@ -187,82 +181,40 @@ export class ActivityCommandService {
         },
       );
       newVenueName = newTown.name;
-      diff.ref(
-        'townId',
-        'location',
-        activity.townId,
-        newTown._id as Types.ObjectId,
-        (value) => {
-          activity.townId = value;
-        },
-      );
+      activity.townId = newTown._id as Types.ObjectId;
     }
 
     // Sending CANCELLED cancels; sending any other status reopens a cancelled
     // activity. Nothing else is stored, the rest follows from the dates.
-    const wasCancelled = activity.isCancelled;
     if (dto.status !== undefined) {
       activity.isCancelled = dto.status === ActivityStatus.CANCELLED;
     }
-    const nextStatus = activityStatus(activity);
-    if (activity.isCancelled !== wasCancelled) {
-      diff.mark('status', 'status', previousStatus, nextStatus);
-    }
-
-    diff.text(
-      'title',
-      'details',
-      activity.title,
-      dto.title?.trim(),
-      (value) => {
-        activity.title = value;
-      },
-    );
-
-    diff.literal(
-      'activityType',
-      'type',
-      activity.activityType,
-      dto.activityType,
-      (value) => {
-        activity.activityType = value;
-      },
-    );
-
-    diff.text(
-      'notes',
-      'details',
-      activity.notes,
-      dto.notes === undefined ? undefined : dto.notes.trim() || '',
-      (value) => {
-        activity.notes = value;
-      },
-      (value) => value?.trim() || '',
-    );
-
+    activity.title = dto.title?.trim() ?? activity.title;
+    if (dto.activityType !== undefined)
+      activity.activityType = dto.activityType;
+    activity.notes = dto.notes?.trim() ?? activity.notes;
     if (dto.includedTownIds !== undefined) {
-      const updatedIncludedTownIds = await this.resolveIncludedTownIds(
+      const includedTownIds = await this.resolveIncludedTownIds(
         dto.includedTownIds,
         activity.hostTownId,
       );
-      for (const includedTownId of updatedIncludedTownIds) {
+      for (const includedTownId of includedTownIds) {
         assertTownAccess(currentUser, includedTownId.toString(), 'write');
       }
-      diff.idSet(
-        'includedTownIds',
-        'participants',
-        activity.includedTownIds,
-        updatedIncludedTownIds,
-        (value) => {
-          activity.includedTownIds = value;
-        },
-      );
+      activity.includedTownIds = includedTownIds;
     }
 
+    const changes = compareActivity(before, snapshotActivity(activity));
+    const changed = changes.categories;
+    const outcome = resolveUpdateOutcome(
+      activityStatus(activity),
+      previousStatus,
+    );
+
     if (
-      diff.categories.has('date') ||
-      diff.categories.has('location') ||
-      diff.categories.has('participants')
+      changed.has('date') ||
+      changed.has('location') ||
+      changed.has('participants')
     ) {
       await this.assertNoOverlappingActivity(
         activity.startDate,
@@ -276,27 +228,21 @@ export class ActivityCommandService {
       );
     }
 
-    if (!diff.hasChanges) {
-      const outcome = resolveUpdateOutcome(nextStatus, previousStatus);
+    if (!changed.size) {
       return operationResult(
         await this.activityQuery.findById(id),
         outcome.successCode,
       );
     }
 
-    const changeType = classifyActivityChangeType(
-      diff.categories,
-      previousStatus,
-      nextStatus,
-    );
-
+    const changeType = activityChangeLabel(changes);
     activity.changeHistory.push({
       changeType,
       changedBy: new Types.ObjectId(currentUser.id),
       changedByName: currentUser.fullName,
       changedAt: new Date(),
-      previousValues: diff.previousValues,
-      newValues: diff.newValues,
+      previousValues: changes.previousValues,
+      newValues: changes.newValues,
       reason:
         dto.changeReason ||
         `Updated ${changeType.toLowerCase().replace(/_/g, ' ')}`,
@@ -304,20 +250,18 @@ export class ActivityCommandService {
 
     await activity.save();
 
-    const outcome = resolveUpdateOutcome(nextStatus, previousStatus);
     const basePayload = this.activityHelper.event(activity, currentUser);
-
     if (outcome.event === AppEvent.ACTIVITY_UPDATED) {
       const changedFields = (['date', 'location'] as const).filter((category) =>
-        diff.categories.has(category),
+        changed.has(category),
       );
       this.eventEmitter.emit(AppEvent.ACTIVITY_UPDATED, {
         ...basePayload,
         changedFields,
-        newDate: diff.categories.has('date')
+        newDate: changed.has('date')
           ? formatEventDate(activity.startDate)
           : undefined,
-        newLocation: diff.categories.has('location') ? newVenueName : undefined,
+        newLocation: changed.has('location') ? newVenueName : undefined,
       } satisfies ActivityUpdatedEvent);
     } else {
       this.eventEmitter.emit(outcome.event, basePayload);

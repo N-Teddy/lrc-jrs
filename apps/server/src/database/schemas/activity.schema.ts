@@ -142,6 +142,10 @@ export class Activity extends BaseDocument {
   @Prop({ type: Number, default: 0 })
   attendanceVersion: number;
 
+  /** Raised by every reservation; see `ReservationService.reserve`. */
+  @Prop({ type: Number, default: 0 })
+  reservationVersion: number;
+
   @Prop({ type: Date })
   attendanceLockedAt?: Date;
 

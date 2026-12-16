@@ -1,14 +1,15 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { PublicAuthRateLimitModule } from '../../core/rate-limit/public-auth-rate-limit.module';
 import {
   Activity,
-  ActivityReservation,
   ActivityReservationLink,
   ActivityReservationLinkSchema,
-  ActivityReservationSchema,
   ActivitySchema,
   Attendance,
   AttendanceSchema,
+  Reservation,
+  ReservationSchema,
   ReservationSettings,
   ReservationSettingsSchema,
   Town,
@@ -40,9 +41,10 @@ import { ReservationService } from './services/reservation.service';
 @Module({
   imports: [
     UsersModule,
+    PublicAuthRateLimitModule,
     MongooseModule.forFeature([
       { name: Activity.name, schema: ActivitySchema },
-      { name: ActivityReservation.name, schema: ActivityReservationSchema },
+      { name: Reservation.name, schema: ReservationSchema },
       {
         name: ActivityReservationLink.name,
         schema: ActivityReservationLinkSchema,

@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import {
   type CanActivate,
   type ExecutionContext,
@@ -30,18 +29,14 @@ export class PublicAuthRateLimitGuard implements CanActivate {
     const ip = request.ip || request.socket.remoteAddress || 'unknown';
     const account = this.getAccount(request);
     try {
-      if (
-        !(await this.rateLimits.consume(
-          `${target}:ip:${this.digest(ip)}`,
-          MAX_PER_IP,
-        ))
-      ) {
+      if (!(await this.rateLimits.consume(`${target}:ip`, ip, MAX_PER_IP))) {
         this.throwTooManyRequests();
       }
       if (
         account &&
         !(await this.rateLimits.consume(
-          `${target}:account:${this.digest(account.trim().toLowerCase())}`,
+          `${target}:account`,
+          account.trim().toLowerCase(),
           MAX_PER_ACCOUNT,
         ))
       ) {
@@ -54,10 +49,6 @@ export class PublicAuthRateLimitGuard implements CanActivate {
       );
     }
     return true;
-  }
-
-  private digest(value: string): string {
-    return createHash('sha256').update(value).digest('hex');
   }
 
   private getTarget(request: LimitedRequest): string | undefined {

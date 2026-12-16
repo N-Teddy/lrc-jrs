@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model, UpdateWithAggregationPipeline } from 'mongoose';
@@ -16,7 +17,16 @@ export class PublicRateLimitService implements OnModuleInit {
     await this.bucketModel.createIndexes();
   }
 
-  async consume(key: string, limit: number): Promise<boolean> {
+  /**
+   * Counts one more request and says whether it is still within `limit` per
+   * minute. `subject` (an IP address, an email) is only stored as a hash.
+   */
+  async consume(
+    scope: string,
+    subject: string,
+    limit: number,
+  ): Promise<boolean> {
+    const key = `${scope}:${createHash('sha256').update(subject).digest('hex')}`;
     const now = new Date();
     const expiresAt = new Date(now.getTime() + WINDOW_MS);
     const expired = {
