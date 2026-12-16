@@ -1,10 +1,1 @@
-export * from './components/ActivitiesFeature';
-export * from './components/ActivityAttendanceRoster';
-export * from './components/ActivityCalendarView';
-export * from './components/ActivityCardGridView';
-export * from './components/ActivityFilterToolbar';
-export * from './components/ActivityFormModal';
-export * from './components/ActivityHistoryTimeline';
-export * from './components/ActivityStatsOverview';
-export * from './components/ActivityTableView';
-export * from './utils/activity-ui.utils';
+export { ActivitiesFeature } from './components/ActivitiesFeature';

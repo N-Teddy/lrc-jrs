@@ -1,3 +1,2 @@
-export * from './UpdateModal';
-export * from './use-app-updater';
-export * from './utils/release-notes-parser';
+export { UpdateModal } from './UpdateModal';
+export { useAppUpdater } from './use-app-updater';

@@ -1,15 +1,3 @@
-export * from './components/DeleteMemberDialog';
-export * from './components/EditApproveIntakeModal';
-export * from './components/IntakeLinksModal';
-export * from './components/IntakeReviewsTab';
-export * from './components/ManageAccessModal';
-export * from './components/MemberAttendanceHistoryTab';
-export * from './components/MemberCardGridView';
-export * from './components/MemberDetailPage';
-export * from './components/MemberFilterToolbar';
-export * from './components/MemberStatsOverview';
-export * from './components/MembersFeature';
-export * from './components/MemberTableView';
-export * from './components/TransferMemberModal';
-export * from './hooks/use-member-actions';
-export * from './utils/member-ui.utils';
+export { MemberDetailPage } from './components/MemberDetailPage';
+export { MembersFeature } from './components/MembersFeature';
+export { TransferMemberModal } from './components/TransferMemberModal';
