@@ -88,11 +88,10 @@ export function SettingsFeature({
     canViewReservationSettings,
   );
   const updateReservationSettings = useUpdateReservationSettingsMutation();
-  const [reservationTypes, setReservationTypes] = useState<ActivityType[]>([]);
-  useEffect(() => {
-    if (reservationSettings.data)
-      setReservationTypes(reservationSettings.data.activityTypes);
-  }, [reservationSettings.data]);
+  // While saving, show the new choice; if it fails, the saved one comes back.
+  const reservationTypes = updateReservationSettings.isPending
+    ? updateReservationSettings.variables
+    : (reservationSettings.data?.activityTypes ?? []);
   const { currentLanguage, setLanguage } = useLanguage(tauriStoreAdapter);
   const preferences = useDesktopPreferences();
   const [section, setSection] = useState<Section>('general');
@@ -313,17 +312,11 @@ export function SettingsFeature({
                       updateReservationSettings.isPending
                     }
                     onChange={(event) => {
-                      const next = event.target.checked
-                        ? [...reservationTypes, type]
-                        : reservationTypes.filter((value) => value !== type);
-                      setReservationTypes(next);
-                      updateReservationSettings.mutate(next, {
-                        onError: () => {
-                          setReservationTypes(
-                            reservationSettings.data?.activityTypes ?? [],
-                          );
-                        },
-                      });
+                      updateReservationSettings.mutate(
+                        event.target.checked
+                          ? [...reservationTypes, type]
+                          : reservationTypes.filter((value) => value !== type),
+                      );
                     }}
                     aria-label={t(`activities:types.${type}`, type)}
                     className="h-5 w-5 accent-primary"

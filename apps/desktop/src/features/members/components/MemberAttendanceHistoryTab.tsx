@@ -9,7 +9,7 @@ import {
 } from '@jrs/shared';
 import { WarningCircle } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import type { SelectOption } from '../../../components';
 import { Button } from '../../../components/Button';
 import { AttendanceScopeFilter } from '../../../constants/enums';
@@ -198,20 +198,11 @@ export const MemberAttendanceHistoryTab: React.FC<
   const totalPages =
     Math.ceil(filteredItems.length / ATTENDANCE_HISTORY_PAGE_SIZE) || 1;
 
-  // Auto-clamp page if filter results decrease
-  useEffect(() => {
-    if (page > totalPages) {
-      setPage(1);
-    }
-  }, [page, totalPages, setPage]);
-
-  const paginatedItems = useMemo(() => {
-    const startIndex = (page - 1) * ATTENDANCE_HISTORY_PAGE_SIZE;
-    return filteredItems.slice(
-      startIndex,
-      startIndex + ATTENDANCE_HISTORY_PAGE_SIZE,
-    );
-  }, [filteredItems, page]);
+  const currentPage = Math.min(page, totalPages);
+  const paginatedItems = filteredItems.slice(
+    (currentPage - 1) * ATTENDANCE_HISTORY_PAGE_SIZE,
+    currentPage * ATTENDANCE_HISTORY_PAGE_SIZE,
+  );
 
   const hasActiveFilters =
     Boolean(searchQuery.trim()) ||
@@ -310,7 +301,7 @@ export const MemberAttendanceHistoryTab: React.FC<
         filteredItems={filteredItems}
         totalRecords={history.totalRecords ?? history.items.length}
         paginatedItems={paginatedItems}
-        page={page}
+        page={currentPage}
         onPageChange={setPage}
         selectedHubFilter={selectedHubFilter}
         onClearHubFilter={() => setFilter('selectedHubFilter', null)}

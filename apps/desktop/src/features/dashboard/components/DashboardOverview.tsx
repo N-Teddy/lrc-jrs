@@ -15,7 +15,7 @@ import { useMemo, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
 import { ActivityFormModal } from '../../activities/components/ActivityFormModal';
-import type { DashboardTabId } from '../hooks/use-dashboard-layout';
+import type { DashboardTabId } from '../navigation';
 import { ActivityTypeBreakdownCard } from './ActivityTypeBreakdownCard';
 import { AttendanceTrendCard } from './AttendanceTrendCard';
 import { BirthdayCelebrationOverlay } from './BirthdayCelebrationOverlay';

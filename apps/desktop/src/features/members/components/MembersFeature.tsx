@@ -34,7 +34,7 @@ import { MemberTableRow } from './MemberTableRow';
 
 export interface MembersFeatureProps {
   initialSubTab?: MemberSubTab;
-  initialMemberId?: string | null;
+  initialMemberId?: string;
   initialMemberTab?: MemberDetailTab;
   initialIntakeSearch?: string;
 }

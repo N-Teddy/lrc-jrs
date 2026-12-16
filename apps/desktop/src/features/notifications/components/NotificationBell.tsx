@@ -18,8 +18,8 @@ import { getNotificationText } from '../utils/notification.utils';
 import { NotificationBellPanel } from './NotificationBellPanel';
 
 interface NotificationBellProps {
-  onNavigateToResource?: (resource: NotificationResource) => void;
-  onOpenNotificationsPage?: () => void;
+  onNavigateToResource: (resource: NotificationResource) => void;
+  onOpenNotificationsPage: () => void;
 }
 
 export const NotificationBell: React.FC<NotificationBellProps> = ({
@@ -93,12 +93,12 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
             connection={connection}
             onOpen={(item) => {
               if (!item.resource) return;
-              onNavigateToResource?.(item.resource);
+              onNavigateToResource(item.resource);
               setIsOpen(false);
             }}
             onSeeAll={() => {
               setIsOpen(false);
-              onOpenNotificationsPage?.();
+              onOpenNotificationsPage();
             }}
             onClose={() => setIsOpen(false)}
           />

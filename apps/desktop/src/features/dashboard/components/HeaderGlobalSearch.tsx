@@ -27,11 +27,11 @@ import { Button } from '../../../components/Button';
 import { Input } from '../../../components/Input';
 import { useDebouncedValue } from '../../../hooks/use-debounced-value';
 import { useDismiss } from '../../../hooks/use-dismiss';
-import type { DashboardTabId } from '../hooks/use-dashboard-layout';
+import type { DashboardTabId } from '../navigation';
 
 interface HeaderGlobalSearchProps {
-  onNavigateToResource?: (resource: NotificationResource) => void;
-  onNavigateToSection?: (tab: DashboardTabId) => void;
+  onNavigateToResource: (resource: NotificationResource) => void;
+  onNavigateToSection: (tab: DashboardTabId) => void;
 }
 
 interface PageShortcut {
@@ -48,18 +48,6 @@ const resultIcons: Record<GlobalSearchResultType, React.ElementType> = {
   ATTENDANCE: ClockCounterClockwise,
   REPORT: FileText,
   TOWN_TRANSFER: ArrowsLeftRight,
-};
-
-const resourceTypes: Record<
-  GlobalSearchResultType,
-  NotificationResource['entityType']
-> = {
-  MEMBER: 'MEMBER',
-  ACTIVITY: 'ACTIVITY',
-  INTAKE: 'INTAKE',
-  ATTENDANCE: 'ATTENDANCE',
-  REPORT: 'REPORT',
-  TOWN_TRANSFER: 'TOWN_TRANSFER',
 };
 
 export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
@@ -155,8 +143,8 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
   };
 
   const openResult = (result: IGlobalSearchResult) => {
-    onNavigateToResource?.({
-      entityType: resourceTypes[result.type],
+    onNavigateToResource({
+      entityType: result.type,
       entityId: result.entityId,
       townId: result.townId,
       subTab: result.subTab,
@@ -168,9 +156,9 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
   const activateOption = (index: number) => {
     const option = options[index];
     if (!option) return;
-    if (option.kind === 'page') onNavigateToSection?.(option.item.id);
+    if (option.kind === 'page') onNavigateToSection(option.item.id);
     else openResult(option.item);
-    if (option.kind === 'page') closeAndClear();
+    closeAndClear();
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -255,7 +243,7 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
                   subtitle={t('common:openPage')}
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => {
-                    onNavigateToSection?.(page.id);
+                    onNavigateToSection(page.id);
                     closeAndClear();
                   }}
                 />

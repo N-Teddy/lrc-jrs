@@ -2,7 +2,7 @@ import { useTranslation } from '@jrs/client-core';
 import { type IActivity } from '@jrs/shared';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityCalendarSkeleton } from '../../../components';
 import { Button } from '../../../components/Button';
 import {
@@ -18,9 +18,10 @@ import { ActivityPreviewModal } from './ActivityPreviewModal';
 interface ActivityCalendarViewProps {
   activities: IActivity[];
   isLoading: boolean;
-  selectedYear?: number;
-  selectedMonth?: number;
-  onMonthChange?: (year: number, month: number) => void;
+  year: number;
+  /** January is 1. */
+  month: number;
+  onMonthChange: (shown: { year: number; month: number }) => void;
   onViewDetails: (activity: IActivity) => void;
   actions: ActivityActions;
 }
@@ -28,42 +29,14 @@ interface ActivityCalendarViewProps {
 export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
   activities,
   isLoading,
-  selectedYear,
-  selectedMonth,
+  year,
+  month,
   onMonthChange,
   onViewDetails,
   actions,
 }) => {
   const { t } = useTranslation();
-  const [currentDate, setCurrentDate] = useState(() => {
-    const year = selectedYear ?? new Date().getFullYear();
-    const month =
-      selectedMonth !== undefined ? selectedMonth - 1 : new Date().getMonth();
-    return new Date(year, month, 1);
-  });
-
-  // Sync internal state if selectedYear or selectedMonth changes from parent
-  useEffect(() => {
-    if (selectedYear !== undefined) {
-      const targetMonth = selectedMonth !== undefined ? selectedMonth - 1 : 0;
-      setCurrentDate((prev) => {
-        if (
-          prev.getFullYear() !== selectedYear ||
-          prev.getMonth() !== targetMonth
-        ) {
-          return new Date(selectedYear, targetMonth, 1);
-        }
-        return prev;
-      });
-    }
-  }, [selectedYear, selectedMonth]);
-
   const [openActivity, setOpenActivity] = useState<IActivity | null>(null);
-
-  const year = currentDate.getFullYear();
-  const month = currentDate.getMonth();
-
-  const monthName = getMonthNames('long')[month];
 
   const daysOfWeek = useMemo(
     () => [
@@ -78,28 +51,13 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
     [t],
   );
 
-  const handlePrevMonth = () => {
-    const newDate = new Date(year, month - 1, 1);
-    setCurrentDate(newDate);
-    onMonthChange?.(newDate.getFullYear(), newDate.getMonth() + 1);
-  };
-
-  const handleNextMonth = () => {
-    const newDate = new Date(year, month + 1, 1);
-    setCurrentDate(newDate);
-    onMonthChange?.(newDate.getFullYear(), newDate.getMonth() + 1);
-  };
-
-  const handleToday = () => {
-    const now = new Date();
-    const newDate = new Date(now.getFullYear(), now.getMonth(), 1);
-    setCurrentDate(newDate);
-    onMonthChange?.(newDate.getFullYear(), newDate.getMonth() + 1);
-  };
+  // Dates roll over, so month 13 is January of the next year.
+  const show = (date: Date) =>
+    onMonthChange({ year: date.getFullYear(), month: date.getMonth() + 1 });
 
   // Calendar matrix calculation (Sunday-first, matching daysOfWeek labels)
   const calendarDays = useMemo(
-    () => buildMonthGrid(year, month, { weekStartsOn: 0 }),
+    () => buildMonthGrid(year, month - 1, { weekStartsOn: 0 }),
     [year, month],
   );
 
@@ -132,7 +90,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
       <div className="p-4 bg-surface-container-low border-b border-surface-container-highest flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h2 className="text-lg font-extrabold text-on-surface tracking-tight">
-            {monthName} {year}
+            {getMonthNames('long')[month - 1]} {year}
           </h2>
           <span className="px-2 py-0.5 rounded bg-white border border-surface-container-highest text-[11px] font-bold text-primary-container">
             {activities.length}{' '}
@@ -143,14 +101,14 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="md" onClick={handleToday}>
+          <Button variant="outline" size="md" onClick={() => show(new Date())}>
             {t('activities:calendar.today')}
           </Button>
           <div className="flex items-center gap-1">
             <Button
               variant="outline"
               size="md"
-              onClick={handlePrevMonth}
+              onClick={() => show(new Date(year, month - 2))}
               className="p-1.5 hover:text-on-surface"
               title={t('activities:calendar.prevMonth')}
             >
@@ -159,7 +117,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
             <Button
               variant="outline"
               size="md"
-              onClick={handleNextMonth}
+              onClick={() => show(new Date(year, month))}
               className="p-1.5 hover:text-on-surface"
               title={t('activities:calendar.nextMonth')}
             >

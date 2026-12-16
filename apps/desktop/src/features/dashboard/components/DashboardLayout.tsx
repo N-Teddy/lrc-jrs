@@ -3,31 +3,26 @@ import {
   useQueryClient,
   useTownContext,
   useTranslation,
-  useWebSocket,
 } from '@jrs/client-core';
 import type { IAuthUser, NotificationResource } from '@jrs/shared';
-import { ArrowUUpLeft, Bug, Buildings } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import type React from 'react';
 import { lazy, Suspense, useState } from 'react';
-import { AppCrashFallback } from '../../../components';
-import { Button } from '../../../components/Button';
-import { desktopConfig } from '../../../config';
-import {
-  ActivityDetailTab,
-  MemberDetailTab,
-  MemberSubTab,
-} from '../../../constants/enums';
-import { APP_VERSION } from '../../../constants/version';
 import { ChangePasswordModal } from '../../auth';
+import { getDesktopPreferences } from '../../settings/preferences';
 import { SettingsModal } from '../../settings/SettingsModal';
 import { UpdateAvailableBanner } from '../../updater/UpdateAvailableBanner';
-import { useDashboardLayout } from '../hooks/use-dashboard-layout';
+import {
+  type DashboardTabId,
+  type Destination,
+  destinationOf,
+} from '../navigation';
 import { DashboardOverview } from './DashboardOverview';
+import { ExternalTownNotice } from './ExternalTownNotice';
 import { Header } from './Header';
 import { HubSwitcherModal } from './HubSwitcherModal';
-import { SessionDuration } from './SessionDuration';
 import { Sidebar } from './Sidebar';
+import { StatusFooter } from './StatusFooter';
 
 const ActivitiesFeature = lazy(() =>
   import('../../activities').then((module) => ({
@@ -74,198 +69,71 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 }) => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const {
-    activeTown,
-    availableTowns,
-    isViewingHomeTown,
-    setActiveTownId,
-    canWrite,
-  } = useTownContext();
+  const { activeTown, availableTowns, setActiveTownId } = useTownContext();
 
-  const { status: socketStatus } = useWebSocket();
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [openWindow, setOpenWindow] = useState<
+    'towns' | 'settings' | 'password' | null
+  >(null);
+  const closeWindow = () => setOpenWindow(null);
+  const toggleSidebar = () => setIsSidebarCollapsed((previous) => !previous);
 
-  const {
-    isSidebarCollapsed,
-    toggleSidebar,
-    activeTab,
-    setActiveTab,
-    isHubSwitcherOpen,
-    openHubSwitcher,
-    closeHubSwitcher,
-    isChangePasswordOpen,
-    openChangePassword,
-    closeChangePassword,
-    isSettingsOpen,
-    openSettings,
-    closeSettings,
-  } = useDashboardLayout();
+  // Every visit gets its own number. It is the section's key, so going to the
+  // section that is already open takes it back to its start.
+  const [place, setPlace] = useState<Destination & { visit: number }>(() => ({
+    tab: getDesktopPreferences().startupPage,
+    visit: 0,
+  }));
+  const navigate = (destination: Destination) =>
+    setPlace((previous) => ({ ...destination, visit: previous.visit + 1 }));
+  const openSection = (tab: DashboardTabId) => navigate({ tab });
 
-  // Resource Navigation Deep-link States
-  const [memberSubTab, setMemberSubTab] = useState<MemberSubTab>(
-    MemberSubTab.Directory,
-  );
-  const [showDevErrorPreview, setShowDevErrorPreview] = useState(false);
-  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
-  const [selectedMemberTab, setSelectedMemberTab] = useState<
-    MemberDetailTab | undefined
-  >(undefined);
-  const [activityTab, setActivityTab] = useState<ActivityDetailTab | undefined>(
-    undefined,
-  );
-  const [selectedActivityId, setSelectedActivityId] = useState<string | null>(
-    null,
-  );
-  const [intakeSearch, setIntakeSearch] = useState('');
-  const [transferSearch, setTransferSearch] = useState('');
-
-  const tabTitle =
-    activeTab === 'dashboard'
-      ? t('dashboard:overview')
-      : t(`navigation:${activeTab}`);
-
-  const [navNonce, setNavNonce] = useState(0);
-
-  const handleNavigateToSection = (tab: typeof activeTab) => {
-    // Remounts the section, so clicking it again returns to its list.
-    setNavNonce((n) => n + 1);
-    if (tab === 'members') {
-      setSelectedMemberId(null);
-      setSelectedMemberTab(undefined);
-      setMemberSubTab(MemberSubTab.Directory);
-      setIntakeSearch('');
-    } else if (tab === 'activities') {
-      setSelectedActivityId(null);
-      setActivityTab(undefined);
-    } else if (tab === 'transfers') {
-      setTransferSearch('');
-    }
-    setActiveTab(tab);
-  };
-
-  const handleNavigateToResource = (resource: NotificationResource) => {
-    setNavNonce((n) => n + 1);
-    // 1. Auto-switch town context if townId differs and user has access
-    if (resource.townId && resource.townId !== activeTown?.id) {
-      const townTarget = availableTowns.find(
-        (t) =>
-          t.id === resource.townId ||
-          t.code?.toLowerCase() === resource.townId?.toLowerCase(),
+  const openResource = (resource: NotificationResource) => {
+    const { entityType, townId } = resource;
+    if (townId && townId !== activeTown?.id) {
+      const town = availableTowns.find(
+        ({ id, code }) =>
+          id === townId || code.toLowerCase() === townId.toLowerCase(),
       );
-      if (townTarget) {
-        void setActiveTownId(townTarget.id);
-      }
+      if (town) void setActiveTownId(town.id);
     }
-
-    // 2. Route to entity screen and specific sub-tabs
-    switch (resource.entityType) {
-      case 'ACTIVITY':
-      case 'ATTENDANCE':
-        setSelectedActivityId(resource.entityId || null);
-        if (
-          resource.subTab === 'attendance' ||
-          resource.entityType === 'ATTENDANCE'
-        ) {
-          setActivityTab(ActivityDetailTab.Attendance);
-        } else if (
-          resource.subTab === 'audit-log' ||
-          resource.subTab === 'history'
-        ) {
-          setActivityTab(ActivityDetailTab.History);
-        } else if (resource.subTab === 'report') {
-          setActivityTab(ActivityDetailTab.Report);
-        } else {
-          setActivityTab(ActivityDetailTab.Overview);
-        }
-        setActiveTab('activities');
-        break;
-
-      case 'MEMBER':
-        setSelectedMemberId(resource.entityId || null);
-        setSelectedMemberTab(
-          resource.subTab === 'access'
-            ? MemberDetailTab.Access
-            : MemberDetailTab.Identity,
-        );
-        setMemberSubTab(MemberSubTab.Directory);
-        setActiveTab('members');
-        break;
-
-      case 'INTAKE':
-        setSelectedMemberId(null);
-        setIntakeSearch(
-          typeof resource.metadata?.searchTerm === 'string'
-            ? resource.metadata.searchTerm
-            : '',
-        );
-        setMemberSubTab(MemberSubTab.Reviews);
-        setActiveTab('members');
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.registrationLinks.all,
-        });
-        break;
-
-      case 'TOWN_TRANSFER':
-        setTransferSearch(
-          typeof resource.metadata?.searchTerm === 'string'
-            ? resource.metadata.searchTerm
-            : '',
-        );
-        setActiveTab('transfers');
-        break;
-
-      case 'ACCESS':
-        setMemberSubTab(MemberSubTab.Access);
-        setActiveTab('access');
-        break;
-
-      case 'REPORT':
-        if (resource.entityId) {
-          setSelectedActivityId(resource.entityId);
-          setActivityTab(ActivityDetailTab.Report);
-          setActiveTab('activities');
-        } else {
-          setActiveTab('reports');
-        }
-        break;
-
-      case 'DRIVE_FILE':
-        setActiveTab('reports');
-        break;
-
-      default:
-        setActiveTab('dashboard');
+    if (entityType === 'INTAKE') {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.registrationLinks.all,
+      });
     }
+    navigate(destinationOf(resource));
   };
 
   return (
     <div className="min-h-screen w-full bg-surface text-on-surface">
-      {/* 1. Left Sidebar */}
       <Sidebar
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={toggleSidebar}
-        activeTab={activeTab}
-        onSelectTab={handleNavigateToSection}
-        onOpenHubSwitcher={openHubSwitcher}
+        activeTab={place.tab}
+        onSelectTab={openSection}
+        onOpenHubSwitcher={() => setOpenWindow('towns')}
         hasMultiTownAccess={hasMultiTownAccess}
-        onOpenSettings={openSettings}
-        isSettingsOpen={isSettingsOpen}
+        onOpenSettings={() => setOpenWindow('settings')}
+        isSettingsOpen={openWindow === 'settings'}
       />
 
-      {/* 2. Top Header */}
       <Header
         isSidebarCollapsed={isSidebarCollapsed}
         onToggleSidebar={toggleSidebar}
-        onOpenChangePassword={openChangePassword}
-        onOpenSettings={openSettings}
-        onNavigateToResource={handleNavigateToResource}
-        onOpenNotificationsPage={() => handleNavigateToSection('notifications')}
-        title={tabTitle}
+        onOpenChangePassword={() => setOpenWindow('password')}
+        onOpenSettings={() => setOpenWindow('settings')}
+        onNavigateToResource={openResource}
+        onNavigateToSection={openSection}
+        title={
+          place.tab === 'dashboard'
+            ? t('dashboard:overview')
+            : t(`navigation:${place.tab}`)
+        }
         hasUpdate={hasUpdate}
         onOpenWhatsNew={onOpenWhatsNew}
-        onNavigateToSection={handleNavigateToSection}
       />
 
-      {/* 3. Main Workspace Area */}
       <main
         className={`pt-16 min-h-screen transition-all duration-200 pb-16 ${
           isSidebarCollapsed ? 'pl-[72px]' : 'pl-[260px]'
@@ -276,54 +144,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             version={updateVersion ?? null}
             onOpen={onOpenWhatsNew}
           />
-
-          {/* External Town Ambient Notification */}
-          {!isViewingHomeTown && activeTown && (
-            <div className="mb-4 px-5 py-3 rounded-sm bg-warning-subtle border-2 border-warning-border shadow-xs flex flex-wrap items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2 duration-200 shrink-0">
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-sm bg-[#ffecb3] border border-[#ffd54f] flex items-center justify-center text-[#b78103] shrink-0">
-                  <Buildings size={22} weight="duotone" />
-                </div>
-                <div className="flex flex-col">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-black text-[#7a5500] uppercase tracking-wider">
-                      {t('dashboard:externalHubTitle', {
-                        name: activeTown.name,
-                        code: activeTown.code,
-                      })}
-                    </span>
-                    {!canWrite ? (
-                      <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-warning-border text-[#6d4c00]">
-                        {t('dashboard:readOnlyView')}
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-secondary-container text-success-text">
-                        {t('dashboard:writeAccessBadge')}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-[#8d6e19] mt-0.5 font-medium">
-                    {t('dashboard:externalHubDesc')}{' '}
-                    {!canWrite && t('dashboard:noWriteAccessInTown')}
-                  </p>
-                </div>
-              </div>
-
-              {user.homeTownId && (
-                <Button
-                  variant="custom"
-                  onClick={() => setActiveTownId(user.homeTownId)}
-                  className="px-4 py-2 rounded-sm bg-white hover:bg-[#fff9c4] text-[#7a5500] border border-[#ffd54f] text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
-                >
-                  <ArrowUUpLeft size={16} weight="bold" />
-                  <span>{t('dashboard:returnToMyHub')}</span>
-                </Button>
-              )}
-            </div>
-          )}
+          <ExternalTownNotice homeTownId={user.homeTownId} />
 
           <motion.div
-            key={activeTab}
+            key={place.visit}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{
@@ -339,51 +163,32 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 </div>
               }
             >
-              {activeTab === 'members' ? (
+              {place.tab === 'members' ? (
                 <MembersFeature
-                  key={`members-${selectedMemberId || 'all'}-${navNonce}`}
-                  initialSubTab={memberSubTab}
-                  initialMemberId={selectedMemberId}
-                  initialMemberTab={selectedMemberTab}
-                  initialIntakeSearch={intakeSearch}
+                  initialSubTab={place.memberSubTab}
+                  initialMemberId={place.memberId}
+                  initialMemberTab={place.memberTab}
+                  initialIntakeSearch={place.search}
                 />
-              ) : activeTab === 'activities' ? (
+              ) : place.tab === 'activities' ? (
                 <ActivitiesFeature
-                  key={`activities-${selectedActivityId || 'all'}-${navNonce}`}
-                  initialTab={activityTab}
-                  initialActivityId={selectedActivityId}
-                  onClearInitialActivityId={() => setSelectedActivityId(null)}
+                  initialActivityId={place.activityId}
+                  initialTab={place.activityTab}
                 />
-              ) : activeTab === 'access' ? (
-                <MembersFeature
-                  key={`access-${navNonce}`}
-                  initialSubTab={MemberSubTab.Access}
-                  initialMemberId={selectedMemberId}
-                />
-              ) : activeTab === 'reports' ? (
+              ) : place.tab === 'reports' ? (
                 <DriveExplorerFeature />
-              ) : activeTab === 'transfers' ? (
-                <TransfersFeature
-                  key={`transfers-${navNonce}`}
-                  initialSearch={transferSearch}
-                />
-              ) : activeTab === 'notifications' ? (
-                <NotificationsFeature
-                  onNavigateToResource={handleNavigateToResource}
-                />
+              ) : place.tab === 'transfers' ? (
+                <TransfersFeature initialSearch={place.search} />
+              ) : place.tab === 'notifications' ? (
+                <NotificationsFeature onNavigateToResource={openResource} />
               ) : (
                 <DashboardOverview
                   user={user}
-                  onSelectTab={handleNavigateToSection}
-                  onOpenActivity={(activityId) =>
-                    handleNavigateToResource({
-                      entityType: 'ACTIVITY',
-                      entityId: activityId,
-                    })
+                  onSelectTab={openSection}
+                  onOpenActivity={(entityId) =>
+                    openResource({ entityType: 'ACTIVITY', entityId })
                   }
-                  onOpenIntake={() =>
-                    handleNavigateToResource({ entityType: 'INTAKE' })
-                  }
+                  onOpenIntake={() => openResource({ entityType: 'INTAKE' })}
                 />
               )}
             </Suspense>
@@ -391,105 +196,23 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </div>
       </main>
 
-      {/* 4. Global Stationary Operations Footer (Style 1 - Tech & System Status) */}
-      <footer
-        className={`fixed bottom-0 right-0 h-11 z-20 border-t border-surface-container-highest bg-white/80 backdrop-blur-md px-6 sm:px-8 transition-all duration-200 select-none flex items-center ${
-          isSidebarCollapsed ? 'left-[72px]' : 'left-[260px]'
-        }`}
-      >
-        <div className="w-full max-w-[1536px] mx-auto flex items-center justify-between gap-4 text-xs text-outline">
-          {/* Left: Operational status with pulsing beacon connected to WebSocket */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            {socketStatus === 'connected' ? (
-              <>
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-secondary opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-secondary" />
-                </span>
-                <span className="font-semibold text-on-surface">
-                  {t('dashboard:footer.liveUpdatesConnected')}
-                </span>
-              </>
-            ) : socketStatus === 'connecting' ? (
-              <>
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#d97706] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#d97706]" />
-                </span>
-                <span className="font-semibold text-[#8d6e19]">
-                  {t('dashboard:footer.connecting')}
-                </span>
-              </>
-            ) : (
-              <>
-                <span className="relative flex h-2 w-2">
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-outline" />
-                </span>
-                <span className="font-semibold text-outline">
-                  {t('dashboard:footer.offline')}
-                </span>
-              </>
-            )}
-          </div>
+      <StatusFooter isSidebarCollapsed={isSidebarCollapsed} />
 
-          {/* Right: Build Metadata + Connected Session Duration */}
-          <div className="flex items-center gap-3 font-mono text-[11px] text-outline shrink-0">
-            {desktopConfig.isDev && (
-              <Button
-                variant="custom"
-                onClick={() => setShowDevErrorPreview(true)}
-                className="px-2 py-0.5 rounded-sm bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-sans text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1 mr-1"
-                title="Developer Only: Preview Crash & Error Screen"
-              >
-                <Bug size={12} weight="bold" />
-                <span>DEV: Review Error Page</span>
-              </Button>
-            )}
-            <SessionDuration />
-            <span className="text-outline/60">•</span>
-            <span className="px-2 py-0.5 rounded-sm bg-surface-container-low border border-surface-container-highest text-on-surface-variant font-bold">
-              v{APP_VERSION}
-            </span>
-          </div>
-        </div>
-      </footer>
-
-      {isHubSwitcherOpen && (
+      {openWindow === 'towns' && (
         <HubSwitcherModal
-          onClose={closeHubSwitcher}
+          onClose={closeWindow}
           onOpenMapView={onSwitchRegion}
         />
       )}
-
-      {isSettingsOpen && (
+      {openWindow === 'settings' && (
         <SettingsModal
-          onClose={closeSettings}
-          onChangePassword={openChangePassword}
+          onClose={closeWindow}
+          onChangePassword={() => setOpenWindow('password')}
           onOpenUpdates={onOpenWhatsNew}
         />
       )}
-
-      {/* 5. In-App Change Password Modal */}
-      {isChangePasswordOpen && (
-        <ChangePasswordModal onClose={closeChangePassword} />
-      )}
-
-      {/* 6. Dev-Only Error Page Preview Overlay */}
-      {showDevErrorPreview && (
-        <div className="fixed inset-0 z-50 bg-surface overflow-y-auto">
-          <AppCrashFallback
-            error={
-              new Error(
-                'DevSimulationError: Testing the application crash error page and diagnostics.',
-              )
-            }
-            errorInfo={{
-              componentStack:
-                '    at DashboardLayout (DashboardLayout.tsx:372)\n    at AppContent (App.tsx:144)',
-            }}
-            onReset={() => setShowDevErrorPreview(false)}
-          />
-        </div>
+      {openWindow === 'password' && (
+        <ChangePasswordModal onClose={closeWindow} />
       )}
     </div>
   );

@@ -26,15 +26,13 @@ import { ActivityStatsOverview } from './ActivityStatsOverview';
 import { ActivityTableRow } from './ActivityTableRow';
 
 export interface ActivitiesFeatureProps {
-  initialActivityId?: string | null;
+  initialActivityId?: string;
   initialTab?: ActivityDetailTab;
-  onClearInitialActivityId?: () => void;
 }
 
 export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   initialActivityId,
   initialTab = ActivityDetailTab.Overview,
-  onClearInitialActivityId,
 }) => {
   const { t } = useTranslation();
   const { activeTown, activeTownId, canWrite } = useTownContext();
@@ -116,10 +114,7 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   const handleViewHistory = (activity: IActivity) =>
     setOpened({ id: activity.id, tab: ActivityDetailTab.History });
 
-  const handleCloseActivity = () => {
-    setOpened(null);
-    onClearInitialActivityId?.();
-  };
+  const handleCloseActivity = () => setOpened(null);
 
   const handleOpenCreateModal = () => setIsCreating(true);
 
@@ -259,11 +254,9 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
             <ActivityCalendarView
               activities={activities}
               isLoading={activitiesQuery.isLoading}
-              selectedYear={calendarActiveYear}
-              selectedMonth={calendarActiveMonth}
-              onMonthChange={(newYear, newMonth) => {
-                setFilters({ year: newYear, month: newMonth });
-              }}
+              year={calendarActiveYear}
+              month={calendarActiveMonth}
+              onMonthChange={setFilters}
               onViewDetails={handleViewDetails}
               actions={actions}
             />

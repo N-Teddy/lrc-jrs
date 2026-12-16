@@ -31,6 +31,7 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         unit={t('dashboard:kpis.registered')}
         icon={Users}
         footer={
+          // A contact person can also be a JR, so the two shares can overlap.
           <SplitFigures
             left={`${kpis.activeJrCount} JR (${jrPercent}%)`}
             right={`${kpis.activePcCount} PC (${pcPercent}%)`}
@@ -41,14 +42,6 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
                 color: colors.primary,
                 title: t('dashboard:kpis.jrTooltip', {
                   count: kpis.activeJrCount,
-                }),
-              },
-              {
-                key: 'pc',
-                percent: pcPercent,
-                color: colors.onSurfaceVariant,
-                title: t('dashboard:kpis.pcTooltip', {
-                  count: kpis.activePcCount,
                 }),
               },
             ]}

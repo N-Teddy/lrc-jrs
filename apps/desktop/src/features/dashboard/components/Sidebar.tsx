@@ -23,7 +23,7 @@ import appIcon from '../../../assets/app-icon.jpg';
 import { Button } from '../../../components/Button';
 import { SignOutDialog } from '../../../components/SignOutDialog';
 import { desktopConfig } from '../../../config';
-import type { DashboardTabId } from '../hooks/use-dashboard-layout';
+import type { DashboardTabId } from '../navigation';
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -131,10 +131,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     return () => window.removeEventListener('resize', updatePosition);
   }, [updatePosition]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the sidebar width changes the positions
   useEffect(() => {
-    // Re-check resting position after sidebar collapse/expand animation completes (200ms)
-    const delay = isCollapsed ? 220 : 220;
-    const timer = setTimeout(updatePosition, delay);
+    // Measure again once the sidebar has finished opening or closing (200 ms).
+    const timer = setTimeout(updatePosition, 220);
     return () => clearTimeout(timer);
   }, [isCollapsed, updatePosition]);
 

@@ -19,7 +19,7 @@ import { useDismiss } from '../../../hooks/use-dismiss';
 import { formatDate } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import { NotificationBell } from '../../notifications/components/NotificationBell';
-import type { DashboardTabId } from '../hooks/use-dashboard-layout';
+import type { DashboardTabId } from '../navigation';
 import { HeaderGlobalSearch } from './HeaderGlobalSearch';
 
 interface HeaderProps {
@@ -27,12 +27,11 @@ interface HeaderProps {
   onToggleSidebar: () => void;
   onOpenChangePassword: () => void;
   onOpenSettings: () => void;
-  onNavigateToResource?: (resource: NotificationResource) => void;
-  onOpenNotificationsPage?: () => void;
-  title?: string;
+  onNavigateToResource: (resource: NotificationResource) => void;
+  title: string;
   hasUpdate?: boolean;
   onOpenWhatsNew?: () => void;
-  onNavigateToSection?: (tab: DashboardTabId) => void;
+  onNavigateToSection: (tab: DashboardTabId) => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -41,7 +40,6 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenChangePassword,
   onOpenSettings,
   onNavigateToResource,
-  onOpenNotificationsPage,
   title,
   hasUpdate = false,
   onOpenWhatsNew,
@@ -125,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="flex items-center gap-3 shrink-0">
         <NotificationBell
           onNavigateToResource={onNavigateToResource}
-          onOpenNotificationsPage={onOpenNotificationsPage}
+          onOpenNotificationsPage={() => onNavigateToSection('notifications')}
         />
         <LanguageToggle />
 

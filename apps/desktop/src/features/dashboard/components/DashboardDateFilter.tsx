@@ -6,7 +6,7 @@ import {
   Check,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { useDismiss } from '../../../hooks/use-dismiss';
 import { getMonthNames } from '../../../shared/dates';
@@ -34,8 +34,6 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [draft, setDraft] = useState(value);
   const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => setDraft(value), [value]);
 
   useDismiss([rootRef], () => setIsOpen(false), isOpen);
 
@@ -69,7 +67,10 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
     <div ref={rootRef} className="relative">
       <Button
         variant="custom"
-        onClick={() => setIsOpen((open) => !open)}
+        onClick={() => {
+          setDraft(value);
+          setIsOpen(!isOpen);
+        }}
         aria-expanded={isOpen}
         className="flex h-10 min-w-52 cursor-pointer items-center justify-between gap-3 rounded-sm border border-surface-container-highest bg-white px-3.5 text-left shadow-xs transition hover:border-peach-border hover:shadow-sm"
       >
