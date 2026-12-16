@@ -205,11 +205,11 @@ export const ActivityHistoryTimeline: React.FC<
 
     // 9. Attendance Lock Override
     if (
-      (prev as any).isAttendanceLocked !== undefined ||
-      (next as any).isAttendanceLocked !== undefined
+      prev.isAttendanceLocked !== undefined ||
+      next.isAttendanceLocked !== undefined
     ) {
-      const prevLocked = Boolean((prev as any).isAttendanceLocked);
-      const nextLocked = Boolean((next as any).isAttendanceLocked);
+      const prevLocked = Boolean(prev.isAttendanceLocked);
+      const nextLocked = Boolean(next.isAttendanceLocked);
       fields.push({
         id: 'isAttendanceLocked',
         label: t('activities:audit.fields.attendanceLock'),

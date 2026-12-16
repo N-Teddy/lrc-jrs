@@ -23,6 +23,11 @@ import { colors } from '../../../constants/colors';
 import { useRegionSelector } from '../hooks/use-region-selector';
 import { TownStatsCarousel } from './TownStatsCarousel';
 
+/** The map accepts TopoJSON, but its types only describe GeoJSON. */
+const regionMap = cameroonGeo as unknown as React.ComponentProps<
+  typeof Geographies
+>['geography'];
+
 interface RegionSelectorScreenProps {
   user: IAuthUser;
   onTownSelected: (town: ITown) => void;
@@ -144,7 +149,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
             height={900}
             className="h-full w-full translate-x-[11%] object-contain drop-shadow-sm"
           >
-            <Geographies geography={cameroonGeo as any}>
+            <Geographies geography={regionMap}>
               {({ geographies }) =>
                 geographies.map((geo) => {
                   const iso = geo.properties?.shapeISO || '';

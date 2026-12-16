@@ -6,6 +6,7 @@ import {
   MagnifyingGlassPlus,
   WarningCircle,
 } from '@phosphor-icons/react';
+import type { PDFDocumentProxy } from 'pdfjs-dist';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
 import type React from 'react';
@@ -18,7 +19,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 interface PdfViewerProps {
   url: string;
   onLoaded?: () => void;
-  onError?: (err: any) => void;
+  onError?: () => void;
 }
 
 export const PdfViewer: React.FC<PdfViewerProps> = ({
@@ -30,7 +31,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [pdfDoc, setPdfDoc] = useState<any>(null);
+  const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [scale, setScale] = useState(1.2);
@@ -55,10 +56,10 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         setTotalPages(doc.numPages);
         onLoaded?.();
       })
-      .catch((err) => {
+      .catch(() => {
         if (isCancelled) return;
         setHasError(true);
-        onError?.(err);
+        onError?.();
       });
 
     return () => {
@@ -93,14 +94,15 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             : undefined;
 
         const renderContext = {
+          canvas,
           canvasContext: context,
           transform,
           viewport,
         };
 
         await page.render(renderContext).promise;
-      } catch (err: any) {
-        if (err?.name !== 'RenderingCancelledException') {
+      } catch (err: unknown) {
+        if (!(err instanceof pdfjsLib.RenderingCancelledException)) {
           console.warn('PDF page render error:', err);
         }
       } finally {

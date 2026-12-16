@@ -1,3 +1,4 @@
+import { calculateAge as countYears } from '@jrs/shared';
 import type { DateInput } from './parse';
 import { toDate } from './parse';
 
@@ -7,13 +8,6 @@ import { toDate } from './parse';
  */
 export function calculateAge(dob: DateInput): number | null {
   const birthDate = toDate(dob);
-  if (!birthDate) return null;
-
-  const today = new Date();
-  let age = today.getFullYear() - birthDate.getFullYear();
-  const m = today.getMonth() - birthDate.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-    age--;
-  }
+  const age = birthDate ? countYears(birthDate) : -1;
   return age >= 0 ? age : null;
 }

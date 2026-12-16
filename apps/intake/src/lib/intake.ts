@@ -1,4 +1,8 @@
-import { type IRegistrationLinkPublicInfo, isJrAgeEligible } from '@jrs/shared';
+import {
+  CAMEROON_PHONE,
+  type IRegistrationLinkPublicInfo,
+  isJrAgeEligible,
+} from '@jrs/shared';
 import type { Translate } from '../i18n';
 
 export type Step = 'welcome' | 'personal' | 'contact' | 'community' | 'review';
@@ -66,7 +70,7 @@ export function validate(draft: Draft, step: Step, t: Translate): FieldErrors {
       errors.dateOfBirth = t('ageError');
   }
   if (step === 'contact') {
-    if (!/^\d{9}$/.test(localPhone(draft.phoneNumber)))
+    if (localPhone(draft.phoneNumber).length !== CAMEROON_PHONE.LOCAL_DIGITS)
       errors.phoneNumber = t('phoneError');
     if (
       draft.email.trim() &&
@@ -89,7 +93,10 @@ export function payload(draft: Draft, photo: File | null) {
   const data = new FormData();
   data.set('fullName', draft.fullName.trim());
   data.set('dateOfBirth', draft.dateOfBirth);
-  data.set('phoneNumber', `+237${localPhone(draft.phoneNumber)}`);
+  data.set(
+    'phoneNumber',
+    `+${CAMEROON_PHONE.COUNTRY_CODE}${localPhone(draft.phoneNumber)}`,
+  );
   if (draft.email.trim()) data.set('email', draft.email.trim().toLowerCase());
   if (draft.gender) data.set('gender', draft.gender);
   if (draft.homeTownId) data.set('homeTownId', draft.homeTownId);

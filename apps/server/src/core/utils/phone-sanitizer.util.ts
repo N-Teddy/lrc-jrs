@@ -1,5 +1,10 @@
-import { ErrorCode } from '@jrs/shared';
+import { CAMEROON_PHONE, ErrorCode } from '@jrs/shared';
 import { BadRequestAppException } from '../exceptions/app.exception';
+
+const { COUNTRY_CODE, LOCAL_DIGITS } = CAMEROON_PHONE;
+const VALID_PHONE = new RegExp(
+  `^(${COUNTRY_CODE}\\d{${LOCAL_DIGITS}}|(?!${COUNTRY_CODE})\\d{8,15})$`,
+);
 
 export const PhoneSanitizer = {
   /**
@@ -20,10 +25,10 @@ export const PhoneSanitizer = {
 
     // Cameroon 9 digits (starts with 6 or 2)
     if (
-      digits.length === 9 &&
+      digits.length === LOCAL_DIGITS &&
       (digits.startsWith('6') || digits.startsWith('2'))
     ) {
-      digits = `237${digits}`;
+      digits = `${COUNTRY_CODE}${digits}`;
     }
 
     return digits;
@@ -35,7 +40,7 @@ export const PhoneSanitizer = {
    */
   require(input: string): string {
     const digits = PhoneSanitizer.toInternationalDigits(input);
-    if (!/^(237\d{9}|(?!237)\d{8,15})$/.test(digits)) {
+    if (!VALID_PHONE.test(digits)) {
       throw new BadRequestAppException(ErrorCode.PHONE_INVALID);
     }
     return digits;

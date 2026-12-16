@@ -1,3 +1,7 @@
+import { CAMEROON_PHONE } from '@jrs/shared';
+
+const { COUNTRY_CODE, LOCAL_DIGITS } = CAMEROON_PHONE;
+
 /** Cameroon phone number formatting helpers (+237 / 6XX XXX XX XX). */
 
 export function extractCameroonLocalDigits(
@@ -18,7 +22,13 @@ export function extractCameroonLocalDigits(
     digits = digits.slice(3);
   }
 
-  return digits.slice(0, 9);
+  return digits.slice(0, LOCAL_DIGITS);
+}
+
+/** e.g. "693 08 71 59", also while the number is still being typed. */
+function groupDigits(localDigits: string): string {
+  const pairs = localDigits.slice(3).match(/\d{1,2}/g) ?? [];
+  return [localDigits.slice(0, 3), ...pairs].join(' ');
 }
 
 export function formatCameroonPhone(
@@ -29,35 +39,22 @@ export function formatCameroonPhone(
   const localDigits = extractCameroonLocalDigits(phone);
   if (!localDigits) return phone;
 
-  // Format with space after first 3 digits, then after every 2 digits
-  let formatted = '';
-  if (localDigits.length <= 3) {
-    formatted = localDigits;
-  } else {
-    formatted = localDigits.slice(0, 3);
-    for (let i = 3; i < localDigits.length; i += 2) {
-      formatted += ` ${localDigits.slice(i, i + 2)}`;
-    }
-  }
-
-  return options?.includeCountryCode ? `+237 ${formatted}` : formatted;
+  const formatted = groupDigits(localDigits);
+  return options?.includeCountryCode
+    ? `+${COUNTRY_CODE} ${formatted}`
+    : formatted;
 }
 
 export function formatCameroonPhoneInput(
   val: string | undefined | null,
 ): string {
-  if (!val) return '';
-  const localDigits = extractCameroonLocalDigits(val);
-  if (localDigits.length <= 3) return localDigits;
-  if (localDigits.length <= 5)
-    return `${localDigits.slice(0, 3)} ${localDigits.slice(3)}`;
-  if (localDigits.length <= 7)
-    return `${localDigits.slice(0, 3)} ${localDigits.slice(3, 5)} ${localDigits.slice(5)}`;
-  return `${localDigits.slice(0, 3)} ${localDigits.slice(3, 5)} ${localDigits.slice(5, 7)} ${localDigits.slice(7, 9)}`;
+  return groupDigits(extractCameroonLocalDigits(val));
 }
 
-/** The number to send to the server, or `null` when it isn't 9 digits long. */
+/** The number to send to the server, or `null` while digits are missing. */
 export function toInternationalCameroonPhone(val: string): string | null {
   const localDigits = extractCameroonLocalDigits(val);
-  return localDigits.length === 9 ? `+237${localDigits}` : null;
+  return localDigits.length === LOCAL_DIGITS
+    ? `+${COUNTRY_CODE}${localDigits}`
+    : null;
 }

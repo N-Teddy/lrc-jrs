@@ -33,7 +33,13 @@
   },
   "overrides": [
     {
-      "includes": ["**/apps/server/**/*.ts"],
+      "includes": [
+        "**/apps/server/**/*.ts",
+        "**/apps/desktop/**/*.{ts,tsx}",
+        "**/apps/intake/**/*.{ts,tsx}",
+        "**/packages/client-core/**/*.{ts,tsx}",
+        "**/packages/shared/**/*.ts"
+      ],
       "linter": {
         "rules": {
           "suspicious": {

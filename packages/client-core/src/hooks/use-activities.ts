@@ -17,7 +17,7 @@ export function useActivitiesQuery(query?: IActivityQueryDto) {
     queryKey: queryKeys.activities.list(query),
     queryFn: ({ signal }) =>
       http.get<IPaginatedActivitiesResponse>('/activities', {
-        params: query as Record<string, any>,
+        params: query,
         signal,
       }),
     placeholderData: keepPreviousPage(query),
@@ -34,7 +34,7 @@ export function useActivityStatsQuery(params?: {
     queryKey: queryKeys.activities.stats(params),
     queryFn: ({ signal }) =>
       http.get<IActivityStats>('/activities/stats', {
-        params: params as Record<string, any>,
+        params,
         signal,
       }),
   });

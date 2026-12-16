@@ -6,7 +6,7 @@ import {
   useTownsQuery,
   useTranslation,
 } from '@jrs/client-core';
-import { type IUser, UserRole } from '@jrs/shared';
+import { type IUser, isJrAgeEligible, UserRole } from '@jrs/shared';
 import {
   ArrowRight,
   ArrowsLeftRight,
@@ -91,14 +91,12 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
   const outgoingPcId =
     chosenOutgoingId ?? (activePcs.length === 1 ? activePcs[0].id : '');
 
-  // Eligible new PC candidates (Members in this town, aged 18-30, not already active PC)
+  // Members of this town who are young enough and not already its active PC.
   const candidateMembers = useMemo(() => {
     return townMembers.filter((m) => {
       if (m.role === UserRole.PC && m.isActivePC) return false;
       if (m.id === outgoingPcId) return false;
-      const age = calculateAge(m.dateOfBirth);
-      if (age !== null && (age < 18 || age > 30)) return false;
-      return true;
+      return isJrAgeEligible(m.dateOfBirth);
     });
   }, [townMembers, outgoingPcId]);
 

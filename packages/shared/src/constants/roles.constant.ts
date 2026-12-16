@@ -9,18 +9,6 @@ export const JR_AGE_RANGE = {
   MAX: 30,
 } as const;
 
-export function isJrAgeEligible(dateOfBirth: Date | string): boolean {
-  const dob =
-    typeof dateOfBirth === 'string' ? new Date(dateOfBirth) : dateOfBirth;
-  const now = new Date();
-  let age = now.getFullYear() - dob.getFullYear();
-  const m = now.getMonth() - dob.getMonth();
-  if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) {
-    age--;
-  }
-  return age >= JR_AGE_RANGE.MIN && age <= JR_AGE_RANGE.MAX;
-}
-
 export function calculateAge(dateOfBirth: Date | string): number {
   const dob =
     typeof dateOfBirth === 'string' ? new Date(dateOfBirth) : dateOfBirth;
@@ -31,4 +19,9 @@ export function calculateAge(dateOfBirth: Date | string): number {
     age--;
   }
   return age;
+}
+
+export function isJrAgeEligible(dateOfBirth: Date | string): boolean {
+  const age = calculateAge(dateOfBirth);
+  return age >= JR_AGE_RANGE.MIN && age <= JR_AGE_RANGE.MAX;
 }
