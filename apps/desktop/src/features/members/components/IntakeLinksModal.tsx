@@ -70,7 +70,6 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
           ]}
           activeId={activeTab}
           onChange={setActiveTab}
-          containerClassName="p-1 rounded-sm border-surface-container-highest"
         />
       </div>
 

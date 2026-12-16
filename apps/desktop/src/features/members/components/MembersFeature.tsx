@@ -169,46 +169,21 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                     label: t('members:directory'),
                     icon: Users,
                   },
-                  ...(canViewAccessTab
-                    ? [
-                        {
-                          id: MemberSubTab.Access,
-                          label: t('members:accessAndAccounts'),
-                          icon: ShieldCheck,
-                        },
-                      ]
-                    : []),
-                  ...(canRead
-                    ? [
-                        {
-                          id: MemberSubTab.Reviews,
-                          label: t('members:intakeRegistrationReview'),
-                          icon: UserCheck,
-                          badge:
-                            pendingReviews.length > 0
-                              ? {
-                                  content: pendingReviews.length,
-                                  activeClassName:
-                                    'bg-primary-container text-white',
-                                  inactiveClassName:
-                                    'bg-error-container text-error',
-                                }
-                              : undefined,
-                        },
-                      ]
-                    : []),
+                  canViewAccessTab && {
+                    id: MemberSubTab.Access,
+                    label: t('members:accessAndAccounts'),
+                    icon: ShieldCheck,
+                  },
+                  canRead && {
+                    id: MemberSubTab.Reviews,
+                    label: t('members:intakeRegistrationReview'),
+                    icon: UserCheck,
+                    count: pendingReviews.length || undefined,
+                    isUrgent: true,
+                  },
                 ]}
                 activeId={visibleSubTab}
-                onChange={(tab) => {
-                  if (
-                    (tab !== MemberSubTab.Access || canViewAccessTab) &&
-                    (tab !== MemberSubTab.Reviews || canRead)
-                  ) {
-                    setActiveSubTab(tab);
-                  }
-                }}
-                size="sm"
-                containerClassName="border-surface-container-highest p-1 rounded-sm self-start sm:self-auto shadow-2xs flex-wrap"
+                onChange={setActiveSubTab}
               />
             }
           />

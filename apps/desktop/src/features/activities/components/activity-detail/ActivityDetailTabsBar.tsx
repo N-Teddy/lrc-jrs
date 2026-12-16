@@ -36,69 +36,38 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  const tabs: SegmentedTab<ActivityDetailTab>[] = [
+  const tabs: (SegmentedTab<ActivityDetailTab> | false)[] = [
     {
       id: ActivityDetailTab.Overview,
       label: t('activities:detail.tabs.overview'),
       icon: Info,
-      iconSize: 15,
-      activeIconWeight: 'bold',
-      inactiveIconWeight: 'bold',
     },
     // Attendance tab ONLY appears on or after the day of the activity
-    ...(isDayOfActivityOrLater
-      ? [
-          {
-            id: ActivityDetailTab.Attendance,
-            label: t('activities:detail.tabs.attendance', {
-              count: totalPresent,
-            }),
-            icon: UserCheck,
-            iconSize: 15,
-            activeIconWeight: 'bold' as const,
-            inactiveIconWeight: 'bold' as const,
-          },
-        ]
-      : []),
-    ...(canShowReservationsTab
-      ? [
-          {
-            id: ActivityDetailTab.Reservations,
-            label: t('activities:detail.tabs.reservations'),
-            icon: UsersThree,
-            iconSize: 15,
-            activeIconWeight: 'bold' as const,
-            inactiveIconWeight: 'bold' as const,
-          },
-        ]
-      : []),
+    isDayOfActivityOrLater && {
+      id: ActivityDetailTab.Attendance,
+      label: t('activities:detail.tabs.attendance', {
+        count: totalPresent,
+      }),
+      icon: UserCheck,
+    },
+    canShowReservationsTab && {
+      id: ActivityDetailTab.Reservations,
+      label: t('activities:detail.tabs.reservations'),
+      icon: UsersThree,
+    },
     // Strictly conditional Report Tab - ONLY visible if activity completed, past, and has reports
-    ...(canShowReportTab
-      ? [
-          {
-            id: ActivityDetailTab.Report,
-            label: t('activities:detail.tabs.reportsCount', {
-              count: reportsCount,
-            }),
-            icon: HardDrives,
-            iconSize: 15,
-            activeIconWeight: 'bold' as const,
-            inactiveIconWeight: 'bold' as const,
-          },
-        ]
-      : []),
-    ...(historyCount > 0
-      ? [
-          {
-            id: ActivityDetailTab.History,
-            label: t('activities:detail.tabs.history', { count: historyCount }),
-            icon: ClockCounterClockwise,
-            iconSize: 15,
-            activeIconWeight: 'bold' as const,
-            inactiveIconWeight: 'bold' as const,
-          },
-        ]
-      : []),
+    canShowReportTab && {
+      id: ActivityDetailTab.Report,
+      label: t('activities:detail.tabs.reportsCount', {
+        count: reportsCount,
+      }),
+      icon: HardDrives,
+    },
+    historyCount > 0 && {
+      id: ActivityDetailTab.History,
+      label: t('activities:detail.tabs.history', { count: historyCount }),
+      icon: ClockCounterClockwise,
+    },
   ];
 
   return (
@@ -108,7 +77,6 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
         activeId={activeTab}
         onChange={onTabChange}
         size="lg"
-        containerClassName="w-fit p-1 rounded-sm border-surface-container-highest shadow-2xs"
       />
     </div>
   );

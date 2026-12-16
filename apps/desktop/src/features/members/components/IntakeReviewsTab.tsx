@@ -1,26 +1,18 @@
 import {
   usePendingReviewsQuery,
-  useReviewMemberMutation,
   useTownContext,
   useTranslation,
 } from '@jrs/client-core';
 import type { Gender, IUser } from '@jrs/shared';
-import {
-  ArrowCounterClockwise,
-  CheckCircle,
-  Link,
-  Warning,
-  X,
-} from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Link } from '@phosphor-icons/react';
 import type React from 'react';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import emptyIntakeSvg from '../../../assets/illustrations/empty-intake.svg';
 import { EmptyState } from '../../../components';
-import { Button } from '../../../components/Button';
 import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
 import { SortOrder } from '../../../constants/enums';
 import { matchesSearch, useFilterState } from '../../../shared/filtering';
-import { EditApproveIntakeModal } from './EditApproveIntakeModal';
+import { ApproveIntakeModal } from './intake-reviews/ApproveIntakeModal';
 import { IntakeFilterToolbar } from './intake-reviews/IntakeFilterToolbar';
 import { IntakeHeroCard } from './intake-reviews/IntakeHeroCard';
 import { IntakeReviewCard } from './intake-reviews/IntakeReviewCard';
@@ -39,9 +31,8 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
   initialSearch,
 }) => {
   const { t } = useTranslation();
-  const { canRead, canWrite, availableTowns } = useTownContext();
+  const { canRead, canWrite } = useTownContext();
 
-  // Query & Mutation
   const {
     data: pendingMembers = [],
     isLoading,
@@ -49,149 +40,37 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
     isError,
     refetch,
   } = usePendingReviewsQuery(activeTownId, { enabled: canRead });
-  const reviewMutation = useReviewMemberMutation();
 
   // Search & Filter State (sortOrder stays local: it is a sort, not a filter)
   const {
     search: searchQuery,
     setSearch: setSearchQuery,
     filters: { genderFilter },
-    setFilter: setGenderFilterWrapped,
+    setFilter,
     reset: resetFilters,
   } = useFilterState<{ genderFilter: 'ALL' | Gender }>({
     search: initialSearch,
     filters: { genderFilter: 'ALL' },
   });
-  const setGenderFilter = (v: 'ALL' | Gender) =>
-    setGenderFilterWrapped('genderFilter', v);
   const [sortOrder, setSortOrder] = useState<SortOrder>(SortOrder.Newest);
 
-  // Action State
   const [approvingMember, setApprovingMember] = useState<IUser | null>(null);
-  const [rejectingMember, setRejectingMember] = useState<IUser | null>(null);
-  const [reviewNotes, setReviewNotes] = useState('');
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [feedbackMessage, setFeedbackMessage] = useState<{
-    type: 'success' | 'info';
-    text: string;
-  } | null>(null);
 
-  // Filtered & Sorted Members
-  const filteredMembers = useMemo(() => {
-    let result = [...pendingMembers];
-
-    // 1. Search Query
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      result = result.filter((m) => {
-        const nameMatch = matchesSearch(m.fullName, q);
-        const phoneMatch = matchesSearch(m.phoneNumber, q);
-        const noteMatch = matchesSearch(m.intakeNote, q);
-        return nameMatch || phoneMatch || noteMatch;
-      });
-    }
-
-    // 2. Gender Filter
-    if (genderFilter !== 'ALL') {
-      result = result.filter((m) => m.gender === genderFilter);
-    }
-
-    // 3. Sort Order
-    result.sort((a, b) => {
-      const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-      const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-      return sortOrder === SortOrder.Newest ? timeB - timeA : timeA - timeB;
-    });
-
-    return result;
-  }, [pendingMembers, searchQuery, genderFilter, sortOrder]);
-
-  // Actions
-  const handleStartApprove = (member: IUser) => {
-    if (!canWrite) return;
-    setApprovingMember(member);
-    setRejectingMember(null);
-    setActionError(null);
-  };
-
-  const handleStartReject = (member: IUser) => {
-    if (!canWrite) return;
-    setRejectingMember(member);
-    setApprovingMember(null);
-    setReviewNotes('');
-    setActionError(null);
-  };
-
-  const handleCancelAction = () => {
-    setApprovingMember(null);
-    setRejectingMember(null);
-    setReviewNotes('');
-    setActionError(null);
-  };
-
-  const handleConfirmApproval = async (editedData: {
-    fullName: string;
-    townId: string;
-    phoneNumber: string;
-    email: string;
-    gender: Gender;
-    dateOfBirth: string;
-    grantAppAccess: boolean;
-    reviewNotes?: string;
-  }) => {
-    if (!canWrite || !approvingMember) return;
-    setActionError(null);
-
-    await reviewMutation.mutateAsync({
-      memberId: approvingMember.id,
-      dto: {
-        action: 'APPROVE',
-        fullName: editedData.fullName,
-        phoneNumber: editedData.phoneNumber,
-        email: editedData.email,
-        homeTownId: editedData.townId || undefined,
-        gender: editedData.gender,
-        dateOfBirth: editedData.dateOfBirth || undefined,
-        grantAppAccess: editedData.grantAppAccess,
-        notes: editedData.reviewNotes,
-      },
-    });
-
-    setApprovingMember(null);
-    setFeedbackMessage({
-      type: 'success',
-      text: t('members:intake.approveSuccess', {
-        name: editedData.fullName,
-      }),
-    });
-    setTimeout(() => setFeedbackMessage(null), 5000);
-  };
-
-  const handleConfirmRejection = async () => {
-    if (!canWrite || !rejectingMember) return;
-    setActionError(null);
-
-    const targetName = rejectingMember.fullName;
-    try {
-      await reviewMutation.mutateAsync({
-        memberId: rejectingMember.id,
-        dto: {
-          action: 'REJECT',
-          notes: reviewNotes.trim() ? reviewNotes.trim() : undefined,
-        },
-      });
-
-      setRejectingMember(null);
-      setReviewNotes('');
-      setFeedbackMessage({
-        type: 'info',
-        text: t('members:intake.rejectSuccess', { name: targetName }),
-      });
-      setTimeout(() => setFeedbackMessage(null), 5000);
-    } catch (err: any) {
-      setActionError(err?.message || t('members:intake.rejectError'));
-    }
-  };
+  const submittedAt = (member: IUser) =>
+    member.createdAt ? new Date(member.createdAt).getTime() : 0;
+  const filteredMembers = pendingMembers
+    .filter(
+      (member) =>
+        (genderFilter === 'ALL' || member.gender === genderFilter) &&
+        [member.fullName, member.phoneNumber, member.intakeNote].some((text) =>
+          matchesSearch(text, searchQuery.trim()),
+        ),
+    )
+    .sort((a, b) =>
+      sortOrder === SortOrder.Newest
+        ? submittedAt(b) - submittedAt(a)
+        : submittedAt(a) - submittedAt(b),
+    );
 
   return (
     <div className="w-full flex flex-col gap-5 animate-in fade-in duration-150">
@@ -205,58 +84,19 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
         isRefetching={isRefetching}
       />
 
-      {/* 2. Global Feedback / Action Error Notifications */}
-      {actionError && (
-        <div className="p-4 rounded-xl bg-error-container border border-peach-border text-error text-xs font-semibold flex items-center justify-between gap-3 shadow-2xs animate-in fade-in duration-150">
-          <div className="flex items-center gap-2.5">
-            <Warning size={20} weight="fill" className="shrink-0" />
-            <span>{actionError}</span>
-          </div>
-          <Button
-            variant="ghostDanger"
-            size="icon"
-            onClick={() => setActionError(null)}
-          >
-            <X size={15} />
-          </Button>
-        </div>
-      )}
-
-      {feedbackMessage && (
-        <div
-          className={`p-4 rounded-xl border text-xs font-semibold flex items-center justify-between gap-3 shadow-2xs animate-in fade-in duration-150 ${
-            feedbackMessage.type === 'success'
-              ? 'bg-secondary-container/30 border-success-border text-success-text'
-              : 'bg-surface-container-low border-surface-container-highest text-on-surface-variant'
-          }`}
-        >
-          <div className="flex items-center gap-2.5">
-            <CheckCircle size={20} weight="fill" className="shrink-0" />
-            <span>{feedbackMessage.text}</span>
-          </div>
-          <Button
-            variant="custom"
-            onClick={() => setFeedbackMessage(null)}
-            className="p-1 hover:bg-black/5 rounded cursor-pointer"
-          >
-            <X size={15} />
-          </Button>
-        </div>
-      )}
-
-      {/* 3. Filter & Search Toolbar (Only rendered when there are submissions to filter) */}
+      {/* 2. Filter & Search Toolbar (Only rendered when there are submissions to filter) */}
       {pendingMembers.length > 0 && (
         <IntakeFilterToolbar
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           genderFilter={genderFilter}
-          onGenderChange={setGenderFilter}
+          onGenderChange={(gender) => setFilter('genderFilter', gender)}
           sortOrder={sortOrder}
           onSortChange={setSortOrder}
         />
       )}
 
-      {/* 4. Submissions List View */}
+      {/* 3. Submissions List View */}
       {isLoading ? (
         <div className="py-16 text-center text-xs text-outline flex flex-col items-center gap-3 bg-white rounded-xl border border-surface-container-highest p-8 shadow-xs">
           <div className="w-7 h-7 border-2 border-primary-container/30 border-t-primary-container rounded-full animate-spin" />
@@ -292,7 +132,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
           title={t('members:intake.noMatchesTitle')}
           description={t('members:intake.noMatchesDescShort')}
           primaryAction={{
-            label: t('members:intake.clearFilters'),
+            label: t('common:clearFilters'),
             icon: <ArrowCounterClockwise size={15} weight="bold" />,
             onClick: resetFilters,
           }}
@@ -305,28 +145,16 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
               key={member.id}
               member={member}
               canWrite={canWrite}
-              isApproving={approvingMember?.id === member.id}
-              isRejecting={rejectingMember?.id === member.id}
-              reviewNotes={reviewNotes}
-              onReviewNotesChange={setReviewNotes}
-              onStartApprove={handleStartApprove}
-              onStartReject={handleStartReject}
-              onCancelAction={handleCancelAction}
-              onConfirmRejection={handleConfirmRejection}
-              isSubmitting={reviewMutation.isPending}
+              onApprove={setApprovingMember}
             />
           ))}
         </div>
       )}
 
-      {/* DEDICATED CREATIVE MODAL FOR CANDIDATE REVIEW & EDITING */}
       {canWrite && approvingMember && (
-        <EditApproveIntakeModal
-          candidate={approvingMember}
-          availableTowns={availableTowns}
-          isSubmitting={reviewMutation.isPending}
+        <ApproveIntakeModal
+          applicant={approvingMember}
           onClose={() => setApprovingMember(null)}
-          onConfirm={handleConfirmApproval}
         />
       )}
     </div>

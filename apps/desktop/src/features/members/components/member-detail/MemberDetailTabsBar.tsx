@@ -25,47 +25,27 @@ export const MemberDetailTabsBar: React.FC<MemberDetailTabsBarProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  const tabs: SegmentedTab<MemberDetailTab>[] = [
+  const tabs: (SegmentedTab<MemberDetailTab> | false)[] = [
     {
       id: MemberDetailTab.Identity,
       label: t('members:detail.tabIdentity'),
       icon: IdentificationCard,
-      iconSize: 18,
-      activeIconWeight: 'fill',
-      inactiveIconWeight: 'regular',
-      className: 'min-w-[140px] justify-center',
     },
     {
       id: MemberDetailTab.Transfers,
       label: t('members:detail.tabRegistry'),
       icon: Swap,
-      iconSize: 18,
-      activeIconWeight: 'bold',
-      inactiveIconWeight: 'regular',
-      className: 'min-w-[140px] justify-center',
     },
     {
       id: MemberDetailTab.Attendance,
       label: t('members:detail.tabAttendance'),
       icon: CalendarCheck,
-      iconSize: 18,
-      activeIconWeight: 'bold',
-      inactiveIconWeight: 'regular',
-      className: 'min-w-[140px] justify-center',
     },
-    ...(hasAppAccess
-      ? [
-          {
-            id: MemberDetailTab.Access,
-            label: t('members:detail.tabAccess'),
-            icon: ShieldCheck,
-            iconSize: 18,
-            activeIconWeight: 'fill' as const,
-            inactiveIconWeight: 'regular' as const,
-            className: 'min-w-[140px] justify-center',
-          },
-        ]
-      : []),
+    hasAppAccess && {
+      id: MemberDetailTab.Access,
+      label: t('members:detail.tabAccess'),
+      icon: ShieldCheck,
+    },
   ];
 
   return (
@@ -76,7 +56,6 @@ export const MemberDetailTabsBar: React.FC<MemberDetailTabsBarProps> = ({
         activeId={activeTab}
         onChange={onChange}
         size="lg"
-        containerClassName="w-fit p-1 rounded-sm border-surface-container-highest"
       />
     </div>
   );

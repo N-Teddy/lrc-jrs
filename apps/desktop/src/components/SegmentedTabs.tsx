@@ -1,106 +1,68 @@
-import type { Icon, IconWeight } from '@phosphor-icons/react';
+import type { Icon } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from './Button';
 
-export interface SegmentedTabBadge {
-  content: React.ReactNode;
-  /** Replaces the default badge base classes when provided. */
-  baseClassName?: string;
-  activeClassName?: string;
-  inactiveClassName?: string;
-}
-
-export interface SegmentedTab<M extends string = string> {
-  id: M;
+export interface SegmentedTab<T extends string> {
+  id: T;
   label: React.ReactNode;
   icon?: Icon;
-  iconSize?: number;
-  activeIconWeight?: IconWeight;
-  inactiveIconWeight?: IconWeight;
-  /** Optional count/status badge rendered inside the tab button. */
-  badge?: SegmentedTabBadge;
-  disabled?: boolean;
-  /** Extra classes appended to the tab button (e.g. min-width, justify-center). */
-  className?: string;
+  count?: number;
+  /** Shows the count in red until the tab is opened. */
+  isUrgent?: boolean;
 }
 
-export interface SegmentedTabsProps<M extends string = string> {
-  tabs: SegmentedTab<M>[];
-  activeId: M;
-  onChange: (id: M) => void;
-  /** 'sm' = px-3.5 py-1.5; 'md' = px-4 py-1.5; 'lg' = px-5 py-2. All rounded-sm. */
-  size?: 'sm' | 'md' | 'lg';
-  /**
-   * Extra classes for the segmented container. The base provides only
-   * `flex items-center gap-1.5 bg-surface-container-low border` — supply
-   * radius, padding, border color, and shadow here to match local styling.
-   */
-  containerClassName?: string;
-  activeClassName?: string;
-  inactiveClassName?: string;
+interface SegmentedTabsProps<T extends string> {
+  /** Tabs that don't apply can be `false`. */
+  tabs: (SegmentedTab<T> | false)[];
+  activeId: T;
+  onChange: (id: T) => void;
+  size?: keyof typeof SIZES;
 }
 
-const SIZE_STYLES = {
-  sm: 'px-3.5 py-1.5 rounded-sm',
-  md: 'px-4 py-1.5 rounded-sm',
-  lg: 'px-5 py-2 rounded-sm',
-} as const;
+const SIZES = {
+  sm: 'px-3.5 py-1.5',
+  lg: 'px-5 py-2',
+};
 
-const DEFAULT_ACTIVE =
-  'bg-white text-primary-container shadow-xs border border-surface-container-highest';
-const DEFAULT_INACTIVE =
-  'text-outline hover:text-on-surface-variant hover:bg-surface-container border border-transparent';
-const DEFAULT_BADGE_BASE = 'px-1.5 py-0.5 rounded-full text-[10px] font-bold';
-const DEFAULT_BADGE_ACTIVE = 'bg-on-primary-container text-primary-container';
-const DEFAULT_BADGE_INACTIVE =
-  'bg-surface-container-highest text-on-surface-variant';
-
-export function SegmentedTabs<M extends string = string>({
+/** A row of options, one of them selected. For page tabs and short filters. */
+export function SegmentedTabs<T extends string>({
   tabs,
   activeId,
   onChange,
-  size = 'md',
-  containerClassName = '',
-  activeClassName = DEFAULT_ACTIVE,
-  inactiveClassName = DEFAULT_INACTIVE,
-}: SegmentedTabsProps<M>): React.ReactElement {
+  size = 'sm',
+}: SegmentedTabsProps<T>): React.ReactElement {
   return (
-    <div
-      className={`flex items-center gap-1.5 bg-surface-container-low border ${containerClassName}`}
-    >
+    <div className="w-fit p-1 flex flex-wrap items-center gap-1 bg-surface-container-low border border-surface-container-highest rounded-sm">
       {tabs.map((tab) => {
+        if (!tab) return null;
         const isActive = tab.id === activeId;
-        const IconCmp = tab.icon;
         return (
           <Button
-            variant="custom"
             key={tab.id}
-            disabled={tab.disabled}
+            variant="custom"
+            aria-pressed={isActive}
             onClick={() => onChange(tab.id)}
-            className={`flex items-center gap-2 ${SIZE_STYLES[size]} text-xs font-bold transition-all cursor-pointer ${
-              isActive ? activeClassName : inactiveClassName
-            } ${tab.disabled ? 'opacity-50 cursor-not-allowed' : ''} ${tab.className ?? ''}`}
+            className={`flex items-center gap-2 ${SIZES[size]} rounded-sm border text-xs font-bold transition-all cursor-pointer ${
+              isActive
+                ? 'bg-white text-primary-container border-surface-container-highest shadow-xs'
+                : 'text-outline border-transparent hover:text-on-surface-variant hover:bg-surface-container'
+            }`}
           >
-            {IconCmp && (
-              <IconCmp
-                size={tab.iconSize ?? 16}
-                weight={
-                  isActive
-                    ? (tab.activeIconWeight ?? 'fill')
-                    : (tab.inactiveIconWeight ?? 'regular')
-                }
-              />
+            {tab.icon && (
+              <tab.icon size={16} weight={isActive ? 'fill' : 'regular'} />
             )}
             <span>{tab.label}</span>
-            {tab.badge && (
+            {tab.count !== undefined && (
               <span
-                className={`${tab.badge.baseClassName ?? DEFAULT_BADGE_BASE} ${
+                className={`px-1.5 py-0.5 rounded-full text-[10px] ${
                   isActive
-                    ? (tab.badge.activeClassName ?? DEFAULT_BADGE_ACTIVE)
-                    : (tab.badge.inactiveClassName ?? DEFAULT_BADGE_INACTIVE)
+                    ? 'bg-on-primary-container text-primary-container'
+                    : tab.isUrgent
+                      ? 'bg-error-container text-error'
+                      : 'bg-surface-container-highest text-on-surface-variant'
                 }`}
               >
-                {tab.badge.content}
+                {tab.count}
               </span>
             )}
           </Button>

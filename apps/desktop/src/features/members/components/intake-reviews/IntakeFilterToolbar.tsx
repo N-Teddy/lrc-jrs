@@ -1,8 +1,11 @@
 import { useTranslation } from '@jrs/client-core';
 import type { Gender } from '@jrs/shared';
 import type React from 'react';
-import { SearchInput } from '../../../../components';
-import { Button } from '../../../../components/Button';
+import {
+  FilterToolbar,
+  SearchInput,
+  SegmentedTabs,
+} from '../../../../components';
 import { SortOrder } from '../../../../constants/enums';
 
 interface IntakeFilterToolbarProps {
@@ -14,90 +17,45 @@ interface IntakeFilterToolbarProps {
   onSortChange: (value: SortOrder) => void;
 }
 
-export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
+export function IntakeFilterToolbar({
   searchQuery,
   onSearchChange,
   genderFilter,
   onGenderChange,
   sortOrder,
   onSortChange,
-}) => {
+}: IntakeFilterToolbarProps): React.ReactElement {
   const { t } = useTranslation();
 
   return (
-    <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-      {/* Search Input */}
+    <FilterToolbar
+      actions={
+        <>
+          <SegmentedTabs
+            tabs={[
+              { id: 'ALL', label: t('members:intake.filterAll') },
+              { id: 'MALE', label: t('members:intake.filterMale') },
+              { id: 'FEMALE', label: t('members:intake.filterFemale') },
+            ]}
+            activeId={genderFilter}
+            onChange={onGenderChange}
+          />
+          <SegmentedTabs
+            tabs={[
+              { id: SortOrder.Newest, label: t('members:intake.sortNewest') },
+              { id: SortOrder.Oldest, label: t('members:intake.sortOldest') },
+            ]}
+            activeId={sortOrder}
+            onChange={onSortChange}
+          />
+        </>
+      }
+    >
       <SearchInput
         value={searchQuery}
         onChange={onSearchChange}
         placeholder={t('members:intake.searchPlaceholder')}
       />
-
-      {/* Gender & Sort Controls */}
-      <div className="flex items-center gap-2 flex-wrap justify-between sm:justify-end">
-        {/* Gender Filter Pills */}
-        <div className="flex items-center h-10 p-1 bg-surface-container-low rounded-sm border border-surface-container-highest text-xs font-semibold text-outline">
-          <Button
-            variant="custom"
-            onClick={() => onGenderChange('ALL')}
-            className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
-              genderFilter === 'ALL'
-                ? 'bg-white text-primary-container shadow-xs font-bold'
-                : 'hover:text-on-surface'
-            }`}
-          >
-            {t('members:intake.filterAll')}
-          </Button>
-          <Button
-            variant="custom"
-            onClick={() => onGenderChange('MALE')}
-            className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
-              genderFilter === 'MALE'
-                ? 'bg-white text-primary-container shadow-xs font-bold'
-                : 'hover:text-on-surface'
-            }`}
-          >
-            {t('members:intake.filterMale')}
-          </Button>
-          <Button
-            variant="custom"
-            onClick={() => onGenderChange('FEMALE')}
-            className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
-              genderFilter === 'FEMALE'
-                ? 'bg-white text-primary-container shadow-xs font-bold'
-                : 'hover:text-on-surface'
-            }`}
-          >
-            {t('members:intake.filterFemale')}
-          </Button>
-        </div>
-
-        {/* Sort Order Selector */}
-        <div className="flex items-center h-10 p-1 bg-surface-container-low rounded-sm border border-surface-container-highest text-xs font-semibold text-outline">
-          <Button
-            variant="custom"
-            onClick={() => onSortChange(SortOrder.Newest)}
-            className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
-              sortOrder === SortOrder.Newest
-                ? 'bg-white text-primary-container shadow-xs font-bold'
-                : 'hover:text-on-surface'
-            }`}
-          >
-            {t('members:intake.sortNewest')}
-          </Button>
-          <Button
-            variant="custom"
-            onClick={() => onSortChange(SortOrder.Oldest)}
-            className={`h-full px-3 flex items-center justify-center rounded-sm transition-all cursor-pointer ${
-              sortOrder === SortOrder.Oldest
-                ? 'bg-white text-primary-container shadow-xs font-bold'
-                : 'hover:text-on-surface'
-            }`}
-          >
-            {t('members:intake.sortOldest')}
-          </Button>
-        </div>
-      </div>
-    </div>
+    </FilterToolbar>
   );
-};
+}

@@ -25,6 +25,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '../../components/Button';
 import { CustomSelect } from '../../components/CustomSelect';
 import { RoleBadge } from '../../components/RoleBadge';
+import { Switch } from '../../components/Switch';
 import { UserAvatar } from '../../components/UserAvatar';
 import { DEFAULT_ZOOM, getInitialZoom } from '../../hooks/use-zoom-shortcuts';
 import { tauriStoreAdapter } from '../../storage/tauri-store.adapter';
@@ -129,19 +130,11 @@ export function SettingsFeature({
       title={t(`common:settings.${name}`)}
       description={t(`common:settings.${name}Hint`)}
     >
-      <button
-        type="button"
-        role="switch"
-        aria-checked={preferences[name]}
-        aria-label={t(`common:settings.${name}`)}
-        onClick={() => save({ [name]: !preferences[name] })}
-        className={`inline-flex h-6 w-11 shrink-0 items-center rounded-full border p-0.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-container ${preferences[name] ? 'border-brand-primary bg-brand-primary' : 'border-outline-variant bg-surface-container-highest'}`}
-      >
-        <span
-          className={`h-4 w-4 rounded-full shadow-sm transition-transform ${preferences[name] ? 'translate-x-5' : 'translate-x-0'}`}
-          style={{ backgroundColor: '#ffffff' }}
-        />
-      </button>
+      <Switch
+        checked={preferences[name]}
+        onChange={(checked) => save({ [name]: checked })}
+        label={t(`common:settings.${name}`)}
+      />
     </SettingRow>
   );
   const visibleSections = sections.filter(

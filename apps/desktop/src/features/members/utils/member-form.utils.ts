@@ -5,14 +5,17 @@ import {
   toInternationalCameroonPhone,
 } from '../../../shared/formatting';
 
-export interface MemberFormValues {
+export interface PersonFormValues {
   fullName: string;
   gender: Gender;
   dateOfBirth: string;
-  integrationDate: string;
   /** Local number, spaced for reading. */
   phone: string;
   email: string;
+}
+
+export interface MemberFormValues extends PersonFormValues {
+  integrationDate: string;
   role: UserRole;
   preferredLanguage: 'fr' | 'en';
 }
@@ -64,7 +67,7 @@ export function getMemberChanges(
 
 /** The text key of the first problem, or `null` when the form can be sent. */
 export function getMemberFormError(
-  values: MemberFormValues,
+  values: PersonFormValues,
   isPhoneChanged: boolean,
 ): string | null {
   if (!values.fullName.trim()) return 'members:modal.errorFullNameRequired';

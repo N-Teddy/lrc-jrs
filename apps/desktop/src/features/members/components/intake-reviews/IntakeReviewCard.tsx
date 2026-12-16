@@ -7,46 +7,31 @@ import {
   Phone,
   WhatsappLogo,
   X,
-  XCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
+import { useState } from 'react';
 import { UserAvatar } from '../../../../components';
 import { Button } from '../../../../components/Button';
-import { Input } from '../../../../components/Input';
 import { calculateAge, formatDate } from '../../../../shared/dates';
 import {
   formatCameroonPhone,
   getWhatsAppUrl,
 } from '../../../../shared/formatting';
+import { RejectIntakeForm } from './RejectIntakeForm';
 
 interface IntakeReviewCardProps {
   member: IUser;
   canWrite: boolean;
-  isApproving: boolean;
-  isRejecting: boolean;
-  reviewNotes: string;
-  onReviewNotesChange: (value: string) => void;
-  onStartApprove: (member: IUser) => void;
-  onStartReject: (member: IUser) => void;
-  onCancelAction: () => void;
-  onConfirmRejection: () => void;
-  isSubmitting: boolean;
+  onApprove: (member: IUser) => void;
 }
 
 export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
   member,
   canWrite,
-  isApproving,
-  isRejecting,
-  reviewNotes,
-  onReviewNotesChange,
-  onStartApprove,
-  onStartReject,
-  onCancelAction,
-  onConfirmRejection,
-  isSubmitting,
+  onApprove,
 }) => {
   const { t } = useTranslation();
+  const [isRejecting, setIsRejecting] = useState(false);
   const age = calculateAge(member.dateOfBirth);
   const formattedPhone = formatCameroonPhone(member.phoneNumber);
 
@@ -67,17 +52,6 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
               <span className="text-sm font-bold text-on-surface">
                 {member.fullName}
               </span>
-              {canWrite && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => onStartApprove(member)}
-                  title={t('members:intake.editCandidateDetails')}
-                  aria-label={t('members:intake.editDetails')}
-                >
-                  <PencilSimple size={13} weight="bold" />
-                </Button>
-              )}
               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-on-primary-container text-primary-container border border-peach-container">
                 {t('members:intake.pendingReview')}
               </span>
@@ -133,28 +107,14 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
         {canWrite ? (
           <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
             <Button
-              variant="custom"
-              onClick={() => onStartReject(member)}
-              className={`px-3 py-1.5 rounded-md border text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                isRejecting
-                  ? 'bg-error text-white border-error'
-                  : 'border-peach-border bg-white hover:bg-error-container text-error'
-              }`}
+              variant="dangerOutline"
+              onClick={() => setIsRejecting(!isRejecting)}
+              aria-expanded={isRejecting}
             >
               <X size={14} weight="bold" />
               <span>{t('members:intake.reject')}</span>
             </Button>
-
-            <Button
-              variant="custom"
-              onClick={() => onStartApprove(member)}
-              className={`px-3.5 py-1.5 rounded-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${
-                isApproving
-                  ? 'bg-[#1b3123] text-white border border-[#1b3123]'
-                  : 'bg-success-text hover:bg-[#223d2b] text-white'
-              }`}
-              title={t('members:intake.editApproveTitle')}
-            >
+            <Button onClick={() => onApprove(member)}>
               <PencilSimple size={14} weight="bold" />
               <span>{t('members:intake.editAndApprove')}</span>
             </Button>
@@ -176,57 +136,11 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
         </div>
       )}
 
-      {/* REJECTION CONFIRMATION INLINE DRAWER */}
       {isRejecting && (
-        <div className="p-4 rounded-xl bg-error-container/40 border border-peach-border flex flex-col gap-3.5 animate-in fade-in slide-in-from-top-1 duration-150 mt-1">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-error flex items-center gap-1.5">
-              <XCircle size={16} weight="fill" />
-              {t('members:intake.rejectHeader', { name: member.fullName })}
-            </span>
-            <Button
-              variant="custom"
-              onClick={onCancelAction}
-              className="text-outline hover:text-on-surface cursor-pointer"
-            >
-              <X size={15} />
-            </Button>
-          </div>
-
-          <Input
-            variant="default"
-            size="sm"
-            type="text"
-            value={reviewNotes}
-            onChange={(e) => onReviewNotesChange(e.target.value)}
-            placeholder={t('members:intake.rejectNotesPlaceholder')}
-            className="bg-white"
-          />
-
-          <div className="flex items-center justify-end gap-2 pt-0.5">
-            <Button variant="ghost" onClick={onCancelAction}>
-              {t('members:intake.cancel')}
-            </Button>
-            <Button
-              variant="danger"
-              size="md"
-              onClick={onConfirmRejection}
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? (
-                <>
-                  <div className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                  <span>{t('members:intake.rejecting')}</span>
-                </>
-              ) : (
-                <>
-                  <X size={14} weight="bold" />
-                  <span>{t('members:intake.confirmRejection')}</span>
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
+        <RejectIntakeForm
+          applicant={member}
+          onCancel={() => setIsRejecting(false)}
+        />
       )}
     </div>
   );

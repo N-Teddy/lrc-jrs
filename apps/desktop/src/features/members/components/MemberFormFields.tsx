@@ -10,25 +10,27 @@ import { DatePicker } from '../../../components/date-picker';
 import { Input } from '../../../components/Input';
 import { PhoneInput } from '../../../components/PhoneInput';
 import { calculateAge } from '../../../shared/dates';
-import type { MemberFormValues } from '../utils/member-form.utils';
+import type {
+  MemberFormValues,
+  PersonFormValues,
+} from '../utils/member-form.utils';
 
-interface MemberFormFieldsProps {
-  values: MemberFormValues;
-  onChange: (change: Partial<MemberFormValues>) => void;
-  canEditRole: boolean;
+interface PersonFieldsProps {
+  values: PersonFormValues;
+  onChange: (change: Partial<PersonFormValues>) => void;
 }
 
-export const MemberFormFields: React.FC<MemberFormFieldsProps> = ({
+/** What we ask about any person. Place inside a grid of two columns. */
+export function PersonFields({
   values,
   onChange,
-  canEditRole,
-}) => {
+}: PersonFieldsProps): React.ReactElement {
   const { t } = useTranslation();
   const age = calculateAge(values.dateOfBirth);
 
   return (
-    <div className="grid grid-cols-2 gap-4 items-start">
-      <Field
+    <>
+      <FormField
         label={t('members:modal.fullName')}
         htmlFor="member-fullName"
         required
@@ -40,9 +42,9 @@ export const MemberFormFields: React.FC<MemberFormFieldsProps> = ({
           onChange={(e) => onChange({ fullName: e.target.value })}
           placeholder={t('members:modal.fullNamePlaceholder')}
         />
-      </Field>
+      </FormField>
 
-      <Field label={t('members:modal.gender')} required>
+      <FormField label={t('members:modal.gender')} required>
         <ChoiceButtons
           label={t('members:modal.gender')}
           value={values.gender}
@@ -52,9 +54,9 @@ export const MemberFormFields: React.FC<MemberFormFieldsProps> = ({
             { value: 'FEMALE', label: t('members:modal.female') },
           ]}
         />
-      </Field>
+      </FormField>
 
-      <Field
+      <FormField
         label={t('members:modal.dob')}
         htmlFor="member-dob"
         required
@@ -73,21 +75,9 @@ export const MemberFormFields: React.FC<MemberFormFieldsProps> = ({
           maxDate={new Date().toISOString().slice(0, 10)}
           placeholder={t('members:modal.selectDob')}
         />
-      </Field>
+      </FormField>
 
-      <Field
-        label={t('members:modal.integrationDateOptional')}
-        htmlFor="member-integrationDate"
-      >
-        <DatePicker
-          id="member-integrationDate"
-          value={values.integrationDate}
-          onChange={(integrationDate) => onChange({ integrationDate })}
-          placeholder={t('members:modal.selectIntegrationDate')}
-        />
-      </Field>
-
-      <Field
+      <FormField
         label={t('members:modal.phoneNumber')}
         htmlFor="member-phone"
         required
@@ -97,9 +87,9 @@ export const MemberFormFields: React.FC<MemberFormFieldsProps> = ({
           value={values.phone}
           onChange={(phone) => onChange({ phone })}
         />
-      </Field>
+      </FormField>
 
-      <Field
+      <FormField
         label={t('members:modal.emailAddressOptional')}
         htmlFor="member-email"
       >
@@ -110,10 +100,42 @@ export const MemberFormFields: React.FC<MemberFormFieldsProps> = ({
           onChange={(e) => onChange({ email: e.target.value })}
           placeholder={t('members:modal.emailPlaceholder')}
         />
-      </Field>
+      </FormField>
+    </>
+  );
+}
+
+interface MemberFormFieldsProps {
+  values: MemberFormValues;
+  onChange: (change: Partial<MemberFormValues>) => void;
+  canEditRole: boolean;
+}
+
+export function MemberFormFields({
+  values,
+  onChange,
+  canEditRole,
+}: MemberFormFieldsProps): React.ReactElement {
+  const { t } = useTranslation();
+
+  return (
+    <div className="grid grid-cols-2 gap-4 items-start">
+      <PersonFields values={values} onChange={onChange} />
+
+      <FormField
+        label={t('members:modal.integrationDateOptional')}
+        htmlFor="member-integrationDate"
+      >
+        <DatePicker
+          id="member-integrationDate"
+          value={values.integrationDate}
+          onChange={(integrationDate) => onChange({ integrationDate })}
+          placeholder={t('members:modal.selectIntegrationDate')}
+        />
+      </FormField>
 
       {canEditRole && (
-        <Field label={t('members:modal.role')} required>
+        <FormField label={t('members:modal.role')} required>
           <CustomSelect<UserRole>
             options={[
               {
@@ -138,21 +160,21 @@ export const MemberFormFields: React.FC<MemberFormFieldsProps> = ({
             size="md"
             className="w-full"
           />
-        </Field>
+        </FormField>
       )}
 
-      <Field label={t('members:modal.preferredLanguage')}>
+      <FormField label={t('members:modal.preferredLanguage')}>
         <LanguageChoice
           label={t('members:modal.preferredLanguage')}
           value={values.preferredLanguage}
           onChange={(preferredLanguage) => onChange({ preferredLanguage })}
         />
-      </Field>
+      </FormField>
     </div>
   );
-};
+}
 
-interface FieldProps {
+interface FormFieldProps {
   label: string;
   /** Leave out for button groups: a label can't point at them. */
   htmlFor?: string;
@@ -161,7 +183,13 @@ interface FieldProps {
   children: React.ReactNode;
 }
 
-function Field({ label, htmlFor, required, hint, children }: FieldProps) {
+export function FormField({
+  label,
+  htmlFor,
+  required,
+  hint,
+  children,
+}: FormFieldProps): React.ReactElement {
   const text = (
     <>
       {label}

@@ -23,12 +23,6 @@ import { MembersGrid } from './attendance-roster/MembersGrid';
 import { RosterToolbar } from './attendance-roster/RosterToolbar';
 import { TurnoutStrip } from './attendance-roster/TurnoutStrip';
 
-const BADGE = {
-  baseClassName: 'px-2 py-0.5 rounded-full text-[10px] font-bold',
-  activeClassName: 'bg-on-primary-container text-primary-container',
-  inactiveClassName: 'bg-surface-container-highest text-on-surface-variant',
-};
-
 interface ActivityAttendanceRosterProps {
   activity: IActivity;
 }
@@ -155,24 +149,18 @@ export const ActivityAttendanceRoster: React.FC<
                   id: 'members',
                   label: t('attendance:tabs.members'),
                   icon: Users,
-                  activeIconWeight: 'bold',
-                  inactiveIconWeight: 'regular',
-                  badge: { ...BADGE, content: roster.visibleMembers.length },
+                  count: roster.visibleMembers.length,
                 },
                 {
                   id: 'guests',
                   label: t('attendance:tabs.guests'),
                   icon: UserCheck,
-                  activeIconWeight: 'bold',
-                  inactiveIconWeight: 'regular',
-                  badge: { ...BADGE, content: roster.guests.length },
+                  count: roster.guests.length,
                 },
               ]}
               activeId={tab}
               onChange={setTab}
               size="lg"
-              containerClassName="inline-flex items-center border-surface-container-highest p-1.5 rounded-sm shadow-xs"
-              inactiveClassName="text-on-surface-variant hover:text-on-surface hover:bg-white/50 border border-transparent"
             />
           </div>
 
