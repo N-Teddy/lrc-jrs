@@ -1,20 +1,7 @@
 import React, { useState } from 'react';
-import { UserAvatarSize } from '../constants/enums';
 import { getInitials } from '../shared/formatting';
 
-export type { UserAvatarSize };
-
-export interface UserAvatarProps {
-  avatarUrl?: string | null;
-  name?: string | null;
-  size?: UserAvatarSize;
-  className?: string;
-}
-
-const SIZE_CLASSES: Record<
-  UserAvatarSize,
-  { container: string; text: string }
-> = {
+const SIZE_CLASSES = {
   xs: { container: 'w-7 h-7 rounded-sm', text: 'text-[10px]' },
   sm: { container: 'w-8 h-8 rounded-sm', text: 'text-xs' },
   md: { container: 'w-9 h-9 rounded-sm', text: 'text-xs' },
@@ -22,6 +9,13 @@ const SIZE_CLASSES: Record<
   xl: { container: 'w-16 h-16 rounded-sm', text: 'text-lg' },
   '2xl': { container: 'w-20 h-20 rounded-sm', text: 'text-2xl' },
 };
+
+export interface UserAvatarProps {
+  avatarUrl?: string | null;
+  name?: string | null;
+  size?: keyof typeof SIZE_CLASSES;
+  className?: string;
+}
 
 export const UserAvatar: React.FC<UserAvatarProps> = ({
   avatarUrl,
@@ -31,7 +25,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
 }) => {
   const [imgError, setImgError] = useState(false);
 
-  const sizeConfig = SIZE_CLASSES[size] || SIZE_CLASSES.md;
+  const sizeConfig = SIZE_CLASSES[size];
   const showImage = Boolean(avatarUrl) && !imgError;
 
   return (

@@ -15,10 +15,7 @@ import {
   ViewModeSwitcher,
 } from '../../../components';
 import { Button } from '../../../components/Button';
-import {
-  TableGridViewMode,
-  ViewMode,
-} from '../../../constants/enums/view-mode';
+import { TableGridViewMode, ViewMode } from '../../../constants/enums';
 
 interface MemberFilterToolbarProps {
   search: string;

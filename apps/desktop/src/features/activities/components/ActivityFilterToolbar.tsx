@@ -17,7 +17,7 @@ import {
   ViewModeSwitcher,
 } from '../../../components';
 import { Button } from '../../../components/Button';
-import { ViewMode } from '../../../constants/enums/view-mode';
+import { ViewMode } from '../../../constants/enums';
 
 interface ActivityFilterToolbarProps {
   search: string;
