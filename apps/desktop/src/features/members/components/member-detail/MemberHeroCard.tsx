@@ -33,7 +33,6 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
   const { t } = useTranslation();
   const age = calculateAge(member.dateOfBirth);
   const roleInfo = getRoleDisplayInfo(member.role, t);
-  const isEligibleJr = member.isJr ?? (age !== null && age >= 18 && age <= 30);
 
   return (
     <>
@@ -64,13 +63,13 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
               {age !== null && (
                 <span
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm font-bold ${
-                    isEligibleJr
+                    member.isJr
                       ? 'bg-secondary-container text-success-text'
                       : 'bg-surface-container-low text-outline'
                   }`}
                 >
                   <span>{t('members:detail.yearsOld', { age })}</span>
-                  {isEligibleJr && (
+                  {member.isJr && (
                     <span>· {t('members:detail.eligibleYouth')}</span>
                   )}
                 </span>

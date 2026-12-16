@@ -4,8 +4,6 @@ import { AppCrashFallback } from './AppCrashFallback';
 
 export interface ErrorBoundaryProps {
   children: ReactNode;
-  fallback?: (error: Error | null, reset: () => void) => ReactNode;
-  onCatch?: (error: Error, errorInfo: ErrorInfo) => void;
 }
 
 interface ErrorBoundaryState {
@@ -50,17 +48,6 @@ export class ErrorBoundary extends Component<
         errorBoundary: 'GlobalErrorBoundary',
       },
     });
-
-    if (this.props.onCatch) {
-      try {
-        this.props.onCatch(error, errorInfo);
-      } catch (handlerErr) {
-        console.error(
-          '[LRC JRS Global ErrorBoundary] Error in onCatch handler:',
-          handlerErr,
-        );
-      }
-    }
   }
 
   resetError = (): void => {
@@ -73,10 +60,6 @@ export class ErrorBoundary extends Component<
 
   render(): ReactNode {
     if (this.state.hasError) {
-      if (this.props.fallback) {
-        return this.props.fallback(this.state.error, this.resetError);
-      }
-
       return (
         <AppCrashFallback
           error={this.state.error}

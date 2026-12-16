@@ -1,5 +1,4 @@
 import {
-  type AuthFlowScreenState,
   useAuth,
   useAuthFlowState,
   useHttp,
@@ -7,8 +6,6 @@ import {
 } from '@jrs/client-core';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { type AppLink, useAppLink } from './use-app-link';
-
-export type { AuthFlowScreenState as AuthScreenState };
 
 export function useDesktopAppFlow() {
   const { user, isAuthenticated, isLoading } = useAuth();

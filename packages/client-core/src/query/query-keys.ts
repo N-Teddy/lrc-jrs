@@ -1,7 +1,4 @@
 export const queryKeys = {
-  auth: {
-    me: ['auth', 'me'] as const,
-  },
   towns: {
     all: ['towns'] as const,
     detail: (id: string) => ['towns', id] as const,
@@ -11,14 +8,12 @@ export const queryKeys = {
     list: (query?: unknown) => ['users', 'list', query] as const,
     stats: (townId?: string) => ['users', 'stats', townId] as const,
     transfers: (query?: unknown) => ['users', 'transfers', query] as const,
-    byTown: (townId: string) => ['users', 'byTown', townId] as const,
     detail: (id: string) => ['users', id] as const,
   },
   activities: {
     all: ['activities'] as const,
     list: (query?: unknown) => ['activities', 'list', query] as const,
     stats: (params?: unknown) => ['activities', 'stats', params] as const,
-    byTown: (townId?: string) => ['activities', { townId }] as const,
     detail: (id: string) => ['activities', id] as const,
     memberHistory: (memberId: string) =>
       ['activities', 'memberHistory', memberId] as const,
@@ -26,7 +21,6 @@ export const queryKeys = {
   attendance: {
     byActivity: (activityId: string) =>
       ['attendance', 'activity', activityId] as const,
-    byMember: (memberId: string) => ['attendance', 'member', memberId] as const,
   },
   registrationLinks: {
     all: ['registration-links'] as const,
@@ -56,7 +50,6 @@ export const queryKeys = {
     overview: (params?: unknown) => ['dashboard', 'overview', params] as const,
   },
   search: {
-    all: ['search'] as const,
     global: (query?: unknown) => ['search', 'global', query] as const,
   },
 };

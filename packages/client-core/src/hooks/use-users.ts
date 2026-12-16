@@ -9,7 +9,6 @@ import type {
   IUpdateMemberDto,
   IUpdateMemberRoleDto,
   IUser,
-  UserRole,
 } from '@jrs/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useHttp } from '../context/http.context';
@@ -28,15 +27,6 @@ export interface ITransferLedgerQuery {
   townId?: string;
   activeTownId?: string;
   direction?: 'ALL' | 'INBOUND' | 'OUTBOUND';
-}
-
-export interface IInviteUserDto {
-  fullName: string;
-  phoneNumber: string;
-  role: UserRole;
-  homeTownId: string;
-  dateOfBirth?: string;
-  allowedReadTownIds?: string[];
 }
 
 /**
@@ -243,22 +233,6 @@ export function useDeleteMemberMutation() {
   });
 }
 
-export function useUsersByTownQuery(townId?: string) {
-  const http = useHttp();
-  return useQuery({
-    queryKey: townId ? queryKeys.users.byTown(townId) : queryKeys.users.all,
-    queryFn: ({ signal }) =>
-      http.get<IUser[]>('/users', {
-        params: townId ? { townId } : undefined,
-        signal,
-      }),
-  });
-}
-
-export function useUserDetailQuery(id: string) {
-  return useMemberDetailQuery(id);
-}
-
 export function useTransferTownMutation() {
   const http = useHttp();
   const queryClient = useQueryClient();
@@ -269,18 +243,6 @@ export function useTransferTownMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.towns.all });
-    },
-  });
-}
-
-export function useInviteUserMutation() {
-  const http = useHttp();
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (dto: IInviteUserDto) => http.post<IUser>('/users/invite', dto),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.all });
     },
   });
 }

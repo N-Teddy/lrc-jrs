@@ -69,29 +69,19 @@ export const StatsCard: React.FC<StatsCardProps> = ({
   );
 };
 
-export interface StatsOverviewGridProps {
+interface StatsOverviewGridProps {
   isLoading?: boolean;
-  /** Grid classes for the loaded state. */
-  className?: string;
-  /** Grid classes for the loading skeleton (defaults to `className`). */
-  skeletonClassName?: string;
-  children?: React.ReactNode;
+  children: React.ReactNode;
 }
-
-const DEFAULT_GRID = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4';
 
 export const StatsOverviewGrid: React.FC<StatsOverviewGridProps> = ({
   isLoading = false,
-  className = DEFAULT_GRID,
-  skeletonClassName,
   children,
-}) => {
-  if (isLoading) {
-    return (
-      <StatsOverviewSkeleton
-        className={skeletonClassName ?? `${className} animate-pulse`}
-      />
-    );
-  }
-  return <div className={className}>{children}</div>;
-};
+}) =>
+  isLoading ? (
+    <StatsOverviewSkeleton />
+  ) : (
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      {children}
+    </div>
+  );

@@ -1,7 +1,6 @@
 export * from './AppCrashFallback';
 export * from './AppModal';
 export * from './Button';
-export * from './ComingSoonModal';
 export * from './ConfirmDestructiveDialog';
 export * from './CustomSelect';
 export * from './DatePeriodFilter';

@@ -18,7 +18,6 @@ import {
 } from '../../../components';
 import { Button } from '../../../components/Button';
 import { ViewMode } from '../../../constants/enums/view-mode';
-import { getRecentYears } from '../../../shared/dates';
 
 interface ActivityFilterToolbarProps {
   search: string;
@@ -110,13 +109,9 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
       actions={
         <>
           {/* View Mode Segmented Controls - Icon Only */}
-          <ViewModeSwitcher<ViewMode>
+          <ViewModeSwitcher
             value={viewMode}
             onChange={onViewModeChange}
-            activeClassName="bg-white text-primary-container shadow-xs"
-            inactiveClassName="text-on-surface-variant hover:text-on-surface"
-            activeIconWeight="fill"
-            inactiveIconWeight="bold"
             options={[
               {
                 mode: ViewMode.Table,
@@ -166,8 +161,6 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
           onYearChange(y);
           onMonthChange(m);
         }}
-        availableYears={getRecentYears()}
-        size="md"
       />
 
       {/* Activity Type Custom Select */}

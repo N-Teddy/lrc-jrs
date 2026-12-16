@@ -12,8 +12,6 @@ export interface UseFilterStateOptions<
   search?: string;
   /** Initial view mode. Defaults to ViewMode.Table. */
   viewMode?: M;
-  /** Initial page. Defaults to 1. */
-  page?: number;
 }
 
 export interface FilterState<
@@ -60,7 +58,7 @@ export function useFilterState<
   const [viewMode, setViewModeState] = useState<M>(
     options.viewMode ?? (ViewMode.Table as M),
   );
-  const [page, setPage] = useState(options.page ?? 1);
+  const [page, setPage] = useState(1);
 
   const searchQuery = useDebouncedValue(search.trim()) || undefined;
 

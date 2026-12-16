@@ -20,11 +20,9 @@ export function useResetPassword({ resetToken }: UseResetPasswordOptions) {
 
   const resetMutation = useResetPasswordMutation();
 
-  const {
-    secondsRemaining,
-    formattedTime,
-    isExpired: isTimerExpired,
-  } = useCountdownTimer({ initialSeconds: 15 * 60 });
+  const { formattedTime, isExpired: isTimerExpired } = useCountdownTimer({
+    initialSeconds: 15 * 60,
+  });
 
   const rules = validatePasswordRules(newPassword);
   const allRulesPassed = rules.every((r) => r.met);
@@ -72,7 +70,6 @@ export function useResetPassword({ resetToken }: UseResetPasswordOptions) {
     toggleShowConfirmPassword,
     errorMessage,
     isSuccess,
-    secondsRemaining,
     formattedTime,
     isTimerExpired,
     rules,

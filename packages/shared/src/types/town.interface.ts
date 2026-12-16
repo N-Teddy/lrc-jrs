@@ -10,26 +10,6 @@ export interface ITown {
   updatedAt?: string;
 }
 
-export interface ICreateTownDto {
-  name: string;
-  code: string;
-}
-
-export interface IUpdateTownDto {
-  name?: string;
-  code?: string;
-}
-
-export interface ITownContextState {
-  activeTownId: string;
-  activeTown?: ITown;
-  userHomeTownId: string;
-  isViewingHomeTown: boolean;
-  canWriteCurrentTown: boolean;
-  isReadOnly: boolean;
-  availableTowns: ITown[];
-}
-
 export function evaluateTownPermissions(
   user: IAuthUser,
   targetTownId: string,

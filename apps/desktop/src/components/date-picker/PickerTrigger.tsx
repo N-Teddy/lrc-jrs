@@ -5,10 +5,8 @@ import { Button } from '../Button';
 
 export interface PickerTriggerProps {
   inputId?: string;
-  disabled?: boolean;
   isOpen: boolean;
   onToggle: () => void;
-  ariaLabel?: string;
   placeholder?: string;
   displayText: string;
   hasValue: boolean;
@@ -18,10 +16,8 @@ export interface PickerTriggerProps {
 
 export const PickerTrigger: React.FC<PickerTriggerProps> = ({
   inputId,
-  disabled,
   isOpen,
   onToggle,
-  ariaLabel,
   placeholder,
   displayText,
   hasValue,
@@ -34,22 +30,20 @@ export const PickerTrigger: React.FC<PickerTriggerProps> = ({
     <div
       id={inputId}
       role="combobox"
-      tabIndex={disabled ? -1 : 0}
-      aria-label={ariaLabel || placeholder}
+      tabIndex={0}
+      aria-label={placeholder}
       aria-expanded={isOpen}
-      onClick={() => !disabled && onToggle()}
+      onClick={onToggle}
       onKeyDown={(e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && !disabled) {
+        if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onToggle();
         }
       }}
       className={`w-full flex items-center justify-between h-10 px-3.5 rounded-sm border text-xs transition-all cursor-pointer select-none ${
-        disabled
-          ? 'opacity-60 bg-surface-container border-surface-container-highest cursor-not-allowed'
-          : isOpen
-            ? 'bg-white border-primary-container ring-2 ring-primary-container/20 shadow-xs'
-            : 'bg-surface-container-low hover:bg-surface-container border-surface-container-highest focus:bg-white focus:border-primary-container'
+        isOpen
+          ? 'bg-white border-primary-container ring-2 ring-primary-container/20 shadow-xs'
+          : 'bg-surface-container-low hover:bg-surface-container border-surface-container-highest focus:bg-white focus:border-primary-container'
       }`}
     >
       <span
@@ -60,7 +54,7 @@ export const PickerTrigger: React.FC<PickerTriggerProps> = ({
         {displayText}
       </span>
       <div className="flex items-center gap-1.5 text-outline shrink-0">
-        {hasValue && !disabled && (
+        {hasValue && (
           <Button
             variant="custom"
             type="button"

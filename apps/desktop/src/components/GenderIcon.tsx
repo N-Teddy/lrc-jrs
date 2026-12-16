@@ -6,13 +6,11 @@ import React from 'react';
 export interface GenderIconProps {
   gender?: Gender | null;
   size?: number;
-  className?: string;
 }
 
 export const GenderIcon: React.FC<GenderIconProps> = ({
   gender,
   size = 14,
-  className = '',
 }) => {
   const { t } = useTranslation();
 
@@ -21,7 +19,7 @@ export const GenderIcon: React.FC<GenderIconProps> = ({
       <GenderMale
         size={size}
         weight="bold"
-        className={`text-sky-500 ${className}`}
+        className="text-sky-500"
         aria-label={t('common:genderMale')}
       />
     );
@@ -31,7 +29,7 @@ export const GenderIcon: React.FC<GenderIconProps> = ({
       <GenderFemale
         size={size}
         weight="bold"
-        className={`text-rose-400 ${className}`}
+        className="text-rose-400"
         aria-label={t('common:genderFemale')}
       />
     );

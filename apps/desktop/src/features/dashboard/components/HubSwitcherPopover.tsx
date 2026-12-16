@@ -20,7 +20,6 @@ interface HubSwitcherPopoverProps {
   onClose: () => void;
   onOpenMapView: () => void;
   hasMultiTownAccess: boolean;
-  isSidebarCollapsed?: boolean;
 }
 
 export const HubSwitcherPopover: React.FC<HubSwitcherPopoverProps> = ({

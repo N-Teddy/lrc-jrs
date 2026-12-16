@@ -19,9 +19,6 @@ export interface DatePeriodFilterProps {
   month: number | undefined; // 1 to 12
   onPeriodChange: (year: number | undefined, month: number | undefined) => void;
   availableYears?: number[];
-  size?: 'sm' | 'md';
-  className?: string;
-  placeholder?: string;
   align?: 'left' | 'right';
 }
 
@@ -30,9 +27,6 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
   month,
   onPeriodChange,
   availableYears = getRecentYears(),
-  size = 'md',
-  className = '',
-  placeholder,
   align,
 }) => {
   const { t } = useTranslation();
@@ -105,18 +99,16 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
   // Trigger label text
   const label = useMemo(() => {
     if (year === undefined && month === undefined) {
-      return placeholder || t('activities:filters.allDates');
+      return t('activities:filters.allDates');
     }
     if (year !== undefined && month === undefined) {
-      return size === 'sm'
-        ? `${year}`
-        : `${year} (${t('activities:filters.fullYearShort')})`;
+      return `${year} (${t('activities:filters.fullYearShort')})`;
     }
     if (year !== undefined && month !== undefined) {
       return `${months[month - 1]} ${year}`;
     }
-    return placeholder || t('common:selectPeriod');
-  }, [year, month, months, placeholder, size, t]);
+    return t('common:selectPeriod');
+  }, [year, month, months, t]);
 
   const isFiltered = year !== undefined || month !== undefined;
 
@@ -165,14 +157,11 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
     }
   };
 
-  const sizeClasses =
-    size === 'sm' ? 'h-9 px-3 text-xs gap-1.5' : 'h-10 px-3.5 text-xs gap-2';
-
   return (
-    <div ref={containerRef} className={`relative inline-block ${className}`}>
+    <div ref={containerRef} className="relative inline-block">
       {/* Trigger Capsule */}
       <div
-        className={`flex items-center justify-between rounded-sm border transition-all select-none font-medium ${sizeClasses} ${
+        className={`flex items-center justify-between rounded-sm border transition-all select-none font-medium h-10 px-3.5 text-xs gap-2 ${
           isFiltered
             ? 'bg-[#fff5f2] border-primary-container/40 text-primary-container shadow-2xs font-semibold'
             : 'bg-surface-container-low hover:bg-surface-container border-surface-container-highest text-on-surface'

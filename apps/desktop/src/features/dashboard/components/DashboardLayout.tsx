@@ -462,7 +462,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         onClose={closeHubSwitcher}
         onOpenMapView={onSwitchRegion}
         hasMultiTownAccess={hasMultiTownAccess}
-        isSidebarCollapsed={isSidebarCollapsed}
       />
 
       <SettingsModal

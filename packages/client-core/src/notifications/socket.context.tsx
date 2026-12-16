@@ -270,13 +270,3 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
 export function useWebSocket(): WebSocketContextValue {
   return useContext(WebSocketContext);
 }
-
-export function useSocketStatus(): {
-  status: SocketStatus;
-  isConnected: boolean;
-  isConnecting: boolean;
-  isDisconnected: boolean;
-} {
-  const { status, isConnected, isConnecting, isDisconnected } = useWebSocket();
-  return { status, isConnected, isConnecting, isDisconnected };
-}

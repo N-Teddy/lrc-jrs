@@ -4,12 +4,10 @@ import { AppSkeletonTheme } from './AppSkeletonTheme';
 
 export interface CardGridSkeletonProps {
   cardCount?: number;
-  showPagination?: boolean;
 }
 
 export const CardGridSkeleton: React.FC<CardGridSkeletonProps> = ({
   cardCount = 8,
-  showPagination = true,
 }) => {
   return (
     <AppSkeletonTheme>
@@ -55,17 +53,15 @@ export const CardGridSkeleton: React.FC<CardGridSkeletonProps> = ({
         </div>
 
         {/* Bottom Pagination Control Skeleton */}
-        {showPagination && (
-          <div className="bg-white rounded-sm border border-surface-container-highest px-4 py-3 flex items-center justify-between">
-            <Skeleton width={160} height={14} />
-            <div className="flex items-center gap-1.5">
-              <Skeleton width={32} height={32} borderRadius={6} />
-              <Skeleton width={32} height={32} borderRadius={6} />
-              <Skeleton width={32} height={32} borderRadius={6} />
-              <Skeleton width={32} height={32} borderRadius={6} />
-            </div>
+        <div className="bg-white rounded-sm border border-surface-container-highest px-4 py-3 flex items-center justify-between">
+          <Skeleton width={160} height={14} />
+          <div className="flex items-center gap-1.5">
+            <Skeleton width={32} height={32} borderRadius={6} />
+            <Skeleton width={32} height={32} borderRadius={6} />
+            <Skeleton width={32} height={32} borderRadius={6} />
+            <Skeleton width={32} height={32} borderRadius={6} />
           </div>
-        )}
+        </div>
       </div>
     </AppSkeletonTheme>
   );

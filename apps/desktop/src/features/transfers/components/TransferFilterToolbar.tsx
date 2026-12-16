@@ -67,7 +67,7 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
       actions={
         <>
           {/* View Switcher */}
-          <ViewModeSwitcher<TableGridViewMode>
+          <ViewModeSwitcher
             value={viewMode}
             onChange={onViewModeChange}
             options={[

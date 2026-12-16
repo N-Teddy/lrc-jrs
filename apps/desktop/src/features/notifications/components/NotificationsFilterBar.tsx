@@ -75,7 +75,7 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Search Box */}
         <SearchInput
-          variant="overlay"
+          grow
           value={searchQuery}
           onChange={onSearchChange}
           placeholder={t('notifications:searchPlaceholder')}

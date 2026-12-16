@@ -141,8 +141,6 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
           const roleInfo = getRoleDisplayInfo(m.role, t);
           const permissions = actions.permissionsFor(m);
           const formattedPhone = formatCameroonPhone(m.phoneNumber);
-          const isEligibleJr =
-            m.isJr ?? (age !== null && age >= 18 && age <= 30);
           return (
             <article
               key={m.id}
@@ -276,11 +274,11 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                     <span className="text-outline">•</span>
                     <span
                       className={`font-semibold ${
-                        isEligibleJr ? 'text-brand-secondary' : 'text-outline'
+                        m.isJr ? 'text-brand-secondary' : 'text-outline'
                       }`}
                     >
                       {t(
-                        isEligibleJr
+                        m.isJr
                           ? 'members:detail.eligibleYouth'
                           : 'members:detail.seniorCohort',
                       )}

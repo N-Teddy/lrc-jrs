@@ -150,7 +150,7 @@ export const Header: React.FC<HeaderProps> = ({
           onNavigateToResource={onNavigateToResource}
           onOpenNotificationsPage={onOpenNotificationsPage}
         />
-        <LanguageToggle size="md" />
+        <LanguageToggle />
 
         <div ref={profileMenuRef} className="relative">
           <Button

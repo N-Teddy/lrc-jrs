@@ -299,5 +299,3 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
     </div>
   );
 };
-
-export const MonthlyBirthdaysCard = UpcomingBirthdaysCard;

@@ -184,8 +184,6 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
               const roleInfo = getRoleDisplayInfo(m.role, t);
               const permissions = actions.permissionsFor(m);
               const formattedPhone = formatCameroonPhone(m.phoneNumber);
-              const isEligibleJr =
-                m.isJr ?? (age !== null && age >= 18 && age <= 30);
 
               // Open dropdown upwards for bottom rows to prevent vertical table overflow
               const openUpwards =
@@ -214,13 +212,13 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                           {age !== null && (
                             <span
                               className={`inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold ${
-                                isEligibleJr
+                                m.isJr
                                   ? 'bg-secondary-container text-success-text'
                                   : 'bg-surface-container-low text-outline'
                               }`}
                             >
                               {t('members:detail.yearsOld', { age })}
-                              {isEligibleJr && ' · JR'}
+                              {m.isJr && ' · JR'}
                             </span>
                           )}
                           {m.gender && (

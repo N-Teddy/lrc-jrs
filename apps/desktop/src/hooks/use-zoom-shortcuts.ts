@@ -210,5 +210,5 @@ export function useZoomShortcuts() {
     };
   }, [zoomIn, zoomOut, resetZoom]);
 
-  return { zoom, zoomIn, zoomOut, resetZoom, showIndicator };
+  return { zoom, showIndicator };
 }

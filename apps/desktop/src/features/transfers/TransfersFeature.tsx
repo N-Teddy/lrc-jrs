@@ -127,9 +127,6 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
       <PageHeader
         title={t('transfers:title')}
         subtitle={t('transfers:description')}
-        className="flex flex-col sm:flex-row sm:items-end justify-between gap-3"
-        contentClassName="flex flex-col gap-1"
-        titleClassName="text-2xl font-extrabold text-on-surface tracking-tight"
       />
 
       {isError && <QueryErrorNotice onRetry={() => refetch()} />}

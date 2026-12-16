@@ -83,7 +83,6 @@ export const AttendanceFiltersToolbar: React.FC<
           month={filterMonth}
           onPeriodChange={onPeriodChange}
           availableYears={availableYears}
-          size="md"
           align="right"
         />
 

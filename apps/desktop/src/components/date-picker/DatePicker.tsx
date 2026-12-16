@@ -20,11 +20,8 @@ export interface DatePickerProps {
   placeholder?: string;
   minDate?: string;
   maxDate?: string;
-  disabled?: boolean;
-  required?: boolean;
   id?: string;
   className?: string;
-  ariaLabel?: string;
 }
 
 export const DatePicker: React.FC<DatePickerProps> = ({
@@ -33,10 +30,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   placeholder,
   minDate,
   maxDate,
-  disabled = false,
   id,
   className = '',
-  ariaLabel,
 }) => {
   const { t } = useTranslation();
   const monthNames = getMonthNames('long');
@@ -143,10 +138,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       {/* Input Trigger */}
       <PickerTrigger
         inputId={inputId}
-        disabled={disabled}
         isOpen={isOpen}
         onToggle={() => setIsOpen(!isOpen)}
-        ariaLabel={ariaLabel}
         placeholder={effectivePlaceholder}
         displayText={
           value ? formatShortDate(`${value}T00:00`) : effectivePlaceholder

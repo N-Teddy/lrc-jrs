@@ -14,24 +14,16 @@ export interface DateTimePickerProps {
   value: string; // YYYY-MM-DDTHH:mm
   onChange: (value: string) => void;
   placeholder?: string;
-  disabled?: boolean;
   id?: string;
-  className?: string;
-  ariaLabel?: string;
   minDate?: string;
-  maxDate?: string;
 }
 
 export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   value,
   onChange,
   placeholder,
-  disabled = false,
   id,
-  className = '',
-  ariaLabel,
   minDate,
-  maxDate,
 }) => {
   const { t } = useTranslation();
   const effectivePlaceholder = placeholder ?? t('common:selectDateTime');
@@ -95,14 +87,12 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
     : effectivePlaceholder;
 
   return (
-    <div ref={containerRef} className={`relative w-full ${className}`}>
+    <div ref={containerRef} className={'relative w-full'}>
       {/* Trigger */}
       <PickerTrigger
         inputId={inputId}
-        disabled={disabled}
         isOpen={isOpen}
         onToggle={() => setIsOpen(!isOpen)}
-        ariaLabel={ariaLabel}
         placeholder={effectivePlaceholder}
         displayText={displayText}
         hasValue={Boolean(value)}
@@ -127,7 +117,6 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
             placeholder={t('common:selectDate')}
             className="mb-3"
             minDate={minDate}
-            maxDate={maxDate}
           />
 
           {/* Time Picker Bar */}

@@ -30,11 +30,7 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
   const averageAttendees = stats?.averageAttendees ?? 0;
 
   return (
-    <StatsOverviewGrid
-      isLoading={isLoading}
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
-      skeletonClassName="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
-    >
+    <StatsOverviewGrid isLoading={isLoading}>
       {/* 1. Total Gatherings */}
       <StatsCard
         label={t('activities:stats.totalActivities')}

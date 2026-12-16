@@ -1,10 +1,9 @@
-import { useAuth, useTownContext } from '@jrs/client-core';
+import { useTownContext } from '@jrs/client-core';
 import type { IAuthUser, ITown } from '@jrs/shared';
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import { CAMEROON_REGIONS } from '../config/cameroon-map.config';
 import {
-  buildIsoToTownMap,
   buildIsoToTownsMap,
   mapTownCodeToIso,
   TOWN_TO_ISO_MAP,
@@ -27,7 +26,6 @@ export function useRegionSelector({
   user,
   onTownSelected,
 }: UseRegionSelectorOptions) {
-  const { signOut } = useAuth();
   const { availableTowns, accessibleTowns, activeTownId, setActiveTownId } =
     useTownContext();
   const accessibleTownIds = useMemo(
@@ -61,11 +59,6 @@ export function useRegionSelector({
   const [hoveredIso, setHoveredIso] = useState<string | null>(null);
   const [hoveredInfo, setHoveredInfo] = useState<RegionHoverInfo | null>(null);
   const [isEntering, setIsEntering] = useState(false);
-
-  const isoToTown = useMemo(
-    () => buildIsoToTownMap(availableTowns),
-    [availableTowns],
-  );
 
   const isoToTowns = useMemo(
     () => buildIsoToTownsMap(availableTowns),
@@ -107,10 +100,7 @@ export function useRegionSelector({
   };
 
   return {
-    user,
-    signOut,
     availableTowns,
-    accessibleTowns,
     accessibleTownIds,
     selectedTown,
     hoveredIso,
@@ -119,7 +109,6 @@ export function useRegionSelector({
     setHoveredInfo,
     clearHover,
     isEntering,
-    isoToTown,
     isoToTowns,
     selectedIso,
     selectedRegionConfig,

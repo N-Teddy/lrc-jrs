@@ -24,11 +24,9 @@ export function useFirstTimeSetup({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const {
-    secondsRemaining,
-    formattedTime,
-    isExpired: isTimerExpired,
-  } = useCountdownTimer({ initialSeconds: 15 * 60 });
+  const { formattedTime, isExpired: isTimerExpired } = useCountdownTimer({
+    initialSeconds: 15 * 60,
+  });
 
   const rules = validatePasswordRules(newPassword);
   const allRulesPassed = rules.every((r) => r.met);
@@ -80,7 +78,6 @@ export function useFirstTimeSetup({
     isLoading: completeSetupMutation.isPending,
     errorMessage,
     isSuccess,
-    secondsRemaining,
     formattedTime,
     isTimerExpired,
     rules,

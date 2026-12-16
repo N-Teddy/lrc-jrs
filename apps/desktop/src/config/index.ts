@@ -1,1 +1,1 @@
-export { type DesktopConfig, desktopConfig } from './desktop.config';
+export { desktopConfig } from './desktop.config';

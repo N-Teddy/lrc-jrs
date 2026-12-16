@@ -7,11 +7,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../context/auth.context';
 import { useHttp } from '../context/http.context';
 
-export interface ILoginCredentials {
-  identifier: string;
-  password: string;
-}
-
 export interface ICompleteSetupDto {
   newPassword: string;
   setupToken?: string;
@@ -35,15 +30,6 @@ export interface IResetPasswordDto {
 export interface IChangePasswordDto {
   currentPassword: string;
   newPassword: string;
-}
-
-export function useLoginMutation() {
-  const { signIn } = useAuth();
-
-  return useMutation({
-    mutationFn: ({ identifier, password }: ILoginCredentials) =>
-      signIn(identifier, password),
-  });
 }
 
 export function useCompleteSetupMutation() {
@@ -100,13 +86,5 @@ export function useChangePasswordMutation() {
       http.post<{ success: boolean }>('/auth/change-password', dto, {
         skipSuccessToast: true,
       }),
-  });
-}
-
-export function useLogoutMutation() {
-  const { signOut } = useAuth();
-
-  return useMutation({
-    mutationFn: () => signOut(),
   });
 }

@@ -274,7 +274,6 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
           size="lg"
           imageSrc={emptyIntakeSvg}
           badge={t('members:intake.allCaughtUpBadge')}
-          badgeVariant="sage"
           title={t('members:intake.allCaughtUpTitle')}
           description={t('members:intake.allCaughtUpDescShort')}
           primaryAction={

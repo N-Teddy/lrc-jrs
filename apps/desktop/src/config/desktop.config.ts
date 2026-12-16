@@ -33,5 +33,3 @@ export const desktopConfig = {
   /** True only for `vite dev` builds. */
   isDev: import.meta.env.DEV,
 } as const;
-
-export type DesktopConfig = typeof desktopConfig;

@@ -101,7 +101,7 @@ export const RegionSelectorScreen: React.FC<RegionSelectorScreenProps> = ({
 
       {/* Top Right Floating Profile & Sign Out Controls */}
       <div className="absolute top-6 right-8 z-20 flex items-center gap-3">
-        <LanguageToggle size="md" />
+        <LanguageToggle />
 
         <div className="flex h-10 items-center gap-2.5 rounded-sm border border-surface-container-highest bg-white/90 px-3.5 text-xs shadow-xs backdrop-blur-md">
           <span className="rounded bg-brand-secondary-subtle px-2 py-0.5 text-[11px] font-bold text-brand-secondary">

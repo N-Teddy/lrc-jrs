@@ -65,7 +65,7 @@ export const MemberFilterToolbar: React.FC<MemberFilterToolbarProps> = ({
       actions={
         <>
           {/* View Switcher */}
-          <ViewModeSwitcher<TableGridViewMode>
+          <ViewModeSwitcher
             value={viewMode}
             onChange={onViewModeChange}
             options={[

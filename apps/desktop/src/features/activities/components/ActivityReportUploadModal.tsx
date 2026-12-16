@@ -27,13 +27,12 @@ interface ActivityReportUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   activity: IActivity;
-  onSuccess?: () => void;
   canManage: boolean;
 }
 
 export const ActivityReportUploadModal: React.FC<
   ActivityReportUploadModalProps
-> = ({ isOpen, onClose, activity, onSuccess, canManage }) => {
+> = ({ isOpen, onClose, activity, canManage }) => {
   const { t } = useTranslation(['activities', 'common']);
 
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -142,7 +141,6 @@ export const ActivityReportUploadModal: React.FC<
 
       uploadIdRef.current = null;
       setSelectedFiles([]);
-      onSuccess?.();
       onClose();
     } catch {
       if (controller?.signal.aborted) {
@@ -162,7 +160,6 @@ export const ActivityReportUploadModal: React.FC<
         fileId: reportToDelete.fileId,
       });
       setReportToDelete(null);
-      onSuccess?.();
     } catch {
       // HttpService displays the localized API error.
     }

@@ -9,7 +9,6 @@ export interface UserAvatarProps {
   name?: string | null;
   size?: UserAvatarSize;
   className?: string;
-  fallbackText?: string;
 }
 
 const SIZE_CLASSES: Record<
@@ -29,12 +28,8 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   name,
   size = 'md',
   className = '',
-  fallbackText,
 }) => {
   const [imgError, setImgError] = useState(false);
-
-  // Compute 2-letter initials
-  const initials = fallbackText || getInitials(name);
 
   const sizeConfig = SIZE_CLASSES[size] || SIZE_CLASSES.md;
   const showImage = Boolean(avatarUrl) && !imgError;
@@ -53,7 +48,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
         />
       ) : (
         <span className={`font-black tracking-tight ${sizeConfig.text}`}>
-          {initials}
+          {getInitials(name)}
         </span>
       )}
     </div>

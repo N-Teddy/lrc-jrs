@@ -258,7 +258,6 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
     folderParentIdInput,
     setFolderParentIdInput,
     isFolderSubmitting,
-    setIsFolderSubmitting,
     deleteFolderTarget,
     setDeleteFolderTarget,
     isDeletingFolder,

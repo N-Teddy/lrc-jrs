@@ -1,14 +1,10 @@
 import {
-  type IDriveFileVaultItem,
   type IDriveFolderOption,
-  useAllActivitiesQuery,
   useAuth,
   useDriveFilesQuery,
   useDriveFoldersQuery,
-  useTownContext,
   useTranslation,
 } from '@jrs/client-core';
-import type { IActivity } from '@jrs/shared';
 import { Folder, FolderOpen } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import type { SelectOption } from '../../../components';
@@ -30,7 +26,6 @@ import {
 
 export function useDriveExplorerData() {
   const { t } = useTranslation(['drive', 'common']);
-  const { activeTown } = useTownContext();
   const { user } = useAuth();
 
   // Selected folder ('ALL' = entire vault, or folder ID)
@@ -64,71 +59,11 @@ export function useDriveExplorerData() {
   } = useDriveFoldersQuery();
 
   const {
-    data: driveVaultFiles = [],
+    data: allReports = [],
     isLoading: isDriveFilesLoading,
     isError: isDriveFilesError,
     refetch: refetchDriveFiles,
   } = useDriveFilesQuery();
-
-  const { data: activitiesResponse } = useAllActivitiesQuery({
-    townId: activeTown?.id,
-  });
-
-  const activities: IActivity[] = useMemo(() => {
-    return activitiesResponse?.items || [];
-  }, [activitiesResponse]);
-
-  // Combine live Drive API files with database activity reports
-  const allReports: IDriveFileVaultItem[] = useMemo(() => {
-    const list: IDriveFileVaultItem[] = [...driveVaultFiles];
-    const existingFileIds = new Set(list.map((f) => f.fileId));
-
-    for (const act of activities) {
-      const actReports = act.reports || [];
-      if (actReports.length > 0) {
-        for (const rep of actReports) {
-          if (!existingFileIds.has(rep.fileId)) {
-            list.push({
-              fileId: rep.fileId,
-              filename: rep.filename,
-              webViewLink: rep.webViewLink,
-              fileSize: rep.fileSize,
-              uploadedAt: rep.uploadedAt,
-              folderId: rep.folderId,
-              activityId: act.id,
-              activityTitle: act.title,
-              activityDate: act.startDate,
-              uploadedByName: rep.uploadedByName,
-              summary: rep.summary,
-              townId: act.hostTownId,
-            });
-            existingFileIds.add(rep.fileId);
-          }
-        }
-      } else if (
-        act.report?.fileId &&
-        !existingFileIds.has(act.report.fileId)
-      ) {
-        list.push({
-          fileId: act.report.fileId,
-          filename: act.report.filename,
-          webViewLink: act.report.webViewLink,
-          fileSize: act.report.fileSize,
-          uploadedAt: act.report.uploadedAt,
-          folderId: act.report.folderId,
-          activityId: act.id,
-          activityTitle: act.title,
-          activityDate: act.startDate,
-          uploadedByName: act.report.uploadedByName,
-          summary: act.report.summary,
-          townId: act.hostTownId,
-        });
-        existingFileIds.add(act.report.fileId);
-      }
-    }
-
-    return list;
-  }, [driveVaultFiles, activities]);
 
   // Folder lookup maps
   const folderMap = useMemo(() => {
@@ -470,7 +405,6 @@ export function useDriveExplorerData() {
 
   return {
     t,
-    activeTown,
     canManage,
     canAddTo,
     canAddHere,
@@ -490,21 +424,17 @@ export function useDriveExplorerData() {
     isFoldersLoading,
     isFoldersError,
     refetchFolders,
-    driveVaultFiles,
     isDriveFilesLoading,
     isDriveFilesError,
     refetchDriveFiles,
     allReports,
     folderMap,
     folderDetailMap,
-    treeRoots,
-    allFolderDescendantsMap,
     parentFolderOptions,
     uploadFolderOptions,
     rootFolder,
     directSubfolders,
     getAggregatedDocumentCount,
-    targetFolderIds,
     breadcrumbTrail,
     filteredReports,
     totalSizeBytes,

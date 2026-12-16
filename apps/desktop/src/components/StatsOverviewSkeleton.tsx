@@ -2,19 +2,11 @@ import type React from 'react';
 import Skeleton from 'react-loading-skeleton';
 import { AppSkeletonTheme } from './skeletons/AppSkeletonTheme';
 
-export interface StatsOverviewSkeletonProps {
-  count?: number;
-  className?: string;
-}
-
-export const StatsOverviewSkeleton: React.FC<StatsOverviewSkeletonProps> = ({
-  count = 4,
-  className = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4',
-}) => {
+export const StatsOverviewSkeleton: React.FC = () => {
   return (
     <AppSkeletonTheme>
-      <div className={className}>
-        {Array.from({ length: count }, (_, i) => i + 1).map((i) => (
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
             className="bg-white p-5 rounded-lg border border-surface-container-highest shadow-xs flex flex-col justify-between gap-3 min-h-[128px]"

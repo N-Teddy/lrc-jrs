@@ -11,7 +11,6 @@ import { Input } from '../../../../components/Input';
 import {
   DriveSortBy,
   FileTypeFilter,
-  TableGridViewMode,
   ViewMode,
 } from '../../../../constants/enums';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
@@ -119,7 +118,7 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
         </select>
 
         {/* View Switcher */}
-        <ViewModeSwitcher<TableGridViewMode>
+        <ViewModeSwitcher
           value={viewMode}
           onChange={setViewMode}
           options={[
