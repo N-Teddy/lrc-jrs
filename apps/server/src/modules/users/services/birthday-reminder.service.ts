@@ -2,6 +2,7 @@ import {
   BIRTHDAY_RULES,
   DateUtil,
   type IUpcomingBirthday,
+  JR_AGE_RANGE,
   SCHEDULES,
 } from '@jrs/shared';
 import { Injectable, Logger } from '@nestjs/common';
@@ -37,11 +38,34 @@ export class BirthdayReminderService {
 
   /**
    * Runs at 08:00 UTC, 09:00 in Cameroon. Tells the leaders of a town about a
-   * member's birthday one week before, and again on the day.
+   * member's birthday one week before, and again on the day. Members who are now
+   * too old to be JR stop counting as one.
    */
   @Cron(SCHEDULES.DAILY_AT_8_AM)
-  async sendReminders(): Promise<void> {
+  async runDaily(): Promise<void> {
     const today = DateUtil.now();
+    await this.endJrStatus(today);
+    await this.sendReminders(today);
+  }
+
+  /**
+   * Looks at everyone past the age and not only at today's birthdays, so a day
+   * on which the server was off is made up for.
+   */
+  private async endJrStatus(today: Date): Promise<void> {
+    // Whoever was born on this day or before has passed the last JR birthday.
+    const lastBirthDate = `${today.getFullYear() - JR_AGE_RANGE.MAX - 1}-${monthAndDay(today)}`;
+    const { modifiedCount } = await this.userModel.updateMany(
+      // Some birth dates have a time after the day; "~" sorts after it.
+      { isJr: true, dateOfBirth: { $lte: `${lastBirthDate}~` } },
+      { $set: { isJr: false } },
+    );
+    if (modifiedCount > 0) {
+      this.logger.log(`${modifiedCount} member(s) passed the JR age.`);
+    }
+  }
+
+  private async sendReminders(today: Date): Promise<void> {
     const nextWeek = DateUtil.addDays(
       today,
       BIRTHDAY_RULES.ADVANCE_NOTICE_DAYS,
