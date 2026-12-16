@@ -26,6 +26,25 @@ const SIGN_IN_BUTTON: Record<Locale, string> = {
   en: 'Sign in to platform',
 };
 
+/** Fills `templates/emails/open-app.hbs`, the page behind an email's button. */
+export const OPEN_APP_TEXT: Record<
+  Locale,
+  { heading: string; message: string; button: string }
+> = {
+  fr: {
+    heading: 'Ouverture de LRC JRS',
+    message:
+      "Si rien ne se passe, cliquez sur le bouton. L'application LRC JRS doit être installée sur cet appareil.",
+    button: "Ouvrir l'application",
+  },
+  en: {
+    heading: 'Opening LRC JRS',
+    message:
+      'If nothing happens, click the button. The LRC JRS app must be installed on this device.',
+    button: 'Open the app',
+  },
+};
+
 export function emailText(
   template: MessageTemplate,
   locale: Locale,

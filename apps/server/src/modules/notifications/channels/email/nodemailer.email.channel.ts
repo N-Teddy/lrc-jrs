@@ -7,26 +7,29 @@ import { TemplateLoaderUtil } from '../../../../core/utils/template-loader.util'
 import type { Locale, MessageTemplate } from '../message-template.interface';
 import { EMAIL_GREETING, emailText } from './email-text';
 
-/** The link behind an email's button. */
-function appLink(to: string, template: MessageTemplate): string {
+/**
+ * What the app opens from an email's button. It follows the "#" of the page
+ * address, so the code never reaches server or proxy logs.
+ */
+function appScreen(to: string, template: MessageTemplate): string {
   const email = encodeURIComponent(to);
   return template.type === 'password-reset'
-    ? `lrc-jrs://reset-password?code=${encodeURIComponent(template.data.code)}&email=${email}`
-    : `lrc-jrs://login?email=${email}`;
+    ? `reset-password?code=${encodeURIComponent(template.data.code)}&email=${email}`
+    : `login?email=${email}`;
 }
 
 @Injectable()
 export class NodemailerEmailChannel implements OnModuleInit {
   private readonly logger = new Logger(NodemailerEmailChannel.name);
   private readonly transporter: nodemailer.Transporter;
-  private readonly logoUrl: string;
+  private readonly serverUrl: string;
 
   constructor(private readonly configService: AppConfigService) {
     const { nodeEnv, port } = configService.app;
     const { host, port: smtpPort, secure, user, pass } = configService.smtp;
     const isMaildev = host === 'localhost' || host === '127.0.0.1';
 
-    this.logoUrl = `${configService.media.appUrl ?? `http://localhost:${port}`}/uploads/branding/logo.png`;
+    this.serverUrl = configService.media.appUrl ?? `http://localhost:${port}`;
     this.transporter = nodemailer.createTransport({
       host,
       port: smtpPort,
@@ -73,8 +76,9 @@ export class NodemailerEmailChannel implements OnModuleInit {
       locale,
       greeting: EMAIL_GREETING[locale],
       fullName: template.data.fullName,
-      logoUrl: this.logoUrl,
-      appLink: appLink(to, template),
+      logoUrl: `${this.serverUrl}/uploads/branding/logo.png`,
+      // A web page, because mail readers remove `lrc-jrs://` links.
+      appLink: `${this.serverUrl}/open-app?lang=${locale}#${appScreen(to, template)}`,
     });
     try {
       await this.transporter.sendMail({

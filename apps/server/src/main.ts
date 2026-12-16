@@ -70,9 +70,9 @@ async function bootstrap() {
     credentials: true,
   });
 
-  // Set global API prefix (exclude root and health endpoints for probes)
+  // Set global API prefix (exclude root and health for probes, and the page emails link to)
   app.setGlobalPrefix(apiPrefix, {
-    exclude: ['/', 'api', 'health'],
+    exclude: ['/', 'api', 'health', 'open-app'],
   });
 
   // Global strict DTO Validation Pipe

@@ -54,3 +54,14 @@ export function extractOtpFromEmail(email: CapturedEmail): string {
       `(subject: ${email.subject})`,
   );
 }
+
+/** The address behind the button of a captured email. */
+export function extractButtonLink(email: CapturedEmail): string {
+  for (const candidate of emailTextCandidates(email)) {
+    const match = candidate.match(/<a\s+href="([^"]+)"/);
+    if (match) {
+      return match[1].replace(/&#x3D;/gi, '=').replace(/&amp;/g, '&');
+    }
+  }
+  throw new Error(`No link found in email (subject: ${email.subject})`);
+}

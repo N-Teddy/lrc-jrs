@@ -21,6 +21,7 @@ import { ExpoPushChannel } from './channels/push/expo-push.channel';
 import { JifiHubWhatsAppChannel } from './channels/whatsapp/jifihub.whatsapp.channel';
 // REST
 import { NotificationInboxController } from './controllers/notification-inbox.controller';
+import { OpenAppController } from './controllers/open-app.controller';
 import { PushTokenController } from './controllers/push-token.controller';
 import { ActivityNotificationListener } from './listeners/activity.listener';
 import { AttendanceNotificationListener } from './listeners/attendance.listener';
@@ -47,7 +48,11 @@ import { PushDeviceService } from './push-device.service';
     ]),
     TokenModule,
   ],
-  controllers: [NotificationInboxController, PushTokenController],
+  controllers: [
+    NotificationInboxController,
+    OpenAppController,
+    PushTokenController,
+  ],
   providers: [
     // Channels
     InAppGateway,

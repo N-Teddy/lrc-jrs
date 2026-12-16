@@ -94,6 +94,7 @@ pnpm backend   # NestJS Server on http://localhost:3500
 pnpm desktop   # Tauri Desktop App
 pnpm mobile    # Expo Mobile Dev Server
 pnpm maildev   # Local email testing interface on http://localhost:1080
+                # Use Maildev 2 (npm i -g maildev@2.2.1): the preview of 3.0.0 blocks links
 ```
 
 ---

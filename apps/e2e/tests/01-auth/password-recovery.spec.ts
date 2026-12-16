@@ -10,7 +10,7 @@ import {
   test,
 } from '../../src/fixtures';
 import type { CapturedWhatsAppMessage } from '../../src/platform/channels/capture';
-import { extractOtp, extractOtpFromEmail } from './helpers';
+import { extractButtonLink, extractOtp, extractOtpFromEmail } from './helpers';
 
 const SEED_PASSWORD = env.E2E_SEED_PASSWORD;
 const RESET_PASSWORD = 'E2eResetPassword789!';
@@ -64,6 +64,35 @@ test.describe('Auth — password recovery (forgot / verify / reset)', () => {
       e.rcptTo.some((r) => r.includes(principal.identifier)),
     );
     expect(extractOtpFromEmail(email)).toBe(otp);
+  });
+
+  test('the email button opens a web page that hands over to the app', async ({
+    api,
+    auth,
+    captures,
+  }) => {
+    // Its own account: each one may ask for only a few codes.
+    const principal = PRINCIPALS.pcDla;
+    await auth.forgotPassword(principal.identifier, 'email');
+    const email = await captures.waitForEmail((e) =>
+      e.rcptTo.some((r) => r.includes(principal.identifier)),
+    );
+    const link = new URL(extractButtonLink(email));
+
+    // Mail readers remove links that are not web addresses.
+    expect(link.origin).toBe(new URL(env.API_BASE_URL).origin);
+    // After the "#", so the code never reaches server or proxy logs.
+    expect(link.search).not.toContain('code');
+    const [screen, query] = link.hash.slice(1).split('?');
+    const params = new URLSearchParams(query);
+    expect(screen).toBe('reset-password');
+    expect(params.get('code')).toBe(extractOtpFromEmail(email));
+    expect(params.get('email')).toBe(principal.identifier);
+
+    const page = await api.get(`${link.pathname}${link.search}`);
+    expect(page.status()).toBe(200);
+    expect(page.headers()['content-type']).toContain('text/html');
+    expect(await page.text()).toContain('lrc-jrs://');
   });
 
   test('forgot-password returns generic success for unknown identifiers', async ({
