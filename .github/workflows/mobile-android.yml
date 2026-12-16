@@ -42,7 +42,7 @@ jobs:
 
       - name: Build shared packages
         working-directory: .
-        run: pnpm --filter @jrs/shared build && pnpm --filter @jrs/api-client build
+        run: pnpm --filter "./packages/**" build
 
       - name: Prebuild Android project (Expo)
         run: pnpm exec expo prebuild --platform android --clean

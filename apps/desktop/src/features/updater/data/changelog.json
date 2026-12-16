@@ -1,5 +1,47 @@
 [
   {
+    "version": "0.0.5",
+    "date": "2026-12-16",
+    "releaseTitle": {
+      "en": "Birthdays, Reservations & a More Reliable App",
+      "fr": "Anniversaires, Réservations & une Application Plus Fiable"
+    },
+    "features": {
+      "en": [
+        "Birthday Screen: the first time you open the app on a birthday, it celebrates the people concerned, even when there are several.",
+        "Reservations: each activity has a tab with the people who reserved a place.",
+        "Search Everywhere: find members, activities and transfers from the top of the window.",
+        "Town Overview: cards with the figures of each town, and a dashboard with charts.",
+        "Settings That Stay: language, zoom, notifications and start page are remembered."
+      ],
+      "fr": [
+        "Écran d'anniversaire : à la première ouverture de l'application un jour d'anniversaire, elle fête les personnes concernées, même si elles sont plusieurs.",
+        "Réservations : chaque activité a un onglet avec les personnes qui ont réservé une place.",
+        "Recherche globale : trouvez les membres, les activités et les transferts depuis le haut de la fenêtre.",
+        "Vue par ville : des cartes avec les chiffres de chaque ville et un tableau de bord avec des graphiques.",
+        "Réglages conservés : la langue, le zoom, les notifications et la page de démarrage sont mémorisés."
+      ]
+    },
+    "fixes": {
+      "en": [
+        "Attendance: marks are no longer lost, and the app warns you before you leave without saving.",
+        "Signing In: you stay signed in during short network problems, and the app says why a session ended.",
+        "Email Links: buttons in emails open the app that is already running.",
+        "Access: each person sees and changes only what their role and town allow.",
+        "JR Age: the JR status ends by itself when a member passes the age limit.",
+        "Updates: the app can now find and install new versions by itself."
+      ],
+      "fr": [
+        "Présences : les présences ne se perdent plus et l'application vous avertit avant de quitter sans enregistrer.",
+        "Connexion : vous restez connecté pendant les courtes coupures de réseau et l'application indique pourquoi une session s'est terminée.",
+        "Liens des e-mails : les boutons des e-mails ouvrent l'application déjà lancée.",
+        "Accès : chacun voit et modifie seulement ce que son rôle et sa ville permettent.",
+        "Âge JR : le statut JR prend fin automatiquement lorsqu'un membre dépasse l'âge limite.",
+        "Mises à jour : l'application peut maintenant trouver et installer les nouvelles versions."
+      ]
+    }
+  },
+  {
     "version": "0.0.4",
     "date": "2026-10-29",
     "releaseTitle": {

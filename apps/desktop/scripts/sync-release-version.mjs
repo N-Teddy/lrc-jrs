@@ -57,22 +57,20 @@ const tauriConfig = JSON.parse(await readFile(tauriConfigPath, 'utf8'));
 tauriConfig.version = releaseVersion;
 await writeFile(tauriConfigPath, `${JSON.stringify(tauriConfig, null, 2)}\n`);
 
-const cargoManifest = await readFile(cargoManifestPath, 'utf8');
-const updatedManifest = cargoManifest.replace(
+await replaceVersion(
+  cargoManifestPath,
   /(^\[package\][\s\S]*?^version\s*=\s*")[^"]+(")/m,
-  `$1${releaseVersion}$2`,
 );
-if (updatedManifest === cargoManifest) {
-  throw new Error('Could not find the desktop package version in Cargo.toml');
-}
-await writeFile(cargoManifestPath, updatedManifest);
-
-const cargoLock = await readFile(cargoLockPath, 'utf8');
-const updatedLock = cargoLock.replace(
+await replaceVersion(
+  cargoLockPath,
   /(\[\[package\]\]\s*\nname = "lrc-jrs-desktop"\nversion = ")[^"]+(")/,
-  `$1${releaseVersion}$2`,
 );
-if (updatedLock === cargoLock) {
-  throw new Error('Could not find the desktop package version in Cargo.lock');
+
+/** Fails when the version can't be found, not when it is already right. */
+async function replaceVersion(path, pattern) {
+  const content = await readFile(path, 'utf8');
+  if (!pattern.test(content)) {
+    throw new Error(`Could not find the desktop package version in ${path}`);
+  }
+  await writeFile(path, content.replace(pattern, `$1${releaseVersion}$2`));
 }
-await writeFile(cargoLockPath, updatedLock);
