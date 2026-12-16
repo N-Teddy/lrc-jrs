@@ -14,6 +14,7 @@ import { CustomSelect, type SelectOption } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { Textarea } from '../../../components/Textarea';
+import { addReportFiles } from '../../../shared/files';
 import { canAddToDriveFolder } from '../../drive/utils/drive-permissions.utils';
 import { ExistingReportsSection } from './activity-report-upload/ExistingReportsSection';
 import { ReportFileDropzone } from './activity-report-upload/ReportFileDropzone';
@@ -81,19 +82,8 @@ export const ActivityReportUploadModal: React.FC<
 
   const handleFilesAdded = (fileList: FileList | File[]) => {
     if (uploadMutation.isPending) return;
-    const added: File[] = [];
-    for (let i = 0; i < fileList.length; i++) {
-      const file = fileList[i];
-      if (file.size > 25 * 1024 * 1024) {
-        toast.error(
-          t('activities:reportsModal.fileTooLarge', { name: file.name }),
-        );
-        return;
-      }
-      added.push(file);
-    }
     uploadIdRef.current = null;
-    setSelectedFiles((prev) => [...prev, ...added]);
+    setSelectedFiles(addReportFiles(selectedFiles, fileList));
   };
 
   const removeSelectedFile = (index: number) => {
@@ -203,7 +193,7 @@ export const ActivityReportUploadModal: React.FC<
         <Button
           variant="custom"
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer transition-colors"
         >
           <X size={16} />
@@ -310,13 +300,7 @@ export const ActivityReportUploadModal: React.FC<
             <Button
               variant="custom"
               type="button"
-              onClick={() => {
-                if (uploadMutation.isPending) {
-                  uploadAbortRef.current?.abort();
-                } else {
-                  handleClose();
-                }
-              }}
+              onClick={handleClose}
               className="h-10 px-4 rounded-sm border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"
             >
               {uploadMutation.isPending

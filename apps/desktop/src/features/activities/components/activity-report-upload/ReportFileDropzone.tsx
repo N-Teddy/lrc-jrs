@@ -1,8 +1,10 @@
 import { useTranslation } from '@jrs/client-core';
+import { REPORT_UPLOAD } from '@jrs/shared';
 import { CloudArrowUp, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { useRef } from 'react';
 import { Button } from '../../../../components/Button';
+import { REPORT_FILE_ACCEPT } from '../../../../shared/files';
 import { getFileIcon } from './report-upload.utils';
 
 interface ReportFileDropzoneProps {
@@ -80,7 +82,7 @@ export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
           type="file"
           multiple
           disabled={disabled}
-          accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.xlsx"
+          accept={REPORT_FILE_ACCEPT}
           onChange={handleFileChange}
           className="hidden"
         />
@@ -97,7 +99,10 @@ export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
               {t('activities:reportsModal.orDragDrop')}
             </span>
             <p className="text-[10px] text-outline mt-0.5">
-              {t('activities:reportsModal.dropHint')}
+              {t('drive:files.accepted', {
+                max: REPORT_UPLOAD.MAX_FILE_MB,
+                count: REPORT_UPLOAD.MAX_FILES,
+              })}
             </p>
           </div>
         </div>

@@ -55,6 +55,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
   const http = useHttp();
 
   const [hasError, setHasError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   const handlePdfLoaded = useCallback(() => setIsLoading(false), []);
   const handlePdfError = useCallback(() => {
@@ -83,6 +84,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
     return ['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif'].includes(fileExt);
   }, [file, fileExt]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new attempt asks for the file again.
   useEffect(() => {
     if (!isOpen || !file) return;
     let cancelled = false;
@@ -110,7 +112,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [file, http, isOpen]);
+  }, [file, http, isOpen, attempt]);
 
   if (!isOpen || !file) return null;
 
@@ -345,10 +347,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
               <Button
                 variant="custom"
                 type="button"
-                onClick={() => {
-                  setHasError(false);
-                  setIsLoading(true);
-                }}
+                onClick={() => setAttempt((count) => count + 1)}
                 className="text-xs text-outline hover:text-on-surface flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <ArrowsClockwise size={14} />

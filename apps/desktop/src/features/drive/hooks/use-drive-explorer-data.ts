@@ -426,6 +426,7 @@ export function useDriveExplorerData() {
           !lower.endsWith('.jpg') &&
           !lower.endsWith('.jpeg') &&
           !lower.endsWith('.png') &&
+          !lower.endsWith('.gif') &&
           !lower.endsWith('.webp')
         )
           return false;

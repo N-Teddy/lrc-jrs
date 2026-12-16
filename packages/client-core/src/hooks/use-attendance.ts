@@ -128,6 +128,8 @@ export function useUnlockAttendanceMutation() {
   });
 }
 
+const UPLOAD_TIMEOUT_MS = 5 * 60 * 1000;
+
 export function useUploadActivityReportMutation() {
   const http = useHttp();
   const queryClient = useQueryClient();
@@ -154,7 +156,7 @@ export function useUploadActivityReportMutation() {
           headers: {
             'Content-Type': 'multipart/form-data',
           },
-          timeout: 5 * 60 * 1000,
+          timeout: UPLOAD_TIMEOUT_MS,
           signal,
           onUploadProgress,
         },
@@ -256,6 +258,7 @@ export function useUploadStandaloneDriveFilesMutation() {
           headers: {
             'Content-Type': 'multipart/form-data',
           },
+          timeout: UPLOAD_TIMEOUT_MS,
         },
       ),
     onSuccess: () => {

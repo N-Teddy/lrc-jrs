@@ -929,7 +929,6 @@
       "files": "files",
       "clickToChoose": "Click to choose files",
       "orDragDrop": "or drag & drop",
-      "dropHint": "Select one or multiple files: PDF, Word, Excel, or photos (up to 25MB each)",
       "filesToUpload": "Files to upload:",
       "sessionNotes": "Community Session Notes / Summary (Optional)",
       "sessionNotesPlaceholder": "Record community outcomes, key milestones, or notes for these reports...",
@@ -939,7 +938,6 @@
       "uploadCancelled": "Upload cancelled.",
       "uploadMultiple": "Upload {{count}} Reports",
       "uploadSingle": "Upload to Google Drive",
-      "fileTooLarge": "\"{{name}}\" exceeds maximum allowed limit (25 MB)",
       "selectAtLeastOne": "Please select at least one report file to upload",
       "openDriveTitle": "Open in Drive"
     },
@@ -2099,9 +2097,6 @@
     "selectDestFolder": "Select destination folder...",
     "filesToUpload": "Files to Upload",
     "dropzoneHint": "Click to choose files or drag and drop",
-    "dropzoneFormats": "PDF, CSV, TXT, and image files up to 25MB each",
-    "uploadFileTooLarge": "\"{{name}}\" exceeds the 25 MB limit.",
-    "unsupportedUploadFileType": "\"{{name}}\" is not a supported file type.",
     "summaryLabel": "Summary / Archival Notes (Optional)",
     "summaryPlaceholder": "e.g. Minutes and resolutions from the national leadership retreat...",
     "uploadNow": "Upload Now",
@@ -2139,6 +2134,12 @@
       "DOC": "Documents",
       "SHEET": "Sheets",
       "IMAGE": "Images"
+    },
+    "files": {
+      "accepted": "PDF, images, CSV or TXT. {{max}} MB per file, {{count}} files at most.",
+      "unsupported": "File type not accepted: {{names}}",
+      "tooLarge": "Larger than {{max}} MB: {{names}}",
+      "tooMany": "{{max}} files at most per upload. The others were left out."
     }
   },
   "crash": {

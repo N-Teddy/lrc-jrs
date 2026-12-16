@@ -934,7 +934,6 @@
       "files": "fichiers",
       "clickToChoose": "Cliquez pour choisir des fichiers",
       "orDragDrop": "ou glissez-déposez",
-      "dropHint": "Sélectionnez un ou plusieurs fichiers : PDF, Word, Excel ou photos (jusqu'à 25 Mo chacun)",
       "filesToUpload": "Fichiers à téléverser :",
       "sessionNotes": "Notes de séance / Résumé (Optionnel)",
       "sessionNotesPlaceholder": "Enregistrez les résultats de la rencontre, les étapes clés ou notes pour ces rapports...",
@@ -944,7 +943,6 @@
       "uploadCancelled": "Téléversement annulé.",
       "uploadMultiple": "Téléverser {{count}} rapports",
       "uploadSingle": "Téléverser sur Google Drive",
-      "fileTooLarge": "« {{name}} » dépasse la taille maximale autorisée (25 Mo)",
       "selectAtLeastOne": "Veuillez sélectionner au moins un fichier à téléverser",
       "openDriveTitle": "Ouvrir dans Drive"
     },
@@ -2099,9 +2097,6 @@
     "selectDestFolder": "Sélectionner le dossier de destination...",
     "filesToUpload": "Fichiers à téléverser",
     "dropzoneHint": "Cliquez pour choisir des fichiers ou glissez-déposez",
-    "dropzoneFormats": "Fichiers PDF, CSV, TXT et images jusqu'à 25 Mo chacun",
-    "uploadFileTooLarge": "« {{name}} » dépasse la limite de 25 Mo.",
-    "unsupportedUploadFileType": "« {{name}} » n'est pas un type de fichier pris en charge.",
     "summaryLabel": "Résumé / Notes d'archivage (Facultatif)",
     "summaryPlaceholder": "ex. Compte rendu et résolutions de la retraite nationale de direction...",
     "uploadNow": "Téléverser maintenant",
@@ -2139,6 +2134,12 @@
       "DOC": "Documents",
       "SHEET": "Tableurs",
       "IMAGE": "Images"
+    },
+    "files": {
+      "accepted": "PDF, images, CSV ou TXT. {{max}} Mo par fichier, {{count}} fichiers maximum.",
+      "unsupported": "Type de fichier non accepté : {{names}}",
+      "tooLarge": "Plus de {{max}} Mo : {{names}}",
+      "tooMany": "{{max}} fichiers maximum par envoi. Les suivants ont été ignorés."
     }
   },
   "crash": {

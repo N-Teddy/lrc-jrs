@@ -1,7 +1,9 @@
+import { REPORT_UPLOAD } from '@jrs/shared';
 import { CircleNotch, CloudArrowUp, X } from '@phosphor-icons/react';
 import type React from 'react';
 import { CustomSelect } from '../../../../components';
 import { Button } from '../../../../components/Button';
+import { addReportFiles, REPORT_FILE_ACCEPT } from '../../../../shared/files';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
 
 interface UploadFilesModalProps {
@@ -23,7 +25,6 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
     isUploading,
     uploadFileInputRef,
     handleUploadSubmit,
-    validateUploadFiles,
   } = explorer;
 
   return (
@@ -92,12 +93,12 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   ref={uploadFileInputRef}
                   type="file"
                   multiple
-                  accept=".pdf,.csv,.txt,.jpg,.jpeg,.png,.gif,.webp"
+                  accept={REPORT_FILE_ACCEPT}
                   className="hidden"
                   onChange={(e) => {
                     if (e.target.files) {
                       setUploadFiles(
-                        validateUploadFiles(Array.from(e.target.files)),
+                        addReportFiles(uploadFiles, e.target.files),
                       );
                       e.target.value = '';
                     }
@@ -110,7 +111,7 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   onDrop={(event) => {
                     event.preventDefault();
                     setUploadFiles(
-                      validateUploadFiles(Array.from(event.dataTransfer.files)),
+                      addReportFiles(uploadFiles, event.dataTransfer.files),
                     );
                   }}
                   className="border-2 border-dashed border-surface-container-highest hover:border-primary-container rounded-xl p-5 flex flex-col items-center justify-center gap-2 text-center bg-surface-container-low/50 hover:bg-surface transition-colors cursor-pointer"
@@ -121,7 +122,10 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                       {t('drive:dropzoneHint')}
                     </span>
                     <span className="text-[11px] text-outline mt-0.5">
-                      {t('drive:dropzoneFormats')}
+                      {t('drive:files.accepted', {
+                        max: REPORT_UPLOAD.MAX_FILE_MB,
+                        count: REPORT_UPLOAD.MAX_FILES,
+                      })}
                     </span>
                   </div>
                 </div>

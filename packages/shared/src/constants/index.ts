@@ -6,3 +6,4 @@ export * from './roles.constant.js';
 export * from './service.constant.js';
 export * from './success-codes.constant.js';
 export * from './towns.constant.js';
+export * from './upload.constant.js';
