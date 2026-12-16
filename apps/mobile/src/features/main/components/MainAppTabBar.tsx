@@ -44,15 +44,22 @@ export const MainAppTabBar: React.FC<MainAppTabBarProps> = ({
   hasMultiTownAccess = false,
 }) => {
   const { user, signOut } = useAuth();
-  const { activeTown, availableTowns, accessibleTowns, setActiveTownId } =
-    useTownContext();
+  const {
+    activeTown,
+    availableTowns,
+    accessibleTowns,
+    canSeeApplicants,
+    setActiveTownId,
+  } = useTownContext();
   const { i18n } = useTranslation();
   const isFrench = i18n.language?.startsWith('fr');
   const insets = useSafeAreaInsets();
   const bottomInset = Math.max(insets.bottom, 12);
 
-  const { data: pendingReviews } = usePendingReviewsQuery(activeTown?.id);
-  const pendingReviewsCount = pendingReviews?.length ?? 3;
+  const { data: pendingReviews } = usePendingReviewsQuery(activeTown?.id, {
+    enabled: canSeeApplicants,
+  });
+  const pendingReviewsCount = pendingReviews?.length ?? 0;
 
   // Navigation State
   const [activeTab, setActiveTab] = useState<

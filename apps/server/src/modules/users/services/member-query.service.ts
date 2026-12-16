@@ -1,13 +1,21 @@
-import { type IUser, PaginationUtil } from '@jrs/shared';
+import {
+  canSeeApplicants,
+  ErrorCode,
+  type IAuthUser,
+  type IUser,
+  PaginationUtil,
+} from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import { scopeTownIds } from '../../../core/access/town-access.policy';
+import { ForbiddenAppException } from '../../../core/exceptions/app.exception';
 import {
   type QueryCondition,
   QueryFilterUtil,
 } from '../../../core/utils/query-filter.util';
+import { refId } from '../../../core/utils/ref-id.util';
 import {
   AccountStatus,
   IntakeStatus,
@@ -190,10 +198,16 @@ export class MemberQueryService {
   }
 
   /**
-   * Fetches full profile for a single member
+   * Fetches the full profile of a member. Someone who was not accepted yet, or
+   * was refused, is only shown to those who may see the town's applicants.
    */
-  async findMemberDetail(id: string): Promise<IUser> {
+  async findMemberDetail(id: string, currentUser: IAuthUser): Promise<IUser> {
     const user = await this.members.require(id);
+    const isMember =
+      user.intakeStatus === IntakeStatus.APPROVED || user.isAnonymized;
+    if (!isMember && !canSeeApplicants(currentUser, refId(user.homeTownId))) {
+      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+    }
     await user.populate('homeTownId');
     return this.userHelper.present(user);
   }

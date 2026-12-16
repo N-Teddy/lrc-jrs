@@ -1,4 +1,5 @@
 import {
+  canSeeApplicants,
   DEFAULT_TOWNS,
   evaluateTownPermissions,
   type ITown,
@@ -26,6 +27,7 @@ export interface TownContextValue {
   canRead: boolean;
   canWrite: boolean;
   isReadOnly: boolean;
+  canSeeApplicants: boolean;
   isViewingHomeTown: boolean;
   setActiveTownId: (townId: string) => Promise<void>;
   refreshTowns: () => Promise<void>;
@@ -213,6 +215,10 @@ export function TownProvider({ children, storage }: TownProviderProps) {
     return evaluateTownPermissions(user, activeTownId);
   }, [user, activeTownId]);
 
+  const seesApplicants = Boolean(
+    user && activeTownId && canSeeApplicants(user, activeTownId),
+  );
+
   const isViewingHomeTown = useMemo(() => {
     if (!user?.homeTownId || !activeTownId) return false;
     return String(user.homeTownId) === String(activeTownId);
@@ -227,6 +233,7 @@ export function TownProvider({ children, storage }: TownProviderProps) {
     canRead: permissions.canRead,
     canWrite: permissions.canWrite,
     isReadOnly: permissions.isReadOnly,
+    canSeeApplicants: seesApplicants,
     isViewingHomeTown,
     setActiveTownId,
     refreshTowns,

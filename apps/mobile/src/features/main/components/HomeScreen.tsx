@@ -3,6 +3,7 @@ import {
   useActivityStatsQuery,
   useMemberStatsQuery,
   usePendingReviewsQuery,
+  useTownContext,
 } from '@jrs/client-core';
 import type { IAuthUser, ITown } from '@jrs/shared';
 import {
@@ -53,12 +54,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onShowToast,
   isFrench = false,
 }) => {
+  const { canSeeApplicants } = useTownContext();
   // Queries for live metrics
   const { data: memberStats } = useMemberStatsQuery(activeTown?.id);
   const { data: activityStats } = useActivityStatsQuery({
     townId: activeTown?.id,
   });
-  const { data: pendingReviews } = usePendingReviewsQuery(activeTown?.id);
+  const { data: pendingReviews } = usePendingReviewsQuery(activeTown?.id, {
+    enabled: canSeeApplicants,
+  });
   const { data: activitiesData } = useActivitiesQuery({
     townId: activeTown?.id,
     limit: 5,
@@ -75,7 +79,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     return null;
   }, [activitiesData]);
 
-  const pendingCount = pendingReviews?.length ?? 3;
+  const pendingCount = pendingReviews?.length ?? 0;
   const activeYouthCount = memberStats?.activeJrCount || 148;
   const averageAttendees = activityStats?.completedCount
     ? activityStats.averageAttendees

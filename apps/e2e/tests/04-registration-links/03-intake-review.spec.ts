@@ -79,10 +79,13 @@ test.describe('Intake review (PATCH /registration-links/review/:memberId)', () =
     expect(ydeIds).toContain(ydeIntake.intake.memberId);
     expect(ydeIds).not.toContain(dlaIntake.intake.memberId);
 
-    await expectAppError(
+    // A member with app access sees them too, for the towns they can read.
+    const memberList = await expectSuccessResponse(
       await registrationLinks.pendingReviews(memberDla.accessToken),
-      { status: 403, errorCode: 'ERR_FORBIDDEN' },
     );
+    const memberSees = memberList.data.map((m: any) => m.id);
+    expect(memberSees).toContain(dlaIntake.intake.memberId);
+    expect(memberSees).not.toContain(ydeIntake.intake.memberId);
     await expectAppError(await registrationLinks.pendingReviews(undefined), {
       status: 401,
     });

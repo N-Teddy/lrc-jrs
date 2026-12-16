@@ -47,7 +47,8 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
 }) => {
   const { t } = useTranslation(['members', 'access', 'common']);
   const { user } = useAuth();
-  const { activeTown, activeTownId, canRead, canWrite } = useTownContext();
+  const { activeTown, activeTownId, canSeeApplicants, canWrite } =
+    useTownContext();
 
   const [activeSubTab, setActiveSubTab] = useState<MemberSubTab>(initialSubTab);
 
@@ -96,7 +97,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
 
   const { data: pendingReviews = [] } = usePendingReviewsQuery(
     activeTownId || undefined,
-    { enabled: canRead && Boolean(user && ['AP', 'PC'].includes(user.role)) },
+    { enabled: canSeeApplicants },
   );
 
   const queryParams = {
@@ -113,7 +114,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
   const canViewAccessTab = user?.role === 'AP' || user?.role === 'PC';
   const visibleSubTab =
     (activeSubTab === MemberSubTab.Access && !canViewAccessTab) ||
-    (activeSubTab === MemberSubTab.Reviews && !canRead)
+    (activeSubTab === MemberSubTab.Reviews && !canSeeApplicants)
       ? MemberSubTab.Directory
       : activeSubTab;
 
@@ -132,7 +133,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
           initialTab={selectedMember.initialTab}
           onBack={() => setSelectedMember(null)}
           onOpenReviewQueue={
-            canRead
+            canSeeApplicants
               ? () => {
                   setSelectedMember(null);
                   setActiveSubTab(MemberSubTab.Reviews);
@@ -174,7 +175,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                     label: t('members:accessAndAccounts'),
                     icon: ShieldCheck,
                   },
-                  canRead && {
+                  canSeeApplicants && {
                     id: MemberSubTab.Reviews,
                     label: t('members:intakeRegistrationReview'),
                     icon: UserCheck,

@@ -45,3 +45,12 @@ export function evaluateTownPermissions(
 
   return { canRead: false, canWrite: false, isReadOnly: true };
 }
+
+/**
+ * Whether someone may see the people waiting to be accepted in a town. Members
+ * see them in every town they can read. A PC only does in their own town.
+ */
+export function canSeeApplicants(user: IAuthUser, townId: string): boolean {
+  const { canRead, canWrite } = evaluateTownPermissions(user, townId);
+  return user.role === UserRole.PC ? canWrite : canRead;
+}

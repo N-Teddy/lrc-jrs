@@ -15,7 +15,8 @@ import { CardBadge, DashboardCard } from './DashboardCard';
 interface OperationalAlertsFeedCardProps {
   alerts: IOperationalAlerts;
   transfers: IRecentTransferItem[];
-  onNavigateToIntake: () => void;
+  /** Left out when the person may not see the applicants. */
+  onNavigateToIntake?: () => void;
   onNavigateToTransfers: () => void;
 }
 

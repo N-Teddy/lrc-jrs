@@ -72,7 +72,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   onOpenIntake,
 }) => {
   const { t } = useTranslation();
-  const { activeTown, canWrite } = useTownContext();
+  const { activeTown, canSeeApplicants, canWrite } = useTownContext();
   const now = useMemo(() => new Date(), []);
   const [dateSelection, setDateSelection] = useState<DashboardDateSelection>({
     period: 'month',
@@ -183,7 +183,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               <OperationalAlertsFeedCard
                 alerts={data.operationalAlerts}
                 transfers={data.recentTransfers}
-                onNavigateToIntake={onOpenIntake}
+                onNavigateToIntake={canSeeApplicants ? onOpenIntake : undefined}
                 onNavigateToTransfers={() => onSelectTab('transfers')}
               />
             </div>

@@ -1,8 +1,10 @@
-import type {
-  GlobalSearchResultType,
-  IGlobalSearchGroup,
-  IGlobalSearchResponse,
-  IGlobalSearchResult,
+import {
+  canSeeApplicants,
+  type GlobalSearchResultType,
+  type IAuthUser,
+  type IGlobalSearchGroup,
+  type IGlobalSearchResponse,
+  type IGlobalSearchResult,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -34,7 +36,10 @@ export class SearchService {
     private readonly ledger: TransferLedgerService,
   ) {}
 
-  async search(query: GlobalSearchQueryDto): Promise<IGlobalSearchResponse> {
+  async search(
+    query: GlobalSearchQueryDto,
+    currentUser: IAuthUser,
+  ): Promise<IGlobalSearchResponse> {
     const term = query.q.trim();
     const limit = query.limit ?? 5;
     const town = await this.towns.find(query.townId);
@@ -47,7 +52,9 @@ export class SearchService {
     const [members, intakes, activityDocs, attendanceDocs, transferUsers] =
       await Promise.all([
         this.searchMembers(townId, regex, limit, false),
-        this.searchMembers(townId, regex, limit, true),
+        canSeeApplicants(currentUser, townId.toString())
+          ? this.searchMembers(townId, regex, limit, true)
+          : { items: [], total: 0 },
         this.activities
           .find({
             isDeleted: false,

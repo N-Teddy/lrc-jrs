@@ -1,3 +1,4 @@
+import type { IAuthUser } from '@jrs/shared';
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -8,6 +9,7 @@ import {
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
 import { Authorize } from '../../../core/decorators/authorize.decorator';
 import { AuthorizedScope } from '../../../core/decorators/authorized-scope.decorator';
+import { CurrentUser } from '../../../core/decorators/current-user.decorator';
 import { MemberQueryDto, TransferQueryDto } from '../dto';
 import { MemberQueryService } from '../services/member-query.service';
 import { TransferLedgerService } from '../services/transfer-ledger.service';
@@ -61,7 +63,10 @@ export class MemberQueryController {
   @ApiOperation({ summary: 'Get full member profile details' })
   @ApiResponse({ status: 200, description: 'Member profile' })
   @ApiResponse({ status: 404, description: 'Member not found' })
-  async findOne(@Param('id') id: string) {
-    return this.queries.findMemberDetail(id);
+  async findOne(
+    @Param('id') id: string,
+    @CurrentUser() currentUser: IAuthUser,
+  ) {
+    return this.queries.findMemberDetail(id, currentUser);
   }
 }

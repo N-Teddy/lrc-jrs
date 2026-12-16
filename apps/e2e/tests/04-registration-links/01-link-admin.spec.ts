@@ -30,7 +30,7 @@ test.describe('Registration links — admin (AP/PC)', () => {
     );
   });
 
-  test('rejects MEMBER role on all admin endpoints', async ({
+  test('rejects MEMBER role on link management and reviews', async ({
     auth,
     registrationLinks,
   }) => {
@@ -42,10 +42,6 @@ test.describe('Registration links — admin (AP/PC)', () => {
       errorCode: 'ERR_FORBIDDEN',
     });
     await expectAppError(await registrationLinks.list(token), {
-      status: 403,
-      errorCode: 'ERR_FORBIDDEN',
-    });
-    await expectAppError(await registrationLinks.pendingReviews(token), {
       status: 403,
       errorCode: 'ERR_FORBIDDEN',
     });

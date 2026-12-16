@@ -31,7 +31,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
   initialSearch,
 }) => {
   const { t } = useTranslation();
-  const { canRead, canWrite } = useTownContext();
+  const { canSeeApplicants, canWrite } = useTownContext();
 
   const {
     data: pendingMembers = [],
@@ -39,7 +39,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
     isRefetching,
     isError,
     refetch,
-  } = usePendingReviewsQuery(activeTownId, { enabled: canRead });
+  } = usePendingReviewsQuery(activeTownId, { enabled: canSeeApplicants });
 
   // Search & Filter State (sortOrder stays local: it is a sort, not a filter)
   const {
