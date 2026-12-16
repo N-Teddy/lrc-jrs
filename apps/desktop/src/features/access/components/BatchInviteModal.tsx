@@ -143,11 +143,7 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
             </span>
           </div>
           {members.length > 0 && (
-            <Button
-              variant="custom"
-              onClick={toggleAll}
-              className="font-bold text-primary-container hover:underline cursor-pointer flex items-center gap-1.5"
-            >
+            <Button variant="link" onClick={toggleAll}>
               {areAllSelected ? (
                 <Square size={13} />
               ) : (

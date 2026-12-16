@@ -143,19 +143,13 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="md"
-            type="button"
-            onClick={handleToday}
-          >
+          <Button variant="outline" size="md" onClick={handleToday}>
             {t('activities:calendar.today')}
           </Button>
           <div className="flex items-center gap-1">
             <Button
               variant="outline"
               size="md"
-              type="button"
               onClick={handlePrevMonth}
               className="p-1.5 hover:text-on-surface"
               title={t('activities:calendar.prevMonth')}
@@ -165,7 +159,6 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
             <Button
               variant="outline"
               size="md"
-              type="button"
               onClick={handleNextMonth}
               className="p-1.5 hover:text-on-surface"
               title={t('activities:calendar.nextMonth')}
@@ -236,7 +229,6 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                     <Button
                       variant="custom"
                       key={act.id}
-                      type="button"
                       onClick={() => setOpenActivity(act)}
                       className={`w-full text-left p-1 rounded text-[11px] font-semibold border truncate transition-colors cursor-pointer flex items-center gap-1 ${typeConfig.badgeBg} ${typeConfig.badgeText} ${typeConfig.badgeBorder} hover:brightness-95 hover:border-primary-container/80 shadow-2xs`}
                       title={`${typeConfig.label}: ${act.title} (${time})`}

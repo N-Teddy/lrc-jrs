@@ -39,7 +39,6 @@ export const RecentActivitiesListCard: React.FC<
         {onViewAll && (
           <Button
             variant="custom"
-            type="button"
             onClick={onViewAll}
             className="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50/70 hover:bg-emerald-100 px-2.5 py-1 rounded-full transition-colors cursor-pointer border border-emerald-100/50"
           >

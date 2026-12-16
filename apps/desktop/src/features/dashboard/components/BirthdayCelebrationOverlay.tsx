@@ -236,7 +236,6 @@ export const BirthdayCelebrationOverlay: React.FC<
           <div className="flex items-center justify-end gap-1.5">
             <Button
               variant="custom"
-              type="button"
               onClick={handleReplay}
               className="flex cursor-pointer items-center gap-1 rounded-sm px-2.5 py-1 text-[11px] font-bold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary-container"
               title={t('dashboard:celebration.replayTitle')}
@@ -246,7 +245,6 @@ export const BirthdayCelebrationOverlay: React.FC<
             </Button>
             <Button
               variant="custom"
-              type="button"
               onClick={onClose}
               className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-outline transition-colors hover:bg-surface-container-low hover:text-on-surface"
               title={t('common:close')}

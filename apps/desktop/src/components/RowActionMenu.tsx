@@ -88,12 +88,12 @@ export function RowActionMenu({
       onClick={(event) => event.stopPropagation()}
     >
       <Button
-        variant="custom"
+        variant="ghost"
+        size="icon"
         onClick={() => setIsOpen((open) => !open)}
         aria-label={t('common:actions')}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
       >
         <DotsThreeVertical size={16} weight="bold" />
       </Button>

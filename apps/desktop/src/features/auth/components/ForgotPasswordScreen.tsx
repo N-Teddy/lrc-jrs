@@ -54,7 +54,6 @@ export const ForgotPasswordScreen: React.FC<ForgotPasswordScreenProps> = ({
           <div className="flex items-center justify-between">
             <Button
               variant="custom"
-              type="button"
               onClick={onBackToSignIn}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-on-surface-variant transition hover:text-primary"
             >

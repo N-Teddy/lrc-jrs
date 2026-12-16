@@ -55,10 +55,9 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
             <div className="flex items-center gap-1.5 shrink-0">
               {canManage && (
                 <Button
-                  variant="custom"
-                  type="button"
+                  variant="ghostDanger"
+                  size="icon"
                   onClick={() => onDelete(rep)}
-                  className="w-7 h-7 rounded-md bg-error-container/50 hover:bg-error-container text-error flex items-center justify-center transition-colors cursor-pointer"
                   title={t('activities:reportsModal.deleteReport')}
                 >
                   <Trash size={13} />

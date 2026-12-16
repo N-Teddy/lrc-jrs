@@ -245,12 +245,7 @@ export const ActivityReportUploadModal: React.FC<
 
             {/* Footer actions */}
             <div className="flex items-center justify-end gap-3 pt-2">
-              <Button
-                variant="custom"
-                type="button"
-                onClick={handleClose}
-                className="h-10 px-4 rounded-sm border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"
-              >
+              <Button variant="outline" onClick={handleClose}>
                 {uploadMutation.isPending
                   ? t('activities:reportsModal.cancelUpload')
                   : t('common:cancel')}

@@ -47,7 +47,6 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
           <div className="flex items-center justify-between">
             <Button
               variant="custom"
-              type="button"
               onClick={onBackToSignIn}
               className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-on-surface-variant transition hover:text-primary hover:underline underline-offset-4"
             >
@@ -110,7 +109,6 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
               <Button
                 variant="primary"
                 size="md"
-                type="button"
                 onClick={onBackToSignIn}
                 className="mt-3"
               >
@@ -138,7 +136,6 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
               <Button
                 variant="primary"
                 size="lg"
-                type="button"
                 onClick={onPasswordResetComplete}
                 className="w-full max-w-xs mt-2"
               >

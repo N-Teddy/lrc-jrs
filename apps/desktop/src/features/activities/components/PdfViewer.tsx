@@ -140,7 +140,6 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         <div className="flex items-center gap-1.5">
           <Button
             variant="custom"
-            type="button"
             disabled={currentPage <= 1 || isRendering}
             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
@@ -156,7 +155,6 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
           </span>
           <Button
             variant="custom"
-            type="button"
             disabled={currentPage >= totalPages || isRendering}
             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
@@ -170,7 +168,6 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         <div className="flex items-center gap-1.5">
           <Button
             variant="custom"
-            type="button"
             disabled={scale <= 0.6 || isRendering}
             onClick={() => setScale((s) => Math.max(0.6, s - 0.2))}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
@@ -183,7 +180,6 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
           </span>
           <Button
             variant="custom"
-            type="button"
             disabled={scale >= 2.4 || isRendering}
             onClick={() => setScale((s) => Math.min(2.4, s + 0.2))}
             className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"

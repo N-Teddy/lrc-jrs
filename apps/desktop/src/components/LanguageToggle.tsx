@@ -28,7 +28,6 @@ export const LanguageToggle: React.FC<{ showIcon?: boolean }> = ({
           <Button
             key={code}
             variant="custom"
-            type="button"
             onClick={() => setLanguage(code)}
             className={`h-full min-w-[42px] px-3.5 flex items-center justify-center text-xs font-bold rounded-sm transition cursor-pointer ${
               isCurrent

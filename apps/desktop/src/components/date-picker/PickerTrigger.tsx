@@ -57,7 +57,6 @@ export const PickerTrigger: React.FC<PickerTriggerProps> = ({
         {hasValue && (
           <Button
             variant="custom"
-            type="button"
             onClick={(e) => {
               e.stopPropagation();
               onClear();

@@ -27,7 +27,6 @@ export function ViewModeSwitcher<M extends ViewMode>({
           <Button
             variant="custom"
             key={mode}
-            type="button"
             onClick={() => onChange(mode)}
             title={label}
             aria-label={label}

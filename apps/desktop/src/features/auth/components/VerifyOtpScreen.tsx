@@ -72,7 +72,6 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
           <div className="flex items-center justify-between">
             <Button
               variant="custom"
-              type="button"
               onClick={onBackToChangeContact}
               className="group flex items-center gap-1.5 text-sm font-semibold text-on-surface-variant transition hover:text-primary hover:underline underline-offset-4"
             >
@@ -125,7 +124,6 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
             </div>
             <Button
               variant="custom"
-              type="button"
               onClick={onBackToChangeContact}
               title={t('auth:verifyOtp.changeContact')}
               className="p-1.5 rounded-sm text-outline hover:text-primary hover:bg-surface-container-high transition"
@@ -252,7 +250,6 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
               <Button
                 variant="primary"
                 size="lg"
-                type="button"
                 onClick={handleResendCode}
                 disabled={isResendPending}
                 className="w-full"
@@ -300,7 +297,6 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
             <div className="flex items-center gap-2 text-xs">
               <Button
                 variant="custom"
-                type="button"
                 onClick={handleResendCode}
                 disabled={isResendPending}
                 className="font-bold text-primary-container hover:underline inline-flex items-center gap-1 disabled:opacity-50 cursor-pointer"

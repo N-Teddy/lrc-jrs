@@ -9,7 +9,7 @@ import {
   Sparkle,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   LanguageToggle,
   NotificationBell,
@@ -19,6 +19,7 @@ import { Button } from '../../../components/Button';
 import { RoleBadge } from '../../../components/RoleBadge';
 import { SignOutDialog } from '../../../components/SignOutDialog';
 import { desktopConfig } from '../../../config';
+import { useDismiss } from '../../../hooks/use-dismiss';
 import { formatDate } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import type { DashboardTabId } from '../hooks/use-dashboard-layout';
@@ -56,32 +57,11 @@ export const Header: React.FC<HeaderProps> = ({
   const [isSigningOut, setIsSigningOut] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
-  // Close profile dropdown when clicking outside or pressing Escape
-  useEffect(() => {
-    if (!isProfileMenuOpen) return;
-
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        profileMenuRef.current &&
-        !profileMenuRef.current.contains(event.target as Node)
-      ) {
-        setIsProfileMenuOpen(false);
-      }
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setIsProfileMenuOpen(false);
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isProfileMenuOpen]);
+  useDismiss(
+    [profileMenuRef],
+    () => setIsProfileMenuOpen(false),
+    isProfileMenuOpen,
+  );
 
   const todayFormatted = formatDate(new Date(), {
     weekday: 'short',
@@ -101,7 +81,6 @@ export const Header: React.FC<HeaderProps> = ({
         {isSidebarCollapsed && (
           <Button
             variant="custom"
-            type="button"
             onClick={onToggleSidebar}
             className="p-1.5 rounded-sm text-outline hover:bg-surface-container-low hover:text-on-surface transition cursor-pointer"
             title={t('navigation:expandSidebar')}
@@ -156,7 +135,6 @@ export const Header: React.FC<HeaderProps> = ({
         <div ref={profileMenuRef} className="relative">
           <Button
             variant="custom"
-            type="button"
             onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
             className="h-10 flex items-center gap-2.5 px-3 rounded-sm border border-surface-container-highest bg-white hover:bg-surface-container-low transition cursor-pointer relative"
           >
@@ -223,7 +201,6 @@ export const Header: React.FC<HeaderProps> = ({
 
               <Button
                 variant="custom"
-                type="button"
                 onClick={() => {
                   setIsProfileMenuOpen(false);
                   profileMenuRef.current?.querySelector('button')?.focus();
@@ -237,7 +214,6 @@ export const Header: React.FC<HeaderProps> = ({
               {/* What's New & Release Updates */}
               <Button
                 variant="custom"
-                type="button"
                 onClick={() => {
                   setIsProfileMenuOpen(false);
                   onOpenWhatsNew?.();
@@ -261,7 +237,6 @@ export const Header: React.FC<HeaderProps> = ({
 
               <Button
                 variant="custom"
-                type="button"
                 onClick={() => {
                   setIsProfileMenuOpen(false);
                   onOpenChangePassword();
@@ -274,7 +249,6 @@ export const Header: React.FC<HeaderProps> = ({
 
               <Button
                 variant="custom"
-                type="button"
                 onClick={() => {
                   setIsProfileMenuOpen(false);
                   setIsSigningOut(true);

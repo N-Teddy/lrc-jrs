@@ -69,7 +69,6 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
     <div ref={rootRef} className="relative">
       <Button
         variant="custom"
-        type="button"
         onClick={() => setIsOpen((open) => !open)}
         aria-expanded={isOpen}
         className="flex h-10 min-w-52 cursor-pointer items-center justify-between gap-3 rounded-sm border border-surface-container-highest bg-white px-3.5 text-left shadow-xs transition hover:border-peach-border hover:shadow-sm"
@@ -101,7 +100,6 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
               <Button
                 key={period}
                 variant="custom"
-                type="button"
                 onClick={() => setDraft((current) => ({ ...current, period }))}
                 className={`cursor-pointer rounded-sm px-2 py-1.5 text-[11px] font-bold transition ${
                   draft.period === period
@@ -116,12 +114,11 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
 
           <div className="mt-4 flex items-center justify-between">
             <Button
-              variant="custom"
-              type="button"
+              variant="ghost"
+              size="icon"
               onClick={() =>
                 setDraft((current) => ({ ...current, year: current.year - 1 }))
               }
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-surface-container-highest text-outline hover:text-on-surface"
               aria-label={t('dashboard:dateFilter.previousYear')}
             >
               <CaretLeft size={15} weight="bold" />
@@ -130,12 +127,11 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
               {draft.year}
             </span>
             <Button
-              variant="custom"
-              type="button"
+              variant="ghost"
+              size="icon"
               onClick={() =>
                 setDraft((current) => ({ ...current, year: current.year + 1 }))
               }
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-surface-container-highest text-outline hover:text-on-surface"
               aria-label={t('dashboard:dateFilter.nextYear')}
             >
               <CaretRight size={15} weight="bold" />
@@ -154,7 +150,6 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
                   <Button
                     key={month.value}
                     variant="custom"
-                    type="button"
                     onClick={() =>
                       setDraft((current) => ({
                         ...current,
@@ -177,18 +172,12 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
           )}
 
           <div className="mt-4 flex items-center justify-between border-t border-surface-container pt-3">
-            <Button
-              variant="custom"
-              type="button"
-              onClick={selectCurrentPeriod}
-              className="cursor-pointer text-[11px] font-bold text-primary-container hover:underline"
-            >
+            <Button variant="link" onClick={selectCurrentPeriod}>
               {t('dashboard:dateFilter.current')}
             </Button>
             <Button
               variant="primary"
               size="sm"
-              type="button"
               onClick={() => {
                 onChange(draft);
                 setIsOpen(false);

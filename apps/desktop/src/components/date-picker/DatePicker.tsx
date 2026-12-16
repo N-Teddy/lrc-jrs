@@ -162,7 +162,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             <div className="flex items-center gap-1">
               <Button
                 variant="custom"
-                type="button"
                 onClick={() =>
                   setViewMode(viewMode === 'months' ? 'days' : 'months')
                 }
@@ -173,7 +172,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               </Button>
               <Button
                 variant="custom"
-                type="button"
                 onClick={() =>
                   setViewMode(viewMode === 'years' ? 'days' : 'years')
                 }
@@ -187,7 +185,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
             <div className="flex items-center gap-1">
               <Button
                 variant="custom"
-                type="button"
                 onClick={handlePrevMonth}
                 className="w-7 h-7 rounded-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
                 title={t('common:previousMonth')}
@@ -196,7 +193,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               </Button>
               <Button
                 variant="custom"
-                type="button"
                 onClick={handleNextMonth}
                 className="w-7 h-7 rounded-sm hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors"
                 title={t('common:nextMonth')}
@@ -215,7 +211,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   <Button
                     variant="custom"
                     key={mName}
-                    type="button"
                     onClick={() => {
                       setViewMonth(idx);
                       setViewMode('days');
@@ -242,7 +237,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                   <Button
                     variant="custom"
                     key={y}
-                    type="button"
                     onClick={() => {
                       setViewYear(y);
                       setViewMode('days');
@@ -306,7 +300,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     <Button
                       variant="custom"
                       key={`curr-${day}`}
-                      type="button"
                       disabled={isDisabled}
                       onClick={() => handleSelectDay(day)}
                       className={`h-8 rounded-sm text-xs font-medium transition-all flex items-center justify-center relative ${
@@ -332,7 +325,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               <div className="mt-3 pt-2 border-t border-surface-container flex items-center justify-between text-[11px]">
                 <Button
                   variant="custom"
-                  type="button"
                   onClick={() => {
                     const now = new Date();
                     setViewYear(now.getFullYear());
@@ -346,7 +338,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                 {value && (
                   <Button
                     variant="custom"
-                    type="button"
                     onClick={() => {
                       onChange('');
                       setIsOpen(false);

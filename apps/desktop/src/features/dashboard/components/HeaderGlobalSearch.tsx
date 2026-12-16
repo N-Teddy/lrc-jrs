@@ -26,6 +26,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { Input } from '../../../components/Input';
 import { useDebouncedValue } from '../../../hooks/use-debounced-value';
+import { useDismiss } from '../../../hooks/use-dismiss';
 import type { DashboardTabId } from '../hooks/use-dashboard-layout';
 
 interface HeaderGlobalSearchProps {
@@ -83,16 +84,10 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
         setIsOpen(true);
       }
     };
-    const handleOutside = (event: MouseEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setIsOpen(false);
-    };
     document.addEventListener('keydown', handleGlobalKey);
-    document.addEventListener('mousedown', handleOutside);
-    return () => {
-      document.removeEventListener('keydown', handleGlobalKey);
-      document.removeEventListener('mousedown', handleOutside);
-    };
+    return () => document.removeEventListener('keydown', handleGlobalKey);
   }, []);
+  useDismiss([rootRef], () => setIsOpen(false), isOpen);
 
   const search = useGlobalSearchQuery(
     { q: debouncedQuery, townId: activeTown?.id ?? '', limit: 8 },
@@ -180,7 +175,6 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape') {
-      setIsOpen(false);
       inputRef.current?.blur();
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
@@ -226,10 +220,10 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
       />
       {query ? (
         <Button
-          variant="custom"
-          type="button"
+          variant="ghost"
+          size="icon"
           onClick={closeAndClear}
-          className="absolute right-3 p-1 rounded-sm text-outline hover:text-on-surface hover:bg-surface-container-low cursor-pointer"
+          className="absolute right-3"
           title={t('common:clearSearch')}
         >
           <X size={14} weight="bold" />
@@ -285,7 +279,6 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
               <p className="text-xs text-error">{t('dashboard:searchError')}</p>
               <Button
                 variant="custom"
-                type="button"
                 onClick={() => void search.refetch()}
                 className="mt-2 rounded-sm px-3 py-1.5 text-xs font-semibold text-primary-container hover:bg-peach-container cursor-pointer"
               >
@@ -369,7 +362,6 @@ const SearchRow: React.FC<{
 }> = ({ active, icon, title, subtitle, onMouseEnter, onClick }) => (
   <Button
     variant="custom"
-    type="button"
     role="option"
     aria-selected={active}
     onMouseEnter={onMouseEnter}

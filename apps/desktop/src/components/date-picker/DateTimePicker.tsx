@@ -157,7 +157,6 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
           <div className="mt-3 flex items-center justify-end">
             <Button
               variant="custom"
-              type="button"
               onClick={() => setIsOpen(false)}
               className="px-3.5 py-1.5 bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold rounded-sm shadow-xs cursor-pointer"
             >

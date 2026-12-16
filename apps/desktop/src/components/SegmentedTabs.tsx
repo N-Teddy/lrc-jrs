@@ -75,7 +75,6 @@ export function SegmentedTabs<M extends string = string>({
           <Button
             variant="custom"
             key={tab.id}
-            type="button"
             disabled={tab.disabled}
             onClick={() => onChange(tab.id)}
             className={`flex items-center gap-2 ${SIZE_STYLES[size]} text-xs font-bold transition-all cursor-pointer ${

@@ -237,7 +237,6 @@ export function CustomSelect<T extends string = string>({
         return (
           <Button
             variant="custom"
-            type="button"
             key={option.value}
             role="option"
             aria-selected={isSelected}
@@ -305,7 +304,6 @@ export function CustomSelect<T extends string = string>({
       <Button
         variant="custom"
         id={selectId}
-        type="button"
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={isOpen}

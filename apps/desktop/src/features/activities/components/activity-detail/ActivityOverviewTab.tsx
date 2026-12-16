@@ -141,7 +141,6 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
               ? isCurrentUserAp && (
                   <Button
                     variant="custom"
-                    type="button"
                     onClick={() => setIsLockDialogOpen(true)}
                     className="px-3.5 py-1.5 rounded-md bg-white border border-warning-border text-xs font-bold text-on-peach-container hover:bg-[#fffbf0] transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
                   >
@@ -152,7 +151,6 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
               : canManage && (
                   <Button
                     variant="custom"
-                    type="button"
                     onClick={handleLock}
                     className="px-4 py-2 rounded-md bg-success-text hover:bg-[#233f2c] text-xs font-bold text-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
                   >

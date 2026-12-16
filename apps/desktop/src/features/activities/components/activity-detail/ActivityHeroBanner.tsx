@@ -127,13 +127,13 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
       {/* Primary Action Button */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
         {isCancelled ? (
-          <div className="h-11 px-5 rounded-md bg-error-container/60 border border-error-container text-error font-bold text-xs flex items-center justify-center gap-2 select-none shadow-2xs">
+          <div className="h-10 px-4 rounded-sm bg-error-container/60 border border-error-container text-error font-bold text-xs flex items-center justify-center gap-2 select-none shadow-2xs">
             <XCircle size={18} weight="bold" />
             <span>{t('activities:detail.activityCancelled')}</span>
           </div>
         ) : !isDayOfActivityOrLater ? (
           <div
-            className="h-11 px-5 rounded-md bg-surface-container-low border border-surface-container-highest text-outline font-semibold text-xs flex items-center justify-center gap-2 select-none shadow-2xs"
+            className="h-10 px-4 rounded-sm bg-surface-container-low border border-surface-container-highest text-outline font-semibold text-xs flex items-center justify-center gap-2 select-none shadow-2xs"
             title={t('activities:detail.attendanceOpensOnDayTooltip')}
           >
             <Clock size={18} weight="bold" className="text-primary-container" />
@@ -141,7 +141,7 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
           </div>
         ) : !canManage ? (
           <div
-            className="h-11 px-5 rounded-md bg-surface-container-low border border-surface-container-highest text-outline font-semibold text-xs flex items-center justify-center gap-2 select-none shadow-2xs"
+            className="h-10 px-4 rounded-sm bg-surface-container-low border border-surface-container-highest text-outline font-semibold text-xs flex items-center justify-center gap-2 select-none shadow-2xs"
             title={t('activities:detail.hostTownEventTooltip')}
           >
             <Buildings
@@ -160,15 +160,8 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
           </div>
         ) : (
           <Button
-            variant="custom"
-            type="button"
             onClick={onTrackAttendance}
             disabled={isLocked && !isCurrentUserAp}
-            className={`h-11 px-5 rounded-md font-bold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs ${
-              isLocked && !isCurrentUserAp
-                ? 'bg-outline/30 text-outline cursor-not-allowed'
-                : 'bg-primary-container hover:bg-brand-primary-hover text-white'
-            }`}
             title={
               isLocked && !isCurrentUserAp
                 ? t('activities:detail.attendanceSealedTooltip')
@@ -187,12 +180,7 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
         )}
 
         {canManage && canShowReportUi && (
-          <Button
-            variant="custom"
-            type="button"
-            onClick={onUploadReport}
-            className="h-11 px-4 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
-          >
+          <Button variant="outline" onClick={onUploadReport}>
             <CloudArrowUp
               size={18}
               weight="bold"

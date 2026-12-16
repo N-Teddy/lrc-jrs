@@ -55,7 +55,6 @@ export const UpcomingActivitySpotlightCard: React.FC<
             <Button
               variant="primary"
               size="md"
-              type="button"
               onClick={onCreateActivity}
               className="self-start sm:self-auto"
             >
@@ -159,12 +158,7 @@ export const UpcomingActivitySpotlightCard: React.FC<
 
         {/* Right Side: CTA Button */}
         <div className="shrink-0 flex items-center">
-          <Button
-            variant="custom"
-            type="button"
-            onClick={() => onOpenActivity?.(activity.id)}
-            className="h-10 px-5 rounded-sm bg-primary-container hover:bg-brand-primary-hover text-white font-bold text-xs shadow-xs transition-all flex items-center gap-2 cursor-pointer group"
-          >
+          <Button onClick={() => onOpenActivity?.(activity.id)}>
             <span>{t('dashboard:upcoming.cta')}</span>
             <ArrowRight
               size={14}

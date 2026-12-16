@@ -12,7 +12,6 @@ import {
   ArrowsLeftRight,
   Check,
   Crown,
-  MagnifyingGlass,
   Prohibit,
   Users,
   X,
@@ -26,8 +25,8 @@ import {
 } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
-import { Input } from '../../../components/Input';
 import { ModalHeader } from '../../../components/ModalHeader';
+import { SearchInput } from '../../../components/SearchInput';
 import { calculateAge } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
@@ -299,29 +298,13 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
           </div>
 
           {/* Candidate Search Input */}
-          <div className="relative flex items-center">
-            <MagnifyingGlass
-              size={15}
-              className="absolute left-3 text-outline pointer-events-none"
-            />
-            <Input
-              variant="custom"
-              type="text"
+          <div className="flex">
+            <SearchInput
+              grow
               value={candidateSearch}
-              onChange={(e) => setCandidateSearch(e.target.value)}
+              onChange={setCandidateSearch}
               placeholder={t('access:modals.searchCandidates')}
-              className="w-full pl-8.5 pr-8 py-1.5 rounded-lg bg-surface-container-low focus:bg-white border border-surface-container-highest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 text-xs text-on-surface placeholder:text-outline transition-all"
             />
-            {candidateSearch && (
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => setCandidateSearch('')}
-                className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 rounded cursor-pointer"
-              >
-                <X size={13} />
-              </Button>
-            )}
           </div>
 
           {/* Candidate Selection List (inline, prevents dropdown overflow) */}
@@ -413,13 +396,12 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
                   {t('access:modals.selectedCandidate')}
                 </span>
                 <Button
-                  variant="custom"
-                  type="button"
+                  variant="ghostDanger"
+                  size="icon"
                   onClick={(e) => {
                     e.stopPropagation();
                     setNewPcId('');
                   }}
-                  className="p-1 rounded text-outline hover:text-error cursor-pointer"
                   title={t('common:clearSelection')}
                 >
                   <X size={14} />
@@ -458,12 +440,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
 
         {/* Action Buttons */}
         <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container shrink-0">
-          <Button
-            variant="custom"
-            type="button"
-            onClick={onClose}
-            className="h-10 px-4 rounded-sm bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-xs font-bold text-on-surface-variant cursor-pointer"
-          >
+          <Button variant="outline" onClick={onClose}>
             {t('common:cancel')}
           </Button>
           <Button

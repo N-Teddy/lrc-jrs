@@ -130,7 +130,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     {isTempExpired && (
                       <Button
                         variant="custom"
-                        type="button"
                         onClick={() => onForgotPasswordClick?.(identifier)}
                         className="mt-1 inline-flex items-center text-xs font-bold underline hover:text-error"
                       >

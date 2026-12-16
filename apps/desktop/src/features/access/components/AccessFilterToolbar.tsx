@@ -113,12 +113,7 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
 
         {/* Change Town PC Button (AP or PC) */}
         {canManageTownPc && onOpenChangePc && (
-          <Button
-            variant="secondary"
-            size="md"
-            type="button"
-            onClick={onOpenChangePc}
-          >
+          <Button variant="secondary" size="md" onClick={onOpenChangePc}>
             <Crown size={16} weight="bold" />
             <span>{t('access:changeTownPc')}</span>
           </Button>
@@ -126,12 +121,7 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
 
         {/* Batch Invite Button (AP or PC) */}
         {isPrivileged && (
-          <Button
-            variant="primary"
-            size="md"
-            type="button"
-            onClick={onOpenBatchInvite}
-          >
+          <Button variant="primary" size="md" onClick={onOpenBatchInvite}>
             <PaperPlaneTilt size={16} weight="bold" />
             <span>{t('access:filters.batchInvite')}</span>
           </Button>

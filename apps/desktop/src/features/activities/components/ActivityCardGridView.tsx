@@ -193,26 +193,24 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                 <div className="flex items-center gap-1 shrink-0">
                   {actions.permissionsFor(activity).canEdit && (
                     <Button
-                      variant="custom"
-                      type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={(e) => {
                         e.stopPropagation();
                         actions.edit(activity);
                       }}
-                      className="w-7 h-7 rounded text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
                       title={t('common:edit')}
                     >
                       <PencilSimple size={14} weight="bold" />
                     </Button>
                   )}
                   <Button
-                    variant="custom"
-                    type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={(e) => {
                       e.stopPropagation();
                       onViewDetails(activity);
                     }}
-                    className="h-7 px-2.5 rounded bg-surface-container-low hover:bg-primary-container text-primary-container hover:text-white border border-[#e8d5cc] font-semibold text-xs transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     <span>{t('activities:card.details')}</span>
                     <ArrowRight size={12} weight="bold" />

@@ -8,19 +8,17 @@ import {
   CheckSquare,
   Globe,
   Lock,
-  MagnifyingGlass,
   ShieldCheck,
   Square,
-  X,
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { useMemo, useState } from 'react';
 import { UserAvatar } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
-import { Input } from '../../../components/Input';
 import { ModalHeader } from '../../../components/ModalHeader';
 import { RoleBadge } from '../../../components/RoleBadge';
+import { SearchInput } from '../../../components/SearchInput';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
 interface TownScopeModalProps {
@@ -197,12 +195,7 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
               {t('access:scopes.crossHubScopes')}
             </span>
             {filteredExternalTowns.length > 0 && (
-              <Button
-                variant="custom"
-                type="button"
-                onClick={toggleSelectAllFiltered}
-                className="text-xs font-bold text-primary-container hover:underline cursor-pointer flex items-center gap-1.5"
-              >
+              <Button variant="link" onClick={toggleSelectAllFiltered}>
                 {isAllFilteredSelected ? (
                   <>
                     <Square size={13} />
@@ -223,29 +216,13 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
           </div>
 
           {/* Hub Search Input */}
-          <div className="relative flex items-center">
-            <MagnifyingGlass
-              size={15}
-              className="absolute left-3 text-outline pointer-events-none"
-            />
-            <Input
-              variant="custom"
-              type="text"
+          <div className="flex">
+            <SearchInput
+              grow
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={setSearchQuery}
               placeholder={t('access:scopes.filterHubs')}
-              className="w-full pl-8.5 pr-8 py-1.5 rounded-lg bg-surface-container-low focus:bg-white border border-surface-container-highest focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 text-xs text-on-surface placeholder:text-outline transition-all"
             />
-            {searchQuery && (
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 rounded cursor-pointer"
-              >
-                <X size={13} />
-              </Button>
-            )}
           </div>
 
           {/* External Hubs Checkbox List */}
@@ -309,13 +286,12 @@ export const TownScopeModal: React.FC<TownScopeModalProps> = ({
           })}
         </span>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="md" type="button" onClick={onClose}>
+          <Button variant="outline" size="md" onClick={onClose}>
             {t('common:cancel')}
           </Button>
           <Button
             variant="primary"
             size="md"
-            type="button"
             loading={updateAccess.isPending}
             onClick={handleSave}
           >

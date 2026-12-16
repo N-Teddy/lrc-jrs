@@ -312,7 +312,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               {user.homeTownId && (
                 <Button
                   variant="custom"
-                  type="button"
                   onClick={() => setActiveTownId(user.homeTownId)}
                   className="px-4 py-2 rounded-sm bg-white hover:bg-[#fff9c4] text-[#7a5500] border border-[#ffd54f] text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
                 >
@@ -438,7 +437,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             {desktopConfig.isDev && (
               <Button
                 variant="custom"
-                type="button"
                 onClick={() => setShowDevErrorPreview(true)}
                 className="px-2 py-0.5 rounded-sm bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-sans text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1 mr-1"
                 title="Developer Only: Preview Crash & Error Screen"

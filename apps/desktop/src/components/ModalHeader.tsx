@@ -35,11 +35,11 @@ export function ModalHeader({
         </div>
       </div>
       <Button
-        variant="custom"
+        variant="ghost"
+        size="icon"
         onClick={onClose}
         disabled={!onClose}
         aria-label={t('common:close')}
-        className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <X size={16} />
       </Button>

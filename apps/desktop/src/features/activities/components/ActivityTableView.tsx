@@ -160,7 +160,6 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
                       <div className="flex flex-col justify-center gap-1 min-w-0 max-w-sm">
                         <Button
                           variant="custom"
-                          type="button"
                           onClick={() => onViewDetails(activity)}
                           className="font-bold text-sm text-on-surface group-hover:text-primary-container transition-colors leading-snug truncate text-left cursor-pointer"
                         >

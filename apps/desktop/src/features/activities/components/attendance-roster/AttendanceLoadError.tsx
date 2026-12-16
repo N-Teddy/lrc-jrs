@@ -23,12 +23,7 @@ export const AttendanceLoadError: React.FC<AttendanceLoadErrorProps> = ({
       <p className="max-w-lg text-sm text-on-surface-variant">
         {t('activities:roster.attendanceLoadError')}
       </p>
-      <Button
-        variant="secondary"
-        type="button"
-        onClick={onRetry}
-        disabled={isRetrying}
-      >
+      <Button variant="secondary" onClick={onRetry} disabled={isRetrying}>
         {isRetrying ? t('common:loading') : t('common:retry')}
       </Button>
     </div>

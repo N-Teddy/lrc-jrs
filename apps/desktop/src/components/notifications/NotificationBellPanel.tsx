@@ -84,10 +84,9 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
         </div>
 
         <Button
-          variant="custom"
-          type="button"
+          variant="ghost"
+          size="icon"
           onClick={onClose}
-          className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-transparent text-outline transition hover:border-surface-container-highest hover:bg-surface-container-low hover:text-on-surface"
           aria-label={t('notifications:closeNotifications')}
         >
           <X size={15} weight="bold" />
@@ -99,7 +98,6 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
         <div className="flex w-full items-center gap-1 rounded-sm border border-surface-container-highest bg-surface-container p-0.5">
           <Button
             variant="custom"
-            type="button"
             onClick={() => onTabChange('all')}
             className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-bold transition-all ${
               activeTab === 'all'
@@ -121,7 +119,6 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
 
           <Button
             variant="custom"
-            type="button"
             onClick={() => onTabChange('unread')}
             className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-bold transition-all ${
               activeTab === 'unread'
@@ -225,7 +222,6 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
           {unreadCount > 0 && (
             <Button
               variant="custom"
-              type="button"
               onClick={onMarkAllRead}
               disabled={isMarkAllPending}
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-peach-border bg-on-primary-container text-primary-container transition hover:bg-peach-container disabled:opacity-50"
@@ -240,12 +236,7 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
             </Button>
           )}
 
-          <Button
-            variant="custom"
-            type="button"
-            onClick={onSeeAll}
-            className="group flex h-8 cursor-pointer items-center gap-1.5 rounded-sm bg-primary-container px-3 text-[11px] font-bold text-white shadow-xs transition hover:bg-primary-container/90"
-          >
+          <Button size="sm" onClick={onSeeAll}>
             <span>{t('notifications:seeAll')}</span>
             <ArrowRight
               size={13}

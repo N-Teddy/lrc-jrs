@@ -113,7 +113,6 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
       <div className="w-full max-w-xl flex flex-col items-center">
         <Button
           variant="custom"
-          type="button"
           onClick={() => setShowDetails((prev) => !prev)}
           className="inline-flex items-center gap-1.5 text-xs text-outline hover:text-on-surface font-medium transition-colors cursor-pointer mb-2"
         >

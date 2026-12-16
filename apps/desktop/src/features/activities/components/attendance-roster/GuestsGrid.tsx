@@ -55,10 +55,11 @@ export const GuestsGrid: React.FC<GuestsGridProps> = ({ roster }) => {
               </div>
               {isEditable && (
                 <Button
-                  variant="custom"
+                  variant="ghostDanger"
+                  size="icon"
                   onClick={() => removeGuest(guest.key)}
                   disabled={isSaving}
-                  className="w-7 h-7 -mr-1 -mt-1 rounded-lg text-error hover:bg-error-container/60 flex items-center justify-center cursor-pointer transition-colors shrink-0 disabled:opacity-40"
+                  className="-mr-1 -mt-1"
                   aria-label={t('attendance:guest.remove')}
                   title={t('attendance:guest.remove')}
                 >

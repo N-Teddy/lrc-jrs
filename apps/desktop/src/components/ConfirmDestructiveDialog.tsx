@@ -87,7 +87,6 @@ export function ConfirmDestructiveDialog({
           onClick={onClose}
           disabled={busy}
           aria-label={t('common:close')}
-          className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container text-outline hover:text-on-surface"
         >
           <X size={16} />
         </Button>

@@ -44,10 +44,10 @@ export const SearchInput: React.FC<SearchInputProps> = ({
       />
       {value && (
         <Button
-          variant="custom"
-          type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => onChange('')}
-          className="absolute right-2.5 text-outline hover:text-on-surface p-0.5 cursor-pointer"
+          className="absolute right-1"
           title={t('common:clearSearch')}
           aria-label={t('common:clearSearch')}
         >

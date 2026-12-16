@@ -54,10 +54,8 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
 
         {canManage && (
           <Button
-            variant="custom"
-            type="button"
             onClick={() => onUploadReport()}
-            className="px-4 py-2.5 rounded-md bg-primary-container hover:bg-brand-primary-hover text-xs font-bold text-white transition-all flex items-center gap-2 shadow-2xs cursor-pointer self-start sm:self-auto"
+            className="self-start sm:self-auto"
           >
             <Plus size={15} weight="bold" />
             <span>
@@ -106,10 +104,9 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                   <div className="flex items-center gap-1.5 shrink-0">
                     {canManage && (
                       <Button
-                        variant="custom"
-                        type="button"
+                        variant="ghostDanger"
+                        size="icon"
                         onClick={() => onDeleteReport(rep)}
-                        className="p-1.5 rounded-md text-error/70 hover:text-error hover:bg-error-container/40 transition-colors cursor-pointer"
                         title={t('activities:detail.reportsTab.deleteTooltip')}
                       >
                         <Trash size={15} />
@@ -154,10 +151,9 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
 
               <div className="flex items-center gap-2 pt-3 border-t border-surface-container">
                 <Button
-                  variant="custom"
-                  type="button"
+                  size="sm"
                   onClick={() => onPreviewFile(rep)}
-                  className="h-9 flex-1 px-3.5 rounded-sm bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
+                  className="flex-1"
                 >
                   <Eye size={15} weight="bold" />
                   <span>{t('activities:detail.reportsTab.previewFile')}</span>

@@ -13,8 +13,9 @@ import {
 import { Bell } from '@phosphor-icons/react';
 import { AnimatePresence } from 'motion/react';
 import type React from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { getDesktopPreferences } from '../../features/settings/preferences';
+import { useDismiss } from '../../hooks/use-dismiss';
 import { Button } from '../Button';
 import { NotificationBellPanel } from './NotificationBellPanel';
 import {
@@ -71,32 +72,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
     onNotificationReceived: handleIncomingNotification,
   });
 
-  // Close dropdown on outside click or escape
-  useEffect(() => {
-    if (!isOpen) return;
-
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen]);
+  useDismiss([dropdownRef], () => setIsOpen(false), isOpen);
 
   const handleNotificationClick = (notification: INotification) => {
     if (!notification.read) {
@@ -127,7 +103,6 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
       {/* Header notification launcher */}
       <Button
         variant="custom"
-        type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={`relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm border transition-all ${
           isOpen

@@ -150,11 +150,10 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
         {/* Quick Actions */}
         <div className="flex items-center gap-2 shrink-0">
           <Button
-            variant="custom"
-            type="button"
+            variant="outline"
+            size="sm"
             onClick={handleDownload}
             disabled={!streamUrl}
-            className="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
             title={t('activities:preview.downloadTitle')}
           >
             <DownloadSimple size={14} weight="bold" />
@@ -164,10 +163,9 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
           </Button>
 
           <Button
-            variant="custom"
-            type="button"
+            variant="ghost"
+            size="icon"
             onClick={() => setIsFullscreen(!isFullscreen)}
-            className="p-2 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface-variant transition-colors cursor-pointer hidden md:flex items-center justify-center"
             title={t(
               isFullscreen
                 ? 'activities:preview.exitFullscreen'
@@ -178,10 +176,10 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
           </Button>
 
           <Button
-            variant="custom"
-            type="button"
+            variant="ghost"
+            size="icon"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg border border-surface-container-highest text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors flex items-center justify-center cursor-pointer ml-1"
+            className="ml-1"
             title={t('activities:preview.closeTitle')}
           >
             <X size={16} weight="bold" />
@@ -199,12 +197,11 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
         </div>
 
         <Button
-          variant="custom"
-          type="button"
+          variant="link"
           onClick={() =>
             streamUrl && window.open(streamUrl, '_blank', 'noopener,noreferrer')
           }
-          className="text-primary-container font-bold hover:underline cursor-pointer shrink-0"
+          className="shrink-0"
         >
           {t('activities:preview.openInChrome')}
         </Button>
@@ -275,11 +272,10 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
             </div>
 
             <Button
-              variant="custom"
-              type="button"
+              variant="outline"
               onClick={handleDownload}
               disabled={!streamUrl}
-              className="w-full py-2.5 px-4 rounded-xl bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full"
             >
               <DownloadSimple size={16} weight="bold" />
               <span>{t('activities:preview.downloadFile')}</span>
@@ -288,7 +284,6 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
             {hasError && (
               <Button
                 variant="custom"
-                type="button"
                 onClick={() => setAttempt((count) => count + 1)}
                 className="text-xs text-outline hover:text-on-surface flex items-center gap-1.5 transition-colors cursor-pointer"
               >

@@ -182,7 +182,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <Button
           variant="custom"
-          type="button"
           onClick={onBack}
           className="inline-flex items-center gap-2 text-xs font-bold text-outline hover:text-on-surface transition-colors cursor-pointer self-start"
         >
@@ -202,10 +201,10 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           </div>
           {canManage && (
             <Button
-              variant="custom"
-              type="button"
+              variant="dangerOutline"
+              size="sm"
               onClick={() => actions.restore(activity)}
-              className="px-3.5 py-1.5 rounded-md bg-white border border-error-container text-error font-bold hover:bg-error-container transition-colors cursor-pointer self-start sm:self-auto flex items-center gap-1.5"
+              className="self-start sm:self-auto"
             >
               <ArrowCounterClockwise size={14} weight="bold" />
               <span>{t('activities:detail.undoCancelAndRestore')}</span>
@@ -230,12 +229,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
         actions={
           <>
             {permissions.canEdit && (
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => actions.edit(activity)}
-                className="h-11 px-4 rounded-md bg-white border border-surface-container-highest hover:bg-surface-container-low text-on-surface font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
-              >
+              <Button variant="outline" onClick={() => actions.edit(activity)}>
                 <PencilSimple size={16} weight="bold" />
                 <span>{t('activities:detail.editActivity')}</span>
               </Button>
@@ -243,10 +237,8 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
 
             {permissions.canCancel && (
               <Button
-                variant="custom"
-                type="button"
+                variant="dangerOutline"
                 onClick={() => actions.cancel(activity)}
-                className="h-11 px-4 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-error font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
                 <XCircle size={16} weight="bold" />
                 <span>{t('activities:detail.cancelActivity')}</span>
@@ -255,10 +247,8 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
 
             {permissions.canRestore && (
               <Button
-                variant="custom"
-                type="button"
+                variant="outline"
                 onClick={() => actions.restore(activity)}
-                className="h-11 px-4 rounded-md bg-white border border-secondary-container hover:bg-brand-secondary-subtle text-brand-secondary font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
                 <ArrowCounterClockwise size={16} weight="bold" />
                 <span>{t('activities:detail.restoreActivity')}</span>
@@ -267,10 +257,8 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
 
             {permissions.canDelete && (
               <Button
-                variant="custom"
-                type="button"
+                variant="dangerOutline"
                 onClick={() => actions.remove(activity)}
-                className="h-11 px-4 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-error font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
                 <Trash size={16} weight="bold" />
                 <span>{t('common:delete')}</span>
@@ -315,10 +303,8 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                 ) : (
                   <Button
                     key={townId}
-                    variant="custom"
                     disabled={createReservationLink.isPending}
                     onClick={() => createReservationLink.mutate(townId)}
-                    className="inline-flex items-center gap-2 rounded-md bg-brand-primary px-3 py-2 text-xs font-semibold text-white"
                   >
                     <LinkSimple size={15} />{' '}
                     {t('activities:reservations.createTownLink', {

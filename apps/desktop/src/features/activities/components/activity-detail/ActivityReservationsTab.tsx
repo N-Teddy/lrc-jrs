@@ -212,14 +212,12 @@ export const ActivityReservationsTab: React.FC<
           )}
 
           <Button
-            variant="custom"
             type="submit"
             disabled={
               (!selectedMember && !name.trim()) ||
               reservePerson.isPending ||
               !canReserve
             }
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-brand-primary px-4 text-xs font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <UserPlus size={15} />
             {reservePerson.isPending

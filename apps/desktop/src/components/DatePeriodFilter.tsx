@@ -169,7 +169,6 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
       >
         <Button
           variant="custom"
-          type="button"
           onClick={handleToggle}
           className="flex items-center gap-2 min-w-0 flex-1 h-full cursor-pointer focus:outline-hidden text-left"
           aria-haspopup="dialog"
@@ -193,7 +192,6 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
           {isFiltered && (
             <Button
               variant="custom"
-              type="button"
               onClick={handleClear}
               title={t('common:clearPeriodFilter')}
               className="w-4 h-4 rounded-full hover:bg-primary-container/15 flex items-center justify-center text-primary-container cursor-pointer"
@@ -203,7 +201,6 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
           )}
           <Button
             variant="custom"
-            type="button"
             onClick={handleToggle}
             tabIndex={-1}
             aria-hidden="true"
@@ -233,7 +230,6 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
           <div className="grid grid-cols-3 p-1 bg-surface-container-low rounded-sm border border-surface-container-highest/80 text-[11px] font-bold">
             <Button
               variant="custom"
-              type="button"
               onClick={() => setActiveTab(PeriodMode.Month)}
               className={`py-1.5 px-2 rounded-sm transition-all cursor-pointer text-center ${
                 activeTab === PeriodMode.Month
@@ -245,7 +241,6 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
             </Button>
             <Button
               variant="custom"
-              type="button"
               onClick={() => setActiveTab(PeriodMode.Year)}
               className={`py-1.5 px-2 rounded-sm transition-all cursor-pointer text-center ${
                 activeTab === PeriodMode.Year
@@ -257,7 +252,6 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
             </Button>
             <Button
               variant="custom"
-              type="button"
               onClick={handleClear}
               className={`py-1.5 px-2 rounded-sm transition-all cursor-pointer text-center ${
                 !isFiltered
@@ -276,7 +270,6 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
               <div className="flex items-center justify-between px-1 py-1 rounded-md bg-[#fdfbf9] border border-surface-container-highest/60">
                 <Button
                   variant="custom"
-                  type="button"
                   onClick={handlePrevYear}
                   className="w-7 h-7 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface flex items-center justify-center transition-colors cursor-pointer"
                   title={t('common:previousYear')}
@@ -293,7 +286,6 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                 </div>
                 <Button
                   variant="custom"
-                  type="button"
                   onClick={handleNextYear}
                   className="w-7 h-7 rounded-md hover:bg-surface-container-low text-outline hover:text-on-surface flex items-center justify-center transition-colors cursor-pointer"
                   title={t('common:nextYear')}
@@ -311,7 +303,6 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                     <Button
                       variant="custom"
                       key={name}
-                      type="button"
                       onClick={() => handleSelectMonth(monthNumber)}
                       className={`h-8 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center justify-center ${
                         isSelected
@@ -340,7 +331,6 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                     <Button
                       variant="custom"
                       key={y}
-                      type="button"
                       onClick={() => handleSelectYearOnly(y)}
                       className={`py-2 px-3 rounded-md border text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
                         isSelected
@@ -371,7 +361,6 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
           <div className="flex items-center justify-between pt-2 border-t border-surface-container text-[11px]">
             <Button
               variant="custom"
-              type="button"
               onClick={handleClear}
               className="text-outline hover:text-primary-container font-semibold transition-colors cursor-pointer"
             >

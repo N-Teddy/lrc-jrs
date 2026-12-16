@@ -78,7 +78,6 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
           </div>
           <Button
             variant="custom"
-            type="button"
             onClick={() => {
               const celebrant = birthdays.find((b) => b.isToday);
               if (celebrant && onTriggerCelebration) {
@@ -111,7 +110,6 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                 <Button
                   variant="custom"
                   key={`strip-${b.id}`}
-                  type="button"
                   onClick={() => onTriggerCelebration?.(b)}
                   className="flex flex-col items-center gap-1 shrink-0 group cursor-pointer focus:outline-none"
                   title={`${b.fullName} • ${b.birthDay} ${capitalizedMonth.slice(0, 4)}`}
@@ -260,7 +258,6 @@ export const UpcomingBirthdaysCard: React.FC<UpcomingBirthdaysCardProps> = ({
                   {b.isToday && onTriggerCelebration && (
                     <Button
                       variant="custom"
-                      type="button"
                       onClick={() => onTriggerCelebration(b)}
                       className="px-2.5 py-1 rounded-sm bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
                       title={t('dashboard:birthdays.playTitle')}

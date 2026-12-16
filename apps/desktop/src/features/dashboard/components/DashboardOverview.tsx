@@ -114,7 +114,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="custom"
-            type="button"
             onClick={() => dashboardQuery.refetch()}
             disabled={dashboardQuery.isFetching}
             className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm border border-surface-container-highest bg-white text-outline shadow-xs transition hover:border-peach-border hover:text-primary-container disabled:cursor-wait"
@@ -204,7 +203,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <Button
             variant="primary"
             size="sm"
-            type="button"
             onClick={() => dashboardQuery.refetch()}
             className="mt-4"
           >

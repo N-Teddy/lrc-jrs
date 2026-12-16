@@ -191,7 +191,6 @@ export const ToastItemComponent: React.FC<{
           {item.action && (
             <Button
               variant="custom"
-              type="button"
               onClick={() => {
                 item.action?.onClick();
                 onDismiss(item.id);
@@ -206,7 +205,6 @@ export const ToastItemComponent: React.FC<{
         {/* Close Button */}
         <Button
           variant="custom"
-          type="button"
           onClick={() => onDismiss(item.id)}
           className="shrink-0 p-1 rounded-sm text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
           aria-label={t('common:toast.dismiss')}

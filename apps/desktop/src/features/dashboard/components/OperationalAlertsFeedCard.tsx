@@ -124,12 +124,7 @@ export const OperationalAlertsFeedCard: React.FC<
           <div className="flex items-center justify-between text-[11px] font-bold text-outline uppercase tracking-wider">
             <span>{t('dashboard:alerts.recentTransfers')}</span>
             {onNavigateToTransfers && (
-              <Button
-                variant="custom"
-                type="button"
-                onClick={onNavigateToTransfers}
-                className="text-primary-container hover:underline normal-case cursor-pointer text-xs"
-              >
+              <Button variant="link" onClick={onNavigateToTransfers}>
                 {t('dashboard:alerts.manage')}
               </Button>
             )}

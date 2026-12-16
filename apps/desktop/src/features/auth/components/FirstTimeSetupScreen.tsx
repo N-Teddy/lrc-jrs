@@ -48,7 +48,6 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
         <div className="mb-7 flex items-center justify-between">
           <Button
             variant="custom"
-            type="button"
             onClick={onCancel}
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted transition hover:text-text-primary"
           >
@@ -108,7 +107,6 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
             </p>
             <Button
               variant="custom"
-              type="button"
               onClick={onCancel}
               className="mt-3 rounded-lg bg-brand-tertiary px-4 py-2 text-xs font-bold text-white transition hover:bg-tertiary"
             >
