@@ -67,7 +67,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       <div className="relative hidden h-full w-1/2 overflow-hidden lg:block">
         <img
           src={fellowshipHero}
-          alt={t('auth:login.heroAlt', 'Youth Community gathering')}
+          alt={t('auth:login.heroAlt')}
           className="h-full w-full object-cover object-center"
         />
       </div>
@@ -86,12 +86,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               <div className="mb-5 flex items-center justify-between">
                 <img
                   src={appLogo}
-                  alt={t('auth:login.logoAlt', 'JRS Portal')}
+                  alt={t('auth:login.logoAlt')}
                   className="h-9 w-auto object-contain rounded-md"
                 />
                 {desktopConfig.isDev && (
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
-                    {t('auth:login.devBadge', 'DEV ENVIRONMENT')}
+                    {t('auth:login.devBadge')}
                   </span>
                 )}
               </div>
@@ -303,7 +303,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               v{APP_VERSION}
             </span>
             <span className="text-outline/50">•</span>
-            <span>{t('auth:desktopEdition', 'Desktop Edition')}</span>
+            <span>{t('auth:desktopEdition')}</span>
           </div>
         </div>
       </div>

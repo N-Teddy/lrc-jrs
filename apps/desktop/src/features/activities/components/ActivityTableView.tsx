@@ -79,10 +79,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
       id: activityToCancel.id,
       dto: {
         status: ActivityStatus.CANCELLED,
-        changeReason: t(
-          'activities:detail.cancelReason',
-          'Activity cancelled by coordinator',
-        ),
+        changeReason: t('activities:detail.cancelReason'),
       },
     });
     setActivityToCancel(null);
@@ -93,10 +90,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
       id: activity.id,
       dto: {
         status: ActivityStatus.SCHEDULED,
-        changeReason: t(
-          'activities:detail.restoreReason',
-          'Activity cancellation reversed and restored',
-        ),
+        changeReason: t('activities:detail.restoreReason'),
       },
     });
   };
@@ -105,10 +99,10 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
     return (
       <TableSkeleton
         columns={[
-          t('activities:table.activity', 'Activity Title'),
-          t('activities:table.schedule', 'Date & Venue'),
-          t('activities:table.status', 'Status'),
-          t('common:actions', 'Actions'),
+          t('activities:table.activity'),
+          t('activities:table.schedule'),
+          t('activities:table.status'),
+          t('common:actions'),
         ]}
         rowCount={Math.min(limit, 8)}
       />
@@ -122,18 +116,12 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
           size="lg"
           imageSrc={emptyActivitiesImg}
           imageAlt="No activities match filters"
-          title={t(
-            'activities:filters.noMatchesTitle',
-            'No activities match your filters',
-          )}
-          description={t(
-            'activities:filters.noMatchesDescShort',
-            'Try adjusting your search terms or filters.',
-          )}
+          title={t('activities:filters.noMatchesTitle')}
+          description={t('activities:filters.noMatchesDescShort')}
           primaryAction={
             onClearFilters
               ? {
-                  label: t('common:clearFilters', 'Clear all filters'),
+                  label: t('common:clearFilters'),
                   icon: <ArrowCounterClockwise size={15} weight="bold" />,
                   onClick: onClearFilters,
                 }
@@ -148,18 +136,12 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
         size="lg"
         imageSrc={emptyActivitiesImg}
         imageAlt="No activities"
-        title={t('activities:table.empty', 'No activities scheduled yet')}
-        description={t(
-          'activities:table.emptyDescShort',
-          'No scheduled activities in this hub yet.',
-        )}
+        title={t('activities:table.empty')}
+        description={t('activities:table.emptyDescShort')}
         primaryAction={
           onPlanActivity
             ? {
-                label: t(
-                  'activities:actions.newActivity',
-                  'Plan First Activity',
-                ),
+                label: t('activities:actions.newActivity'),
                 icon: <Plus size={16} weight="bold" />,
                 onClick: onPlanActivity,
               }
@@ -240,16 +222,12 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-bold border bg-brand-secondary-subtle text-brand-secondary border-secondary-container">
                               <Buildings size={11} weight="bold" />
                               <span>
-                                {t(
-                                  'activities:detail.interTownHost',
-                                  'Inter-Town · Host: {{host}}',
-                                  {
-                                    host:
-                                      activity.hostTown?.name ||
-                                      activity.town?.name ||
-                                      t('activities:detail.otherHost', 'Other'),
-                                  },
-                                )}
+                                {t('activities:detail.interTownHost', {
+                                  host:
+                                    activity.hostTown?.name ||
+                                    activity.town?.name ||
+                                    t('activities:detail.otherHost'),
+                                })}
                               </span>
                             </span>
                           </div>
@@ -262,14 +240,8 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
                                 <span>
                                   +{activity.includedTownIds?.length}{' '}
                                   {activity.includedTownIds?.length === 1
-                                    ? t(
-                                        'activities:interTown.singleTown',
-                                        'participating city',
-                                      )
-                                    : t(
-                                        'activities:interTown.multipleTowns',
-                                        'participating cities',
-                                      )}
+                                    ? t('activities:interTown.singleTown')
+                                    : t('activities:interTown.multipleTowns')}
                                 </span>
                               </span>
                             </div>
@@ -303,7 +275,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
                         <span>{dateInfo.timeRange}</span>
                         {dateInfo.isMultiDay && (
                           <span className="px-1.5 py-0.2 rounded-sm bg-surface-container-low border border-surface-container-highest text-[10px] font-bold uppercase text-on-surface-variant">
-                            {t('activities:table.multiDay', 'Multi-Day')}
+                            {t('activities:table.multiDay')}
                           </span>
                         )}
                       </div>
@@ -372,8 +344,7 @@ export const ActivityTableView: React.FC<ActivityTableViewProps> = ({
               start: (page - 1) * limit + 1,
               end: Math.min(page * limit, total),
               total,
-            }) ||
-              `Showing ${(page - 1) * limit + 1} - ${Math.min(page * limit, total)} of ${total} activities`}
+            })}
           </span>
 
           <PaginationControl

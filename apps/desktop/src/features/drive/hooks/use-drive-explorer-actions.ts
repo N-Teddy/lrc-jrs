@@ -64,19 +64,11 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
 
     if (unsupportedFiles.length > 0) {
       toast.error(
-        t('drive:unsupportedUploadFileType', {
-          name: unsupportedFiles[0],
-          defaultValue: `"${unsupportedFiles[0]}" is not a supported file type.`,
-        }),
+        t('drive:unsupportedUploadFileType', { name: unsupportedFiles[0] }),
       );
     }
     if (oversizedFiles.length > 0) {
-      toast.error(
-        t('drive:uploadFileTooLarge', {
-          name: oversizedFiles[0],
-          defaultValue: `"${oversizedFiles[0]}" exceeds the 25 MB limit.`,
-        }),
-      );
+      toast.error(t('drive:uploadFileTooLarge', { name: oversizedFiles[0] }));
     }
 
     return validFiles;
@@ -178,12 +170,7 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
   const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (uploadFiles.length === 0) {
-      toast.error(
-        t(
-          'drive:selectFilesToUpload',
-          'Please select at least one file to upload.',
-        ),
-      );
+      toast.error(t('drive:selectFilesToUpload'));
       return;
     }
 
@@ -207,7 +194,6 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
         toast.error(
           t('drive:uploadFailedFiles', {
             files: failures.map((file) => file.filename).join(', '),
-            defaultValue: `Could not upload: ${failures.map((file) => file.filename).join(', ')}`,
           }),
         );
       } else {
@@ -226,7 +212,7 @@ export function useDriveExplorerActions(data: DriveExplorerData) {
     e.preventDefault();
     const name = folderNameInput.trim();
     if (!name) {
-      toast.error(t('drive:folderNameEmpty', 'Folder name cannot be empty.'));
+      toast.error(t('drive:folderNameEmpty'));
       return;
     }
 

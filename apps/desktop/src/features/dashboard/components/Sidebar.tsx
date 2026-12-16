@@ -164,7 +164,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {desktopConfig.isDev && (
                   <span
                     className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-white shadow-2xs"
-                    title={t('common:developmentMode', 'Development Mode')}
+                    title={t('common:developmentMode')}
                   />
                 )}
               </div>
@@ -512,10 +512,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {t('common:logOut')}
                   </h3>
                   <p className="text-xs text-outline">
-                    {t(
-                      'common:confirmLogoutDesc',
-                      'Confirm account session termination',
-                    )}
+                    {t('common:confirmLogoutDesc')}
                   </p>
                 </div>
               </div>
@@ -532,10 +529,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {/* Body */}
             <div className="p-6 flex flex-col gap-3">
               <p className="text-xs text-on-surface-variant leading-relaxed">
-                {t(
-                  'common:logoutConfirmBody',
-                  'Are you sure you want to log out of your session? You will need your login credentials to sign back in.',
-                )}
+                {t('common:logoutConfirmBody')}
               </p>
             </div>
 

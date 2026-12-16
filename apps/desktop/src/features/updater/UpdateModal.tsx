@@ -93,18 +93,14 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-lg font-bold text-on-surface tracking-tight">
-                  {releaseNotes.title ||
-                    t('dashboard:whatsNewModal.title', "What's New in LRC JRS")}
+                  {releaseNotes.title || t('dashboard:whatsNewModal.title')}
                 </h3>
                 <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-white border border-surface-container-highest text-primary-container shadow-2xs">
                   v{activeVersion}
                 </span>
               </div>
               <p className="text-xs text-on-surface-variant mt-0.5">
-                {t(
-                  'dashboard:whatsNewModal.subtitle',
-                  'Helpful improvements and updates designed for your community teamwork.',
-                )}
+                {t('dashboard:whatsNewModal.subtitle')}
               </p>
             </div>
           </div>
@@ -115,7 +111,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
               type="button"
               onClick={dismiss}
               className="rounded-md p-1.5 text-outline hover:bg-[#ebdcd5] hover:text-on-surface transition-colors cursor-pointer shrink-0"
-              aria-label={t('common:close', 'Close')}
+              aria-label={t('common:close')}
             >
               <X size={18} weight="bold" />
             </Button>
@@ -127,7 +123,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
           {/* Version Switcher Pills */}
           <div className="flex items-center gap-1.5 p-1 bg-surface-container-low rounded-md border border-surface-container-highest">
             <span className="text-[11px] font-bold text-outline px-1.5 uppercase tracking-wider">
-              {t('dashboard:whatsNewModal.versions', 'Releases')}:
+              {t('dashboard:whatsNewModal.versions')}:
             </span>
             {changelogEntries.map((entry) => {
               const cleanEntry = entry.version.replace(/^v/, '');
@@ -151,7 +147,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                   <span>v{entry.version}</span>
                   {isCurrent && (
                     <span className="text-[9px] px-1 py-0.2 rounded bg-brand-secondary-subtle text-brand-secondary font-bold">
-                      {t('dashboard:whatsNewModal.current', 'Current')}
+                      {t('dashboard:whatsNewModal.current')}
                     </span>
                   )}
                 </Button>
@@ -183,12 +179,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                   weight="bold"
                   className="text-brand-secondary"
                 />
-                <span>
-                  {t(
-                    'dashboard:whatsNewModal.upToDate',
-                    'You are using the latest version',
-                  )}
-                </span>
+                <span>{t('dashboard:whatsNewModal.upToDate')}</span>
               </div>
             ) : null}
           </div>
@@ -205,12 +196,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                 <span className="flex h-5 w-5 items-center justify-center rounded-md bg-peach-container text-on-peach-container">
                   <Sparkle size={12} weight="fill" />
                 </span>
-                <span>
-                  {t(
-                    'dashboard:whatsNewModal.featuresTitle',
-                    'New Tools to Help Your Work',
-                  )}
-                </span>
+                <span>{t('dashboard:whatsNewModal.featuresTitle')}</span>
               </div>
               {releaseNotes.features.length > 0 && (
                 <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-md bg-surface-container-low text-primary-container border border-surface-container-highest">
@@ -233,10 +219,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
               </div>
             ) : (
               <div className="rounded-lg bg-surface-container-low/40 border border-dashed border-surface-container-highest p-4 text-center text-xs text-outline">
-                {t(
-                  'dashboard:whatsNewModal.noNewTools',
-                  'No new tools introduced in this release.',
-                )}
+                {t('dashboard:whatsNewModal.noNewTools')}
               </div>
             )}
           </div>
@@ -248,12 +231,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                 <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#d8ebd9] text-success-text">
                   <Wrench size={12} weight="fill" />
                 </span>
-                <span>
-                  {t(
-                    'dashboard:whatsNewModal.fixesTitle',
-                    'Improvements & Smoother Experience',
-                  )}
-                </span>
+                <span>{t('dashboard:whatsNewModal.fixesTitle')}</span>
               </div>
               {releaseNotes.fixes.length > 0 && (
                 <span className="text-[11px] font-bold px-1.5 py-0.2 rounded-md bg-brand-secondary-subtle text-brand-secondary border border-[#d2e0d5]">
@@ -276,10 +254,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
               </div>
             ) : (
               <div className="rounded-lg bg-brand-secondary-subtle/30 border border-dashed border-[#d2e0d5] p-4 text-center text-xs text-outline">
-                {t(
-                  'dashboard:whatsNewModal.noFixes',
-                  'No specific fixes recorded for this release.',
-                )}
+                {t('dashboard:whatsNewModal.noFixes')}
               </div>
             )}
           </div>
@@ -294,10 +269,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                   className="animate-spin text-primary-container"
                   size={16}
                 />
-                {t(
-                  'dashboard:whatsNewModal.downloading',
-                  'Downloading update files...',
-                )}
+                {t('dashboard:whatsNewModal.downloading')}
               </span>
               <span className="font-mono font-bold text-primary-container">
                 {downloadProgress}%
@@ -322,10 +294,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
             />
             <div className="text-xs text-success-text leading-relaxed">
               <strong className="font-bold block mb-0.5">
-                {t(
-                  'dashboard:whatsNewModal.installed',
-                  'Update installed! Please restart the portal to use the new version.',
-                )}
+                {t('dashboard:whatsNewModal.installed')}
               </strong>
               {isLinux
                 ? 'Please close and restart the application from your menu.'
@@ -362,14 +331,8 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
               />
               <span>
                 {isChecking
-                  ? t(
-                      'dashboard:whatsNewModal.checking',
-                      'Checking for updates...',
-                    )
-                  : t(
-                      'dashboard:whatsNewModal.checkForUpdates',
-                      'Check for updates',
-                    )}
+                  ? t('dashboard:whatsNewModal.checking')
+                  : t('dashboard:whatsNewModal.checkForUpdates')}
               </span>
             </Button>
           )}
@@ -384,7 +347,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                 onClick={dismiss}
                 className="h-10 px-4 text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-[#ebdcd5] rounded-sm transition-colors cursor-pointer"
               >
-                {t('dashboard:whatsNewModal.remindLater', 'Remind Me Later')}
+                {t('dashboard:whatsNewModal.remindLater')}
               </Button>
               <Button
                 variant="primary"
@@ -394,25 +357,20 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
                 className="shadow-primary-container/30"
               >
                 <DownloadSimple size={16} weight="bold" />
-                <span>
-                  {t('dashboard:whatsNewModal.updateNow', 'Install Update Now')}
-                </span>
+                <span>{t('dashboard:whatsNewModal.updateNow')}</span>
               </Button>
             </>
           )}
 
           {!hasUpdate && !isDownloading && !isInstalled && (
             <Button variant="outline" size="md" type="button" onClick={dismiss}>
-              {t('dashboard:whatsNewModal.close', 'Got It, Close')}
+              {t('dashboard:whatsNewModal.close')}
             </Button>
           )}
 
           {isDownloading && (
             <span className="text-xs text-outline italic">
-              {t(
-                'dashboard:whatsNewModal.downloading',
-                'Please keep the application open while updating...',
-              )}
+              {t('dashboard:whatsNewModal.downloading')}
             </span>
           )}
 
@@ -423,7 +381,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
               onClick={dismiss}
               className="h-10 px-5 text-xs font-bold text-white bg-brand-secondary hover:bg-[#3d5a45] rounded-sm shadow-xs transition-all cursor-pointer"
             >
-              {t('dashboard:whatsNewModal.close', 'Got It, Close')}
+              {t('dashboard:whatsNewModal.close')}
             </Button>
           )}
         </div>

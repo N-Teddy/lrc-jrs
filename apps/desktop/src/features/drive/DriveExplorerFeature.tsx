@@ -38,10 +38,7 @@ const DriveExplorerContent: React.FC = () => {
 
       {(explorer.isFoldersError || explorer.isDriveFilesError) && (
         <QueryErrorNotice
-          message={t(
-            'drive:loadFailed',
-            'Could not load Drive files or folders. Showing the last loaded data where available.',
-          )}
+          message={t('drive:loadFailed')}
           onRetry={() => {
             void Promise.all([
               explorer.refetchFolders(),

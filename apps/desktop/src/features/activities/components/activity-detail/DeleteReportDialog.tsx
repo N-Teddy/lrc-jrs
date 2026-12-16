@@ -29,10 +29,7 @@ export const DeleteReportDialog: React.FC<DeleteReportDialogProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold text-on-surface">
-                {t(
-                  'activities:detail.deleteReportModal.title',
-                  'Delete Report File',
-                )}
+                {t('activities:detail.deleteReportModal.title')}
               </h3>
               <p className="text-xs text-outline truncate max-w-xs">
                 {report.filename}
@@ -51,10 +48,7 @@ export const DeleteReportDialog: React.FC<DeleteReportDialogProps> = ({
 
         <div className="p-6 flex flex-col gap-4">
           <p className="text-xs text-on-surface-variant leading-relaxed">
-            {t(
-              'activities:detail.deleteReportModal.desc',
-              'Are you sure you want to permanently delete this report file from Google Drive and remove it from this activity record?',
-            )}
+            {t('activities:detail.deleteReportModal.desc')}
           </p>
 
           <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-surface-container">
@@ -64,7 +58,7 @@ export const DeleteReportDialog: React.FC<DeleteReportDialogProps> = ({
               onClick={() => onClose()}
               className="h-10 px-4 rounded-sm bg-white border border-surface-container-highest text-on-surface-variant font-bold text-xs hover:bg-surface-container-low cursor-pointer"
             >
-              {t('common:cancel', 'Cancel')}
+              {t('common:cancel')}
             </Button>
             <Button
               variant="danger"
@@ -76,14 +70,8 @@ export const DeleteReportDialog: React.FC<DeleteReportDialogProps> = ({
               <Trash size={14} weight="bold" />
               <span>
                 {isPending
-                  ? t(
-                      'activities:detail.deleteReportModal.deleting',
-                      'Deleting...',
-                    )
-                  : t(
-                      'activities:detail.deleteReportModal.confirm',
-                      'Confirm Delete',
-                    )}
+                  ? t('activities:detail.deleteReportModal.deleting')
+                  : t('activities:detail.deleteReportModal.confirm')}
               </span>
             </Button>
           </div>

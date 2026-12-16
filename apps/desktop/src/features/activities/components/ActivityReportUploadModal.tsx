@@ -86,10 +86,7 @@ export const ActivityReportUploadModal: React.FC<
       const file = fileList[i];
       if (file.size > 25 * 1024 * 1024) {
         toast.error(
-          t('activities:reportsModal.fileTooLarge', {
-            name: file.name,
-            defaultValue: `"${file.name}" exceeds maximum allowed limit (25 MB)`,
-          }),
+          t('activities:reportsModal.fileTooLarge', { name: file.name }),
         );
         return;
       }
@@ -116,12 +113,7 @@ export const ActivityReportUploadModal: React.FC<
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedFiles.length === 0) {
-      toast.error(
-        t(
-          'activities:reportsModal.selectAtLeastOne',
-          'Please select at least one report file to upload',
-        ),
-      );
+      toast.error(t('activities:reportsModal.selectAtLeastOne'));
       return;
     }
 
@@ -164,9 +156,7 @@ export const ActivityReportUploadModal: React.FC<
       onClose();
     } catch {
       if (controller?.signal.aborted) {
-        toast.info(
-          t('activities:reportsModal.uploadCancelled', 'Upload cancelled.'),
-        );
+        toast.info(t('activities:reportsModal.uploadCancelled'));
       }
     } finally {
       uploadAbortRef.current = null;
@@ -203,10 +193,7 @@ export const ActivityReportUploadModal: React.FC<
           </div>
           <div>
             <h2 className="text-base font-bold text-on-surface">
-              {t(
-                'activities:reportsModal.title',
-                'Activity Reports & Cloud Archive',
-              )}
+              {t('activities:reportsModal.title')}
             </h2>
             <p className="text-xs text-outline mt-0.5 truncate max-w-sm">
               {activity.title} ({activity.town?.name})
@@ -249,19 +236,11 @@ export const ActivityReportUploadModal: React.FC<
                   weight="bold"
                   className="text-primary-container"
                 />
-                <span>
-                  {t(
-                    'activities:reportsModal.destFolder',
-                    'Destination Google Drive Folder',
-                  )}
-                </span>
+                <span>{t('activities:reportsModal.destFolder')}</span>
               </span>
               {isFoldersLoading && (
                 <span className="text-[10px] text-outline animate-pulse">
-                  {t(
-                    'activities:reportsModal.scanningFolders',
-                    'Scanning folders...',
-                  )}
+                  {t('activities:reportsModal.scanningFolders')}
                 </span>
               )}
             </label>
@@ -275,10 +254,7 @@ export const ActivityReportUploadModal: React.FC<
               options={folderOptions}
               variant="form"
               size="md"
-              placeholder={t(
-                'activities:reportsModal.selectFolderPlaceholder',
-                'Select Destination Folder...',
-              )}
+              placeholder={t('activities:reportsModal.selectFolderPlaceholder')}
             />
           </div>
 
@@ -294,22 +270,14 @@ export const ActivityReportUploadModal: React.FC<
           {uploadMutation.isPending && (
             <div className="flex flex-col gap-2" role="status">
               <div className="flex justify-between gap-3 text-xs text-on-surface-variant">
-                <span>
-                  {t(
-                    'activities:reportsModal.uploadProgress',
-                    'Uploading reports…',
-                  )}
-                </span>
+                <span>{t('activities:reportsModal.uploadProgress')}</span>
                 {uploadProgress !== null && <span>{uploadProgress}%</span>}
               </div>
               <progress
                 className="h-2 w-full accent-primary-container"
                 max={100}
                 value={uploadProgress ?? undefined}
-                aria-label={t(
-                  'activities:reportsModal.uploadProgress',
-                  'Uploading reports…',
-                )}
+                aria-label={t('activities:reportsModal.uploadProgress')}
               />
             </div>
           )}
@@ -320,10 +288,7 @@ export const ActivityReportUploadModal: React.FC<
               htmlFor="activity-report-summary-input"
               className="text-xs font-bold text-on-surface"
             >
-              {t(
-                'activities:reportsModal.sessionNotes',
-                'Community Session Notes / Summary (Optional)',
-              )}
+              {t('activities:reportsModal.sessionNotes')}
             </label>
             <Textarea
               variant="default"
@@ -335,10 +300,7 @@ export const ActivityReportUploadModal: React.FC<
                 uploadIdRef.current = null;
                 setSummary(e.target.value);
               }}
-              placeholder={t(
-                'activities:reportsModal.sessionNotesPlaceholder',
-                'Record activity outcomes, key milestones, or notes for these reports...',
-              )}
+              placeholder={t('activities:reportsModal.sessionNotesPlaceholder')}
               className="px-3.5 py-2.5 bg-surface-container-low/50"
             />
           </div>
@@ -358,8 +320,8 @@ export const ActivityReportUploadModal: React.FC<
               className="h-10 px-4 rounded-sm border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"
             >
               {uploadMutation.isPending
-                ? t('activities:reportsModal.cancelUpload', 'Cancel upload')
-                : t('common:cancel', 'Cancel')}
+                ? t('activities:reportsModal.cancelUpload')
+                : t('common:cancel')}
             </Button>
             <Button
               variant="primary"
@@ -370,16 +332,12 @@ export const ActivityReportUploadModal: React.FC<
               <UploadSimple size={16} weight="bold" />
               <span>
                 {uploadMutation.isPending
-                  ? t('activities:reportsModal.syncing', 'Syncing to Drive...')
+                  ? t('activities:reportsModal.syncing')
                   : selectedFiles.length > 1
                     ? t('activities:reportsModal.uploadMultiple', {
                         count: selectedFiles.length,
-                        defaultValue: `Upload ${selectedFiles.length} Reports`,
                       })
-                    : t(
-                        'activities:reportsModal.uploadSingle',
-                        'Upload to Google Drive',
-                      )}
+                    : t('activities:reportsModal.uploadSingle')}
               </span>
             </Button>
           </div>

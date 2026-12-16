@@ -80,7 +80,7 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
 
           <span className="px-2.5 py-1 rounded-sm text-xs font-mono font-bold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
             {activity.town?.name || activity.town?.code}{' '}
-            {t('activities:detail.hub', 'Hub')}
+            {t('activities:detail.hub')}
           </span>
 
           {isParticipating && (
@@ -91,8 +91,7 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
                   host:
                     activity.hostTown?.name ||
                     activity.town?.name ||
-                    t('activities:detail.otherHost', 'Other'),
-                  defaultValue: 'Inter-Town · Host: {{host}}',
+                    t('activities:detail.otherHost'),
                 })}
               </span>
             </span>
@@ -101,9 +100,7 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
           {isLocked && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-xs font-bold bg-warning-subtle border border-warning-border text-on-peach-container">
               <Lock size={13} weight="bold" />
-              <span>
-                {t('activities:detail.attendanceSealed', 'Attendance Sealed')}
-              </span>
+              <span>{t('activities:detail.attendanceSealed')}</span>
             </span>
           )}
         </div>
@@ -135,7 +132,6 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
               <span className="font-medium text-on-surface">
                 {t('activities:detail.hostPrefix', {
                   host: activity.town.name,
-                  defaultValue: 'Host: {{host}}',
                 })}
               </span>
             </div>
@@ -153,7 +149,6 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
                   towns: activity.includedTowns
                     .map((town) => town.name)
                     .join(', '),
-                  defaultValue: 'Participating: {{towns}}',
                 })}
               </span>
             </div>
@@ -166,33 +161,20 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
         {isCancelled ? (
           <div className="h-11 px-5 rounded-md bg-error-container/60 border border-error-container text-error font-bold text-xs flex items-center justify-center gap-2 select-none shadow-2xs">
             <XCircle size={18} weight="bold" />
-            <span>
-              {t('activities:detail.activityCancelled', 'Activity Cancelled')}
-            </span>
+            <span>{t('activities:detail.activityCancelled')}</span>
           </div>
         ) : !isDayOfActivityOrLater ? (
           <div
             className="h-11 px-5 rounded-md bg-surface-container-low border border-surface-container-highest text-outline font-semibold text-xs flex items-center justify-center gap-2 select-none shadow-2xs"
-            title={t(
-              'activities:detail.attendanceOpensOnDayTooltip',
-              'Attendance roll-call opens on the day of the activity',
-            )}
+            title={t('activities:detail.attendanceOpensOnDayTooltip')}
           >
             <Clock size={18} weight="bold" className="text-primary-container" />
-            <span>
-              {t(
-                'activities:detail.attendanceOpensOnDay',
-                'Attendance Opens on Activity Day',
-              )}
-            </span>
+            <span>{t('activities:detail.attendanceOpensOnDay')}</span>
           </div>
         ) : !canManage ? (
           <div
             className="h-11 px-5 rounded-md bg-surface-container-low border border-surface-container-highest text-outline font-semibold text-xs flex items-center justify-center gap-2 select-none shadow-2xs"
-            title={t(
-              'activities:detail.hostTownEventTooltip',
-              'Attendance is managed exclusively by the host town Contact Person',
-            )}
+            title={t('activities:detail.hostTownEventTooltip')}
           >
             <Buildings
               size={18}
@@ -204,8 +186,7 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
                 host:
                   activity.hostTown?.name ||
                   activity.town?.name ||
-                  t('activities:detail.hostFallback', 'Host'),
-                defaultValue: 'Host Town Event ({{host}})',
+                  t('activities:detail.hostFallback'),
               })}
             </span>
           </div>
@@ -222,26 +203,17 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
             }`}
             title={
               isLocked && !isCurrentUserAp
-                ? t(
-                    'activities:detail.attendanceSealedTooltip',
-                    'Attendance roll-call is sealed. Only an AP can modify.',
-                  )
-                : t(
-                    'activities:detail.trackAttendanceTooltip',
-                    'Open live attendance roll-call roster',
-                  )
+                ? t('activities:detail.attendanceSealedTooltip')
+                : t('activities:detail.trackAttendanceTooltip')
             }
           >
             <UserCheck size={18} weight="bold" />
             <span>
               {isLocked
                 ? isCurrentUserAp
-                  ? t(
-                      'activities:detail.modifyAttendanceAp',
-                      'Modify Attendance (AP Override)',
-                    )
-                  : t('activities:detail.attendanceSealed', 'Attendance Sealed')
-                : t('activities:detail.trackAttendance', 'Track Attendance')}
+                  ? t('activities:detail.modifyAttendanceAp')
+                  : t('activities:detail.attendanceSealed')
+                : t('activities:detail.trackAttendance')}
             </span>
           </Button>
         )}
@@ -262,9 +234,8 @@ export const ActivityHeroBanner: React.FC<ActivityHeroBannerProps> = ({
               {reportsCount > 0
                 ? t('activities:detail.manageReportsCount', {
                     count: reportsCount,
-                    defaultValue: `Manage Reports (${reportsCount})`,
                   })
-                : t('activities:detail.uploadReport', 'Upload Report')}
+                : t('activities:detail.uploadReport')}
             </span>
           </Button>
         )}

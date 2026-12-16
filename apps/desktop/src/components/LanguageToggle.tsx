@@ -38,8 +38,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
               ? 'bg-primary-container text-white shadow-xs'
               : 'text-outline hover:text-on-surface hover:bg-surface-container-low'
           }`}
-          title={t('common:switchToEnglish', 'Switch to English')}
-          aria-label={t('common:switchToEnglish', 'Switch to English')}
+          title={t('common:switchToEnglish')}
+          aria-label={t('common:switchToEnglish')}
         >
           EN
         </Button>
@@ -52,8 +52,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
               ? 'bg-primary-container text-white shadow-xs'
               : 'text-outline hover:text-on-surface hover:bg-surface-container-low'
           }`}
-          title={t('common:switchToFrench', 'Passer en Français')}
-          aria-label={t('common:switchToFrench', 'Passer en Français')}
+          title={t('common:switchToFrench')}
+          aria-label={t('common:switchToFrench')}
         >
           FR
         </Button>
@@ -79,8 +79,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
             ? 'bg-primary-container text-white shadow-xs'
             : 'text-outline hover:text-on-surface hover:bg-surface-container-low'
         }`}
-        title={t('common:switchToEnglish', 'Switch to English')}
-        aria-label={t('common:switchToEnglish', 'Switch to English')}
+        title={t('common:switchToEnglish')}
+        aria-label={t('common:switchToEnglish')}
       >
         EN
       </Button>
@@ -93,8 +93,8 @@ export const LanguageToggle: React.FC<LanguageToggleProps> = ({
             ? 'bg-primary-container text-white shadow-xs'
             : 'text-outline hover:text-on-surface hover:bg-surface-container-low'
         }`}
-        title={t('common:switchToFrench', 'Passer en Français')}
-        aria-label={t('common:switchToFrench', 'Passer en Français')}
+        title={t('common:switchToFrench')}
+        aria-label={t('common:switchToFrench')}
       >
         FR
       </Button>

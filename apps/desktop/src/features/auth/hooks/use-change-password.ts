@@ -92,13 +92,7 @@ export function useChangePassword({
       }, 2000);
     } catch (err: unknown) {
       setErrorMessage(
-        extractAuthErrorMessage(
-          err,
-          t(
-            'auth:errors.changeFailed',
-            'Could not change password. Please check your current password.',
-          ),
-        ),
+        extractAuthErrorMessage(err, t('auth:errors.changeFailed')),
       );
     }
   };

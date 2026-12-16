@@ -59,7 +59,7 @@ export const ActivityHistoryTimeline: React.FC<
     if (!townIds || townIds.length === 0) {
       return (
         <span className="text-outline italic">
-          {t('activities:audit.fields.none', 'None')}
+          {t('activities:audit.fields.none')}
         </span>
       );
     }
@@ -90,7 +90,7 @@ export const ActivityHistoryTimeline: React.FC<
     if (prev.title !== undefined || next.title !== undefined) {
       fields.push({
         id: 'title',
-        label: t('activities:audit.fields.title', 'Activity Title'),
+        label: t('activities:audit.fields.title'),
         prev: prev.title || '—',
         current: next.title || '—',
         icon: TextAlignLeft,
@@ -108,7 +108,7 @@ export const ActivityHistoryTimeline: React.FC<
 
       fields.push({
         id: 'activityType',
-        label: t('activities:audit.fields.activityType', 'Activity Type'),
+        label: t('activities:audit.fields.activityType'),
         prev: prevConfig ? (
           <span
             className={`inline-flex items-center px-2 py-0.5 rounded-sm text-[10px] font-bold border ${prevConfig.badgeBg} ${prevConfig.badgeText} ${prevConfig.badgeBorder}`}
@@ -135,7 +135,7 @@ export const ActivityHistoryTimeline: React.FC<
     if (prev.startDate || next.startDate) {
       fields.push({
         id: 'startDate',
-        label: t('activities:audit.fields.startDate', 'Start Date & Time'),
+        label: t('activities:audit.fields.startDate'),
         prev: formatDateTime(prev.startDate),
         current: formatDateTime(next.startDate),
         icon: CalendarBlank,
@@ -146,7 +146,7 @@ export const ActivityHistoryTimeline: React.FC<
     if (prev.endDate || next.endDate) {
       fields.push({
         id: 'endDate',
-        label: t('activities:audit.fields.endDate', 'End Date & Time'),
+        label: t('activities:audit.fields.endDate'),
         prev: formatDateTime(prev.endDate),
         current: formatDateTime(next.endDate),
         icon: Clock,
@@ -163,7 +163,7 @@ export const ActivityHistoryTimeline: React.FC<
         : '—';
       fields.push({
         id: 'townId',
-        label: t('activities:audit.fields.town', 'Host Community Hub'),
+        label: t('activities:audit.fields.town'),
         prev: prevTownName,
         current: nextTownName,
         icon: MapPin,
@@ -177,10 +177,7 @@ export const ActivityHistoryTimeline: React.FC<
     ) {
       fields.push({
         id: 'includedTownIds',
-        label: t(
-          'activities:audit.fields.participantTowns',
-          'Participating Hubs',
-        ),
+        label: t('activities:audit.fields.participantTowns'),
         prev: renderTownList(prev.includedTownIds),
         current: renderTownList(next.includedTownIds),
         icon: Users,
@@ -191,17 +188,9 @@ export const ActivityHistoryTimeline: React.FC<
     if (prev.status || next.status) {
       fields.push({
         id: 'status',
-        label: t('activities:audit.fields.status', 'Activity Status'),
-        prev: prev.status
-          ? t(`activities:statuses.${prev.status}`, {
-              defaultValue: prev.status,
-            })
-          : '—',
-        current: next.status
-          ? t(`activities:statuses.${next.status}`, {
-              defaultValue: next.status,
-            })
-          : '—',
+        label: t('activities:audit.fields.status'),
+        prev: prev.status ? t(`activities:statuses.${prev.status}`) : '—',
+        current: next.status ? t(`activities:statuses.${next.status}`) : '—',
         icon: Tag,
       });
     }
@@ -210,19 +199,19 @@ export const ActivityHistoryTimeline: React.FC<
     if (prev.notes !== undefined || next.notes !== undefined) {
       fields.push({
         id: 'notes',
-        label: t('activities:audit.fields.notes', 'Notes / Remarks'),
+        label: t('activities:audit.fields.notes'),
         prev: prev.notes ? (
           <span className="italic">{prev.notes}</span>
         ) : (
           <span className="text-outline italic">
-            {t('activities:audit.fields.none', 'None')}
+            {t('activities:audit.fields.none')}
           </span>
         ),
         current: next.notes ? (
           <span className="italic">{next.notes}</span>
         ) : (
           <span className="text-outline italic">
-            {t('activities:audit.fields.none', 'None')}
+            {t('activities:audit.fields.none')}
           </span>
         ),
         icon: Notebook,
@@ -238,16 +227,13 @@ export const ActivityHistoryTimeline: React.FC<
       const nextLocked = Boolean((next as any).isAttendanceLocked);
       fields.push({
         id: 'isAttendanceLocked',
-        label: t(
-          'activities:audit.fields.attendanceLock',
-          'Attendance Lock Override',
-        ),
+        label: t('activities:audit.fields.attendanceLock'),
         prev: prevLocked
-          ? t('activities:audit.fields.locked', 'Locked')
-          : t('activities:audit.fields.unlocked', 'Unlocked'),
+          ? t('activities:audit.fields.locked')
+          : t('activities:audit.fields.unlocked'),
         current: nextLocked
-          ? t('activities:audit.fields.locked', 'Locked')
-          : t('activities:audit.fields.unlocked', 'Unlocked'),
+          ? t('activities:audit.fields.locked')
+          : t('activities:audit.fields.unlocked'),
         icon: nextLocked ? Lock : LockOpen,
       });
     }
@@ -304,18 +290,10 @@ export const ActivityHistoryTimeline: React.FC<
               weight="bold"
               className="text-primary-container"
             />
-            <span>
-              {t(
-                'activities:detail.historyTab.title',
-                'Activity Change & Audit History',
-              )}
-            </span>
+            <span>{t('activities:detail.historyTab.title')}</span>
           </h3>
           <p className="text-xs text-outline">
-            {t(
-              'activities:audit.subtitle',
-              'Trace complete modification baselines, reschedules, and hub roster changes.',
-            )}
+            {t('activities:audit.subtitle')}
           </p>
         </div>
       </div>
@@ -327,11 +305,8 @@ export const ActivityHistoryTimeline: React.FC<
             size="md"
             imageSrc={emptyTimelineSvg}
             imageAlt="No modifications recorded"
-            title={t('activities:noHistory', 'No modifications recorded.')}
-            description={t(
-              'activities:audit.emptyStateDesc',
-              'This activity follows its original schedule and baseline configuration.',
-            )}
+            title={t('activities:noHistory')}
+            description={t('activities:audit.emptyStateDesc')}
           />
         </div>
       ) : (
@@ -370,7 +345,6 @@ export const ActivityHistoryTimeline: React.FC<
                         <span className="text-[11px] font-mono text-outline">
                           {t('activities:audit.revisionNumber', {
                             number: history.indexOf(log) + 1,
-                            defaultValue: `Revision #${history.indexOf(log) + 1}`,
                           })}
                         </span>
                       </div>
@@ -399,7 +373,6 @@ export const ActivityHistoryTimeline: React.FC<
                       <span className="font-semibold text-on-surface">
                         {t('activities:audit.modifiedBy', {
                           name: log.changedByName,
-                          defaultValue: `Modified by: ${log.changedByName || 'Administrator'}`,
                         })}
                       </span>
                     </div>
@@ -408,10 +381,7 @@ export const ActivityHistoryTimeline: React.FC<
                     {log.reason && (
                       <div className="text-xs text-on-surface-variant bg-white p-3 rounded-sm border border-surface-container-highest flex flex-col gap-1">
                         <span className="font-bold text-[10px] uppercase tracking-wider text-outline">
-                          {t(
-                            'activities:audit.documentedReason',
-                            'Documented Reason:',
-                          )}
+                          {t('activities:audit.documentedReason')}
                         </span>
                         <p className="italic">"{log.reason}"</p>
                       </div>
@@ -424,10 +394,7 @@ export const ActivityHistoryTimeline: React.FC<
                           {/* Previous State */}
                           <div className="bg-surface-container-low/70 rounded-sm p-3 border border-surface-container-highest flex flex-col gap-2">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-outline">
-                              {t(
-                                'activities:audit.previousState',
-                                'Previous State',
-                              )}
+                              {t('activities:audit.previousState')}
                             </span>
                             {changedFields.map((field) => {
                               const Icon = field.icon;
@@ -457,7 +424,7 @@ export const ActivityHistoryTimeline: React.FC<
                           {/* New State */}
                           <div className="bg-brand-secondary-subtle/60 rounded-sm p-3 border border-secondary-container flex flex-col gap-2">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-brand-secondary">
-                              {t('activities:audit.newState', 'New State')}
+                              {t('activities:audit.newState')}
                             </span>
                             {changedFields.map((field) => {
                               const Icon = field.icon;

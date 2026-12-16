@@ -63,7 +63,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
         type="button"
         onClick={onToggle}
         className="w-6 h-6 rounded-md hover:bg-[#eddcd5] text-outline hover:text-primary-container flex items-center justify-center transition-colors cursor-pointer"
-        aria-label={t('activities:actions.menuLabel', 'Activity Actions')}
+        aria-label={t('activities:actions.menuLabel')}
       >
         <DotsThreeVertical size={16} weight="bold" />
       </Button>
@@ -88,7 +88,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
             className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
           >
             <Eye size={14} weight="bold" className="text-primary-container" />
-            <span>{t('activities:card.details', 'Details')}</span>
+            <span>{t('activities:card.details')}</span>
           </Button>
 
           {canManage && !isCompleted && (
@@ -102,9 +102,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
               className="w-full px-3 py-1.5 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
             >
               <PencilSimple size={14} weight="bold" />
-              <span>
-                {t('activities:editOrReschedule', 'Edit / Reschedule')}
-              </span>
+              <span>{t('activities:editOrReschedule')}</span>
             </Button>
           )}
 
@@ -119,9 +117,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
               className="w-full px-3 py-1.5 text-left text-xs text-error hover:bg-error-container flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
             >
               <XCircle size={14} weight="bold" />
-              <span>
-                {t('activities:detail.cancelActivity', 'Cancel Activity')}
-              </span>
+              <span>{t('activities:detail.cancelActivity')}</span>
             </Button>
           )}
 
@@ -136,9 +132,7 @@ export const ActivityActionMenu: React.FC<ActivityActionMenuProps> = ({
               className="w-full px-3 py-1.5 text-left text-xs text-brand-secondary hover:bg-brand-secondary-subtle flex items-center gap-2 font-medium cursor-pointer whitespace-nowrap"
             >
               <ArrowCounterClockwise size={14} weight="bold" />
-              <span>
-                {t('activities:detail.restoreActivity', 'Restore Activity')}
-              </span>
+              <span>{t('activities:detail.restoreActivity')}</span>
             </Button>
           )}
 

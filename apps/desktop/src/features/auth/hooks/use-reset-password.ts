@@ -56,13 +56,7 @@ export function useResetPassword({ resetToken }: UseResetPasswordOptions) {
       setIsSuccess(true);
     } catch (err: unknown) {
       setErrorMessage(
-        extractAuthErrorMessage(
-          err,
-          t(
-            'auth:errors.resetFailed',
-            'Failed to reset password. The reset session may have expired.',
-          ),
-        ),
+        extractAuthErrorMessage(err, t('auth:errors.resetFailed')),
       );
     }
   };

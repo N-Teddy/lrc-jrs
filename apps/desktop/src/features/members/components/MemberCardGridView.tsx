@@ -100,18 +100,12 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
           size="lg"
           imageSrc={emptyMembersImg}
           imageAlt="No members match filters"
-          title={t(
-            'members:table.noFilterMatches',
-            'No members match your filters',
-          )}
-          description={t(
-            'members:table.noFilterMatchesDesc',
-            'Try adjusting your search query or filters.',
-          )}
+          title={t('members:table.noFilterMatches')}
+          description={t('members:table.noFilterMatchesDesc')}
           primaryAction={
             onClearFilters
               ? {
-                  label: t('common:clearFilters', 'Clear all filters'),
+                  label: t('common:clearFilters'),
                   icon: <ArrowCounterClockwise size={15} weight="bold" />,
                   onClick: onClearFilters,
                 }
@@ -126,21 +120,12 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
         size="lg"
         imageSrc={emptyMembersImg}
         imageAlt="No members"
-        title={t(
-          'members:table.directoryEmpty',
-          'Community directory is empty',
-        )}
-        description={t(
-          'members:table.directoryEmptyDesc',
-          'No members registered in this hub yet.',
-        )}
+        title={t('members:table.directoryEmpty')}
+        description={t('members:table.directoryEmptyDesc')}
         primaryAction={
           onRegisterMember
             ? {
-                label: t(
-                  'members:actions.registerMember',
-                  'Register First Member',
-                ),
+                label: t('members:actions.registerMember'),
                 icon: <UserPlus size={16} weight="bold" />,
                 onClick: onRegisterMember,
               }
@@ -277,7 +262,7 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                             weight="bold"
                             className="text-outline"
                           />
-                          <span>{t('common:details', 'Details')}</span>
+                          <span>{t('common:details')}</span>
                         </Button>
                       </div>
                     )}
@@ -363,7 +348,7 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                         actions.edit(m);
                       }}
                       className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
-                      title={t('common:edit', 'Edit')}
+                      title={t('common:edit')}
                     >
                       <PencilSimple size={14} weight="bold" />
                     </Button>
@@ -377,7 +362,7 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
                     }}
                     className="h-7 px-2.5 rounded-md bg-surface-container-low hover:bg-primary-container text-primary-container hover:text-white border border-[#e8d5cc] font-semibold text-xs transition-colors flex items-center gap-1 cursor-pointer"
                   >
-                    <span>{t('common:details', 'Details')}</span>
+                    <span>{t('common:details')}</span>
                     <ArrowRight size={12} weight="bold" />
                   </Button>
                 </div>
@@ -391,8 +376,7 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
       {totalPages > 1 && (
         <div className="p-4 bg-white rounded-xl border border-surface-container-highest shadow-xs flex items-center justify-between text-xs text-outline">
           <div>
-            {t('common:showingMembers', { count: members.length, total }) ||
-              `Showing ${members.length} of ${total} registered members`}
+            {t('common:showingMembers', { count: members.length, total })}
           </div>
           <div className="flex items-center gap-1">
             <Button
@@ -402,7 +386,7 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
               onClick={() => onPageChange(page - 1)}
               className="px-2.5 py-1 rounded-md bg-surface-container-low border border-surface-container-highest text-on-surface font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
-              {t('common:prev') || 'Prev'}
+              {t('common:prev')}
             </Button>
             <span className="px-3 py-1 font-bold text-on-surface">
               {page} / {totalPages}
@@ -414,7 +398,7 @@ export const MemberCardGridView: React.FC<MemberCardGridViewProps> = ({
               onClick={() => onPageChange(page + 1)}
               className="px-2.5 py-1 rounded-md bg-surface-container-low border border-surface-container-highest text-on-surface font-medium disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
-              {t('common:next') || 'Next'}
+              {t('common:next')}
             </Button>
           </div>
         </div>

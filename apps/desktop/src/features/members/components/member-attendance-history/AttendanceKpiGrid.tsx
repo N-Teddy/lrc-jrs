@@ -32,7 +32,7 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
       <div className="bg-white rounded-xl border border-surface-container-highest p-5 shadow-xs flex flex-col justify-between gap-3 relative overflow-hidden">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-            {t('attendance:hubRate', 'Hub Attendance Rate')}
+            {t('attendance:hubRate')}
           </span>
           <span className="p-1.5 rounded-md bg-surface-container-low text-primary-container">
             <CalendarCheck size={16} weight="bold" />
@@ -48,7 +48,6 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
             {t('attendance:heldRatio', {
               attended: history.totalAttended,
               total: history.hubActivitiesCount || history.totalAttended,
-              defaultValue: '{{attended}} / {{total}} held',
             })}
             )
           </span>
@@ -69,7 +68,7 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
       <div className="bg-white rounded-xl border border-surface-container-highest p-5 shadow-xs flex flex-col justify-between gap-3">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-            {t('attendance:turnout', 'Gatherings Turnout')}
+            {t('attendance:turnout')}
           </span>
           <span className="p-1.5 rounded-md bg-surface-container-low text-brand-secondary">
             <CheckCircle size={16} weight="bold" />
@@ -81,7 +80,7 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
             {history.totalAttended}
           </span>
           <span className="text-xs text-outline">
-            {t('attendance:gatheringsPresent', 'Gatherings Present')}
+            {t('attendance:gatheringsPresent')}
           </span>
         </div>
 
@@ -89,10 +88,7 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
           <span className="inline-flex items-center gap-1 text-error bg-error-container/60 px-1.5 py-0.5 rounded-sm">
             <XCircle size={12} weight="bold" />
             <span>
-              {t('attendance:absentCount', {
-                count: history.totalAbsent,
-                defaultValue: '{{count}} Absent',
-              })}
+              {t('attendance:absentCount', { count: history.totalAbsent })}
             </span>
           </span>
         </div>
@@ -102,7 +98,7 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
       <div className="bg-white rounded-xl border border-surface-container-highest p-5 shadow-xs flex flex-col justify-between gap-3">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-            {t('attendance:currentStreak', 'Current Streak')}
+            {t('attendance:currentStreak')}
           </span>
           <span className="p-1.5 rounded-md bg-surface-container-low text-primary-container">
             <Fire size={16} weight="fill" />
@@ -116,7 +112,7 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
                 {history.consecutiveAttended}
               </span>
               <span className="text-xs text-on-surface-variant font-medium">
-                {t('attendance:streakAttended', 'Gatherings in a row 🔥')}
+                {t('attendance:streakAttended')}
               </span>
             </>
           ) : history.consecutiveMissed > 0 ? (
@@ -125,18 +121,18 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
                 {history.consecutiveMissed}
               </span>
               <span className="text-xs text-error font-medium">
-                {t('attendance:streakMissed', 'Missed in a row ⚠️')}
+                {t('attendance:streakMissed')}
               </span>
             </>
           ) : (
             <span className="text-lg font-bold text-outline">
-              {t('attendance:noStreak', 'No streak')}
+              {t('attendance:noStreak')}
             </span>
           )}
         </div>
 
         <div className="text-[11px] text-outline">
-          {t('attendance:recentTurnout', 'Recent 5 turnout:')}{' '}
+          {t('attendance:recentTurnout')}{' '}
           <span className="font-mono font-bold text-on-surface">
             {history.recentTurnoutRatio}
           </span>
@@ -147,7 +143,7 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
       <div className="bg-white rounded-xl border border-surface-container-highest p-5 shadow-xs flex flex-col justify-between gap-3">
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-            {t('attendance:crossHubMobility', 'Cross-Hub Mobility')}
+            {t('attendance:crossHubMobility')}
           </span>
           <span className="p-1.5 rounded-md bg-surface-container-low text-primary-container">
             <GlobeHemisphereWest size={16} weight="bold" />
@@ -159,7 +155,7 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
             {history.externalVisitsCount}
           </span>
           <span className="text-xs text-outline">
-            {t('attendance:externalVisits', 'External Visits')}
+            {t('attendance:externalVisits')}
           </span>
         </div>
 
@@ -175,10 +171,7 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
                   onClick={() =>
                     onHubFilterChange(isSelected ? null : hub.townId)
                   }
-                  title={t('attendance:filterByHub', {
-                    town: hub.townName,
-                    defaultValue: 'Click to filter by {{town}}',
-                  })}
+                  title={t('attendance:filterByHub', { town: hub.townName })}
                   className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-bold transition-colors cursor-pointer border ${
                     isSelected
                       ? 'bg-primary-container text-white border-primary-container'
@@ -192,7 +185,7 @@ export const AttendanceKpiGrid: React.FC<AttendanceKpiGridProps> = ({
             })
           ) : (
             <span className="text-[11px] text-outline">
-              {t('attendance:homeHubOnly', 'Home hub gatherings only')}
+              {t('attendance:homeHubOnly')}
             </span>
           )}
         </div>

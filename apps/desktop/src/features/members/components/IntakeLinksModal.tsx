@@ -90,14 +90,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
   };
 
   const handleDeactivate = async (linkId: string) => {
-    if (
-      !window.confirm(
-        t(
-          'members:intakeLinks.deactivateConfirm',
-          'Are you sure you want to deactivate this self-entry link immediately? Anyone attempting to use it will no longer be able to submit their information.',
-        ),
-      )
-    ) {
+    if (!window.confirm(t('members:intakeLinks.deactivateConfirm'))) {
       return;
     }
 
@@ -124,7 +117,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
           <div className="flex flex-col">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-base font-bold text-on-surface">
-                {t('members:intakeLinks.modalTitle', 'Member Self-Entry Links')}
+                {t('members:intakeLinks.modalTitle')}
               </h2>
               <span className="px-2 py-0.5 rounded-sm text-[10px] font-mono font-bold bg-surface-container-low text-primary-container border border-surface-container-highest">
                 {activeTownName} ({activeTownCode})
@@ -134,7 +127,6 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
               {t('members:intakeLinks.modalSubtitle', {
                 town: activeTownName,
                 code: activeTownCode,
-                defaultValue: `Generate shareable, expiring invitation links so prospective youth can enter their own information into ${activeTownName}.`,
               })}
             </p>
           </div>
@@ -155,7 +147,7 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
           tabs={[
             {
               id: 'create',
-              label: t('members:intakeLinks.tabGenerate', 'Create New Link'),
+              label: t('members:intakeLinks.tabGenerate'),
               icon: Plus,
               iconSize: 14,
               activeIconWeight: 'bold',
@@ -165,7 +157,6 @@ export const IntakeLinksModal: React.FC<IntakeLinksModalProps> = ({
               id: 'list',
               label: t('members:intakeLinks.tabActiveLinks', {
                 count: links.length,
-                defaultValue: `Active & Past Links (${links.length})`,
               }),
               icon: ShareNetwork,
               iconSize: 14,

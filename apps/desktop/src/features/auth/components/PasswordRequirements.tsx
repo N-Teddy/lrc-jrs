@@ -34,9 +34,7 @@ export const PasswordRequirements: React.FC<PasswordRequirementsProps> = ({
               className="text-border-card shrink-0"
             />
           )}
-          <span>
-            {t(`auth:rules.${rule.id}`, { defaultValue: rule.label })}
-          </span>
+          <span>{t(`auth:rules.${rule.id}`)}</span>
         </div>
       ))}
     </div>

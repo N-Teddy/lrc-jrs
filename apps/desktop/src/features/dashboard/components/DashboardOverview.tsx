@@ -43,7 +43,7 @@ function DashboardSkeleton() {
     <div
       className="animate-pulse space-y-4"
       role="status"
-      aria-label={t('common:loadingDashboard', 'Loading dashboard')}
+      aria-label={t('common:loadingDashboard')}
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {['members', 'attendance', 'activities', 'guests'].map((key) => (
@@ -98,22 +98,16 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <div>
           <div className="mb-1.5 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.15em] text-primary-container">
             <ChartLineUp size={14} weight="bold" />
-            {t('dashboard:analyticsLabel', 'Community analytics')}
+            {t('dashboard:analyticsLabel')}
           </div>
           <h1 className="text-2xl font-black tracking-tight text-on-surface sm:text-3xl">
-            {t('dashboard:greeting', {
-              name: firstName,
-              defaultValue: 'Welcome back, {{name}}',
-            })}
+            {t('dashboard:greeting', { name: firstName })}
           </h1>
           <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-outline">
             <MapPin size={13} weight="fill" />
-            {activeTown?.name ?? t('dashboard:allHubs', 'All hubs')}
+            {activeTown?.name ?? t('dashboard:allHubs')}
             <span className="text-outline/50">•</span>
-            {t(
-              'dashboard:overviewSubtitle',
-              'Live membership, engagement and operational performance',
-            )}
+            {t('dashboard:overviewSubtitle')}
           </p>
         </div>
 
@@ -124,7 +118,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             onClick={() => dashboardQuery.refetch()}
             disabled={dashboardQuery.isFetching}
             className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm border border-surface-container-highest bg-white text-outline shadow-xs transition hover:border-peach-border hover:text-primary-container disabled:cursor-wait"
-            aria-label={t('dashboard:refresh', 'Refresh dashboard')}
+            aria-label={t('dashboard:refresh')}
           >
             <ArrowClockwise
               size={17}
@@ -143,10 +137,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         <>
           {dashboardQuery.isError && (
             <QueryErrorNotice
-              message={t(
-                'dashboard:staleDataNotice',
-                'Could not refresh this dashboard. Showing the last saved data.',
-              )}
+              message={t('dashboard:staleDataNotice')}
               onRetry={() => dashboardQuery.refetch()}
             />
           )}
@@ -205,13 +196,10 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <WarningCircle size={25} weight="duotone" />
           </span>
           <h2 className="mt-4 text-base font-extrabold text-on-surface">
-            {t('dashboard:errorTitle', 'Dashboard data is unavailable')}
+            {t('dashboard:errorTitle')}
           </h2>
           <p className="mt-1 max-w-md text-xs text-outline">
-            {t(
-              'dashboard:errorDescription',
-              'We could not load the analytics for this reporting period. Check your connection and try again.',
-            )}
+            {t('dashboard:errorDescription')}
           </p>
           <Button
             variant="primary"
@@ -221,7 +209,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             className="mt-4"
           >
             <ArrowClockwise size={15} weight="bold" />
-            {t('common:tryAgain', 'Try again')}
+            {t('common:tryAgain')}
           </Button>
         </div>
       ) : (

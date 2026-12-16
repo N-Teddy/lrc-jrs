@@ -94,7 +94,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
     e.stopPropagation();
     navigator.clipboard.writeText(phone);
     setCopiedId(`phone-${id}`);
-    toast.success(t('common:copiedToClipboard', 'Copied to clipboard!'));
+    toast.success(t('common:copiedToClipboard'));
     setTimeout(() => setCopiedId(null), 1500);
   };
 
@@ -102,7 +102,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
     e.stopPropagation();
     navigator.clipboard.writeText(email);
     setCopiedId(`email-${id}`);
-    toast.success(t('common:copiedToClipboard', 'Copied to clipboard!'));
+    toast.success(t('common:copiedToClipboard'));
     setTimeout(() => setCopiedId(null), 1500);
   };
 
@@ -110,10 +110,10 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
     return (
       <TableSkeleton
         columns={[
-          t('members:table.member', 'Member'),
-          t('members:table.role', 'Role'),
-          t('members:table.contactChannel', 'Contact Channel'),
-          t('common:actions', 'Actions'),
+          t('members:table.member'),
+          t('members:table.role'),
+          t('members:table.contactChannel'),
+          t('common:actions'),
         ]}
         rowCount={Math.min(limit, 8)}
       />
@@ -127,18 +127,12 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
           size="lg"
           imageSrc={emptyMembersImg}
           imageAlt="No members match filters"
-          title={t(
-            'members:table.noFilterMatches',
-            'No members match your filters',
-          )}
-          description={t(
-            'members:table.noFilterMatchesDesc',
-            'Try adjusting your search query or filters.',
-          )}
+          title={t('members:table.noFilterMatches')}
+          description={t('members:table.noFilterMatchesDesc')}
           primaryAction={
             onClearFilters
               ? {
-                  label: t('common:clearFilters', 'Clear all filters'),
+                  label: t('common:clearFilters'),
                   icon: <ArrowCounterClockwise size={15} weight="bold" />,
                   onClick: onClearFilters,
                 }
@@ -153,21 +147,12 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
         size="lg"
         imageSrc={emptyMembersImg}
         imageAlt="No members"
-        title={t(
-          'members:table.directoryEmpty',
-          'Community directory is empty',
-        )}
-        description={t(
-          'members:table.directoryEmptyDesc',
-          'No members registered in this hub yet.',
-        )}
+        title={t('members:table.directoryEmpty')}
+        description={t('members:table.directoryEmptyDesc')}
         primaryAction={
           onRegisterMember
             ? {
-                label: t(
-                  'members:actions.registerMember',
-                  'Register First Member',
-                ),
+                label: t('members:actions.registerMember'),
                 icon: <UserPlus size={16} weight="bold" />,
                 onClick: onRegisterMember,
               }
@@ -184,16 +169,14 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
           <thead>
             <tr className="bg-surface-container-low border-b border-surface-container-highest text-outline text-[11px] font-bold uppercase tracking-wider">
               <th className="py-3 px-4 font-bold">
-                {t('members:table.member', 'Member')}
+                {t('members:table.member')}
               </th>
+              <th className="py-3 px-4 font-bold">{t('members:table.role')}</th>
               <th className="py-3 px-4 font-bold">
-                {t('members:table.role', 'Role')}
-              </th>
-              <th className="py-3 px-4 font-bold">
-                {t('members:table.contactChannel', 'Contact Channel')}
+                {t('members:table.contactChannel')}
               </th>
               <th className="py-3 px-4 font-bold text-right">
-                {t('members:table.actions', 'Actions')}
+                {t('members:table.actions')}
               </th>
             </tr>
           </thead>
@@ -285,7 +268,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                               title={
                                 copiedId === `phone-${m.id}`
                                   ? 'Copied!'
-                                  : t('members:table.copyNumber', 'Copy Number')
+                                  : t('members:table.copyNumber')
                               }
                               className={`w-5 h-5 rounded flex items-center justify-center transition-colors cursor-pointer ${
                                 copiedId === `phone-${m.id}`
@@ -304,10 +287,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                                 href={`https://wa.me/${cleanDigits}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                title={t(
-                                  'members:table.whatsappChat',
-                                  'WhatsApp Chat',
-                                )}
+                                title={t('members:table.whatsappChat')}
                                 className="w-5 h-5 rounded flex items-center justify-center text-success-text hover:opacity-80 transition-opacity cursor-pointer"
                               >
                                 <ChatCircleText size={14} weight="fill" />
@@ -343,7 +323,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                             title={
                               copiedId === `email-${m.id}`
                                 ? 'Copied!'
-                                : t('members:detail.copyEmail', 'Copy Email')
+                                : t('members:detail.copyEmail')
                             }
                             className={`w-5 h-5 rounded flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                               copiedId === `email-${m.id}`
@@ -378,7 +358,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                           setOpenMenuId(openMenuId === m.id ? null : m.id)
                         }
                         className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
-                        title={t('common:actions', 'Actions')}
+                        title={t('common:actions')}
                       >
                         <DotsThreeVertical size={16} weight="bold" />
                       </Button>
@@ -402,9 +382,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                             className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                           >
                             <Eye size={15} className="text-outline" />
-                            <span>
-                              {t('members:table.viewProfile', 'View Profile')}
-                            </span>
+                            <span>{t('members:table.viewProfile')}</span>
                           </Button>
 
                           {permissions.canEdit && (
@@ -421,9 +399,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                                 size={15}
                                 className="text-outline"
                               />
-                              <span>
-                                {t('members:table.editRecord', 'Edit Member')}
-                              </span>
+                              <span>{t('members:table.editRecord')}</span>
                             </Button>
                           )}
                           {permissions.canManageAccess && (
@@ -437,12 +413,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                               className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                             >
                               <Key size={15} className="text-outline" />
-                              <span>
-                                {t(
-                                  'members:table.manageAccess',
-                                  'Manage Access',
-                                )}
-                              </span>
+                              <span>{t('members:table.manageAccess')}</span>
                             </Button>
                           )}
                           {permissions.canDelete && (
@@ -459,10 +430,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
                               >
                                 <Trash size={15} className="text-error" />
                                 <span>
-                                  {t(
-                                    'members:table.deactivateMember',
-                                    'Deactivate Member',
-                                  )}
+                                  {t('members:table.deactivateMember')}
                                 </span>
                               </Button>
                             </>
@@ -482,8 +450,7 @@ export const MemberTableView: React.FC<MemberTableViewProps> = ({
       {totalPages > 1 && (
         <div className="p-4 bg-surface-container-low border-t border-surface-container-highest flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-outline">
           <div>
-            {t('common:showingMembers', { count: members.length, total }) ||
-              `Showing ${members.length} of ${total} registered members`}
+            {t('common:showingMembers', { count: members.length, total })}
           </div>
           <PaginationControl
             page={page}

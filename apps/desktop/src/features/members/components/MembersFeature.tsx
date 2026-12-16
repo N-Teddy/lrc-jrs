@@ -158,24 +158,16 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
               visibleSubTab === MemberSubTab.Directory
                 ? t('members:title')
                 : visibleSubTab === MemberSubTab.Access
-                  ? t('access:title', 'Access & Accounts Command Center')
-                  : t('members:intakeReviewsTitle', 'Member Self-Entry Reviews')
+                  ? t('access:title')
+                  : t('members:intakeReviewsTitle')
             }
             subtitle={
               visibleSubTab === MemberSubTab.Directory
-                ? t(
-                    'members:directorySubtitle',
-                    'Directory roster, demographic profiles, and status records',
-                  )
+                ? t('members:directorySubtitle')
                 : visibleSubTab === MemberSubTab.Access
-                  ? t(
-                      'access:subtitle',
-                      'Manage member platform onboarding, temporary passwords, security freezes, and hub jurisdictions',
-                    )
+                  ? t('access:subtitle')
                   : t('members:intakeReviewsSubtitle', {
                       town: activeTown ? activeTown.name : 'this Hub',
-                      defaultValue:
-                        'Review and verify member details submitted through self-entry links for this Hub',
                     })
             }
             actions={
@@ -184,17 +176,14 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                 tabs={[
                   {
                     id: MemberSubTab.Directory,
-                    label: t('members:directory', 'Community Directory'),
+                    label: t('members:directory'),
                     icon: Users,
                   },
                   ...(canViewAccessTab
                     ? [
                         {
                           id: MemberSubTab.Access,
-                          label: t(
-                            'members:accessAndAccounts',
-                            'Access & Accounts',
-                          ),
+                          label: t('members:accessAndAccounts'),
                           icon: ShieldCheck,
                         },
                       ]
@@ -203,10 +192,7 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
                     ? [
                         {
                           id: MemberSubTab.Reviews,
-                          label: t(
-                            'members:intakeRegistrationReview',
-                            'Member Self-Entries',
-                          ),
+                          label: t('members:intakeRegistrationReview'),
                           icon: UserCheck,
                           badge:
                             pendingReviews.length > 0

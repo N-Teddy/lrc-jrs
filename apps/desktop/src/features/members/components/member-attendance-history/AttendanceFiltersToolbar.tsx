@@ -54,10 +54,7 @@ export const AttendanceFiltersToolbar: React.FC<
       <SearchInput
         value={searchQuery}
         onChange={onSearchChange}
-        placeholder={t(
-          'members:attendance.searchPlaceholder',
-          'Search gathering by title, venue...',
-        )}
+        placeholder={t('members:attendance.searchPlaceholder')}
       />
 
       {/* Filter controls */}
@@ -99,7 +96,7 @@ export const AttendanceFiltersToolbar: React.FC<
             className="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container rounded-sm border border-surface-container-highest text-outline hover:text-error text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <ArrowCounterClockwise size={14} weight="bold" />
-            <span>{t('common:clearFilters', 'Clear Filters')}</span>
+            <span>{t('common:clearFilters')}</span>
           </Button>
         )}
       </div>

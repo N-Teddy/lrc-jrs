@@ -86,10 +86,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
       id: activityToCancel.id,
       dto: {
         status: ActivityStatus.CANCELLED,
-        changeReason: t(
-          'activities:detail.cancelReason',
-          'Activity cancelled by coordinator',
-        ),
+        changeReason: t('activities:detail.cancelReason'),
       },
     });
     setActivityToCancel(null);
@@ -100,10 +97,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
       id: activity.id,
       dto: {
         status: ActivityStatus.SCHEDULED,
-        changeReason: t(
-          'activities:detail.restoreReason',
-          'Activity cancellation reversed and restored',
-        ),
+        changeReason: t('activities:detail.restoreReason'),
       },
     });
   };
@@ -119,18 +113,12 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
           size="lg"
           imageSrc={emptyActivitiesImg}
           imageAlt="No activities match filters"
-          title={t(
-            'activities:filters.noMatchesTitle',
-            'No activities match your filters',
-          )}
-          description={t(
-            'activities:filters.noMatchesDescShort',
-            'Try adjusting your search terms or filters.',
-          )}
+          title={t('activities:filters.noMatchesTitle')}
+          description={t('activities:filters.noMatchesDescShort')}
           primaryAction={
             onClearFilters
               ? {
-                  label: t('common:clearFilters', 'Clear all filters'),
+                  label: t('common:clearFilters'),
                   icon: <ArrowCounterClockwise size={15} weight="bold" />,
                   onClick: onClearFilters,
                 }
@@ -145,18 +133,12 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
         size="lg"
         imageSrc={emptyActivitiesImg}
         imageAlt="No activities"
-        title={t('activities:table.empty', 'No activities scheduled yet')}
-        description={t(
-          'activities:table.emptyDescShort',
-          'No scheduled activities in this hub yet.',
-        )}
+        title={t('activities:table.empty')}
+        description={t('activities:table.emptyDescShort')}
         primaryAction={
           onPlanActivity
             ? {
-                label: t(
-                  'activities:actions.newActivity',
-                  'Plan First Activity',
-                ),
+                label: t('activities:actions.newActivity'),
                 icon: <Plus size={16} weight="bold" />,
                 onClick: onPlanActivity,
               }
@@ -242,16 +224,12 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold border bg-brand-secondary-subtle text-brand-secondary border-secondary-container">
                       <Buildings size={11} weight="bold" />
                       <span>
-                        {t(
-                          'activities:detail.interTownHost',
-                          'Inter-Town · Host: {{host}}',
-                          {
-                            host:
-                              activity.hostTown?.name ||
-                              activity.town?.name ||
-                              t('activities:detail.otherHost', 'Other'),
-                          },
-                        )}
+                        {t('activities:detail.interTownHost', {
+                          host:
+                            activity.hostTown?.name ||
+                            activity.town?.name ||
+                            t('activities:detail.otherHost'),
+                        })}
                       </span>
                     </span>
                   </div>
@@ -264,14 +242,8 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                         <span>
                           +{activity.includedTownIds?.length}{' '}
                           {activity.includedTownIds?.length === 1
-                            ? t(
-                                'activities:interTown.singleTown',
-                                'participating city',
-                              )
-                            : t(
-                                'activities:interTown.multipleTowns',
-                                'participating cities',
-                              )}
+                            ? t('activities:interTown.singleTown')
+                            : t('activities:interTown.multipleTowns')}
                         </span>
                       </span>
                     </div>
@@ -308,25 +280,18 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                     <span className="text-[11px] font-medium text-on-surface truncate">
                       <span className="font-bold">{turnoutStats.total}</span>{' '}
                       {turnoutStats.total === 1
-                        ? t('activities:card.attendee', 'Attendee')
-                        : t('activities:card.attendees', 'Attendees')}{' '}
+                        ? t('activities:card.attendee')
+                        : t('activities:card.attendees')}{' '}
                       <span className="text-outline font-normal">
-                        {t(
-                          'activities:card.attendanceBreakdown',
-                          '({{members}}m · {{guests}}g)',
-                          {
-                            members: turnoutStats.members,
-                            guests: turnoutStats.guests,
-                          },
-                        )}
+                        {t('activities:card.attendanceBreakdown', {
+                          members: turnoutStats.members,
+                          guests: turnoutStats.guests,
+                        })}
                       </span>
                     </span>
                   ) : (
                     <span className="text-[11px] text-outline truncate">
-                      {t(
-                        'activities:card.attendancePending',
-                        'Attendance Pending',
-                      )}
+                      {t('activities:card.attendancePending')}
                     </span>
                   )}
                 </div>
@@ -343,7 +308,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                           onEditActivity(activity);
                         }}
                         className="w-7 h-7 rounded text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
-                        title={t('common:edit', 'Edit')}
+                        title={t('common:edit')}
                       >
                         <PencilSimple size={14} weight="bold" />
                       </Button>
@@ -357,7 +322,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
                     }}
                     className="h-7 px-2.5 rounded bg-surface-container-low hover:bg-primary-container text-primary-container hover:text-white border border-[#e8d5cc] font-semibold text-xs transition-colors flex items-center gap-1 cursor-pointer"
                   >
-                    <span>{t('activities:card.details', 'Details')}</span>
+                    <span>{t('activities:card.details')}</span>
                     <ArrowRight size={12} weight="bold" />
                   </Button>
                 </div>
@@ -375,8 +340,7 @@ export const ActivityCardGridView: React.FC<ActivityCardGridViewProps> = ({
               start: (page - 1) * limit + 1,
               end: Math.min(page * limit, total),
               total,
-            }) ||
-              `Showing ${(page - 1) * limit + 1} - ${Math.min(page * limit, total)} of ${total} activities`}
+            })}
           </span>
 
           <PaginationControl

@@ -2,12 +2,7 @@ import { type IStorageAdapter, i18n, toast } from '@jrs/client-core';
 import { LazyStore } from '@tauri-apps/plugin-store';
 
 function reportStorageError(): void {
-  toast.error(
-    i18n.t(
-      'common:errors.storageUnavailable',
-      'A storage location failed. Some data may not be available after restarting the app.',
-    ),
-  );
+  toast.error(i18n.t('common:errors.storageUnavailable'));
 }
 
 function hasWindowStorage(): boolean {

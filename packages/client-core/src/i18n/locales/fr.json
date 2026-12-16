@@ -151,7 +151,11 @@
     "retry": "Réessayer",
     "developmentMode": "Mode développement",
     "loadingDashboard": "Chargement du tableau de bord",
-    "loadFailed": "Chargement impossible. Vérifiez votre connexion et réessayez."
+    "loadFailed": "Chargement impossible. Vérifiez votre connexion et réessayez.",
+    "loadingPortalMessage": "Préparation de votre espace…",
+    "errors": {
+      "storageUnavailable": "Un emplacement de stockage ne répond pas. Certaines données pourraient manquer au prochain démarrage."
+    }
   },
   "auth": {
     "login": {
@@ -311,7 +315,13 @@
       "forgotRequestFailed": "Impossible de demander le code de réinitialisation. Veuillez réessayer.",
       "resetFailed": "Échec de la réinitialisation du mot de passe. La session a peut-être expiré.",
       "changeFailed": "Impossible de changer le mot de passe. Veuillez vérifier votre mot de passe actuel.",
-      "setupFailed": "Impossible de terminer la configuration. Veuillez vérifier les critères du mot de passe."
+      "setupFailed": "Impossible de terminer la configuration. Veuillez vérifier les critères du mot de passe.",
+      "verifyFailed": "Impossible de vérifier le code. Réessayez."
+    },
+    "recoveryLink": {
+      "confirmTitle": "Lien de réinitialisation",
+      "confirmMessage": "Un lien de réinitialisation du mot de passe a été ouvert alors que vous êtes connecté. Continuer vers la réinitialisation ?",
+      "continue": "Continuer"
     }
   },
   "towns": {
@@ -461,7 +471,8 @@
       "version": "v0.1.0",
       "build": "Version 2026.10",
       "desktopEdition": "Édition Bureau",
-      "connectedDuration": "Connecté : {{time}}"
+      "connectedDuration": "Connecté : {{time}}",
+      "liveUpdatesConnected": "Mises à jour en direct"
     },
     "greetingMorning": "Bonjour",
     "greetingAfternoon": "Bon après-midi",
@@ -561,7 +572,8 @@
       "males": "Hommes ({{pct}}%)",
       "membersBadge": "{{count}} membres",
       "subtitle": "Parité des genres & Anneau des générations",
-      "title": "Diagramme Démographique & Tranches d’Âge"
+      "title": "Diagramme Démographique & Tranches d’Âge",
+      "noGenderData": "Aucune donnée sur le genre."
     },
     "goals": {
       "addGoal": "Objectif",
@@ -707,7 +719,8 @@
       "inDays": "Dans {{count}} jours",
       "organizerLabel": "Pôle organisateur :",
       "tomorrow": "Demain"
-    }
+    },
+    "staleDataNotice": "Actualisation impossible. Les dernières données enregistrées sont affichées."
   },
   "roles": {
     "ap": "AP",
@@ -1074,7 +1087,8 @@
       "memberSelected": "Membre sélectionné : {{name}}",
       "saveFailed": "Impossible d'enregistrer la réservation. Réessayez.",
       "saving": "Enregistrement…",
-      "save": "Enregistrer la réservation"
+      "save": "Enregistrer la réservation",
+      "settingsHint": "Choisissez les types d’activité qui acceptent les réservations."
     },
     "reminders": {
       "title": "Directives & Rappels d'Activité",
@@ -2080,7 +2094,9 @@
     "sortName": "Nom (A-Z)",
     "sortLargest": "Plus volumineux d'abord",
     "selectFilesToUpload": "Veuillez sélectionner au moins un fichier à téléverser.",
-    "folderNameEmpty": "Le nom du dossier ne peut pas être vide."
+    "folderNameEmpty": "Le nom du dossier ne peut pas être vide.",
+    "loadFailed": "Impossible de charger les fichiers ou dossiers. Les dernières données connues sont affichées si elles existent.",
+    "uploadFailedFiles": "Fichiers non envoyés : {{files}}"
   },
   "crash": {
     "badge": "Erreur d'application",

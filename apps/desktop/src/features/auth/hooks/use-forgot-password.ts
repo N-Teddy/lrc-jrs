@@ -42,22 +42,12 @@ export function useForgotPassword({
     const cleanId = identifier.trim();
 
     if (!cleanId) {
-      setErrorMessage(
-        t(
-          'auth:errors.forgotEmpty',
-          'Please enter your registered phone number or email address.',
-        ),
-      );
+      setErrorMessage(t('auth:errors.forgotEmpty'));
       return;
     }
 
     if (!isValidIdentifier(cleanId)) {
-      setErrorMessage(
-        t(
-          'auth:errors.forgotInvalid',
-          'Please enter a valid phone number (e.g. 693087159) or email address.',
-        ),
-      );
+      setErrorMessage(t('auth:errors.forgotInvalid'));
       return;
     }
 
@@ -75,10 +65,7 @@ export function useForgotPassword({
     } catch (err: unknown) {
       const message = extractAuthErrorMessage(
         err,
-        t(
-          'auth:errors.forgotRequestFailed',
-          'Unable to request reset code. Please try again.',
-        ),
+        t('auth:errors.forgotRequestFailed'),
       );
       setErrorMessage(message);
     }

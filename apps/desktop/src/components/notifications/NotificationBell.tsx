@@ -17,7 +17,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getDesktopPreferences } from '../../features/settings/preferences';
 import { Button } from '../Button';
 import { NotificationBellPanel } from './NotificationBellPanel';
-import { triggerNativeDesktopNotification } from './notification-bell.utils';
+import {
+  getNotificationText,
+  triggerNativeDesktopNotification,
+} from './notification-bell.utils';
 
 interface NotificationBellProps {
   onNavigateToResource?: (resource: NotificationResource) => void;
@@ -47,14 +50,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
   // Real-time WebSocket subscription & Native Notification integration
   const handleIncomingNotification = useCallback(
     async (notification: INotification) => {
-      const title = t(notification.titleKey, {
-        defaultValue: notification.titleKey,
-        ...(notification.titleParams || {}),
-      });
-      const body = t(notification.bodyKey, {
-        defaultValue: notification.bodyKey,
-        ...(notification.bodyParams || {}),
-      });
+      const { title, body } = getNotificationText(notification, t);
 
       // Always dispatch native OS push notification
       const preferences = getDesktopPreferences();

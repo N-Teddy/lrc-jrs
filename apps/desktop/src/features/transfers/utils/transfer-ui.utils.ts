@@ -40,23 +40,21 @@ export function getDirectionDisplayInfo(
   switch (direction) {
     case TransferDirection.Inbound:
       return {
-        label: t ? t('transfers:directions.inbound', 'Inbound') : 'Inbound',
+        label: t ? t('transfers:directions.inbound') : 'Inbound',
         bgClass: 'bg-success-subtle',
         textClass: 'text-success-text',
         borderClass: 'border-secondary-container',
       };
     case TransferDirection.Outbound:
       return {
-        label: t ? t('transfers:directions.outbound', 'Outbound') : 'Outbound',
+        label: t ? t('transfers:directions.outbound') : 'Outbound',
         bgClass: 'bg-warning-subtle',
         textClass: 'text-on-peach-container',
         borderClass: 'border-warning-border',
       };
     default:
       return {
-        label: t
-          ? t('transfers:directions.interHub', 'Inter-Hub')
-          : 'Inter-Hub',
+        label: t ? t('transfers:directions.interHub') : 'Inter-Hub',
         bgClass: 'bg-surface-container-low',
         textClass: 'text-on-surface-variant',
         borderClass: 'border-surface-container-highest',

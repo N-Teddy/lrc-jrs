@@ -29,24 +29,21 @@ export const NotificationsHeader: React.FC<NotificationsHeaderProps> = ({
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-xl font-bold text-on-surface tracking-tight">
-              {t('notifications:pageTitle', 'Notifications & Alerts')}
+              {t('notifications:pageTitle')}
             </h2>
             {unreadCount > 0 ? (
               <span className="px-2.5 py-0.5 rounded-sm bg-on-primary-container text-primary-container border border-peach-subtle text-xs font-bold">
-                {unreadCount} {t('notifications:unread', 'unread')}
+                {unreadCount} {t('notifications:unread')}
               </span>
             ) : (
               <span className="px-2.5 py-0.5 rounded-sm bg-brand-secondary-subtle text-success-text border border-secondary-container text-xs font-bold flex items-center gap-1">
                 <Check size={12} weight="bold" />
-                <span>{t('notifications:allCaughtUp', 'All caught up')}</span>
+                <span>{t('notifications:allCaughtUp')}</span>
               </span>
             )}
           </div>
           <p className="text-xs text-outline mt-0.5 font-medium">
-            {t(
-              'notifications:pageSubtitle',
-              'Live archive and activity alerts across all fellowship towns',
-            )}
+            {t('notifications:pageSubtitle')}
           </p>
         </div>
       </div>
@@ -59,16 +56,14 @@ export const NotificationsHeader: React.FC<NotificationsHeaderProps> = ({
           type="button"
           onClick={onRefresh}
           disabled={isRefetching}
-          title={t('notifications:refresh', 'Refresh notifications')}
+          title={t('notifications:refresh')}
         >
           <ArrowsClockwise
             size={15}
             weight="bold"
             className={isRefetching ? 'animate-spin' : ''}
           />
-          <span className="hidden sm:inline">
-            {t('common:refresh', 'Refresh')}
-          </span>
+          <span className="hidden sm:inline">{t('common:refresh')}</span>
         </Button>
 
         {unreadCount > 0 && (
@@ -80,7 +75,7 @@ export const NotificationsHeader: React.FC<NotificationsHeaderProps> = ({
             disabled={isMarkAllPending}
           >
             <Checks size={16} weight="bold" />
-            <span>{t('notifications:markAllRead', 'Mark all as read')}</span>
+            <span>{t('notifications:markAllRead')}</span>
           </Button>
         )}
       </div>

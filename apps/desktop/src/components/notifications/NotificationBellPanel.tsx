@@ -69,19 +69,16 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-on-surface tracking-tight">
-                {t('notifications:title', 'Notifications')}
+                {t('notifications:title')}
               </h3>
               {unreadCount > 0 && (
                 <span className="rounded-sm bg-primary-container px-1.5 py-0.5 text-[10px] font-extrabold text-white">
-                  {unreadCount} {t('notifications:unread', 'unread')}
+                  {unreadCount} {t('notifications:unread')}
                 </span>
               )}
             </div>
             <p className="mt-0.5 text-[11px] font-medium leading-none text-outline">
-              {t(
-                'notifications:centerSubtitle',
-                'Hub activities & team alerts',
-              )}
+              {t('notifications:centerSubtitle')}
             </p>
           </div>
         </div>
@@ -110,7 +107,7 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
                 : 'text-outline hover:text-on-surface'
             }`}
           >
-            <span>{t('notifications:all', 'All')}</span>
+            <span>{t('notifications:all')}</span>
             <span
               className={`rounded-sm px-1.5 py-0.2 text-[10px] font-bold ${
                 activeTab === 'all'
@@ -132,7 +129,7 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
                 : 'text-outline hover:text-on-surface'
             }`}
           >
-            <span>{t('notifications:unread', 'Unread')}</span>
+            <span>{t('notifications:unread')}</span>
             {unreadCount > 0 && (
               <span className="rounded-sm bg-primary-container px-1.5 py-0.2 text-[10px] font-bold text-white">
                 {unreadCount}
@@ -174,19 +171,13 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
             </div>
             <h4 className="text-sm font-bold text-on-surface">
               {activeTab === 'unread'
-                ? t('notifications:allCaughtUp', 'All caught up!')
-                : t('notifications:noNotifications', 'No notifications yet')}
+                ? t('notifications:allCaughtUp')
+                : t('notifications:noNotifications')}
             </h4>
             <p className="text-xs text-outline max-w-[280px] mt-1 leading-relaxed">
               {activeTab === 'unread'
-                ? t(
-                    'notifications:emptyUnreadSubtitle',
-                    'All your notifications have been viewed.',
-                  )
-                : t(
-                    'notifications:emptySubtitle',
-                    'Activity and community notices will appear here.',
-                  )}
+                ? t('notifications:emptyUnreadSubtitle')
+                : t('notifications:emptySubtitle')}
             </p>
           </div>
         ) : (
@@ -210,21 +201,21 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
             <>
               <span className="w-2 h-2 rounded-full bg-brand-secondary animate-pulse" />
               <span className="text-success-text font-semibold">
-                {t('notifications:realtimeConnected', 'Live')}
+                {t('notifications:realtimeConnected')}
               </span>
             </>
           ) : socketStatus === 'connecting' ? (
             <>
               <span className="w-2 h-2 rounded-full bg-[#d97706] animate-pulse" />
               <span className="text-[#8d6e19] font-medium">
-                {t('notifications:realtimeConnecting', 'Connecting...')}
+                {t('notifications:realtimeConnecting')}
               </span>
             </>
           ) : (
             <>
               <span className="w-2 h-2 rounded-full bg-outline" />
               <span className="text-outline font-medium">
-                {t('notifications:realtimeDisconnected', 'Offline')}
+                {t('notifications:realtimeDisconnected')}
               </span>
             </>
           )}
@@ -238,8 +229,8 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
               onClick={onMarkAllRead}
               disabled={isMarkAllPending}
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-peach-border bg-on-primary-container text-primary-container transition hover:bg-peach-container disabled:opacity-50"
-              title={t('notifications:markAllRead', 'Mark all as read')}
-              aria-label={t('notifications:markAllRead', 'Mark all as read')}
+              title={t('notifications:markAllRead')}
+              aria-label={t('notifications:markAllRead')}
             >
               {isMarkAllPending ? (
                 <CircleNotch size={14} className="animate-spin" />
@@ -255,7 +246,7 @@ export const NotificationBellPanel: React.FC<NotificationBellPanelProps> = ({
             onClick={onSeeAll}
             className="group flex h-8 cursor-pointer items-center gap-1.5 rounded-sm bg-primary-container px-3 text-[11px] font-bold text-white shadow-xs transition hover:bg-primary-container/90"
           >
-            <span>{t('notifications:seeAll', 'See all')}</span>
+            <span>{t('notifications:seeAll')}</span>
             <ArrowRight
               size={13}
               weight="bold"

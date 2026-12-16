@@ -44,9 +44,7 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
         footer={
           <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-on-surface-variant">
             <span className="w-1.5 h-1.5 rounded-full bg-primary-container" />
-            <span>
-              {t('activities:stats.descTotal', 'Recorded community cycle')}
-            </span>
+            <span>{t('activities:stats.descTotal')}</span>
           </div>
         }
       />
@@ -62,12 +60,7 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
         footer={
           <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-brand-secondary">
             <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary animate-pulse" />
-            <span>
-              {t(
-                'activities:stats.descUpcoming',
-                'Next scheduled sessions active',
-              )}
-            </span>
+            <span>{t('activities:stats.descUpcoming')}</span>
           </div>
         }
       />
@@ -86,9 +79,7 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
               weight="fill"
               className="text-brand-secondary"
             />
-            <span>
-              {t('activities:stats.descCompleted', 'Archived & audited logs')}
-            </span>
+            <span>{t('activities:stats.descCompleted')}</span>
           </div>
         }
       />
@@ -97,17 +88,12 @@ export const ActivityStatsOverview: React.FC<ActivityStatsOverviewProps> = ({
       <StatsCard
         label={t('activities:stats.avgAttendance')}
         value={completedCount > 0 ? averageAttendees : '—'}
-        unit={t('activities:stats.unitPerActivity', 'per activity')}
+        unit={t('activities:stats.unitPerActivity')}
         icon={Users}
         footer={
           <div className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-brand-secondary">
             <TrendUp size={14} weight="bold" />
-            <span>
-              {t(
-                'activities:stats.descAvg',
-                'Turnout tracked across community',
-              )}
-            </span>
+            <span>{t('activities:stats.descAvg')}</span>
           </div>
         }
       />

@@ -63,13 +63,7 @@ export function useFirstTimeSetup({
       }, 1500);
     } catch (err: unknown) {
       setErrorMessage(
-        extractAuthErrorMessage(
-          err,
-          t(
-            'auth:errors.setupFailed',
-            'Could not complete setup. Please check password criteria.',
-          ),
-        ),
+        extractAuthErrorMessage(err, t('auth:errors.setupFailed')),
       );
     }
   };

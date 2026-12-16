@@ -72,9 +72,7 @@ export const MemberHeroCard: React.FC<MemberHeroCardProps> = ({
                 >
                   <span>{t('members:detail.yearsOld', { age })}</span>
                   {isEligibleJr && (
-                    <span>
-                      · {t('members:detail.eligibleYouth', 'Eligible Youth')}
-                    </span>
+                    <span>· {t('members:detail.eligibleYouth')}</span>
                   )}
                 </span>
               )}

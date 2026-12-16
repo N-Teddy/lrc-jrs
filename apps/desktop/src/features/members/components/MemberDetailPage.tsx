@@ -69,13 +69,10 @@ export const MemberDetailPage: React.FC<MemberDetailPageProps> = ({
           <User size={28} />
         </div>
         <h3 className="text-lg font-bold text-on-surface mb-2">
-          {t('members:detail.memberNotFound', 'Member Not Found')}
+          {t('members:detail.memberNotFound')}
         </h3>
         <p className="text-xs text-outline mb-6">
-          {t(
-            'members:detail.memberNotFoundDesc',
-            'The requested member could not be retrieved from the active registry.',
-          )}
+          {t('members:detail.memberNotFoundDesc')}
         </p>
         <Button
           variant="custom"

@@ -39,7 +39,7 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
   const tabs: SegmentedTab<ActivityDetailTab>[] = [
     {
       id: ActivityDetailTab.Overview,
-      label: t('activities:detail.tabs.overview', 'Overview'),
+      label: t('activities:detail.tabs.overview'),
       icon: Info,
       iconSize: 15,
       activeIconWeight: 'bold',
@@ -52,7 +52,6 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
             id: ActivityDetailTab.Attendance,
             label: t('activities:detail.tabs.attendance', {
               count: totalPresent,
-              defaultValue: `Attendance (${totalPresent})`,
             }),
             icon: UserCheck,
             iconSize: 15,
@@ -65,7 +64,7 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
       ? [
           {
             id: ActivityDetailTab.Reservations,
-            label: t('activities:detail.tabs.reservations', 'Reservations'),
+            label: t('activities:detail.tabs.reservations'),
             icon: UsersThree,
             iconSize: 15,
             activeIconWeight: 'bold' as const,
@@ -80,7 +79,6 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
             id: ActivityDetailTab.Report,
             label: t('activities:detail.tabs.reportsCount', {
               count: reportsCount,
-              defaultValue: `Activity Reports (${reportsCount})`,
             }),
             icon: HardDrives,
             iconSize: 15,
@@ -93,10 +91,7 @@ export const ActivityDetailTabsBar: React.FC<ActivityDetailTabsBarProps> = ({
       ? [
           {
             id: ActivityDetailTab.History,
-            label: t('activities:detail.tabs.history', {
-              count: historyCount,
-              defaultValue: `Audit History (${historyCount})`,
-            }),
+            label: t('activities:detail.tabs.history', { count: historyCount }),
             icon: ClockCounterClockwise,
             iconSize: 15,
             activeIconWeight: 'bold' as const,

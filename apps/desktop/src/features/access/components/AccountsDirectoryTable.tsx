@@ -98,10 +98,10 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
     return (
       <TableSkeleton
         columns={[
-          t('access:table.member', 'Member / Identity'),
-          t('access:table.appAccess', 'Portal Status'),
-          t('access:table.activeTown', 'Assigned Hub'),
-          t('common:actions', 'Actions'),
+          t('access:table.member'),
+          t('access:table.appAccess'),
+          t('access:table.activeTown'),
+          t('common:actions'),
         ]}
         rowCount={Math.min(limit, 8)}
       />
@@ -115,18 +115,12 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
           size="lg"
           imageSrc={emptyAccessSvg}
           imageAlt="No accounts match filters"
-          title={t(
-            'access:table.noFilterMatches',
-            'No accounts found matching criteria',
-          )}
-          description={t(
-            'access:table.noFilterMatchesDesc',
-            'Try adjusting your search query or filters.',
-          )}
+          title={t('access:table.noFilterMatches')}
+          description={t('access:table.noFilterMatchesDesc')}
           primaryAction={
             onClearFilters
               ? {
-                  label: t('common:clearFilters', 'Clear all filters'),
+                  label: t('common:clearFilters'),
                   icon: <ArrowCounterClockwise size={15} weight="bold" />,
                   onClick: onClearFilters,
                 }
@@ -141,14 +135,8 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
         size="lg"
         imageSrc={emptyAccessSvg}
         imageAlt="No accounts found"
-        title={t(
-          'access:table.noAccounts',
-          'No authenticated accounts in this scope',
-        )}
-        description={t(
-          'access:table.noAccountsDesc',
-          'No authenticated accounts in this hub yet.',
-        )}
+        title={t('access:table.noAccounts')}
+        description={t('access:table.noAccountsDesc')}
       />
     );
   }
@@ -159,23 +147,15 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-surface-container-low border-b border-surface-container-highest text-[11px] font-bold text-outline uppercase tracking-wider">
-              <th className="py-3.5 px-6">
-                {t('access:table.member') || 'Member'}
-              </th>
-              <th className="py-3.5 px-6">
-                {t('access:table.credentials') || 'Login Identifier & Email'}
-              </th>
+              <th className="py-3.5 px-6">{t('access:table.member')}</th>
+              <th className="py-3.5 px-6">{t('access:table.credentials')}</th>
+              <th className="py-3.5 px-4">{t('access:table.role')}</th>
+              <th className="py-3.5 px-6">{t('access:table.status')}</th>
               <th className="py-3.5 px-4">
-                {t('access:table.role') || 'Role'}
-              </th>
-              <th className="py-3.5 px-6">
-                {t('access:table.status') || 'Portal Status'}
-              </th>
-              <th className="py-3.5 px-4">
-                {t('access:table.crossTownScopes') || 'Hub Scopes'}
+                {t('access:table.crossTownScopes')}
               </th>
               <th className="py-3.5 px-6 text-right">
-                {t('access:table.actions') || 'Actions'}
+                {t('access:table.actions')}
               </th>
             </tr>
           </thead>
@@ -237,10 +217,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                             href={`https://wa.me/${cleanDigits}`}
                             target="_blank"
                             rel="noreferrer"
-                            title={t(
-                              'access:table.verifiedWhatsapp',
-                              'Verified WhatsApp Contact',
-                            )}
+                            title={t('access:table.verifiedWhatsapp')}
                             className="p-0.5 rounded text-success-text hover:opacity-85"
                           >
                             <ChatCircleText size={14} weight="fill" />
@@ -270,22 +247,17 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                     {isRevoked ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-bold bg-error-container text-error">
                         <span className="w-1.5 h-1.5 rounded-full bg-error" />
-                        <span>
-                          {t('access:table.suspended') || 'Suspended'}
-                        </span>
+                        <span>{t('access:table.suspended')}</span>
                       </span>
                     ) : isTempPassword ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-bold bg-warning-subtle text-[#b78103] border border-warning-border">
                         <ClockCountdown size={13} weight="bold" />
-                        <span>
-                          {t('access:table.mustChangePassword') ||
-                            'Temp Code Active'}
-                        </span>
+                        <span>{t('access:table.mustChangePassword')}</span>
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[11px] font-bold bg-secondary-container text-success-text">
                         <span className="w-1.5 h-1.5 rounded-full bg-brand-secondary" />
-                        <span>{t('access:table.active') || 'Active'}</span>
+                        <span>{t('access:table.active')}</span>
                       </span>
                     )}
                   </td>
@@ -355,14 +327,8 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                   <Key size={14} className="text-outline" />
                                   <span>
                                     {isTempPassword
-                                      ? t(
-                                          'access:table.resend',
-                                          'Resend Credentials',
-                                        )
-                                      : t(
-                                          'access:table.manageAccess',
-                                          'Manage Credentials',
-                                        )}
+                                      ? t('access:table.resend')
+                                      : t('access:table.manageAccess')}
                                   </span>
                                 </Button>
 
@@ -378,10 +344,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                   >
                                     <Globe size={14} className="text-outline" />
                                     <span>
-                                      {t(
-                                        'access:table.manageScopes',
-                                        'Cross-Hub Scopes',
-                                      )}
+                                      {t('access:table.manageScopes')}
                                     </span>
                                   </Button>
                                 )}
@@ -397,12 +360,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                     className="w-full px-3 py-2 text-left text-xs text-primary-container hover:bg-on-primary-container flex items-center gap-2 font-medium cursor-pointer"
                                   >
                                     <Crown size={14} weight="bold" />
-                                    <span>
-                                      {t(
-                                        'access:changeTownPc',
-                                        'Change Town PC',
-                                      )}
-                                    </span>
+                                    <span>{t('access:changeTownPc')}</span>
                                   </Button>
                                 )}
                               </>
@@ -418,9 +376,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                               className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                             >
                               <User size={14} className="text-outline" />
-                              <span>
-                                {t('members:table.viewProfile', 'View Profile')}
-                              </span>
+                              <span>{t('members:table.viewProfile')}</span>
                             </Button>
 
                             {canManageAccess && (
@@ -442,14 +398,8 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
                                   <Prohibit size={14} weight="bold" />
                                   <span>
                                     {!isRevoked
-                                      ? t(
-                                          'access:table.suspend',
-                                          'Suspend Access',
-                                        )
-                                      : t(
-                                          'access:table.reactivate',
-                                          'Reactivate Access',
-                                        )}
+                                      ? t('access:table.suspend')
+                                      : t('access:table.reactivate')}
                                   </span>
                                 </Button>
                               </>
@@ -470,8 +420,7 @@ export const AccountsDirectoryTable: React.FC<AccountsDirectoryTableProps> = ({
       {totalPages > 1 && (
         <div className="p-4 bg-white border-t border-surface-container-highest flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-outline">
           <div>
-            {t('common:showingAccounts', { count: members.length, total }) ||
-              `Showing ${members.length} of ${total} registered members`}
+            {t('common:showingAccounts', { count: members.length, total })}
           </div>
           <PaginationControl
             page={page}

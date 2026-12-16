@@ -66,18 +66,12 @@ export const TransferCardGridView: React.FC<TransferCardGridViewProps> = ({
           size="lg"
           imageSrc={emptyTransfersImg}
           imageAlt="No relocation records match filters"
-          title={t(
-            'transfers:table.noFilterMatches',
-            'No relocation records match your filters',
-          )}
-          description={t(
-            'transfers:table.noFilterMatchesDesc',
-            'Try adjusting your search terms or filters.',
-          )}
+          title={t('transfers:table.noFilterMatches')}
+          description={t('transfers:table.noFilterMatchesDesc')}
           primaryAction={
             onClearFilters
               ? {
-                  label: t('common:clearFilters', 'Clear all filters'),
+                  label: t('common:clearFilters'),
                   icon: <ArrowCounterClockwise size={15} weight="bold" />,
                   onClick: onClearFilters,
                 }
@@ -92,11 +86,8 @@ export const TransferCardGridView: React.FC<TransferCardGridViewProps> = ({
         size="lg"
         imageSrc={emptyTransfersImg}
         imageAlt="No transfer records"
-        title={t('transfers:table.noRecords', 'No Relocation Records Yet')}
-        description={t(
-          'transfers:table.noRecordsDesc',
-          'No relocation records logged for this hub yet.',
-        )}
+        title={t('transfers:table.noRecords')}
+        description={t('transfers:table.noRecordsDesc')}
       />
     );
   }
@@ -219,7 +210,7 @@ export const TransferCardGridView: React.FC<TransferCardGridViewProps> = ({
                   }}
                   className="h-7 px-2.5 rounded bg-surface-container-low hover:bg-primary-container text-primary-container hover:text-white border border-[#e8d5cc] font-semibold text-xs transition-colors flex items-center gap-1 cursor-pointer shrink-0"
                 >
-                  <span>{t('transfers:card.viewMember', 'Profile')}</span>
+                  <span>{t('transfers:card.viewMember')}</span>
                   <ArrowRight size={12} weight="bold" />
                 </Button>
               </div>
@@ -232,8 +223,7 @@ export const TransferCardGridView: React.FC<TransferCardGridViewProps> = ({
       {totalPages > 1 && (
         <div className="p-4 bg-white rounded-sm border border-surface-container-highest shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-outline">
           <div>
-            {t('common:showingTransfers', { count: transfers.length, total }) ||
-              `Showing ${transfers.length} of ${total} recorded relocations`}
+            {t('common:showingTransfers', { count: transfers.length, total })}
           </div>
           <PaginationControl
             page={page}

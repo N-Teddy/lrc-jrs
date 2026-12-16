@@ -4,7 +4,11 @@ import type { ITown } from '@jrs/shared';
 import { Buildings, CaretRight, Check, Clock } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../components/Button';
-import { formatRelativeTime, getVisualConfig } from './notifications.utils';
+import {
+  getNotificationText,
+  getVisualConfig,
+} from '../../../components/notifications/notification-bell.utils';
+import { formatRelativeTime } from '../../../shared/dates';
 
 interface NotificationCardProps {
   item: INotification;
@@ -21,14 +25,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  const title = t(item.titleKey, {
-    defaultValue: item.titleKey,
-    ...(item.titleParams || {}),
-  });
-  const body = t(item.bodyKey, {
-    defaultValue: item.bodyKey,
-    ...(item.bodyParams || {}),
-  });
+  const { title, body } = getNotificationText(item, t);
   const visuals = getVisualConfig(item, t);
   const itemTown = availableTowns.find(
     (town) =>
@@ -87,7 +84,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-[11px] font-medium text-outline flex items-center gap-1">
                 <Clock size={12} weight="bold" />
-                {formatRelativeTime(item.createdAt, t)}
+                {formatRelativeTime(item.createdAt, t, { includeTime: true })}
               </span>
 
               {!item.read && (
@@ -117,7 +114,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-surface-container pt-2.5">
               {item.resource ? (
                 <span className="flex items-center gap-1 text-xs font-bold text-primary-container group-hover:underline">
-                  <span>{t('notifications:viewDetails', 'View details')}</span>
+                  <span>{t('notifications:viewDetails')}</span>
                   <CaretRight
                     size={13}
                     weight="bold"
@@ -139,7 +136,7 @@ export const NotificationCard: React.FC<NotificationCardProps> = ({
                   className="pointer-events-auto relative z-10 flex h-7 cursor-pointer items-center gap-1 rounded-sm border border-surface-container-highest bg-white px-2.5 text-[11px] font-semibold text-on-surface-variant transition hover:border-peach-border hover:bg-surface-container-low hover:text-on-surface"
                 >
                   <Check size={12} weight="bold" />
-                  <span>{t('notifications:markRead', 'Mark read')}</span>
+                  <span>{t('notifications:markRead')}</span>
                 </Button>
               )}
             </div>

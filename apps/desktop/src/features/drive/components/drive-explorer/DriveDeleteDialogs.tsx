@@ -33,15 +33,11 @@ export const DriveDeleteDialogs: React.FC<DriveDeleteDialogsProps> = ({
               </div>
               <div>
                 <h3 className="text-sm font-bold text-on-surface">
-                  {t(
-                    'drive:deleteFolderConfirmTitle',
-                    'Delete Google Drive Folder?',
-                  )}
+                  {t('drive:deleteFolderConfirmTitle')}
                 </h3>
                 <p className="text-xs text-outline mt-0.5">
                   {t('drive:deleteFolderConfirmDesc', {
                     name: deleteFolderTarget.name,
-                    defaultValue: 'Are you sure you want to delete {{name}}?',
                   })}
                 </p>
               </div>
@@ -54,7 +50,7 @@ export const DriveDeleteDialogs: React.FC<DriveDeleteDialogsProps> = ({
                 onClick={() => setDeleteFolderTarget(null)}
                 className="h-10 px-4 rounded-sm bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
               >
-                {t('common:cancel', 'Cancel')}
+                {t('common:cancel')}
               </Button>
               <Button
                 variant="danger"
@@ -64,8 +60,8 @@ export const DriveDeleteDialogs: React.FC<DriveDeleteDialogsProps> = ({
                 onClick={handleConfirmDeleteFolder}
               >
                 {isDeletingFolder
-                  ? t('drive:deleting', 'Deleting...')
-                  : t('drive:deleteFolder', 'Delete Folder')}
+                  ? t('drive:deleting')
+                  : t('drive:deleteFolder')}
               </Button>
             </div>
           </div>
@@ -82,13 +78,11 @@ export const DriveDeleteDialogs: React.FC<DriveDeleteDialogsProps> = ({
               </div>
               <div>
                 <h3 className="text-sm font-bold text-on-surface">
-                  {t('drive:deleteDocConfirmTitle', 'Delete Document?')}
+                  {t('drive:deleteDocConfirmTitle')}
                 </h3>
                 <p className="text-xs text-outline mt-0.5">
                   {t('drive:deleteDocConfirmDesc', {
                     name: deleteFileTarget.filename,
-                    defaultValue:
-                      'Are you sure you want to permanently delete {{name}} from Google Drive?',
                   })}
                 </p>
               </div>
@@ -101,7 +95,7 @@ export const DriveDeleteDialogs: React.FC<DriveDeleteDialogsProps> = ({
                 onClick={() => setDeleteFileTarget(null)}
                 className="h-10 px-4 rounded-sm bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
               >
-                {t('common:cancel', 'Cancel')}
+                {t('common:cancel')}
               </Button>
               <Button
                 variant="danger"
@@ -111,8 +105,8 @@ export const DriveDeleteDialogs: React.FC<DriveDeleteDialogsProps> = ({
                 onClick={handleConfirmDeleteFile}
               >
                 {isDeletingFile
-                  ? t('drive:deleting', 'Deleting...')
-                  : t('drive:deleteDocument', 'Delete Document')}
+                  ? t('drive:deleting')
+                  : t('drive:deleteDocument')}
               </Button>
             </div>
           </div>

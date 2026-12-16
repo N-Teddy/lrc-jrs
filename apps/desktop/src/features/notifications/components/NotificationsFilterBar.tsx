@@ -46,27 +46,27 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
   }[] = [
     {
       id: NotificationCategoryFilter.All,
-      label: t('notifications:all', 'All'),
+      label: t('notifications:all'),
     },
     {
       id: NotificationCategoryFilter.Activity,
-      label: t('notifications:categories.activity', 'Activities'),
+      label: t('notifications:categories.activity'),
     },
     {
       id: NotificationCategoryFilter.Attendance,
-      label: t('notifications:categories.attendance', 'Attendance'),
+      label: t('notifications:categories.attendance'),
     },
     {
       id: NotificationCategoryFilter.Member,
-      label: t('notifications:categories.member', 'Members'),
+      label: t('notifications:categories.member'),
     },
     {
       id: NotificationCategoryFilter.Transfer,
-      label: t('notifications:categories.transfer', 'Transfers'),
+      label: t('notifications:categories.transfer'),
     },
     {
       id: NotificationCategoryFilter.Security,
-      label: t('notifications:categories.security', 'Security'),
+      label: t('notifications:categories.security'),
     },
   ];
 
@@ -78,10 +78,7 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
           variant="overlay"
           value={searchQuery}
           onChange={onSearchChange}
-          placeholder={t(
-            'notifications:searchPlaceholder',
-            'Search notifications by title or details...',
-          )}
+          placeholder={t('notifications:searchPlaceholder')}
         />
 
         <div className="flex flex-wrap items-center gap-2">
@@ -97,7 +94,7 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
                   : 'text-outline hover:text-on-surface'
               }`}
             >
-              <span>{t('notifications:all', 'All')}</span>
+              <span>{t('notifications:all')}</span>
               <span className="text-[10px] font-semibold opacity-70">
                 ({totalCount})
               </span>
@@ -112,7 +109,7 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
                   : 'text-outline hover:text-on-surface'
               }`}
             >
-              <span>{t('notifications:unread', 'Unread')}</span>
+              <span>{t('notifications:unread')}</span>
               {unreadCount > 0 && (
                 <span className="rounded-sm bg-primary-container px-1.5 py-0.2 text-[10px] font-bold text-white">
                   {unreadCount}
@@ -129,7 +126,7 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
               options={townOptions}
               size="md"
               className="w-44"
-              ariaLabel={t('notifications:allHubs', 'All Hubs')}
+              ariaLabel={t('notifications:allHubs')}
             />
           )}
         </div>
@@ -139,7 +136,7 @@ export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 border-t border-surface-container">
         <span className="text-[11px] font-bold text-outline uppercase tracking-wider mr-1 flex items-center gap-1 shrink-0">
           <Funnel size={12} weight="bold" />
-          <span>{t('notifications:filterCategory', 'Category:')}</span>
+          <span>{t('notifications:filterCategory')}</span>
         </span>
         {categoryChips.map((chip) => {
           const isSelected = selectedCategory === chip.id;

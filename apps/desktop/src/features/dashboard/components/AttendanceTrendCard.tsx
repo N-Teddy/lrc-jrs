@@ -98,16 +98,10 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
           </div>
           <div>
             <h3 className="font-bold text-xs text-on-surface">
-              {t(
-                'dashboard:trend.title',
-                'Diagramme d’Évolution de la Fréquentation',
-              )}
+              {t('dashboard:trend.title')}
             </h3>
             <p className="text-[11px] text-outline">
-              {t(
-                'dashboard:trend.subtitle',
-                'Courbe d’assiduité continue • Membres & Invités',
-              )}
+              {t('dashboard:trend.subtitle')}
             </p>
           </div>
         </div>
@@ -117,13 +111,13 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-brand-secondary" />
             <span className="text-on-surface-variant font-semibold">
-              {t('dashboard:trend.legendMembers', 'Membres')}
+              {t('dashboard:trend.legendMembers')}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-1.5 rounded-sm bg-primary-container" />
             <span className="text-on-surface-variant font-semibold">
-              {t('dashboard:trend.legendGuests', 'Invités')}
+              {t('dashboard:trend.legendGuests')}
             </span>
           </div>
           <span className="text-outline hidden md:inline">•</span>
@@ -131,7 +125,6 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
             {t('dashboard:trend.statsLine', {
               recorded: totalRecorded,
               turnout: avgTurnout,
-              defaultValue: '{{recorded}} présences • {{turnout}}% moy.',
             })}
           </span>
         </div>
@@ -142,12 +135,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
         {trend.length === 0 ? (
           <div className="my-auto py-8 text-center text-xs text-outline flex flex-col items-center justify-center gap-1.5">
             <Users size={28} className="text-outline/40" />
-            <span>
-              {t(
-                'dashboard:trend.empty',
-                'Aucune donnée d’assiduité sur cette période.',
-              )}
-            </span>
+            <span>{t('dashboard:trend.empty')}</span>
           </div>
         ) : (
           <div className="w-full relative">
@@ -378,9 +366,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                   <div className="flex justify-between items-center">
                     <span className="flex items-center gap-1.5 text-success-border">
                       <span className="w-1.5 h-1.5 rounded-full bg-success-border" />
-                      <span>
-                        {t('dashboard:trend.tooltipMembers', 'Membres :')}
-                      </span>
+                      <span>{t('dashboard:trend.tooltipMembers')}</span>
                     </span>
                     <span className="font-mono font-bold">
                       {hoveredPoint.membersPresent}
@@ -389,9 +375,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                   <div className="flex justify-between items-center">
                     <span className="flex items-center gap-1.5 text-peach-border-strong">
                       <span className="w-1.5 h-1.5 rounded-full bg-peach-border-strong" />
-                      <span>
-                        {t('dashboard:trend.tooltipGuests', 'Invités :')}
-                      </span>
+                      <span>{t('dashboard:trend.tooltipGuests')}</span>
                     </span>
                     <span className="font-mono font-bold">
                       {hoveredPoint.guestsPresent}
@@ -399,7 +383,7 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
                   </div>
                   <div className="flex justify-between items-center pt-1 border-t border-white/15">
                     <span className="text-white/70">
-                      {t('dashboard:trend.tooltipTotal', 'Total Présents :')}
+                      {t('dashboard:trend.tooltipTotal')}
                     </span>
                     <span className="font-mono font-bold text-[#f59e0b]">
                       {hoveredPoint.totalPresent} ({hoveredPoint.turnoutRate}%)
@@ -414,17 +398,9 @@ export const AttendanceTrendCard: React.FC<AttendanceTrendCardProps> = ({
 
       {/* Footer */}
       <div className="pt-2 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-        <span>
-          {t(
-            'dashboard:trend.footerLabel',
-            'Évolution sur les 5 dernières activités',
-          )}
-        </span>
+        <span>{t('dashboard:trend.footerLabel')}</span>
         <span className="font-semibold text-brand-secondary">
-          {t(
-            'dashboard:trend.footerHint',
-            'Ligne pleine = Membres • Ligne pointillée = Invités',
-          )}
+          {t('dashboard:trend.footerHint')}
         </span>
       </div>
     </div>

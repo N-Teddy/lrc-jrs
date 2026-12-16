@@ -51,10 +51,10 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
               }
             }}
             className="h-8 px-2.5 rounded-lg bg-surface-container-low hover:bg-primary-container text-on-surface-variant hover:text-white border border-surface-container-highest text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-2xs"
-            title={t('drive:upOneLevel', 'Up')}
+            title={t('drive:upOneLevel')}
           >
             <ArrowLeft size={13} weight="bold" />
-            <span>{t('drive:upOneLevel', 'Up')}</span>
+            <span>{t('drive:upOneLevel')}</span>
           </Button>
         )}
 
@@ -113,14 +113,14 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
               type="button"
               onClick={() => handleOpenCreateFolderModal()}
               className="h-8 px-2.5 rounded-lg bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface-variant text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-              title={t('drive:newFolder', 'New Folder')}
+              title={t('drive:newFolder')}
             >
               <FolderSimplePlus
                 size={14}
                 weight="bold"
                 className="text-primary-container"
               />
-              <span>{t('drive:newFolder', 'New Folder')}</span>
+              <span>{t('drive:newFolder')}</span>
             </Button>
 
             <Button
@@ -128,10 +128,10 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
               type="button"
               onClick={() => handleOpenUploadModal()}
               className="h-8 px-3 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-              title={t('drive:uploadDocuments', 'Upload Documents')}
+              title={t('drive:uploadDocuments')}
             >
               <CloudArrowUp size={15} weight="bold" />
-              <span>{t('common:upload', 'Upload')}</span>
+              <span>{t('common:upload')}</span>
             </Button>
           </>
         )}

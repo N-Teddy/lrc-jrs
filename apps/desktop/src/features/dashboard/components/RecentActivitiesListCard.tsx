@@ -29,16 +29,10 @@ export const RecentActivitiesListCard: React.FC<
           </div>
           <div>
             <h3 className="font-extrabold text-sm text-slate-900 tracking-tight">
-              {t(
-                'dashboard:recentActivities.title',
-                'Dernières Activités Réalisées',
-              )}
+              {t('dashboard:recentActivities.title')}
             </h3>
             <p className="text-[11px] text-slate-400 font-medium">
-              {t(
-                'dashboard:recentActivities.subtitle',
-                'Historique des sessions & taux de participation',
-              )}
+              {t('dashboard:recentActivities.subtitle')}
             </p>
           </div>
         </div>
@@ -50,7 +44,7 @@ export const RecentActivitiesListCard: React.FC<
             onClick={onViewAll}
             className="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50/70 hover:bg-emerald-100 px-2.5 py-1 rounded-full transition-colors cursor-pointer border border-emerald-100/50"
           >
-            {t('dashboard:recentActivities.viewAll', 'Voir tout')}
+            {t('dashboard:recentActivities.viewAll')}
           </Button>
         )}
       </div>
@@ -59,10 +53,7 @@ export const RecentActivitiesListCard: React.FC<
       <div className="py-2 flex flex-col gap-2 flex-1">
         {activities.length === 0 ? (
           <div className="my-auto py-10 text-center text-xs text-slate-400">
-            {t(
-              'dashboard:recentActivities.empty',
-              'Aucune activité passée pour le moment.',
-            )}
+            {t('dashboard:recentActivities.empty')}
           </div>
         ) : (
           activities.map((act) => {
@@ -111,26 +102,18 @@ export const RecentActivitiesListCard: React.FC<
                     +
                     {t('dashboard:recentActivities.participants', {
                       count: act.totalPresent || 0,
-                      defaultValue: '{{count}} participants',
                     })}
                   </span>
                   <div className="flex items-center gap-1.5">
                     {act.isAttendanceLocked ? (
                       <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded-sm">
                         <CheckCircle size={10} weight="fill" />
-                        <span>
-                          {t('dashboard:recentActivities.sealed', 'Scellé')}
-                        </span>
+                        <span>{t('dashboard:recentActivities.sealed')}</span>
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded-sm">
                         <Clock size={10} weight="bold" />
-                        <span>
-                          {t(
-                            'dashboard:recentActivities.pending',
-                            'En attente',
-                          )}
-                        </span>
+                        <span>{t('dashboard:recentActivities.pending')}</span>
                       </span>
                     )}
                     <span className="text-[10px] font-bold text-slate-400">

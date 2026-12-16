@@ -31,20 +31,16 @@ export const IntakeHeroCard: React.FC<IntakeHeroCardProps> = ({
         <div className="flex flex-col">
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-base font-bold text-on-surface tracking-tight">
-              {t('members:intake.title', 'Member Self-Entry Review Queue')}
+              {t('members:intake.title')}
             </h2>
             <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-surface-container-low text-primary-container border border-surface-container-highest">
               {t('members:intake.awaitingVerification', {
                 count: pendingCount,
-                defaultValue: `${pendingCount} Awaiting Verification`,
               })}
             </span>
           </div>
           <p className="text-xs text-outline max-w-2xl mt-0.5">
-            {t('members:intake.subtitle', {
-              town: activeTownName,
-              defaultValue: `Members who submitted their details via self-entry links for ${activeTownName}. Review their info and confirm them into the active community directory.`,
-            })}
+            {t('members:intake.subtitle', { town: activeTownName })}
           </p>
         </div>
       </div>
@@ -57,13 +53,10 @@ export const IntakeHeroCard: React.FC<IntakeHeroCardProps> = ({
             type="button"
             onClick={onOpenIntakeLinksModal}
             className="h-10 px-3.5 rounded-sm bg-surface-container-low hover:bg-surface-container text-on-surface-variant border border-surface-container-highest text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
-            title={t(
-              'members:intake.createLinkTitle',
-              'Create and manage member intake links',
-            )}
+            title={t('members:intake.createLinkTitle')}
           >
             <Link size={15} weight="bold" className="text-primary-container" />
-            <span>{t('members:intake.createLink', 'Create Link')}</span>
+            <span>{t('members:intake.createLink')}</span>
           </Button>
         )}
 
@@ -74,10 +67,7 @@ export const IntakeHeroCard: React.FC<IntakeHeroCardProps> = ({
           onClick={onRefresh}
           disabled={isLoading || isRefetching}
           className="text-outline hover:text-on-surface"
-          title={t(
-            'members:intake.refreshTitle',
-            'Refresh review submissions list',
-          )}
+          title={t('members:intake.refreshTitle')}
         >
           <ArrowsClockwise
             size={16}

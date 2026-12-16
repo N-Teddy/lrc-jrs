@@ -11,12 +11,7 @@ import {
   WarningCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
-import {
-  formatRelativeTime as sharedFormatRelativeTime,
-  type TranslateFn,
-} from '../../shared/dates';
-
-export type { TranslateFn };
+import type { TranslateFn } from '../../shared/dates';
 
 // Safe native desktop notification trigger for Tauri
 export async function triggerNativeDesktopNotification(
@@ -48,6 +43,17 @@ export async function triggerNativeDesktopNotification(
   }
 }
 
+/** The notification's texts in the current language. */
+export function getNotificationText(
+  notification: INotification,
+  t: TranslateFn,
+): { title: string; body: string } {
+  return {
+    title: t(notification.titleKey, { ...notification.titleParams }),
+    body: t(notification.bodyKey, { ...notification.bodyParams }),
+  };
+}
+
 export interface NotificationVisualConfig {
   icon: React.ReactNode;
   badgeBg: string;
@@ -69,7 +75,7 @@ export function getVisualConfig(
       badgeBg: 'bg-[#fff5f0]',
       badgeText: 'text-primary-container',
       badgeBorder: 'border-peach-subtle',
-      categoryLabel: t('notifications:categories.activity', 'Activity'),
+      categoryLabel: t('notifications:categories.activity'),
     };
   }
 
@@ -79,7 +85,7 @@ export function getVisualConfig(
       badgeBg: 'bg-brand-secondary-subtle',
       badgeText: 'text-success-text',
       badgeBorder: 'border-secondary-container',
-      categoryLabel: t('notifications:categories.attendance', 'Attendance'),
+      categoryLabel: t('notifications:categories.attendance'),
     };
   }
 
@@ -94,7 +100,7 @@ export function getVisualConfig(
       badgeBg: 'bg-[#eff6ff]',
       badgeText: 'text-[#1d4ed8]',
       badgeBorder: 'border-[#bfdbfe]',
-      categoryLabel: t('notifications:categories.member', 'Member'),
+      categoryLabel: t('notifications:categories.member'),
     };
   }
 
@@ -104,7 +110,7 @@ export function getVisualConfig(
       badgeBg: 'bg-[#faf5ff]',
       badgeText: 'text-[#6b21a8]',
       badgeBorder: 'border-[#e9d5ff]',
-      categoryLabel: t('notifications:categories.transfer', 'Transfer'),
+      categoryLabel: t('notifications:categories.transfer'),
     };
   }
 
@@ -119,7 +125,7 @@ export function getVisualConfig(
       badgeBg: 'bg-[#fff8ea]',
       badgeText: 'text-[#9a6400]',
       badgeBorder: 'border-[#ffecbf]',
-      categoryLabel: t('notifications:categories.security', 'Security'),
+      categoryLabel: t('notifications:categories.security'),
     };
   }
 
@@ -134,7 +140,7 @@ export function getVisualConfig(
       badgeBg: 'bg-[#f0f9ff]',
       badgeText: 'text-[#0369a1]',
       badgeBorder: 'border-[#bae6fd]',
-      categoryLabel: t('notifications:categories.report', 'Reports'),
+      categoryLabel: t('notifications:categories.report'),
     };
   }
 
@@ -145,7 +151,7 @@ export function getVisualConfig(
         badgeBg: 'bg-[#fff8ea]',
         badgeText: 'text-[#9a6400]',
         badgeBorder: 'border-[#ffecbf]',
-        categoryLabel: t('notifications:categories.notice', 'Notice'),
+        categoryLabel: t('notifications:categories.notice'),
       };
     case 'ERROR':
       return {
@@ -153,7 +159,7 @@ export function getVisualConfig(
         badgeBg: 'bg-on-primary-container',
         badgeText: 'text-error',
         badgeBorder: 'border-error-container',
-        categoryLabel: t('notifications:categories.alert', 'Alert'),
+        categoryLabel: t('notifications:categories.alert'),
       };
     default:
       return {
@@ -161,11 +167,7 @@ export function getVisualConfig(
         badgeBg: 'bg-surface-container-low',
         badgeText: 'text-on-surface-variant',
         badgeBorder: 'border-surface-container-highest',
-        categoryLabel: t('notifications:categories.system', 'System'),
+        categoryLabel: t('notifications:categories.system'),
       };
   }
-}
-
-export function formatRelativeTime(dateStr: string, t: TranslateFn): string {
-  return sharedFormatRelativeTime(dateStr, t);
 }

@@ -179,10 +179,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       id: activity.id,
       dto: {
         status: ActivityStatus.CANCELLED,
-        changeReason: t(
-          'activities:detail.cancelReason',
-          'Activity cancelled by coordinator',
-        ),
+        changeReason: t('activities:detail.cancelReason'),
       },
     });
     setIsCancelModalOpen(false);
@@ -193,10 +190,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       id: activity.id,
       dto: {
         status: ActivityStatus.SCHEDULED,
-        changeReason: t(
-          'activities:detail.restoreReason',
-          'Activity cancellation reversed and restored',
-        ),
+        changeReason: t('activities:detail.restoreReason'),
       },
     });
   };
@@ -253,9 +247,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           className="inline-flex items-center gap-2 text-xs font-bold text-outline hover:text-on-surface transition-colors cursor-pointer self-start"
         >
           <ArrowLeft size={16} weight="bold" />
-          <span>
-            {t('activities:detail.backToActivities', 'Back to Activities')}
-          </span>
+          <span>{t('activities:detail.backToActivities')}</span>
         </Button>
       </div>
 
@@ -265,10 +257,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           <div className="flex items-center gap-2.5 text-error">
             <XCircle size={20} weight="fill" />
             <span className="font-bold">
-              {t(
-                'activities:detail.activityCancelledNotice',
-                'This activity has been cancelled.',
-              )}
+              {t('activities:detail.activityCancelledNotice')}
             </span>
           </div>
           {canManage && (
@@ -279,12 +268,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               className="px-3.5 py-1.5 rounded-md bg-white border border-error-container text-error font-bold hover:bg-error-container transition-colors cursor-pointer self-start sm:self-auto flex items-center gap-1.5"
             >
               <ArrowCounterClockwise size={14} weight="bold" />
-              <span>
-                {t(
-                  'activities:detail.undoCancelAndRestore',
-                  'Undo Cancel & Restore',
-                )}
-              </span>
+              <span>{t('activities:detail.undoCancelAndRestore')}</span>
             </Button>
           )}
         </div>
@@ -316,9 +300,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                 className="h-11 px-4 rounded-md bg-white border border-surface-container-highest hover:bg-surface-container-low text-on-surface font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
                 <PencilSimple size={16} weight="bold" />
-                <span>
-                  {t('activities:detail.editActivity', 'Edit Activity')}
-                </span>
+                <span>{t('activities:detail.editActivity')}</span>
               </Button>
             )}
 
@@ -330,9 +312,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                 className="h-11 px-4 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-error font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
                 <XCircle size={16} weight="bold" />
-                <span>
-                  {t('activities:detail.cancelActivity', 'Cancel Activity')}
-                </span>
+                <span>{t('activities:detail.cancelActivity')}</span>
               </Button>
             )}
 
@@ -344,9 +324,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                 className="h-11 px-4 rounded-md bg-white border border-secondary-container hover:bg-brand-secondary-subtle text-brand-secondary font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
                 <ArrowCounterClockwise size={16} weight="bold" />
-                <span>
-                  {t('activities:detail.restoreActivity', 'Restore Activity')}
-                </span>
+                <span>{t('activities:detail.restoreActivity')}</span>
               </Button>
             )}
 
@@ -359,7 +337,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                 className="h-11 px-4 rounded-md bg-white border border-error-container hover:bg-error-container/40 text-error font-bold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-2xs"
               >
                 <Trash size={16} weight="bold" />
-                <span>{t('common:delete', 'Delete')}</span>
+                <span>{t('common:delete')}</span>
               </Button>
             )}
           </>
@@ -371,13 +349,10 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
         new Date(activity.endDate) > new Date() && (
           <section className="rounded-xl border border-surface-container-highest bg-white p-4 shadow-xs">
             <h3 className="text-sm font-bold text-on-surface">
-              {t('activities:reservations.title', 'Activity reservations')}
+              {t('activities:reservations.title')}
             </h3>
             <p className="mt-1 text-xs text-on-surface-variant">
-              {t(
-                'activities:reservations.hint',
-                'Share a town link. Every town uses the same reservation list.',
-              )}
+              {t('activities:reservations.hint')}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {reservationTownIds.map((townId) => {
@@ -404,7 +379,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                     <ClipboardText size={15} />{' '}
                     {t('activities:reservations.copyTownLink', {
                       town: townName,
-                      defaultValue: 'Copy {{town}} link',
                     })}
                   </Button>
                 ) : (
@@ -418,7 +392,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                     <LinkSimple size={15} />{' '}
                     {t('activities:reservations.createTownLink', {
                       town: townName,
-                      defaultValue: 'Create {{town}} link',
                     })}
                   </Button>
                 );

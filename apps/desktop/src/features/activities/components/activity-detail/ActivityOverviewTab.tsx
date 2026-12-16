@@ -53,22 +53,19 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white rounded-xl p-5 border border-surface-container-highest shadow-2xs flex flex-col justify-between">
           <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-            {t('activities:detail.kpis.turnoutRate', 'Turnout Rate')}
+            {t('activities:detail.kpis.turnoutRate')}
           </span>
           <div className="text-3xl font-black text-on-surface mt-2">
             {turnoutPercent}%
           </div>
           <span className="text-[11px] text-outline mt-1">
-            {t(
-              'activities:detail.kpis.registeredYouth',
-              'of registered hub youth',
-            )}
+            {t('activities:detail.kpis.registeredYouth')}
           </span>
         </div>
 
         <div className="bg-white rounded-xl p-5 border border-surface-container-highest shadow-2xs flex flex-col justify-between">
           <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-            {t('activities:detail.kpis.totalPresent', 'Total Present')}
+            {t('activities:detail.kpis.totalPresent')}
           </span>
           <div className="text-3xl font-black text-success-text mt-2">
             {summary.totalPresent}
@@ -77,32 +74,31 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
             {t('activities:detail.kpis.presentBreakdown', {
               members: summary.membersPresent,
               guests: summary.guestsPresent,
-              defaultValue: `${summary.membersPresent} members + ${summary.guestsPresent} guests`,
             })}
           </span>
         </div>
 
         <div className="bg-white rounded-xl p-5 border border-surface-container-highest shadow-2xs flex flex-col justify-between">
           <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-            {t('activities:detail.kpis.membersAbsent', 'Members Absent')}
+            {t('activities:detail.kpis.membersAbsent')}
           </span>
           <div className="text-3xl font-black text-error mt-2">
             {absentCount}
           </div>
           <span className="text-[11px] text-outline mt-1">
-            {t('activities:detail.kpis.homeMembers', 'home hub members')}
+            {t('activities:detail.kpis.homeMembers')}
           </span>
         </div>
 
         <div className="bg-white rounded-xl p-5 border border-surface-container-highest shadow-2xs flex flex-col justify-between">
           <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-            {t('activities:detail.kpis.externalGuests', 'External Guests')}
+            {t('activities:detail.kpis.externalGuests')}
           </span>
           <div className="text-3xl font-black text-primary-container mt-2">
             {summary.guestsPresent}
           </div>
           <span className="text-[11px] text-outline mt-1">
-            {t('activities:detail.kpis.visitorsWelcomed', 'visitors welcomed')}
+            {t('activities:detail.kpis.visitorsWelcomed')}
           </span>
         </div>
       </div>
@@ -133,27 +129,17 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
             <div className="flex flex-col">
               <span className="font-bold text-sm">
                 {isLocked
-                  ? t(
-                      'activities:detail.lockBanner.sealedTitle',
-                      'Attendance Finalized & Sealed',
-                    )
-                  : t(
-                      'activities:detail.lockBanner.openTitle',
-                      'Attendance Open for Check-In',
-                    )}
+                  ? t('activities:detail.lockBanner.sealedTitle')
+                  : t('activities:detail.lockBanner.openTitle')}
               </span>
               <span className="text-xs opacity-85">
                 {isLocked
                   ? t('activities:detail.lockBanner.sealedSubtitle', {
                       name:
                         activity.attendanceLockedByName ||
-                        t('common:roles.administrator', 'Administrator'),
-                      defaultValue: `Locked by ${activity.attendanceLockedByName || 'Administrator'} • Edits disabled without AP override`,
+                        t('common:roles.administrator'),
                     })
-                  : t(
-                      'activities:detail.lockBanner.openSubtitle',
-                      'Active check-in session • Save your attendance changes before leaving',
-                    )}
+                  : t('activities:detail.lockBanner.openSubtitle')}
               </span>
             </div>
           </div>
@@ -168,12 +154,7 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
                     className="px-3.5 py-1.5 rounded-md bg-white border border-warning-border text-xs font-bold text-on-peach-container hover:bg-[#fffbf0] transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
                   >
                     <LockOpen size={14} weight="bold" />
-                    <span>
-                      {t(
-                        'activities:detail.lockBanner.unlockAp',
-                        'Unlock (AP Override)',
-                      )}
-                    </span>
+                    <span>{t('activities:detail.lockBanner.unlockAp')}</span>
                   </Button>
                 )
               : canManage && (
@@ -185,10 +166,7 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
                   >
                     <Lock size={15} weight="bold" />
                     <span>
-                      {t(
-                        'activities:detail.lockBanner.finalizeAndLock',
-                        'Finalize & Lock Attendance',
-                      )}
+                      {t('activities:detail.lockBanner.finalizeAndLock')}
                     </span>
                   </Button>
                 )}
@@ -208,9 +186,7 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
       <div className="bg-white rounded-xl border border-surface-container-highest p-6 shadow-xs flex flex-col gap-3">
         <h3 className="text-sm font-bold text-on-surface flex items-center gap-2">
           <Info size={16} weight="bold" className="text-primary-container" />
-          <span>
-            {t('activities:detail.notes.title', 'Activity Agenda & Notes')}
-          </span>
+          <span>{t('activities:detail.notes.title')}</span>
         </h3>
         {activity.notes ? (
           <p className="text-xs text-on-surface-variant leading-relaxed whitespace-pre-wrap bg-surface-container-low/40 p-4 rounded-lg border border-surface-container">
@@ -218,10 +194,7 @@ export const ActivityOverviewTab: React.FC<ActivityOverviewTabProps> = ({
           </p>
         ) : (
           <p className="text-xs text-outline italic">
-            {t(
-              'activities:detail.notes.empty',
-              'No supplementary notes or agenda items recorded for this activity.',
-            )}
+            {t('activities:detail.notes.empty')}
           </p>
         )}
       </div>

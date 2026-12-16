@@ -31,8 +31,8 @@ export const DemographicsDistributionCard: React.FC<
 
   const ageGroups = [
     {
-      label: t('dashboard:demographics.age.1821', '18–21 ans'),
-      sublabel: t('dashboard:demographics.ageJunior', 'Junior'),
+      label: t('dashboard:demographics.age.1821'),
+      sublabel: t('dashboard:demographics.ageJunior'),
       count: demographics.ageBrackets.junior18to21,
       color: colors.primary,
       pct:
@@ -43,8 +43,8 @@ export const DemographicsDistributionCard: React.FC<
           : 0,
     },
     {
-      label: t('dashboard:demographics.age.2225', '22–25 ans'),
-      sublabel: t('dashboard:demographics.ageYoungAdult', 'Jeune Adulte'),
+      label: t('dashboard:demographics.age.2225'),
+      sublabel: t('dashboard:demographics.ageYoungAdult'),
       count: demographics.ageBrackets.core22to25,
       color: colors.secondary,
       pct:
@@ -55,8 +55,8 @@ export const DemographicsDistributionCard: React.FC<
           : 0,
     },
     {
-      label: t('dashboard:demographics.age.2630', '26–30 ans'),
-      sublabel: t('dashboard:demographics.ageSenior', 'Aîné JR'),
+      label: t('dashboard:demographics.age.2630'),
+      sublabel: t('dashboard:demographics.ageSenior'),
       count: demographics.ageBrackets.senior26to30,
       color: chartColors.deepOrange,
       pct:
@@ -67,8 +67,8 @@ export const DemographicsDistributionCard: React.FC<
           : 0,
     },
     {
-      label: t('dashboard:demographics.age.30plus', '30+ ans'),
-      sublabel: t('dashboard:demographics.ageMentors', 'Mentors & AP'),
+      label: t('dashboard:demographics.age.30plus'),
+      sublabel: t('dashboard:demographics.ageMentors'),
       count: demographics.ageBrackets.mentors30Plus,
       color: colors.outline,
       pct:
@@ -112,25 +112,16 @@ export const DemographicsDistributionCard: React.FC<
           </div>
           <div>
             <h3 className="font-bold text-xs text-on-surface">
-              {t(
-                'dashboard:demographics.title',
-                'Diagramme Démographique & Tranches d’Âge',
-              )}
+              {t('dashboard:demographics.title')}
             </h3>
             <p className="text-[11px] text-outline">
-              {t(
-                'dashboard:demographics.subtitle',
-                'Parité des genres & Anneau des générations',
-              )}
+              {t('dashboard:demographics.subtitle')}
             </p>
           </div>
         </div>
 
         <div className="text-[11px] font-bold text-outline bg-surface-container-low px-2 py-0.5 rounded border border-surface-container-highest">
-          {t('dashboard:demographics.membersBadge', {
-            count: totalMembers,
-            defaultValue: '{{count}} membres',
-          })}
+          {t('dashboard:demographics.membersBadge', { count: totalMembers })}
         </div>
       </div>
 
@@ -194,7 +185,7 @@ export const DemographicsDistributionCard: React.FC<
                     {totalWithAge}
                   </span>
                   <span className="text-[10px] text-outline font-semibold mt-0.5">
-                    {t('dashboard:demographics.centerLabel', 'Jeunes Relais')}
+                    {t('dashboard:demographics.centerLabel')}
                   </span>
                 </>
               )}
@@ -241,10 +232,7 @@ export const DemographicsDistributionCard: React.FC<
         <div className="pt-3 border-t border-surface-container flex flex-col gap-2">
           {totalWithGender === 0 ? (
             <p className="py-3 text-center text-xs text-outline">
-              {t(
-                'dashboard:demographics.noGenderData',
-                'Gender data is not available.',
-              )}
+              {t('dashboard:demographics.noGenderData')}
             </p>
           ) : (
             <>
@@ -254,21 +242,16 @@ export const DemographicsDistributionCard: React.FC<
                   <span>
                     {t('dashboard:demographics.males', {
                       pct: demographics.malePercentage,
-                      defaultValue: 'Hommes ({{pct}}%)',
                     })}
                   </span>
                 </span>
                 <span className="text-[11px] text-outline font-normal">
-                  {t(
-                    'dashboard:demographics.genderParity',
-                    'Parité des genres',
-                  )}
+                  {t('dashboard:demographics.genderParity')}
                 </span>
                 <span className="flex items-center gap-1.5 text-[#db2777]">
                   <span>
                     {t('dashboard:demographics.females', {
                       pct: demographics.femalePercentage,
-                      defaultValue: 'Femmes ({{pct}}%)',
                     })}
                   </span>
                   <span className="w-2.5 h-2.5 rounded-full bg-[#db2777]" />
@@ -283,7 +266,6 @@ export const DemographicsDistributionCard: React.FC<
                   title={t('dashboard:demographics.maleTitle', {
                     count: demographics.maleCount,
                     pct: demographics.malePercentage,
-                    defaultValue: 'Hommes: {{count}} ({{pct}}%)',
                   })}
                 />
                 <div
@@ -292,7 +274,6 @@ export const DemographicsDistributionCard: React.FC<
                   title={t('dashboard:demographics.femaleTitle', {
                     count: demographics.femaleCount,
                     pct: demographics.femalePercentage,
-                    defaultValue: 'Femmes: {{count}} ({{pct}}%)',
                   })}
                 />
               </div>
@@ -303,14 +284,9 @@ export const DemographicsDistributionCard: React.FC<
 
       {/* Footer */}
       <div className="pt-2.5 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-        <span>
-          {t(
-            'dashboard:demographics.footerHint',
-            'Survoler un quartier pour isoler la tranche',
-          )}
-        </span>
+        <span>{t('dashboard:demographics.footerHint')}</span>
         <span className="font-semibold text-primary-container">
-          {t('dashboard:demographics.footerLabel', 'Profil démographique')}
+          {t('dashboard:demographics.footerLabel')}
         </span>
       </div>
     </div>

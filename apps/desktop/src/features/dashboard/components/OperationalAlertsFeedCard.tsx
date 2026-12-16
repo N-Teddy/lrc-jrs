@@ -36,27 +36,21 @@ export const OperationalAlertsFeedCard: React.FC<
           </div>
           <div>
             <h3 className="font-bold text-xs text-on-surface">
-              {t('dashboard:alerts.title', 'Alertes & SantÃ© OpÃ©rationnelle')}
+              {t('dashboard:alerts.title')}
             </h3>
             <p className="text-[11px] text-outline">
-              {t(
-                'dashboard:alerts.subtitle',
-                'Actions administratives & MobilitÃ©',
-              )}
+              {t('dashboard:alerts.subtitle')}
             </p>
           </div>
         </div>
 
         {totalAlertsCount > 0 ? (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-fixed text-tertiary text-[10px] font-bold border border-peach-border-strong">
-            {t('dashboard:alerts.toProcess', {
-              count: totalAlertsCount,
-              defaultValue: '{{count}} Ã  traiter',
-            })}
+            {t('dashboard:alerts.toProcess', { count: totalAlertsCount })}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-secondary-subtle text-brand-secondary text-[10px] font-bold border border-secondary-container">
-            {t('dashboard:alerts.upToDate', 'Ã€ jour')}
+            {t('dashboard:alerts.upToDate')}
           </span>
         )}
       </div>
@@ -77,10 +71,7 @@ export const OperationalAlertsFeedCard: React.FC<
                   className="text-primary-container shrink-0"
                 />
                 <span className="text-xs font-bold text-on-surface truncate">
-                  {t(
-                    'dashboard:alerts.pendingIntakes',
-                    'Admissions en attente de validation',
-                  )}
+                  {t('dashboard:alerts.pendingIntakes')}
                 </span>
               </div>
               <span className="px-2 py-0.5 rounded-sm bg-primary-container text-white text-[11px] font-bold shrink-0 font-mono">
@@ -99,10 +90,7 @@ export const OperationalAlertsFeedCard: React.FC<
                   className="text-outline shrink-0"
                 />
                 <span className="text-xs text-on-surface-variant truncate">
-                  {t(
-                    'dashboard:alerts.unsealedAttendance',
-                    'Registres de prÃ©sence non scellÃ©s',
-                  )}
+                  {t('dashboard:alerts.unsealedAttendance')}
                 </span>
               </div>
               <span className="px-2 py-0.5 rounded-sm bg-surface-container text-on-surface-variant text-[11px] font-bold shrink-0 font-mono">
@@ -121,10 +109,7 @@ export const OperationalAlertsFeedCard: React.FC<
                   className="text-outline shrink-0"
                 />
                 <span className="text-xs text-on-surface-variant truncate">
-                  {t(
-                    'dashboard:alerts.missingReports',
-                    'Rapports Drive en attente de dÃ©pÃ´t',
-                  )}
+                  {t('dashboard:alerts.missingReports')}
                 </span>
               </div>
               <span className="px-2 py-0.5 rounded-sm bg-surface-container text-on-surface-variant text-[11px] font-bold shrink-0 font-mono">
@@ -137,9 +122,7 @@ export const OperationalAlertsFeedCard: React.FC<
         {/* Recent Transfers Sub-section with Clean Town Badges */}
         <div className="pt-2 border-t border-surface-container flex flex-col gap-2">
           <div className="flex items-center justify-between text-[11px] font-bold text-outline uppercase tracking-wider">
-            <span>
-              {t('dashboard:alerts.recentTransfers', 'Derniers Transferts')}
-            </span>
+            <span>{t('dashboard:alerts.recentTransfers')}</span>
             {onNavigateToTransfers && (
               <Button
                 variant="custom"
@@ -147,26 +130,23 @@ export const OperationalAlertsFeedCard: React.FC<
                 onClick={onNavigateToTransfers}
                 className="text-primary-container hover:underline normal-case cursor-pointer text-xs"
               >
-                {t('dashboard:alerts.manage', 'GÃ©rer')}
+                {t('dashboard:alerts.manage')}
               </Button>
             )}
           </div>
 
           {transfers.length === 0 ? (
             <p className="text-xs text-outline italic py-1">
-              {t(
-                'dashboard:alerts.noTransfers',
-                'Aucun transfert rÃ©cent entre paroisses.',
-              )}
+              {t('dashboard:alerts.noTransfers')}
             </p>
           ) : (
             transfers.slice(0, 3).map((tr) => {
               // Sanitize town name if it's a 24-character hex ObjectId
               const cleanFrom = /^[0-9a-fA-F]{24}$/.test(tr.fromTownName)
-                ? t('dashboard:alerts.originParish', 'Paroisse origine')
+                ? t('dashboard:alerts.originParish')
                 : tr.fromTownName;
               const cleanTo = /^[0-9a-fA-F]{24}$/.test(tr.toTownName)
-                ? t('dashboard:alerts.hostParish', 'Paroisse accueil')
+                ? t('dashboard:alerts.hostParish')
                 : tr.toTownName;
 
               return (
@@ -207,11 +187,9 @@ export const OperationalAlertsFeedCard: React.FC<
 
       {/* Footer */}
       <div className="pt-2.5 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-        <span>
-          {t('dashboard:alerts.footerLabel', 'Coordination paroissiale')}
-        </span>
+        <span>{t('dashboard:alerts.footerLabel')}</span>
         <span className="font-semibold text-primary-container">
-          {t('dashboard:alerts.footerStatus', 'VÃ©rifications actives')}
+          {t('dashboard:alerts.footerStatus')}
         </span>
       </div>
     </div>

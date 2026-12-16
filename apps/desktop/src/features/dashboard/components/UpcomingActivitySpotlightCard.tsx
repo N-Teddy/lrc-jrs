@@ -41,20 +41,14 @@ export const UpcomingActivitySpotlightCard: React.FC<
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-extrabold text-sm text-on-surface">
-                  {t(
-                    'dashboard:upcoming.emptyTitle',
-                    'Prochaine Activité à l’Agenda',
-                  )}
+                  {t('dashboard:upcoming.emptyTitle')}
                 </h3>
                 <span className="px-2 py-0.5 rounded-full bg-surface-container-low text-outline text-[10px] font-bold border border-surface-container-highest">
-                  {t('dashboard:upcoming.emptyBadge', 'Aucun événement')}
+                  {t('dashboard:upcoming.emptyBadge')}
                 </span>
               </div>
               <p className="text-xs text-outline mt-0.5">
-                {t(
-                  'dashboard:upcoming.emptyDesc',
-                  'Aucune session n’est encore programmée pour votre paroisse sur cette période.',
-                )}
+                {t('dashboard:upcoming.emptyDesc')}
               </p>
             </div>
           </div>
@@ -66,9 +60,7 @@ export const UpcomingActivitySpotlightCard: React.FC<
               onClick={onCreateActivity}
               className="self-start sm:self-auto"
             >
-              <span>
-                {t('dashboard:upcoming.createCta', '+ Programmer une activité')}
-              </span>
+              <span>{t('dashboard:upcoming.createCta')}</span>
             </Button>
           )}
         </div>
@@ -118,23 +110,20 @@ export const UpcomingActivitySpotlightCard: React.FC<
             {isActivityToday ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-tertiary text-[10px] font-extrabold animate-pulse">
                 <Sparkle size={11} weight="fill" />
-                <span>{t('dashboard:todayBadge', 'Aujourd’hui !')}</span>
+                <span>{t('dashboard:todayBadge')}</span>
               </span>
             ) : localDaysUntil === 1 ? (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-on-primary-container text-primary-container text-[10px] font-bold border border-peach-container">
-                {t('dashboard:upcoming.tomorrow', 'Demain')}
+                {t('dashboard:upcoming.tomorrow')}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant text-[10px] font-bold border border-surface-container-highest">
-                {t('dashboard:upcoming.inDays', {
-                  count: localDaysUntil,
-                  defaultValue: 'Dans {{count}} jours',
-                })}
+                {t('dashboard:upcoming.inDays', { count: localDaysUntil })}
               </span>
             )}
 
             <span className="text-[11px] text-outline font-medium hidden sm:inline">
-              {t('dashboard:upcoming.organizerLabel', 'Pôle organisateur :')}{' '}
+              {t('dashboard:upcoming.organizerLabel')}{' '}
               <strong className="text-primary-container">
                 {activity.hostTownName}
               </strong>
@@ -182,7 +171,7 @@ export const UpcomingActivitySpotlightCard: React.FC<
             onClick={() => onOpenActivity?.(activity.id)}
             className="h-10 px-5 rounded-sm bg-primary-container hover:bg-brand-primary-hover text-white font-bold text-xs shadow-xs transition-all flex items-center gap-2 cursor-pointer group"
           >
-            <span>{t('dashboard:upcoming.cta', 'Consulter le registre')}</span>
+            <span>{t('dashboard:upcoming.cta')}</span>
             <ArrowRight
               size={14}
               weight="bold"

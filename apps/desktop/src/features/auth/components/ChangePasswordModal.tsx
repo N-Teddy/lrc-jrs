@@ -61,12 +61,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
 
   if (!isOpen) return null;
 
-  const strengthLabel = t(
-    `auth:rules.strength.${strength.label.toLowerCase()}`,
-    {
-      defaultValue: strength.label,
-    },
-  );
+  const strengthLabel = t(`auth:rules.strength.${strength.level}`);
 
   return (
     <AppModal

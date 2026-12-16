@@ -70,17 +70,10 @@ export function useLogin({
         const displayName = response.user.fullName || '';
         toast.success(
           displayName
-            ? t('common:toast.welcomeMessage', {
-                defaultValue: `Connexion réussie. Ravi de vous revoir, ${displayName} !`,
-                name: displayName,
-              })
-            : t('common:toast.welcomeGeneric', {
-                defaultValue: 'Connexion réussie. Bienvenue !',
-              }),
+            ? t('common:toast.welcomeMessage', { name: displayName })
+            : t('common:toast.welcomeGeneric'),
           {
-            title: t('common:toast.welcomeTitle', {
-              defaultValue: 'Bon retour !',
-            }),
+            title: t('common:toast.welcomeTitle'),
             duration: 4500,
           },
         );
@@ -90,12 +83,7 @@ export function useLogin({
         setIsRevokedModalOpen(true);
       } else if (isAuthTempExpiredError(err)) {
         setIsTempExpired(true);
-        setErrorMessage(
-          t(
-            'auth:errors.tempPasswordExpired',
-            'Your temporary password has expired. Please use Forgot Password or request a new invitation.',
-          ),
-        );
+        setErrorMessage(t('auth:errors.tempPasswordExpired'));
       } else {
         const errorObj = err as {
           statusCode?: number;
@@ -108,21 +96,10 @@ export function useLogin({
           errorObj?.response?.status;
 
         if (status === 401) {
-          setErrorMessage(
-            t(
-              'auth:errors.invalidCredentials',
-              'Invalid identifier or password. Please verify your credentials.',
-            ),
-          );
+          setErrorMessage(t('auth:errors.invalidCredentials'));
         } else {
           setErrorMessage(
-            extractAuthErrorMessage(
-              err,
-              t(
-                'auth:errors.loginUnavailable',
-                'Unable to connect to the authentication server. Please check your network.',
-              ),
-            ),
+            extractAuthErrorMessage(err, t('auth:errors.loginUnavailable')),
           );
         }
       }

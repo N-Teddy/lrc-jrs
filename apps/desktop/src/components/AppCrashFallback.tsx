@@ -79,7 +79,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
       <div className="relative flex items-center justify-center mb-2">
         <img
           src={appErrorSvg}
-          alt={t('crash:badge', 'Application Error')}
+          alt={t('crash:badge')}
           className="w-72 h-56 sm:w-96 sm:h-72 md:w-[460px] md:h-[320px] object-contain select-none pointer-events-none drop-shadow-sm transition-transform duration-300 hover:scale-[1.01]"
         />
       </div>
@@ -87,20 +87,17 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
       {/* Error Badge */}
       <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#fee2e2] text-[#991b1b] border border-[#fecaca] mb-3 shadow-2xs">
         <WarningOctagon size={14} weight="fill" />
-        <span>{t('crash:badge', 'Application Error')}</span>
+        <span>{t('crash:badge')}</span>
       </div>
 
       {/* Main Heading */}
       <h1 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight mb-2 text-center">
-        {t('crash:title', 'Something went wrong')}
+        {t('crash:title')}
       </h1>
 
       {/* Short 1-Sentence Reassurance */}
       <p className="text-xs sm:text-sm text-on-surface-variant text-center max-w-md leading-relaxed mb-6 px-4">
-        {t(
-          'crash:description',
-          'The application encountered an unexpected runtime error. Your recorded data remains safe.',
-        )}
+        {t('crash:description')}
       </p>
 
       {/* Action Buttons */}
@@ -112,7 +109,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
           className="hover:bg-primary hover:shadow-sm"
         >
           <ArrowClockwise size={16} weight="bold" />
-          <span>{t('crash:reload', 'Reload Application')}</span>
+          <span>{t('crash:reload')}</span>
         </Button>
 
         <Button
@@ -122,7 +119,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
           className="shadow-2xs hover:shadow-xs"
         >
           <House size={16} weight="bold" />
-          <span>{t('crash:returnHome', 'Return to Sign-In')}</span>
+          <span>{t('crash:returnHome')}</span>
         </Button>
       </div>
 
@@ -135,9 +132,7 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
           className="inline-flex items-center gap-1.5 text-xs text-outline hover:text-on-surface font-medium transition-colors cursor-pointer mb-2"
         >
           <span>
-            {showDetails
-              ? t('crash:hideDetails', 'Hide Diagnostics')
-              : t('crash:technicalDetails', 'Technical Diagnostics')}
+            {showDetails ? t('crash:hideDetails') : t('crash:technicalDetails')}
           </span>
           {showDetails ? (
             <CaretUp size={13} weight="bold" />
@@ -166,13 +161,13 @@ export const AppCrashFallback: React.FC<AppCrashFallbackProps> = ({
                       className="text-emerald-400"
                     />
                     <span className="text-emerald-400">
-                      {t('crash:copied', 'Copied')}
+                      {t('crash:copied')}
                     </span>
                   </>
                 ) : (
                   <>
                     <Copy size={12} weight="bold" />
-                    <span>{t('crash:copyDetails', 'Copy Details')}</span>
+                    <span>{t('crash:copyDetails')}</span>
                   </>
                 )}
               </Button>

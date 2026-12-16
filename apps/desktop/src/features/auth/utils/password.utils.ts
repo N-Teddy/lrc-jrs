@@ -5,13 +5,12 @@ import { isStrongPassword } from '@jrs/shared';
 
 export interface PasswordRule {
   id: string;
-  label: string;
   met: boolean;
 }
 
 export interface PasswordStrength {
   percent: number;
-  label: string;
+  level: 'unchecked' | 'weak' | 'fair' | 'strong';
   colorClass: string;
 }
 
@@ -22,12 +21,10 @@ export function validatePasswordRules(password: string): PasswordRule[] {
   return [
     {
       id: 'length',
-      label: 'At least 8 characters long',
       met: password.length >= 8,
     },
     {
       id: 'notCommon',
-      label: 'Not a common or easily guessed password',
       met: password.length >= 8 && isStrongPassword(password),
     },
   ];
@@ -43,7 +40,7 @@ export function calculatePasswordStrength(
   if (passwordLength === 0) {
     return {
       percent: 0,
-      label: 'Unchecked',
+      level: 'unchecked',
       colorClass: 'bg-outline',
     };
   }
@@ -53,7 +50,7 @@ export function calculatePasswordStrength(
   if (metCount === rules.length) {
     return {
       percent: 100,
-      label: 'Strong',
+      level: 'strong',
       colorClass: 'bg-secondary',
     };
   }
@@ -61,7 +58,7 @@ export function calculatePasswordStrength(
   if (metCount > 0) {
     return {
       percent: Math.round((metCount / rules.length) * 100),
-      label: metCount >= rules.length / 2 ? 'Fair' : 'Weak',
+      level: metCount >= rules.length / 2 ? 'fair' : 'weak',
       colorClass:
         metCount >= rules.length / 2 ? 'bg-primary-container' : 'bg-error',
     };
@@ -69,7 +66,7 @@ export function calculatePasswordStrength(
 
   return {
     percent: 0,
-    label: 'Unchecked',
+    level: 'unchecked',
     colorClass: 'bg-outline',
   };
 }

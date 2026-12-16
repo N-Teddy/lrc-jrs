@@ -101,7 +101,7 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
     return [
       {
         value: 'ALL',
-        label: t('transfers:filters.allHubs', 'All Town Hubs'),
+        label: t('transfers:filters.allHubs'),
       },
       ...towns.map((tw) => ({
         value: tw.id,
@@ -125,11 +125,8 @@ export const TransfersFeature: React.FC<TransfersFeatureProps> = ({
     <div className="w-full flex flex-col gap-6 animate-in fade-in duration-200">
       {/* 1. Header & Title */}
       <PageHeader
-        title={t('transfers:title', 'Town Transfers')}
-        subtitle={t(
-          'transfers:description',
-          'Official registry of member relocations, administrative jurisdictions, and inter-city transitions across Cameroon.',
-        )}
+        title={t('transfers:title')}
+        subtitle={t('transfers:description')}
         className="flex flex-col sm:flex-row sm:items-end justify-between gap-3"
         contentClassName="flex flex-col gap-1"
         titleClassName="text-2xl font-extrabold text-on-surface tracking-tight"

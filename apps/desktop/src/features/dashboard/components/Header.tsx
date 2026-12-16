@@ -244,11 +244,11 @@ export const Header: React.FC<HeaderProps> = ({
                     weight="bold"
                     className="text-primary-container"
                   />
-                  <span>{t('dashboard:whatsNew', "What's New")}</span>
+                  <span>{t('dashboard:whatsNew')}</span>
                 </div>
                 {hasUpdate && (
                   <span className="px-1.5 py-0.5 rounded-full bg-primary-container text-white text-[10px] font-bold shadow-2xs animate-pulse">
-                    {t('dashboard:updateBadge', 'Update')}
+                    {t('dashboard:updateBadge')}
                   </span>
                 )}
               </Button>

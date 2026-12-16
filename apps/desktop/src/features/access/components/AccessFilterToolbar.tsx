@@ -42,19 +42,19 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
     () => [
       {
         value: AccountStateFilter.All,
-        label: t('access:filters.allStates') || 'All App Accounts',
+        label: t('access:filters.allStates'),
       },
       {
         value: AccountStateFilter.Active,
-        label: t('access:filters.active') || 'Active Accounts',
+        label: t('access:filters.active'),
       },
       {
         value: AccountStateFilter.Pending,
-        label: t('access:filters.pending') || 'Pending First Login',
+        label: t('access:filters.pending'),
       },
       {
         value: AccountStateFilter.Revoked,
-        label: t('access:filters.suspended') || 'Suspended Access',
+        label: t('access:filters.suspended'),
       },
     ],
     [t],
@@ -65,7 +65,7 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
     () => [
       {
         value: 'ALL',
-        label: t('access:filters.allRoles') || 'All Roles',
+        label: t('access:filters.allRoles'),
       },
       {
         value: 'AP',
@@ -89,10 +89,7 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
       <SearchInput
         value={search}
         onChange={onSearchChange}
-        placeholder={
-          t('access:filters.searchPlaceholder') ||
-          'Search by name, phone (+237...), email, or identifier...'
-        }
+        placeholder={t('access:filters.searchPlaceholder')}
       />
 
       <div className="flex flex-wrap items-center gap-2.5 flex-1 justify-start xl:justify-end">
@@ -123,7 +120,7 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
             onClick={onOpenChangePc}
           >
             <Crown size={16} weight="bold" />
-            <span>{t('access:changeTownPc', 'Change Town PC')}</span>
+            <span>{t('access:changeTownPc')}</span>
           </Button>
         )}
 
@@ -136,7 +133,7 @@ export const AccessFilterToolbar: React.FC<AccessFilterToolbarProps> = ({
             onClick={onOpenBatchInvite}
           >
             <PaperPlaneTilt size={16} weight="bold" />
-            <span>{t('access:filters.batchInvite') || 'Batch Invite'}</span>
+            <span>{t('access:filters.batchInvite')}</span>
           </Button>
         )}
       </div>

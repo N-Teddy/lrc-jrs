@@ -43,7 +43,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
     if (member.email) {
       navigator.clipboard.writeText(member.email);
       setCopiedEmail(true);
-      toast.success(t('common:copiedToClipboard', 'Copied to clipboard'));
+      toast.success(t('common:copiedToClipboard'));
       setTimeout(() => setCopiedEmail(false), 1500);
     }
   };
@@ -52,7 +52,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
     if (member.phoneNumber) {
       navigator.clipboard.writeText(member.phoneNumber);
       setCopiedPhone(true);
-      toast.success(t('common:copiedToClipboard', 'Copied to clipboard'));
+      toast.success(t('common:copiedToClipboard'));
       setTimeout(() => setCopiedPhone(false), 1500);
     }
   };
@@ -82,44 +82,40 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
 
             <div className="p-3.5 rounded-lg bg-surface-container-low border border-surface-container-highest flex flex-col gap-1">
               <span className="text-outline font-medium">
-                {t('members:modal.gender', 'Gender')}
+                {t('members:modal.gender')}
               </span>
               <span className="font-bold text-on-surface text-sm">
                 {member.gender
-                  ? t(
-                      `members:gender.${member.gender.toLowerCase()}`,
-                      member.gender.charAt(0) +
-                        member.gender.slice(1).toLowerCase(),
-                    )
-                  : t('common:notRecorded', 'Not recorded')}
+                  ? t(`members:gender.${member.gender.toLowerCase()}`)
+                  : t('common:notRecorded')}
               </span>
             </div>
 
             <div className="p-3.5 rounded-lg bg-surface-container-low border border-surface-container-highest flex flex-col gap-1">
               <span className="text-outline font-medium">
-                {t('members:modal.dob', 'Date of Birth')}
+                {t('members:modal.dob')}
               </span>
               <span className="font-bold text-on-surface text-sm">
                 {member.dateOfBirth
                   ? formatLongDate(member.dateOfBirth, { locale: 'en-GB' })
-                  : t('common:notRecorded', 'Not recorded')}
+                  : t('common:notRecorded')}
               </span>
             </div>
 
             <div className="p-3.5 rounded-lg bg-surface-container-low border border-surface-container-highest flex flex-col gap-1">
               <span className="text-outline font-medium">
-                {t('members:modal.integrationDate', 'Integration Date')}
+                {t('members:modal.integrationDate')}
               </span>
               <span className="font-bold text-on-surface text-sm">
                 {member.integrationDate
                   ? formatMonthYear(member.integrationDate, { locale: 'en-GB' })
-                  : t('common:notRecorded', 'Not recorded')}
+                  : t('common:notRecorded')}
               </span>
             </div>
 
             <div className="p-3.5 rounded-lg bg-surface-container-low border border-surface-container-highest flex flex-col gap-1">
               <span className="text-outline font-medium">
-                {t('members:table.phone', 'Phone')}
+                {t('members:table.phone')}
               </span>
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
@@ -144,8 +140,8 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
                     className="text-outline hover:text-primary-container transition-colors cursor-pointer shrink-0"
                     title={
                       copiedPhone
-                        ? t('common:copied', 'Copied!')
-                        : t('members:detail.copyPhone', 'Copy phone')
+                        ? t('common:copied')
+                        : t('members:detail.copyPhone')
                     }
                   >
                     {copiedPhone ? (
@@ -168,7 +164,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
               </span>
               <div className="flex items-center justify-between">
                 <span className="font-medium text-on-surface truncate">
-                  {member.email || t('common:none', 'None')}
+                  {member.email || t('common:none')}
                 </span>
                 {member.email && (
                   <Button
@@ -178,7 +174,7 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
                     className="text-outline hover:text-primary-container transition-colors cursor-pointer"
                     title={
                       copiedEmail
-                        ? t('common:copied', 'Copied!')
+                        ? t('common:copied')
                         : t('members:detail.copyEmail')
                     }
                   >

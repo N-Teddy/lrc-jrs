@@ -21,10 +21,7 @@ export const AttendanceLoadError: React.FC<AttendanceLoadErrorProps> = ({
     >
       <WarningCircle size={28} className="text-error" />
       <p className="max-w-lg text-sm text-on-surface-variant">
-        {t(
-          'activities:roster.attendanceLoadError',
-          'Saved attendance could not be loaded. Editing and finalizing are disabled until it loads.',
-        )}
+        {t('activities:roster.attendanceLoadError')}
       </p>
       <Button
         variant="secondary"
@@ -32,9 +29,7 @@ export const AttendanceLoadError: React.FC<AttendanceLoadErrorProps> = ({
         onClick={onRetry}
         disabled={isRetrying}
       >
-        {isRetrying
-          ? t('common:loading', 'Loading...')
-          : t('common:retry', 'Retry')}
+        {isRetrying ? t('common:loading') : t('common:retry')}
       </Button>
     </div>
   );

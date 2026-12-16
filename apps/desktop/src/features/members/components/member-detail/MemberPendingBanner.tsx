@@ -26,24 +26,13 @@ export const MemberPendingBanner: React.FC<MemberPendingBannerProps> = ({
             </div>
             <div>
               <h4 className="text-xs font-bold text-on-surface flex items-center gap-2">
-                <span>
-                  {t(
-                    'members:intake.pendingReviewAlertTitle',
-                    'Pending Member Self-Entry',
-                  )}
-                </span>
+                <span>{t('members:intake.pendingReviewAlertTitle')}</span>
                 <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold bg-error-container text-error">
-                  {t(
-                    'members:intake.awaitingApproval',
-                    'Awaiting Verification',
-                  )}
+                  {t('members:intake.awaitingApproval')}
                 </span>
               </h4>
               <p className="text-[11px] text-outline">
-                {t(
-                  'members:intake.pendingReviewAlertDesc',
-                  'This profile was submitted via member self-entry and is awaiting leader verification.',
-                )}
+                {t('members:intake.pendingReviewAlertDesc')}
               </p>
             </div>
           </div>
@@ -55,9 +44,7 @@ export const MemberPendingBanner: React.FC<MemberPendingBannerProps> = ({
               onClick={onOpenReviewQueue}
               className="self-start sm:self-auto"
             >
-              <span>
-                {t('members:intake.goToReviewQueue', 'Go to Review Queue')}
-              </span>
+              <span>{t('members:intake.goToReviewQueue')}</span>
               <ArrowRight size={14} weight="bold" />
             </Button>
           )}

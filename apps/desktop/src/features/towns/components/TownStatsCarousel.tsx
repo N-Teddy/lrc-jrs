@@ -351,7 +351,7 @@ export const TownStatsCarousel: React.FC<TownStatsCarouselProps> = ({
               type="button"
               onClick={scrollPrev}
               disabled={!canScrollPrev}
-              aria-label={t('common:previous', 'Previous')}
+              aria-label={t('common:previous')}
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-surface-container-highest bg-white text-outline shadow-sm transition hover:border-peach-border hover:text-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container disabled:cursor-not-allowed disabled:opacity-35"
             >
               <CaretLeft size={16} weight="bold" />
@@ -360,7 +360,7 @@ export const TownStatsCarousel: React.FC<TownStatsCarouselProps> = ({
               type="button"
               onClick={scrollNext}
               disabled={!canScrollNext}
-              aria-label={t('common:next', 'Next')}
+              aria-label={t('common:next')}
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-surface-container-highest bg-white text-outline shadow-sm transition hover:border-peach-border hover:text-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container disabled:cursor-not-allowed disabled:opacity-35"
             >
               <CaretRight size={16} weight="bold" />

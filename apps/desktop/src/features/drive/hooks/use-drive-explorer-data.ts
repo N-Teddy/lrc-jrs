@@ -352,7 +352,7 @@ export function useDriveExplorerData() {
       selectedFolderId === 'ALL' ||
       (rootFolder && selectedFolderId === rootFolder.id)
     ) {
-      return [{ id: 'ALL', name: t('drive:documentVault', 'Drive Vault') }];
+      return [{ id: 'ALL', name: t('drive:documentVault') }];
     }
     const trail: { id: string; name: string }[] = [];
     let currId: string | undefined = selectedFolderId;
@@ -376,7 +376,7 @@ export function useDriveExplorerData() {
     }
     trail.unshift({
       id: 'ALL',
-      name: t('drive:documentVault', 'Drive Vault'),
+      name: t('drive:documentVault'),
     });
     return trail;
   }, [selectedFolderId, folderDetailMap, rootFolder, t]);

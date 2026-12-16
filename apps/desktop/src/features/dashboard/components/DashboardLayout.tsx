@@ -349,7 +349,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             <Suspense
               fallback={
                 <div className="py-12 text-center text-sm text-outline">
-                  {t('common:loadingPortal', 'Loading portal...')}
+                  {t('common:loadingPortal')}
                 </div>
               }
             >
@@ -421,10 +421,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-secondary" />
                 </span>
                 <span className="font-semibold text-on-surface">
-                  {t(
-                    'dashboard:footer.liveUpdatesConnected',
-                    'Live updates connected',
-                  )}
+                  {t('dashboard:footer.liveUpdatesConnected')}
                 </span>
               </>
             ) : socketStatus === 'connecting' ? (
@@ -434,7 +431,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-[#d97706]" />
                 </span>
                 <span className="font-semibold text-[#8d6e19]">
-                  {t('dashboard:footer.connecting', 'Connecting Systems...')}
+                  {t('dashboard:footer.connecting')}
                 </span>
               </>
             ) : (
@@ -443,7 +440,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-outline" />
                 </span>
                 <span className="font-semibold text-outline">
-                  {t('dashboard:footer.offline', 'Systems Offline')}
+                  {t('dashboard:footer.offline')}
                 </span>
               </>
             )}

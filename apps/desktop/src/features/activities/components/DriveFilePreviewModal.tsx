@@ -212,11 +212,11 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
             onClick={handleDownload}
             disabled={!streamUrl}
             className="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-            title={t('activities:preview.downloadTitle', 'Download File')}
+            title={t('activities:preview.downloadTitle')}
           >
             <DownloadSimple size={14} weight="bold" />
             <span className="hidden sm:inline">
-              {t('activities:preview.download', 'Download')}
+              {t('activities:preview.download')}
             </span>
           </Button>
 
@@ -235,7 +235,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-lg border border-surface-container-highest text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors flex items-center justify-center cursor-pointer ml-1"
-            title={t('activities:preview.closeTitle', 'Close Preview (ESC)')}
+            title={t('activities:preview.closeTitle')}
           >
             <X size={16} weight="bold" />
           </Button>
@@ -261,7 +261,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
           }
           className="text-primary-container font-bold hover:underline cursor-pointer shrink-0"
         >
-          {t('activities:preview.openInChrome', 'Open in Chrome/Browser →')}
+          {t('activities:preview.openInChrome')}
         </Button>
       </div>
 
@@ -271,10 +271,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-surface/90 z-10 gap-3">
             <div className="w-8 h-8 rounded-full border-3 border-primary-container border-t-transparent animate-spin" />
             <p className="text-xs font-semibold text-outline">
-              {t(
-                'activities:preview.streaming',
-                'Streaming Document Preview...',
-              )}
+              {t('activities:preview.streaming')}
             </p>
           </div>
         )}
@@ -331,12 +328,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
             {hasError && (
               <div className="w-full p-3 rounded-xl bg-warning-subtle border border-warning-border text-on-peach-container text-xs flex items-center gap-2 text-left">
                 <WarningCircle size={18} weight="fill" className="shrink-0" />
-                <span>
-                  {t(
-                    'activities:preview.embedBlocked',
-                    'Google prevents webview iframe embedding. Use the button below to view in your browser.',
-                  )}
-                </span>
+                <span>{t('activities:preview.embedBlocked')}</span>
               </div>
             )}
 
@@ -348,9 +340,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
               className="w-full py-2.5 px-4 rounded-xl bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-on-surface text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <DownloadSimple size={16} weight="bold" />
-              <span>
-                {t('activities:preview.downloadFile', 'Download File')}
-              </span>
+              <span>{t('activities:preview.downloadFile')}</span>
             </Button>
 
             {hasError && (
@@ -364,7 +354,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
                 className="text-xs text-outline hover:text-on-surface flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <ArrowsClockwise size={14} />
-                <span>{t('activities:preview.retry', 'Retry Preview')}</span>
+                <span>{t('activities:preview.retry')}</span>
               </Button>
             )}
           </div>

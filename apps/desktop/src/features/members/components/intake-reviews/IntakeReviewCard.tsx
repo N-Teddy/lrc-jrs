@@ -75,27 +75,21 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
                   type="button"
                   onClick={() => onStartApprove(member)}
                   className="p-1 rounded text-outline hover:text-primary-container hover:bg-surface-container-low transition-colors cursor-pointer"
-                  title={t(
-                    'members:intake.editCandidateDetails',
-                    'Edit member self-entry details before approving',
-                  )}
-                  aria-label={t(
-                    'members:intake.editDetails',
-                    'Edit member details',
-                  )}
+                  title={t('members:intake.editCandidateDetails')}
+                  aria-label={t('members:intake.editDetails')}
                 >
                   <PencilSimple size={13} weight="bold" />
                 </Button>
               )}
               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-on-primary-container text-primary-container border border-peach-container">
-                {t('members:intake.pendingReview', 'Pending Review')}
+                {t('members:intake.pendingReview')}
               </span>
               <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
                 {member.gender === 'FEMALE'
-                  ? t('members:intake.filterFemale', 'Female')
-                  : t('members:intake.filterMale', 'Male')}
+                  ? t('members:intake.filterFemale')
+                  : t('members:intake.filterMale')}
                 {age !== null
-                  ? ` • ${age} ${t('members:intake.yearsOld', 'yrs')}`
+                  ? ` • ${age} ${t('members:intake.yearsOld')}`
                   : ''}
               </span>
             </div>
@@ -112,10 +106,7 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-whatsapp hover:text-whatsapp-dark ml-1 font-sans text-[11px] font-semibold cursor-pointer"
-                      title={t(
-                        'members:intake.whatsappVerifyTitle',
-                        'Open WhatsApp chat to verify applicant',
-                      )}
+                      title={t('members:intake.whatsappVerifyTitle')}
                     >
                       <WhatsappLogo size={14} weight="fill" />
                       <span>WhatsApp</span>
@@ -127,16 +118,14 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
               {member.dateOfBirth && (
                 <span className="flex items-center gap-1">
                   <Calendar size={13} />
-                  {t('members:intake.dob', 'DOB:')}{' '}
-                  {formatDate(member.dateOfBirth)}
+                  {t('members:intake.dob')} {formatDate(member.dateOfBirth)}
                 </span>
               )}
 
               {member.createdAt && (
                 <span className="flex items-center gap-1 text-[11px] text-outline">
                   <Clock size={12} />
-                  {t('members:intake.submitted', 'Submitted:')}{' '}
-                  {formatDate(member.createdAt)}
+                  {t('members:intake.submitted')} {formatDate(member.createdAt)}
                 </span>
               )}
             </div>
@@ -157,7 +146,7 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
               }`}
             >
               <X size={14} weight="bold" />
-              <span>{t('members:intake.reject', 'Reject')}</span>
+              <span>{t('members:intake.reject')}</span>
             </Button>
 
             <Button
@@ -169,20 +158,15 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
                   ? 'bg-[#1b3123] text-white border border-[#1b3123]'
                   : 'bg-success-text hover:bg-[#223d2b] text-white'
               }`}
-              title={t(
-                'members:intake.editApproveTitle',
-                'Edit member details, change town, grant app access, and validate',
-              )}
+              title={t('members:intake.editApproveTitle')}
             >
               <PencilSimple size={14} weight="bold" />
-              <span>
-                {t('members:intake.editAndApprove', 'Edit & Validate')}
-              </span>
+              <span>{t('members:intake.editAndApprove')}</span>
             </Button>
           </div>
         ) : (
           <span className="px-2.5 py-1 rounded text-[11px] font-bold bg-surface-container-low text-outline border border-surface-container-highest self-end sm:self-center">
-            {t('members:intake.readOnlyHub', 'Read-Only Hub')}
+            {t('members:intake.readOnlyHub')}
           </span>
         )}
       </div>
@@ -191,7 +175,7 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
       {member.intakeNote && (
         <div className="px-3.5 py-2 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface-variant flex items-start gap-2">
           <span className="font-bold text-primary-container shrink-0">
-            {t('members:intake.applicantNote', 'Applicant Note:')}
+            {t('members:intake.applicantNote')}
           </span>
           <span className="italic">"{member.intakeNote}"</span>
         </div>
@@ -203,10 +187,7 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-error flex items-center gap-1.5">
               <XCircle size={16} weight="fill" />
-              {t('members:intake.rejectHeader', {
-                name: member.fullName,
-                defaultValue: `Reject Intake Submission for "${member.fullName}"`,
-              })}
+              {t('members:intake.rejectHeader', { name: member.fullName })}
             </span>
             <Button
               variant="custom"
@@ -224,10 +205,7 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
             type="text"
             value={reviewNotes}
             onChange={(e) => onReviewNotesChange(e.target.value)}
-            placeholder={t(
-              'members:intake.rejectNotesPlaceholder',
-              'Reason for rejection (e.g. Duplicate entry, unreachable phone number)',
-            )}
+            placeholder={t('members:intake.rejectNotesPlaceholder')}
             className="bg-white"
           />
 
@@ -238,7 +216,7 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
               onClick={onCancelAction}
               className="h-10 px-4 rounded-sm text-xs font-semibold text-outline hover:bg-black/5 cursor-pointer"
             >
-              {t('members:intake.cancel', 'Cancel')}
+              {t('members:intake.cancel')}
             </Button>
             <Button
               variant="danger"
@@ -250,14 +228,12 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
               {isSubmitting ? (
                 <>
                   <div className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                  <span>{t('members:intake.rejecting', 'Rejecting...')}</span>
+                  <span>{t('members:intake.rejecting')}</span>
                 </>
               ) : (
                 <>
                   <X size={14} weight="bold" />
-                  <span>
-                    {t('members:intake.confirmRejection', 'Confirm Rejection')}
-                  </span>
+                  <span>{t('members:intake.confirmRejection')}</span>
                 </>
               )}
             </Button>

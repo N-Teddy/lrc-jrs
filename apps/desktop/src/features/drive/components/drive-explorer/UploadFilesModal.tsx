@@ -38,13 +38,10 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-on-surface">
-                    {t('drive:uploadTitle', 'Upload Files to Google Drive')}
+                    {t('drive:uploadTitle')}
                   </h3>
                   <p className="text-[11px] text-outline">
-                    {t(
-                      'drive:uploadSubtitle',
-                      'Select destination folder and files to archive into the community vault.',
-                    )}
+                    {t('drive:uploadSubtitle')}
                   </p>
                 </div>
               </div>
@@ -68,20 +65,14 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   htmlFor="upload-folder-destination"
                   className="text-xs font-bold text-on-surface-variant"
                 >
-                  {t(
-                    'drive:destFolderLabel',
-                    'Destination Google Drive Folder',
-                  )}
+                  {t('drive:destFolderLabel')}
                 </label>
                 <CustomSelect
                   id="upload-folder-destination"
                   value={uploadFolderId}
                   onChange={(val) => setUploadFolderId(val)}
                   options={uploadFolderOptions}
-                  placeholder={t(
-                    'drive:selectDestFolder',
-                    'Select destination folder...',
-                  )}
+                  placeholder={t('drive:selectDestFolder')}
                   variant="form"
                   size="sm"
                   className="w-full"
@@ -94,7 +85,7 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   htmlFor="upload-file-picker-input"
                   className="text-xs font-bold text-on-surface-variant"
                 >
-                  {t('drive:filesToUpload', 'Files to Upload')}
+                  {t('drive:filesToUpload')}
                 </label>
                 <input
                   id="upload-file-picker-input"
@@ -127,16 +118,10 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   <CloudArrowUp size={28} className="text-primary-container" />
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-on-surface">
-                      {t(
-                        'drive:dropzoneHint',
-                        'Click to choose files or drag and drop',
-                      )}
+                      {t('drive:dropzoneHint')}
                     </span>
                     <span className="text-[11px] text-outline mt-0.5">
-                      {t(
-                        'drive:dropzoneFormats',
-                        'PDF, DOCX, XLSX, Images up to 25MB each',
-                      )}
+                      {t('drive:dropzoneFormats')}
                     </span>
                   </div>
                 </div>
@@ -176,7 +161,7 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   onClick={() => setIsUploadModalOpen(false)}
                   className="h-10 px-4 rounded-sm bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
                 >
-                  {t('common:cancel', 'Cancel')}
+                  {t('common:cancel')}
                 </Button>
                 <Button
                   variant="primary"
@@ -189,7 +174,7 @@ export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
                   ) : (
                     <CloudArrowUp size={15} weight="bold" />
                   )}
-                  <span>{t('drive:uploadNow', 'Upload Now')}</span>
+                  <span>{t('drive:uploadNow')}</span>
                 </Button>
               </div>
             </form>

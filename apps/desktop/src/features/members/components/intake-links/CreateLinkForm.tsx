@@ -30,10 +30,7 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
           className="text-primary-container shrink-0"
         />
         <span className="text-[11px] leading-relaxed">
-          {t(
-            'members:intakeLinks.policyDescCompact',
-            'Registrations submitted via this link will safely appear in your review queue for approval before gaining community directory status.',
-          )}
+          {t('members:intakeLinks.policyDescCompact')}
         </span>
       </div>
 
@@ -41,39 +38,33 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-on-surface-variant">
-            {t(
-              'members:intakeLinks.linkLifespanLabel',
-              'Link Lifespan & Expiration',
-            )}
+            {t('members:intakeLinks.linkLifespanLabel')}
           </span>
           <span className="text-[10px] text-outline">
-            {t(
-              'members:intakeLinks.autoDeactivate',
-              'Automatically deactivates after expiration',
-            )}
+            {t('members:intakeLinks.autoDeactivate')}
           </span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {[
             {
-              label: t('members:intakeLinks.preset24h', '24 Hours'),
+              label: t('members:intakeLinks.preset24h'),
               hours: 24,
               desc: 'Quick Outreach',
             },
             {
-              label: t('members:intakeLinks.preset3d', '3 Days'),
+              label: t('members:intakeLinks.preset3d'),
               hours: 72,
               desc: 'Recommended (72h)',
               recommended: true,
             },
             {
-              label: t('members:intakeLinks.preset7d', '7 Days'),
+              label: t('members:intakeLinks.preset7d'),
               hours: 168,
               desc: 'Weekly Window',
             },
             {
-              label: t('members:intakeLinks.preset30d', '30 Days'),
+              label: t('members:intakeLinks.preset30d'),
               hours: 720,
               desc: 'Extended Month',
             },
@@ -110,7 +101,7 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
                 <span className="text-[10px] text-outline">{preset.desc}</span>
                 {preset.recommended && (
                   <span className="absolute -top-2 -right-1 px-1.5 py-0.2 rounded-sm text-[9px] font-bold bg-primary-container text-white shadow-2xs">
-                    {t('members:intakeLinks.recommended', 'Rec')}
+                    {t('members:intakeLinks.recommended')}
                   </span>
                 )}
               </Button>
@@ -127,17 +118,14 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
           onClick={onClose}
           className="h-10 px-4 rounded-sm border border-surface-container-highest text-xs font-bold text-outline hover:text-on-surface-variant hover:bg-surface-container-low transition-all cursor-pointer"
         >
-          {t('common:cancel', 'Cancel')}
+          {t('common:cancel')}
         </Button>
         <Button variant="primary" size="md" type="submit" disabled={isPending}>
           <Plus size={16} weight="bold" />
           <span>
             {isPending
-              ? t('members:intakeLinks.generating', 'Generating Link...')
-              : t(
-                  'members:intakeLinks.generateButton',
-                  'Generate Invitation Link',
-                )}
+              ? t('members:intakeLinks.generating')
+              : t('members:intakeLinks.generateButton')}
           </span>
         </Button>
       </div>

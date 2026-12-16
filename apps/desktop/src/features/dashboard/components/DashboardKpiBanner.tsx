@@ -53,14 +53,14 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
-              {t('dashboard:kpis.communityMembers', 'Membres Communauté')}
+              {t('dashboard:kpis.communityMembers')}
             </p>
             <div className="flex items-baseline gap-2 mt-0.5">
               <h4 className="text-2xl font-black text-on-surface font-mono">
                 {kpis.totalMembers}
               </h4>
               <span className="text-[11px] text-outline">
-                {t('dashboard:kpis.registered', 'inscrits')}
+                {t('dashboard:kpis.registered')}
               </span>
             </div>
           </div>
@@ -91,7 +91,6 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
               className="bg-primary-container transition-all duration-500"
               title={t('dashboard:kpis.jrTooltip', {
                 count: kpis.activeJrCount,
-                defaultValue: 'Jeunes Relais: {{count}}',
               })}
             />
             <div
@@ -99,7 +98,6 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
               className="bg-on-surface-variant transition-all duration-500"
               title={t('dashboard:kpis.pcTooltip', {
                 count: kpis.activePcCount,
-                defaultValue: 'Personnes Contact: {{count}}',
               })}
             />
           </div>
@@ -111,7 +109,7 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
-              {t('dashboard:kpis.attendanceRate', 'Taux d’Assiduité')}
+              {t('dashboard:kpis.attendanceRate')}
             </p>
             <div className="flex items-baseline gap-1.5 mt-0.5">
               <h4 className="text-2xl font-black text-brand-secondary font-mono">
@@ -120,19 +118,10 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
             </div>
             <p className="text-[11px] text-on-surface-variant mt-1 font-medium">
               {kpis.averageAttendanceRate >= 75
-                ? t(
-                    'dashboard:kpis.attendanceExcellent',
-                    'Excellente assiduité',
-                  )
+                ? t('dashboard:kpis.attendanceExcellent')
                 : kpis.averageAttendanceRate >= 50
-                  ? t(
-                      'dashboard:kpis.attendanceRegular',
-                      'Participation régulière',
-                    )
-                  : t(
-                      'dashboard:kpis.attendanceLow',
-                      'Participation à dynamiser',
-                    )}
+                  ? t('dashboard:kpis.attendanceRegular')
+                  : t('dashboard:kpis.attendanceLow')}
             </p>
           </div>
 
@@ -167,9 +156,9 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         </div>
 
         <div className="mt-2.5 pt-2 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-          <span>{t('dashboard:kpis.avgSessions', 'Moyenne des séances')}</span>
+          <span>{t('dashboard:kpis.avgSessions')}</span>
           <span className="font-semibold text-brand-secondary">
-            {t('dashboard:kpis.parishRegularity', 'Régularité paroissiale')}
+            {t('dashboard:kpis.parishRegularity')}
           </span>
         </div>
       </div>
@@ -179,20 +168,19 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
-              {t('dashboard:kpis.outreachGuests', 'Rayonnement & Invités')}
+              {t('dashboard:kpis.outreachGuests')}
             </p>
             <div className="flex items-baseline gap-1.5 mt-0.5">
               <h4 className="text-2xl font-black text-primary-container font-mono">
                 {kpis.totalGuestsReached}
               </h4>
               <span className="text-[11px] text-outline">
-                {t('dashboard:kpis.guests', 'invités')}
+                {t('dashboard:kpis.guests')}
               </span>
             </div>
             <p className="text-[11px] text-on-surface-variant mt-1 font-medium">
               {t('dashboard:kpis.audienceShare', {
                 rate: kpis.guestAttendanceRate,
-                defaultValue: '{{rate}}% de l’audience',
               })}
             </p>
           </div>
@@ -228,11 +216,9 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         </div>
 
         <div className="mt-2.5 pt-2 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-          <span>
-            {t('dashboard:kpis.externalOutreach', 'Ouverture extérieure')}
-          </span>
+          <span>{t('dashboard:kpis.externalOutreach')}</span>
           <span className="font-semibold text-primary-container">
-            {t('dashboard:kpis.activeEvangelization', 'Évangélisation active')}
+            {t('dashboard:kpis.activeEvangelization')}
           </span>
         </div>
       </div>
@@ -242,14 +228,14 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-[11px] font-bold text-outline uppercase tracking-wider">
-              {t('dashboard:kpis.plannedActivities', 'Activités Planifiées')}
+              {t('dashboard:kpis.plannedActivities')}
             </p>
             <div className="flex items-baseline gap-1.5 mt-0.5">
               <h4 className="text-2xl font-black text-on-surface font-mono">
                 {kpis.upcomingActivitiesCount}
               </h4>
               <span className="text-[11px] text-outline">
-                {t('dashboard:kpis.upcoming', 'à venir')}
+                {t('dashboard:kpis.upcoming')}
               </span>
             </div>
           </div>
@@ -264,13 +250,11 @@ export const DashboardKpiBanner: React.FC<DashboardKpiBannerProps> = ({
             <span>
               {t('dashboard:kpis.completedCount', {
                 count: kpis.completedActivitiesCount,
-                defaultValue: '{{count}} complétées',
               })}
             </span>
             <span>
               {t('dashboard:kpis.pendingCount', {
                 count: kpis.upcomingActivitiesCount,
-                defaultValue: '{{count}} en attente',
               })}
             </span>
           </div>

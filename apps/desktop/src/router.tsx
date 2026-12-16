@@ -74,7 +74,7 @@ function LoadingScreen() {
           {t('common:loadingPortal')}
         </p>
         <p className="mt-2 text-xs text-outline">
-          {t('common:loadingPortalMessage', 'Preparing your workspace…')}
+          {t('common:loadingPortalMessage')}
         </p>
         <div className="mt-8 h-1 w-28 overflow-hidden rounded-full bg-[#f0e7e2]">
           <div className="h-full w-1/2 animate-pulse rounded-full bg-primary-container" />
@@ -206,7 +206,7 @@ export function AppRouter() {
           <Suspense
             fallback={
               <div className="flex min-h-screen items-center justify-center bg-surface text-sm text-outline">
-                {t('common:loadingPortal', 'Loading portal...')}
+                {t('common:loadingPortal')}
               </div>
             }
           >
@@ -223,30 +223,24 @@ export function AppRouter() {
       <AppModal
         isOpen={Boolean(flow.pendingRecoveryLink)}
         closeOnBackdrop={false}
-        aria-label={t(
-          'auth:recoveryLink.confirmTitle',
-          'Password recovery link',
-        )}
+        aria-label={t('auth:recoveryLink.confirmTitle')}
       >
         <div className="p-6">
           <h2 className="text-base font-bold text-on-surface">
-            {t('auth:recoveryLink.confirmTitle', 'Password recovery link')}
+            {t('auth:recoveryLink.confirmTitle')}
           </h2>
           <p className="mt-2 text-sm text-on-surface-variant">
-            {t(
-              'auth:recoveryLink.confirmMessage',
-              'A password recovery link was opened while you are signed in. Continue to the recovery screen?',
-            )}
+            {t('auth:recoveryLink.confirmMessage')}
           </p>
           <div className="mt-5 flex justify-end gap-2">
             <Button
               variant="outline"
               onClick={() => flow.handleRecoveryLinkDecision(false)}
             >
-              {t('common:cancel', 'Cancel')}
+              {t('common:cancel')}
             </Button>
             <Button onClick={() => flow.handleRecoveryLinkDecision(true)}>
-              {t('auth:recoveryLink.continue', 'Continue')}
+              {t('auth:recoveryLink.continue')}
             </Button>
           </div>
         </div>

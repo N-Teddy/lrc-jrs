@@ -31,12 +31,9 @@ export const DeleteActivityDialog: React.FC<DeleteActivityDialogProps> = ({
       onConfirm={() => onConfirmDelete(activity.id)}
       isConfirming={isDeleting}
       title={t('activities:deleteConfirmTitle')}
-      subtitle={t(
-        'activities:deleteSubtext',
-        'Permanent removal of activity record',
-      )}
+      subtitle={t('activities:deleteSubtext')}
       message={t('activities:deleteConfirmMessage')}
-      confirmLabel={t('activities:deleteActivity', 'Delete Activity')}
+      confirmLabel={t('activities:deleteActivity')}
     >
       {/* Activity Info Card */}
       <div className="p-3.5 rounded-lg bg-surface-container-low border border-surface-container-highest flex flex-col gap-1.5">

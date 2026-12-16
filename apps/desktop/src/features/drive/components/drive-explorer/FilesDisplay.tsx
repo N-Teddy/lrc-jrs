@@ -60,10 +60,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
             size="lg"
             imageSrc={emptyDriveImg}
             imageAlt="No documents match filters"
-            title={t(
-              'drive:noMatchTitle',
-              'No documents matched your criteria',
-            )}
+            title={t('drive:noMatchTitle')}
             description="Try adjusting your search terms or filters."
             primaryAction={{
               label: 'Reset Filters',
@@ -81,13 +78,10 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
               <FolderOpen size={22} weight="duotone" />
             </div>
             <h4 className="text-xs font-bold text-on-surface">
-              {t('drive:noDirectFiles', 'No documents directly in this folder')}
+              {t('drive:noDirectFiles')}
             </h4>
             <p className="text-[11px] text-outline max-w-sm">
-              {t(
-                'drive:noDirectFilesDesc',
-                'Navigate into one of the subfolders above to view its files, or upload a document here.',
-              )}
+              {t('drive:noDirectFilesDesc')}
             </p>
             {canAddHere && (
               <Button
@@ -97,7 +91,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                 className="mt-2 h-8 px-3.5 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <UploadSimple size={14} weight="bold" />
-                <span>{t('drive:uploadHere', 'Upload Document Here')}</span>
+                <span>{t('drive:uploadHere')}</span>
               </Button>
             )}
           </div>
@@ -107,15 +101,12 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
             size="lg"
             imageSrc={emptyDriveImg}
             imageAlt="No documents found"
-            title={t('drive:emptyFolder', 'This folder is currently empty')}
-            description={t(
-              'drive:emptyFolderDesc',
-              'Upload documents or notes to populate this folder.',
-            )}
+            title={t('drive:emptyFolder')}
+            description={t('drive:emptyFolderDesc')}
             primaryAction={
               canAddHere
                 ? {
-                    label: t('drive:uploadDocuments', 'Upload Documents'),
+                    label: t('drive:uploadDocuments'),
                     icon: <UploadSimple size={15} weight="bold" />,
                     onClick: () => handleOpenUploadModal(),
                   }
@@ -207,7 +198,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                       type="button"
                       onClick={() => handlePreview(report)}
                       className="p-1.5 rounded-md hover:bg-surface-container-low text-outline hover:text-primary-container transition-colors cursor-pointer"
-                      title={t('drive:previewDocTitle', 'Preview document')}
+                      title={t('drive:previewDocTitle')}
                     >
                       <Eye size={16} weight="bold" />
                     </Button>
@@ -218,7 +209,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                         type="button"
                         onClick={() => setDeleteFileTarget(report)}
                         className="p-1.5 rounded-md hover:bg-error-container/50 text-outline hover:text-error transition-colors cursor-pointer"
-                        title={t('drive:deleteDocTitle', 'Delete document')}
+                        title={t('drive:deleteDocTitle')}
                       >
                         <Trash size={16} weight="bold" />
                       </Button>
@@ -235,18 +226,12 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-surface-container-low border-b border-surface-container-highest text-[11px] font-bold text-outline uppercase tracking-wider">
-                <th className="py-3 px-4">
-                  {t('drive:colDocument', 'Document')}
-                </th>
-                <th className="py-3 px-3">
-                  {t('drive:colLocation', 'Location')}
-                </th>
-                <th className="py-3 px-3">{t('drive:colSize', 'Size')}</th>
-                <th className="py-3 px-3">
-                  {t('drive:colUploaded', 'Uploaded')}
-                </th>
+                <th className="py-3 px-4">{t('drive:colDocument')}</th>
+                <th className="py-3 px-3">{t('drive:colLocation')}</th>
+                <th className="py-3 px-3">{t('drive:colSize')}</th>
+                <th className="py-3 px-3">{t('drive:colUploaded')}</th>
                 <th className="py-3 px-4 text-right">
-                  {t('drive:colActions', 'Actions')}
+                  {t('drive:colActions')}
                 </th>
               </tr>
             </thead>
@@ -289,7 +274,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
 
                     <td className="py-3 px-3">
                       <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-container-low text-on-surface-variant border border-surface-container-highest truncate inline-block max-w-[140px]">
-                        {folderName || t('drive:rootVault', 'Root Vault')}
+                        {folderName || t('drive:rootVault')}
                       </span>
                     </td>
 
@@ -310,7 +295,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                           type="button"
                           onClick={() => handlePreview(report)}
                           className="p-1 rounded text-outline hover:text-primary-container"
-                          title={t('drive:previewTitle', 'Preview')}
+                          title={t('drive:previewTitle')}
                         >
                           <Eye size={15} />
                         </Button>
@@ -320,7 +305,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                             type="button"
                             onClick={() => setDeleteFileTarget(report)}
                             className="p-1 rounded text-outline hover:text-error"
-                            title={t('drive:deleteTitle', 'Delete')}
+                            title={t('drive:deleteTitle')}
                           >
                             <Trash size={15} />
                           </Button>

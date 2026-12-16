@@ -241,20 +241,17 @@ export const BirthdayCelebrationOverlay: React.FC<
               type="button"
               onClick={handleReplay}
               className="flex cursor-pointer items-center gap-1 rounded-sm px-2.5 py-1 text-[11px] font-bold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary-container"
-              title={t(
-                'dashboard:celebration.replayTitle',
-                'Rejouer l’animation de fête',
-              )}
+              title={t('dashboard:celebration.replayTitle')}
             >
               <Confetti size={14} weight="bold" />
-              <span>{t('dashboard:celebration.replay', 'Rejouer')}</span>
+              <span>{t('dashboard:celebration.replay')}</span>
             </Button>
             <Button
               variant="custom"
               type="button"
               onClick={onClose}
               className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-sm text-outline transition-colors hover:bg-surface-container-low hover:text-on-surface"
-              title={t('common:close', 'Fermer')}
+              title={t('common:close')}
             >
               <X size={16} weight="bold" />
             </Button>
@@ -279,11 +276,9 @@ export const BirthdayCelebrationOverlay: React.FC<
                 {isSelfCelebrant
                   ? t('dashboard:celebration.selfGreeting', {
                       name: primaryCelebrant.fullName,
-                      defaultValue: 'Joyeux Anniversaire, {{name}} !',
                     })
                   : t('dashboard:celebration.otherGreeting', {
                       name: primaryCelebrant.fullName,
-                      defaultValue: 'C’est l’anniversaire de {{name}} !',
                     })}
               </h3>
               <p className="text-xs text-on-surface-variant mt-0.5 font-medium">
@@ -291,16 +286,10 @@ export const BirthdayCelebrationOverlay: React.FC<
                   <span className="font-bold text-primary-container">
                     {t('dashboard:celebration.ageToday', {
                       count: primaryCelebrant.ageTurning,
-                      defaultValue: '{{count}} ans aujourd’hui ! 🎈',
                     })}
                   </span>
                 ) : (
-                  <span>
-                    {t(
-                      'dashboard:celebration.newYear',
-                      'Une nouvelle année célébrée dans la joie !',
-                    )}
-                  </span>
+                  <span>{t('dashboard:celebration.newYear')}</span>
                 )}
                 {primaryCelebrant.homeTownName && (
                   <span className="text-outline">
@@ -308,7 +297,6 @@ export const BirthdayCelebrationOverlay: React.FC<
                     •{' '}
                     {t('dashboard:celebration.hubPrefix', {
                       name: primaryCelebrant.homeTownName,
-                      defaultValue: 'Pôle {{name}}',
                     })}
                   </span>
                 )}
@@ -317,8 +305,6 @@ export const BirthdayCelebrationOverlay: React.FC<
                 <p className="text-[11px] text-brand-secondary font-bold mt-1">
                   {t('dashboard:celebration.others', {
                     count: celebrants.length - 1,
-                    defaultValue:
-                      '+ {{count}} autre(s) membre(s) fêtent leur anniversaire aujourd’hui !',
                   })}
                 </p>
               )}
@@ -328,19 +314,11 @@ export const BirthdayCelebrationOverlay: React.FC<
           {/* Motivational Quote / Warm Greeting */}
           <div className="bg-surface-container-low rounded-sm p-3 border border-surface-container-highest text-xs text-on-surface-variant leading-relaxed italic">
             {isSelfCelebrant
-              ? t(
-                  'dashboard:celebration.selfQuote',
-                  'Toute la communauté JRS vous remercie pour votre engagement et vous souhaite une année féconde, rayonnante et remplie de succès !',
-                )
+              ? t('dashboard:celebration.selfQuote')
               : t('dashboard:celebration.otherQuote', {
                   town:
                     primaryCelebrant.homeTownName ||
-                    t(
-                      'dashboard:celebration.communityFallback',
-                      'la communauté',
-                    ),
-                  defaultValue:
-                    'N’hésitez pas à lui souhaiter une merveilleuse journée et à lui témoigner la bienveillance de la jeunesse de {{town}} !',
+                    t('dashboard:celebration.communityFallback'),
                 })}
           </div>
 
@@ -354,12 +332,7 @@ export const BirthdayCelebrationOverlay: React.FC<
                 className="px-4 py-2 rounded-sm bg-whatsapp hover:bg-[#20bd5a] text-white font-bold text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <WhatsappLogo size={16} weight="fill" />
-                <span>
-                  {t(
-                    'dashboard:celebration.whatsappCta',
-                    'Souhaiter sur WhatsApp',
-                  )}
-                </span>
+                <span>{t('dashboard:celebration.whatsappCta')}</span>
               </a>
             )}
           </div>

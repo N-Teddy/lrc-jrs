@@ -21,7 +21,6 @@ const TOAST_CONFIG: Record<
     badgeBg: string;
     badgeText: string;
     badgeKey: string;
-    badgeDefault: string;
     iconColor: string;
     Icon: React.ComponentType<{
       size?: number;
@@ -38,7 +37,6 @@ const TOAST_CONFIG: Record<
     badgeBg: 'bg-brand-secondary-subtle border-secondary-container',
     badgeText: 'text-success-text',
     badgeKey: 'common:toast.successTitle',
-    badgeDefault: 'Awesome!',
     iconColor: 'text-brand-secondary',
     Icon: CheckCircle,
   },
@@ -50,7 +48,6 @@ const TOAST_CONFIG: Record<
     badgeBg: 'bg-on-primary-container border-error-container',
     badgeText: 'text-error',
     badgeKey: 'common:toast.errorTitle',
-    badgeDefault: 'Error',
     iconColor: 'text-error',
     Icon: WarningCircle,
   },
@@ -62,7 +59,6 @@ const TOAST_CONFIG: Record<
     badgeBg: 'bg-[#fff8ea] border-[#ffecbf]',
     badgeText: 'text-[#9a6400]',
     badgeKey: 'common:toast.warningTitle',
-    badgeDefault: 'Warning',
     iconColor: 'text-[#d97706]',
     Icon: Warning,
   },
@@ -74,7 +70,6 @@ const TOAST_CONFIG: Record<
     badgeBg: 'bg-[#fff5f0] border-peach-subtle',
     badgeText: 'text-primary-container',
     badgeKey: 'common:toast.infoTitle',
-    badgeDefault: 'Notice',
     iconColor: 'text-primary-container',
     Icon: Info,
   },
@@ -97,10 +92,7 @@ export const ToastItemComponent: React.FC<{
     }
     // Only resolve if it actually exists in i18n as a key to avoid triggering missingKeyHandler in dev
     if (i18n.exists(text)) {
-      const translated = t(text, {
-        defaultValue: text,
-        ...(item.params || {}),
-      });
+      const translated = t(text, { ...item.params });
       if (translated && translated !== text) {
         return translated;
       }
@@ -110,7 +102,7 @@ export const ToastItemComponent: React.FC<{
 
   const resolvedTitle = item.title
     ? resolveI18n(item.title)
-    : t(config.badgeKey, { defaultValue: config.badgeDefault });
+    : t(config.badgeKey);
 
   let resolvedMessage = resolveI18n(item.message);
 
@@ -125,10 +117,7 @@ export const ToastItemComponent: React.FC<{
     lowerMsg.includes('etimedout') ||
     lowerMsg.includes('timeout')
   ) {
-    resolvedMessage = t('errors:ERR_NETWORK', {
-      defaultValue:
-        'Network connection error. Please verify your internet connection.',
-    });
+    resolvedMessage = t('errors:ERR_NETWORK');
   } else if (
     lowerMsg.includes('axioserror') ||
     lowerMsg.includes('status code 500') ||
@@ -145,9 +134,7 @@ export const ToastItemComponent: React.FC<{
     lowerMsg.includes('typeerror') ||
     lowerMsg.includes('referenceerror')
   ) {
-    resolvedMessage = t('errors:ERR_INTERNAL_SERVER', {
-      defaultValue: 'A server error occurred. Please try again later.',
-    });
+    resolvedMessage = t('errors:ERR_INTERNAL_SERVER');
   } else if (
     lowerMsg.includes('should not exist') ||
     lowerMsg.includes('must be a') ||
@@ -161,14 +148,9 @@ export const ToastItemComponent: React.FC<{
     lowerMsg.includes('validation failed')
   ) {
     if (lowerMsg.includes('attendance')) {
-      resolvedMessage = t('errors:ERR_ATTENDANCE_RECORDING_FAILED', {
-        defaultValue: 'Failed to record attendance for the selected members.',
-      });
+      resolvedMessage = t('errors:ERR_ATTENDANCE_RECORDING_FAILED');
     } else {
-      resolvedMessage = t('errors:ERR_VALIDATION_FAILED', {
-        defaultValue:
-          'Some entered information is invalid or incomplete. Please verify the form and try again.',
-      });
+      resolvedMessage = t('errors:ERR_VALIDATION_FAILED');
     }
   }
 
@@ -227,7 +209,7 @@ export const ToastItemComponent: React.FC<{
           type="button"
           onClick={() => onDismiss(item.id)}
           className="shrink-0 p-1 rounded-sm text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
-          aria-label={t('common:toast.dismiss', 'Dismiss notification')}
+          aria-label={t('common:toast.dismiss')}
         >
           <X size={15} weight="bold" />
         </Button>

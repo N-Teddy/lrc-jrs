@@ -69,25 +69,16 @@ export const ActivityTypeBreakdownCard: React.FC<
           </div>
           <div>
             <h3 className="font-bold text-xs text-on-surface">
-              {t(
-                'dashboard:activityTypes.title',
-                'Diagramme de Répartition des Activités',
-              )}
+              {t('dashboard:activityTypes.title')}
             </h3>
             <p className="text-[11px] text-outline">
-              {t(
-                'dashboard:activityTypes.subtitle',
-                'Roue des 7 catégories de rassemblements',
-              )}
+              {t('dashboard:activityTypes.subtitle')}
             </p>
           </div>
         </div>
 
         <div className="text-[11px] font-bold text-outline bg-surface-container-low px-2 py-0.5 rounded border border-surface-container-highest">
-          {t('dashboard:activityTypes.sessionsBadge', {
-            count: totalCount,
-            defaultValue: '{{count}} sessions',
-          })}
+          {t('dashboard:activityTypes.sessionsBadge', { count: totalCount })}
         </div>
       </div>
 
@@ -163,8 +154,8 @@ export const ActivityTypeBreakdownCard: React.FC<
                 </span>
                 <span className="text-[10px] text-outline font-semibold mt-0.5">
                   {totalCount <= 1
-                    ? t('dashboard:activityTypes.sessionOne', 'Session')
-                    : t('dashboard:activityTypes.sessionOther', 'Sessions')}
+                    ? t('dashboard:activityTypes.sessionOne')
+                    : t('dashboard:activityTypes.sessionOther')}
                 </span>
               </>
             )}
@@ -242,7 +233,6 @@ export const ActivityTypeBreakdownCard: React.FC<
                     label: s.label,
                     count: s.count,
                     pct: s.pct,
-                    defaultValue: '{{label}}: {{count}} ({{pct}}%)',
                   })}
                 />
               ))}
@@ -252,14 +242,9 @@ export const ActivityTypeBreakdownCard: React.FC<
 
       {/* Footer */}
       <div className="pt-2.5 border-t border-surface-container flex items-center justify-between text-[11px] text-outline">
-        <span>
-          {t(
-            'dashboard:activityTypes.footerHint',
-            'Survoler une catégorie pour isoler sa part',
-          )}
-        </span>
+        <span>{t('dashboard:activityTypes.footerHint')}</span>
         <span className="font-semibold text-primary-container">
-          {t('dashboard:activityTypes.footerLabel', 'Cadence communautaire')}
+          {t('dashboard:activityTypes.footerLabel')}
         </span>
       </div>
     </div>

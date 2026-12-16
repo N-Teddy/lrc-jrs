@@ -48,20 +48,14 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-black text-on-surface tracking-tight">
-                  {t(
-                    'members:registry.title',
-                    'Official Hub Registry & Passport',
-                  )}
+                  {t('members:registry.title')}
                 </h3>
                 <span className="px-2.5 py-0.5 rounded-sm text-[10px] font-black uppercase tracking-wider bg-peach-container/60 text-on-peach-container border border-peach-border-strong/50">
-                  {t('members:registry.indexBadge', 'Registry Index')}
+                  {t('members:registry.indexBadge')}
                 </span>
               </div>
               <p className="text-xs text-outline mt-0.5">
-                {t(
-                  'members:registry.desc',
-                  'Official administrative jurisdiction and inter-city relocation ledger across Cameroon.',
-                )}
+                {t('members:registry.desc')}
               </p>
             </div>
           </div>
@@ -91,7 +85,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
                   weight="fill"
                   className="text-primary-container"
                 />
-                {t('members:registry.originHub', 'Origin Hub')}
+                {t('members:registry.originHub')}
               </span>
               <span className="text-sm font-mono font-black text-primary-container bg-on-primary-container px-2.5 py-0.5 rounded-sm border border-peach-container">
                 {member.transferHistory && member.transferHistory.length > 0
@@ -105,30 +99,25 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
               <h4 className="text-xl font-black text-on-surface tracking-tight">
                 {member.transferHistory && member.transferHistory.length > 0
                   ? townsMap.get(member.transferHistory[0].fromTownId)?.name ||
-                    t('members:registry.originHub', 'Origin Hub')
+                    t('members:registry.originHub')
                   : (member.homeTown?.name ??
                     activeTown?.name ??
-                    t('members:registry.originHub', 'Origin Hub'))}
+                    t('members:registry.originHub'))}
               </h4>
               <div className="flex items-center gap-1.5 text-xs text-outline mt-1">
                 <ShieldCheck size={14} className="text-primary-container" />
-                <span>
-                  {t(
-                    'members:registry.inception',
-                    'Original Community Inception',
-                  )}
-                </span>
+                <span>{t('members:registry.inception')}</span>
               </div>
             </div>
 
             <div className="pt-2 border-t border-surface-container flex items-center justify-between text-[11px] text-on-surface-variant">
               <span className="font-medium">
-                {t('members:registry.inscribedOn', 'Inscribed On:')}
+                {t('members:registry.inscribedOn')}
               </span>
               <span className="font-bold text-on-surface">
                 {member.createdAt
                   ? formatDate(member.createdAt, { locale: 'en-GB' })
-                  : t('members:registry.initialRoll', 'Initial Roll')}
+                  : t('members:registry.initialRoll')}
               </span>
             </div>
           </div>
@@ -142,9 +131,8 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
               {member.transferHistory && member.transferHistory.length > 0
                 ? t('members:registry.relocationCount', {
                     count: member.transferHistory.length,
-                    defaultValue: '{{count}} Relocation(s)',
                   })
-                : t('members:registry.nativeSeat', 'Native Seat')}
+                : t('members:registry.nativeSeat')}
             </span>
           </div>
 
@@ -154,10 +142,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[10px] font-black uppercase tracking-wider bg-success-subtle text-success-text border border-secondary-container">
                 <span className="w-2 h-2 rounded-full bg-brand-secondary animate-pulse" />
-                {t(
-                  'members:registry.activeJurisdiction',
-                  'Active Jurisdiction',
-                )}
+                {t('members:registry.activeJurisdiction')}
               </span>
               <span className="text-sm font-mono font-black text-brand-secondary bg-success-subtle px-2.5 py-0.5 rounded-sm border border-secondary-container">
                 {member.homeTown?.code ?? activeTown?.code ?? 'HUB'}
@@ -168,28 +153,20 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
               <h4 className="text-xl font-black text-on-surface tracking-tight">
                 {member.homeTown?.name ??
                   activeTown?.name ??
-                  t('members:registry.assignedHub', 'Assigned Hub')}
+                  t('members:registry.assignedHub')}
               </h4>
               <div className="flex items-center gap-1.5 text-xs text-outline mt-1">
                 <Buildings size={14} className="text-brand-secondary" />
-                <span>
-                  {t(
-                    'members:registry.currentHub',
-                    'Official Current Hub in Cameroon',
-                  )}
-                </span>
+                <span>{t('members:registry.currentHub')}</span>
               </div>
             </div>
 
             <div className="pt-2 border-t border-surface-container flex items-center justify-between text-[11px] text-on-surface-variant">
               <span className="font-medium">
-                {t(
-                  'members:registry.jurisdictionStatus',
-                  'Jurisdiction Status:',
-                )}
+                {t('members:registry.jurisdictionStatus')}
               </span>
               <span className="font-bold text-success-text">
-                {t('members:registry.activeRoll', 'Active Roll Member')}
+                {t('members:registry.activeRoll')}
               </span>
             </div>
           </div>
@@ -201,10 +178,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-surface-container">
           <div>
             <h3 className="text-base font-bold text-on-surface">
-              {t(
-                'members:registry.transferLedger',
-                'Transfer Ledger & Hub Endorsements',
-              )}
+              {t('members:registry.transferLedger')}
             </h3>
             <p className="text-xs text-outline mt-0.5">
               Complete chronological audit record of community transfers,
@@ -215,7 +189,6 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
           <span className="text-xs font-bold text-outline px-3 py-1 rounded-sm bg-surface-container-low border border-surface-container-highest self-start sm:self-auto">
             {t('members:registry.historicalEvents', {
               count: (member.transferHistory?.length || 0) + 1,
-              defaultValue: '{{count}} Historical Events',
             })}
           </span>
         </div>
@@ -243,13 +216,12 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
                         <span className="px-2 py-0.5 rounded-sm text-[10px] font-black uppercase tracking-wider bg-on-primary-container text-primary-container border border-peach-container">
                           {t('members:registry.relocationN', {
                             n: transferIndex,
-                            defaultValue: 'Relocation #{{n}}',
                           })}
                         </span>
                         <div className="flex items-center gap-2 font-bold text-sm text-on-surface">
                           <span>
                             {fromTown?.name ||
-                              t('members:registry.previousHub', 'Previous Hub')}
+                              t('members:registry.previousHub')}
                           </span>
                           <span className="text-xs font-mono text-outline">
                             ({fromTown?.code || '—'})
@@ -260,8 +232,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
                             className="text-primary-container"
                           />
                           <span>
-                            {toTown?.name ||
-                              t('members:registry.newHub', 'New Hub')}
+                            {toTown?.name || t('members:registry.newHub')}
                           </span>
                           <span className="text-xs font-mono text-outline">
                             ({toTown?.code || '—'})
@@ -274,7 +245,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
                           ? formatDate(record.transferredAt, {
                               locale: 'en-GB',
                             })
-                          : t('members:registry.recent', 'Recent')}
+                          : t('members:registry.recent')}
                       </span>
                     </div>
 
@@ -285,7 +256,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
                         className="text-brand-secondary"
                       />
                       <span>
-                        {t('members:registry.authorizedBy', 'Authorized by')}{' '}
+                        {t('members:registry.authorizedBy')}{' '}
                         <strong className="text-on-surface font-bold">
                           {record.transferredBy}
                         </strong>
@@ -295,10 +266,7 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
                     {record.reason && (
                       <div className="p-3 rounded-md bg-surface-container-low/60 border border-surface-container text-xs text-on-surface-variant leading-relaxed">
                         <span className="font-bold text-on-peach-container block mb-0.5">
-                          {t(
-                            'members:registry.transferNotes',
-                            'Transfer Notes:',
-                          )}
+                          {t('members:registry.transferNotes')}
                         </span>
                         {record.reason}
                       </div>
@@ -315,16 +283,10 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
               </div>
               <div className="p-4 rounded-lg bg-success-subtle/60 border border-secondary-container flex-1 flex flex-col gap-1">
                 <span className="text-xs font-bold text-success-text">
-                  {t(
-                    'members:registry.unbrokenTitle',
-                    'Unbroken Native Hub Residency',
-                  )}
+                  {t('members:registry.unbrokenTitle')}
                 </span>
                 <p className="text-xs text-on-surface-variant">
-                  {t(
-                    'members:registry.unbrokenDesc',
-                    'This member has remained in continuous, uninterrupted engagement with their primary hub since enrollment. No inter-hub relocations have taken place.',
-                  )}
+                  {t('members:registry.unbrokenDesc')}
                 </p>
               </div>
             </div>
@@ -338,27 +300,21 @@ export const MemberTownRegistryTab: React.FC<MemberTownRegistryTabProps> = ({
             <div className="p-5 rounded-lg bg-surface-container-low/70 border border-surface-container-highest flex-1 flex flex-col gap-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <span className="text-xs font-bold text-on-surface">
-                  {t(
-                    'members:registry.firstEnrollment',
-                    'Official Inception & First Enrollment at',
-                  )}{' '}
+                  {t('members:registry.firstEnrollment')}{' '}
                   {member.transferHistory && member.transferHistory.length > 0
                     ? townsMap.get(member.transferHistory[0].fromTownId)
-                        ?.name || t('members:registry.activeHub', 'Active Hub')
+                        ?.name || t('members:registry.activeHub')
                     : (member.homeTown?.name ??
-                      t('members:registry.activeHub', 'Active Hub'))}
+                      t('members:registry.activeHub'))}
                 </span>
                 <span className="text-xs font-semibold text-outline">
                   {member.createdAt
                     ? formatDate(member.createdAt, { locale: 'en-GB' })
-                    : t('members:registry.active', 'Active')}
+                    : t('members:registry.active')}
                 </span>
               </div>
               <p className="text-xs text-on-surface-variant leading-relaxed">
-                {t(
-                  'members:registry.enrollmentDesc',
-                  'Formally registered into the Cameroon Youth Community roll under active coordination and administrative supervision.',
-                )}
+                {t('members:registry.enrollmentDesc')}
               </p>
             </div>
           </div>

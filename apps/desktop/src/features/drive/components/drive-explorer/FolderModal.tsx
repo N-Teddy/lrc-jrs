@@ -35,11 +35,8 @@ export const FolderModal: React.FC<FolderModalProps> = ({ explorer }) => {
                 </div>
                 <h3 className="text-sm font-bold text-on-surface">
                   {folderModalState.mode === 'create'
-                    ? t(
-                        'drive:createFolderTitle',
-                        'Create New Google Drive Folder',
-                      )
-                    : t('drive:renameFolderTitle', 'Rename Folder')}
+                    ? t('drive:createFolderTitle')
+                    : t('drive:renameFolderTitle')}
                 </h3>
               </div>
               <Button
@@ -62,17 +59,14 @@ export const FolderModal: React.FC<FolderModalProps> = ({ explorer }) => {
                     htmlFor="folder-parent-select"
                     className="text-xs font-bold text-on-surface-variant"
                   >
-                    {t('drive:parentFolder', 'Parent Folder')}
+                    {t('drive:parentFolder')}
                   </label>
                   <CustomSelect
                     id="folder-parent-select"
                     value={folderParentIdInput}
                     onChange={(val) => setFolderParentIdInput(val)}
                     options={parentFolderOptions}
-                    placeholder={t(
-                      'drive:selectParentFolder',
-                      'Select parent folder...',
-                    )}
+                    placeholder={t('drive:selectParentFolder')}
                     variant="form"
                     size="sm"
                     className="w-full"
@@ -85,7 +79,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({ explorer }) => {
                   htmlFor="folder-name-input"
                   className="text-xs font-bold text-on-surface-variant"
                 >
-                  {t('drive:folderName', 'Folder Name')}
+                  {t('drive:folderName')}
                 </label>
                 <Input
                   variant="default"
@@ -94,10 +88,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({ explorer }) => {
                   type="text"
                   value={folderNameInput}
                   onChange={(e) => setFolderNameInput(e.target.value)}
-                  placeholder={t(
-                    'drive:folderNamePlaceholder',
-                    'e.g. 2026 Retreats',
-                  )}
+                  placeholder={t('drive:folderNamePlaceholder')}
                   className="bg-surface-container-low"
                 />
               </div>
@@ -109,7 +100,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({ explorer }) => {
                   onClick={() => setFolderModalState(null)}
                   className="h-10 px-4 rounded-sm bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
                 >
-                  {t('common:cancel', 'Cancel')}
+                  {t('common:cancel')}
                 </Button>
                 <Button
                   variant="primary"
@@ -120,7 +111,7 @@ export const FolderModal: React.FC<FolderModalProps> = ({ explorer }) => {
                   {isFolderSubmitting && (
                     <CircleNotch size={14} className="animate-spin" />
                   )}
-                  <span>{t('drive:saveFolder', 'Save Folder')}</span>
+                  <span>{t('drive:saveFolder')}</span>
                 </Button>
               </div>
             </form>

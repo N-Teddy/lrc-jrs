@@ -56,11 +56,11 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
         {/* Status Pill */}
         <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#ffeedd] border border-peach-container text-[11px] font-bold text-primary-container uppercase tracking-wider mb-2">
           <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse" />
-          {t('common:inDevelopment', 'In Development')}
+          {t('common:inDevelopment')}
         </span>
 
         <h3 className="text-lg font-bold text-on-surface tracking-tight">
-          {t('common:comingSoonTitle', 'Coming Soon')}
+          {t('common:comingSoonTitle')}
         </h3>
 
         {featureName && (
@@ -73,11 +73,7 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
       {/* Modal Body */}
       <div className="p-6 text-center space-y-4">
         <p className="text-xs text-on-surface-variant leading-relaxed">
-          {description ||
-            t(
-              'common:comingSoonDesc',
-              'This feature is currently under active development and will be available in an upcoming production release. Stay tuned for updates!',
-            )}
+          {description || t('common:comingSoonDesc')}
         </p>
 
         <div className="p-3.5 rounded-sm bg-surface-container-low border border-surface-container-highest text-[11px] text-outline text-left flex items-start gap-2.5">
@@ -86,17 +82,12 @@ export const ComingSoonModal: React.FC<ComingSoonModalProps> = ({
             weight="fill"
             className="text-primary-container shrink-0 mt-0.5"
           />
-          <span>
-            {t(
-              'activities:reminders.comingSoonNote',
-              'Automated milestone broadcasts, preparation checklists, and leadership directives per activity type are being polished for high reliability.',
-            )}
-          </span>
+          <span>{t('activities:reminders.comingSoonNote')}</span>
         </div>
 
         <div className="pt-2">
           <Button variant="primary" onClick={onClose} className="w-full">
-            {t('common:close', 'Got It')}
+            {t('common:close')}
           </Button>
         </div>
       </div>

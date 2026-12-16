@@ -185,17 +185,11 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
       setReviewNotes('');
       setFeedbackMessage({
         type: 'info',
-        text: t('members:intake.rejectSuccess', {
-          name: targetName,
-          defaultValue: `Rejected intake submission for "${targetName}".`,
-        }),
+        text: t('members:intake.rejectSuccess', { name: targetName }),
       });
       setTimeout(() => setFeedbackMessage(null), 5000);
     } catch (err: any) {
-      setActionError(
-        err?.message ||
-          t('members:intake.rejectError', 'Failed to reject submission.'),
-      );
+      setActionError(err?.message || t('members:intake.rejectError'));
     }
   };
 
@@ -269,7 +263,7 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
         <div className="py-16 text-center text-xs text-outline flex flex-col items-center gap-3 bg-white rounded-xl border border-surface-container-highest p-8 shadow-xs">
           <div className="w-7 h-7 border-2 border-primary-container/30 border-t-primary-container rounded-full animate-spin" />
           <span className="font-semibold text-on-surface-variant">
-            {t('members:intake.loading', 'Loading intake submissions...')}
+            {t('members:intake.loading')}
           </span>
         </div>
       ) : isError ? (
@@ -280,23 +274,14 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
           size="lg"
           imageSrc={emptyIntakeSvg}
           imageAlt="No pending submissions"
-          badge={t('members:intake.allCaughtUpBadge', 'All Caught Up')}
+          badge={t('members:intake.allCaughtUpBadge')}
           badgeVariant="sage"
-          title={t(
-            'members:intake.allCaughtUpTitle',
-            'All Caught Up! No Submissions Pending Review',
-          )}
-          description={t(
-            'members:intake.allCaughtUpDescShort',
-            'All member submissions for this hub have been verified.',
-          )}
+          title={t('members:intake.allCaughtUpTitle')}
+          description={t('members:intake.allCaughtUpDescShort')}
           primaryAction={
             canWrite && onOpenIntakeLinksModal
               ? {
-                  label: t(
-                    'members:intake.shareLinks',
-                    'Share & Manage Intake Links',
-                  ),
+                  label: t('members:intake.shareLinks'),
                   icon: <Link size={16} weight="bold" />,
                   onClick: onOpenIntakeLinksModal,
                 }
@@ -309,16 +294,10 @@ export const IntakeReviewsTab: React.FC<IntakeReviewsTabProps> = ({
           size="lg"
           imageSrc={emptyIntakeSvg}
           imageAlt="No submissions match criteria"
-          title={t(
-            'members:intake.noMatchesTitle',
-            'No submissions matched your criteria',
-          )}
-          description={t(
-            'members:intake.noMatchesDescShort',
-            'Try adjusting your search query or gender filter.',
-          )}
+          title={t('members:intake.noMatchesTitle')}
+          description={t('members:intake.noMatchesDescShort')}
           primaryAction={{
-            label: t('members:intake.clearFilters', 'Clear Filters'),
+            label: t('members:intake.clearFilters'),
             icon: <ArrowCounterClockwise size={15} weight="bold" />,
             onClick: resetFilters,
           }}

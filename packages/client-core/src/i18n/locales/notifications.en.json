@@ -134,5 +134,7 @@
     "reportWarningBody": "The activity report for {{title}} has not yet been submitted",
     "monthlyDigestTitle": "Monthly Activity Schedule",
     "monthlyDigestBody": "You have {{total}} activities this month ({{completed}} completed, {{pending}} pending)."
-  }
+  },
+  "loadFailed": "Notifications could not be loaded.",
+  "refreshFailed": "Notifications could not be refreshed. The last loaded ones are shown."
 }

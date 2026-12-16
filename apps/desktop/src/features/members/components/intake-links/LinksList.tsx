@@ -32,7 +32,7 @@ export const LinksList: React.FC<LinksListProps> = ({
   if (isLoading) {
     return (
       <div className="py-12 flex items-center justify-center text-xs text-outline">
-        {t('members:intakeLinks.loading', 'Loading links...')}
+        {t('members:intakeLinks.loading')}
       </div>
     );
   }
@@ -41,13 +41,10 @@ export const LinksList: React.FC<LinksListProps> = ({
     return (
       <EmptyState
         imageSrc={emptyLinksSvg}
-        title={t('members:intakeLinks.emptyTitle', 'No Intake Links Yet')}
-        description={t(
-          'members:intakeLinks.emptyDesc',
-          'Generate a shareable intake link to invite prospective youth to submit their registration profiles.',
-        )}
+        title={t('members:intakeLinks.emptyTitle')}
+        description={t('members:intakeLinks.emptyDesc')}
         primaryAction={{
-          label: t('members:intakeLinks.createFirst', 'Create First Link'),
+          label: t('members:intakeLinks.createFirst'),
           onClick: onCreateFirst,
         }}
         className="py-12"

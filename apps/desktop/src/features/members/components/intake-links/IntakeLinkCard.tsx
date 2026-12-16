@@ -48,22 +48,20 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
             }`}
           >
             {isExpired
-              ? t('members:intakeLinks.expired', 'Expired')
-              : t('members:intakeLinks.active', 'Active')}
+              ? t('members:intakeLinks.expired')
+              : t('members:intakeLinks.active')}
           </span>
         </div>
         <div className="flex items-center gap-2 text-[11px] text-outline flex-wrap mt-0.5">
           <span>
             {t('members:intakeLinks.expires', {
               date: formatDate(link.expiresAt),
-              defaultValue: 'Expires: {{date}}',
             })}
           </span>
           <span>•</span>
           <span>
             {t('members:intakeLinks.submissions', {
               count: link.usageCount ?? 0,
-              defaultValue: '{{count}} submissions',
             })}
           </span>
         </div>
@@ -77,10 +75,7 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
               type="button"
               onClick={() => onCopyLink(link.token, link.id)}
               className="px-2.5 py-1.5 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-xs font-bold text-on-surface-variant flex items-center gap-1 cursor-pointer transition-colors"
-              title={t(
-                'members:intakeLinks.copyLinkTitle',
-                'Copy invitation link',
-              )}
+              title={t('members:intakeLinks.copyLinkTitle')}
             >
               {copiedItem?.id === link.id && copiedItem?.type === 'link' ? (
                 <Check size={13} className="text-success-text" />
@@ -89,8 +84,8 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
               )}
               <span>
                 {copiedItem?.id === link.id && copiedItem?.type === 'link'
-                  ? t('members:intakeLinks.copiedLink', 'Copied Link')
-                  : t('members:intakeLinks.copyLink', 'Copy Link')}
+                  ? t('members:intakeLinks.copiedLink')
+                  : t('members:intakeLinks.copyLink')}
               </span>
             </Button>
 
@@ -99,10 +94,7 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
               type="button"
               onClick={() => onCopyCode(link.token, link.id)}
               className="px-2.5 py-1.5 rounded-md bg-white hover:bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface-variant flex items-center gap-1 cursor-pointer transition-colors"
-              title={t(
-                'members:intakeLinks.copyCodeTitle',
-                'Copy invitation code',
-              )}
+              title={t('members:intakeLinks.copyCodeTitle')}
             >
               {copiedItem?.id === link.id && copiedItem?.type === 'code' ? (
                 <Check size={13} className="text-success-text" />
@@ -111,8 +103,8 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
               )}
               <span>
                 {copiedItem?.id === link.id && copiedItem?.type === 'code'
-                  ? t('members:intakeLinks.copiedCode', 'Copied Code')
-                  : t('members:intakeLinks.copyCode', 'Copy Code')}
+                  ? t('members:intakeLinks.copiedCode')
+                  : t('members:intakeLinks.copyCode')}
               </span>
             </Button>
 
@@ -121,13 +113,10 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
               type="button"
               onClick={() => onShareWhatsApp(link)}
               className="px-2.5 py-1.5 rounded-md bg-whatsapp/10 hover:bg-whatsapp/20 border border-whatsapp/30 text-whatsapp-dark text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
-              title={t(
-                'members:intakeLinks.shareWhatsappTitle',
-                'Share via WhatsApp',
-              )}
+              title={t('members:intakeLinks.shareWhatsappTitle')}
             >
               <WhatsappLogo size={14} weight="fill" />
-              <span>{t('members:intakeLinks.share', 'Share')}</span>
+              <span>{t('members:intakeLinks.share')}</span>
             </Button>
           </>
         )}
@@ -137,7 +126,7 @@ export const IntakeLinkCard: React.FC<IntakeLinkCardProps> = ({
             type="button"
             onClick={() => onDeactivate(link.id)}
             className="p-1.5 rounded-md hover:bg-error-container text-outline hover:text-error cursor-pointer transition-colors"
-            title={t('members:intakeLinks.deactivateTitle', 'Deactivate link')}
+            title={t('members:intakeLinks.deactivateTitle')}
           >
             <Trash size={15} />
           </Button>

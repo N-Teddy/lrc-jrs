@@ -34,17 +34,12 @@ export const CreatedLinkBanner: React.FC<CreatedLinkBannerProps> = ({
     <div className="p-4 rounded-xl bg-secondary-container/40 border border-success-border flex flex-col gap-2.5">
       <div className="flex items-center gap-2 text-success-text font-bold text-xs">
         <Check size={18} weight="bold" />
-        <span>
-          {t(
-            'members:intakeLinks.linkCreatedTitle',
-            'Invitation Link Generated Successfully!',
-          )}
-        </span>
+        <span>{t('members:intakeLinks.linkCreatedTitle')}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2 p-2 bg-white rounded-lg border border-success-border">
         <div className="flex items-center gap-2 flex-1 min-w-[180px] px-1 font-mono text-xs">
           <span className="text-outline">
-            {t('members:intakeLinks.codeLabel', 'Code:')}
+            {t('members:intakeLinks.codeLabel')}
           </span>
           <span className="font-bold text-on-surface select-all">
             {link.token}
@@ -59,12 +54,12 @@ export const CreatedLinkBanner: React.FC<CreatedLinkBannerProps> = ({
           {copiedItem?.id === 'new-link' && copiedItem?.type === 'link' ? (
             <>
               <Check size={14} weight="bold" />
-              <span>{t('members:intakeLinks.copiedLink', 'Copied Link')}</span>
+              <span>{t('members:intakeLinks.copiedLink')}</span>
             </>
           ) : (
             <>
               <Copy size={14} weight="bold" />
-              <span>{t('members:intakeLinks.copyLink', 'Copy Link')}</span>
+              <span>{t('members:intakeLinks.copyLink')}</span>
             </>
           )}
         </Button>
@@ -77,12 +72,12 @@ export const CreatedLinkBanner: React.FC<CreatedLinkBannerProps> = ({
           {copiedItem?.id === 'new-code' && copiedItem?.type === 'code' ? (
             <>
               <Check size={14} weight="bold" className="text-success-text" />
-              <span>{t('members:intakeLinks.copiedCode', 'Copied Code')}</span>
+              <span>{t('members:intakeLinks.copiedCode')}</span>
             </>
           ) : (
             <>
               <Hash size={14} weight="bold" />
-              <span>{t('members:intakeLinks.copyCode', 'Copy Code')}</span>
+              <span>{t('members:intakeLinks.copyCode')}</span>
             </>
           )}
         </Button>
@@ -100,13 +95,10 @@ export const CreatedLinkBanner: React.FC<CreatedLinkBannerProps> = ({
           type="button"
           onClick={() => onPreview(link.token)}
           className="px-2.5 py-1.5 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest text-outline hover:text-on-surface text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
-          title={t(
-            'members:intakeLinks.previewTitle',
-            'Preview Intake Form in Browser',
-          )}
+          title={t('members:intakeLinks.previewTitle')}
         >
           <ArrowSquareOut size={15} />
-          <span>{t('members:intakeLinks.preview', 'Preview')}</span>
+          <span>{t('members:intakeLinks.preview')}</span>
         </Button>
       </div>
     </div>

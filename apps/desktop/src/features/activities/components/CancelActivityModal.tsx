@@ -38,13 +38,10 @@ export const CancelActivityModal: React.FC<CancelActivityModalProps> = ({
           </div>
           <div className="flex flex-col">
             <h3 className="text-base font-bold text-on-surface">
-              {t('activities:detail.cancelModalTitle', 'Cancel Activity')}
+              {t('activities:detail.cancelModalTitle')}
             </h3>
             <p className="text-xs text-outline">
-              {t(
-                'activities:detail.cancelModalSubtitle',
-                'Confirm activity cancellation',
-              )}
+              {t('activities:detail.cancelModalSubtitle')}
             </p>
           </div>
         </div>
@@ -62,10 +59,7 @@ export const CancelActivityModal: React.FC<CancelActivityModalProps> = ({
       {/* Body */}
       <div className="p-6 flex flex-col gap-3">
         <p className="text-xs text-on-surface-variant leading-relaxed">
-          {t(
-            'activities:detail.confirmCancelText',
-            'Are you sure you want to cancel this activity? You can undo this cancellation and restore the activity at any time.',
-          )}
+          {t('activities:detail.confirmCancelText')}
         </p>
         {activityTitle && (
           <div className="p-3 bg-surface-container-low rounded-lg border border-surface-container-highest text-xs font-bold text-on-surface truncate">
@@ -83,7 +77,7 @@ export const CancelActivityModal: React.FC<CancelActivityModalProps> = ({
           onClick={onClose}
           disabled={isLoading}
         >
-          {t('common:cancel', 'Cancel')}
+          {t('common:cancel')}
         </Button>
         <Button
           variant="danger"
@@ -97,9 +91,7 @@ export const CancelActivityModal: React.FC<CancelActivityModalProps> = ({
           ) : (
             <XCircle size={15} weight="bold" />
           )}
-          <span>
-            {t('activities:detail.confirmCancelAction', 'Cancel Activity')}
-          </span>
+          <span>{t('activities:detail.confirmCancelAction')}</span>
         </Button>
       </div>
     </AppModal>

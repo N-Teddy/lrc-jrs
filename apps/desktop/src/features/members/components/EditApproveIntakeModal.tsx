@@ -100,9 +100,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
     setFormError(null);
 
     if (!fullName.trim()) {
-      setFormError(
-        t('members:intake.errors.fullNameRequired', 'Full Name is required'),
-      );
+      setFormError(t('members:intake.errors.fullNameRequired'));
       return;
     }
     const phone = toInternationalCameroonPhone(phoneNumber);
@@ -115,12 +113,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
       return;
     }
     if (!townId) {
-      setFormError(
-        t(
-          'members:intake.errors.townRequired',
-          'Please select a community town',
-        ),
-      );
+      setFormError(t('members:intake.errors.townRequired'));
       return;
     }
 
@@ -165,14 +158,11 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
           <div className="flex flex-col">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-container-low text-primary-container border border-peach-container">
-                {t(
-                  'members:intake.reviewModalBadge',
-                  'Intake Review & Enrollment',
-                )}
+                {t('members:intake.reviewModalBadge')}
               </span>
               {candidate.createdAt && (
                 <span className="text-[11px] text-outline">
-                  {t('members:intake.submitted', 'Submitted:')}{' '}
+                  {t('members:intake.submitted')}{' '}
                   {formatDate(candidate.createdAt)}
                 </span>
               )}
@@ -183,14 +173,10 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
             >
               {t('members:intake.editProfileTitle', {
                 name: candidate.fullName,
-                defaultValue: `Review & Edit: ${candidate.fullName}`,
               })}
             </h2>
             <p className="text-xs text-outline">
-              {t(
-                'members:intake.editProfileSubtitle',
-                'Adjust profile details, reassign town if needed, and confirm admittance into the directory.',
-              )}
+              {t('members:intake.editProfileSubtitle')}
             </p>
           </div>
         </div>
@@ -200,7 +186,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
           type="button"
           onClick={onClose}
           className="w-8 h-8 rounded-lg bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer shrink-0"
-          aria-label={t('common:close', 'Close')}
+          aria-label={t('common:close')}
         >
           <X size={18} />
         </Button>
@@ -223,7 +209,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-primary-container" />
             <span className="text-xs font-bold text-outline uppercase tracking-wider">
-              {t('members:intake.sectionIdentity', 'Identity & Demographics')}
+              {t('members:intake.sectionIdentity')}
             </span>
           </div>
 
@@ -234,7 +220,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 htmlFor="intake-full-name"
                 className="text-xs font-bold text-on-surface"
               >
-                {t('members:intake.editFullName', 'Full Name')}{' '}
+                {t('members:intake.editFullName')}{' '}
                 <span className="text-primary-container">*</span>
               </label>
               <div className="relative">
@@ -249,10 +235,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder={t(
-                    'members:intake.fullNamePlaceholder',
-                    'Member full name',
-                  )}
+                  placeholder={t('members:intake.fullNamePlaceholder')}
                   required
                   className="pl-9 pr-3.5"
                 />
@@ -262,7 +245,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
             {/* Gender */}
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-bold text-on-surface">
-                {t('members:intake.editGender', 'Gender')}{' '}
+                {t('members:intake.editGender')}{' '}
                 <span className="text-primary-container">*</span>
               </span>
               <ChoiceButtons
@@ -291,12 +274,12 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                   htmlFor="intake-dob"
                   className="text-xs font-bold text-on-surface"
                 >
-                  {t('members:intake.editDob', 'Date of Birth')}{' '}
+                  {t('members:intake.editDob')}{' '}
                   <span className="text-primary-container">*</span>
                 </label>
                 {calculatedAge !== null && (
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-container-low text-primary-container border border-peach-container">
-                    {calculatedAge} {t('members:intake.yearsOld', 'yrs old')}
+                    {calculatedAge} {t('members:intake.yearsOld')}
                   </span>
                 )}
               </div>
@@ -305,10 +288,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 value={dateOfBirth}
                 onChange={(val) => setDateOfBirth(val)}
                 maxDate={todayStr}
-                placeholder={t(
-                  'members:modal.selectBirthDate',
-                  'Select birth date',
-                )}
+                placeholder={t('members:modal.selectBirthDate')}
               />
             </div>
           </div>
@@ -319,10 +299,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-primary-container" />
             <span className="text-xs font-bold text-outline uppercase tracking-wider">
-              {t(
-                'members:intake.sectionAssignment',
-                'Town Assignment & Contact',
-              )}
+              {t('members:intake.sectionAssignment')}
             </span>
           </div>
 
@@ -333,7 +310,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 htmlFor="intake-town-id"
                 className="text-xs font-bold text-on-surface"
               >
-                {t('members:intake.editTown', 'Town')}{' '}
+                {t('members:intake.editTown')}{' '}
                 <span className="text-primary-container">*</span>
               </label>
               <CustomSelect
@@ -342,10 +319,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 onChange={(val) => setTownId(val)}
                 options={townOptions}
                 variant="form"
-                placeholder={t(
-                  'members:intake.selectTownPlaceholder',
-                  'Select Town...',
-                )}
+                placeholder={t('members:intake.selectTownPlaceholder')}
               />
             </div>
 
@@ -355,7 +329,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 htmlFor="intake-phone"
                 className="text-xs font-bold text-on-surface"
               >
-                {t('members:intake.editPhone', 'WhatsApp Phone Number')}{' '}
+                {t('members:intake.editPhone')}{' '}
                 <span className="text-primary-container">*</span>
               </label>
               <PhoneInput
@@ -371,9 +345,9 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                 htmlFor="intake-email"
                 className="text-xs font-bold text-on-surface"
               >
-                {t('members:intake.editEmail', 'Email Address')}{' '}
+                {t('members:intake.editEmail')}{' '}
                 <span className="text-outline font-normal text-[11px]">
-                  {t('common:optional', '(Optional)')}
+                  {t('common:optional')}
                 </span>
               </label>
               <div className="relative">
@@ -388,10 +362,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t(
-                    'members:intake.emailPlaceholder',
-                    'name@example.com',
-                  )}
+                  placeholder={t('members:intake.emailPlaceholder')}
                   className="pl-9 pr-3.5"
                 />
               </div>
@@ -403,7 +374,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
         {candidate.intakeNote && (
           <div className="p-3.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-xs text-on-surface-variant flex items-start gap-2.5">
             <span className="font-bold text-primary-container shrink-0">
-              {t('members:intake.applicantNote', 'Applicant Note:')}
+              {t('members:intake.applicantNote')}
             </span>
             <p className="italic text-on-surface">"{candidate.intakeNote}"</p>
           </div>
@@ -414,7 +385,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-primary-container" />
             <span className="text-xs font-bold text-outline uppercase tracking-wider">
-              {t('members:intake.sectionAccess', 'Security, Access & Notes')}
+              {t('members:intake.sectionAccess')}
             </span>
           </div>
 
@@ -440,7 +411,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-on-surface">
-                    {t('members:intake.grantAccessTitle', 'Grant App Access')}
+                    {t('members:intake.grantAccessTitle')}
                   </span>
                   <span
                     className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
@@ -450,15 +421,12 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
                     }`}
                   >
                     {grantAppAccess
-                      ? t('common:enabled', 'ENABLED')
-                      : t('common:disabled', 'OFF')}
+                      ? t('common:enabled')
+                      : t('common:disabled')}
                   </span>
                 </div>
                 <p className="text-[11px] text-outline mt-0.5 leading-relaxed">
-                  {t(
-                    'members:intake.grantAccessDesc',
-                    'By default, prospective members are enrolled into the directory only without web credentials. Check to issue login privileges.',
-                  )}
+                  {t('members:intake.grantAccessDesc')}
                 </p>
               </div>
             </div>
@@ -483,12 +451,9 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               htmlFor="intake-review-notes"
               className="text-xs font-bold text-on-surface"
             >
-              {t(
-                'members:intake.reviewNotesLabel',
-                'Verification / Audit Note',
-              )}{' '}
+              {t('members:intake.reviewNotesLabel')}{' '}
               <span className="text-outline font-normal text-[11px]">
-                {t('common:optional', '(Optional)')}
+                {t('common:optional')}
               </span>
             </label>
             <Input
@@ -498,10 +463,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               type="text"
               value={reviewNotes}
               onChange={(e) => setReviewNotes(e.target.value)}
-              placeholder={t(
-                'members:intake.notesPlaceholder',
-                'e.g. Identity verified via WhatsApp call with member',
-              )}
+              placeholder={t('members:intake.notesPlaceholder')}
               className="h-10 px-3.5 bg-white"
             />
           </div>
@@ -510,9 +472,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
         {/* Footer Controls */}
         <div className="pt-4 border-t border-surface-container flex flex-col sm:flex-row items-center justify-between gap-3">
           <span className="text-xs text-outline">
-            {selectedTown
-              ? `${t('members:intake.enrollingInto', 'Assigning member to')}: `
-              : ''}
+            {selectedTown ? `${t('members:intake.enrollingInto')}: ` : ''}
             <strong className="text-primary-container">
               {selectedTown?.name}
             </strong>
@@ -526,7 +486,7 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               onClick={onClose}
               disabled={isSubmitting}
             >
-              {t('common:cancel', 'Cancel')}
+              {t('common:cancel')}
             </Button>
             <Button
               variant="primary"
@@ -537,19 +497,12 @@ export const EditApproveIntakeModal: React.FC<EditApproveIntakeModalProps> = ({
               {isSubmitting ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                  <span>
-                    {t('members:intake.approving', 'Approving & Enrolling...')}
-                  </span>
+                  <span>{t('members:intake.approving')}</span>
                 </>
               ) : (
                 <>
                   <Check size={16} weight="bold" />
-                  <span>
-                    {t(
-                      'members:intake.confirmApprove',
-                      'Confirm & Enroll Member',
-                    )}
-                  </span>
+                  <span>{t('members:intake.confirmApprove')}</span>
                 </>
               )}
             </Button>

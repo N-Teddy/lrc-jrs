@@ -30,10 +30,7 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
       <SearchInput
         value={searchQuery}
         onChange={onSearchChange}
-        placeholder={t(
-          'members:intake.searchPlaceholder',
-          'Search applicants by name, phone, or note...',
-        )}
+        placeholder={t('members:intake.searchPlaceholder')}
       />
 
       {/* Gender & Sort Controls */}
@@ -50,7 +47,7 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
                 : 'hover:text-on-surface'
             }`}
           >
-            {t('members:intake.filterAll', 'All')}
+            {t('members:intake.filterAll')}
           </Button>
           <Button
             variant="custom"
@@ -62,7 +59,7 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
                 : 'hover:text-on-surface'
             }`}
           >
-            {t('members:intake.filterMale', 'Male')}
+            {t('members:intake.filterMale')}
           </Button>
           <Button
             variant="custom"
@@ -74,7 +71,7 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
                 : 'hover:text-on-surface'
             }`}
           >
-            {t('members:intake.filterFemale', 'Female')}
+            {t('members:intake.filterFemale')}
           </Button>
         </div>
 
@@ -90,7 +87,7 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
                 : 'hover:text-on-surface'
             }`}
           >
-            {t('members:intake.sortNewest', 'Newest')}
+            {t('members:intake.sortNewest')}
           </Button>
           <Button
             variant="custom"
@@ -102,7 +99,7 @@ export const IntakeFilterToolbar: React.FC<IntakeFilterToolbarProps> = ({
                 : 'hover:text-on-surface'
             }`}
           >
-            {t('members:intake.sortOldest', 'Oldest')}
+            {t('members:intake.sortOldest')}
           </Button>
         </div>
       </div>

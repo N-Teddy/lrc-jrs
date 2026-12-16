@@ -73,7 +73,6 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
       return t('dashboard:dateFilter.quarterLabel', {
         quarter,
         year: value.year,
-        defaultValue: 'Q{{quarter}} {{year}}',
       });
     }
     const month = months[value.month - 1]?.long ?? '';
@@ -104,7 +103,7 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
           </span>
           <span>
             <span className="block text-[9px] font-extrabold uppercase tracking-[0.14em] text-outline">
-              {t('dashboard:dateFilter.label', 'Reporting period')}
+              {t('dashboard:dateFilter.label')}
             </span>
             <span className="block text-xs font-bold capitalize text-on-surface">
               {label}
@@ -146,10 +145,7 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
                 setDraft((current) => ({ ...current, year: current.year - 1 }))
               }
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-surface-container-highest text-outline hover:text-on-surface"
-              aria-label={t(
-                'dashboard:dateFilter.previousYear',
-                'Previous year',
-              )}
+              aria-label={t('dashboard:dateFilter.previousYear')}
             >
               <CaretLeft size={15} weight="bold" />
             </Button>
@@ -163,7 +159,7 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
                 setDraft((current) => ({ ...current, year: current.year + 1 }))
               }
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-sm border border-surface-container-highest text-outline hover:text-on-surface"
-              aria-label={t('dashboard:dateFilter.nextYear', 'Next year')}
+              aria-label={t('dashboard:dateFilter.nextYear')}
             >
               <CaretRight size={15} weight="bold" />
             </Button>
@@ -210,7 +206,7 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
               onClick={selectCurrentPeriod}
               className="cursor-pointer text-[11px] font-bold text-primary-container hover:underline"
             >
-              {t('dashboard:dateFilter.current', 'Current period')}
+              {t('dashboard:dateFilter.current')}
             </Button>
             <Button
               variant="primary"
@@ -222,7 +218,7 @@ export const DashboardDateFilter: React.FC<DashboardDateFilterProps> = ({
               }}
             >
               <Check size={14} weight="bold" />
-              {t('dashboard:dateFilter.apply', 'Apply')}
+              {t('dashboard:dateFilter.apply')}
             </Button>
           </div>
         </div>

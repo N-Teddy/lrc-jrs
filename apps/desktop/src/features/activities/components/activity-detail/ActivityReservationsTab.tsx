@@ -57,13 +57,10 @@ export const ActivityReservationsTab: React.FC<
         <div className="flex items-start justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-on-surface">
-              {t('activities:reservations.rosterTitle', 'Reserved people')}
+              {t('activities:reservations.rosterTitle')}
             </h3>
             <p className="mt-1 text-xs text-on-surface-variant">
-              {t(
-                'activities:reservations.rosterHint',
-                'Names and profile photos of people reserved for this activity.',
-              )}
+              {t('activities:reservations.rosterHint')}
             </p>
           </div>
           <span className="shrink-0 rounded-full bg-surface-container-low px-2.5 py-1 text-xs font-bold text-on-surface-variant">
@@ -73,29 +70,23 @@ export const ActivityReservationsTab: React.FC<
 
         {reservationInfo.isLoading ? (
           <p className="py-6 text-center text-xs text-outline">
-            {t('activities:reservations.loading', 'Loading reservations…')}
+            {t('activities:reservations.loading')}
           </p>
         ) : reservationInfo.isError || reservationInfo.data?.isExpired ? (
           <p
             className="rounded-md bg-error-container/40 p-3 text-xs text-error"
             role="alert"
           >
-            {t(
-              'activities:reservations.unavailable',
-              'The reservation link is unavailable or has expired.',
-            )}
+            {t('activities:reservations.unavailable')}
           </p>
         ) : reservations.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-surface-container-highest px-4 py-8 text-center">
             <UsersThree size={24} className="text-outline" />
             <p className="text-xs font-semibold text-on-surface">
-              {t('activities:reservations.emptyTitle', 'No reservations yet')}
+              {t('activities:reservations.emptyTitle')}
             </p>
             <p className="max-w-sm text-xs text-outline">
-              {t(
-                'activities:reservations.emptyHint',
-                'People reserved through the activity link will appear here.',
-              )}
+              {t('activities:reservations.emptyHint')}
             </p>
           </div>
         ) : (
@@ -130,13 +121,10 @@ export const ActivityReservationsTab: React.FC<
       <section className="flex flex-col gap-4 rounded-xl border border-surface-container-highest bg-white p-5 shadow-xs">
         <div>
           <h3 className="text-sm font-bold text-on-surface">
-            {t('activities:reservations.addTitle', 'Reserve someone')}
+            {t('activities:reservations.addTitle')}
           </h3>
           <p className="mt-1 text-xs text-on-surface-variant">
-            {t(
-              'activities:reservations.addHint',
-              'Search for a member or enter a guest name.',
-            )}
+            {t('activities:reservations.addHint')}
           </p>
         </div>
 
@@ -145,7 +133,7 @@ export const ActivityReservationsTab: React.FC<
             htmlFor="activity-reservation-name"
             className="text-xs font-semibold text-on-surface"
           >
-            {t('activities:reservations.nameLabel', 'Name')}
+            {t('activities:reservations.nameLabel')}
           </label>
           <div className="relative">
             <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-outline">
@@ -159,24 +147,18 @@ export const ActivityReservationsTab: React.FC<
                 setName(event.target.value);
               }}
               autoComplete="off"
-              placeholder={t(
-                'activities:reservations.namePlaceholder',
-                'Type at least two letters to search…',
-              )}
+              placeholder={t('activities:reservations.namePlaceholder')}
               className="pl-9"
             />
             {!selectedMember && debouncedName.length >= 2 && (
               <div
                 className="absolute inset-x-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-md border border-surface-container-highest bg-white p-1 shadow-lg"
                 role="listbox"
-                aria-label={t(
-                  'activities:reservations.memberMatches',
-                  'Matching members',
-                )}
+                aria-label={t('activities:reservations.memberMatches')}
               >
                 {memberSearch.isFetching ? (
                   <p className="px-3 py-2 text-xs text-outline">
-                    {t('activities:reservations.searching', 'Searching…')}
+                    {t('activities:reservations.searching')}
                   </p>
                 ) : memberSearch.data?.length ? (
                   memberSearch.data.map((member) => (
@@ -211,10 +193,7 @@ export const ActivityReservationsTab: React.FC<
                   ))
                 ) : (
                   <p className="px-3 py-2 text-xs text-outline">
-                    {t(
-                      'activities:reservations.noMatches',
-                      'No matching members. The entered name will be reserved as a guest.',
-                    )}
+                    {t('activities:reservations.noMatches')}
                   </p>
                 )}
               </div>
@@ -225,16 +204,12 @@ export const ActivityReservationsTab: React.FC<
             <p className="text-[11px] text-brand-secondary">
               {t('activities:reservations.memberSelected', {
                 name: selectedMember.fullName,
-                defaultValue: 'Selected member: {{name}}',
               })}
             </p>
           )}
           {reservePerson.isError && (
             <p className="text-xs text-error" role="alert">
-              {t(
-                'activities:reservations.saveFailed',
-                'Could not save the reservation. Please try again.',
-              )}
+              {t('activities:reservations.saveFailed')}
             </p>
           )}
 
@@ -250,8 +225,8 @@ export const ActivityReservationsTab: React.FC<
           >
             <UserPlus size={15} />
             {reservePerson.isPending
-              ? t('activities:reservations.saving', 'Saving…')
-              : t('activities:reservations.save', 'Save reservation')}
+              ? t('activities:reservations.saving')
+              : t('activities:reservations.save')}
           </Button>
         </form>
       </section>

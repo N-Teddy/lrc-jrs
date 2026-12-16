@@ -184,11 +184,8 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
         <>
           {/* 1. Header */}
           <PageHeader
-            title={t('activities:title', 'Activities Management')}
-            subtitle={t(
-              'activities:subtitle',
-              'Schedule, track, and monitor church gatherings and reports',
-            )}
+            title={t('activities:title')}
+            subtitle={t('activities:subtitle')}
           />
 
           {/* KPI Overview Metrics */}

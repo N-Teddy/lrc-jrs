@@ -120,12 +120,12 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
   // Trigger label text
   const label = useMemo(() => {
     if (year === undefined && month === undefined) {
-      return placeholder || t('activities:filters.allDates', 'All Dates');
+      return placeholder || t('activities:filters.allDates');
     }
     if (year !== undefined && month === undefined) {
       return size === 'sm'
         ? `${year}`
-        : `${year} (${t('activities:filters.fullYearShort', 'Full Year')})`;
+        : `${year} (${t('activities:filters.fullYearShort')})`;
     }
     if (year !== undefined && month !== undefined) {
       const monthObj = months[month - 1];
@@ -292,7 +292,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                   : 'text-outline hover:text-on-surface'
               }`}
             >
-              {t('common:allTime', 'All Time')}
+              {t('common:allTime')}
             </Button>
           </div>
 
@@ -357,9 +357,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
           {activeTab === PeriodMode.Year && (
             <div className="flex flex-col gap-2">
               <span className="text-[11px] font-semibold text-outline px-1">
-                {t('activities:filters.selectProgramYear', {
-                  defaultValue: 'Select an entire program year:',
-                })}
+                {t('activities:filters.selectProgramYear')}
               </span>
               <div className="grid grid-cols-2 gap-2">
                 {availableYears.map((y) => {
@@ -385,7 +383,7 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
                         />
                       ) : (
                         <span className="text-[10px] font-normal text-outline">
-                          {t('activities:filters.fullYearShort', 'Full Year')}
+                          {t('activities:filters.fullYearShort')}
                         </span>
                       )}
                     </Button>
@@ -403,12 +401,12 @@ export const DatePeriodFilter: React.FC<DatePeriodFilterProps> = ({
               onClick={handleClear}
               className="text-outline hover:text-primary-container font-semibold transition-colors cursor-pointer"
             >
-              {t('common:resetToAll', 'Reset to All')}
+              {t('common:resetToAll')}
             </Button>
             <span className="text-outline text-[10px]">
               {isFiltered
-                ? t('common:filterActive', 'Filter active')
-                : t('common:showingAllTime', 'Showing all time')}
+                ? t('common:filterActive')
+                : t('common:showingAllTime')}
             </span>
           </div>
         </div>

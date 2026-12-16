@@ -17,6 +17,8 @@ import {
   PaginationControl,
   type SelectOption,
 } from '../../components';
+import { getNotificationText } from '../../components/notifications/notification-bell.utils';
+import { QueryErrorNotice } from '../../components/QueryErrorNotice';
 import { NotificationCategoryFilter } from '../../constants/enums';
 import { useFilterState } from '../../shared/filtering';
 import { NotificationGroup } from './components/NotificationGroup';
@@ -63,7 +65,7 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
     return [
       {
         value: 'ALL',
-        label: t('notifications:allHubs', 'All Hubs'),
+        label: t('notifications:allHubs'),
         icon: Buildings,
       },
       ...availableTowns.map((town) => ({
@@ -148,15 +150,8 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
       // 3. Search Query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
-        const title = t(item.titleKey, {
-          defaultValue: item.titleKey,
-          ...(item.titleParams || {}),
-        }).toLowerCase();
-        const body = t(item.bodyKey, {
-          defaultValue: item.bodyKey,
-          ...(item.bodyParams || {}),
-        }).toLowerCase();
-        if (!title.includes(q) && !body.includes(q)) return false;
+        const { title, body } = getNotificationText(item, t);
+        if (!`${title} ${body}`.toLowerCase().includes(q)) return false;
       }
 
       return true;
@@ -227,24 +222,10 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
       {/* 3. Notification Feed */}
       <div className="space-y-6">
         {isNotificationsError && notificationsResponse && (
-          <div
-            role="alert"
-            className="rounded-md border border-error/30 bg-error-container px-4 py-3 text-sm text-on-error-container"
-          >
-            {t(
-              'notifications:loadFailed',
-              notificationsResponse
-                ? 'Could not refresh notifications. Showing the last loaded items.'
-                : 'Notifications could not be loaded.',
-            )}{' '}
-            <button
-              type="button"
-              className="font-semibold underline"
-              onClick={() => refetch()}
-            >
-              {t('common:tryAgain', 'Try again')}
-            </button>
-          </div>
+          <QueryErrorNotice
+            message={t('notifications:refreshFailed')}
+            onRetry={() => void refetch()}
+          />
         )}
         {isLoading ? (
           /* Shimmer Skeleton rows */
@@ -264,22 +245,10 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
             ))}
           </div>
         ) : isNotificationsError && !notificationsResponse ? (
-          <div
-            role="alert"
-            className="rounded-md border border-error/30 bg-error-container px-4 py-6 text-center text-sm text-on-error-container"
-          >
-            {t(
-              'notifications:loadFailed',
-              'Notifications could not be loaded.',
-            )}{' '}
-            <button
-              type="button"
-              className="font-semibold underline"
-              onClick={() => refetch()}
-            >
-              {t('common:tryAgain', 'Try again')}
-            </button>
-          </div>
+          <QueryErrorNotice
+            message={t('notifications:loadFailed')}
+            onRetry={() => void refetch()}
+          />
         ) : filteredNotifications.length === 0 ? (
           /* Empty State */
           <EmptyState
@@ -287,31 +256,22 @@ export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
             imageAlt="No notifications"
             title={
               hasActiveFilters
-                ? t('notifications:noResultsTitle', 'No notifications found')
+                ? t('notifications:noResultsTitle')
                 : activeTab === 'unread'
-                  ? t('notifications:allCaughtUp', "You're all caught up!")
-                  : t('notifications:noNotifications', 'No notifications yet')
+                  ? t('notifications:allCaughtUp')
+                  : t('notifications:noNotifications')
             }
             description={
               hasActiveFilters
-                ? t(
-                    'notifications:noResultsSubtitle',
-                    'Try adjusting your search query or category filters.',
-                  )
+                ? t('notifications:noResultsSubtitle')
                 : activeTab === 'unread'
-                  ? t(
-                      'notifications:emptyUnreadSubtitle',
-                      'All your notifications have been viewed.',
-                    )
-                  : t(
-                      'notifications:emptySubtitle',
-                      'Activity and community notices will appear here.',
-                    )
+                  ? t('notifications:emptyUnreadSubtitle')
+                  : t('notifications:emptySubtitle')
             }
             primaryAction={
               hasActiveFilters
                 ? {
-                    label: t('notifications:clearFilters', 'Clear filters'),
+                    label: t('notifications:clearFilters'),
                     onClick: resetFilters,
                   }
                 : undefined

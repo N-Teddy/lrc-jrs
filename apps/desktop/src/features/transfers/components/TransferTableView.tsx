@@ -88,10 +88,10 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
     return (
       <TableSkeleton
         columns={[
-          t('transfers:table.member', 'Member'),
-          t('transfers:table.transferPath', 'Relocation Path'),
-          t('transfers:table.dateAuthorized', 'Date Authorized'),
-          t('common:actions', 'Actions'),
+          t('transfers:table.member'),
+          t('transfers:table.transferPath'),
+          t('transfers:table.dateAuthorized'),
+          t('common:actions'),
         ]}
         rowCount={Math.min(limit, 8)}
       />
@@ -105,18 +105,12 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
           size="lg"
           imageSrc={emptyTransfersImg}
           imageAlt="No relocation records match filters"
-          title={t(
-            'transfers:table.noFilterMatches',
-            'No relocation records match your filters',
-          )}
-          description={t(
-            'transfers:table.noFilterMatchesDesc',
-            'Try adjusting your search terms or filters.',
-          )}
+          title={t('transfers:table.noFilterMatches')}
+          description={t('transfers:table.noFilterMatchesDesc')}
           primaryAction={
             onClearFilters
               ? {
-                  label: t('common:clearFilters', 'Clear all filters'),
+                  label: t('common:clearFilters'),
                   icon: <ArrowCounterClockwise size={15} weight="bold" />,
                   onClick: onClearFilters,
                 }
@@ -131,11 +125,8 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
         size="lg"
         imageSrc={emptyTransfersImg}
         imageAlt="No transfer records"
-        title={t('transfers:table.noRecords', 'No Relocation Records Yet')}
-        description={t(
-          'transfers:table.noRecordsDesc',
-          'No relocation records logged for this hub yet.',
-        )}
+        title={t('transfers:table.noRecords')}
+        description={t('transfers:table.noRecordsDesc')}
       />
     );
   }
@@ -147,22 +138,22 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
           <thead>
             <tr className="bg-surface-container-low border-b border-surface-container-highest text-outline text-[11px] font-bold uppercase tracking-wider">
               <th className="py-3 px-4 font-bold">
-                {t('transfers:table.member', 'Community Member')}
+                {t('transfers:table.member')}
               </th>
               <th className="py-3 px-4 font-bold">
-                {t('transfers:table.route', 'Relocation Route')}
+                {t('transfers:table.route')}
               </th>
               <th className="py-3 px-4 font-bold">
-                {t('transfers:table.authority', 'Authority & Sign-off')}
+                {t('transfers:table.authority')}
               </th>
               <th className="py-3 px-4 font-bold">
-                {t('transfers:table.date', 'Effective Date')}
+                {t('transfers:table.date')}
               </th>
               <th className="py-3 px-4 font-bold">
-                {t('transfers:table.reason', 'Relocation Reason')}
+                {t('transfers:table.reason')}
               </th>
               <th className="py-3 px-4 font-bold text-right">
-                {t('transfers:table.actions', 'Actions')}
+                {t('transfers:table.actions')}
               </th>
             </tr>
           </thead>
@@ -285,7 +276,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                           setOpenMenuId(openMenuId === item.id ? null : item.id)
                         }
                         className="w-7 h-7 rounded-md text-outline hover:text-primary-container hover:bg-[#eddcd5] flex items-center justify-center transition-colors cursor-pointer"
-                        title={t('common:actions', 'Actions')}
+                        title={t('common:actions')}
                       >
                         <DotsThreeVertical size={16} weight="bold" />
                       </Button>
@@ -308,9 +299,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                             className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                           >
                             <Eye size={15} className="text-outline" />
-                            <span>
-                              {t('transfers:card.viewMember', 'View Profile')}
-                            </span>
+                            <span>{t('transfers:card.viewMember')}</span>
                           </Button>
                           <Button
                             variant="custom"
@@ -322,9 +311,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
                             className="w-full px-3 py-2 text-left text-xs text-on-surface hover:bg-surface-container-low flex items-center gap-2 font-medium cursor-pointer"
                           >
                             <Copy size={15} className="text-outline" />
-                            <span>
-                              {t('transfers:table.copyPhone', 'Copy Phone')}
-                            </span>
+                            <span>{t('transfers:table.copyPhone')}</span>
                           </Button>
                         </div>
                       )}
@@ -341,8 +328,7 @@ export const TransferTableView: React.FC<TransferTableViewProps> = ({
       {totalPages > 1 && (
         <div className="p-4 bg-surface-container-low border-t border-surface-container-highest flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-outline">
           <div>
-            {t('common:showingTransfers', { count: transfers.length, total }) ||
-              `Showing ${transfers.length} of ${total} recorded relocations`}
+            {t('common:showingTransfers', { count: transfers.length, total })}
           </div>
           <PaginationControl
             page={page}

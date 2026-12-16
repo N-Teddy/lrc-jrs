@@ -32,10 +32,7 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
   return (
     <div className="p-6 bg-surface-container-low/50 border-b border-surface-container-highest flex flex-col gap-3">
       <span className="text-[11px] font-bold text-outline uppercase tracking-wider">
-        {t('activities:reportsModal.syncedReports', {
-          count: reports.length,
-          defaultValue: `Currently Synced Reports (${reports.length})`,
-        })}
+        {t('activities:reportsModal.syncedReports', { count: reports.length })}
       </span>
 
       <div className="flex flex-col gap-2.5 max-h-52 overflow-y-auto pr-1">
@@ -56,7 +53,7 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
                   {rep.uploadedByName || 'Coordinator'} ·{' '}
                   {rep.uploadedAt
                     ? formatDate(rep.uploadedAt)
-                    : t('activities:reportsModal.recently', 'Recently')}
+                    : t('activities:reportsModal.recently')}
                   {rep.fileSize && (
                     <> · {(rep.fileSize / 1024 / 1024).toFixed(2)} MB</>
                   )}
@@ -71,10 +68,7 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
                   type="button"
                   onClick={() => onRequestDelete(rep)}
                   className="w-7 h-7 rounded-md bg-error-container/50 hover:bg-error-container text-error flex items-center justify-center transition-colors cursor-pointer"
-                  title={t(
-                    'activities:reportsModal.deleteReport',
-                    'Delete this report file',
-                  )}
+                  title={t('activities:reportsModal.deleteReport')}
                 >
                   <Trash size={13} />
                 </Button>
@@ -92,15 +86,11 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
             <span>
               {t('activities:reportsModal.deleteConfirmTitle', {
                 filename: reportToDelete.filename,
-                defaultValue: `Delete "${reportToDelete.filename}"?`,
               })}
             </span>
           </div>
           <p className="text-[11px] text-on-surface-variant">
-            {t(
-              'activities:reportsModal.deleteConfirmDesc',
-              'This file will be permanently removed from Google Drive and unlinked from this activity.',
-            )}
+            {t('activities:reportsModal.deleteConfirmDesc')}
           </p>
           <div className="flex items-center justify-end gap-2 pt-1">
             <Button
@@ -109,7 +99,7 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
               onClick={onCancelDelete}
               className="px-3 py-1 rounded-md text-xs font-bold text-on-surface-variant hover:bg-white transition-colors cursor-pointer"
             >
-              {t('activities:reportsModal.cancel', 'Cancel')}
+              {t('activities:reportsModal.cancel')}
             </Button>
             <Button
               variant="danger"
@@ -119,8 +109,8 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
               disabled={isDeleting}
             >
               {isDeleting
-                ? t('activities:reportsModal.deleting', 'Deleting...')
-                : t('activities:reportsModal.confirmDelete', 'Confirm Delete')}
+                ? t('activities:reportsModal.deleting')
+                : t('activities:reportsModal.confirmDelete')}
             </Button>
           </div>
         </div>

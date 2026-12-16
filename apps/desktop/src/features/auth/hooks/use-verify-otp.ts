@@ -119,21 +119,11 @@ export function useVerifyOtp({
     const fullCode = digits.join('');
 
     if (fullCode.length < 6) {
-      setErrorMessage(
-        t(
-          'auth:errors.enterAllDigits',
-          'Please enter all 6 digits of your verification code.',
-        ),
-      );
+      setErrorMessage(t('auth:errors.enterAllDigits'));
       return;
     }
     if (isTimerExpired) {
-      setErrorMessage(
-        t(
-          'auth:errors.codeExpiredRequestNew',
-          'This verification code has expired. Please request a new code below.',
-        ),
-      );
+      setErrorMessage(t('auth:errors.codeExpiredRequestNew'));
       return;
     }
     if (isLockedOut) {
@@ -154,20 +144,12 @@ export function useVerifyOtp({
     } catch (err: unknown) {
       if (hasAuthErrorCode(err, 'ERR_AUTH_TOO_MANY_ATTEMPTS')) {
         setIsLockedOut(true);
-        setErrorMessage(
-          t(
-            'auth:errors.maxAttemptsReached',
-            'Maximum verification attempts reached. For security, please request a fresh code.',
-          ),
-        );
+        setErrorMessage(t('auth:errors.maxAttemptsReached'));
         return;
       }
       if (!hasAuthErrorCode(err, 'ERR_AUTH_INVALID_VERIFICATION_CODE')) {
         setErrorMessage(
-          extractAuthErrorMessage(
-            err,
-            t('common:errors.generic', 'Unable to verify the code.'),
-          ),
+          extractAuthErrorMessage(err, t('auth:errors.verifyFailed')),
         );
         return;
       }
@@ -177,19 +159,11 @@ export function useVerifyOtp({
 
       if (remaining <= 0) {
         setIsLockedOut(true);
-        setErrorMessage(
-          t(
-            'auth:errors.maxAttemptsReached',
-            'Maximum verification attempts reached. For security, please request a fresh code.',
-          ),
-        );
+        setErrorMessage(t('auth:errors.maxAttemptsReached'));
       } else {
         const serverMsg = extractAuthErrorMessage(
           err,
-          t(
-            'auth:errors.incorrectCode',
-            'Incorrect verification code. Please check and try again.',
-          ),
+          t('auth:errors.incorrectCode'),
         );
         setErrorMessage(
           `${serverMsg} (${t('auth:errors.attemptsRemaining', { count: remaining })})`,
@@ -210,20 +184,10 @@ export function useVerifyOtp({
       resetTimer(10 * 60);
       setAttemptsRemaining(5);
       setIsLockedOut(false);
-      setResendNotice(
-        t(
-          'auth:errors.resendSuccess',
-          'A new 6-digit verification code has been dispatched.',
-        ),
-      );
+      setResendNotice(t('auth:errors.resendSuccess'));
       inputRefs.current[0]?.focus();
     } catch (_err) {
-      setErrorMessage(
-        t(
-          'auth:errors.resendFailed',
-          'Failed to resend code. Please try again shortly.',
-        ),
-      );
+      setErrorMessage(t('auth:errors.resendFailed'));
     }
   };
 

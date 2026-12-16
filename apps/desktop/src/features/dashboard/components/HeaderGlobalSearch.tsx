@@ -247,7 +247,7 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
           className="absolute left-1/2 top-12 z-50 w-[min(1040px,calc(100vw-96px))] max-h-[calc(100vh-88px)] -translate-x-1/2 overflow-y-auto rounded-sm border border-surface-container-highest bg-white p-3 shadow-xl"
         >
           {pageShortcuts.length > 0 && (
-            <SearchSectionLabel label={t('common:navigation', 'Navigation')} />
+            <SearchSectionLabel label={t('common:navigation')} />
           )}
           <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
             {pageShortcuts.map((page, index) => {
@@ -258,7 +258,7 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
                   active={activeIndex === index}
                   icon={<Icon size={17} weight="duotone" />}
                   title={page.label}
-                  subtitle={t('common:openPage', 'Open page')}
+                  subtitle={t('common:openPage')}
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => {
                     onNavigateToSection?.(page.id);
@@ -271,30 +271,25 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
 
           {query.trim().length === 1 && (
             <p className="px-3 py-4 text-center text-xs text-outline">
-              {t(
-                'dashboard:searchMinChars',
-                'Type at least 2 characters to search records.',
-              )}
+              {t('dashboard:searchMinChars')}
             </p>
           )}
           {(search.isLoading || isWaiting) && query.trim().length >= 2 && (
             <div className="flex items-center justify-center gap-2 px-3 py-5 text-xs text-outline">
               <SpinnerGap size={16} className="animate-spin" />
-              {t('common:searching', 'Searching...')}
+              {t('common:searching')}
             </div>
           )}
           {search.isError && !isWaiting && (
             <div className="px-3 py-4 text-center">
-              <p className="text-xs text-error">
-                {t('dashboard:searchError', 'Search could not be completed.')}
-              </p>
+              <p className="text-xs text-error">{t('dashboard:searchError')}</p>
               <Button
                 variant="custom"
                 type="button"
                 onClick={() => void search.refetch()}
                 className="mt-2 rounded-sm px-3 py-1.5 text-xs font-semibold text-primary-container hover:bg-peach-container cursor-pointer"
               >
-                {t('common:retry', 'Retry')}
+                {t('common:retry')}
               </Button>
             </div>
           )}
@@ -307,10 +302,7 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
                   className="rounded-sm border border-surface-container-highest bg-surface-container-low/35 p-1"
                 >
                   <SearchSectionLabel
-                    label={t(
-                      `dashboard:searchGroups.${group.type}`,
-                      group.type.replace('_', ' '),
-                    )}
+                    label={t(`dashboard:searchGroups.${group.type}`)}
                     count={group.total}
                   />
                   {group.results.map((result) => {
@@ -344,7 +336,7 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
                   className="mx-auto mb-2 text-outline"
                 />
                 <p className="text-xs font-semibold text-on-surface">
-                  {t('dashboard:noSearchResults', 'No matching records found')}
+                  {t('dashboard:noSearchResults')}
                 </p>
                 <p className="mt-1 text-[11px] text-outline">
                   {activeTown?.name}

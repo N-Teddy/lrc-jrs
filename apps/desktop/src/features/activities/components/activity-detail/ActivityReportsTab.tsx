@@ -55,14 +55,10 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
             <h3 className="text-base font-bold text-on-surface">
               {t('activities:detail.reportsTab.title', {
                 count: reports.length,
-                defaultValue: `Google Drive Activity Reports (${reports.length})`,
               })}
             </h3>
             <p className="text-xs text-outline">
-              {t(
-                'activities:detail.reportsTab.subtitle',
-                'Archived activity minutes, attendance summaries, photos, and documents.',
-              )}
+              {t('activities:detail.reportsTab.subtitle')}
             </p>
           </div>
         </div>
@@ -77,14 +73,8 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
             <Plus size={15} weight="bold" />
             <span>
               {reports.length > 0
-                ? t(
-                    'activities:detail.reportsTab.uploadMore',
-                    'Upload More Reports',
-                  )
-                : t(
-                    'activities:detail.reportsTab.uploadReports',
-                    'Upload Reports',
-                  )}
+                ? t('activities:detail.reportsTab.uploadMore')
+                : t('activities:detail.reportsTab.uploadReports')}
             </span>
           </Button>
         )}
@@ -98,15 +88,11 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
             </div>
             <div className="flex flex-col">
               <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-                {t(
-                  'activities:detail.reportsTab.totalDocuments',
-                  'Total Documents',
-                )}
+                {t('activities:detail.reportsTab.totalDocuments')}
               </span>
               <span className="text-xs font-semibold text-on-surface">
                 {t('activities:detail.reportsTab.filesArchived', {
                   count: reports.length,
-                  defaultValue: `${reports.length} files archived`,
                 })}
               </span>
             </div>
@@ -117,7 +103,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
             </div>
             <div className="flex flex-col">
               <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-                {t('activities:detail.reportsTab.totalSize', 'Total Size')}
+                {t('activities:detail.reportsTab.totalSize')}
               </span>
               <span className="text-xs font-semibold text-on-surface">
                 {t('activities:detail.reportsTab.mbStored', {
@@ -125,7 +111,6 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                     reports.reduce((acc, r) => acc + (r.fileSize || 0), 0) /
                     (1024 * 1024)
                   ).toFixed(2),
-                  defaultValue: `${(reports.reduce((acc, r) => acc + (r.fileSize || 0), 0) / (1024 * 1024)).toFixed(2)} MB stored`,
                 })}
               </span>
             </div>
@@ -136,15 +121,12 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
             </div>
             <div className="flex flex-col">
               <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-                {t(
-                  'activities:detail.reportsTab.latestUpload',
-                  'Latest Upload',
-                )}
+                {t('activities:detail.reportsTab.latestUpload')}
               </span>
               <span className="text-xs font-semibold text-on-surface">
                 {reports[reports.length - 1]?.uploadedAt
                   ? formatDate(reports[reports.length - 1].uploadedAt)
-                  : t('activities:detail.reportsTab.recently', 'Recently')}
+                  : t('activities:detail.reportsTab.recently')}
               </span>
             </div>
           </div>
@@ -170,10 +152,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                         type="button"
                         onClick={() => onDeleteReport(rep)}
                         className="p-1.5 rounded-md text-error/70 hover:text-error hover:bg-error-container/40 transition-colors cursor-pointer"
-                        title={t(
-                          'activities:detail.reportsTab.deleteTooltip',
-                          'Delete this report from Google Drive',
-                        )}
+                        title={t('activities:detail.reportsTab.deleteTooltip')}
                       >
                         <Trash size={15} />
                       </Button>
@@ -191,19 +170,13 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                   <div className="flex items-center gap-1.5 text-[11px] text-outline flex-wrap mt-1">
                     <span>
                       {rep.uploadedByName ||
-                        t(
-                          'activities:detail.reportsTab.coordinatorFallback',
-                          'Coordinator',
-                        )}
+                        t('activities:detail.reportsTab.coordinatorFallback')}
                     </span>
                     <span>•</span>
                     <span>
                       {rep.uploadedAt
                         ? formatDate(rep.uploadedAt)
-                        : t(
-                            'activities:detail.reportsTab.recently',
-                            'Recently',
-                          )}
+                        : t('activities:detail.reportsTab.recently')}
                     </span>
                     {rep.fileSize && (
                       <>
@@ -231,12 +204,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                   className="h-9 flex-1 px-3.5 rounded-sm bg-primary-container hover:bg-[#9c421f] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
                 >
                   <Eye size={15} weight="bold" />
-                  <span>
-                    {t(
-                      'activities:detail.reportsTab.previewFile',
-                      'Preview File',
-                    )}
-                  </span>
+                  <span>{t('activities:detail.reportsTab.previewFile')}</span>
                 </Button>
               </div>
             </div>
@@ -247,20 +215,13 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
           size="sm"
           imageSrc={emptyDriveJpg}
           imageAlt="No reports attached"
-          title={t(
-            'activities:detail.reportsTab.noReportsTitle',
-            'No Reports Attached Yet',
-          )}
-          description={t(
-            'activities:detail.reportsTab.noReportsDesc',
-            'No session minutes or reports attached yet.',
-          )}
+          title={t('activities:detail.reportsTab.noReportsTitle')}
+          description={t('activities:detail.reportsTab.noReportsDesc')}
           primaryAction={
             canManage
               ? {
                   label: t(
                     'activities:detail.reportsTab.uploadActivityReports',
-                    'Upload Activity Reports',
                   ),
                   onClick: () => onUploadReport(),
                 }

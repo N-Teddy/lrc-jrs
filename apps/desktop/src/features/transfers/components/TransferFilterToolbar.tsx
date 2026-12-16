@@ -49,19 +49,15 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
   const directionOptions: SelectOption[] = [
     {
       value: DirectionFilter.All,
-      label: t('transfers:filters.allDirections', 'All Directions'),
+      label: t('transfers:filters.allDirections'),
     },
     {
       value: DirectionFilter.Inbound,
-      label: t('transfers:filters.inbound', `Inbound (${hubName})`, {
-        hub: hubName,
-      }),
+      label: t('transfers:filters.inbound', { hub: hubName }),
     },
     {
       value: DirectionFilter.Outbound,
-      label: t('transfers:filters.outbound', `Outbound (${hubName})`, {
-        hub: hubName,
-      }),
+      label: t('transfers:filters.outbound', { hub: hubName }),
     },
   ];
 
@@ -78,12 +74,12 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
               {
                 mode: ViewMode.Table,
                 icon: Table,
-                label: t('common:tableView', 'Table View'),
+                label: t('common:tableView'),
               },
               {
                 mode: ViewMode.Grid,
                 icon: GridFour,
-                label: t('common:gridView', 'Grid View'),
+                label: t('common:gridView'),
               },
             ]}
           />
@@ -97,9 +93,7 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
               onClick={onOpenTransferModal}
             >
               <ArrowsLeftRight size={18} weight="bold" />
-              <span>
-                {t('transfers:initiateTransfer', 'Initiate Transfer')}
-              </span>
+              <span>{t('transfers:initiateTransfer')}</span>
             </Button>
           )}
         </>
@@ -109,10 +103,7 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
       <SearchInput
         value={search}
         onChange={onSearchChange}
-        placeholder={t(
-          'transfers:filters.searchPlaceholder',
-          'Search by member, coordinator, city, or note...',
-        )}
+        placeholder={t('transfers:filters.searchPlaceholder')}
       />
 
       {/* Town Hub Custom Select */}
@@ -122,7 +113,7 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
           onChange={onTownFilterChange}
           options={townOptions}
           size="md"
-          placeholder={t('transfers:filters.filterHub', 'Filter Hub...')}
+          placeholder={t('transfers:filters.filterHub')}
         />
       </div>
 
@@ -133,7 +124,7 @@ export const TransferFilterToolbar: React.FC<TransferFilterToolbarProps> = ({
           onChange={(val) => onDirectionFilterChange(val as DirectionFilter)}
           options={directionOptions}
           size="md"
-          placeholder={t('transfers:filters.direction', 'Direction...')}
+          placeholder={t('transfers:filters.direction')}
         />
       </div>
     </FilterToolbar>

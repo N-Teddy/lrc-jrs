@@ -3,8 +3,12 @@ import { useTranslation } from '@jrs/client-core';
 import type { ITown } from '@jrs/shared';
 import { Buildings, CaretRight, Check, Clock } from '@phosphor-icons/react';
 import type React from 'react';
+import { formatRelativeTime } from '../../shared/dates';
 import { Button } from '../Button';
-import { formatRelativeTime, getVisualConfig } from './notification-bell.utils';
+import {
+  getNotificationText,
+  getVisualConfig,
+} from './notification-bell.utils';
 
 interface NotificationBellItemProps {
   item: INotification;
@@ -21,14 +25,7 @@ export const NotificationBellItem: React.FC<NotificationBellItemProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  const title = t(item.titleKey, {
-    defaultValue: item.titleKey,
-    ...(item.titleParams || {}),
-  });
-  const body = t(item.bodyKey, {
-    defaultValue: item.bodyKey,
-    ...(item.bodyParams || {}),
-  });
+  const { title, body } = getNotificationText(item, t);
   const visuals = getVisualConfig(item, t);
   const itemTown = availableTowns.find(
     (town) =>
@@ -112,7 +109,7 @@ export const NotificationBellItem: React.FC<NotificationBellItemProps> = ({
             <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-surface-container pt-2">
               {item.resource ? (
                 <span className="flex items-center gap-1 text-[11px] font-bold text-primary-container group-hover:underline">
-                  <span>{t('notifications:viewDetails', 'Details')}</span>
+                  <span>{t('notifications:viewDetails')}</span>
                   <CaretRight
                     size={12}
                     weight="bold"
@@ -129,10 +126,10 @@ export const NotificationBellItem: React.FC<NotificationBellItemProps> = ({
                   type="button"
                   onClick={(e) => onQuickMarkRead(e, item._id)}
                   className="flex cursor-pointer items-center gap-1 rounded-sm px-2 py-1 text-[10px] font-bold text-outline transition hover:bg-surface-container-low hover:text-on-surface"
-                  title={t('notifications:markRead', 'Mark as read')}
+                  title={t('notifications:markRead')}
                 >
                   <Check size={12} weight="bold" />
-                  <span>{t('notifications:markRead', 'Mark read')}</span>
+                  <span>{t('notifications:markRead')}</span>
                 </Button>
               )}
             </div>

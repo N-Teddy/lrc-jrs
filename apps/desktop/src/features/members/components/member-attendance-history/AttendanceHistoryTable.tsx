@@ -44,10 +44,7 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
       <div className="px-6 py-4 border-b border-surface-container-highest flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-bold text-on-surface">
-            {t(
-              'members:attendance.historyTitle',
-              'Gathering Attendance Records',
-            )}
+            {t('members:attendance.historyTitle')}
           </h3>
           <span className="px-2 py-0.5 rounded-sm bg-surface-container-low text-outline text-xs font-bold font-mono">
             {filteredItems.length} of {totalRecords}
@@ -56,12 +53,7 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
 
         {selectedHubFilter && (
           <div className="flex items-center gap-1.5 text-xs text-outline">
-            <span>
-              {t(
-                'members:attendance.filteredByHub',
-                'Filtered by visited hub:',
-              )}
-            </span>
+            <span>{t('members:attendance.filteredByHub')}</span>
             <span className="font-bold text-primary-container font-mono">
               {
                 filteredItems.find((item) => item.townId === selectedHubFilter)
@@ -74,7 +66,7 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
               onClick={onClearHubFilter}
               className="text-error hover:underline cursor-pointer"
             >
-              {t('common:clear', '(Clear)')}
+              {t('common:clear')}
             </Button>
           </div>
         )}
@@ -91,30 +83,18 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
           }
           title={
             hasActiveFilters
-              ? t(
-                  'members:detail.attendance.noFilterMatches',
-                  'No matching attendance records',
-                )
-              : t(
-                  'members:detail.attendance.emptyTitle',
-                  'No attendance records found',
-                )
+              ? t('members:detail.attendance.noFilterMatches')
+              : t('members:detail.attendance.emptyTitle')
           }
           description={
             hasActiveFilters
-              ? t(
-                  'members:detail.attendance.noFilterMatchesDesc',
-                  'Try adjusting your search keywords or filters.',
-                )
-              : t(
-                  'members:detail.attendance.emptyDesc',
-                  'No attendance records logged for this member yet.',
-                )
+              ? t('members:detail.attendance.noFilterMatchesDesc')
+              : t('members:detail.attendance.emptyDesc')
           }
           primaryAction={
             hasActiveFilters
               ? {
-                  label: t('common:clearFilters', 'Clear all filters'),
+                  label: t('common:clearFilters'),
                   onClick: onClearFilters,
                 }
               : undefined
@@ -126,19 +106,19 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
             <thead>
               <tr className="bg-surface-container-low/70 text-outline font-bold uppercase tracking-wider text-[11px] border-b border-surface-container-highest">
                 <th className="py-3.5 px-6">
-                  {t('members:attendance.colDate', 'Date & Schedule')}
+                  {t('members:attendance.colDate')}
                 </th>
                 <th className="py-3.5 px-6">
-                  {t('members:attendance.colActivity', 'Gathering / Activity')}
+                  {t('members:attendance.colActivity')}
                 </th>
                 <th className="py-3.5 px-6">
-                  {t('members:attendance.colLocation', 'Location & Hub')}
+                  {t('members:attendance.colLocation')}
                 </th>
                 <th className="py-3.5 px-6">
-                  {t('members:attendance.colCheckIn', 'Check-In Time')}
+                  {t('members:attendance.colCheckIn')}
                 </th>
                 <th className="py-3.5 px-6 text-right">
-                  {t('members:attendance.colStatus', 'Attendance Status')}
+                  {t('members:attendance.colStatus')}
                 </th>
               </tr>
             </thead>
@@ -225,10 +205,7 @@ export const AttendanceHistoryTable: React.FC<AttendanceHistoryTableProps> = ({
                           </span>
                           {item.isExternal && (
                             <span className="px-1.5 py-0.5 rounded-sm bg-peach-container text-on-peach-container text-[9px] font-bold uppercase tracking-wider">
-                              {t(
-                                'members:attendance.externalHub',
-                                'External Hub',
-                              )}
+                              {t('members:attendance.externalHub')}
                             </span>
                           )}
                         </div>

@@ -109,12 +109,7 @@ export function useAppUpdater() {
           error: null,
         }));
         if (manual) {
-          toast.info(
-            i18n.t(
-              'dashboard:whatsNewModal.upToDate',
-              'You are running the latest version of the application.',
-            ),
-          );
+          toast.info(i18n.t('dashboard:whatsNewModal.upToDate'));
         }
       }
     } catch (err: unknown) {

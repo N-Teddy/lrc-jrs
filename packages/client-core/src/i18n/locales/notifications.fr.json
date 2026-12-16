@@ -134,5 +134,7 @@
     "reportWarningBody": "Le rapport d'activité pour {{title}} n'a pas encore été déposé",
     "monthlyDigestTitle": "Programme mensuel des activités",
     "monthlyDigestBody": "Vous avez {{total}} activités ce mois-ci ({{completed}} terminées, {{pending}} en attente)."
-  }
+  },
+  "loadFailed": "Impossible de charger les notifications.",
+  "refreshFailed": "Actualisation impossible. Les dernières notifications chargées sont affichées."
 }

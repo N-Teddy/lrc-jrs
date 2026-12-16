@@ -21,19 +21,10 @@ export function formatRelativeTime(
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
 
-  if (diffMins < 1) return t('notifications:justNow', 'Just now');
-  if (diffMins < 60)
-    return (
-      t('notifications:minutesAgo', { count: diffMins }) || `${diffMins}m ago`
-    );
-  if (diffHours < 24)
-    return (
-      t('notifications:hoursAgo', { count: diffHours }) || `${diffHours}h ago`
-    );
-  if (diffDays < 7)
-    return (
-      t('notifications:daysAgo', { count: diffDays }) || `${diffDays}d ago`
-    );
+  if (diffMins < 1) return t('notifications:justNow');
+  if (diffMins < 60) return t('notifications:minutesAgo', { count: diffMins });
+  if (diffHours < 24) return t('notifications:hoursAgo', { count: diffHours });
+  if (diffDays < 7) return t('notifications:daysAgo', { count: diffDays });
 
   return formatDateTime(dateStr, {
     month: 'short',

@@ -289,28 +289,20 @@ export function SettingsFeature({
           {section === 'reservations' && (
             <>
               <p className="mt-4 text-xs text-on-surface-variant">
-                {t(
-                  'activities:reservations.settingsHint',
-                  'Choose which activity types can accept reservations.',
-                )}
+                {t('activities:reservations.settingsHint')}
               </p>
               {reservationSettings.isError && (
                 <div
                   role="alert"
                   className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-error/20 bg-error-container/30 p-3 text-sm text-error"
                 >
-                  <span>
-                    {t(
-                      'activities:reservations.settingsLoadError',
-                      'Could not load reservation settings. Try again before making changes.',
-                    )}
-                  </span>
+                  <span>{t('activities:reservations.settingsLoadError')}</span>
                   <button
                     type="button"
                     onClick={() => void reservationSettings.refetch()}
                     className="shrink-0 font-semibold underline underline-offset-2"
                   >
-                    {t('common:retry', 'Retry')}
+                    {t('common:retry')}
                   </button>
                 </div>
               )}

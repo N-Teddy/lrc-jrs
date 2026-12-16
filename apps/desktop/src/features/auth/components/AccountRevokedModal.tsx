@@ -63,9 +63,7 @@ export const AccountRevokedModal: React.FC<AccountRevokedModalProps> = ({
         </div>
         <div className="flex items-center gap-2.5 text-xs font-medium text-on-surface">
           <ChatCircleText size={18} weight="bold" className="text-secondary" />
-          <span>
-            {t('auth:supportWhatsapp', 'WhatsApp: +237 690-00-11-22')}
-          </span>
+          <span>{t('auth:supportWhatsapp')}</span>
         </div>
       </div>
 

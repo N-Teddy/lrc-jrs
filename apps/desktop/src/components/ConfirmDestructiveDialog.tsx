@@ -113,7 +113,7 @@ export function ConfirmDestructiveDialog({
           {!busy && <Trash size={15} weight="bold" />}
           <span>
             {busy
-              ? (confirmingLabel ?? t('common:confirming', 'Confirming...'))
+              ? (confirmingLabel ?? t('common:confirming'))
               : (confirmLabel ?? t('common:confirm'))}
           </span>
         </Button>

@@ -85,13 +85,13 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
 
   const daysOfWeek = useMemo(
     () => [
-      t('activities:calendar.days.sun', 'Sun'),
-      t('activities:calendar.days.mon', 'Mon'),
-      t('activities:calendar.days.tue', 'Tue'),
-      t('activities:calendar.days.wed', 'Wed'),
-      t('activities:calendar.days.thu', 'Thu'),
-      t('activities:calendar.days.fri', 'Fri'),
-      t('activities:calendar.days.sat', 'Sat'),
+      t('activities:calendar.days.sun'),
+      t('activities:calendar.days.mon'),
+      t('activities:calendar.days.tue'),
+      t('activities:calendar.days.wed'),
+      t('activities:calendar.days.thu'),
+      t('activities:calendar.days.fri'),
+      t('activities:calendar.days.sat'),
     ],
     [t],
   );
@@ -155,8 +155,8 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
           <span className="px-2 py-0.5 rounded bg-white border border-surface-container-highest text-[11px] font-bold text-primary-container">
             {activities.length}{' '}
             {activities.length === 1
-              ? t('activities:calendar.activitySingle', 'Activity')
-              : t('activities:calendar.activityPlural', 'Activities')}
+              ? t('activities:calendar.activitySingle')
+              : t('activities:calendar.activityPlural')}
           </span>
         </div>
 
@@ -167,7 +167,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
             type="button"
             onClick={handleToday}
           >
-            {t('activities:calendar.today', 'Today')}
+            {t('activities:calendar.today')}
           </Button>
           <div className="flex items-center gap-1">
             <Button
@@ -176,7 +176,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
               type="button"
               onClick={handlePrevMonth}
               className="p-1.5 hover:text-on-surface"
-              title={t('activities:calendar.prevMonth', 'Previous Month')}
+              title={t('activities:calendar.prevMonth')}
             >
               <CaretLeft size={16} weight="bold" />
             </Button>
@@ -186,7 +186,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
               type="button"
               onClick={handleNextMonth}
               className="p-1.5 hover:text-on-surface"
-              title={t('activities:calendar.nextMonth', 'Next Month')}
+              title={t('activities:calendar.nextMonth')}
             >
               <CaretRight size={16} weight="bold" />
             </Button>
@@ -307,16 +307,12 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                         <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-bold border bg-brand-secondary-subtle text-brand-secondary border-secondary-container">
                           <Buildings size={11} weight="bold" />
                           <span>
-                            {t(
-                              'activities:detail.interTownHost',
-                              'Inter-Town · Host: {{host}}',
-                              {
-                                host:
-                                  activeActivityModal.hostTown?.name ||
-                                  activeActivityModal.town?.name ||
-                                  t('activities:detail.otherHost', 'Other'),
-                              },
-                            )}
+                            {t('activities:detail.interTownHost', {
+                              host:
+                                activeActivityModal.hostTown?.name ||
+                                activeActivityModal.town?.name ||
+                                t('activities:detail.otherHost'),
+                            })}
                           </span>
                         </span>
                       )}
@@ -328,14 +324,8 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                             <span>
                               +{activeActivityModal.includedTownIds?.length}{' '}
                               {activeActivityModal.includedTownIds?.length === 1
-                                ? t(
-                                    'activities:interTown.singleTown',
-                                    'participating city',
-                                  )
-                                : t(
-                                    'activities:interTown.multipleTowns',
-                                    'participating cities',
-                                  )}
+                                ? t('activities:interTown.singleTown')
+                                : t('activities:interTown.multipleTowns')}
                             </span>
                           </span>
                         )}
@@ -392,7 +382,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                     className="flex-1 py-2 px-3 rounded-sm bg-primary-container text-white hover:bg-brand-primary-hover font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Eye size={16} weight="bold" />
-                    <span>{t('activities:card.details', 'Details')}</span>
+                    <span>{t('activities:card.details')}</span>
                   </Button>
 
                   {canManageActivity(user, activeActivityModal) &&
@@ -410,7 +400,7 @@ export const ActivityCalendarView: React.FC<ActivityCalendarViewProps> = ({
                         className="py-2 px-3 rounded-sm bg-surface-container-low border border-surface-container-highest text-on-surface-variant hover:text-on-surface font-bold text-xs transition-colors cursor-pointer flex items-center gap-1"
                       >
                         <PencilSimple size={15} weight="bold" />
-                        <span>{t('common:edit', 'Edit')}</span>
+                        <span>{t('common:edit')}</span>
                       </Button>
                     )}
                 </div>

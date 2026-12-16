@@ -151,7 +151,11 @@
     "retry": "Retry",
     "developmentMode": "Development Mode",
     "loadingDashboard": "Loading dashboard",
-    "loadFailed": "Couldn't load this. Check your connection and try again."
+    "loadFailed": "Couldn't load this. Check your connection and try again.",
+    "loadingPortalMessage": "Preparing your workspace…",
+    "errors": {
+      "storageUnavailable": "A storage location is not responding. Some data may be missing after the next start."
+    }
   },
   "auth": {
     "login": {
@@ -311,7 +315,13 @@
       "forgotRequestFailed": "Unable to request reset code. Please try again.",
       "resetFailed": "Failed to reset password. The reset session may have expired.",
       "changeFailed": "Could not change password. Please check your current password.",
-      "setupFailed": "Could not complete setup. Please check password criteria."
+      "setupFailed": "Could not complete setup. Please check password criteria.",
+      "verifyFailed": "The code could not be verified. Please try again."
+    },
+    "recoveryLink": {
+      "confirmTitle": "Password reset link",
+      "confirmMessage": "A password reset link was opened while you are signed in. Continue to the reset screen?",
+      "continue": "Continue"
     }
   },
   "towns": {
@@ -461,7 +471,8 @@
       "version": "v0.1.0",
       "build": "Build 2026.10",
       "desktopEdition": "Desktop Edition",
-      "connectedDuration": "Session: {{time}}"
+      "connectedDuration": "Session: {{time}}",
+      "liveUpdatesConnected": "Live updates on"
     },
     "greetingMorning": "Good morning",
     "greetingAfternoon": "Good afternoon",
@@ -561,7 +572,8 @@
       "males": "Men ({{pct}}%)",
       "membersBadge": "{{count}} members",
       "subtitle": "Gender parity & generation ring",
-      "title": "Demographic Chart & Age Groups"
+      "title": "Demographic Chart & Age Groups",
+      "noGenderData": "No gender data."
     },
     "goals": {
       "addGoal": "Goal",
@@ -707,7 +719,8 @@
       "inDays": "In {{count}} days",
       "organizerLabel": "Organizing hub:",
       "tomorrow": "Tomorrow"
-    }
+    },
+    "staleDataNotice": "This dashboard could not be refreshed. The last saved data is shown."
   },
   "roles": {
     "ap": "AP",
@@ -1074,7 +1087,8 @@
       "memberSelected": "Selected member: {{name}}",
       "saveFailed": "Could not save the reservation. Please try again.",
       "saving": "Saving…",
-      "save": "Save reservation"
+      "save": "Save reservation",
+      "settingsHint": "Choose which activity types accept reservations."
     },
     "reminders": {
       "title": "Checklist & Activity Reminders",
@@ -2080,7 +2094,9 @@
     "sortName": "Name (A-Z)",
     "sortLargest": "Largest First",
     "selectFilesToUpload": "Please select at least one file to upload.",
-    "folderNameEmpty": "Folder name cannot be empty."
+    "folderNameEmpty": "Folder name cannot be empty.",
+    "loadFailed": "Files or folders could not be loaded. The last known data is shown when there is any.",
+    "uploadFailedFiles": "Not uploaded: {{files}}"
   },
   "crash": {
     "badge": "Application Error",

@@ -51,10 +51,7 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder={t(
-            'drive:filters.searchPlaceholder',
-            'Search documents by name, author, activity...',
-          )}
+          placeholder={t('drive:filters.searchPlaceholder')}
           className="pl-9 pr-8"
         />
         {searchTerm && (
@@ -105,9 +102,7 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
               onChange={(e) => setIncludeSubfolders(e.target.checked)}
               className="rounded border-surface-container-highest text-primary-container focus:ring-primary-container"
             />
-            <span className="text-[11px]">
-              {t('drive:includeSubfolders', 'Include subfolder files')}
-            </span>
+            <span className="text-[11px]">{t('drive:includeSubfolders')}</span>
           </label>
         )}
 
@@ -117,18 +112,10 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
           onChange={(e) => setSortBy(e.target.value as DriveSortBy)}
           className="h-10 px-2.5 rounded-sm bg-surface-container-low border border-surface-container-highest text-xs font-bold text-on-surface-variant outline-none cursor-pointer"
         >
-          <option value={DriveSortBy.DateDesc}>
-            {t('drive:sortNewest', 'Newest First')}
-          </option>
-          <option value={DriveSortBy.DateAsc}>
-            {t('drive:sortOldest', 'Oldest First')}
-          </option>
-          <option value={DriveSortBy.NameAsc}>
-            {t('drive:sortName', 'Name (A-Z)')}
-          </option>
-          <option value={DriveSortBy.SizeDesc}>
-            {t('drive:sortLargest', 'Largest First')}
-          </option>
+          <option value={DriveSortBy.DateDesc}>{t('drive:sortNewest')}</option>
+          <option value={DriveSortBy.DateAsc}>{t('drive:sortOldest')}</option>
+          <option value={DriveSortBy.NameAsc}>{t('drive:sortName')}</option>
+          <option value={DriveSortBy.SizeDesc}>{t('drive:sortLargest')}</option>
         </select>
 
         {/* View Switcher */}

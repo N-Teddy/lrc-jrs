@@ -48,14 +48,8 @@ export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
       >
         <span>
           {hasExistingReports
-            ? t(
-                'activities:reportsModal.uploadAdditional',
-                'Upload Additional Files',
-              )
-            : t(
-                'activities:reportsModal.selectReportFiles',
-                'Select Report Files',
-              )}
+            ? t('activities:reportsModal.uploadAdditional')
+            : t('activities:reportsModal.selectReportFiles')}
         </span>
         {selectedFiles.length > 0 && (
           <span className="text-[11px] font-bold text-primary-container">
@@ -63,9 +57,8 @@ export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
               count: selectedFiles.length,
               unit:
                 selectedFiles.length === 1
-                  ? t('activities:reportsModal.file', 'file')
-                  : t('activities:reportsModal.files', 'files'),
-              defaultValue: `${selectedFiles.length} files selected`,
+                  ? t('activities:reportsModal.file')
+                  : t('activities:reportsModal.files'),
             })}
           </span>
         )}
@@ -98,19 +91,13 @@ export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
           </div>
           <div>
             <span className="text-xs font-bold text-primary-container">
-              {t(
-                'activities:reportsModal.clickToChoose',
-                'Click to choose files',
-              )}
+              {t('activities:reportsModal.clickToChoose')}
             </span>{' '}
             <span className="text-xs text-outline">
-              {t('activities:reportsModal.orDragDrop', 'or drag & drop')}
+              {t('activities:reportsModal.orDragDrop')}
             </span>
             <p className="text-[10px] text-outline mt-0.5">
-              {t(
-                'activities:reportsModal.dropHint',
-                'Select one or multiple files: PDF, Word, Excel, or photos (up to 25MB each)',
-              )}
+              {t('activities:reportsModal.dropHint')}
             </p>
           </div>
         </div>
@@ -120,7 +107,7 @@ export const ReportFileDropzone: React.FC<ReportFileDropzoneProps> = ({
       {selectedFiles.length > 0 && (
         <div className="flex flex-col gap-1.5 mt-2">
           <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
-            {t('activities:reportsModal.filesToUpload', 'Files to upload:')}
+            {t('activities:reportsModal.filesToUpload')}
           </span>
           <div className="flex flex-col gap-1.5 max-h-40 overflow-y-auto">
             {selectedFiles.map((file, idx) => (
