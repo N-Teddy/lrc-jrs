@@ -29,7 +29,6 @@ import { DriveFolderService } from '../../media/providers/google-drive/drive-fol
 import type { IDriveFileItem } from '../../media/providers/google-drive/google-drive.types';
 import { validateReportUpload } from '../../media/upload-validation.util';
 import { AppEvent } from '../../notifications/events/app.events';
-import type { ReportDeletedEvent } from '../../notifications/events/report.events';
 import { ActivityHelper } from '../helpers/activity.helper';
 import {
   DriveFolderOwnershipService,
@@ -270,13 +269,10 @@ export class DriveAdministrationService {
       );
       await activity.save();
       await this.driveFiles.deleteFile(fileId);
-      this.events.emit(AppEvent.REPORT_DELETED, {
-        activityId: activity._id.toString(),
-        activityTitle: activity.title,
-        ...this.activityHelper.eventTowns(activity),
-        actorId: user.id,
-        actorName: user.fullName,
-      } satisfies ReportDeletedEvent);
+      this.events.emit(
+        AppEvent.REPORT_DELETED,
+        this.activityHelper.event(activity, user),
+      );
     } else {
       // Drive first: if it fails, the record stays and the delete can be retried.
       await this.driveFiles.deleteFile(fileId);

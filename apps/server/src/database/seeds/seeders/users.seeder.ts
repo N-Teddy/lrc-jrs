@@ -1,15 +1,14 @@
 import { AUTH_LIFETIMES, DateUtil } from '@jrs/shared';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { type Connection, type Model, Types } from 'mongoose';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { PhoneSanitizer } from '../../../core/utils/phone-sanitizer.util';
 import { MediaService } from '../../../modules/media/media.service';
-import type { IEmailChannel } from '../../../modules/notifications/channels/email/email.channel.interface';
-import { EMAIL_CHANNEL } from '../../../modules/notifications/channels/email/email.channel.interface';
-import type { IWhatsAppChannel } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
-import { WHATSAPP_CHANNEL } from '../../../modules/notifications/channels/whatsapp/whatsapp.channel.interface';
+import { NodemailerEmailChannel } from '../../../modules/notifications/channels/email/nodemailer.email.channel';
+import type { MessageTemplate } from '../../../modules/notifications/channels/message-template.interface';
+import { JifiHubWhatsAppChannel } from '../../../modules/notifications/channels/whatsapp/jifihub.whatsapp.channel';
 import { CredentialService } from '../../../shared/token';
 import { VerificationService } from '../../../shared/verification.service';
 import {
@@ -60,8 +59,8 @@ export class UsersSeeder {
 
   constructor(
     private readonly credentials: CredentialService,
-    @Inject(WHATSAPP_CHANNEL) private readonly whatsApp: IWhatsAppChannel,
-    @Inject(EMAIL_CHANNEL) private readonly email: IEmailChannel,
+    private readonly whatsApp: JifiHubWhatsAppChannel,
+    private readonly email: NodemailerEmailChannel,
     private readonly mediaService: MediaService,
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
     @InjectConnection() private readonly connection: Connection,
@@ -222,15 +221,19 @@ export class UsersSeeder {
       let emailSent = false;
       let whatsappSent = false;
       if (hasAppAccess && isTemporary) {
+        const template: MessageTemplate = {
+          type: 'temporary-password',
+          data: {
+            fullName: userData.fullName,
+            tempPassword: plainPassword,
+            expiresInHours: 48,
+          },
+        };
         // 1. WhatsApp Notification via JiFi Hub
         try {
-          whatsappSent = await this.whatsApp.sendTemporaryPassword(
+          whatsappSent = await this.whatsApp.sendTemplate(
             sanitizedPhone,
-            {
-              fullName: userData.fullName,
-              tempPassword: plainPassword,
-              expiresInHours: 48,
-            },
+            template,
           );
           if (whatsappSent) {
             this.logger.log(
@@ -245,11 +248,7 @@ export class UsersSeeder {
 
         // 2. Email Notification via SMTP
         try {
-          emailSent = await this.email.sendTemporaryPassword(userData.email, {
-            fullName: userData.fullName,
-            tempPassword: plainPassword,
-            expiresInHours: 48,
-          });
+          emailSent = await this.email.sendTemplate(userData.email, template);
           if (emailSent) {
             this.logger.log(
               `📧 Sent temporary password email to ${userData.email}`,

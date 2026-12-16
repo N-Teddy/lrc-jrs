@@ -14,15 +14,12 @@ import {
 import { Town, TownSchema } from '../../database/schemas/town.schema';
 import { User, UserSchema } from '../../database/schemas/user.schema';
 
-// Channel infrastructure
-import { ChannelRegistryService } from './channel-registry.service';
-import { EMAIL_CHANNEL } from './channels/email/email.channel.interface';
+// Channels
 import { NodemailerEmailChannel } from './channels/email/nodemailer.email.channel';
 import { InAppChannel } from './channels/in-app/in-app.channel';
 import { InAppGateway } from './channels/in-app/in-app.gateway';
 import { ExpoPushChannel } from './channels/push/expo-push.channel';
 import { JifiHubWhatsAppChannel } from './channels/whatsapp/jifihub.whatsapp.channel';
-import { WHATSAPP_CHANNEL } from './channels/whatsapp/whatsapp.channel.interface';
 // REST
 import { NotificationInboxController } from './controllers/notification-inbox.controller';
 import { PushTokenController } from './controllers/push-token.controller';
@@ -38,7 +35,6 @@ import { NotificationAudienceResolver } from './notification-audience.service';
 import { NotificationDispatchService } from './notification-dispatch.service';
 import { NotificationsService } from './notifications.service';
 import { PushDeviceService } from './push-device.service';
-import { WhatsAppContactVerifierService } from './whatsapp-contact-verifier.service';
 
 @Global()
 @Module({
@@ -62,19 +58,17 @@ import { WhatsAppContactVerifierService } from './whatsapp-contact-verifier.serv
   ],
   controllers: [NotificationInboxController, PushTokenController],
   providers: [
-    // Channel infrastructure — order matters: registry must be first
-    ChannelRegistryService,
+    // Channels
     InAppGateway,
     InAppChannel,
     ExpoPushChannel,
     PushDeviceService,
-    { provide: WHATSAPP_CHANNEL, useClass: JifiHubWhatsAppChannel },
-    { provide: EMAIL_CHANNEL, useClass: NodemailerEmailChannel },
+    JifiHubWhatsAppChannel,
+    NodemailerEmailChannel,
 
     // Core
     NotificationAudienceResolver,
     NotificationDispatchService,
-    WhatsAppContactVerifierService,
     NotificationsService,
 
     // Listeners
@@ -86,13 +80,11 @@ import { WhatsAppContactVerifierService } from './whatsapp-contact-verifier.serv
     IntakeNotificationListener,
   ],
   exports: [
-    NotificationDispatchService,
-    WhatsAppContactVerifierService,
     NotificationsService,
     PushDeviceService,
     InAppGateway,
-    WHATSAPP_CHANNEL,
-    EMAIL_CHANNEL,
+    JifiHubWhatsAppChannel,
+    NodemailerEmailChannel,
   ],
 })
 export class NotificationsModule {}

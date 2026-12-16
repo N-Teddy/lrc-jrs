@@ -5,6 +5,7 @@ import {
   IActivity,
   IActivityChangeLog,
   IActivityReport,
+  type IAuthUser,
   type ITown,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
@@ -12,6 +13,7 @@ import { BadRequestAppException } from '../../../core/exceptions';
 import { refId } from '../../../core/utils/ref-id.util';
 import { toTownSummary } from '../../../core/utils/town-summary.util';
 import { ActivityDocument } from '../../../database/schemas';
+import type { ActivityEvent } from '../../notifications/events/activity.events';
 import { activityStatus } from './activity-status.util';
 import type { AttendanceCounts } from './attendance-count.util';
 
@@ -33,6 +35,17 @@ export class ActivityHelper {
       ...(activity.includedTownIds ?? []).map(refId),
     ].filter(Boolean);
     return { hostTownId, townIds: [...new Set(townIds)] };
+  }
+
+  /** The part shared by every event about an activity. */
+  event(activity: ActivityDocument, actor: IAuthUser): ActivityEvent {
+    return {
+      activityId: activity._id.toString(),
+      activityTitle: activity.title,
+      ...this.eventTowns(activity),
+      actorId: actor.id,
+      actorName: actor.fullName,
+    };
   }
 
   /**

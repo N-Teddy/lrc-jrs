@@ -1,44 +1,36 @@
-export interface UserMemberRegisteredEvent {
+import type { Locale } from '../channels/message-template.interface';
+
+interface MemberEvent {
   memberId: string;
   memberName: string;
-  townId: string;
-  townName: string;
   actorId: string;
   actorName: string;
 }
 
-export interface UserMemberUpdatedEvent {
-  memberId: string;
-  memberName: string;
+export interface UserMemberRegisteredEvent extends MemberEvent {
   townId: string;
-  actorId: string;
-  actorName: string;
+  townName: string;
+}
+
+export interface UserMemberDeletedEvent extends MemberEvent {
+  townId: string;
+  townName: string;
+}
+
+export interface UserMemberUpdatedEvent extends MemberEvent {
+  townId: string;
   /**
-   * Names of the fields that were actually modified.
-   * Drives specific notification body text so recipients know exactly what changed.
-   * e.g. ['phoneNumber'] → "John's phone number was updated by Paul"
+   * The fields that were modified. A single one gets its own text, such as
+   * "John's phone number was updated by Paul".
    */
   changedFields: string[];
 }
 
-export interface UserMemberDeletedEvent {
-  memberId: string;
-  memberName: string;
-  townId: string;
-  townName: string;
-  actorId: string;
-  actorName: string;
-}
-
-export interface UserMemberTransferredEvent {
-  memberId: string;
-  memberName: string;
+export interface UserMemberTransferredEvent extends MemberEvent {
   fromTownId: string;
   fromTownName: string;
   toTownId: string;
   toTownName: string;
-  actorId: string;
-  actorName: string;
 }
 
 export interface UserAccessGrantedEvent {
@@ -49,16 +41,11 @@ export interface UserAccessGrantedEvent {
   actorName: string;
 }
 
-export interface UserAccessRevokedEvent {
-  userId: string;
-  memberName: string;
-  townId: string;
-  actorId: string;
-  actorName: string;
+export interface UserAccessRevokedEvent extends UserAccessGrantedEvent {
   /** The user can no longer open the app, so they are told by message. */
   phoneNumber?: string;
   email?: string;
-  locale: 'fr' | 'en';
+  locale: Locale;
 }
 
 export interface UserPcAppointedEvent {
@@ -87,5 +74,5 @@ export interface UserCredentialsIssuedEvent {
   expiresInHours: number;
   phoneNumber?: string;
   email?: string;
-  locale: 'fr' | 'en';
+  locale: Locale;
 }

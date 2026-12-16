@@ -38,12 +38,7 @@ export interface BirthdayTodayEvent {
   age: number;
 }
 
-export interface BirthdayUpcomingEvent {
-  memberId: string;
-  memberName: string;
-  townId: string;
-  townName: string;
-  age: number;
+export interface BirthdayUpcomingEvent extends BirthdayTodayEvent {
   daysUntil: number;
   formattedDate: string;
 }

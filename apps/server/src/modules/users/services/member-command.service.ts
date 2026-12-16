@@ -39,13 +39,13 @@ import {
 import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { VerificationService } from '../../../shared/verification.service';
 import { MediaService } from '../../media/media.service';
+import { JifiHubWhatsAppChannel } from '../../notifications/channels/whatsapp/jifihub.whatsapp.channel';
 import { AppEvent } from '../../notifications/events/app.events';
 import type {
   UserMemberDeletedEvent,
   UserMemberRegisteredEvent,
   UserMemberUpdatedEvent,
 } from '../../notifications/events/user.events';
-import { WhatsAppContactVerifierService } from '../../notifications/whatsapp-contact-verifier.service';
 import type { CreateMemberDto, UpdateMemberDto } from '../dto';
 import { UserHelper } from '../helpers/user.helper';
 import { MemberErasureService } from './member-erasure.service';
@@ -61,7 +61,7 @@ export class MemberCommandService {
     @InjectModel(Town.name) private readonly townModel: Model<TownDocument>,
     private readonly mediaService: MediaService,
     private readonly eventEmitter: EventEmitter2,
-    private readonly whatsAppContacts: WhatsAppContactVerifierService,
+    private readonly whatsApp: JifiHubWhatsAppChannel,
     private readonly verify: VerificationService,
     private readonly members: MemberLookup,
     private readonly erasure: MemberErasureService,
@@ -110,8 +110,7 @@ export class MemberCommandService {
     this.verify.assertJrEligible(dto.dateOfBirth, assignedRole);
 
     // Check WhatsApp existence
-    const isWhatsappVerified =
-      await this.whatsAppContacts.isReachable(sanitizedPhone);
+    const isWhatsappVerified = await this.whatsApp.checkContact(sanitizedPhone);
 
     // 4. Resolve avatar: uploaded file or generated DiceBear avatar based on gender
     let avatarUrl = dto.avatarUrl;

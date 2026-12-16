@@ -25,7 +25,6 @@ import {
 import { VerificationService } from '../../../shared/verification.service';
 import type {
   ActivityCreatedEvent,
-  ActivityDeletedEvent,
   ActivityUpdatedEvent,
 } from '../../notifications/events/activity.events';
 import { AppEvent } from '../../notifications/events/app.events';
@@ -131,12 +130,8 @@ export class ActivityCommandService {
     const result = await this.activityQuery.findById(saved._id.toString());
 
     this.eventEmitter.emit(AppEvent.ACTIVITY_CREATED, {
-      activityId: saved._id.toString(),
-      activityTitle: saved.title,
-      ...this.activityHelper.eventTowns(saved),
+      ...this.activityHelper.event(saved, currentUser),
       scheduledDate: formatEventDate(saved.startDate),
-      actorId: currentUser.id,
-      actorName: currentUser.fullName,
     } satisfies ActivityCreatedEvent);
 
     return operationResult(result, SuccessCode.ACTIVITY_CREATED);
@@ -310,13 +305,7 @@ export class ActivityCommandService {
     await activity.save();
 
     const outcome = resolveUpdateOutcome(nextStatus, previousStatus);
-    const basePayload = {
-      activityId: id,
-      activityTitle: activity.title,
-      ...this.activityHelper.eventTowns(activity),
-      actorId: currentUser.id,
-      actorName: currentUser.fullName,
-    };
+    const basePayload = this.activityHelper.event(activity, currentUser);
 
     if (outcome.event === AppEvent.ACTIVITY_UPDATED) {
       const changedFields = (['date', 'location'] as const).filter((category) =>
@@ -356,13 +345,10 @@ export class ActivityCommandService {
     activity.deletedAt = new Date();
     await activity.save();
 
-    this.eventEmitter.emit(AppEvent.ACTIVITY_DELETED, {
-      activityId: id,
-      activityTitle: activity.title,
-      ...this.activityHelper.eventTowns(activity),
-      actorId: currentUser.id,
-      actorName: currentUser.fullName,
-    } satisfies ActivityDeletedEvent);
+    this.eventEmitter.emit(
+      AppEvent.ACTIVITY_DELETED,
+      this.activityHelper.event(activity, currentUser),
+    );
 
     return operationResult({ success: true }, SuccessCode.ACTIVITY_DELETED);
   }

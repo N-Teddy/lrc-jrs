@@ -29,12 +29,8 @@ import {
   type UserDocument,
 } from '../../../database/schemas';
 import { UnitOfWork } from '../../../shared/unit-of-work.service';
+import type { AttendanceRecordedEvent } from '../../notifications/events/activity.events';
 import { AppEvent } from '../../notifications/events/app.events';
-import type {
-  AttendanceLockedEvent,
-  AttendanceRecordedEvent,
-  AttendanceUnlockedEvent,
-} from '../../notifications/events/attendance.events';
 import type { RecordAttendanceDto } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
 import { countPresentByType } from '../helpers/attendance-count.util';
@@ -191,11 +187,7 @@ export class AttendanceService {
     activity.attendanceVersion = dto.expectedVersion + 1;
 
     this.eventEmitter.emit(AppEvent.ATTENDANCE_RECORDED, {
-      activityId,
-      activityTitle: activity.title,
-      ...this.activityHelper.eventTowns(activity),
-      actorId: currentUser.id,
-      actorName: currentUser.fullName,
+      ...this.activityHelper.event(activity, currentUser),
       attendeeCount: processedAttendees.length,
     } satisfies AttendanceRecordedEvent);
 
@@ -482,13 +474,10 @@ export class AttendanceService {
         : new ConflictAppException(ErrorCode.ATTENDANCE_VERSION_CONFLICT);
     }
 
-    this.eventEmitter.emit(AppEvent.ATTENDANCE_LOCKED, {
-      activityId,
-      activityTitle: activity.title,
-      ...this.activityHelper.eventTowns(activity),
-      actorId: currentUser.id,
-      actorName: currentUser.fullName,
-    } satisfies AttendanceLockedEvent);
+    this.eventEmitter.emit(
+      AppEvent.ATTENDANCE_LOCKED,
+      this.activityHelper.event(activity, currentUser),
+    );
 
     return operationResult(
       await this.activityQuery.findById(activityId),
@@ -528,13 +517,10 @@ export class AttendanceService {
 
     await activity.save();
 
-    this.eventEmitter.emit(AppEvent.ATTENDANCE_UNLOCKED, {
-      activityId,
-      activityTitle: activity.title,
-      ...this.activityHelper.eventTowns(activity),
-      actorId: currentUser.id,
-      actorName: currentUser.fullName,
-    } satisfies AttendanceUnlockedEvent);
+    this.eventEmitter.emit(
+      AppEvent.ATTENDANCE_UNLOCKED,
+      this.activityHelper.event(activity, currentUser),
+    );
 
     return operationResult(
       await this.activityQuery.findById(activityId),

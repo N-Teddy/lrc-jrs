@@ -17,10 +17,6 @@ import {
 import { DriveFileService } from '../../media/providers/google-drive/drive-file.service';
 import { validateReportUpload } from '../../media/upload-validation.util';
 import { AppEvent } from '../../notifications/events/app.events';
-import type {
-  ReportDeletedEvent,
-  ReportUploadedEvent,
-} from '../../notifications/events/report.events';
 import { ActivityHelper } from '../helpers/activity.helper';
 import { activityStatus } from '../helpers/activity-status.util';
 import { ActivityLookup } from './activity-lookup.service';
@@ -130,13 +126,10 @@ export class ActivityReportService {
       throw error;
     }
 
-    this.eventEmitter.emit(AppEvent.REPORT_UPLOADED, {
-      activityId,
-      activityTitle: activity.title,
-      ...this.activityHelper.eventTowns(activity),
-      actorId: currentUser.id,
-      actorName: currentUser.fullName,
-    } satisfies ReportUploadedEvent);
+    this.eventEmitter.emit(
+      AppEvent.REPORT_UPLOADED,
+      this.activityHelper.event(activity, currentUser),
+    );
 
     return operationResult(
       await this.activityQuery.findById(activityId),
@@ -168,13 +161,10 @@ export class ActivityReportService {
       );
     }
 
-    this.eventEmitter.emit(AppEvent.REPORT_DELETED, {
-      activityId,
-      activityTitle: activity.title,
-      ...this.activityHelper.eventTowns(activity),
-      actorId: currentUser.id,
-      actorName: currentUser.fullName,
-    } satisfies ReportDeletedEvent);
+    this.eventEmitter.emit(
+      AppEvent.REPORT_DELETED,
+      this.activityHelper.event(activity, currentUser),
+    );
 
     return operationResult(
       await this.activityQuery.findById(activityId),

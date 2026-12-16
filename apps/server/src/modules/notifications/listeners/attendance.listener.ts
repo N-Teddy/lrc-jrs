@@ -1,76 +1,51 @@
-import { UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
-import { AppEvent } from '../events/app.events';
 import type {
-  AttendanceLockedEvent,
+  ActivityEvent,
   AttendanceRecordedEvent,
-  AttendanceUnlockedEvent,
-} from '../events/attendance.events';
+} from '../events/activity.events';
+import { AppEvent } from '../events/app.events';
 import { NotificationDispatchService } from '../notification-dispatch.service';
 import { OnAppEvent } from '../on-app-event.decorator';
+import { aboutActivity } from './about-activity.util';
 
 @Injectable()
 export class AttendanceNotificationListener {
   constructor(private readonly dispatch: NotificationDispatchService) {}
 
   @OnAppEvent(AppEvent.ATTENDANCE_RECORDED)
-  async onAttendanceRecorded(event: AttendanceRecordedEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      actorId: event.actorId,
-      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
+  onRecorded(event: AttendanceRecordedEvent): Promise<void> {
+    return this.dispatch.toLeaders(event, {
+      ...aboutActivity('ATTENDANCE', event),
       level: 'SUCCESS',
       action: 'ATTENDANCE_RECORDED',
-      titleKey: 'notifications:attendance.recordedTitle',
-      bodyKey: 'notifications:attendance.recordedBody',
+      text: 'attendance.recorded',
       bodyParams: {
         title: event.activityTitle,
         count: event.attendeeCount,
         actor: event.actorName,
       },
-      resource: {
-        entityType: 'ATTENDANCE',
-        entityId: event.activityId,
-        townId: event.hostTownId,
-      },
     });
   }
 
   @OnAppEvent(AppEvent.ATTENDANCE_LOCKED)
-  async onAttendanceLocked(event: AttendanceLockedEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app'],
-      actorId: event.actorId,
-      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
+  onLocked(event: ActivityEvent): Promise<void> {
+    return this.dispatch.toLeaders(event, {
+      ...aboutActivity('ATTENDANCE', event),
       level: 'INFO',
       action: 'ATTENDANCE_LOCKED',
-      titleKey: 'notifications:attendance.lockedTitle',
-      bodyKey: 'notifications:attendance.lockedBody',
-      bodyParams: { title: event.activityTitle, actor: event.actorName },
-      resource: {
-        entityType: 'ATTENDANCE',
-        entityId: event.activityId,
-        townId: event.hostTownId,
-      },
+      text: 'attendance.locked',
+      push: false,
     });
   }
 
   @OnAppEvent(AppEvent.ATTENDANCE_UNLOCKED)
-  async onAttendanceUnlocked(event: AttendanceUnlockedEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app'],
-      actorId: event.actorId,
-      target: { townIds: event.townIds, roles: [UserRole.AP, UserRole.PC] },
+  onUnlocked(event: ActivityEvent): Promise<void> {
+    return this.dispatch.toLeaders(event, {
+      ...aboutActivity('ATTENDANCE', event),
       level: 'INFO',
       action: 'ATTENDANCE_UNLOCKED',
-      titleKey: 'notifications:attendance.unlockedTitle',
-      bodyKey: 'notifications:attendance.unlockedBody',
-      bodyParams: { title: event.activityTitle, actor: event.actorName },
-      resource: {
-        entityType: 'ATTENDANCE',
-        entityId: event.activityId,
-        townId: event.hostTownId,
-      },
+      text: 'attendance.unlocked',
+      push: false,
     });
   }
 }

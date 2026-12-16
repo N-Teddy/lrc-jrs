@@ -4,43 +4,43 @@ import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import { AppConfigService } from '../../../../core/config/config.service';
 import { TemplateLoaderUtil } from '../../../../core/utils/template-loader.util';
-import { ChannelRegistryService } from '../../channel-registry.service';
-import type { ChannelPayload } from '../channel.interface';
-import type { IEmailChannel } from './email.channel.interface';
+import type { Locale, MessageTemplate } from '../message-template.interface';
+
+const SUBJECTS: Record<MessageTemplate['type'], Record<Locale, string>> = {
+  'password-reset': {
+    fr: 'Réinitialisation de votre mot de passe - LRC JRS',
+    en: 'Reset your password - LRC JRS',
+  },
+  'temporary-password': {
+    fr: 'Bienvenue sur LRC JRS - Vos accès temporaires',
+    en: 'Welcome to LRC JRS - Your temporary access credentials',
+  },
+  'access-revoked': {
+    fr: 'Votre accès à LRC JRS a été désactivé',
+    en: 'Your LRC JRS access has been turned off',
+  },
+};
+
+/** The link behind an email's button. */
+function appLink(to: string, template: MessageTemplate): string {
+  const email = encodeURIComponent(to);
+  return template.type === 'password-reset'
+    ? `lrc-jrs://reset-password?code=${encodeURIComponent(template.data.code)}&email=${email}`
+    : `lrc-jrs://login?email=${email}`;
+}
 
 @Injectable()
-export class NodemailerEmailChannel implements IEmailChannel, OnModuleInit {
-  readonly type = 'email' as const;
-
+export class NodemailerEmailChannel implements OnModuleInit {
   private readonly logger = new Logger(NodemailerEmailChannel.name);
-  private transporter: nodemailer.Transporter | null = null;
-  private readonly fromAddress: string;
+  private readonly transporter: nodemailer.Transporter;
+  private readonly logoUrl: string;
 
-  constructor(
-    private readonly configService: AppConfigService,
-    private readonly registry: ChannelRegistryService,
-  ) {
-    const { nodeEnv } = configService.app;
-    const {
-      host,
-      port: smtpPort,
-      secure,
-      user,
-      pass,
-      from,
-    } = configService.smtp;
-
-    const isDev = nodeEnv !== 'production';
+  constructor(private readonly configService: AppConfigService) {
+    const { nodeEnv, port } = configService.app;
+    const { host, port: smtpPort, secure, user, pass } = configService.smtp;
     const isMaildev = host === 'localhost' || host === '127.0.0.1';
 
-    this.fromAddress = from;
-
-    if (!isDev && isMaildev) {
-      this.logger.warn(
-        '⚠️  SMTP_HOST is set to localhost in a production environment. Please configure an external SMTP provider.',
-      );
-    }
-
+    this.logoUrl = `${configService.media.appUrl ?? `http://localhost:${port}`}/uploads/branding/logo.png`;
     this.transporter = nodemailer.createTransport({
       host,
       port: smtpPort,
@@ -52,7 +52,11 @@ export class NodemailerEmailChannel implements IEmailChannel, OnModuleInit {
       socketTimeout: 30_000,
     });
 
-    if (isMaildev) {
+    if (isMaildev && nodeEnv === 'production') {
+      this.logger.warn(
+        '⚠️  SMTP_HOST is set to localhost in a production environment. Please configure an external SMTP provider.',
+      );
+    } else if (isMaildev) {
       this.logger.log(
         `📧 [Maildev] Configured SMTP on ${host}:${smtpPort} (Webmail UI at http://localhost:1080)`,
       );
@@ -60,138 +64,37 @@ export class NodemailerEmailChannel implements IEmailChannel, OnModuleInit {
   }
 
   async onModuleInit(): Promise<void> {
-    this.registry.register(this);
-    this.ensureBrandingAssets();
-
-    if (this.transporter) {
-      try {
-        await this.transporter.verify();
-        this.logger.log('SMTP connection verified successfully.');
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : String(err);
-        this.logger.warn(
-          `SMTP verification failed: ${msg}. If using Maildev, ensure it is running ("maildev").`,
-        );
-      }
-    }
-  }
-
-  async deliver(payload: ChannelPayload): Promise<boolean> {
-    if (!payload.recipientEmail) return false;
-    if (payload.deliveryTemplate?.type === 'password-reset-otp') {
-      return this.sendPasswordResetOtp(
-        payload.recipientEmail,
-        payload.deliveryTemplate.data,
+    this.publishLogo();
+    try {
+      await this.transporter.verify();
+      this.logger.log('SMTP connection verified successfully.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      this.logger.warn(
+        `SMTP verification failed: ${msg}. If using Maildev, ensure it is running ("maildev").`,
       );
     }
-    if (payload.deliveryTemplate?.type === 'temporary-password') {
-      return this.sendTemporaryPassword(
-        payload.recipientEmail,
-        payload.deliveryTemplate.data,
-        payload.recipientLocale,
-      );
-    }
-    if (payload.deliveryTemplate?.type === 'access-revoked') {
-      return this.sendAccessRevoked(
-        payload.recipientEmail,
-        payload.deliveryTemplate.data,
-        payload.recipientLocale,
-      );
-    }
-    if (!payload.renderedBody) return false;
-    return this.sendRaw({
-      to: payload.recipientEmail,
-      subject: payload.titleKey, // listener should set a rendered subject via renderedBody split or separate field
-      html: payload.renderedBody,
-    });
   }
 
-  async sendPasswordResetOtp(
+  async sendTemplate(
     to: string,
-    data: { fullName: string; code: string; expiresInMinutes: number },
+    template: MessageTemplate,
+    locale: Locale = 'fr',
   ): Promise<boolean> {
-    const host =
-      this.configService.media.appUrl ??
-      `http://localhost:${this.configService.app.port}`;
-    const logoUrl = `${host}/uploads/branding/logo.png`;
-    const loginUrl = `lrc-jrs://reset-password?code=${encodeURIComponent(data.code)}&email=${encodeURIComponent(to)}`;
-    const html = TemplateLoaderUtil.render('emails/password-reset.hbs', {
-      ...data,
-      logoUrl,
-      loginUrl,
-    });
-    return this.sendRaw({
-      to,
-      subject: 'Réinitialisation de votre mot de passe - LRC JRS',
-      html,
-    });
-  }
-
-  async sendTemporaryPassword(
-    to: string,
-    data: { fullName: string; tempPassword: string; expiresInHours: number },
-    locale: 'fr' | 'en' = 'fr',
-  ): Promise<boolean> {
-    const host =
-      this.configService.media.appUrl ??
-      `http://localhost:${this.configService.app.port}`;
-    const logoUrl = `${host}/uploads/branding/logo.png`;
-    const loginUrl = `lrc-jrs://login?email=${encodeURIComponent(to)}`;
-    const template =
-      locale === 'en'
-        ? 'emails/temporary-password.en.hbs'
-        : 'emails/temporary-password.hbs';
-    const html = TemplateLoaderUtil.render(template, {
-      ...data,
-      logoUrl,
-      loginUrl,
-    });
-    const subject =
-      locale === 'en'
-        ? 'Welcome to LRC JRS - Your temporary access credentials'
-        : 'Bienvenue sur LRC JRS - Vos accès temporaires';
-    return this.sendRaw({ to, subject, html });
-  }
-
-  private sendAccessRevoked(
-    to: string,
-    data: { fullName: string },
-    locale: 'fr' | 'en' = 'fr',
-  ): Promise<boolean> {
-    const host =
-      this.configService.media.appUrl ??
-      `http://localhost:${this.configService.app.port}`;
-    const isEnglish = locale === 'en';
-    return this.sendRaw({
-      to,
-      subject: isEnglish
-        ? 'Your LRC JRS access has been turned off'
-        : 'Votre accès à LRC JRS a été désactivé',
-      html: TemplateLoaderUtil.render(
-        isEnglish
-          ? 'emails/access-revoked.en.hbs'
-          : 'emails/access-revoked.hbs',
-        { ...data, logoUrl: `${host}/uploads/branding/logo.png` },
-      ),
-    });
-  }
-
-  private async sendRaw(options: {
-    to: string;
-    subject: string;
-    html: string;
-  }): Promise<boolean> {
-    if (!this.transporter) {
-      this.logger.log('[STUB EMAIL] Message suppressed');
-      return true;
-    }
-
+    const html = TemplateLoaderUtil.render(
+      `emails/${template.type}.${locale}.hbs`,
+      {
+        ...template.data,
+        logoUrl: this.logoUrl,
+        loginUrl: appLink(to, template),
+      },
+    );
     try {
       await this.transporter.sendMail({
-        from: this.fromAddress,
-        to: options.to,
-        subject: options.subject,
-        html: options.html,
+        from: this.configService.smtp.from,
+        to,
+        subject: SUBJECTS[template.type][locale],
+        html,
       });
       this.logger.log('Email dispatched');
       return true;
@@ -201,31 +104,16 @@ export class NodemailerEmailChannel implements IEmailChannel, OnModuleInit {
     }
   }
 
-  private ensureBrandingAssets(): void {
+  /** Emails load the logo from the public uploads folder. */
+  private publishLogo(): void {
     try {
-      const brandingDir = path.join(process.cwd(), 'uploads', 'branding');
-      if (!fs.existsSync(brandingDir)) {
-        fs.mkdirSync(brandingDir, { recursive: true });
-      }
-
-      const targetLogo = path.join(brandingDir, 'logo.png');
-      if (!fs.existsSync(targetLogo)) {
-        const candidates = [
-          path.resolve(process.cwd(), 'templates/emails/assets/logo.png'),
-          path.resolve(
-            process.cwd(),
-            'apps/server/templates/emails/assets/logo.png',
-          ),
-          path.resolve(__dirname, '../../templates/emails/assets/logo.png'),
-          path.resolve(__dirname, '../../../templates/emails/assets/logo.png'),
-        ];
-        for (const candidate of candidates) {
-          if (fs.existsSync(candidate)) {
-            fs.copyFileSync(candidate, targetLogo);
-            break;
-          }
-        }
-      }
+      const target = path.join(process.cwd(), 'uploads/branding/logo.png');
+      if (fs.existsSync(target)) return;
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.copyFileSync(
+        TemplateLoaderUtil.resolvePath('emails/assets/logo.png'),
+        target,
+      );
     } catch (err) {
       this.logger.warn(`Could not sync email logo asset: ${err}`);
     }

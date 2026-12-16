@@ -1,5 +1,6 @@
-import { UserRole } from '@jrs/shared';
+import type { NotificationResource } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
+import { JifiHubWhatsAppChannel } from '../channels/whatsapp/jifihub.whatsapp.channel';
 import { AppEvent } from '../events/app.events';
 import type {
   BirthdayTodayEvent,
@@ -12,166 +13,119 @@ import type {
 import { NotificationDispatchService } from '../notification-dispatch.service';
 import { OnAppEvent } from '../on-app-event.decorator';
 
+const aboutIntake = (
+  entityId: string,
+  townId: string,
+): NotificationResource => ({ entityType: 'INTAKE', entityId, townId });
+
+const aboutBirthday = (event: BirthdayTodayEvent): NotificationResource => ({
+  entityType: 'BIRTHDAY',
+  entityId: event.memberId,
+  townId: event.townId,
+  subTab: 'directory',
+});
+
 @Injectable()
 export class IntakeNotificationListener {
-  constructor(private readonly dispatch: NotificationDispatchService) {}
+  constructor(
+    private readonly dispatch: NotificationDispatchService,
+    private readonly whatsApp: JifiHubWhatsAppChannel,
+  ) {}
 
   @OnAppEvent(AppEvent.INTAKE_SUBMITTED)
-  async onIntakeSubmitted(event: IntakeSubmittedEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
+  onSubmitted(event: IntakeSubmittedEvent): Promise<void> {
+    return this.dispatch.toLeaders(event, {
       level: 'INFO',
       action: 'MEMBER_INTAKE_SUBMITTED',
-      titleKey: 'notifications:intake.submittedTitle',
-      bodyKey: 'notifications:intake.submittedBody',
+      text: 'intake.submitted',
       bodyParams: { name: event.applicantName },
-      resource: {
-        entityType: 'INTAKE',
-        entityId: event.intakeId,
-        townId: event.townId,
-      },
+      resource: aboutIntake(event.intakeId, event.townId),
     });
   }
 
   @OnAppEvent(AppEvent.INTAKE_APPROVED)
-  async onIntakeApproved(event: IntakeApprovedEvent): Promise<void> {
-    // Notify the new member
-    await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      recipientIds: [event.memberId],
+  async onApproved(event: IntakeApprovedEvent): Promise<void> {
+    const notice = {
       level: 'SUCCESS',
       action: 'MEMBER_INTAKE_APPROVED',
-      titleKey: 'notifications:intake.approvedSelfTitle',
-      bodyKey: 'notifications:intake.approvedSelfBody',
+      resource: aboutIntake(event.intakeId, event.townId),
+    } as const;
+    await this.dispatch.toPerson(event.memberId, {
+      ...notice,
+      text: 'intake.approvedSelf',
       bodyParams: { actor: event.actorName },
-      resource: {
-        entityType: 'INTAKE',
-        entityId: event.intakeId,
-        townId: event.townId,
-      },
     });
-
-    // Notify town AP and PC
-    await this.dispatch.send({
-      channels: ['in-app'],
-      actorId: event.actorId,
-      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
-      level: 'SUCCESS',
-      action: 'MEMBER_INTAKE_APPROVED',
-      titleKey: 'notifications:intake.approvedTitle',
-      bodyKey: 'notifications:intake.approvedBody',
+    await this.dispatch.toLeaders(event, {
+      ...notice,
+      text: 'intake.approved',
       bodyParams: { name: event.memberName, actor: event.actorName },
-      resource: {
-        entityType: 'INTAKE',
-        entityId: event.intakeId,
-        townId: event.townId,
-      },
+      push: false,
     });
   }
 
   @OnAppEvent(AppEvent.INTAKE_REJECTED)
-  async onIntakeRejected(event: IntakeRejectedEvent): Promise<void> {
-    // Notify town AP and PC
-    await this.dispatch.send({
-      channels: ['in-app'],
-      actorId: event.actorId,
-      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
+  async onRejected(event: IntakeRejectedEvent): Promise<void> {
+    await this.dispatch.toLeaders(event, {
       level: 'WARNING',
       action: 'MEMBER_INTAKE_REJECTED',
-      titleKey: 'notifications:intake.rejectedTitle',
-      bodyKey: 'notifications:intake.rejectedBody',
+      text: 'intake.rejected',
       bodyParams: { name: event.applicantName, actor: event.actorName },
-      resource: {
-        entityType: 'INTAKE',
-        entityId: event.intakeId,
-        townId: event.townId,
-      },
+      resource: aboutIntake(event.intakeId, event.townId),
+      push: false,
     });
 
-    // Send direct WhatsApp to the applicant (they have no app account)
+    // The applicant has no app account
     if (event.applicantPhone) {
-      await this.dispatch.send({
-        channels: ['whatsapp'],
-        directRecipients: [{ phone: event.applicantPhone, locale: 'fr' }],
-        level: 'WARNING',
-        action: 'MEMBER_INTAKE_REJECTED',
-        titleKey: 'notifications:intake.rejectedApplicantTitle',
-        bodyKey: 'notifications:intake.rejectedApplicantBody',
-        renderedBody: `Bonjour ${event.applicantName}, votre demande d'adhésion a été examinée. Veuillez contacter votre coordinateur local pour plus d'informations.`,
-      });
+      await this.whatsApp.sendText(
+        event.applicantPhone,
+        `Bonjour ${event.applicantName}, votre demande d'adhésion a été examinée. Veuillez contacter votre coordinateur local pour plus d'informations.`,
+      );
     }
   }
 
   @OnAppEvent(AppEvent.REGISTRATION_LINK_DEACTIVATED)
-  async onRegistrationLinkDeactivated(
-    event: RegistrationLinkDeactivatedEvent,
-  ): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      actorId: event.actorId,
-      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
+  onLinkDeactivated(event: RegistrationLinkDeactivatedEvent): Promise<void> {
+    return this.dispatch.toLeaders(event, {
       level: 'WARNING',
       action: 'SYSTEM_ANNOUNCEMENT',
-      titleKey: 'notifications:registrationLinkDeactivatedTitle',
-      bodyKey: 'notifications:registrationLinkDeactivatedBody',
+      text: 'registrationLinkDeactivated',
       bodyParams: { town: event.townName, by: event.actorName },
       resource: {
-        entityType: 'INTAKE',
-        entityId: event.linkId,
-        townId: event.townId,
+        ...aboutIntake(event.linkId, event.townId),
         subTab: 'links',
       },
     });
   }
 
   @OnAppEvent(AppEvent.REMINDER_BIRTHDAY_TODAY)
-  async onBirthdayToday(event: BirthdayTodayEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
+  onBirthdayToday(event: BirthdayTodayEvent): Promise<void> {
+    const { memberName: name, townName: town, age } = event;
+    return this.dispatch.toLeaders(event, {
       level: 'INFO',
       action: 'MEMBER_BIRTHDAY_TODAY',
-      titleKey: 'notifications:birthday.todayTitle',
-      titleParams: { name: event.memberName, age: event.age },
-      bodyKey: 'notifications:birthday.todayBody',
-      bodyParams: {
-        name: event.memberName,
-        age: event.age,
-        town: event.townName,
-      },
-      resource: {
-        entityType: 'BIRTHDAY',
-        entityId: event.memberId,
-        townId: event.townId,
-        subTab: 'directory',
-      },
+      text: 'birthday.today',
+      titleParams: { name, age },
+      bodyParams: { name, age, town },
+      resource: aboutBirthday(event),
     });
   }
 
   @OnAppEvent(AppEvent.REMINDER_BIRTHDAY_UPCOMING)
-  async onBirthdayUpcoming(event: BirthdayUpcomingEvent): Promise<void> {
-    await this.dispatch.send({
-      channels: ['in-app', 'push'],
-      target: { townId: event.townId, roles: [UserRole.AP, UserRole.PC] },
+  onBirthdayUpcoming(event: BirthdayUpcomingEvent): Promise<void> {
+    const { memberName: name, townName: town, age } = event;
+    return this.dispatch.toLeaders(event, {
       level: 'INFO',
       action: 'MEMBER_BIRTHDAY_UPCOMING_7D',
-      titleKey: 'notifications:birthday.upcoming7dTitle',
-      titleParams: { name: event.memberName, age: event.age },
-      bodyKey: 'notifications:birthday.upcoming7dBody',
+      text: 'birthday.upcoming7d',
+      titleParams: { name, age },
       bodyParams: {
-        name: event.memberName,
-        age: event.age,
-        town: event.townName,
+        name,
+        age,
+        town,
         date: event.formattedDate,
         days: event.daysUntil,
       },
-      resource: {
-        entityType: 'BIRTHDAY',
-        entityId: event.memberId,
-        townId: event.townId,
-        subTab: 'directory',
-      },
+      resource: aboutBirthday(event),
     });
   }
 }

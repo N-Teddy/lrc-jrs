@@ -1,81 +1,63 @@
-import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 import { AppConfigService } from '../../../../core/config/config.service';
 import { PhoneSanitizer } from '../../../../core/utils/phone-sanitizer.util';
 import { TemplateLoaderUtil } from '../../../../core/utils/template-loader.util';
-import { ChannelRegistryService } from '../../channel-registry.service';
-import type { ChannelPayload } from '../channel.interface';
-import type { IWhatsAppChannel } from './whatsapp.channel.interface';
+import type { Locale, MessageTemplate } from '../message-template.interface';
 
 interface JiFiContactResponse {
-  success: boolean;
-  data?: { number: string; exists: boolean; quotaConsumed: boolean };
-  error?: string;
+  data?: { exists: boolean };
 }
 
 interface JiFiSendMessageResponse {
   success: boolean;
-  data?: { message: string | null };
-  meta?: { quota: { remaining: number; limit: number; resetAt: string } };
-  error?: string;
 }
 
 @Injectable()
-export class JifiHubWhatsAppChannel implements IWhatsAppChannel, OnModuleInit {
-  readonly type = 'whatsapp' as const;
-
+export class JifiHubWhatsAppChannel {
   private readonly logger = new Logger(JifiHubWhatsAppChannel.name);
   private readonly baseUrl: string;
-  private readonly apiKey: string;
+  private readonly request: {
+    headers: Record<string, string>;
+    timeout: number;
+  };
 
-  constructor(
-    private readonly configService: AppConfigService,
-    private readonly registry: ChannelRegistryService,
-  ) {
-    this.baseUrl = configService.whatsapp.apiBaseUrl.trim().replace(/\/+$/, '');
+  constructor(private readonly configService: AppConfigService) {
+    const { apiBaseUrl, apiKey } = configService.whatsapp;
+    this.baseUrl = apiBaseUrl.trim().replace(/\/+$/, '');
 
-    const rawKey = configService.whatsapp.apiKey
+    // The key is often pasted with quotes or its "Bearer " prefix.
+    const key = apiKey
       .trim()
-      .replace(/^["']|["']$/g, '');
-
-    this.apiKey = rawKey.startsWith('Bearer ')
-      ? rawKey.slice(7).trim()
-      : rawKey;
+      .replace(/^["']|["']$/g, '')
+      .replace(/^Bearer /, '')
+      .trim();
+    this.request = {
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        Accept: 'application/json, text/plain, */*',
+      },
+      timeout: 10_000,
+    };
   }
 
-  onModuleInit(): void {
-    this.registry.register(this);
+  async sendTemplate(
+    to: string,
+    template: MessageTemplate,
+    locale: Locale = 'fr',
+  ): Promise<boolean> {
+    return this.sendText(
+      to,
+      TemplateLoaderUtil.render(
+        `whatsapp/${template.type}.${locale}.txt`,
+        template.data,
+      ),
+    );
   }
 
-  async deliver(payload: ChannelPayload): Promise<boolean> {
-    if (!payload.recipientPhone) return false;
-    if (payload.deliveryTemplate?.type === 'password-reset-otp') {
-      return this.sendPasswordResetOtp(
-        payload.recipientPhone,
-        payload.deliveryTemplate.data,
-      );
-    }
-    if (payload.deliveryTemplate?.type === 'temporary-password') {
-      return this.sendTemporaryPassword(
-        payload.recipientPhone,
-        payload.deliveryTemplate.data,
-        payload.recipientLocale,
-      );
-    }
-    if (payload.deliveryTemplate?.type === 'access-revoked') {
-      const locale = payload.recipientLocale === 'en' ? 'en' : 'fr';
-      return this.sendText(
-        payload.recipientPhone,
-        TemplateLoaderUtil.render(
-          `whatsapp/access-revoked.${locale}.txt`,
-          payload.deliveryTemplate.data,
-        ),
-      );
-    }
-    if (!payload.renderedBody) return false;
-    return this.sendText(payload.recipientPhone, payload.renderedBody);
-  }
-
+  /** Whether the number has a WhatsApp account. */
   async checkContact(phoneNumber: string): Promise<boolean> {
     const sanitized = PhoneSanitizer.toInternationalDigits(phoneNumber);
     if (!sanitized) return false;
@@ -83,15 +65,7 @@ export class JifiHubWhatsAppChannel implements IWhatsAppChannel, OnModuleInit {
     try {
       const response = await axios.get<JiFiContactResponse>(
         `${this.baseUrl}/contacts/${sanitized}`,
-        {
-          headers: {
-            Authorization: `Bearer ${this.apiKey}`,
-            'User-Agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-            Accept: 'application/json, text/plain, */*',
-          },
-          timeout: 10_000,
-        },
+        this.request,
       );
       return response.data?.data?.exists === true;
     } catch {
@@ -110,15 +84,14 @@ export class JifiHubWhatsAppChannel implements IWhatsAppChannel, OnModuleInit {
       );
       return false;
     }
+    const masked = PhoneSanitizer.maskPhoneNumber(sanitized);
 
     const mode = this.configService.whatsapp.deliveryMode;
     const shouldDeliver =
       mode === 'live' ||
       (mode === 'auto' && this.configService.app.nodeEnv === 'production');
     if (!shouldDeliver) {
-      this.logger.log(
-        `[DEV MODE] WhatsApp message suppressed for ${PhoneSanitizer.maskPhoneNumber(sanitized)}`,
-      );
+      this.logger.log(`[DEV MODE] WhatsApp message suppressed for ${masked}`);
       return true;
     }
 
@@ -126,55 +99,19 @@ export class JifiHubWhatsAppChannel implements IWhatsAppChannel, OnModuleInit {
       const response = await axios.post<JiFiSendMessageResponse>(
         `${this.baseUrl}/messages/text`,
         { to: sanitized, text },
-        {
-          headers: {
-            Authorization: `Bearer ${this.apiKey}`,
-            'Content-Type': 'application/json',
-            'User-Agent':
-              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-            Accept: 'application/json, text/plain, */*',
-          },
-          timeout: 10_000,
-        },
+        this.request,
       );
-
-      const ok = response.data?.success === true;
-      if (ok) {
-        this.logger.log(
-          `WhatsApp message dispatched to ${PhoneSanitizer.maskPhoneNumber(sanitized)}`,
-        );
-      }
-      return ok;
-    } catch (err: unknown) {
-      const error = err as { response?: { status?: number } };
+      const sent = response.data?.success === true;
+      if (sent) this.logger.log(`WhatsApp message dispatched to ${masked}`);
+      return sent;
+    } catch (error: unknown) {
+      const status = axios.isAxiosError(error)
+        ? error.response?.status
+        : undefined;
       this.logger.error(
-        `WhatsApp dispatch failed for ${PhoneSanitizer.maskPhoneNumber(sanitized)}${error.response?.status ? ` (HTTP ${error.response.status})` : ''}`,
+        `WhatsApp dispatch failed for ${masked}${status ? ` (HTTP ${status})` : ''}`,
       );
       return false;
     }
-  }
-
-  async sendPasswordResetOtp(
-    to: string,
-    data: { fullName: string; code: string; expiresInMinutes: number },
-  ): Promise<boolean> {
-    const message = TemplateLoaderUtil.render(
-      'whatsapp/password-reset.txt',
-      data,
-    );
-    return this.sendText(to, message);
-  }
-
-  async sendTemporaryPassword(
-    to: string,
-    data: { fullName: string; tempPassword: string; expiresInHours: number },
-    locale: 'fr' | 'en' = 'fr',
-  ): Promise<boolean> {
-    const template =
-      locale === 'en'
-        ? 'whatsapp/temporary-password.en.txt'
-        : 'whatsapp/temporary-password.fr.txt';
-    const message = TemplateLoaderUtil.render(template, data);
-    return this.sendText(to, message);
   }
 }

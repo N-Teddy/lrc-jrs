@@ -43,4 +43,5 @@ function renderTemplate(
 
 export const TemplateLoaderUtil = {
   render: renderTemplate,
+  resolvePath: resolveTemplatePath,
 };

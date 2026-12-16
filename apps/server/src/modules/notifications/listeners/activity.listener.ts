@@ -1,58 +1,41 @@
 import { UserRole } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import type {
-  ActivityCancelledEvent,
-  ActivityCompletedEvent,
   ActivityCreatedEvent,
-  ActivityDeletedEvent,
-  ActivityReopenedEvent,
+  ActivityEvent,
   ActivityUpdatedEvent,
 } from '../events/activity.events';
 import { AppEvent } from '../events/app.events';
 import {
-  type DispatchOptions,
+  type AppNotice,
   NotificationDispatchService,
 } from '../notification-dispatch.service';
 import { OnAppEvent } from '../on-app-event.decorator';
-
-type ActivityNoticeEvent = Pick<
-  ActivityCreatedEvent,
-  'activityId' | 'hostTownId' | 'townIds' | 'actorId'
->;
-type ActivityNotice = Pick<
-  DispatchOptions,
-  'level' | 'action' | 'titleKey' | 'bodyKey' | 'bodyParams'
-> & { roles?: UserRole[] };
+import { aboutActivity } from './about-activity.util';
 
 @Injectable()
 export class ActivityNotificationListener {
   constructor(private readonly dispatch: NotificationDispatchService) {}
 
   /** Tells the host, venue and included towns about an activity. */
-  private async notifyTowns(
-    event: ActivityNoticeEvent,
-    { roles, ...message }: ActivityNotice,
+  private tellTowns(
+    event: ActivityEvent,
+    notice: AppNotice,
+    roles?: UserRole[],
   ): Promise<void> {
-    await this.dispatch.send({
-      ...message,
-      channels: ['in-app', 'push'],
-      actorId: event.actorId,
-      target: { townIds: event.townIds, ...(roles ? { roles } : {}) },
-      resource: {
-        entityType: 'ACTIVITY',
-        entityId: event.activityId,
-        townId: event.hostTownId,
-      },
-    });
+    return this.dispatch.toGroup(
+      { townIds: event.townIds, roles },
+      { ...aboutActivity('ACTIVITY', event), ...notice },
+      event.actorId,
+    );
   }
 
   @OnAppEvent(AppEvent.ACTIVITY_CREATED)
-  async onActivityCreated(event: ActivityCreatedEvent): Promise<void> {
-    await this.notifyTowns(event, {
+  onCreated(event: ActivityCreatedEvent): Promise<void> {
+    return this.tellTowns(event, {
       level: 'INFO',
       action: 'ACTIVITY_CREATED',
-      titleKey: 'notifications:activity.createdTitle',
-      bodyKey: 'notifications:activity.createdBody',
+      text: 'activity.created',
       bodyParams: {
         title: event.activityTitle,
         date: event.scheduledDate,
@@ -62,85 +45,71 @@ export class ActivityNotificationListener {
   }
 
   @OnAppEvent(AppEvent.ACTIVITY_UPDATED)
-  async onActivityUpdated(event: ActivityUpdatedEvent): Promise<void> {
-    // Rescheduled and location-changed are specific enough to get their own action codes
-    const isRescheduled =
-      event.changedFields.includes('date') ||
-      event.changedFields.includes('scheduledDate');
-    const isLocationChanged = event.changedFields.includes('location');
+  onUpdated(event: ActivityUpdatedEvent): Promise<void> {
+    // A new date or place gets its own message
+    const { action, bodyText } = event.changedFields.includes('date')
+      ? ({
+          action: 'ACTIVITY_RESCHEDULED',
+          bodyText: 'activity.rescheduledBody',
+        } as const)
+      : event.changedFields.includes('location')
+        ? ({
+            action: 'ACTIVITY_LOCATION_CHANGED',
+            bodyText: 'activity.locationChangedBody',
+          } as const)
+        : ({ action: 'ACTIVITY_UPDATED', bodyText: undefined } as const);
 
-    let action:
-      | 'ACTIVITY_UPDATED'
-      | 'ACTIVITY_RESCHEDULED'
-      | 'ACTIVITY_LOCATION_CHANGED' = 'ACTIVITY_UPDATED';
-    let bodyKey = 'notifications:activity.updatedBody';
-
-    if (isRescheduled) {
-      action = 'ACTIVITY_RESCHEDULED';
-      bodyKey = 'notifications:activity.rescheduledBody';
-    } else if (isLocationChanged) {
-      action = 'ACTIVITY_LOCATION_CHANGED';
-      bodyKey = 'notifications:activity.locationChangedBody';
-    }
-
-    const bodyParams: Record<string, string | number> = {
-      title: event.activityTitle,
-      actor: event.actorName,
-    };
-    if (event.newDate) bodyParams['newDate'] = event.newDate;
-    if (event.newLocation) bodyParams['newLocation'] = event.newLocation;
-
-    await this.notifyTowns(event, {
+    return this.tellTowns(event, {
       level: 'INFO',
       action,
-      titleKey: 'notifications:activity.updatedTitle',
-      bodyKey,
-      bodyParams,
+      text: 'activity.updated',
+      bodyText,
+      bodyParams: {
+        title: event.activityTitle,
+        actor: event.actorName,
+        ...(event.newDate ? { newDate: event.newDate } : {}),
+        ...(event.newLocation ? { newLocation: event.newLocation } : {}),
+      },
     });
   }
 
   @OnAppEvent(AppEvent.ACTIVITY_CANCELLED)
-  async onActivityCancelled(event: ActivityCancelledEvent): Promise<void> {
-    await this.notifyTowns(event, {
+  onCancelled(event: ActivityEvent): Promise<void> {
+    return this.tellTowns(event, {
       level: 'WARNING',
       action: 'ACTIVITY_CANCELLED',
-      titleKey: 'notifications:activity.cancelledTitle',
-      bodyKey: 'notifications:activity.cancelledBody',
-      bodyParams: { title: event.activityTitle, actor: event.actorName },
+      text: 'activity.cancelled',
     });
   }
 
   @OnAppEvent(AppEvent.ACTIVITY_REOPENED)
-  async onActivityReopened(event: ActivityReopenedEvent): Promise<void> {
-    await this.notifyTowns(event, {
+  onReopened(event: ActivityEvent): Promise<void> {
+    return this.tellTowns(event, {
       level: 'INFO',
       action: 'ACTIVITY_REOPENED',
-      titleKey: 'notifications:activity.reopenedTitle',
-      bodyKey: 'notifications:activity.reopenedBody',
-      bodyParams: { title: event.activityTitle, actor: event.actorName },
+      text: 'activity.reopened',
     });
   }
 
   @OnAppEvent(AppEvent.ACTIVITY_COMPLETED)
-  async onActivityCompleted(event: ActivityCompletedEvent): Promise<void> {
-    await this.notifyTowns(event, {
+  onCompleted(event: ActivityEvent): Promise<void> {
+    return this.tellTowns(event, {
       level: 'SUCCESS',
       action: 'ACTIVITY_COMPLETED',
-      titleKey: 'notifications:activity.completedTitle',
-      bodyKey: 'notifications:activity.completedBody',
-      bodyParams: { title: event.activityTitle, actor: event.actorName },
+      text: 'activity.completed',
     });
   }
 
   @OnAppEvent(AppEvent.ACTIVITY_DELETED)
-  async onActivityDeleted(event: ActivityDeletedEvent): Promise<void> {
-    await this.notifyTowns(event, {
-      roles: [UserRole.AP, UserRole.PC],
-      level: 'WARNING',
-      action: 'ACTIVITY_DELETED',
-      titleKey: 'notifications:activity.deletedTitle',
-      bodyKey: 'notifications:activity.deletedBody',
-      bodyParams: { title: event.activityTitle, actor: event.actorName },
-    });
+  onDeleted(event: ActivityEvent): Promise<void> {
+    return this.tellTowns(
+      event,
+      {
+        level: 'WARNING',
+        action: 'ACTIVITY_DELETED',
+        text: 'activity.deleted',
+      },
+      [UserRole.AP, UserRole.PC],
+    );
   }
 }
