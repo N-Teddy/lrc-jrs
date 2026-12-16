@@ -29,7 +29,6 @@ export function useLogin({
 
   const [identifier, setIdentifier] = useState(initialIdentifier);
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -43,7 +42,6 @@ export function useLogin({
   const isEmailInput = isEmailIdentifier(identifier);
   const isPhoneInput = isPhoneIdentifier(identifier);
 
-  const toggleShowPassword = () => setShowPassword((prev) => !prev);
   const closeRevokedModal = () => setIsRevokedModalOpen(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -113,8 +111,6 @@ export function useLogin({
     setIdentifier,
     password,
     setPassword,
-    showPassword,
-    toggleShowPassword,
     keepSignedIn,
     setKeepSignedIn,
     isLoading,

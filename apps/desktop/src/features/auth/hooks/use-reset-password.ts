@@ -2,8 +2,8 @@ import { useResetPasswordMutation, useTranslation } from '@jrs/client-core';
 import type React from 'react';
 import { useState } from 'react';
 import { extractAuthErrorMessage } from '../utils/auth-error.utils';
-import { validatePasswordRules } from '../utils/password.utils';
 import { useCountdownTimer } from './use-countdown-timer';
+import { useNewPassword } from './use-new-password';
 
 interface UseResetPasswordOptions {
   resetToken: string;
@@ -11,33 +11,16 @@ interface UseResetPasswordOptions {
 
 export function useResetPassword({ resetToken }: UseResetPasswordOptions) {
   const { t } = useTranslation();
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const reset = useResetPasswordMutation();
+  const password = useNewPassword();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isSuccess, setIsSuccess] = useState(false);
-
-  const resetMutation = useResetPasswordMutation();
 
   const { formattedTime, isExpired: isTimerExpired } = useCountdownTimer({
     initialSeconds: 15 * 60,
   });
 
-  const rules = validatePasswordRules(newPassword);
-  const allRulesPassed = rules.every((r) => r.met);
-  const passwordsMatch =
-    newPassword.length > 0 && newPassword === confirmPassword;
-
   const isSubmitDisabled =
-    !allRulesPassed ||
-    !passwordsMatch ||
-    resetMutation.isPending ||
-    isTimerExpired;
-
-  const toggleShowPassword = () => setShowPassword((prev) => !prev);
-  const toggleShowConfirmPassword = () =>
-    setShowConfirmPassword((prev) => !prev);
+    !password.isValid || reset.isPending || isTimerExpired;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,12 +29,7 @@ export function useResetPassword({ resetToken }: UseResetPasswordOptions) {
     setErrorMessage(null);
 
     try {
-      await resetMutation.mutateAsync({
-        resetToken,
-        newPassword,
-      });
-
-      setIsSuccess(true);
+      await reset.mutateAsync({ resetToken, newPassword: password.value });
     } catch (err: unknown) {
       setErrorMessage(
         extractAuthErrorMessage(err, t('auth:errors.resetFailed')),
@@ -60,22 +38,13 @@ export function useResetPassword({ resetToken }: UseResetPasswordOptions) {
   };
 
   return {
-    newPassword,
-    setNewPassword,
-    confirmPassword,
-    setConfirmPassword,
-    showPassword,
-    toggleShowPassword,
-    showConfirmPassword,
-    toggleShowConfirmPassword,
+    password,
+    isPending: reset.isPending,
+    isSuccess: reset.isSuccess,
     errorMessage,
-    isSuccess,
     formattedTime,
     isTimerExpired,
-    rules,
-    passwordsMatch,
     isSubmitDisabled,
-    isPending: resetMutation.isPending,
     handleSubmit,
   };
 }

@@ -184,13 +184,6 @@
       "sessionTimedOut": "Session de configuration expirée",
       "sessionTimedOutDesc": "Pour des raisons de sécurité, les sessions de configuration temporaires sont limitées à 15 minutes. Veuillez vous reconnecter avec votre mot de passe temporaire.",
       "signInAgain": "Se reconnecter",
-      "successTitle": "Mot de passe permanent enregistré !",
-      "successDesc": "Votre compte est désormais pleinement actif. Redirection vers votre tableau de bord...",
-      "newPasswordLabel": "Nouveau mot de passe permanent",
-      "newPasswordPlaceholder": "Minimum 8 caractères",
-      "confirmPasswordLabel": "Confirmer le nouveau mot de passe",
-      "confirmPasswordPlaceholder": "Retapez votre nouveau mot de passe",
-      "passwordsDoNotMatch": "Les mots de passe ne correspondent pas encore.",
       "submitButton": "Activer le compte & continuer",
       "saving": "Enregistrement du mot de passe...",
       "notice": "Une fois activé, votre mot de passe temporaire sera définitivement désactivé."
@@ -240,11 +233,6 @@
       "successTitle": "Mot de passe réinitialisé avec succès !",
       "successDesc": "Vos identifiants ont été mis à jour en toute sécurité. Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.",
       "signInHub": "Se connecter",
-      "newPasswordLabel": "Nouveau mot de passe",
-      "newPasswordPlaceholder": "Minimum 8 caractères",
-      "confirmPasswordLabel": "Confirmer le nouveau mot de passe",
-      "confirmPasswordPlaceholder": "Retapez votre nouveau mot de passe",
-      "passwordsDoNotMatch": "Les mots de passe ne correspondent pas encore.",
       "saveAndReturn": "Enregistrer et retourner à la connexion",
       "updating": "Mise à jour du mot de passe..."
     },
@@ -253,14 +241,7 @@
       "subtitle": "Mettez à jour votre mot de passe pour préserver la sécurité de votre compte.",
       "currentPasswordLabel": "Mot de passe actuel",
       "currentPasswordPlaceholder": "Entrez le mot de passe actuel",
-      "newPasswordLabel": "Nouveau mot de passe",
-      "newPasswordPlaceholder": "Minimum 8 caractères",
       "reusedWarning": "Le nouveau mot de passe doit être différent de votre mot de passe actuel.",
-      "confirmPasswordLabel": "Confirmer le nouveau mot de passe",
-      "confirmPasswordPlaceholder": "Retapez le nouveau mot de passe",
-      "passwordsDoNotMatch": "Les mots de passe ne correspondent pas encore.",
-      "successTitle": "Mot de passe mis à jour avec succès !",
-      "successDesc": "Votre nouveau mot de passe est actif. Fermeture de la fenêtre...",
       "updatePassword": "Mettre à jour le mot de passe",
       "updating": "Mise à jour en cours..."
     },
@@ -279,7 +260,6 @@
       "returnToSignIn": "Retourner à la connexion"
     },
     "rules": {
-      "securityRequirements": "Exigences de sécurité",
       "passwordRequirements": "Exigences du mot de passe",
       "length": "Au moins 8 caractères",
       "notCommon": "N'est pas un mot de passe courant ou facile à deviner",
@@ -318,6 +298,15 @@
       "confirmTitle": "Lien de réinitialisation",
       "confirmMessage": "Un lien de réinitialisation du mot de passe a été ouvert alors que vous êtes connecté. Continuer vers la réinitialisation ?",
       "continue": "Continuer"
+    },
+    "password": {
+      "show": "Afficher le mot de passe",
+      "hide": "Masquer le mot de passe",
+      "new": "Nouveau mot de passe",
+      "newPlaceholder": "Minimum 8 caractères",
+      "confirm": "Confirmer le nouveau mot de passe",
+      "confirmPlaceholder": "Retapez le nouveau mot de passe",
+      "mismatch": "Les mots de passe ne correspondent pas encore."
     }
   },
   "towns": {

@@ -83,8 +83,6 @@ export function useChangePasswordMutation() {
 
   return useMutation({
     mutationFn: (dto: IChangePasswordDto) =>
-      http.post<{ success: boolean }>('/auth/change-password', dto, {
-        skipSuccessToast: true,
-      }),
+      http.post<{ success: boolean }>('/auth/change-password', dto),
   });
 }

@@ -184,13 +184,6 @@
       "sessionTimedOut": "Setup Session Timed Out",
       "sessionTimedOutDesc": "For security, temporary setup sessions are limited to 15 minutes. Please sign in again with your temporary password.",
       "signInAgain": "Sign In Again",
-      "successTitle": "Permanent Password Saved!",
-      "successDesc": "Your account is now fully active. Redirecting to your dashboard...",
-      "newPasswordLabel": "New Permanent Password",
-      "newPasswordPlaceholder": "Minimum 8 characters",
-      "confirmPasswordLabel": "Confirm New Password",
-      "confirmPasswordPlaceholder": "Re-enter your new password",
-      "passwordsDoNotMatch": "Passwords do not match yet.",
       "submitButton": "Activate Account & Continue",
       "saving": "Saving permanent password...",
       "notice": "Once activated, your temporary password will be permanently disabled."
@@ -240,11 +233,6 @@
       "successTitle": "Password Successfully Reset!",
       "successDesc": "Your credentials have been safely updated. You can now sign in using your new password.",
       "signInHub": "Sign In",
-      "newPasswordLabel": "New Password",
-      "newPasswordPlaceholder": "Minimum 8 characters",
-      "confirmPasswordLabel": "Confirm New Password",
-      "confirmPasswordPlaceholder": "Re-enter your new password",
-      "passwordsDoNotMatch": "Passwords do not match yet.",
       "saveAndReturn": "Save Password & Return to Login",
       "updating": "Updating Password..."
     },
@@ -253,14 +241,7 @@
       "subtitle": "Update your password to preserve the safety of your account.",
       "currentPasswordLabel": "Current Password",
       "currentPasswordPlaceholder": "Enter current password",
-      "newPasswordLabel": "New Password",
-      "newPasswordPlaceholder": "Minimum 8 characters",
       "reusedWarning": "New password must be different from your current password.",
-      "confirmPasswordLabel": "Confirm New Password",
-      "confirmPasswordPlaceholder": "Re-enter new password",
-      "passwordsDoNotMatch": "Passwords do not match yet.",
-      "successTitle": "Password Successfully Updated!",
-      "successDesc": "Your new password is now active. Closing window...",
       "updatePassword": "Update Password",
       "updating": "Updating Password..."
     },
@@ -279,7 +260,6 @@
       "returnToSignIn": "Return to Sign In"
     },
     "rules": {
-      "securityRequirements": "Security Requirements",
       "passwordRequirements": "Password Requirements",
       "length": "At least 8 characters long",
       "notCommon": "Not a common or easily guessed password",
@@ -318,6 +298,15 @@
       "confirmTitle": "Password reset link",
       "confirmMessage": "A password reset link was opened while you are signed in. Continue to the reset screen?",
       "continue": "Continue"
+    },
+    "password": {
+      "show": "Show password",
+      "hide": "Hide password",
+      "new": "New Password",
+      "newPlaceholder": "Minimum 8 characters",
+      "confirm": "Confirm New Password",
+      "confirmPlaceholder": "Re-enter new password",
+      "mismatch": "Passwords do not match yet."
     }
   },
   "towns": {

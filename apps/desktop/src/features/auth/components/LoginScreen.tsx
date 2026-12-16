@@ -6,10 +6,7 @@ import {
   Check,
   CircleNotch,
   EnvelopeSimple,
-  Eye,
-  EyeSlash,
   Info,
-  Lock,
   Phone,
   WarningCircle,
 } from '@phosphor-icons/react';
@@ -23,6 +20,7 @@ import { desktopConfig } from '../../../config';
 import { APP_VERSION } from '../../../constants/version';
 import { useLogin } from '../hooks/use-login';
 import { AccountRevokedModal } from './AccountRevokedModal';
+import { PasswordField } from './PasswordField';
 
 interface LoginScreenProps {
   initialIdentifier?: string;
@@ -44,8 +42,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     setIdentifier,
     password,
     setPassword,
-    showPassword,
-    toggleShowPassword,
     keepSignedIn,
     setKeepSignedIn,
     isLoading,
@@ -185,56 +181,23 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 </p>
               </div>
 
-              {/* Password Input */}
-              <div>
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="password"
-                    className="block text-xs font-bold text-on-surface"
-                  >
-                    {t('auth:login.passwordLabel')}{' '}
-                    <span className="text-primary-container">*</span>
-                  </label>
+              <PasswordField
+                id="password"
+                label={t('auth:login.passwordLabel')}
+                value={password}
+                onChange={setPassword}
+                placeholder={t('auth:login.passwordPlaceholder')}
+                autoComplete="current-password"
+                labelAction={
                   <Button
                     variant="custom"
-                    type="button"
                     onClick={() => onForgotPasswordClick?.(identifier)}
-                    className="text-xs font-semibold text-primary-container transition hover:text-primary"
+                    className="text-xs font-semibold text-primary-container transition hover:text-primary cursor-pointer"
                   >
                     {t('auth:login.forgotPassword')}
                   </Button>
-                </div>
-                <div className="relative mt-1.5">
-                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-outline">
-                    <Lock size={18} weight="bold" />
-                  </div>
-                  <Input
-                    variant="default"
-                    size="lg"
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={t('auth:login.passwordPlaceholder')}
-                    className="pl-10 pr-11 placeholder-outline"
-                  />
-                  <Button
-                    variant="custom"
-                    type="button"
-                    onClick={toggleShowPassword}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-outline hover:text-on-surface"
-                    tabIndex={-1}
-                  >
-                    {showPassword ? (
-                      <EyeSlash size={18} weight="bold" />
-                    ) : (
-                      <Eye size={18} weight="bold" />
-                    )}
-                  </Button>
-                </div>
-              </div>
+                }
+              />
 
               <div className="pt-0.5">
                 <label

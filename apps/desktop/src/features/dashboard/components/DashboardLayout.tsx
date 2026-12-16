@@ -472,10 +472,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       />
 
       {/* 5. In-App Change Password Modal */}
-      <ChangePasswordModal
-        isOpen={isChangePasswordOpen}
-        onClose={closeChangePassword}
-      />
+      {isChangePasswordOpen && (
+        <ChangePasswordModal onClose={closeChangePassword} />
+      )}
 
       {/* 6. Dev-Only Error Page Preview Overlay */}
       {showDevErrorPreview && (

@@ -1,6 +1,3 @@
-/**
- * Pure utility functions for password validation rules and password strength analysis.
- */
 import { isStrongPassword } from '@jrs/shared';
 
 export interface PasswordRule {
@@ -8,65 +5,32 @@ export interface PasswordRule {
   met: boolean;
 }
 
-export interface PasswordStrength {
+interface PasswordStrength {
   percent: number;
   level: 'unchecked' | 'weak' | 'fair' | 'strong';
   colorClass: string;
 }
 
-/**
- * Uses the shared password policy used by the server.
- */
+/** The shared password policy, which the server applies too. */
 export function validatePasswordRules(password: string): PasswordRule[] {
+  const isLongEnough = password.length >= 8;
   return [
-    {
-      id: 'length',
-      met: password.length >= 8,
-    },
-    {
-      id: 'notCommon',
-      met: password.length >= 8 && isStrongPassword(password),
-    },
+    { id: 'length', met: isLongEnough },
+    { id: 'notCommon', met: isLongEnough && isStrongPassword(password) },
   ];
 }
 
-/**
- * Computes a visual password strength score based on satisfied rules.
- */
 export function calculatePasswordStrength(
+  password: string,
   rules: PasswordRule[],
-  passwordLength: number,
 ): PasswordStrength {
-  if (passwordLength === 0) {
-    return {
-      percent: 0,
-      level: 'unchecked',
-      colorClass: 'bg-outline',
-    };
-  }
+  if (!password)
+    return { percent: 0, level: 'unchecked', colorClass: 'bg-outline' };
 
-  const metCount = rules.filter((r) => r.met).length;
-
-  if (metCount === rules.length) {
-    return {
-      percent: 100,
-      level: 'strong',
-      colorClass: 'bg-secondary',
-    };
-  }
-
-  if (metCount > 0) {
-    return {
-      percent: Math.round((metCount / rules.length) * 100),
-      level: metCount >= rules.length / 2 ? 'fair' : 'weak',
-      colorClass:
-        metCount >= rules.length / 2 ? 'bg-primary-container' : 'bg-error',
-    };
-  }
-
-  return {
-    percent: 0,
-    level: 'unchecked',
-    colorClass: 'bg-outline',
-  };
+  const metCount = rules.filter((rule) => rule.met).length;
+  if (metCount === rules.length)
+    return { percent: 100, level: 'strong', colorClass: 'bg-secondary' };
+  if (metCount > 0)
+    return { percent: 50, level: 'fair', colorClass: 'bg-primary-container' };
+  return { percent: 15, level: 'weak', colorClass: 'bg-error' };
 }

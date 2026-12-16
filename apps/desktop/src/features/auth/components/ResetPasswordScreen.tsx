@@ -5,19 +5,14 @@ import {
   CheckCircle,
   CircleNotch,
   Clock,
-  Eye,
-  EyeSlash,
   Key,
-  LockKey,
-  WarningCircle,
-  XCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../components/Button';
-import { Input } from '../../../components/Input';
+import { FormErrorNotice } from '../../../components/FormErrorNotice';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { useResetPassword } from '../hooks/use-reset-password';
-import { PasswordRequirements } from './PasswordRequirements';
+import { NewPasswordFields } from './NewPasswordFields';
 
 interface ResetPasswordScreenProps {
   resetToken: string;
@@ -34,20 +29,11 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
 }) => {
   const { t } = useTranslation();
   const {
-    newPassword,
-    setNewPassword,
-    confirmPassword,
-    setConfirmPassword,
-    showPassword,
-    toggleShowPassword,
-    showConfirmPassword,
-    toggleShowConfirmPassword,
+    password,
     errorMessage,
     isSuccess,
     formattedTime,
     isTimerExpired,
-    rules,
-    passwordsMatch,
     isSubmitDisabled,
     isPending,
     handleSubmit,
@@ -133,17 +119,7 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
             </div>
           )}
 
-          {/* Error Notice */}
-          {errorMessage && (
-            <div className="rounded-md border border-error/20 bg-error-container p-4 text-xs sm:text-sm text-on-error-container flex items-start gap-2.5">
-              <WarningCircle
-                size={18}
-                weight="fill"
-                className="shrink-0 mt-0.5 text-error"
-              />
-              <span className="font-medium">{errorMessage}</span>
-            </div>
-          )}
+          <FormErrorNotice message={errorMessage} />
 
           {/* Success State */}
           {isSuccess ? (
@@ -173,118 +149,10 @@ export const ResetPasswordScreen: React.FC<ResetPasswordScreenProps> = ({
           ) : (
             /* Reset Password Form */
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-              {/* New Password */}
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="reset-new-password"
-                  className="text-xs font-semibold uppercase tracking-wider text-on-surface"
-                >
-                  {t('auth:resetPassword.newPasswordLabel')}{' '}
-                  <span className="text-primary-container">*</span>
-                </label>
-                <div className="relative flex items-center">
-                  <div className="pointer-events-none absolute left-3.5 text-outline">
-                    <LockKey size={18} weight="bold" />
-                  </div>
-                  <Input
-                    variant="default"
-                    size="lg"
-                    id="reset-new-password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    disabled={isTimerExpired || isPending}
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder={t('auth:resetPassword.newPasswordPlaceholder')}
-                    className="pl-11 pr-11 placeholder-outline"
-                  />
-                  <Button
-                    variant="custom"
-                    type="button"
-                    onClick={toggleShowPassword}
-                    className="absolute right-3.5 text-outline hover:text-on-surface transition"
-                    tabIndex={-1}
-                  >
-                    {showPassword ? (
-                      <EyeSlash size={18} weight="bold" />
-                    ) : (
-                      <Eye size={18} weight="bold" />
-                    )}
-                  </Button>
-                </div>
-              </div>
-
-              {/* Requirements Checklist */}
-              <div className="rounded-md border border-surface-container-highest bg-surface-container-low p-4">
-                <span className="block text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant mb-2.5">
-                  {t('auth:rules.securityRequirements')}
-                </span>
-                <PasswordRequirements rules={rules} />
-              </div>
-
-              {/* Confirm Password */}
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="reset-confirm-password"
-                  className="text-xs font-semibold uppercase tracking-wider text-on-surface"
-                >
-                  {t('auth:resetPassword.confirmPasswordLabel')}{' '}
-                  <span className="text-primary-container">*</span>
-                </label>
-                <div className="relative flex items-center">
-                  <div className="pointer-events-none absolute left-3.5 text-outline">
-                    <LockKey size={18} weight="bold" />
-                  </div>
-                  <Input
-                    variant="default"
-                    size="lg"
-                    id="reset-confirm-password"
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    required
-                    disabled={isTimerExpired || isPending}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder={t(
-                      'auth:resetPassword.confirmPasswordPlaceholder',
-                    )}
-                    className="pl-11 pr-11 placeholder-outline"
-                  />
-                  <div className="absolute right-3.5 flex items-center gap-1">
-                    {confirmPassword.length > 0 &&
-                      (passwordsMatch ? (
-                        <CheckCircle
-                          size={18}
-                          weight="fill"
-                          className="text-brand-secondary"
-                        />
-                      ) : (
-                        <XCircle
-                          size={18}
-                          weight="fill"
-                          className="text-error"
-                        />
-                      ))}
-                    <Button
-                      variant="custom"
-                      type="button"
-                      onClick={toggleShowConfirmPassword}
-                      className="ml-1 text-outline hover:text-on-surface transition"
-                      tabIndex={-1}
-                    >
-                      {showConfirmPassword ? (
-                        <EyeSlash size={18} weight="bold" />
-                      ) : (
-                        <Eye size={18} weight="bold" />
-                      )}
-                    </Button>
-                  </div>
-                </div>
-                {confirmPassword.length > 0 && !passwordsMatch && (
-                  <p className="text-xs text-error">
-                    {t('auth:resetPassword.passwordsDoNotMatch')}
-                  </p>
-                )}
-              </div>
+              <NewPasswordFields
+                password={password}
+                disabled={isTimerExpired || isPending}
+              />
 
               {/* Submit CTA */}
               <Button

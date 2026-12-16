@@ -2,22 +2,17 @@ import { Trans, useTranslation } from '@jrs/client-core';
 import type { IAuthUser } from '@jrs/shared';
 import {
   ArrowLeft,
-  CheckCircle,
   CircleNotch,
   Clock,
-  Eye,
-  EyeSlash,
-  LockKey,
   ShieldCheck,
   Warning,
-  XCircle,
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../components/Button';
-import { Input } from '../../../components/Input';
+import { FormErrorNotice } from '../../../components/FormErrorNotice';
 import { LanguageToggle } from '../../../components/LanguageToggle';
 import { useFirstTimeSetup } from '../hooks/use-first-time-setup';
-import { PasswordRequirements } from './PasswordRequirements';
+import { NewPasswordFields } from './NewPasswordFields';
 
 interface FirstTimeSetupScreenProps {
   setupToken: string;
@@ -34,21 +29,11 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
 }) => {
   const { t } = useTranslation();
   const {
-    newPassword,
-    setNewPassword,
-    confirmPassword,
-    setConfirmPassword,
-    showPassword,
-    toggleShowPassword,
-    showConfirmPassword,
-    toggleShowConfirmPassword,
+    password,
     isLoading,
     errorMessage,
-    isSuccess,
     formattedTime,
     isTimerExpired,
-    rules,
-    passwordsMatch,
     isSubmitDisabled,
     handleSubmit,
   } = useFirstTimeSetup({
@@ -132,165 +117,40 @@ export const FirstTimeSetupScreen: React.FC<FirstTimeSetupScreenProps> = ({
           </div>
         )}
 
-        {/* Error Notification */}
         {errorMessage && (
-          <div className="mb-5 rounded-md border border-brand-tertiary/20 bg-brand-tertiary-subtle p-3.5 text-xs text-brand-tertiary">
-            <p className="font-medium">{errorMessage}</p>
+          <div className="mb-5">
+            <FormErrorNotice message={errorMessage} />
           </div>
         )}
 
-        {/* Success Confirmation */}
-        {isSuccess ? (
-          <div className="rounded-md border border-brand-secondary/20 bg-brand-secondary-subtle p-6 text-center">
-            <CheckCircle
-              size={42}
-              weight="fill"
-              className="mx-auto mb-2 text-brand-secondary"
-            />
-            <h3 className="text-base font-bold text-text-primary">
-              {t('auth:setup.successTitle')}
-            </h3>
-            <p className="mt-1 text-xs text-text-muted">
-              {t('auth:setup.successDesc')}
-            </p>
-          </div>
-        ) : (
-          /* Form */
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* New Password */}
-            <div>
-              <label
-                htmlFor="new-password"
-                className="block text-xs font-semibold uppercase tracking-wider text-text-muted"
-              >
-                {t('auth:setup.newPasswordLabel')}
-              </label>
-              <div className="relative mt-1.5">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-text-subtle">
-                  <LockKey size={18} weight="bold" />
-                </div>
-                <Input
-                  variant="default"
-                  size="lg"
-                  id="new-password"
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  disabled={isTimerExpired || isLoading}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder={t('auth:setup.newPasswordPlaceholder')}
-                  className="pl-11 pr-11 placeholder-text-subtle disabled:cursor-not-allowed disabled:bg-surface-muted"
-                />
-                <Button
-                  variant="custom"
-                  type="button"
-                  onClick={toggleShowPassword}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-text-subtle hover:text-text-primary"
-                  tabIndex={-1}
-                >
-                  {showPassword ? (
-                    <EyeSlash size={18} weight="bold" />
-                  ) : (
-                    <Eye size={18} weight="bold" />
-                  )}
-                </Button>
-              </div>
-            </div>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <NewPasswordFields
+            password={password}
+            disabled={isTimerExpired || isLoading}
+          />
 
-            {/* Live Requirements Checklist */}
-            <div className="rounded-md border border-border-subtle bg-surface-canvas p-3.5">
-              <span className="block text-[11px] font-semibold uppercase tracking-wider text-text-muted">
-                {t('auth:rules.securityRequirements')}
-              </span>
-              <div className="mt-2">
-                <PasswordRequirements rules={rules} />
-              </div>
-            </div>
+          {/* Submit Action */}
+          <Button
+            variant="primary"
+            size="lg"
+            type="submit"
+            disabled={isSubmitDisabled}
+            className="w-full"
+          >
+            {isLoading ? (
+              <>
+                <CircleNotch size={18} className="animate-spin" />
+                <span>{t('auth:setup.saving')}</span>
+              </>
+            ) : (
+              <span>{t('auth:setup.submitButton')}</span>
+            )}
+          </Button>
 
-            {/* Confirm Password */}
-            <div>
-              <label
-                htmlFor="confirm-password"
-                className="block text-xs font-semibold uppercase tracking-wider text-text-muted"
-              >
-                {t('auth:setup.confirmPasswordLabel')}
-              </label>
-              <div className="relative mt-1.5">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-text-subtle">
-                  <LockKey size={18} weight="bold" />
-                </div>
-                <Input
-                  variant="default"
-                  size="lg"
-                  id="confirm-password"
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  required
-                  disabled={isTimerExpired || isLoading}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder={t('auth:setup.confirmPasswordPlaceholder')}
-                  className="pl-11 pr-11 placeholder-text-subtle disabled:cursor-not-allowed disabled:bg-surface-muted"
-                />
-                <div className="absolute inset-y-0 right-0 flex items-center pr-3.5">
-                  {confirmPassword.length > 0 &&
-                    (passwordsMatch ? (
-                      <CheckCircle
-                        size={18}
-                        weight="fill"
-                        className="text-brand-secondary"
-                      />
-                    ) : (
-                      <XCircle
-                        size={18}
-                        weight="fill"
-                        className="text-brand-tertiary"
-                      />
-                    ))}
-                  <Button
-                    variant="custom"
-                    type="button"
-                    onClick={toggleShowConfirmPassword}
-                    className="ml-2 text-text-subtle hover:text-text-primary"
-                    tabIndex={-1}
-                  >
-                    {showConfirmPassword ? (
-                      <EyeSlash size={18} weight="bold" />
-                    ) : (
-                      <Eye size={18} weight="bold" />
-                    )}
-                  </Button>
-                </div>
-              </div>
-              {confirmPassword.length > 0 && !passwordsMatch && (
-                <p className="mt-1 text-[11px] text-brand-tertiary">
-                  {t('auth:setup.passwordsDoNotMatch')}
-                </p>
-              )}
-            </div>
-
-            {/* Submit Action */}
-            <Button
-              variant="primary"
-              size="lg"
-              type="submit"
-              disabled={isSubmitDisabled}
-              className="w-full"
-            >
-              {isLoading ? (
-                <>
-                  <CircleNotch size={18} className="animate-spin" />
-                  <span>{t('auth:setup.saving')}</span>
-                </>
-              ) : (
-                <span>{t('auth:setup.submitButton')}</span>
-              )}
-            </Button>
-
-            <p className="text-center text-[11px] leading-relaxed text-text-subtle">
-              {t('auth:setup.notice')}
-            </p>
-          </form>
-        )}
+          <p className="text-center text-[11px] leading-relaxed text-text-subtle">
+            {t('auth:setup.notice')}
+          </p>
+        </form>
       </div>
     </div>
   );
