@@ -1,16 +1,15 @@
 import { useAuth, useTranslation } from '@jrs/client-core';
 import { UserRole } from '@jrs/shared';
 import type React from 'react';
+import { useState } from 'react';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
-import { DriveFilePreviewModal } from '../activities/components/DriveFilePreviewModal';
-import { DriveDeleteDialogs } from './components/drive-explorer/DriveDeleteDialogs';
+import { addReportFiles } from '../../shared/files';
+import { DriveDialogs } from './components/drive-explorer/DriveDialogs';
 import { DriveExplorerHeader } from './components/drive-explorer/DriveExplorerHeader';
 import { ExplorerBreadcrumbBar } from './components/drive-explorer/ExplorerBreadcrumbBar';
 import { FilesDisplay } from './components/drive-explorer/FilesDisplay';
 import { FilesToolbar } from './components/drive-explorer/FilesToolbar';
-import { FolderModal } from './components/drive-explorer/FolderModal';
 import { FoldersSection } from './components/drive-explorer/FoldersSection';
-import { UploadFilesModal } from './components/drive-explorer/UploadFilesModal';
 import { useDriveExplorer } from './hooks/use-drive-explorer';
 
 export const DriveExplorerFeature: React.FC = () => {
@@ -22,29 +21,18 @@ export const DriveExplorerFeature: React.FC = () => {
 const DriveExplorerContent: React.FC = () => {
   const { t } = useTranslation();
   const explorer = useDriveExplorer();
-  const {
-    canAddHere,
-    isDraggingOver,
-    setIsDraggingOver,
-    handleDropFiles,
-    previewFile,
-    setPreviewFile,
-  } = explorer;
+  const { canAddHere, openDialog } = explorer;
+  const [isDraggingOver, setIsDraggingOver] = useState(false);
 
   return (
     <div className="flex flex-col gap-6 animate-in fade-in duration-200">
       {/* 1. Hero Header & Quota Dashboard */}
       <DriveExplorerHeader explorer={explorer} />
 
-      {(explorer.isFoldersError || explorer.isDriveFilesError) && (
+      {explorer.isError && (
         <QueryErrorNotice
           message={t('drive:loadFailed')}
-          onRetry={() => {
-            void Promise.all([
-              explorer.refetchFolders(),
-              explorer.refetchDriveFiles(),
-            ]);
-          }}
+          onRetry={explorer.refresh}
         />
       )}
 
@@ -58,9 +46,9 @@ const DriveExplorerContent: React.FC = () => {
         onDrop={(e) => {
           e.preventDefault();
           setIsDraggingOver(false);
-          if (canAddHere && e.dataTransfer.files) {
-            handleDropFiles(Array.from(e.dataTransfer.files));
-          }
+          if (!canAddHere) return;
+          const files = addReportFiles([], e.dataTransfer.files);
+          if (files.length > 0) openDialog({ type: 'upload', files });
         }}
         className={`w-full flex flex-col gap-5 relative rounded-xl transition-all ${
           isDraggingOver
@@ -84,19 +72,7 @@ const DriveExplorerContent: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Modals */}
-      <UploadFilesModal explorer={explorer} />
-      <FolderModal explorer={explorer} />
-      <DriveDeleteDialogs explorer={explorer} />
-
-      {/* Document Preview Modal */}
-      {previewFile && (
-        <DriveFilePreviewModal
-          isOpen={Boolean(previewFile)}
-          onClose={() => setPreviewFile(null)}
-          file={previewFile}
-        />
-      )}
+      <DriveDialogs explorer={explorer} />
     </div>
   );
 };

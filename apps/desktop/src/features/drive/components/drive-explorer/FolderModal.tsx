@@ -1,123 +1,138 @@
-import { CircleNotch, FolderPlus, X } from '@phosphor-icons/react';
+import {
+  type IDriveFolderOption,
+  useCreateDriveFolderMutation,
+  useRenameDriveFolderMutation,
+  useTranslation,
+} from '@jrs/client-core';
+import { FolderPlus } from '@phosphor-icons/react';
 import type React from 'react';
+import { useId, useState } from 'react';
 import { CustomSelect } from '../../../../components';
+import { AppModal } from '../../../../components/AppModal';
 import { Button } from '../../../../components/Button';
 import { Input } from '../../../../components/Input';
+import { ModalHeader } from '../../../../components/ModalHeader';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
+import { folderSelectOptions } from '../../utils/folder-tree';
 
 interface FolderModalProps {
   explorer: DriveExplorerState;
+  /** The folder to rename. A new one is created when absent. */
+  folder?: IDriveFolderOption;
+  /** Where to create the folder. The folder being shown when absent. */
+  parentId?: string;
+  onClose: () => void;
 }
 
-export const FolderModal: React.FC<FolderModalProps> = ({ explorer }) => {
-  const {
-    t,
-    parentFolderOptions,
-    folderModalState,
-    setFolderModalState,
-    folderNameInput,
-    setFolderNameInput,
-    folderParentIdInput,
-    setFolderParentIdInput,
-    isFolderSubmitting,
-    handleFolderSubmit,
-  } = explorer;
+export function FolderModal({
+  explorer: { tree, selectedFolder, selectFolder, canAddTo },
+  folder,
+  parentId: initialParentId,
+  onClose,
+}: FolderModalProps): React.ReactElement {
+  const { t } = useTranslation();
+  const id = useId();
+  const [name, setName] = useState(folder?.name ?? '');
+  const [parentId, setParentId] = useState(
+    initialParentId ?? selectedFolder?.id ?? tree.root?.id ?? '',
+  );
+  const createFolder = useCreateDriveFolderMutation();
+  const renameFolder = useRenameDriveFolderMutation();
+  const isSaving = createFolder.isPending || renameFolder.isPending;
+  const close = isSaving ? undefined : onClose;
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    try {
+      if (folder) {
+        await renameFolder.mutateAsync({ id: folder.id, name: name.trim() });
+      } else {
+        const created = await createFolder.mutateAsync({
+          name: name.trim(),
+          parentId: parentId || undefined,
+        });
+        selectFolder(created.id);
+      }
+      onClose();
+    } catch {
+      // HttpService displays the localized API error.
+    }
+  };
 
   return (
-    <>
-      {folderModalState && (
-        <div className="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-[440px] bg-white rounded-xl border border-surface-container-highest shadow-2xl overflow-hidden flex flex-col">
-            <div className="p-5 border-b border-surface-container flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center">
-                  <FolderPlus size={20} weight="bold" />
-                </div>
-                <h3 className="text-sm font-bold text-on-surface">
-                  {folderModalState.mode === 'create'
-                    ? t('drive:createFolderTitle')
-                    : t('drive:renameFolderTitle')}
-                </h3>
-              </div>
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => setFolderModalState(null)}
-                className="w-7 h-7 rounded-md bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
-              >
-                <X size={14} />
-              </Button>
-            </div>
-
-            <form
-              onSubmit={handleFolderSubmit}
-              className="p-5 flex flex-col gap-4"
+    <AppModal
+      isOpen
+      onClose={close}
+      closeOnEscape
+      aria-labelledby={`${id}-title`}
+    >
+      <ModalHeader
+        icon={FolderPlus}
+        title={t(
+          folder ? 'drive:renameFolderTitle' : 'drive:createFolderTitle',
+        )}
+        titleId={`${id}-title`}
+        onClose={close}
+      />
+      <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
+        {!folder && (
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor={`${id}-parent`}
+              className="text-xs font-bold text-on-surface-variant"
             >
-              {folderModalState.mode === 'create' && (
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    htmlFor="folder-parent-select"
-                    className="text-xs font-bold text-on-surface-variant"
-                  >
-                    {t('drive:parentFolder')}
-                  </label>
-                  <CustomSelect
-                    id="folder-parent-select"
-                    value={folderParentIdInput}
-                    onChange={(val) => setFolderParentIdInput(val)}
-                    options={parentFolderOptions}
-                    placeholder={t('drive:selectParentFolder')}
-                    variant="form"
-                    size="sm"
-                    className="w-full"
-                  />
-                </div>
-              )}
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="folder-name-input"
-                  className="text-xs font-bold text-on-surface-variant"
-                >
-                  {t('drive:folderName')}
-                </label>
-                <Input
-                  variant="default"
-                  size="sm"
-                  id="folder-name-input"
-                  type="text"
-                  value={folderNameInput}
-                  onChange={(e) => setFolderNameInput(e.target.value)}
-                  placeholder={t('drive:folderNamePlaceholder')}
-                  className="bg-surface-container-low"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container">
-                <Button
-                  variant="custom"
-                  type="button"
-                  onClick={() => setFolderModalState(null)}
-                  className="h-10 px-4 rounded-sm bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
-                >
-                  {t('common:cancel')}
-                </Button>
-                <Button
-                  variant="primary"
-                  size="md"
-                  type="submit"
-                  disabled={isFolderSubmitting || !folderNameInput.trim()}
-                >
-                  {isFolderSubmitting && (
-                    <CircleNotch size={14} className="animate-spin" />
-                  )}
-                  <span>{t('drive:saveFolder')}</span>
-                </Button>
-              </div>
-            </form>
+              {t('drive:parentFolder')}
+            </label>
+            <CustomSelect
+              id={`${id}-parent`}
+              value={parentId}
+              onChange={setParentId}
+              options={folderSelectOptions(tree, t, canAddTo)}
+              variant="form"
+              size="sm"
+              className="w-full"
+            />
           </div>
+        )}
+
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor={`${id}-name`}
+            className="text-xs font-bold text-on-surface-variant"
+          >
+            {t('drive:folderName')}
+          </label>
+          <Input
+            variant="default"
+            size="sm"
+            id={`${id}-name`}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder={t('drive:folderNamePlaceholder')}
+            className="bg-surface-container-low"
+          />
         </div>
-      )}
-    </>
+
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <Button
+            variant="outline"
+            size="md"
+            onClick={onClose}
+            disabled={isSaving}
+          >
+            {t('common:cancel')}
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
+            type="submit"
+            loading={isSaving}
+            disabled={!name.trim()}
+          >
+            {t('drive:saveFolder')}
+          </Button>
+        </div>
+      </form>
+    </AppModal>
   );
-};
+}

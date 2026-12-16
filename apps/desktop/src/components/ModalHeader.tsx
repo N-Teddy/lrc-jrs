@@ -7,7 +7,8 @@ interface ModalHeaderProps {
   icon: Icon;
   title: React.ReactNode;
   subtitle?: React.ReactNode;
-  onClose: () => void;
+  /** The button is disabled without it, e.g. while the window is saving. */
+  onClose?: () => void;
   /** Pass the same id as the modal's `aria-labelledby`. */
   titleId?: string;
 }
@@ -36,8 +37,9 @@ export function ModalHeader({
       <Button
         variant="custom"
         onClick={onClose}
+        disabled={!onClose}
         aria-label={t('common:close')}
-        className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer shrink-0"
+        className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <X size={16} />
       </Button>

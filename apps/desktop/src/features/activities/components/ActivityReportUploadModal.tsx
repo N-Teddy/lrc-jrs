@@ -1,30 +1,31 @@
 import {
+  type IDriveFolderOption,
   toast,
   useAuth,
-  useDeleteActivityReportMutation,
   useDriveFoldersQuery,
   useTranslation,
   useUploadActivityReportMutation,
 } from '@jrs/client-core';
 import type { IActivity, IActivityReport } from '@jrs/shared';
-import { Folder, HardDrives, UploadSimple, X } from '@phosphor-icons/react';
+import { Folder, HardDrives, UploadSimple } from '@phosphor-icons/react';
 import type React from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { CustomSelect, type SelectOption } from '../../../components';
+import { useId, useRef, useState } from 'react';
+import { CustomSelect } from '../../../components';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
+import { FilePicker } from '../../../components/FilePicker';
+import { ModalHeader } from '../../../components/ModalHeader';
 import { Textarea } from '../../../components/Textarea';
-import { addReportFiles } from '../../../shared/files';
 import { canAddToDriveFolder } from '../../drive/utils/drive-permissions.utils';
-import { ExistingReportsSection } from './activity-report-upload/ExistingReportsSection';
-import { ReportFileDropzone } from './activity-report-upload/ReportFileDropzone';
 import {
-  buildReportFolderOptions,
-  pickDefaultReportFolderId,
-} from './activity-report-upload/report-upload.utils';
+  createFolderTree,
+  folderSelectOptions,
+} from '../../drive/utils/folder-tree';
+import { DeleteReportDialog } from './activity-detail/DeleteReportDialog';
+import { ExistingReportsSection } from './activity-report-upload/ExistingReportsSection';
+import { pickDefaultReportFolderId } from './activity-report-upload/report-upload.utils';
 
 interface ActivityReportUploadModalProps {
-  isOpen: boolean;
   onClose: () => void;
   activity: IActivity;
   canManage: boolean;
@@ -32,12 +33,13 @@ interface ActivityReportUploadModalProps {
 
 export const ActivityReportUploadModal: React.FC<
   ActivityReportUploadModalProps
-> = ({ isOpen, onClose, activity, canManage }) => {
+> = ({ onClose, activity, canManage }) => {
   const { t } = useTranslation(['activities', 'common']);
 
+  const titleId = useId();
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [summary, setSummary] = useState(activity.report?.summary || '');
-  const [selectedFolderId, setSelectedFolderId] = useState<string>('');
+  const [chosenFolderId, setChosenFolderId] = useState<string>();
   const [reportToDelete, setReportToDelete] = useState<IActivityReport | null>(
     null,
   );
@@ -46,14 +48,10 @@ export const ActivityReportUploadModal: React.FC<
   const uploadAbortRef = useRef<AbortController | null>(null);
 
   const uploadMutation = useUploadActivityReportMutation();
-  const deleteMutation = useDeleteActivityReportMutation();
   const { user } = useAuth();
-  const { data: allFolders, isLoading: isFoldersLoading } =
-    useDriveFoldersQuery();
-  const driveFolders = useMemo(
-    () => allFolders?.filter((folder) => canAddToDriveFolder(user, folder)),
-    [allFolders, user],
-  );
+  const { data: folders, isLoading: isFoldersLoading } = useDriveFoldersQuery();
+  const canAddTo = (folder: IDriveFolderOption) =>
+    canAddToDriveFolder(user, folder);
 
   const existingReports: IActivityReport[] =
     activity.reports && activity.reports.length > 0
@@ -62,34 +60,10 @@ export const ActivityReportUploadModal: React.FC<
         ? [activity.report]
         : [];
 
-  const folderOptions: SelectOption[] = useMemo(
-    () => buildReportFolderOptions(driveFolders, t),
-    [driveFolders, t],
-  );
-
-  // Smart folder pre-selection based on activity properties
-  useEffect(() => {
-    if (driveFolders && driveFolders.length > 0 && !selectedFolderId) {
-      const picked = pickDefaultReportFolderId(driveFolders, activity);
-      if (picked) {
-        setSelectedFolderId(picked);
-      }
-    }
-  }, [driveFolders, activity, selectedFolderId]);
-
-  if (!isOpen) return null;
-
-  const handleFilesAdded = (fileList: FileList | File[]) => {
-    if (uploadMutation.isPending) return;
-    uploadIdRef.current = null;
-    setSelectedFiles(addReportFiles(selectedFiles, fileList));
-  };
-
-  const removeSelectedFile = (index: number) => {
-    if (uploadMutation.isPending) return;
-    uploadIdRef.current = null;
-    setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
-  };
+  const folderId =
+    chosenFolderId ??
+    pickDefaultReportFolderId(folders?.filter(canAddTo), activity) ??
+    '';
 
   const handleClose = () => {
     if (uploadMutation.isPending) {
@@ -101,10 +75,6 @@ export const ActivityReportUploadModal: React.FC<
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (selectedFiles.length === 0) {
-      toast.error(t('activities:reportsModal.selectAtLeastOne'));
-      return;
-    }
 
     let controller: AbortController | null = null;
     try {
@@ -115,8 +85,8 @@ export const ActivityReportUploadModal: React.FC<
       if (summary.trim()) {
         formData.append('summary', summary.trim());
       }
-      if (selectedFolderId) {
-        formData.append('folderId', selectedFolderId);
+      if (folderId) {
+        formData.append('folderId', folderId);
       }
 
       const uploadId = uploadIdRef.current ?? crypto.randomUUID();
@@ -152,178 +122,169 @@ export const ActivityReportUploadModal: React.FC<
     }
   };
 
-  const handleConfirmDelete = async () => {
-    if (!reportToDelete) return;
-    try {
-      await deleteMutation.mutateAsync({
-        activityId: activity.id,
-        fileId: reportToDelete.fileId,
-      });
-      setReportToDelete(null);
-    } catch {
-      // HttpService displays the localized API error.
-    }
-  };
-
   return (
-    <AppModal
-      isOpen={isOpen}
-      onClose={handleClose}
-      overlayClassName="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
-      panelClassName="w-full max-w-[620px] max-h-[90vh] bg-white rounded-xl border border-surface-container-highest shadow-2xl overflow-hidden flex flex-col"
-    >
-      {/* Header */}
-      <div className="p-6 border-b border-surface-container flex items-start justify-between bg-[#fffbf9]">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-lg bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center shrink-0">
-            <HardDrives size={24} weight="duotone" />
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-on-surface">
-              {t('activities:reportsModal.title')}
-            </h2>
-            <p className="text-xs text-outline mt-0.5 truncate max-w-sm">
-              {activity.title} ({activity.town?.name})
-            </p>
-          </div>
-        </div>
-        <Button
-          variant="custom"
-          type="button"
-          onClick={handleClose}
-          className="w-8 h-8 rounded-md bg-surface-container-low hover:bg-surface-container border border-surface-container-highest flex items-center justify-center text-outline hover:text-on-surface cursor-pointer transition-colors"
-        >
-          <X size={16} />
-        </Button>
-      </div>
-
-      <div className="flex-1 overflow-y-auto">
-        {/* Existing Reports Section */}
-        <ExistingReportsSection
-          reports={existingReports}
-          canManage={canManage}
-          reportToDelete={reportToDelete}
-          onRequestDelete={setReportToDelete}
-          onCancelDelete={() => setReportToDelete(null)}
-          onConfirmDelete={handleConfirmDelete}
-          isDeleting={deleteMutation.isPending}
+    <>
+      <AppModal
+        isOpen
+        onClose={handleClose}
+        closeOnBackdrop={false}
+        aria-labelledby={titleId}
+        overlayClassName="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
+        panelClassName="w-full max-w-[620px] max-h-[90vh] bg-white rounded-xl border border-surface-container-highest shadow-2xl overflow-hidden flex flex-col"
+      >
+        <ModalHeader
+          icon={HardDrives}
+          title={t('activities:reportsModal.title')}
+          subtitle={`${activity.title} (${activity.town?.name})`}
+          titleId={titleId}
+          onClose={handleClose}
         />
 
-        {/* Upload Form */}
-        <form onSubmit={handleUpload} className="p-6 flex flex-col gap-4">
-          {/* Destination Google Drive Folder Selection */}
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="activity-report-folder-select"
-              className="text-xs font-bold text-on-surface flex items-center justify-between"
-            >
-              <span className="flex items-center gap-1.5">
-                <Folder
-                  size={14}
-                  weight="bold"
-                  className="text-primary-container"
-                />
-                <span>{t('activities:reportsModal.destFolder')}</span>
-              </span>
-              {isFoldersLoading && (
-                <span className="text-[10px] text-outline animate-pulse">
-                  {t('activities:reportsModal.scanningFolders')}
-                </span>
-              )}
-            </label>
-            <CustomSelect
-              value={selectedFolderId}
-              onChange={(val) => {
-                uploadIdRef.current = null;
-                setSelectedFolderId(val);
-              }}
-              disabled={uploadMutation.isPending}
-              options={folderOptions}
-              variant="form"
-              size="md"
-              placeholder={t('activities:reportsModal.selectFolderPlaceholder')}
-            />
-          </div>
-
-          {/* Multiple File Upload Dropzone */}
-          <ReportFileDropzone
-            selectedFiles={selectedFiles}
-            onFilesAdded={handleFilesAdded}
-            onRemoveFile={removeSelectedFile}
-            hasExistingReports={existingReports.length > 0}
-            disabled={uploadMutation.isPending}
+        <div className="flex-1 overflow-y-auto">
+          {/* Existing Reports Section */}
+          <ExistingReportsSection
+            reports={existingReports}
+            canManage={canManage}
+            onDelete={setReportToDelete}
           />
 
-          {uploadMutation.isPending && (
-            <div className="flex flex-col gap-2" role="status">
-              <div className="flex justify-between gap-3 text-xs text-on-surface-variant">
-                <span>{t('activities:reportsModal.uploadProgress')}</span>
-                {uploadProgress !== null && <span>{uploadProgress}%</span>}
-              </div>
-              <progress
-                className="h-2 w-full accent-primary-container"
-                max={100}
-                value={uploadProgress ?? undefined}
-                aria-label={t('activities:reportsModal.uploadProgress')}
+          {/* Upload Form */}
+          <form onSubmit={handleUpload} className="p-6 flex flex-col gap-4">
+            {/* Destination Google Drive Folder Selection */}
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="activity-report-folder-select"
+                className="text-xs font-bold text-on-surface flex items-center justify-between"
+              >
+                <span className="flex items-center gap-1.5">
+                  <Folder
+                    size={14}
+                    weight="bold"
+                    className="text-primary-container"
+                  />
+                  <span>{t('activities:reportsModal.destFolder')}</span>
+                </span>
+                {isFoldersLoading && (
+                  <span className="text-[10px] text-outline animate-pulse">
+                    {t('activities:reportsModal.scanningFolders')}
+                  </span>
+                )}
+              </label>
+              <CustomSelect
+                id="activity-report-folder-select"
+                value={folderId}
+                onChange={(val) => {
+                  uploadIdRef.current = null;
+                  setChosenFolderId(val);
+                }}
+                disabled={uploadMutation.isPending}
+                options={folderSelectOptions(
+                  createFolderTree(folders ?? []),
+                  t,
+                  canAddTo,
+                )}
+                variant="form"
+                size="md"
               />
             </div>
-          )}
 
-          {/* Narrative Summary */}
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="activity-report-summary-input"
-              className="text-xs font-bold text-on-surface"
-            >
-              {t('activities:reportsModal.sessionNotes')}
-            </label>
-            <Textarea
-              variant="default"
-              id="activity-report-summary-input"
-              rows={2}
-              value={summary}
-              disabled={uploadMutation.isPending}
-              onChange={(e) => {
+            {/* Multiple File Upload Dropzone */}
+            <FilePicker
+              label={t(
+                existingReports.length > 0
+                  ? 'activities:reportsModal.uploadAdditional'
+                  : 'activities:reportsModal.selectReportFiles',
+              )}
+              files={selectedFiles}
+              onChange={(files) => {
                 uploadIdRef.current = null;
-                setSummary(e.target.value);
+                setSelectedFiles(files);
               }}
-              placeholder={t('activities:reportsModal.sessionNotesPlaceholder')}
-              className="px-3.5 py-2.5 bg-surface-container-low/50"
+              disabled={uploadMutation.isPending}
             />
-          </div>
 
-          {/* Footer actions */}
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <Button
-              variant="custom"
-              type="button"
-              onClick={handleClose}
-              className="h-10 px-4 rounded-sm border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"
-            >
-              {uploadMutation.isPending
-                ? t('activities:reportsModal.cancelUpload')
-                : t('common:cancel')}
-            </Button>
-            <Button
-              variant="primary"
-              size="md"
-              type="submit"
-              disabled={uploadMutation.isPending || selectedFiles.length === 0}
-            >
-              <UploadSimple size={16} weight="bold" />
-              <span>
+            {uploadMutation.isPending && (
+              <div className="flex flex-col gap-2" role="status">
+                <div className="flex justify-between gap-3 text-xs text-on-surface-variant">
+                  <span>{t('activities:reportsModal.uploadProgress')}</span>
+                  {uploadProgress !== null && <span>{uploadProgress}%</span>}
+                </div>
+                <progress
+                  className="h-2 w-full accent-primary-container"
+                  max={100}
+                  value={uploadProgress ?? undefined}
+                  aria-label={t('activities:reportsModal.uploadProgress')}
+                />
+              </div>
+            )}
+
+            {/* Narrative Summary */}
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="activity-report-summary-input"
+                className="text-xs font-bold text-on-surface"
+              >
+                {t('activities:reportsModal.sessionNotes')}
+              </label>
+              <Textarea
+                variant="default"
+                id="activity-report-summary-input"
+                rows={2}
+                value={summary}
+                disabled={uploadMutation.isPending}
+                onChange={(e) => {
+                  uploadIdRef.current = null;
+                  setSummary(e.target.value);
+                }}
+                placeholder={t(
+                  'activities:reportsModal.sessionNotesPlaceholder',
+                )}
+                className="px-3.5 py-2.5 bg-surface-container-low/50"
+              />
+            </div>
+
+            {/* Footer actions */}
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <Button
+                variant="custom"
+                type="button"
+                onClick={handleClose}
+                className="h-10 px-4 rounded-sm border border-surface-container-highest text-xs font-bold text-on-surface-variant hover:bg-surface-container-low transition-colors cursor-pointer"
+              >
                 {uploadMutation.isPending
-                  ? t('activities:reportsModal.syncing')
-                  : selectedFiles.length > 1
-                    ? t('activities:reportsModal.uploadMultiple', {
-                        count: selectedFiles.length,
-                      })
-                    : t('activities:reportsModal.uploadSingle')}
-              </span>
-            </Button>
-          </div>
-        </form>
-      </div>
-    </AppModal>
+                  ? t('activities:reportsModal.cancelUpload')
+                  : t('common:cancel')}
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
+                type="submit"
+                disabled={
+                  uploadMutation.isPending || selectedFiles.length === 0
+                }
+              >
+                <UploadSimple size={16} weight="bold" />
+                <span>
+                  {uploadMutation.isPending
+                    ? t('activities:reportsModal.syncing')
+                    : selectedFiles.length > 1
+                      ? t('activities:reportsModal.uploadMultiple', {
+                          count: selectedFiles.length,
+                        })
+                      : t('activities:reportsModal.uploadSingle')}
+                </span>
+              </Button>
+            </div>
+          </form>
+        </div>
+      </AppModal>
+      {reportToDelete && (
+        <DeleteReportDialog
+          activityId={activity.id}
+          report={reportToDelete}
+          onClose={() => setReportToDelete(null)}
+        />
+      )}
+    </>
   );
 };

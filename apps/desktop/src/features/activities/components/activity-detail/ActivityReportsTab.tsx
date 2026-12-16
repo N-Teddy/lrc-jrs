@@ -1,20 +1,13 @@
 import { useTranslation } from '@jrs/client-core';
 import type { IActivityReport } from '@jrs/shared';
-import {
-  Clock,
-  Eye,
-  FileDoc,
-  FilePdf,
-  FileText,
-  HardDrives,
-  Plus,
-  Trash,
-} from '@phosphor-icons/react';
+import { Clock, Eye, HardDrives, Plus, Trash } from '@phosphor-icons/react';
 import type React from 'react';
 import emptyDriveJpg from '../../../../assets/illustrations/empty-drive.jpg';
 import { EmptyState } from '../../../../components';
 import { Button } from '../../../../components/Button';
+import { FileIcon } from '../../../../components/FileIcon';
 import { formatDate } from '../../../../shared/dates';
+import { formatFileSize } from '../../../../shared/files';
 
 interface ActivityReportsTabProps {
   reports: IActivityReport[];
@@ -23,17 +16,6 @@ interface ActivityReportsTabProps {
   onDeleteReport: (report: IActivityReport) => void;
   onPreviewFile: (report: IActivityReport) => void;
 }
-
-const getFileIcon = (filename: string) => {
-  const ext = filename.split('.').pop()?.toLowerCase();
-  if (ext === 'pdf')
-    return <FilePdf size={28} className="text-error" weight="fill" />;
-  if (ext === 'doc' || ext === 'docx')
-    return <FileDoc size={28} className="text-[#0284c7]" weight="fill" />;
-  return (
-    <FileText size={28} className="text-primary-container" weight="fill" />
-  );
-};
 
 export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
   reports,
@@ -98,20 +80,20 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
             </div>
           </div>
           <div className="p-3.5 rounded-lg bg-surface-container-low/60 border border-surface-container-highest flex items-center gap-3">
-            <div className="w-9 h-9 rounded-md bg-white border border-surface-container-highest text-primary-container flex items-center justify-center font-bold text-xs">
-              MB
+            <div className="w-9 h-9 rounded-md bg-white border border-surface-container-highest text-primary-container flex items-center justify-center">
+              <HardDrives size={16} weight="bold" />
             </div>
             <div className="flex flex-col">
               <span className="text-[10px] font-bold text-outline uppercase tracking-wider">
                 {t('activities:detail.reportsTab.totalSize')}
               </span>
               <span className="text-xs font-semibold text-on-surface">
-                {t('activities:detail.reportsTab.mbStored', {
-                  size: (
-                    reports.reduce((acc, r) => acc + (r.fileSize || 0), 0) /
-                    (1024 * 1024)
-                  ).toFixed(2),
-                })}
+                {formatFileSize(
+                  reports.reduce(
+                    (sum, report) => sum + (report.fileSize ?? 0),
+                    0,
+                  ),
+                )}
               </span>
             </div>
           </div>
@@ -143,7 +125,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
               <div className="flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center shrink-0 border border-surface-container-highest text-primary-container">
-                    {getFileIcon(rep.filename)}
+                    <FileIcon filename={rep.filename} />
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     {canManage && (
@@ -181,9 +163,7 @@ export const ActivityReportsTab: React.FC<ActivityReportsTabProps> = ({
                     {rep.fileSize && (
                       <>
                         <span>•</span>
-                        <span>
-                          {(rep.fileSize / 1024 / 1024).toFixed(2)} MB
-                        </span>
+                        <span>{formatFileSize(rep.fileSize)}</span>
                       </>
                     )}
                   </div>

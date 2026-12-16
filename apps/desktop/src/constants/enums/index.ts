@@ -2,7 +2,6 @@ export { AccountStateFilter } from './account-state';
 export { ActivityDetailTab } from './activity-view';
 export { AttendanceScopeFilter } from './attendance-scope';
 export { DriveSortBy } from './drive-sort-by';
-export { FileTypeFilter } from './file-type-filter';
 export { MemberDetailTab } from './member-detail-tab';
 export { MemberSubTab } from './member-sub-tab';
 export { NotificationCategoryFilter } from './notification-category';

@@ -1,3 +1,4 @@
+import { type IDriveFileVaultItem, useTranslation } from '@jrs/client-core';
 import {
   ArrowsClockwise,
   CloudArrowUp,
@@ -6,27 +7,28 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../../components/Button';
+import { formatFileSize } from '../../../../shared/files';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
 
 interface DriveExplorerHeaderProps {
   explorer: DriveExplorerState;
 }
 
+const totalSize = (files: IDriveFileVaultItem[]) =>
+  formatFileSize(files.reduce((sum, file) => sum + (file.fileSize ?? 0), 0));
+
 export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
   explorer,
 }) => {
+  const { t } = useTranslation();
   const {
-    t,
     canAddHere,
-    folders,
-    allReports,
-    filteredReports,
-    totalSizeBytes,
-    currentFolderSizeBytes,
+    folderCount,
+    allFiles,
+    visibleFiles,
     isRefreshing,
-    handleRefreshSync,
-    handleOpenUploadModal,
-    handleOpenCreateFolderModal,
+    refresh,
+    openDialog,
   } = explorer;
 
   return (
@@ -57,7 +59,7 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
             variant="outline"
             size="md"
             type="button"
-            onClick={handleRefreshSync}
+            onClick={refresh}
             disabled={isRefreshing}
             title={t('drive:refreshTitle')}
           >
@@ -73,7 +75,7 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
               <Button
                 variant="custom"
                 type="button"
-                onClick={() => handleOpenCreateFolderModal()}
+                onClick={() => openDialog({ type: 'create-folder' })}
                 className="h-10 px-3.5 rounded-lg bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface-variant text-xs font-bold transition-all shadow-2xs flex items-center gap-2 cursor-pointer"
               >
                 <FolderSimplePlus size={16} weight="bold" />
@@ -83,7 +85,7 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
               <Button
                 variant="custom"
                 type="button"
-                onClick={() => handleOpenUploadModal()}
+                onClick={() => openDialog({ type: 'upload' })}
                 className="h-10 px-4 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer"
               >
                 <CloudArrowUp size={18} weight="bold" />
@@ -102,7 +104,7 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
           </span>
           <div className="flex items-baseline gap-1.5">
             <span className="text-base font-black text-on-surface">
-              {allReports.length}
+              {allFiles.length}
             </span>
             <span className="text-[11px] text-outline">
               {t('drive:unitFiles')}
@@ -116,9 +118,8 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
           </span>
           <div className="flex items-baseline gap-1.5">
             <span className="text-base font-black text-primary-container">
-              {(totalSizeBytes / (1024 * 1024)).toFixed(2)}
+              {totalSize(allFiles)}
             </span>
-            <span className="text-[11px] text-outline">MB</span>
           </div>
         </div>
 
@@ -128,7 +129,7 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
           </span>
           <div className="flex items-baseline gap-1.5">
             <span className="text-base font-black text-on-surface">
-              {folders.length}
+              {folderCount}
             </span>
             <span className="text-[11px] text-outline">
               {t('drive:unitFolders')}
@@ -142,10 +143,10 @@ export const DriveExplorerHeader: React.FC<DriveExplorerHeaderProps> = ({
           </span>
           <div className="flex items-baseline gap-1.5">
             <span className="text-base font-black text-success-text">
-              {filteredReports.length}
+              {visibleFiles.length}
             </span>
             <span className="text-[11px] text-outline">
-              ({(currentFolderSizeBytes / (1024 * 1024)).toFixed(1)} MB)
+              ({totalSize(visibleFiles)})
             </span>
           </div>
         </div>

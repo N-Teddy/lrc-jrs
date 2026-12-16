@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import {
   ArrowLeft,
   CaretRight,
@@ -17,39 +18,25 @@ interface ExplorerBreadcrumbBarProps {
 export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
   explorer,
 }) => {
-  const {
-    t,
-    canAddHere,
-    selectedFolderId,
-    setSelectedFolderId,
-    folderDetailMap,
-    rootFolder,
-    breadcrumbTrail,
-    handleOpenUploadModal,
-    handleOpenCreateFolderModal,
-  } = explorer;
+  const { t } = useTranslation();
+  const { canAddHere, tree, selectedFolder, selectFolder, openDialog } =
+    explorer;
+  const path = [
+    { id: null, name: t('drive:documentVault') },
+    ...(selectedFolder ? tree.pathTo(selectedFolder) : []),
+  ];
 
   return (
     <div className="bg-white rounded-xl border border-surface-container-highest shadow-xs p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       {/* Left: Up button + Breadcrumb Trail */}
       <div className="flex items-center gap-2 flex-wrap min-w-0">
-        {selectedFolderId !== 'ALL' && (
+        {selectedFolder && (
           <Button
             variant="custom"
             type="button"
-            onClick={() => {
-              const current = folderDetailMap.get(selectedFolderId);
-              if (
-                current?.parentId &&
-                current.parentId !== 'root' &&
-                current.parentId !== 'mock-root' &&
-                current.parentId !== rootFolder?.id
-              ) {
-                setSelectedFolderId(current.parentId);
-              } else {
-                setSelectedFolderId('ALL');
-              }
-            }}
+            onClick={() =>
+              selectFolder(tree.parentOf(selectedFolder)?.id ?? null)
+            }
             className="h-8 px-2.5 rounded-lg bg-surface-container-low hover:bg-primary-container text-on-surface-variant hover:text-white border border-surface-container-highest text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shrink-0 shadow-2xs"
             title={t('drive:upOneLevel')}
           >
@@ -60,12 +47,15 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
 
         {/* Breadcrumb Trail */}
         <nav className="flex items-center gap-1 flex-wrap text-xs font-semibold">
-          {breadcrumbTrail.map((crumb, idx) => {
-            const isLast = idx === breadcrumbTrail.length - 1;
+          {path.map((crumb, idx) => {
+            const isLast = idx === path.length - 1;
             const isRootCrumb = idx === 0;
 
             return (
-              <div key={crumb.id} className="flex items-center gap-1">
+              <div
+                key={crumb.id ?? 'vault'}
+                className="flex items-center gap-1"
+              >
                 {idx > 0 && (
                   <CaretRight
                     size={12}
@@ -76,7 +66,7 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
                 <Button
                   variant="custom"
                   type="button"
-                  onClick={() => setSelectedFolderId(crumb.id)}
+                  onClick={() => selectFolder(crumb.id)}
                   className={`px-2 py-1 rounded-md transition-all flex items-center gap-1.5 cursor-pointer ${
                     isLast
                       ? 'bg-on-primary-container text-primary-container font-black border border-peach-container'
@@ -111,7 +101,7 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
             <Button
               variant="custom"
               type="button"
-              onClick={() => handleOpenCreateFolderModal()}
+              onClick={() => openDialog({ type: 'create-folder' })}
               className="h-8 px-2.5 rounded-lg bg-white hover:bg-surface-container-low border border-surface-container-highest text-on-surface-variant text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
               title={t('drive:newFolder')}
             >
@@ -126,7 +116,7 @@ export const ExplorerBreadcrumbBar: React.FC<ExplorerBreadcrumbBarProps> = ({
             <Button
               variant="custom"
               type="button"
-              onClick={() => handleOpenUploadModal()}
+              onClick={() => openDialog({ type: 'upload' })}
               className="h-8 px-3 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
               title={t('drive:uploadDocuments')}
             >

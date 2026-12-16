@@ -1,3 +1,5 @@
+export { type FileKind, getFileKind } from './file-kind';
+export { formatFileSize } from './file-size';
 export {
   addReportFiles,
   getFileExtension,

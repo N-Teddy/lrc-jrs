@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import {
   ArrowCounterClockwise,
   CalendarBlank,
@@ -12,41 +13,37 @@ import Skeleton from 'react-loading-skeleton';
 import emptyDriveImg from '../../../../assets/illustrations/empty-drive.jpg';
 import { AppSkeletonTheme, EmptyState } from '../../../../components';
 import { Button } from '../../../../components/Button';
-import { FileTypeFilter, ViewMode } from '../../../../constants/enums';
+import { FileIcon } from '../../../../components/FileIcon';
+import { ViewMode } from '../../../../constants/enums';
 import { formatDate } from '../../../../shared/dates';
+import { formatFileSize, getFileExtension } from '../../../../shared/files';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
-import {
-  formatFileSize,
-  getFileIconConfig,
-} from '../../utils/drive-explorer.utils';
 
 interface FilesDisplayProps {
   explorer: DriveExplorerState;
 }
 
 export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
+  const { t } = useTranslation();
   const {
-    t,
     canManage,
     canAddHere,
-    searchTerm,
-    setSearchTerm,
-    fileTypeFilter,
-    setFileTypeFilter,
+    search,
+    setSearch,
+    fileKind,
+    setFileKind,
     viewMode,
-    isDriveFilesLoading,
-    folderMap,
-    directSubfolders,
-    filteredReports,
-    setDeleteFileTarget,
-    handlePreview,
-    handleOpenUploadModal,
+    isFilesLoading,
+    tree,
+    subfolders,
+    visibleFiles,
+    openDialog,
   } = explorer;
 
   return (
     <>
       {/* Files Display (Grid or Table) */}
-      {isDriveFilesLoading ? (
+      {isFilesLoading ? (
         <AppSkeletonTheme>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -54,8 +51,8 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
             ))}
           </div>
         </AppSkeletonTheme>
-      ) : filteredReports.length === 0 ? (
-        searchTerm || fileTypeFilter !== FileTypeFilter.All ? (
+      ) : visibleFiles.length === 0 ? (
+        search || fileKind !== 'ALL' ? (
           <EmptyState
             size="lg"
             imageSrc={emptyDriveImg}
@@ -65,12 +62,12 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
               label: t('common:clearFilters'),
               icon: <ArrowCounterClockwise size={15} weight="bold" />,
               onClick: () => {
-                setSearchTerm('');
-                setFileTypeFilter(FileTypeFilter.All);
+                setSearch('');
+                setFileKind('ALL');
               },
             }}
           />
-        ) : directSubfolders.length > 0 ? (
+        ) : subfolders.length > 0 ? (
           /* Inline friendly empty note when subfolders are present */
           <div className="bg-white rounded-xl border border-surface-container-highest p-8 text-center flex flex-col items-center justify-center gap-2">
             <div className="w-10 h-10 rounded-full bg-surface-container-low text-outline flex items-center justify-center">
@@ -86,7 +83,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
               <Button
                 variant="custom"
                 type="button"
-                onClick={() => handleOpenUploadModal()}
+                onClick={() => openDialog({ type: 'upload' })}
                 className="mt-2 h-8 px-3.5 rounded-lg bg-primary-container hover:bg-brand-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <UploadSimple size={14} weight="bold" />
@@ -106,7 +103,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                 ? {
                     label: t('drive:uploadDocuments'),
                     icon: <UploadSimple size={15} weight="bold" />,
-                    onClick: () => handleOpenUploadModal(),
+                    onClick: () => openDialog({ type: 'upload' }),
                   }
                 : undefined
             }
@@ -115,11 +112,9 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
       ) : viewMode === ViewMode.Grid ? (
         /* Mode 1: Grid Cards View */
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {filteredReports.map((report) => {
-            const config = getFileIconConfig(report.filename);
-            const IconComponent = config.icon;
+          {visibleFiles.map((report) => {
             const folderName = report.folderId
-              ? folderMap.get(report.folderId)
+              ? tree.byId.get(report.folderId)?.name
               : undefined;
 
             return (
@@ -130,29 +125,33 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                 {/* Top Row: File Icon Badge + Size + Extension */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div
-                      className={`w-9 h-9 rounded-lg ${config.bg} ${config.border} border ${config.color} flex items-center justify-center shrink-0`}
-                    >
-                      <IconComponent size={20} weight="duotone" />
+                    <div className="w-9 h-9 rounded-lg bg-surface-container-low border border-surface-container-highest flex items-center justify-center shrink-0">
+                      <FileIcon
+                        filename={report.filename}
+                        mimeType={report.mimeType}
+                        size={20}
+                      />
                     </div>
                     <div className="flex flex-col min-w-0">
                       <span
-                        onClick={() => handlePreview(report)}
+                        onClick={() =>
+                          openDialog({ type: 'preview-file', file: report })
+                        }
                         className="text-xs font-bold text-on-surface group-hover:text-primary-container transition-colors truncate cursor-pointer"
                         title={report.filename}
                       >
                         {report.filename}
                       </span>
                       <span className="text-[11px] text-outline">
-                        {formatFileSize(report.fileSize)}
+                        {report.fileSize
+                          ? formatFileSize(report.fileSize)
+                          : '—'}
                       </span>
                     </div>
                   </div>
 
-                  <span
-                    className={`text-[10px] font-black px-1.5 py-0.5 rounded ${config.bg} ${config.color} shrink-0`}
-                  >
-                    {config.badge}
+                  <span className="text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-surface-container-low text-on-surface-variant shrink-0">
+                    {getFileExtension(report.filename)}
                   </span>
                 </div>
 
@@ -192,7 +191,9 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                     <Button
                       variant="custom"
                       type="button"
-                      onClick={() => handlePreview(report)}
+                      onClick={() =>
+                        openDialog({ type: 'preview-file', file: report })
+                      }
                       className="p-1.5 rounded-md hover:bg-surface-container-low text-outline hover:text-primary-container transition-colors cursor-pointer"
                       title={t('drive:previewDocTitle')}
                     >
@@ -203,7 +204,9 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                       <Button
                         variant="custom"
                         type="button"
-                        onClick={() => setDeleteFileTarget(report)}
+                        onClick={() =>
+                          openDialog({ type: 'delete-file', file: report })
+                        }
                         className="p-1.5 rounded-md hover:bg-error-container/50 text-outline hover:text-error transition-colors cursor-pointer"
                         title={t('drive:deleteDocTitle')}
                       >
@@ -232,11 +235,9 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-container text-xs">
-              {filteredReports.map((report) => {
-                const config = getFileIconConfig(report.filename);
-                const IconComponent = config.icon;
+              {visibleFiles.map((report) => {
                 const folderName = report.folderId
-                  ? folderMap.get(report.folderId)
+                  ? tree.byId.get(report.folderId)?.name
                   : undefined;
 
                 return (
@@ -246,14 +247,16 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                   >
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <IconComponent
+                        <FileIcon
+                          filename={report.filename}
+                          mimeType={report.mimeType}
                           size={18}
-                          weight="duotone"
-                          className={`${config.color} shrink-0`}
                         />
                         <div className="flex flex-col min-w-0">
                           <span
-                            onClick={() => handlePreview(report)}
+                            onClick={() =>
+                              openDialog({ type: 'preview-file', file: report })
+                            }
                             className="font-bold text-on-surface hover:text-primary-container transition-colors truncate cursor-pointer"
                             title={report.filename}
                           >
@@ -275,7 +278,7 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                     </td>
 
                     <td className="py-3 px-3 text-outline font-mono text-[11px]">
-                      {formatFileSize(report.fileSize)}
+                      {report.fileSize ? formatFileSize(report.fileSize) : '—'}
                     </td>
 
                     <td className="py-3 px-3 text-outline">
@@ -287,7 +290,9 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                         <Button
                           variant="custom"
                           type="button"
-                          onClick={() => handlePreview(report)}
+                          onClick={() =>
+                            openDialog({ type: 'preview-file', file: report })
+                          }
                           className="p-1 rounded text-outline hover:text-primary-container"
                           title={t('drive:previewTitle')}
                         >
@@ -297,7 +302,9 @@ export const FilesDisplay: React.FC<FilesDisplayProps> = ({ explorer }) => {
                           <Button
                             variant="custom"
                             type="button"
-                            onClick={() => setDeleteFileTarget(report)}
+                            onClick={() =>
+                              openDialog({ type: 'delete-file', file: report })
+                            }
                             className="p-1 rounded text-outline hover:text-error"
                             title={t('drive:deleteTitle')}
                           >

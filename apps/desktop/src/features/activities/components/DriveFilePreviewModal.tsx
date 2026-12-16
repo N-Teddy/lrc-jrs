@@ -1,50 +1,36 @@
 import { useHttp, useTranslation } from '@jrs/client-core';
-import {
-  ArrowsClockwise,
-  DownloadSimple,
-  Eye,
-  FileDoc,
-  FileImage,
-  FilePdf,
-  FileText,
-  FileXls,
-  X,
-} from '@phosphor-icons/react';
+import { ArrowsClockwise, DownloadSimple, Eye, X } from '@phosphor-icons/react';
 import type React from 'react';
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
+import { FileIcon } from '../../../components/FileIcon';
 import { formatDate } from '../../../shared/dates';
+import {
+  formatFileSize,
+  getFileExtension,
+  getFileKind,
+} from '../../../shared/files';
 
 const PdfViewer = lazy(() =>
   import('./PdfViewer').then((module) => ({ default: module.PdfViewer })),
 );
 
-export interface IDriveFilePreview {
+interface IDriveFilePreview {
   fileId: string;
   filename: string;
   mimeType?: string;
-  webViewLink?: string;
   fileSize?: number;
   uploadedAt?: string;
   uploadedByName?: string;
 }
 
 interface DriveFilePreviewModalProps {
-  isOpen: boolean;
   onClose: () => void;
-  file: IDriveFilePreview | null;
+  file: IDriveFilePreview;
 }
 
 export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
-  isOpen,
   onClose,
   file,
 }) => {
@@ -63,30 +49,13 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
     setHasError(true);
   }, []);
 
-  const fileExt = useMemo(() => {
-    if (!file?.filename) return '';
-    const parts = file.filename.split('.');
-    return parts.length > 1 ? parts.pop()?.toLowerCase() || '' : '';
-  }, [file?.filename]);
-
-  const isPdf = useMemo(() => {
-    if (!file) return false;
-    if (file.mimeType === 'application/pdf') return true;
-    if (fileExt === 'pdf') return true;
-    // Fallback: if filename mentions rapport or report without another extension, treat as document
-    if (file.filename.toLowerCase().includes('pdf')) return true;
-    return false;
-  }, [file, fileExt]);
-
-  const isImage = useMemo(() => {
-    if (!file) return false;
-    if (file.mimeType?.startsWith('image/')) return true;
-    return ['png', 'jpg', 'jpeg', 'webp', 'svg', 'gif'].includes(fileExt);
-  }, [file, fileExt]);
+  const kind = getFileKind(file.filename, file.mimeType);
+  const isPdf = kind === 'PDF';
+  const isImage = kind === 'IMAGE';
+  const extension = getFileExtension(file.filename).toUpperCase();
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new attempt asks for the file again.
   useEffect(() => {
-    if (!isOpen || !file) return;
     let cancelled = false;
     let objectUrl: string | undefined;
     setHasError(false);
@@ -112,9 +81,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
       cancelled = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [file, http, isOpen, attempt]);
-
-  if (!isOpen || !file) return null;
+  }, [file.fileId, http, attempt]);
 
   const handleDownload = () => {
     if (!streamUrl) return;
@@ -124,47 +91,18 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
     anchor.click();
   };
 
-  const getFileIcon = (filename: string, mime?: string) => {
-    if (isPdf) {
-      return <FilePdf size={22} weight="bold" className="text-error" />;
-    }
-    if (isImage) {
-      return <FileImage size={22} weight="bold" className="text-[#7a5500]" />;
-    }
-    if (
-      mime?.includes('word') ||
-      ['doc', 'docx'].includes(fileExt) ||
-      filename.toLowerCase().includes('rapport')
-    ) {
-      return <FileDoc size={22} weight="bold" className="text-[#005fb0]" />;
-    }
-    if (mime?.includes('sheet') || ['xls', 'xlsx', 'csv'].includes(fileExt)) {
-      return <FileXls size={22} weight="bold" className="text-success-text" />;
-    }
-    return (
-      <FileText size={22} weight="bold" className="text-on-surface-variant" />
-    );
-  };
-
-  const formattedSize = file.fileSize
-    ? `${(file.fileSize / 1024 / 1024).toFixed(2)} MB`
-    : null;
-
   const displayBadge = isPdf
     ? t('drive:formats.pdf')
     : isImage
       ? t('drive:formats.image')
-      : fileExt
-        ? t('activities:preview.fileType', { type: fileExt.toUpperCase() })
-        : t('activities:preview.driveDocument');
+      : t('activities:preview.fileType', { type: extension });
 
   return (
     <AppModal
-      isOpen={isOpen}
+      isOpen
       onClose={onClose}
       closeOnEscape
-      role="dialog"
-      aria-modal="true"
+      aria-label={file.filename}
       overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/75 p-3 sm:p-6 backdrop-blur-xs animate-in fade-in duration-150"
       panelClassName={`bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden transition-all duration-200 ${
         isFullscreen
@@ -176,7 +114,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
       <div className="px-5 py-4 border-b border-surface-container-highest bg-white flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-surface-container-low border border-surface-container-highest flex items-center justify-center shrink-0">
-            {getFileIcon(file.filename, file.mimeType)}
+            <FileIcon filename={file.filename} mimeType={file.mimeType} />
           </div>
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-2">
@@ -188,7 +126,7 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
               </span>
             </div>
             <div className="flex items-center gap-2 text-xs text-outline mt-0.5">
-              {formattedSize && <span>{formattedSize}</span>}
+              {file.fileSize && <span>{formatFileSize(file.fileSize)}</span>}
               {file.uploadedByName && (
                 <>
                   <span>•</span>
@@ -318,7 +256,11 @@ export const DriveFilePreviewModal: React.FC<DriveFilePreviewModalProps> = ({
           /* 3. Document Card with Quick Launch Actions */
           <div className="p-8 max-w-md w-full flex flex-col items-center text-center gap-5 bg-white rounded-xl border border-surface-container-highest shadow-md animate-in zoom-in-95 duration-150">
             <div className="w-16 h-16 rounded-xl bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center">
-              {getFileIcon(file.filename, file.mimeType)}
+              <FileIcon
+                filename={file.filename}
+                mimeType={file.mimeType}
+                size={32}
+              />
             </div>
 
             <div className="flex flex-col gap-1.5">

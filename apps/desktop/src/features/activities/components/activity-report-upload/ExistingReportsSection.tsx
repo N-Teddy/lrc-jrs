@@ -1,29 +1,22 @@
 import { useTranslation } from '@jrs/client-core';
 import type { IActivityReport } from '@jrs/shared';
-import { Trash, WarningCircle } from '@phosphor-icons/react';
+import { Trash } from '@phosphor-icons/react';
 import type React from 'react';
 import { Button } from '../../../../components/Button';
+import { FileIcon } from '../../../../components/FileIcon';
 import { formatDate } from '../../../../shared/dates';
-import { getFileIcon } from './report-upload.utils';
+import { formatFileSize } from '../../../../shared/files';
 
 interface ExistingReportsSectionProps {
   reports: IActivityReport[];
   canManage: boolean;
-  reportToDelete: IActivityReport | null;
-  onRequestDelete: (report: IActivityReport) => void;
-  onCancelDelete: () => void;
-  onConfirmDelete: () => void;
-  isDeleting: boolean;
+  onDelete: (report: IActivityReport) => void;
 }
 
 export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
   reports,
   canManage,
-  reportToDelete,
-  onRequestDelete,
-  onCancelDelete,
-  onConfirmDelete,
-  isDeleting,
+  onDelete,
 }) => {
   const { t } = useTranslation(['activities', 'common']);
 
@@ -43,7 +36,7 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-md bg-surface-container-low flex items-center justify-center shrink-0">
-                {getFileIcon(rep.filename)}
+                <FileIcon filename={rep.filename} />
               </div>
               <div className="flex flex-col min-w-0">
                 <span className="font-bold text-xs text-on-surface truncate">
@@ -54,9 +47,7 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
                   {rep.uploadedAt
                     ? formatDate(rep.uploadedAt)
                     : t('activities:reportsModal.recently')}
-                  {rep.fileSize && (
-                    <> · {(rep.fileSize / 1024 / 1024).toFixed(2)} MB</>
-                  )}
+                  {rep.fileSize && <> · {formatFileSize(rep.fileSize)}</>}
                 </span>
               </div>
             </div>
@@ -66,7 +57,7 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
                 <Button
                   variant="custom"
                   type="button"
-                  onClick={() => onRequestDelete(rep)}
+                  onClick={() => onDelete(rep)}
                   className="w-7 h-7 rounded-md bg-error-container/50 hover:bg-error-container text-error flex items-center justify-center transition-colors cursor-pointer"
                   title={t('activities:reportsModal.deleteReport')}
                 >
@@ -77,44 +68,6 @@ export const ExistingReportsSection: React.FC<ExistingReportsSectionProps> = ({
           </div>
         ))}
       </div>
-
-      {/* Custom Confirmation Inline Modal for deleting report file */}
-      {reportToDelete && (
-        <div className="p-3.5 rounded-lg bg-on-primary-container border border-[#ffb4ab] flex flex-col gap-2 animate-in fade-in duration-150">
-          <div className="flex items-center gap-2 text-xs font-bold text-error">
-            <WarningCircle size={16} weight="bold" />
-            <span>
-              {t('activities:reportsModal.deleteConfirmTitle', {
-                filename: reportToDelete.filename,
-              })}
-            </span>
-          </div>
-          <p className="text-[11px] text-on-surface-variant">
-            {t('activities:reportsModal.deleteConfirmDesc')}
-          </p>
-          <div className="flex items-center justify-end gap-2 pt-1">
-            <Button
-              variant="custom"
-              type="button"
-              onClick={onCancelDelete}
-              className="px-3 py-1 rounded-md text-xs font-bold text-on-surface-variant hover:bg-white transition-colors cursor-pointer"
-            >
-              {t('activities:reportsModal.cancel')}
-            </Button>
-            <Button
-              variant="danger"
-              size="md"
-              type="button"
-              onClick={onConfirmDelete}
-              disabled={isDeleting}
-            >
-              {isDeleting
-                ? t('activities:reportsModal.deleting')
-                : t('activities:reportsModal.confirmDelete')}
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

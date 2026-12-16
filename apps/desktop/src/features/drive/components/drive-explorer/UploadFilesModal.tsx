@@ -1,190 +1,128 @@
-import { REPORT_UPLOAD } from '@jrs/shared';
-import { CircleNotch, CloudArrowUp, X } from '@phosphor-icons/react';
+import {
+  toast,
+  useTranslation,
+  useUploadStandaloneDriveFilesMutation,
+} from '@jrs/client-core';
+import { CloudArrowUp } from '@phosphor-icons/react';
 import type React from 'react';
+import { useId, useState } from 'react';
 import { CustomSelect } from '../../../../components';
+import { AppModal } from '../../../../components/AppModal';
 import { Button } from '../../../../components/Button';
-import { addReportFiles, REPORT_FILE_ACCEPT } from '../../../../shared/files';
+import { FilePicker } from '../../../../components/FilePicker';
+import { ModalHeader } from '../../../../components/ModalHeader';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
+import { folderSelectOptions } from '../../utils/folder-tree';
 
 interface UploadFilesModalProps {
   explorer: DriveExplorerState;
+  initialFiles?: File[];
+  onClose: () => void;
 }
 
-export const UploadFilesModal: React.FC<UploadFilesModalProps> = ({
-  explorer,
-}) => {
-  const {
-    t,
-    uploadFolderOptions,
-    isUploadModalOpen,
-    setIsUploadModalOpen,
-    uploadFiles,
-    setUploadFiles,
-    uploadFolderId,
-    setUploadFolderId,
-    isUploading,
-    uploadFileInputRef,
-    handleUploadSubmit,
-  } = explorer;
+export function UploadFilesModal({
+  explorer: { tree, selectedFolder, canAddTo },
+  initialFiles = [],
+  onClose,
+}: UploadFilesModalProps): React.ReactElement {
+  const { t } = useTranslation();
+  const id = useId();
+  const [files, setFiles] = useState(initialFiles);
+  const [folderId, setFolderId] = useState(
+    selectedFolder?.id ?? tree.root?.id ?? '',
+  );
+  const { mutateAsync: upload, isPending } =
+    useUploadStandaloneDriveFilesMutation();
+  const close = isPending ? undefined : onClose;
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const formData = new FormData();
+    for (const file of files) formData.append('files', file);
+    if (folderId) formData.append('folderId', folderId);
+
+    try {
+      const { failed } = await upload({ formData });
+      if (failed.length === 0) {
+        onClose();
+        return;
+      }
+      // Only these are sent again on the next try.
+      const failedIndexes = failed.map(({ index }) => index);
+      setFiles(files.filter((_, index) => failedIndexes.includes(index)));
+      toast.error(
+        t('drive:uploadFailedFiles', {
+          files: failed.map(({ filename }) => filename).join(', '),
+        }),
+      );
+    } catch {
+      // HttpService displays the localized API error.
+    }
+  };
 
   return (
-    <>
-      {isUploadModalOpen && (
-        <div className="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-[500px] bg-white rounded-xl border border-surface-container-highest shadow-2xl overflow-hidden flex flex-col">
-            <div className="p-5 border-b border-surface-container flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-on-primary-container border border-peach-container text-primary-container flex items-center justify-center">
-                  <CloudArrowUp size={20} weight="bold" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-on-surface">
-                    {t('drive:uploadTitle')}
-                  </h3>
-                  <p className="text-[11px] text-outline">
-                    {t('drive:uploadSubtitle')}
-                  </p>
-                </div>
-              </div>
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => setIsUploadModalOpen(false)}
-                className="w-7 h-7 rounded-md bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
-              >
-                <X size={14} />
-              </Button>
-            </div>
-
-            <form
-              onSubmit={handleUploadSubmit}
-              className="p-5 flex flex-col gap-4"
-            >
-              {/* Destination Folder Selector */}
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="upload-folder-destination"
-                  className="text-xs font-bold text-on-surface-variant"
-                >
-                  {t('drive:destFolderLabel')}
-                </label>
-                <CustomSelect
-                  id="upload-folder-destination"
-                  value={uploadFolderId}
-                  onChange={(val) => setUploadFolderId(val)}
-                  options={uploadFolderOptions}
-                  placeholder={t('drive:selectDestFolder')}
-                  variant="form"
-                  size="sm"
-                  className="w-full"
-                />
-              </div>
-
-              {/* Files Dropzone */}
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="upload-file-picker-input"
-                  className="text-xs font-bold text-on-surface-variant"
-                >
-                  {t('drive:filesToUpload')}
-                </label>
-                <input
-                  id="upload-file-picker-input"
-                  ref={uploadFileInputRef}
-                  type="file"
-                  multiple
-                  accept={REPORT_FILE_ACCEPT}
-                  className="hidden"
-                  onChange={(e) => {
-                    if (e.target.files) {
-                      setUploadFiles(
-                        addReportFiles(uploadFiles, e.target.files),
-                      );
-                      e.target.value = '';
-                    }
-                  }}
-                />
-
-                <div
-                  onClick={() => uploadFileInputRef.current?.click()}
-                  onDragOver={(event) => event.preventDefault()}
-                  onDrop={(event) => {
-                    event.preventDefault();
-                    setUploadFiles(
-                      addReportFiles(uploadFiles, event.dataTransfer.files),
-                    );
-                  }}
-                  className="border-2 border-dashed border-surface-container-highest hover:border-primary-container rounded-xl p-5 flex flex-col items-center justify-center gap-2 text-center bg-surface-container-low/50 hover:bg-surface transition-colors cursor-pointer"
-                >
-                  <CloudArrowUp size={28} className="text-primary-container" />
-                  <div className="flex flex-col">
-                    <span className="text-xs font-bold text-on-surface">
-                      {t('drive:dropzoneHint')}
-                    </span>
-                    <span className="text-[11px] text-outline mt-0.5">
-                      {t('drive:files.accepted', {
-                        max: REPORT_UPLOAD.MAX_FILE_MB,
-                        count: REPORT_UPLOAD.MAX_FILES,
-                      })}
-                    </span>
-                  </div>
-                </div>
-
-                {uploadFiles.length > 0 && (
-                  <div className="flex flex-col gap-1.5 max-h-36 overflow-y-auto mt-2">
-                    {uploadFiles.map((file, idx) => (
-                      <div
-                        key={`${file.name}-${idx}`}
-                        className="px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container-highest flex items-center justify-between text-xs"
-                      >
-                        <span className="truncate font-medium text-on-surface">
-                          {file.name}
-                        </span>
-                        <Button
-                          variant="custom"
-                          type="button"
-                          onClick={() =>
-                            setUploadFiles((prev) =>
-                              prev.filter((_, i) => i !== idx),
-                            )
-                          }
-                          className="text-outline hover:text-error ml-2"
-                        >
-                          <X size={13} />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container">
-                <Button
-                  variant="custom"
-                  type="button"
-                  onClick={() => setIsUploadModalOpen(false)}
-                  className="h-10 px-4 rounded-sm bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface-variant cursor-pointer"
-                >
-                  {t('common:cancel')}
-                </Button>
-                <Button
-                  variant="primary"
-                  size="md"
-                  type="submit"
-                  disabled={isUploading || uploadFiles.length === 0}
-                >
-                  {isUploading ? (
-                    <CircleNotch size={14} className="animate-spin" />
-                  ) : (
-                    <CloudArrowUp size={15} weight="bold" />
-                  )}
-                  <span>{t('drive:uploadNow')}</span>
-                </Button>
-              </div>
-            </form>
-          </div>
+    <AppModal
+      isOpen
+      onClose={close}
+      closeOnBackdrop={false}
+      closeOnEscape
+      aria-labelledby={`${id}-title`}
+    >
+      <ModalHeader
+        icon={CloudArrowUp}
+        title={t('drive:uploadTitle')}
+        subtitle={t('drive:uploadSubtitle')}
+        titleId={`${id}-title`}
+        onClose={close}
+      />
+      <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor={`${id}-folder`}
+            className="text-xs font-bold text-on-surface"
+          >
+            {t('drive:destFolderLabel')}
+          </label>
+          <CustomSelect
+            id={`${id}-folder`}
+            value={folderId}
+            onChange={setFolderId}
+            options={folderSelectOptions(tree, t, canAddTo)}
+            disabled={isPending}
+            variant="form"
+            size="sm"
+            className="w-full"
+          />
         </div>
-      )}
-    </>
+
+        <FilePicker
+          label={t('drive:filesToUpload')}
+          files={files}
+          onChange={setFiles}
+          disabled={isPending}
+        />
+
+        <div className="flex items-center justify-end gap-2 pt-2">
+          <Button
+            variant="outline"
+            size="md"
+            onClick={onClose}
+            disabled={isPending}
+          >
+            {t('common:cancel')}
+          </Button>
+          <Button
+            variant="primary"
+            size="md"
+            type="submit"
+            loading={isPending}
+            disabled={files.length === 0}
+          >
+            {!isPending && <CloudArrowUp size={15} weight="bold" />}
+            {t('drive:uploadNow')}
+          </Button>
+        </div>
+      </form>
+    </AppModal>
   );
-};
+}

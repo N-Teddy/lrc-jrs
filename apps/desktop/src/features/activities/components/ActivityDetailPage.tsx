@@ -3,7 +3,6 @@ import {
   useAttendanceQuery,
   useAuth,
   useCreateActivityReservationLinkMutation,
-  useDeleteActivityReportMutation,
   useReservationSettingsQuery,
   useTownContext,
   useTranslation,
@@ -131,8 +130,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   // Attendance live data
   const { data: attendanceData } = useAttendanceQuery(activity.id);
 
-  const deleteReportMutation = useDeleteActivityReportMutation();
-
   const isCurrentUserAp = user?.role === 'AP';
   const isLocked = Boolean(
     activity.isAttendanceLocked || attendanceData?.isLocked,
@@ -166,19 +163,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
     (activeTabState === ActivityDetailTab.Report && !canShowReportTab)
       ? ActivityDetailTab.Overview
       : activeTabState;
-
-  const handleDeleteReport = async () => {
-    if (!reportToDelete) return;
-    try {
-      await deleteReportMutation.mutateAsync({
-        activityId: activity.id,
-        fileId: reportToDelete.fileId,
-      });
-      setReportToDelete(null);
-    } catch {
-      // Handled by mutation error state
-    }
-  };
 
   // Attendees & Turnout KPIs
   const attendees = attendanceData?.attendees || [];
@@ -433,7 +417,6 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       {/* Report Upload Modal Dialog */}
       {isReportModalOpen && (
         <ActivityReportUploadModal
-          isOpen={isReportModalOpen}
           onClose={() => setIsReportModalOpen(false)}
           activity={activity}
           canManage={canManage}
@@ -443,19 +426,19 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
       {/* Direct Report Delete Confirmation Modal */}
       {reportToDelete && (
         <DeleteReportDialog
+          activityId={activity.id}
           report={reportToDelete}
-          isPending={deleteReportMutation.isPending}
           onClose={() => setReportToDelete(null)}
-          onConfirm={handleDeleteReport}
         />
       )}
 
       {/* Google Drive Document In-App Preview Modal */}
-      <DriveFilePreviewModal
-        isOpen={Boolean(previewFile)}
-        onClose={() => setPreviewFile(null)}
-        file={previewFile}
-      />
+      {previewFile && (
+        <DriveFilePreviewModal
+          onClose={() => setPreviewFile(null)}
+          file={previewFile}
+        />
+      )}
     </div>
   );
 };

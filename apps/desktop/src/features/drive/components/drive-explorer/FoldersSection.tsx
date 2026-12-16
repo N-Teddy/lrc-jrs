@@ -1,3 +1,4 @@
+import { useTranslation } from '@jrs/client-core';
 import {
   Folder,
   FolderOpen,
@@ -16,17 +17,15 @@ interface FoldersSectionProps {
 }
 
 export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
+  const { t } = useTranslation();
   const {
-    t,
     canManage,
     canAddTo,
-    setSelectedFolderId,
+    selectFolder,
     isFoldersLoading,
-    directSubfolders,
-    getAggregatedDocumentCount,
-    setDeleteFolderTarget,
-    handleOpenCreateFolderModal,
-    handleOpenRenameFolderModal,
+    subfolders,
+    countFilesIn,
+    openDialog,
   } = explorer;
 
   return (
@@ -52,7 +51,7 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
             </div>
           </AppSkeletonTheme>
         </div>
-      ) : directSubfolders.length > 0 ? (
+      ) : subfolders.length > 0 ? (
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -65,18 +64,18 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
                 {t('drive:folders')}
               </h3>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
-                {directSubfolders.length}
+                {subfolders.length}
               </span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5">
-            {directSubfolders.map((sub) => {
-              const count = getAggregatedDocumentCount(sub.id);
+            {subfolders.map((sub) => {
+              const count = countFilesIn(sub);
               return (
                 <div
                   key={sub.id}
-                  onClick={() => setSelectedFolderId(sub.id)}
+                  onClick={() => selectFolder(sub.id)}
                   className="group relative flex items-center justify-between p-3.5 rounded-xl border border-surface-container-highest bg-white hover:border-primary-container/40 hover:shadow-md transition-all cursor-pointer select-none"
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -89,9 +88,7 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
                       </span>
                       <span className="text-[11px] text-outline">
                         {count > 0
-                          ? count === 1
-                            ? t('drive:itemCount_one')
-                            : t('drive:itemCount_other', { count })
+                          ? t('drive:itemCount', { count })
                           : t('drive:empty')}
                       </span>
                     </div>
@@ -105,7 +102,12 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
                       <Button
                         variant="custom"
                         type="button"
-                        onClick={() => handleOpenCreateFolderModal(sub.id)}
+                        onClick={() =>
+                          openDialog({
+                            type: 'create-folder',
+                            parentId: sub.id,
+                          })
+                        }
                         className="p-1 rounded text-outline hover:text-primary-container hover:bg-surface-container-low transition-colors cursor-pointer"
                         title={t('drive:addSubfolder')}
                       >
@@ -116,7 +118,9 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
                           <Button
                             variant="custom"
                             type="button"
-                            onClick={() => handleOpenRenameFolderModal(sub)}
+                            onClick={() =>
+                              openDialog({ type: 'rename-folder', folder: sub })
+                            }
                             className="p-1 rounded text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors cursor-pointer"
                             title={t('drive:renameFolder')}
                           >
@@ -125,7 +129,9 @@ export const FoldersSection: React.FC<FoldersSectionProps> = ({ explorer }) => {
                           <Button
                             variant="custom"
                             type="button"
-                            onClick={() => setDeleteFolderTarget(sub)}
+                            onClick={() =>
+                              openDialog({ type: 'delete-folder', folder: sub })
+                            }
                             className="p-1 rounded text-outline hover:text-error hover:bg-[#fff0ed] transition-colors cursor-pointer"
                             title={t('drive:deleteFolderTitle')}
                           >

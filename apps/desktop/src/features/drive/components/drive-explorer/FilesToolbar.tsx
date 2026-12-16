@@ -1,88 +1,56 @@
-import {
-  ListBullets,
-  MagnifyingGlass,
-  SquaresFour,
-  X,
-} from '@phosphor-icons/react';
+import { useTranslation } from '@jrs/client-core';
+import { ListBullets, SquaresFour } from '@phosphor-icons/react';
 import type React from 'react';
-import { ViewModeSwitcher } from '../../../../components';
+import { SearchInput, ViewModeSwitcher } from '../../../../components';
 import { Button } from '../../../../components/Button';
-import { Input } from '../../../../components/Input';
-import {
-  DriveSortBy,
-  FileTypeFilter,
-  ViewMode,
-} from '../../../../constants/enums';
+import { DriveSortBy, ViewMode } from '../../../../constants/enums';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
+
+const FILE_KINDS = ['ALL', 'PDF', 'DOC', 'SHEET', 'IMAGE'] as const;
 
 interface FilesToolbarProps {
   explorer: DriveExplorerState;
 }
 
 export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
+  const { t } = useTranslation();
   const {
-    t,
-    selectedFolderId,
-    searchTerm,
-    setSearchTerm,
-    fileTypeFilter,
-    setFileTypeFilter,
+    selectedFolder,
+    search,
+    setSearch,
+    fileKind,
+    setFileKind,
     sortBy,
     setSortBy,
     viewMode,
     setViewMode,
     includeSubfolders,
     setIncludeSubfolders,
-    directSubfolders,
+    subfolders,
   } = explorer;
 
   return (
     <div className="bg-white rounded-sm border border-surface-container-highest shadow-xs p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
       {/* Search Input */}
-      <div className="relative flex-1">
-        <MagnifyingGlass
-          size={16}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-outline"
-        />
-        <Input
-          variant="default"
-          size="md"
-          type="text"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder={t('drive:filters.searchPlaceholder')}
-          className="pl-9 pr-8"
-        />
-        {searchTerm && (
-          <Button
-            variant="custom"
-            type="button"
-            onClick={() => setSearchTerm('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface"
-          >
-            <X size={14} />
-          </Button>
-        )}
-      </div>
+      <SearchInput
+        value={search}
+        onChange={setSearch}
+        placeholder={t('drive:filters.searchPlaceholder')}
+        grow
+      />
 
       {/* Type Filter Pills & Mode Switcher */}
       <div className="flex items-center gap-2 flex-wrap">
         {/* Type Pills */}
         <div className="flex items-center h-10 gap-1 p-1 rounded-sm bg-surface-container-low border border-surface-container-highest">
-          {[
-            FileTypeFilter.All,
-            FileTypeFilter.Pdf,
-            FileTypeFilter.Doc,
-            FileTypeFilter.Sheet,
-            FileTypeFilter.Image,
-          ].map((type) => (
+          {FILE_KINDS.map((type) => (
             <Button
               variant="custom"
               key={type}
               type="button"
-              onClick={() => setFileTypeFilter(type)}
+              onClick={() => setFileKind(type)}
               className={`h-full px-2.5 flex items-center rounded-sm text-[11px] font-bold transition-all cursor-pointer ${
-                fileTypeFilter === type
+                fileKind === type
                   ? 'bg-white text-primary-container shadow-2xs'
                   : 'text-outline hover:text-on-surface'
               }`}
@@ -93,7 +61,7 @@ export const FilesToolbar: React.FC<FilesToolbarProps> = ({ explorer }) => {
         </div>
 
         {/* Include Subfolders Checkbox (when inside a folder that has subfolders) */}
-        {selectedFolderId !== 'ALL' && directSubfolders.length > 0 && (
+        {selectedFolder && subfolders.length > 0 && (
           <label className="flex items-center gap-1.5 h-10 text-xs text-on-surface-variant font-semibold cursor-pointer select-none px-3 rounded-sm bg-surface-container-low border border-surface-container-highest">
             <input
               type="checkbox"
