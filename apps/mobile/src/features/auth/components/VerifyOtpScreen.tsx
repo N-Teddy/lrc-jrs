@@ -55,7 +55,9 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [resendNotice, setResendNotice] = useState<string | null>(null);
 
-  const inputRefs = useRef<Array<TextInput | null>>([]);
+  const inputRefs = useRef<Array<React.ComponentRef<typeof TextInput> | null>>(
+    [],
+  );
 
   // Countdown timer for resend
   useEffect(() => {
@@ -201,7 +203,7 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.surface} />
+      <StatusBar barStyle="dark-content" />
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <KeyboardAvoidingView
           style={styles.keyboardContainer}

@@ -155,7 +155,7 @@ export const MainAppTabBar: React.FC<MainAppTabBarProps> = ({
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.surface} />
+      <StatusBar barStyle="dark-content" />
 
       {/* Floating In-App Toast Notification */}
       <ToastNotification toast={toast} onDismiss={handleDismissToast} />

@@ -199,7 +199,7 @@ export const MembersListScreen: React.FC<MembersListScreenProps> = ({
           refreshControl={
             <RefreshControl
               refreshing={isRefetching}
-              onRefresh={refetch}
+              onRefresh={() => void refetch()}
               tintColor={colors.primary}
               colors={[colors.primary]}
             />
