@@ -2,11 +2,7 @@ import {
   type INotification,
   type NotificationResource,
   toast,
-  useMarkAllNotificationsReadMutation,
-  useMarkNotificationReadMutation,
-  useNotificationsQuery,
   useNotificationsSubscription,
-  useTownContext,
   useTranslation,
   useUnreadNotificationCountQuery,
 } from '@jrs/client-core';
@@ -14,14 +10,12 @@ import { Bell } from '@phosphor-icons/react';
 import { AnimatePresence } from 'motion/react';
 import type React from 'react';
 import { useCallback, useRef, useState } from 'react';
-import { getDesktopPreferences } from '../../features/settings/preferences';
-import { useDismiss } from '../../hooks/use-dismiss';
-import { Button } from '../Button';
+import { Button } from '../../../components/Button';
+import { useDismiss } from '../../../hooks/use-dismiss';
+import { getDesktopPreferences } from '../../settings/preferences';
+import { showNativeNotification } from '../utils/native-notification';
+import { getNotificationText } from '../utils/notification.utils';
 import { NotificationBellPanel } from './NotificationBellPanel';
-import {
-  getNotificationText,
-  triggerNativeDesktopNotification,
-} from './notification-bell.utils';
 
 interface NotificationBellProps {
   onNavigateToResource?: (resource: NotificationResource) => void;
@@ -33,70 +27,36 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
   onOpenNotificationsPage,
 }) => {
   const { t } = useTranslation();
-  const { availableTowns } = useTownContext();
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Queries & Mutations
   const { data: unreadCount = 0 } = useUnreadNotificationCountQuery();
-  const { data: notificationsData, isLoading } = useNotificationsQuery({
-    unreadOnly: activeTab === 'unread',
-    limit: 25,
-  });
-
-  const markReadMutation = useMarkNotificationReadMutation();
-  const markAllReadMutation = useMarkAllNotificationsReadMutation();
 
   // Real-time WebSocket subscription & Native Notification integration
   const handleIncomingNotification = useCallback(
-    async (notification: INotification) => {
+    (notification: INotification) => {
       const { title, body } = getNotificationText(notification, t);
 
-      // Always dispatch native OS push notification
       const preferences = getDesktopPreferences();
-      if (preferences.desktopNotifications)
-        await triggerNativeDesktopNotification(title, body);
+      if (preferences.desktopNotifications) {
+        void showNativeNotification(title, body);
+      }
 
-      // In-app toast feedback
-      if (preferences.notificationPopups)
+      if (preferences.notificationPopups) {
         toast.info(body, {
           title,
           duration: 5000,
         });
+      }
     },
     [t],
   );
 
-  const { status: socketStatus } = useNotificationsSubscription({
+  const { status: connection } = useNotificationsSubscription({
     onNotificationReceived: handleIncomingNotification,
   });
 
   useDismiss([dropdownRef], () => setIsOpen(false), isOpen);
-
-  const handleNotificationClick = (notification: INotification) => {
-    if (!notification.read) {
-      markReadMutation.mutate(notification._id);
-    }
-
-    if (notification.resource && onNavigateToResource) {
-      onNavigateToResource(notification.resource);
-      setIsOpen(false);
-    }
-  };
-
-  const handleQuickMarkRead = (e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
-    markReadMutation.mutate(id);
-  };
-
-  const handleSeeAll = () => {
-    setIsOpen(false);
-    onOpenNotificationsPage?.();
-  };
-
-  const notifications = notificationsData?.data || [];
-  const totalCount = notificationsData?.total || notifications.length;
 
   return (
     <div ref={dropdownRef} className="relative">
@@ -130,19 +90,17 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
         {isOpen && (
           <NotificationBellPanel
             unreadCount={unreadCount}
-            totalCount={totalCount}
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-            notifications={notifications}
-            isLoading={isLoading}
-            availableTowns={availableTowns}
-            onItemClick={handleNotificationClick}
-            onQuickMarkRead={handleQuickMarkRead}
+            connection={connection}
+            onOpen={(item) => {
+              if (!item.resource) return;
+              onNavigateToResource?.(item.resource);
+              setIsOpen(false);
+            }}
+            onSeeAll={() => {
+              setIsOpen(false);
+              onOpenNotificationsPage?.();
+            }}
             onClose={() => setIsOpen(false)}
-            onMarkAllRead={() => markAllReadMutation.mutate()}
-            isMarkAllPending={markAllReadMutation.isPending}
-            socketStatus={socketStatus}
-            onSeeAll={handleSeeAll}
           />
         )}
       </AnimatePresence>

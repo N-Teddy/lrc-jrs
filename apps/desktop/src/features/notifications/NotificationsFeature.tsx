@@ -4,250 +4,177 @@ import {
   useMarkAllNotificationsReadMutation,
   useMarkNotificationReadMutation,
   useNotificationsQuery,
-  useTownContext,
   useTranslation,
   useUnreadNotificationCountQuery,
 } from '@jrs/client-core';
-import { Buildings } from '@phosphor-icons/react';
+import { ArrowsClockwise, Checks } from '@phosphor-icons/react';
 import type React from 'react';
-import { useMemo, useState } from 'react';
 import emptyNotificationsImg from '../../assets/illustrations/empty-notifications.jpg';
-import {
-  EmptyState,
-  PaginationControl,
-  type SelectOption,
-} from '../../components';
-import { getNotificationText } from '../../components/notifications/notification-bell.utils';
+import { EmptyState, PaginationControl } from '../../components';
+import { Button } from '../../components/Button';
+import { PageHeader } from '../../components/PageHeader';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
-import { NotificationCategoryFilter } from '../../constants/enums';
-import { useFilterState } from '../../shared/filtering';
-import { NotificationGroup } from './components/NotificationGroup';
-import { NotificationsFilterBar } from './components/NotificationsFilterBar';
-import { NotificationsHeader } from './components/NotificationsHeader';
-import { groupNotificationsByDate } from './components/notifications.utils';
+import { matchesSearch, useFilterState } from '../../shared/filtering';
+import {
+  NotificationCard,
+  NotificationSkeletons,
+} from './components/NotificationCard';
+import {
+  type NotificationFilters,
+  NotificationsFilterBar,
+} from './components/NotificationsFilterBar';
+import {
+  getNotificationText,
+  groupNotificationsByDate,
+} from './utils/notification.utils';
 
 interface NotificationsFeatureProps {
   onNavigateToResource?: (resource: NotificationResource) => void;
 }
 
-export const NotificationsFeature: React.FC<NotificationsFeatureProps> = ({
+export function NotificationsFeature({
   onNavigateToResource,
-}) => {
+}: NotificationsFeatureProps): React.ReactElement {
   const { t } = useTranslation();
-  const { availableTowns } = useTownContext();
+  const { search, setSearch, filters, setFilter, reset, page, setPage } =
+    useFilterState<NotificationFilters>({
+      filters: { status: 'all', category: 'ALL', townId: 'ALL' },
+    });
+  const { status, category, townId } = filters;
 
-  const [activeTab, setActiveTab] = useState<'all' | 'unread'>('all');
-  const {
-    search: searchQuery,
-    setSearch: setSearchQuery,
-    filters,
-    setFilter,
-    reset: resetFilters,
-    isFilterActive,
-    page,
-    setPage,
-  } = useFilterState<{
-    selectedCategory: NotificationCategoryFilter;
-    selectedTownFilter: string;
-  }>({
-    filters: {
-      selectedCategory: NotificationCategoryFilter.All,
-      selectedTownFilter: 'ALL',
-    },
-    search: '',
-  });
-  const { selectedCategory, selectedTownFilter } = filters;
-  const setSelectedCategory = (v: NotificationCategoryFilter) =>
-    setFilter('selectedCategory', v);
-  const setSelectedTownFilter = (v: string) =>
-    setFilter('selectedTownFilter', v);
-
-  const townOptions: SelectOption<string>[] = useMemo(() => {
-    return [
-      {
-        value: 'ALL',
-        label: t('notifications:allHubs'),
-        icon: Buildings,
-      },
-      ...availableTowns.map((town) => ({
-        value: town.id,
-        label: `${town.name} (${town.code})`,
-        icon: Buildings,
-      })),
-    ];
-  }, [availableTowns, t]);
-
-  // Queries & Mutations
   const { data: unreadCount = 0 } = useUnreadNotificationCountQuery();
-  const {
-    data: notificationsResponse,
-    isLoading,
-    isError: isNotificationsError,
-    refetch,
-    isRefetching,
-  } = useNotificationsQuery({
-    unreadOnly: activeTab === 'unread',
-    category: selectedCategory === 'ALL' ? undefined : selectedCategory,
-    townId: selectedTownFilter === 'ALL' ? undefined : selectedTownFilter,
-    page,
-    limit: 100,
-  });
-
-  const markReadMutation = useMarkNotificationReadMutation();
-  const markAllReadMutation = useMarkAllNotificationsReadMutation();
-
-  const allNotifications = notificationsResponse?.data || [];
-  const totalCount = notificationsResponse?.total || allNotifications.length;
+  const { data, isError, isLoading, isRefetching, refetch } =
+    useNotificationsQuery({
+      unreadOnly: status === 'unread',
+      category: category === 'ALL' ? undefined : category,
+      townId: townId === 'ALL' ? undefined : townId,
+      page,
+      limit: 100,
+    });
+  const markRead = useMarkNotificationReadMutation();
+  const markAllRead = useMarkAllNotificationsReadMutation();
 
   // The server stores keys, not the translated text, so it can't search in it.
-  const filteredNotifications = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return allNotifications;
-    return allNotifications.filter((item) => {
-      const { title, body } = getNotificationText(item, t);
-      return `${title} ${body}`.toLowerCase().includes(query);
-    });
-  }, [allNotifications, searchQuery, t]);
+  const notifications = (data?.data ?? []).filter((item) => {
+    const { title, body } = getNotificationText(item, t);
+    return matchesSearch(`${title} ${body}`, search.trim());
+  });
+  const hasActiveFilters =
+    Boolean(search) || category !== 'ALL' || townId !== 'ALL';
+  const emptyTexts = hasActiveFilters
+    ? ['notifications:noResultsTitle', 'notifications:noResultsSubtitle']
+    : status === 'unread'
+      ? ['notifications:allCaughtUp', 'notifications:emptyUnreadSubtitle']
+      : ['notifications:noNotifications', 'notifications:emptySubtitle'];
 
-  // Grouping into chronological sections: Today, Yesterday, Earlier This Week, Older
-  const groupedNotifications = useMemo(
-    () => groupNotificationsByDate(filteredNotifications, t),
-    [filteredNotifications, t],
-  );
-
-  const handleNotificationClick = (item: INotification) => {
-    if (!item.read) {
-      markReadMutation.mutate(item._id);
-    }
-
-    if (item.resource && onNavigateToResource) {
-      onNavigateToResource(item.resource);
-    }
+  const handleOpen = (item: INotification) => {
+    if (!item.read) markRead.mutate(item._id);
+    if (item.resource) onNavigateToResource?.(item.resource);
   };
 
-  const hasActiveFilters =
-    Boolean(searchQuery) ||
-    isFilterActive('selectedCategory') ||
-    isFilterActive('selectedTownFilter');
-
   return (
-    <div className="w-full space-y-6">
-      {/* 1. Header Overview Banner */}
-      <NotificationsHeader
-        unreadCount={unreadCount}
-        onRefresh={() => refetch()}
-        isRefetching={isRefetching}
-        onMarkAllRead={() => markAllReadMutation.mutate()}
-        isMarkAllPending={markAllReadMutation.isPending}
-      />
-
-      {/* 2. Search, Status Tabs, and Filtering Toolbar */}
-      <NotificationsFilterBar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        activeTab={activeTab}
-        onTabChange={(tab) => {
-          setActiveTab(tab);
-          setPage(1);
-        }}
-        totalCount={totalCount}
-        unreadCount={unreadCount}
-        showTownFilter={availableTowns.length > 1}
-        townOptions={townOptions}
-        selectedTownFilter={selectedTownFilter}
-        onTownFilterChange={setSelectedTownFilter}
-        selectedCategory={selectedCategory}
-        onCategoryChange={setSelectedCategory}
-      />
-
-      {/* 3. Notification Feed */}
-      <div className="space-y-6">
-        {isNotificationsError && notificationsResponse && (
-          <QueryErrorNotice
-            message={t('notifications:refreshFailed')}
-            onRetry={() => void refetch()}
-          />
-        )}
-        {isLoading ? (
-          /* Shimmer Skeleton rows */
-          <div className="space-y-2.5">
-            {[1, 2, 3, 4].map((n) => (
-              <div
-                key={n}
-                className="p-4 rounded-lg bg-white border border-surface-container-highest flex items-start gap-3.5 animate-pulse"
+    <div className="w-full flex flex-col gap-6">
+      <PageHeader
+        title={t('notifications:pageTitle')}
+        subtitle={t('notifications:pageSubtitle')}
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              onClick={() => void refetch()}
+              disabled={isRefetching}
+            >
+              <ArrowsClockwise
+                size={15}
+                weight="bold"
+                className={isRefetching ? 'animate-spin' : ''}
+              />
+              {t('common:refresh')}
+            </Button>
+            {unreadCount > 0 && (
+              <Button
+                onClick={() => markAllRead.mutate()}
+                loading={markAllRead.isPending}
               >
-                <div className="w-10 h-10 rounded-lg bg-[#f2ede9] shrink-0" />
-                <div className="flex-1 space-y-2.5">
-                  <div className="h-4 bg-[#f2ede9] rounded-md w-1/4" />
-                  <div className="h-3.5 bg-[#f7f2ef] rounded-md w-3/4" />
-                  <div className="h-3 bg-[#f7f2ef] rounded-md w-1/3" />
-                </div>
-              </div>
-            ))}
+                {!markAllRead.isPending && <Checks size={16} weight="bold" />}
+                {t('notifications:markAllRead')}
+              </Button>
+            )}
           </div>
-        ) : isNotificationsError && !notificationsResponse ? (
-          <QueryErrorNotice
-            message={t('notifications:loadFailed')}
-            onRetry={() => void refetch()}
-          />
-        ) : filteredNotifications.length === 0 ? (
-          /* Empty State */
+        }
+      />
+
+      <NotificationsFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        filters={filters}
+        onFilterChange={setFilter}
+        unreadCount={unreadCount}
+      />
+
+      {isError && (
+        <QueryErrorNotice
+          message={t(
+            data ? 'notifications:refreshFailed' : 'notifications:loadFailed',
+          )}
+          onRetry={() => void refetch()}
+        />
+      )}
+
+      {isLoading ? (
+        <NotificationSkeletons />
+      ) : (
+        data &&
+        notifications.length === 0 && (
           <EmptyState
             imageSrc={emptyNotificationsImg}
-            title={
-              hasActiveFilters
-                ? t('notifications:noResultsTitle')
-                : activeTab === 'unread'
-                  ? t('notifications:allCaughtUp')
-                  : t('notifications:noNotifications')
-            }
-            description={
-              hasActiveFilters
-                ? t('notifications:noResultsSubtitle')
-                : activeTab === 'unread'
-                  ? t('notifications:emptyUnreadSubtitle')
-                  : t('notifications:emptySubtitle')
-            }
+            title={t(emptyTexts[0])}
+            description={t(emptyTexts[1])}
             primaryAction={
               hasActiveFilters
-                ? {
-                    label: t('notifications:clearFilters'),
-                    onClick: resetFilters,
-                  }
+                ? { label: t('common:clearFilters'), onClick: reset }
                 : undefined
             }
           />
-        ) : (
-          /* Chronologically Grouped Notification Cards */
-          groupedNotifications.map((group) => (
-            <NotificationGroup
-              key={group.label}
-              group={group}
-              availableTowns={availableTowns}
-              onItemClick={handleNotificationClick}
-              onMarkRead={(id) => markReadMutation.mutate(id)}
+        )
+      )}
+
+      {groupNotificationsByDate(notifications, t).map((group) => (
+        <section key={group.label} className="space-y-2">
+          <div className="flex items-center gap-2 px-0.5">
+            <h3 className="text-[10px] font-black uppercase tracking-[0.14em] text-on-surface-variant">
+              {group.label}
+            </h3>
+            <span className="rounded-sm border border-surface-container-highest bg-white px-1.5 py-0.5 text-[10px] font-bold text-outline">
+              {group.items.length}
+            </span>
+            <div className="h-px flex-1 bg-surface-container-highest" />
+          </div>
+          {group.items.map((item) => (
+            <NotificationCard
+              key={item._id}
+              item={item}
+              onOpen={handleOpen}
+              onMarkRead={(id) => markRead.mutate(id)}
             />
-          ))
-        )}
-        {searchQuery.trim() &&
-          notificationsResponse &&
-          notificationsResponse.totalPages > 1 && (
-            <p className="text-center text-xs text-outline">
-              {t('notifications:searchThisPage', {
-                count: allNotifications.length,
-              })}
+          ))}
+        </section>
+      ))}
+
+      {data && data.totalPages > 1 && (
+        <div className="self-center flex flex-col items-center gap-2">
+          {search.trim() && (
+            <p className="text-xs text-outline">
+              {t('notifications:searchThisPage', { count: data.data.length })}
             </p>
           )}
-        {notificationsResponse && notificationsResponse.totalPages > 1 && (
-          <div className="self-center">
-            <PaginationControl
-              page={notificationsResponse.page}
-              totalPages={notificationsResponse.totalPages}
-              onPageChange={setPage}
-            />
-          </div>
-        )}
-      </div>
+          <PaginationControl
+            page={page}
+            totalPages={data.totalPages}
+            onPageChange={setPage}
+          />
+        </div>
+      )}
     </div>
   );
-};
+}

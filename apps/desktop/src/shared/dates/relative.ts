@@ -7,15 +7,9 @@ const MINUTE_MS = 60 * 1000;
 
 /**
  * Compact relative timestamp ("Just now", "5m ago", "2h ago", "3d ago").
- * Older than a week falls back to an absolute date; pass
- * `includeTime: true` to append the time of day (used by the
- * notifications feature feed; the bell panel shows date only).
+ * Older than a week shows the date and time.
  */
-export function formatRelativeTime(
-  dateStr: string,
-  t: TranslateFn,
-  options?: { includeTime?: boolean },
-): string {
+export function formatRelativeTime(dateStr: string, t: TranslateFn): string {
   const diffMs = Date.now() - new Date(dateStr).getTime();
   const diffMins = Math.floor(diffMs / MINUTE_MS);
   const diffHours = Math.floor(diffMins / 60);
@@ -29,7 +23,8 @@ export function formatRelativeTime(
   return formatDateTime(dateStr, {
     month: 'short',
     day: 'numeric',
-    ...(options?.includeTime ? { hour: '2-digit', minute: '2-digit' } : {}),
+    hour: '2-digit',
+    minute: '2-digit',
     fallback: dateStr,
   });
 }

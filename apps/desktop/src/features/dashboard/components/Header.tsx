@@ -10,11 +10,7 @@ import {
 } from '@phosphor-icons/react';
 import type React from 'react';
 import { useRef, useState } from 'react';
-import {
-  LanguageToggle,
-  NotificationBell,
-  UserAvatar,
-} from '../../../components';
+import { LanguageToggle, UserAvatar } from '../../../components';
 import { Button } from '../../../components/Button';
 import { RoleBadge } from '../../../components/RoleBadge';
 import { SignOutDialog } from '../../../components/SignOutDialog';
@@ -22,6 +18,7 @@ import { desktopConfig } from '../../../config';
 import { useDismiss } from '../../../hooks/use-dismiss';
 import { formatDate } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
+import { NotificationBell } from '../../notifications/components/NotificationBell';
 import type { DashboardTabId } from '../hooks/use-dashboard-layout';
 import { HeaderGlobalSearch } from './HeaderGlobalSearch';
 

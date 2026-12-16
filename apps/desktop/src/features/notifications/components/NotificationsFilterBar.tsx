@@ -1,159 +1,94 @@
-import { useTranslation } from '@jrs/client-core';
-import { Funnel } from '@phosphor-icons/react';
+import { useTownContext, useTranslation } from '@jrs/client-core';
+import type { NotificationCategory } from '@jrs/shared';
 import type React from 'react';
 import {
   CustomSelect,
+  FilterToolbar,
   SearchInput,
-  type SelectOption,
+  SegmentedTabs,
 } from '../../../components';
-import { Button } from '../../../components/Button';
-import { NotificationCategoryFilter } from '../../../constants/enums';
 
-interface NotificationsFilterBarProps {
-  searchQuery: string;
-  onSearchChange: (value: string) => void;
-  activeTab: 'all' | 'unread';
-  onTabChange: (tab: 'all' | 'unread') => void;
-  totalCount: number;
-  unreadCount: number;
-  showTownFilter: boolean;
-  townOptions: SelectOption<string>[];
-  selectedTownFilter: string;
-  onTownFilterChange: (value: string) => void;
-  selectedCategory: NotificationCategoryFilter;
-  onCategoryChange: (value: NotificationCategoryFilter) => void;
+export interface NotificationFilters extends Record<string, unknown> {
+  status: 'all' | 'unread';
+  category: 'ALL' | NotificationCategory;
+  /** A town's ID, or `ALL`. */
+  townId: string;
 }
 
-export const NotificationsFilterBar: React.FC<NotificationsFilterBarProps> = ({
-  searchQuery,
-  onSearchChange,
-  activeTab,
-  onTabChange,
-  totalCount,
-  unreadCount,
-  showTownFilter,
-  townOptions,
-  selectedTownFilter,
-  onTownFilterChange,
-  selectedCategory,
-  onCategoryChange,
-}) => {
-  const { t } = useTranslation();
+interface NotificationsFilterBarProps {
+  search: string;
+  onSearchChange: (value: string) => void;
+  filters: NotificationFilters;
+  onFilterChange: <K extends 'status' | 'category' | 'townId'>(
+    key: K,
+    value: NotificationFilters[K],
+  ) => void;
+  unreadCount: number;
+}
 
-  const categoryChips: {
-    id: NotificationCategoryFilter;
-    label: string;
-  }[] = [
-    {
-      id: NotificationCategoryFilter.All,
-      label: t('notifications:all'),
-    },
-    {
-      id: NotificationCategoryFilter.Activity,
-      label: t('notifications:categories.activity'),
-    },
-    {
-      id: NotificationCategoryFilter.Attendance,
-      label: t('notifications:categories.attendance'),
-    },
-    {
-      id: NotificationCategoryFilter.Member,
-      label: t('notifications:categories.member'),
-    },
-    {
-      id: NotificationCategoryFilter.Transfer,
-      label: t('notifications:categories.transfer'),
-    },
-    {
-      id: NotificationCategoryFilter.Security,
-      label: t('notifications:categories.security'),
-    },
-  ];
+export function NotificationsFilterBar({
+  search,
+  onSearchChange,
+  filters,
+  onFilterChange,
+  unreadCount,
+}: NotificationsFilterBarProps): React.ReactElement {
+  const { t } = useTranslation();
+  const { availableTowns } = useTownContext();
 
   return (
-    <div className="space-y-3.5 rounded-sm border border-surface-container-highest bg-white p-4 shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Search Box */}
-        <SearchInput
-          grow
-          value={searchQuery}
-          onChange={onSearchChange}
-          placeholder={t('notifications:searchPlaceholder')}
+    <FilterToolbar
+      actions={
+        <SegmentedTabs
+          tabs={[
+            { id: 'all', label: t('notifications:all') },
+            {
+              id: 'unread',
+              label: t('notifications:unread'),
+              count: unreadCount || undefined,
+              isUrgent: true,
+            },
+          ]}
+          activeId={filters.status}
+          onChange={(status) => onFilterChange('status', status)}
         />
-
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Unread / All Segmented Switch */}
-          <div className="flex items-center h-10 rounded-sm border border-surface-container-highest bg-surface-container-low p-0.5">
-            <Button
-              variant="custom"
-              onClick={() => onTabChange('all')}
-              className={`flex h-full cursor-pointer items-center gap-1.5 rounded-sm px-3 text-xs font-bold transition ${
-                activeTab === 'all'
-                  ? 'bg-white text-on-surface shadow-2xs'
-                  : 'text-outline hover:text-on-surface'
-              }`}
-            >
-              <span>{t('notifications:all')}</span>
-              <span className="text-[10px] font-semibold opacity-70">
-                ({totalCount})
-              </span>
-            </Button>
-            <Button
-              variant="custom"
-              onClick={() => onTabChange('unread')}
-              className={`flex h-full cursor-pointer items-center gap-1.5 rounded-sm px-3 text-xs font-bold transition ${
-                activeTab === 'unread'
-                  ? 'bg-white text-primary-container shadow-2xs'
-                  : 'text-outline hover:text-on-surface'
-              }`}
-            >
-              <span>{t('notifications:unread')}</span>
-              {unreadCount > 0 && (
-                <span className="rounded-sm bg-primary-container px-1.5 py-0.2 text-[10px] font-bold text-white">
-                  {unreadCount}
-                </span>
-              )}
-            </Button>
-          </div>
-
-          {/* Town Selector Filter (if multiple towns exist) */}
-          {showTownFilter && (
-            <CustomSelect<string>
-              value={selectedTownFilter}
-              onChange={onTownFilterChange}
-              options={townOptions}
-              size="md"
-              className="w-44"
-              ariaLabel={t('notifications:allHubs')}
-            />
-          )}
-        </div>
-      </div>
-
-      {/* Category Filter Chips */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-1 border-t border-surface-container">
-        <span className="text-[11px] font-bold text-outline uppercase tracking-wider mr-1 flex items-center gap-1 shrink-0">
-          <Funnel size={12} weight="bold" />
-          <span>{t('notifications:filterCategory')}</span>
-        </span>
-        {categoryChips.map((chip) => {
-          const isSelected = selectedCategory === chip.id;
-          return (
-            <Button
-              variant="custom"
-              key={chip.id}
-              onClick={() => onCategoryChange(chip.id)}
-              className={`flex h-8 shrink-0 cursor-pointer items-center rounded-sm px-3 text-xs font-bold transition-all ${
-                isSelected
-                  ? 'bg-primary-container text-white shadow-2xs'
-                  : 'bg-surface-container-low hover:bg-[#f2e6e0] text-on-surface-variant border border-surface-container-highest'
-              }`}
-            >
-              {chip.label}
-            </Button>
-          );
-        })}
-      </div>
-    </div>
+      }
+    >
+      <SearchInput
+        value={search}
+        onChange={onSearchChange}
+        placeholder={t('notifications:searchPlaceholder')}
+      />
+      <CustomSelect<NotificationFilters['category']>
+        value={filters.category}
+        onChange={(category) => onFilterChange('category', category)}
+        options={[
+          { value: 'ALL', label: t('notifications:allCategories') },
+          { value: 'ACTIVITY', label: t('notifications:categories.activity') },
+          {
+            value: 'ATTENDANCE',
+            label: t('notifications:categories.attendance'),
+          },
+          { value: 'MEMBER', label: t('notifications:categories.member') },
+          { value: 'TRANSFER', label: t('notifications:categories.transfer') },
+          { value: 'SECURITY', label: t('notifications:categories.security') },
+        ]}
+        ariaLabel={t('notifications:allCategories')}
+      />
+      {availableTowns.length > 1 && (
+        <CustomSelect
+          value={filters.townId}
+          onChange={(townId) => onFilterChange('townId', townId)}
+          options={[
+            { value: 'ALL', label: t('notifications:allHubs') },
+            ...availableTowns.map((town) => ({
+              value: town.id,
+              label: `${town.name} (${town.code})`,
+            })),
+          ]}
+          ariaLabel={t('notifications:allHubs')}
+        />
+      )}
+    </FilterToolbar>
   );
-};
+}

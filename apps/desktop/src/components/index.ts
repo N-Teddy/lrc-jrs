@@ -11,7 +11,6 @@ export * from './FilterToolbar';
 export * from './GenderIcon';
 export * from './Input';
 export * from './LanguageToggle';
-export * from './notifications/NotificationBell';
 export * from './PageHeader';
 export * from './PaginationControl';
 export * from './QueryErrorNotice';

@@ -4,7 +4,6 @@ export { AttendanceScopeFilter } from './attendance-scope';
 export { DriveSortBy } from './drive-sort-by';
 export { MemberDetailTab } from './member-detail-tab';
 export { MemberSubTab } from './member-sub-tab';
-export { NotificationCategoryFilter } from './notification-category';
 export { PeriodMode } from './period-mode';
 export { SortOrder } from './sort-order';
 export { DirectionFilter } from './transfer-direction';
