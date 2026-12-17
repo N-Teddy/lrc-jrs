@@ -26,7 +26,7 @@
     "@biomejs/biome": "^2.6.11",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@rolldown/binding-win32-x64-msvc": "1.4.0",
+    "@rolldown/binding-win32-x64-msvc": "1.5.0",
     "cross-env": "^10.1.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
