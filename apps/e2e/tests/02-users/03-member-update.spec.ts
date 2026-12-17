@@ -7,7 +7,9 @@ import {
   requireTownByCode,
   test,
 } from '../../src/fixtures';
+import { apiPath } from '../../src/platform/api-client';
 import { TINY_PNG } from '../../src/platform/multipart';
+import { emailTextCandidates } from '../01-auth/helpers';
 import { createMember } from './helpers';
 
 test.describe('Users — update member (PATCH /users/:id)', () => {
@@ -32,6 +34,20 @@ test.describe('Users — update member (PATCH /users/:id)', () => {
     });
     expect(body.data.fullName).toBe('E2E Renamed Member');
     expect(body.data.gender).toBe('FEMALE');
+    // A month is stored as its first day, like the date picker writes it.
+    expect(body.data.integrationDate).toBe('2026-09-01');
+    const picked = await expectSuccessResponse(
+      await users.update(ap.accessToken, member.id, {
+        integrationDate: '2025-03-14',
+      }),
+    );
+    expect(picked.data.integrationDate).toBe('2025-03-14');
+    for (const integrationDate of ['13-2026', '2026-9-1', 'sept 2026']) {
+      await expectAppError(
+        await users.update(ap.accessToken, member.id, { integrationDate }),
+        { status: 400 },
+      );
+    }
 
     const detail = await expectSuccessResponse(
       await users.get(ap.accessToken, member.id),
@@ -199,6 +215,99 @@ test.describe('Users — update member (PATCH /users/:id)', () => {
     await expectAppError(denied, { status: 403, errorCode: 'ERR_FORBIDDEN' });
   });
 
+  test('a PC changing the contact of another PC confirms with their own password', async ({
+    api,
+    auth,
+    users,
+    captures,
+  }) => {
+    const ap = await loginAs(auth, 'ap');
+    const pc = await loginAs(auth, 'pcDla');
+    const dla = await requireTownByCode(api, 'DLA');
+    const coPc = await createMember(users, ap.accessToken, {
+      homeTownId: dla.id,
+      role: 'PC',
+    });
+    const oldEmail = coPc.email as string;
+    const newEmail = `e2e.takeover.${Date.now()}@lrcjrs.test`;
+
+    try {
+      // A name change needs no password.
+      await expectSuccessResponse(
+        await users.update(pc.accessToken, coPc.id, { fullName: 'Co PC' }),
+        { successCode: 'SUCCESS_MEMBER_UPDATED' },
+      );
+
+      await expectAppError(
+        await users.update(pc.accessToken, coPc.id, { email: newEmail }),
+        { status: 400, errorCode: 'ERR_AUTH_CURRENT_PASSWORD_REQUIRED' },
+      );
+      await expectAppError(
+        await users.update(pc.accessToken, coPc.id, {
+          email: newEmail,
+          currentPassword: 'DefinitelyWrong1!',
+        }),
+        { status: 400, errorCode: 'ERR_AUTH_CURRENT_PASSWORD_INCORRECT' },
+      );
+      const unchanged = await expectSuccessResponse(
+        await users.get(ap.accessToken, coPc.id),
+      );
+      expect(unchanged.data.email).toBe(oldEmail);
+
+      await captures.clear();
+      const changed = await expectSuccessResponse(
+        await users.update(pc.accessToken, coPc.id, {
+          email: newEmail,
+          currentPassword: PRINCIPALS.pcDla.password,
+        }),
+        { successCode: 'SUCCESS_MEMBER_UPDATED' },
+      );
+      expect(changed.data.email).toBe(newEmail);
+
+      // The old email and the phone are warned, and the AP is told in the app.
+      const warning = await captures.waitForEmail((email) =>
+        email.rcptTo.some((to) => to.includes(oldEmail)),
+      );
+      expect(
+        emailTextCandidates(warning).some((text) => text.includes('Co PC')),
+      ).toBe(true);
+      const phoneDigits = coPc.phoneNumber.replace(/\D/g, '');
+      await captures.waitForWhatsAppMessage(
+        (message) =>
+          message.to.includes(phoneDigits) && message.text.includes('Co PC'),
+      );
+      await expect
+        .poll(
+          async () => {
+            const inbox = await api.get(apiPath('/notifications'), {
+              headers: { Authorization: `Bearer ${ap.accessToken}` },
+            });
+            const body = await inbox.json();
+            const items: Array<{
+              bodyKey: string;
+              resource?: { entityId?: string };
+            }> = body.data?.data ?? body.data?.items ?? body.data ?? [];
+            return items.some(
+              (item) =>
+                item.bodyKey ===
+                  'notifications:member.contactChangedByPcBody' &&
+                item.resource?.entityId === coPc.id,
+            );
+          },
+          { timeout: 10_000 },
+        )
+        .toBe(true);
+
+      // The AP changes a PC's contact without a password.
+      await expectSuccessResponse(
+        await users.update(ap.accessToken, coPc.id, { email: oldEmail }),
+      );
+    } finally {
+      // Frees the place: a town has at most two active PCs.
+      await users.updateRole(ap.accessToken, coPc.id, 'MEMBER');
+    }
+  });
+
   test('returns 404 for unknown member id', async ({ api, auth, users }) => {
     const ap = await loginAs(auth, 'ap');
     await requireTownByCode(api, 'DLA');
@@ -240,6 +349,16 @@ test.describe('Users — update member (PATCH /users/:id)', () => {
     });
     expect(body.data.avatarUrl).toBeTruthy();
     expect(body.data.avatarUrl).not.toBe(previousAvatar);
+
+    // The image is served from the configured upload folder (UPLOAD_DIR),
+    // like the logo the emails show.
+    for (const url of [
+      new URL(body.data.avatarUrl).pathname,
+      '/uploads/branding/logo.png',
+    ]) {
+      const served = await api.get(url);
+      expect(served.status(), url).toBe(200);
+    }
   });
 
   test('rejects invalid update payloads', async ({ api, auth, users }) => {

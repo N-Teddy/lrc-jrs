@@ -21,6 +21,7 @@ import { PublicRateLimitService } from '../../../core/rate-limit/public-rate-lim
 import {
   CreateReservationLinkDto,
   ReserveDto,
+  StaffReserveDto,
   UpdateReservationSettingsDto,
 } from '../dto';
 import { ReservationService } from '../services/reservation.service';
@@ -95,6 +96,29 @@ export class ReservationController {
   })
   getActivityReservations(@Param('id') id: string) {
     return this.reservations.getActivityReservations(id);
+  }
+
+  /** Reserves for someone from the app, who may be picked among the members. */
+  @Post('activities/:id/reservations')
+  @ApiBearerAuth()
+  @Authorize({
+    roles: [UserRole.AP, UserRole.PC],
+    action: 'write',
+    town: { source: 'body', key: 'townId' },
+  })
+  reserveFromApp(@Param('id') id: string, @Body() dto: StaffReserveDto) {
+    return this.reservations.reserveFromApp(id, dto);
+  }
+
+  @Delete('activities/:id/reservations/:reservationId')
+  @ApiBearerAuth()
+  @Authorize({ roles: [UserRole.AP, UserRole.PC], action: 'write' })
+  removeReservation(
+    @Param('id') id: string,
+    @Param('reservationId') reservationId: string,
+    @CurrentUser() user: IAuthUser,
+  ) {
+    return this.reservations.removeReservation(id, reservationId, user);
   }
 
   @Get('activities/:id/reservation-members')

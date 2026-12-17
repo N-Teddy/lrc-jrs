@@ -16,6 +16,7 @@
     "seed": "ts-node -r tsconfig-paths/register src/database/seeds/seed.ts",
     "seed:transfers": "ts-node -r tsconfig-paths/register src/database/seeds/seed-transfers.ts",
     "seed:avatars": "ts-node -r tsconfig-paths/register src/database/seeds/generate-user-avatars.ts",
+    "drive:backfill-vault-files": "ts-node -r tsconfig-paths/register src/database/seeds/backfill-vault-files.ts",
     "drive:make-reports-private": "ts-node -r tsconfig-paths/register src/database/seeds/remove-public-report-permissions.ts",
     "db:normalize": "ts-node -r tsconfig-paths/register src/database/migrations/normalize-schema.cli.ts",
     "seed:e2e": "ts-node -r tsconfig-paths/register src/database/seeds/seed-e2e.ts"

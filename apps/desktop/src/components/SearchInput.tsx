@@ -10,6 +10,8 @@ interface SearchInputProps {
   placeholder?: string;
   /** Takes the free space of its row instead of a fixed width. */
   grow?: boolean;
+  /** The longest search the server accepts. */
+  maxLength?: number;
 }
 
 export const SearchInput: React.FC<SearchInputProps> = ({
@@ -17,6 +19,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
   onChange,
   placeholder,
   grow = false,
+  maxLength,
 }) => {
   const { t } = useTranslation();
 
@@ -37,6 +40,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         variant="custom"
         type="text"
         value={value}
+        maxLength={maxLength}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}

@@ -1,5 +1,5 @@
 import { useAuth, useHttp, useTownContext } from '@jrs/client-core';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AuthScreen } from '../features/auth';
 import { type AppLink, useAppLink } from './use-app-link';
 
@@ -13,6 +13,11 @@ export function useDesktopAppFlow() {
   const [screen, setScreen] = useState<AuthScreen>({ name: 'login' });
   const [hasChosenTown, setHasChosenTown] = useState(false);
   const [isSessionTerminated, setIsSessionTerminated] = useState(false);
+  // Read by the server's "unauthorized" signal, which outlives renders.
+  const isSignedInRef = useRef(isAuthenticated);
+  useEffect(() => {
+    isSignedInRef.current = isAuthenticated;
+  }, [isAuthenticated]);
 
   const followLink = useCallback(
     (target: AppLink) => {
@@ -35,6 +40,9 @@ export function useDesktopAppFlow() {
   useEffect(
     () =>
       http.onUnauthorizedEvent(() => {
+        // Already signed out, e.g. the socket ended the session and said so:
+        // a late refused request must not show a second message.
+        if (!isSignedInRef.current) return;
         setIsSessionTerminated(true);
         setScreen({ name: 'login' });
       }),

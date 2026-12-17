@@ -14,7 +14,7 @@ import { EmptyState, PaginationControl } from '../../components';
 import { Button } from '../../components/Button';
 import { PageHeader } from '../../components/PageHeader';
 import { QueryErrorNotice } from '../../components/QueryErrorNotice';
-import { matchesSearch, useFilterState } from '../../shared/filtering';
+import { useFilterState } from '../../shared/filtering';
 import {
   NotificationCard,
   NotificationSkeletons,
@@ -23,10 +23,7 @@ import {
   type NotificationFilters,
   NotificationsFilterBar,
 } from './components/NotificationsFilterBar';
-import {
-  getNotificationText,
-  groupNotificationsByDate,
-} from './utils/notification.utils';
+import { groupNotificationsByDate } from './utils/notification.utils';
 
 interface NotificationsFeatureProps {
   onNavigateToResource?: (resource: NotificationResource) => void;
@@ -36,10 +33,18 @@ export function NotificationsFeature({
   onNavigateToResource,
 }: NotificationsFeatureProps): React.ReactElement {
   const { t } = useTranslation();
-  const { search, setSearch, filters, setFilter, reset, page, setPage } =
-    useFilterState<NotificationFilters>({
-      filters: { status: 'all', category: 'ALL', townId: 'ALL' },
-    });
+  const {
+    search,
+    searchQuery,
+    setSearch,
+    filters,
+    setFilter,
+    reset,
+    page,
+    setPage,
+  } = useFilterState<NotificationFilters>({
+    filters: { status: 'all', category: 'ALL', townId: 'ALL' },
+  });
   const { status, category, townId } = filters;
 
   const { data: unreadCount = 0 } = useUnreadNotificationCountQuery();
@@ -48,17 +53,15 @@ export function NotificationsFeature({
       unreadOnly: status === 'unread',
       category: category === 'ALL' ? undefined : category,
       townId: townId === 'ALL' ? undefined : townId,
+      // The server searches every notification, in both languages.
+      q: searchQuery,
       page,
       limit: 100,
     });
   const markRead = useMarkNotificationReadMutation();
   const markAllRead = useMarkAllNotificationsReadMutation();
 
-  // The server stores keys, not the translated text, so it can't search in it.
-  const notifications = (data?.data ?? []).filter((item) => {
-    const { title, body } = getNotificationText(item, t);
-    return matchesSearch(`${title} ${body}`, search.trim());
-  });
+  const notifications = data?.data ?? [];
   const hasActiveFilters =
     Boolean(search) || category !== 'ALL' || townId !== 'ALL';
   const emptyTexts = hasActiveFilters
@@ -163,11 +166,6 @@ export function NotificationsFeature({
 
       {data && data.totalPages > 1 && (
         <div className="self-center flex flex-col items-center gap-2">
-          {search.trim() && (
-            <p className="text-xs text-outline">
-              {t('notifications:searchThisPage', { count: data.data.length })}
-            </p>
-          )}
           <PaginationControl
             page={page}
             totalPages={data.totalPages}

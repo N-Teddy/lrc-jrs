@@ -6,8 +6,13 @@ import {
   useTransferTownMutation,
   useTranslation,
 } from '@jrs/client-core';
-import type { ITown, IUser } from '@jrs/shared';
-import { ArrowRight, ArrowsLeftRight, Info } from '@phosphor-icons/react';
+import { type ITown, type IUser, UserRole } from '@jrs/shared';
+import {
+  ArrowRight,
+  ArrowsLeftRight,
+  Info,
+  Warning,
+} from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
 import { CustomSelect, UserAvatar } from '../../../components';
@@ -17,6 +22,7 @@ import { ModalHeader } from '../../../components/ModalHeader';
 import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
 import { RoleBadge } from '../../../components/RoleBadge';
 import { Textarea } from '../../../components/Textarea';
+import { useSubmitOnce } from '../../../hooks/use-submit-once';
 import { formatCameroonPhone } from '../../../shared/formatting';
 import {
   getMemberHomeTownId,
@@ -39,6 +45,8 @@ export const TransferMemberModal: React.FC<TransferMemberModalProps> = ({
   const { activeTownId } = useTownContext();
   const { data: towns = [] } = useTownsQuery();
   const transferTown = useTransferTownMutation();
+  const { run, isRunning } = useSubmitOnce();
+  const isTransferring = transferTown.isPending || isRunning;
   const membersQuery = useAllMembersQuery(
     { townId: activeTownId || undefined },
     { enabled: !givenMember },
@@ -60,23 +68,25 @@ export const TransferMemberModal: React.FC<TransferMemberModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!member || !toTownId) return;
-    try {
-      await transferTown.mutateAsync({
-        userId: member.id,
-        dto: { toTownId, reason: reason.trim() || undefined },
-      });
-      onClose();
-    } catch {
-      // HttpService displays the localized API error.
-    }
+    await run(async () => {
+      try {
+        await transferTown.mutateAsync({
+          userId: member.id,
+          dto: { toTownId, reason: reason.trim() || undefined },
+        });
+        onClose();
+      } catch {
+        // HttpService displays the localized API error.
+      }
+    });
   };
 
   return (
     <AppModal
       isOpen
-      onClose={transferTown.isPending ? undefined : onClose}
+      onClose={isTransferring ? undefined : onClose}
       closeOnBackdrop={false}
-      closeOnEscape
+      closeOnEscape={!isTransferring}
       aria-labelledby="transfer-member-title"
       panelClassName="relative w-full max-w-2xl my-auto rounded-xl bg-white border border-surface-container-highest shadow-2xl flex flex-col"
     >
@@ -85,7 +95,7 @@ export const TransferMemberModal: React.FC<TransferMemberModalProps> = ({
         icon={ArrowsLeftRight}
         title={t('members:transferModal.title')}
         subtitle={t('members:transferModal.subtitle')}
-        onClose={onClose}
+        onClose={isTransferring ? undefined : onClose}
       />
 
       <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-5">
@@ -102,6 +112,8 @@ export const TransferMemberModal: React.FC<TransferMemberModalProps> = ({
               }))}
               value={memberId}
               onChange={setMemberId}
+              searchable
+              searchPlaceholder={t('members:transferModal.searchMember')}
               placeholder={t(
                 membersQuery.isLoading
                   ? 'common:loading'
@@ -183,22 +195,32 @@ export const TransferMemberModal: React.FC<TransferMemberModalProps> = ({
           />
         </div>
 
+        {member?.role === UserRole.PC && (
+          <p
+            role="alert"
+            className="p-3.5 rounded-lg bg-warning-subtle border border-warning-border flex items-start gap-2.5 text-[11px] text-on-peach-container leading-relaxed"
+          >
+            <Warning
+              size={16}
+              weight="fill"
+              className="text-[#b78103] shrink-0"
+            />
+            {t('members:transferModal.pcWarning', { name: member.fullName })}
+          </p>
+        )}
+
         <p className="p-3.5 rounded-lg bg-surface-container-low/60 border border-surface-container-highest flex items-start gap-2.5 text-[11px] text-on-surface-variant leading-relaxed">
           <Info size={16} weight="bold" className="text-outline shrink-0" />
           {t('members:transferModal.notice')}
         </p>
 
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-surface-container">
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={transferTown.isPending}
-          >
+          <Button variant="outline" onClick={onClose} disabled={isTransferring}>
             {t('common:cancel')}
           </Button>
           <Button
             type="submit"
-            loading={transferTown.isPending}
+            loading={isTransferring}
             disabled={!member || !toTownId}
           >
             {t('members:transferModal.confirmTransfer')}

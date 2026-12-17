@@ -1,6 +1,7 @@
 import {
   CAMEROON_PHONE,
   type IRegistrationLinkPublicInfo,
+  isCameroonLocalNumber,
   isJrAgeEligible,
 } from '@jrs/shared';
 import type { Translate } from '../i18n';
@@ -70,7 +71,7 @@ export function validate(draft: Draft, step: Step, t: Translate): FieldErrors {
       errors.dateOfBirth = t('ageError');
   }
   if (step === 'contact') {
-    if (localPhone(draft.phoneNumber).length !== CAMEROON_PHONE.LOCAL_DIGITS)
+    if (!isCameroonLocalNumber(localPhone(draft.phoneNumber)))
       errors.phoneNumber = t('phoneError');
     if (
       draft.email.trim() &&

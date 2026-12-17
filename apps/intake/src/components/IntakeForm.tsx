@@ -1,4 +1,4 @@
-import type { IRegistrationLinkPublicInfo } from '@jrs/shared';
+import { AVATAR_UPLOAD, type IRegistrationLinkPublicInfo } from '@jrs/shared';
 import {
   ArrowRight,
   Check,
@@ -159,7 +159,7 @@ export function IntakeForm({
     if (!file) return;
     if (
       !['image/jpeg', 'image/png'].includes(file.type) ||
-      file.size > 5 * 1024 * 1024
+      file.size > AVATAR_UPLOAD.MAX_FILE_MB * 1024 * 1024
     ) {
       setPhotoError(true);
       return;

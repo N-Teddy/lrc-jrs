@@ -1,4 +1,6 @@
 import {
+  ApiError,
+  useActivityDetailQuery,
   useAuth,
   useCreateActivityMutation,
   useTownContext,
@@ -8,10 +10,16 @@ import {
 import {
   ActivityStatus,
   ActivityType,
+  ErrorCode,
   evaluateTownPermissions,
   type IActivity,
 } from '@jrs/shared';
-import { CalendarPlus, Info, MapPin } from '@phosphor-icons/react';
+import {
+  ArrowsClockwise,
+  CalendarPlus,
+  Info,
+  MapPin,
+} from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
 import { CustomSelect } from '../../../components';
@@ -20,6 +28,7 @@ import { Button } from '../../../components/Button';
 import { FormErrorNotice } from '../../../components/FormErrorNotice';
 import { Input } from '../../../components/Input';
 import { ModalHeader } from '../../../components/ModalHeader';
+import { useSubmitOnce } from '../../../hooks/use-submit-once';
 import {
   type ActivityFormValues,
   getActivityChanges,
@@ -49,17 +58,36 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
   const { activeTownId, availableTowns } = useTownContext();
   const createActivity = useCreateActivityMutation();
   const updateActivity = useUpdateActivityMutation();
+  const submit = useSubmitOnce();
+  // The latest saved version, to reload the form when someone else saved.
+  const latest = useActivityDetailQuery(activity?.id ?? '');
 
-  const [initial] = useState(() =>
+  /** The saved activity this form edits; replaced when the user reloads. */
+  const [base, setBase] = useState(activity);
+  const [initial, setInitial] = useState(() =>
     toActivityFormValues(activity, activeTownId ?? ''),
   );
   const [values, setValues] = useState(initial);
   const [changeReason, setChangeReason] = useState('');
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [isOutdated, setIsOutdated] = useState(false);
 
   const changes = getActivityChanges(initial, values);
   const hasChanges = !activity || Object.keys(changes).length > 0;
-  const isSaving = createActivity.isPending || updateActivity.isPending;
+  const isSaving =
+    submit.isRunning || createActivity.isPending || updateActivity.isPending;
+
+  /** Starts again from what is saved now. The user makes their changes again. */
+  const reload = async () => {
+    const { data: fresh } = await latest.refetch();
+    if (!fresh) return;
+    const freshValues = toActivityFormValues(fresh, activeTownId ?? '');
+    setBase(fresh);
+    setInitial(freshValues);
+    setValues(freshValues);
+    setIsOutdated(false);
+    setErrorKey(null);
+  };
   const status =
     activity?.status === ActivityStatus.CANCELLED
       ? ActivityStatus.CANCELLED
@@ -84,19 +112,34 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
         : null);
     setErrorKey(problem);
     if (problem) return;
-    try {
-      if (activity) {
-        await updateActivity.mutateAsync({
-          id: activity.id,
-          dto: { ...changes, changeReason: changeReason.trim() },
-        });
-      } else {
-        await createActivity.mutateAsync(toCreateActivityDto(values));
+    await submit.run(async () => {
+      try {
+        if (activity) {
+          await updateActivity.mutateAsync({
+            id: activity.id,
+            dto: {
+              ...changes,
+              changeReason: changeReason.trim(),
+              expectedVersion: base?.editVersion ?? 0,
+            },
+          });
+        } else {
+          await createActivity.mutateAsync(toCreateActivityDto(values));
+        }
+        onClose();
+      } catch (error) {
+        // HttpService displays the localized API error. When someone else
+        // saved first, this form is outdated: offer to reload it.
+        if (
+          error instanceof ApiError &&
+          error.errorCode === ErrorCode.ACTIVITY_VERSION_CONFLICT
+        ) {
+          setIsOutdated(true);
+          setErrorKey('errors:ERR_ACTIVITY_VERSION_CONFLICT');
+          void latest.refetch();
+        }
       }
-      onClose();
-    } catch {
-      // HttpService displays the localized API error.
-    }
+    });
   };
 
   return (
@@ -255,6 +298,18 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
         )}
 
         <FormErrorNotice message={errorKey && t(errorKey)} />
+        {isOutdated && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="self-start"
+            loading={latest.isFetching}
+            onClick={() => void reload()}
+          >
+            <ArrowsClockwise size={14} weight="bold" />
+            <span>{t('activities:form.reloadLatest')}</span>
+          </Button>
+        )}
 
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-surface-container">
           <Button variant="outline" onClick={onClose} disabled={isSaving}>
@@ -263,7 +318,7 @@ export const ActivityFormModal: React.FC<ActivityFormModalProps> = ({
           <Button
             type="submit"
             loading={isSaving}
-            disabled={!hasChanges}
+            disabled={!hasChanges || isOutdated}
             title={hasChanges ? undefined : t('activities:form.noChanges')}
           >
             {activity

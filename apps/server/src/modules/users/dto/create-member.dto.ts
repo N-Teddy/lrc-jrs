@@ -6,6 +6,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { IsIntegrationDate } from '../../../core/utils/integration-date.util';
 import { IsEmailOrEmpty } from '../../../core/utils/is-email-or-empty.util';
 
 export class CreateMemberDto {
@@ -66,11 +67,12 @@ export class CreateMemberDto {
   gender?: 'MALE' | 'FEMALE';
 
   @ApiPropertyOptional({
-    example: '09-2026',
-    description: 'Integration date in MM-YYYY format',
+    example: '2026-09-01',
+    description:
+      'Integration date, MM-YYYY or YYYY-MM-DD; stored as YYYY-MM-DD',
   })
   @IsOptional()
-  @IsString()
+  @IsIntegrationDate()
   integrationDate?: string;
 
   @ApiPropertyOptional({

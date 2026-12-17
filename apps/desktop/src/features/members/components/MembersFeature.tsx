@@ -91,9 +91,8 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
   const { actions, dialogs } = useMemberActions();
 
   // Queries
-  const { data: stats, isLoading: isStatsLoading } = useMemberStatsQuery(
-    activeTownId || undefined,
-  );
+  const statsQuery = useMemberStatsQuery(activeTownId || undefined);
+  const { data: stats, isLoading: isStatsLoading } = statsQuery;
 
   const { data: pendingReviews = [] } = usePendingReviewsQuery(
     activeTownId || undefined,
@@ -195,6 +194,8 @@ export const MembersFeature: React.FC<MembersFeatureProps> = ({
               <MemberStatsOverview
                 stats={stats}
                 isLoading={isStatsLoading}
+                isError={statsQuery.isError}
+                onRetry={() => void statsQuery.refetch()}
                 hubName={activeTown?.name ?? t('common:country')}
               />
 

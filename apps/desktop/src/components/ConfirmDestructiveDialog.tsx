@@ -1,7 +1,8 @@
 import { useTranslation } from '@jrs/client-core';
 import { type Icon, Trash, Warning, X } from '@phosphor-icons/react';
 import type React from 'react';
-import { useId, useState } from 'react';
+import { useId } from 'react';
+import { useSubmitOnce } from '../hooks/use-submit-once';
 import { AppModal } from './AppModal';
 import { Button } from './Button';
 
@@ -37,24 +38,22 @@ export function ConfirmDestructiveDialog({
   confirmingLabel,
 }: ConfirmDestructiveDialogProps): React.ReactElement | null {
   const { t } = useTranslation();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { run, isRunning: isSubmitting } = useSubmitOnce();
   const titleId = useId();
 
   if (!isOpen) return null;
 
   const busy = isConfirming || isSubmitting;
 
-  const handleConfirm = async () => {
-    setIsSubmitting(true);
-    try {
-      await onConfirm();
-      onClose();
-    } catch {
-      // HttpService displays the localized API error.
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const handleConfirm = () =>
+    run(async () => {
+      try {
+        await onConfirm();
+        onClose();
+      } catch {
+        // HttpService displays the localized API error.
+      }
+    });
 
   return (
     <AppModal

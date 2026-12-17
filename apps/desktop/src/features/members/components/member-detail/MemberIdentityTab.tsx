@@ -81,9 +81,9 @@ export const MemberIdentityTab: React.FC<MemberIdentityTabProps> = ({
                 {t('members:modal.integrationDate')}
               </span>
               <span className="font-bold text-on-surface text-sm">
-                {member.integrationDate
-                  ? formatMonthYear(member.integrationDate)
-                  : t('common:notRecorded')}
+                {formatMonthYear(member.integrationDate, {
+                  fallback: t('common:notRecorded'),
+                })}
               </span>
             </div>
 

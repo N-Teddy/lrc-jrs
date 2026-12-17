@@ -14,9 +14,18 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
 import { assertTownAccess } from '../../../core/access/town-access.policy';
-import { BadRequestAppException } from '../../../core/exceptions/app.exception';
-import { Activity, type ActivityDocument } from '../../../database/schemas';
+import {
+  BadRequestAppException,
+  ConflictAppException,
+} from '../../../core/exceptions/app.exception';
+import {
+  Activity,
+  type ActivityDocument,
+  ActivityScheduleLock,
+  type ActivityScheduleLockDocument,
+} from '../../../database/schemas';
 import { TownLookup } from '../../../shared/town-lookup.service';
+import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import type {
   ActivityCreatedEvent,
   ActivityUpdatedEvent,
@@ -34,6 +43,7 @@ import { activityStatus } from '../helpers/activity-status.util';
 import { activityTownFilter } from '../helpers/activity-town.util';
 import { ActivityLookup } from './activity-lookup.service';
 import { ActivityQueryService } from './activity-query.service';
+import { ReservationService } from './reservation.service';
 
 /** Day/month/year in Cameroon time, whatever timezone the server runs in. */
 const formatEventDate = (date: Date): string =>
@@ -44,7 +54,11 @@ export class ActivityCommandService {
   constructor(
     @InjectModel(Activity.name)
     private readonly activityModel: Model<ActivityDocument>,
+    @InjectModel(ActivityScheduleLock.name)
+    private readonly scheduleLocks: Model<ActivityScheduleLockDocument>,
     private readonly eventEmitter: EventEmitter2,
+    private readonly unitOfWork: UnitOfWork,
+    private readonly reservations: ReservationService,
     private readonly towns: TownLookup,
     private readonly activities: ActivityLookup,
     private readonly activityHelper: ActivityHelper,
@@ -65,7 +79,7 @@ export class ActivityCommandService {
       ? new Date(dto.endDate)
       : DateUtil.addHours(startDate, ACTIVITY_RULES.DEFAULT_DURATION_HOURS);
 
-    if (endDate < startDate) {
+    if (endDate <= startDate) {
       throw new BadRequestAppException(
         ErrorCode.ACTIVITY_END_DATE_BEFORE_START,
       );
@@ -86,12 +100,6 @@ export class ActivityCommandService {
       dto.includedTownIds,
       hostTownId,
     );
-    await this.assertNoOverlappingActivity(startDate, endDate, [
-      townId,
-      hostTownId,
-      ...includedTownIds,
-    ]);
-
     const newActivity = new this.activityModel({
       title: dto.title.trim(),
       activityType: dto.activityType,
@@ -106,7 +114,17 @@ export class ActivityCommandService {
       isDeleted: false,
     });
 
-    const saved = await newActivity.save();
+    const saved = await this.scheduleExclusively(
+      [townId, hostTownId, ...includedTownIds],
+      async () => {
+        await this.assertNoOverlappingActivity(startDate, endDate, [
+          townId,
+          hostTownId,
+          ...includedTownIds,
+        ]);
+        return newActivity.save();
+      },
+    );
     const result = await this.activityQuery.findById(saved._id.toString());
 
     this.eventEmitter.emit(AppEvent.ACTIVITY_CREATED, {
@@ -128,12 +146,22 @@ export class ActivityCommandService {
     const activity = await this.activities.require(id);
     assertTownAccess(currentUser, activity.hostTownId.toString(), 'write');
 
+    // The form sends the version it was loaded with; cancel and restore don't.
+    const loadedVersion = activity.editVersion ?? 0;
+    if (
+      dto.expectedVersion !== undefined &&
+      dto.expectedVersion !== loadedVersion
+    ) {
+      throw new ConflictAppException(ErrorCode.ACTIVITY_VERSION_CONFLICT);
+    }
+
     const previousStatus = activityStatus(activity);
     if (previousStatus === ActivityStatus.COMPLETED) {
       throw new BadRequestAppException(ErrorCode.ACTIVITY_ALREADY_COMPLETED);
     }
 
     const before = snapshotActivity(activity);
+    const townsBefore = this.activityHelper.eventTowns(activity).townIds;
 
     if (dto.startDate !== undefined) {
       const startDate = new Date(dto.startDate);
@@ -143,7 +171,7 @@ export class ActivityCommandService {
       activity.startDate = startDate;
     }
     if (dto.endDate !== undefined) activity.endDate = new Date(dto.endDate);
-    if (activity.endDate < activity.startDate) {
+    if (activity.endDate <= activity.startDate) {
       throw new BadRequestAppException(
         ErrorCode.ACTIVITY_END_DATE_BEFORE_START,
       );
@@ -182,23 +210,6 @@ export class ActivityCommandService {
       previousStatus,
     );
 
-    if (
-      changed.has('date') ||
-      changed.has('location') ||
-      changed.has('participants')
-    ) {
-      await this.assertNoOverlappingActivity(
-        activity.startDate,
-        activity.endDate,
-        [
-          activity.townId,
-          activity.hostTownId,
-          ...(activity.includedTownIds ?? []),
-        ],
-        activity._id,
-      );
-    }
-
     if (!changed.size) {
       return operationResult(
         await this.activityQuery.findById(id),
@@ -219,7 +230,54 @@ export class ActivityCommandService {
         `Updated ${changeType.toLowerCase().replace(/_/g, ' ')}`,
     });
 
-    await activity.save();
+    const towns = [
+      activity.townId,
+      activity.hostTownId,
+      ...(activity.includedTownIds ?? []),
+    ];
+    const movesInTime =
+      changed.has('date') ||
+      changed.has('location') ||
+      changed.has('participants');
+    await this.scheduleExclusively(movesInTime ? towns : [], async () => {
+      // Someone else saved since this edit started: theirs would be undone.
+      const claimed = await this.activityModel
+        .updateOne(
+          {
+            _id: activity._id,
+            $or: [
+              { editVersion: loadedVersion },
+              ...(loadedVersion === 0
+                ? [{ editVersion: { $exists: false } }]
+                : []),
+            ],
+          },
+          { $inc: { editVersion: 1 } },
+          { timestamps: false },
+        )
+        .exec();
+      if (!claimed.modifiedCount) {
+        throw new ConflictAppException(ErrorCode.ACTIVITY_VERSION_CONFLICT);
+      }
+      if (movesInTime) {
+        await this.assertNoOverlappingActivity(
+          activity.startDate,
+          activity.endDate,
+          towns,
+          activity._id,
+        );
+      }
+      await activity.save();
+    });
+
+    const townsAfter = this.activityHelper.eventTowns(activity).townIds;
+    const removedTownIds = townsBefore.filter(
+      (townId) => !townsAfter.includes(townId),
+    );
+    await this.reservations.deactivateLinksOfRemovedTowns(
+      activity._id,
+      removedTownIds,
+    );
 
     const basePayload = this.activityHelper.event(activity, currentUser);
     if (outcome.event === AppEvent.ACTIVITY_UPDATED) {
@@ -233,6 +291,7 @@ export class ActivityCommandService {
           ? formatEventDate(activity.startDate)
           : undefined,
         newLocation: changed.has('location') ? newVenueName : undefined,
+        removedTownIds,
       } satisfies ActivityUpdatedEvent);
     } else {
       this.eventEmitter.emit(outcome.event, basePayload);
@@ -292,6 +351,41 @@ export class ActivityCommandService {
       }
     }
     return resolvedIds;
+  }
+
+  /**
+   * Runs `work` in a transaction that first changes the schedule lock of each
+   * town. Two activities planned at the same moment in one town therefore wait
+   * for each other: the second one sees the first in its overlap check.
+   */
+  private async scheduleExclusively<T>(
+    townIds: ReadonlyArray<Types.ObjectId | null | undefined>,
+    work: () => Promise<T>,
+  ): Promise<T> {
+    const ids = [
+      ...new Set(townIds.filter(Boolean).map((id) => String(id))),
+    ].map((id) => new Types.ObjectId(id));
+    // Created outside the transaction, so that two first-time creates don't
+    // collide on the insert.
+    if (ids.length) {
+      await this.scheduleLocks.bulkWrite(
+        ids.map((_id) => ({
+          updateOne: {
+            filter: { _id },
+            update: { $setOnInsert: { version: 0 } },
+            upsert: true,
+          },
+        })),
+      );
+    }
+    return this.unitOfWork.run(async () => {
+      if (ids.length) {
+        await this.scheduleLocks
+          .updateMany({ _id: { $in: ids } }, { $inc: { version: 1 } })
+          .exec();
+      }
+      return work();
+    });
   }
 
   private async assertNoOverlappingActivity(

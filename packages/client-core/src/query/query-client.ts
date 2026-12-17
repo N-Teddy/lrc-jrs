@@ -10,9 +10,11 @@ export function createQueryClient(): QueryClient {
         gcTime: 1000 * 60 * 60 * 24, // 24 hours garbage collection (persist in memory/offline)
         networkMode: 'offlineFirst', // Return cached data even when offline or disconnected
         retry: (failureCount, error: unknown) => {
-          // Do not retry 401 or 403 authorization errors
-          const err = error as { statusCode?: number } | undefined;
-          if (err?.statusCode === 401 || err?.statusCode === 403) {
+          // A refused request (400-499: bad input, no access, not found...)
+          // gets the same answer again. Only network and server errors retry.
+          const status = (error as { statusCode?: number } | undefined)
+            ?.statusCode;
+          if (status !== undefined && status >= 400 && status < 500) {
             return false;
           }
           return failureCount < 2;

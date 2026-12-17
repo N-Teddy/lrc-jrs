@@ -28,10 +28,14 @@ import {
   DOCUMENT_STORAGE,
   type DocumentStorageProvider,
 } from '../../media/media-storage.interface';
-import type { IDriveFileItem } from '../../media/providers/google-drive/google-drive.types';
+import type {
+  IDriveFileItem,
+  IDriveFileResult,
+} from '../../media/providers/google-drive/google-drive.types';
 import { validateReportUpload } from '../../media/upload-validation.util';
 import { AppEvent } from '../../notifications/events/app.events';
 import { ActivityHelper } from '../helpers/activity.helper';
+import { safeDriveFilename } from '../helpers/drive-filename.util';
 import {
   DriveFolderOwnershipService,
   folderWithDescendants,
@@ -46,6 +50,11 @@ export interface DriveFileDetails {
   summary?: string;
   townId?: string;
 }
+
+/** A file just uploaded from the Drive page. */
+type UploadedVaultFile = IDriveFileResult &
+  Pick<IDriveFileItem, 'uploadedAt' | 'folderId' | 'fileSize'> &
+  Pick<DriveFileDetails, 'uploadedByName' | 'townId'>;
 
 /** A Drive file belongs to an activity report, or was uploaded on its own. */
 type DriveFileOwner =
@@ -68,10 +77,17 @@ export class DriveAdministrationService {
     private readonly events: EventEmitter2,
   ) {}
 
-  async getFolders() {
+  /**
+   * Folders of the user's town, and the shared folders no town owns. Another
+   * town's folders are an AP's business only.
+   */
+  async getFolders(user: IAuthUser) {
     if (!this.storage.isConfigured()) return [];
     try {
-      return await this.folderOwnership.list();
+      const folders = await this.folderOwnership.list();
+      return folders.filter(
+        ({ townId }) => !townId || seesTownFiles(user, townId),
+      );
     } catch (error) {
       this.logger.warn(
         `Drive folder listing unavailable: ${error instanceof Error ? error.message : String(error)}`,
@@ -83,8 +99,25 @@ export class DriveAdministrationService {
   async getFileStream(fileId: string, user: IAuthUser) {
     if (!this.storage.isConfigured()) return null;
     const owner = await this.findOwner(fileId);
-    if (!owner) throw new NotFoundAppException(ErrorCode.NOT_FOUND);
-    assertTownAccess(user, owner.townId, 'read');
+    if (!owner) {
+      // Files uploaded before owners were recorded: only an AP may open them.
+      // An unknown ID is not found either way.
+      const file =
+        user.role === UserRole.AP
+          ? await this.storage.getFileStream(fileId).catch(() => null)
+          : null;
+      if (!file) throw new NotFoundAppException(ErrorCode.NOT_FOUND);
+      return file;
+    }
+    if (owner.kind === 'activity') {
+      // A report opens for whoever may read its activity.
+      const { townIds } = this.activityHelper.eventTowns(owner.activity);
+      if (!townIds.some((townId) => canAccessTown(user, townId, 'read'))) {
+        throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+      }
+    } else if (!seesTownFiles(user, owner.townId)) {
+      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+    }
     return this.storage.getFileStream(fileId);
   }
 
@@ -107,7 +140,8 @@ export class DriveAdministrationService {
       : null;
   }
 
-  async getFiles() {
+  /** An AP sees every file; anyone else only the files of their own town. */
+  async getFiles(user: IAuthUser) {
     let driveFiles: IDriveFileItem[] = [];
     if (this.storage.isConfigured()) {
       try {
@@ -173,7 +207,7 @@ export class DriveAdministrationService {
         ...details,
       });
     }
-    return result;
+    return result.filter((file) => seesTownFiles(user, file.townId));
   }
 
   private assertDriveConfigured(): void {
@@ -194,11 +228,19 @@ export class DriveAdministrationService {
     for (const file of files) validateReportUpload(file.buffer, file.mimetype);
     const targetFolderId = folderId?.trim() || undefined;
     await this.folderOwnership.assertCanAddTo(user, targetFolderId);
-    const uploaded: Awaited<ReturnType<typeof this.uploadVaultFile>>[] = [];
+    // A file belongs to the town of its folder. In a shared folder, or with no
+    // folder, it belongs to the uploader's town.
+    const townId =
+      (targetFolderId
+        ? await this.folderOwnership.townOf(targetFolderId)
+        : undefined) ?? String(user.homeTownId);
+    const uploaded: UploadedVaultFile[] = [];
     const failed: { index: number; filename: string; message: string }[] = [];
     for (const [index, file] of files.entries()) {
       try {
-        uploaded.push(await this.uploadVaultFile(file, targetFolderId, user));
+        uploaded.push(
+          await this.uploadVaultFile(file, targetFolderId, townId, user),
+        );
       } catch (error) {
         this.logger.error(
           `Drive upload failed: ${error instanceof Error ? error.message : String(error)}`,
@@ -223,10 +265,11 @@ export class DriveAdministrationService {
   private async uploadVaultFile(
     file: Express.Multer.File,
     folderId: string | undefined,
+    townId: string,
     user: IAuthUser,
-  ) {
+  ): Promise<UploadedVaultFile> {
     const stored = await this.storage.uploadFile({
-      filename: file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_'),
+      filename: safeDriveFilename(file.originalname),
       mimeType: file.mimetype,
       content: file.buffer,
       folderId,
@@ -238,7 +281,7 @@ export class DriveAdministrationService {
         mimeType: file.mimetype,
         fileSize: file.size,
         folderId,
-        townId: new Types.ObjectId(String(user.homeTownId)),
+        townId: new Types.ObjectId(townId),
         uploadedBy: new Types.ObjectId(user.id),
         uploadedByName: user.fullName,
       });
@@ -255,13 +298,25 @@ export class DriveAdministrationService {
       uploadedAt: new Date().toISOString(),
       folderId,
       fileSize: file.size,
+      townId,
     };
   }
 
   async deleteFile(fileId: string, user: IAuthUser) {
     this.assertDriveConfigured();
     const owner = await this.findOwner(fileId);
-    if (!owner) throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+    if (!owner) {
+      // Files uploaded before owners were recorded: only an AP may remove them.
+      if (user.role !== UserRole.AP) {
+        throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+      }
+      const deleted = await this.storage.deleteFile(fileId).catch(() => false);
+      if (!deleted) throw new NotFoundAppException(ErrorCode.NOT_FOUND);
+      return operationResult(
+        { success: true, fileId },
+        SuccessCode.DRIVE_FILE_DELETED,
+      );
+    }
     assertTownAccess(user, owner.townId, 'write');
 
     if (owner.kind === 'activity') {
@@ -379,4 +434,10 @@ export class DriveAdministrationService {
       ...vaultFiles.map(({ townId }) => townId.toString()),
     ];
   }
+}
+
+/** Drive files are kept per town: an AP sees them all, anyone else their own town's. */
+function seesTownFiles(user: IAuthUser, townId: string | undefined): boolean {
+  if (user.role === UserRole.AP) return true;
+  return Boolean(townId) && townId === String(user.homeTownId);
 }

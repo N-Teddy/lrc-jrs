@@ -1,5 +1,6 @@
 export * from './activity.schema';
 export * from './activity-reservation-link.schema';
+export * from './activity-schedule-lock.schema';
 export * from './attendance.schema';
 export * from './password-reset.schema';
 export * from './public-rate-limit.schema';

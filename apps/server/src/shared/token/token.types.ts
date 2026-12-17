@@ -9,6 +9,8 @@ export interface JwtPayload {
   purpose: JwtPurpose;
   role?: UserRole;
   homeTownId?: string;
+  /** The sign-in this access token belongs to (see RefreshToken.sessionId). */
+  sid?: string;
   iat?: number;
   exp?: number;
 }

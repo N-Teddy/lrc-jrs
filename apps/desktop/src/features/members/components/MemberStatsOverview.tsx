@@ -18,15 +18,24 @@ import {
 interface MemberStatsOverviewProps {
   stats: IMemberStats | undefined;
   isLoading: boolean;
+  /** The last load failed. Known figures stay; unknown ones show "—". */
+  isError?: boolean;
+  onRetry?: () => void;
   hubName: string;
 }
+
+const UNKNOWN = '—';
 
 export const MemberStatsOverview: React.FC<MemberStatsOverviewProps> = ({
   stats,
   isLoading,
+  isError = false,
+  onRetry,
   hubName,
 }) => {
   const { t } = useTranslation();
+  // Without figures, a failed load must not read as "0 members".
+  const isUnknown = !stats && isError;
 
   const totalMembers = stats?.totalMembers ?? 0;
   const activeJrCount = stats?.activeJrCount ?? 0;
@@ -41,26 +50,31 @@ export const MemberStatsOverview: React.FC<MemberStatsOverviewProps> = ({
   const isPcQuotaFull = activePcCount >= 2;
 
   return (
-    <StatsOverviewGrid isLoading={isLoading}>
+    <StatsOverviewGrid
+      isLoading={isLoading}
+      onRetry={isError && onRetry ? onRetry : undefined}
+    >
       <StatsCard
         label={t('members:stats.totalRegistered')}
-        value={totalMembers}
+        value={isUnknown ? UNKNOWN : totalMembers}
         unit={hubName}
         icon={Users}
         footer={
-          <StatsNote icon={Sparkle} className="text-brand-secondary">
-            {t('members:stats.joinedThisQuarter', {
-              count: stats?.joinedThisQuarter ?? 0,
-            })}
-          </StatsNote>
+          isUnknown ? undefined : (
+            <StatsNote icon={Sparkle} className="text-brand-secondary">
+              {t('members:stats.joinedThisQuarter', {
+                count: stats?.joinedThisQuarter ?? 0,
+              })}
+            </StatsNote>
+          )
         }
       />
 
       <StatsCard
         label={t('members:stats.canonicalJrAge')}
-        value={activeJrCount}
+        value={isUnknown ? UNKNOWN : activeJrCount}
         valueClassName="text-brand-secondary"
-        unit={`(${jrPercentage}%)`}
+        unit={isUnknown ? undefined : `(${jrPercentage}%)`}
         unitClassName="font-bold text-brand-secondary"
         icon={UserCheck}
         iconTone="success"
@@ -69,7 +83,7 @@ export const MemberStatsOverview: React.FC<MemberStatsOverviewProps> = ({
 
       <StatsCard
         label={t('members:stats.leadershipContacts')}
-        value={`${activePcCount} / 2`}
+        value={isUnknown ? UNKNOWN : `${activePcCount} / 2`}
         valueClassName="text-primary-container"
         unit={t('members:stats.activePcs')}
         icon={TreeStructure}
@@ -82,26 +96,34 @@ export const MemberStatsOverview: React.FC<MemberStatsOverviewProps> = ({
           ) : undefined
         }
         footer={
-          <StatsNote icon={CheckCircle}>
-            {t('members:stats.activeInHub', {
-              count: activePcCount,
-              hub: hubName,
-            })}
-          </StatsNote>
+          isUnknown ? undefined : (
+            <StatsNote icon={CheckCircle}>
+              {t('members:stats.activeInHub', {
+                count: activePcCount,
+                hub: hubName,
+              })}
+            </StatsNote>
+          )
         }
       />
 
       <StatsCard
         label={t('members:stats.portalAccounts')}
-        value={appAccessCount}
-        unit={`${t('members:stats.active')} · ${offlineCount} ${t('members:stats.offline')}`}
+        value={isUnknown ? UNKNOWN : appAccessCount}
+        unit={
+          isUnknown
+            ? undefined
+            : `${t('members:stats.active')} · ${offlineCount} ${t('members:stats.offline')}`
+        }
         unitClassName="font-medium text-outline"
         topRight={
-          <span className="text-sm font-bold text-primary-container">
-            {accessPercentage}%
-          </span>
+          isUnknown ? undefined : (
+            <span className="text-sm font-bold text-primary-container">
+              {accessPercentage}%
+            </span>
+          )
         }
-        footer={<ShareBar percent={accessPercentage} />}
+        footer={isUnknown ? undefined : <ShareBar percent={accessPercentage} />}
       />
     </StatsOverviewGrid>
   );

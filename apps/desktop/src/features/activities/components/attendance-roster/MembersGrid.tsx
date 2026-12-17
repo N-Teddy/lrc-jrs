@@ -71,7 +71,7 @@ export const MembersGrid: React.FC<MembersGridProps> = ({
                   {member.fullName}
                 </span>
                 <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                  <RoleBadge role={member.role} />
+                  {member.role && <RoleBadge role={member.role} />}
                   {isFromOtherTown && member.homeTown && (
                     <span
                       className="text-[9px] font-semibold px-1.5 py-0.5 rounded border border-peach-container bg-on-primary-container text-primary-container flex items-center gap-0.5 max-w-[85px]"

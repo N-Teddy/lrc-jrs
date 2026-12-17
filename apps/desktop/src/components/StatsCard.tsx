@@ -1,5 +1,6 @@
 import type { Icon } from '@phosphor-icons/react';
 import type React from 'react';
+import { QueryErrorNotice } from './QueryErrorNotice';
 import { StatsOverviewSkeleton } from './StatsOverviewSkeleton';
 
 const ICON_TONES = {
@@ -148,18 +149,28 @@ export function StatTile({
 
 interface StatsOverviewGridProps {
   isLoading?: boolean;
+  /** Shows a notice with a retry button above the cards. */
+  onRetry?: () => void;
   children: React.ReactNode;
 }
 
 export function StatsOverviewGrid({
   isLoading = false,
+  onRetry,
   children,
 }: StatsOverviewGridProps): React.ReactElement {
-  return isLoading ? (
-    <StatsOverviewSkeleton />
-  ) : (
+  if (isLoading) return <StatsOverviewSkeleton />;
+  const grid = (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       {children}
     </div>
+  );
+  return onRetry ? (
+    <div className="flex flex-col gap-3">
+      <QueryErrorNotice onRetry={onRetry} />
+      {grid}
+    </div>
+  ) : (
+    grid
   );
 }

@@ -102,6 +102,8 @@ export interface NotificationQueryDto {
   unreadOnly?: boolean;
   category?: NotificationCategory;
   townId?: string;
+  /** Words to find in the title or body, in French or English. */
+  q?: string;
 }
 
 export interface NotificationStatsDto {

@@ -22,6 +22,45 @@ const apiBase = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
 const translate = (french: boolean, en: string, fr: string) =>
   french ? fr : en;
 
+/** The server error codes a reservation can answer with, and their texts. */
+const RESERVE_ERRORS: Record<string, [en: string, fr: string]> = {
+  ERR_RESERVATION_ALREADY_EXISTS: [
+    'A reservation already exists under this name.',
+    'Une réservation existe déjà à ce nom.',
+  ],
+  ERR_RESERVATION_LIMIT_REACHED: [
+    'All the places for this activity are taken.',
+    'Toutes les places de cette activité sont prises.',
+  ],
+  ERR_RESERVATION_ACTIVITY_ENDED: [
+    'This activity has already ended.',
+    'Cette activité est déjà terminée.',
+  ],
+  ERR_RESERVATION_LINK_EXPIRED: [
+    'This reservation link has expired.',
+    'Ce lien de réservation a expiré.',
+  ],
+  ERR_RESERVATION_LINK_NOT_FOUND: [
+    'This reservation link does not exist.',
+    'Ce lien de réservation n’existe pas.',
+  ],
+  ERR_RESERVATION_NOT_ALLOWED: [
+    'Reservations are closed for this activity.',
+    'Les réservations sont fermées pour cette activité.',
+  ],
+  ERR_RESERVATION_RATE_LIMITED: [
+    'Too many attempts. Please wait a moment and try again.',
+    'Trop de tentatives. Patientez un instant puis réessayez.',
+  ],
+  ERR_TOO_MANY_REQUESTS: [
+    'Too many attempts. Please wait a moment and try again.',
+    'Trop de tentatives. Patientez un instant puis réessayez.',
+  ],
+};
+
+/** An answer from the server, as opposed to a request that never got one. */
+class ReserveRefused extends Error {}
+
 export function ReservationFlow({
   token,
   onClose,
@@ -80,8 +119,8 @@ export function ReservationFlow({
           body: JSON.stringify({ fullName }),
         },
       );
-      const body = await response.json();
-      if (!response.ok) throw new Error(body?.errorCode ?? 'error');
+      const body = await response.json().catch(() => null);
+      if (!response.ok) throw new ReserveRefused(body?.errorCode ?? '');
       setInfo((current) =>
         current
           ? {
@@ -94,13 +133,28 @@ export function ReservationFlow({
           : current,
       );
       setSuccess(true);
-    } catch {
-      setError(
-        t(
-          'We could not save your reservation. Check your connection and try again.',
-          'Impossible d’enregistrer votre réservation. Vérifiez votre connexion et réessayez.',
-        ),
-      );
+    } catch (failure) {
+      const known =
+        failure instanceof ReserveRefused
+          ? RESERVE_ERRORS[failure.message]
+          : undefined;
+      if (known) {
+        setError(t(...known));
+      } else if (failure instanceof ReserveRefused) {
+        setError(
+          t(
+            'We could not save your reservation. Please try again.',
+            'Impossible d’enregistrer votre réservation. Réessayez.',
+          ),
+        );
+      } else {
+        setError(
+          t(
+            'We could not save your reservation. Check your connection and try again.',
+            'Impossible d’enregistrer votre réservation. Vérifiez votre connexion et réessayez.',
+          ),
+        );
+      }
     }
   };
 

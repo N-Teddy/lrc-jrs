@@ -10,6 +10,7 @@ import type {
   UserMemberTransferredEvent,
   UserMemberUpdatedEvent,
   UserPcAppointedEvent,
+  UserPcContactChangedEvent,
   UserTownScopeUpdatedEvent,
 } from '../events/user.events';
 import { NotificationDispatchService } from '../notification-dispatch.service';
@@ -78,6 +79,26 @@ export class UserNotificationListener {
     );
   }
 
+  /** Warns the administrators and the old phone and email of the PC. */
+  @OnAppEvent(AppEvent.USER_PC_CONTACT_CHANGED)
+  async onPcContactChanged(event: UserPcContactChangedEvent): Promise<void> {
+    await this.dispatch.toGroup(
+      { roles: [UserRole.AP] },
+      {
+        level: 'WARNING',
+        action: 'MEMBER_UPDATED',
+        text: 'member.contactChangedByPc',
+        bodyParams: { name: event.memberName, actor: event.actorName },
+        resource: about('MEMBER', event.memberId, event.townId),
+      },
+      event.actorId,
+    );
+    await this.dispatch.toContact(event, {
+      type: 'contact-changed',
+      data: { fullName: event.memberName, actor: event.actorName },
+    });
+  }
+
   @OnAppEvent(AppEvent.USER_MEMBER_DELETED)
   onMemberDeleted(event: UserMemberDeletedEvent): Promise<void> {
     return this.dispatch.toLeaders(event, {
@@ -93,7 +114,7 @@ export class UserNotificationListener {
     });
   }
 
-  /** Tells the member, then the leaders of the town they move to. */
+  /** Tells the member, the leaders of the town they move to, then those of the town they leave. */
   @OnAppEvent(AppEvent.USER_MEMBER_TRANSFERRED)
   async onMemberTransferred(event: UserMemberTransferredEvent): Promise<void> {
     const notice = {
@@ -118,6 +139,21 @@ export class UserNotificationListener {
         text: 'member.transferred',
         bodyParams: { name: event.memberName, ...move },
       },
+    );
+    // APs oversee every town and were told above, so only the PCs here.
+    await this.dispatch.toGroup(
+      {
+        townId: event.fromTownId,
+        roles: [UserRole.PC],
+        excludeUserIds: [event.memberId],
+      },
+      {
+        ...notice,
+        resource: about('TOWN_TRANSFER', event.memberId, event.fromTownId),
+        text: 'member.transferredOut',
+        bodyParams: { name: event.memberName, ...move },
+      },
+      event.actorId,
     );
   }
 

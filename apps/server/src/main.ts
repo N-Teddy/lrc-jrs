@@ -1,4 +1,3 @@
-import * as path from 'node:path';
 import { ErrorCode } from '@jrs/shared';
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -10,6 +9,7 @@ import type { Connection } from 'mongoose';
 import { AppModule } from './app.module';
 import { AppConfigService } from './core/config/config.service';
 import { setupSwagger } from './core/config/swagger.config';
+import { resolveUploadDir } from './core/config/upload-dir';
 import { ForbiddenAppException } from './core/exceptions/app.exception';
 import { securityHeadersMiddleware } from './core/middleware/security-headers.middleware';
 import { SentryService } from './core/sentry/sentry.service';
@@ -39,8 +39,10 @@ async function bootstrap() {
   // Ensure Sentry is active once ConfigModule has populated process.env
   SentryService.init();
 
-  // Serve static assets from uploads directory
-  app.useStaticAssets(path.join(process.cwd(), 'uploads'), {
+  const configService = app.get(AppConfigService);
+
+  // Serve the folder images are saved to (UPLOAD_DIR), not a fixed one.
+  app.useStaticAssets(resolveUploadDir(configService.media), {
     prefix: '/uploads/',
   });
 
@@ -52,7 +54,6 @@ async function bootstrap() {
     }),
   );
 
-  const configService = app.get(AppConfigService);
   const port = configService.app.port;
   const apiPrefix = configService.app.apiPrefix;
   app.set('trust proxy', configService.app.trustProxyHops);

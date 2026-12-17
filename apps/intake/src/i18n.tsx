@@ -1,3 +1,4 @@
+import { AVATAR_UPLOAD } from '@jrs/shared';
 import {
   createContext,
   type ReactNode,
@@ -5,6 +6,8 @@ import {
   useEffect,
   useState,
 } from 'react';
+
+const AVATAR_MB = AVATAR_UPLOAD.MAX_FILE_MB;
 
 const en = {
   intake: 'JRS Connect',
@@ -56,7 +59,7 @@ const en = {
   contactBody: 'How can your community leaders reach you?',
   phone: 'Phone number',
   phoneHelp: 'Use your Cameroon phone number.',
-  phoneError: 'Enter a 9-digit Cameroon phone number.',
+  phoneError: 'Enter a Cameroon number: 9 digits starting with 6 or 2.',
   email: 'Email address',
   emailPlaceholder: 'you@example.com',
   emailError: 'Enter a valid email address, or leave it blank.',
@@ -69,8 +72,8 @@ const en = {
   joinedError: 'Choose a valid month that is not in the future.',
   photo: 'Profile photo',
   addPhoto: 'Add a photo',
-  photoHelp: 'JPG or PNG · up to 5 MB',
-  photoError: 'Choose a JPG or PNG image up to 5 MB.',
+  photoHelp: `JPG or PNG · up to ${AVATAR_MB} MB`,
+  photoError: `Choose a JPG or PNG image up to ${AVATAR_MB} MB.`,
   photoAlt: 'Your selected profile photo',
   note: 'A note for your leaders',
   notePlaceholder: 'Anything you would like your leaders to know?',
@@ -196,7 +199,8 @@ const fr: Record<Key, string> = {
   contactBody: 'Comment vos responsables peuvent-ils vous joindre ?',
   phone: 'Numéro de téléphone',
   phoneHelp: 'Utilisez votre numéro camerounais.',
-  phoneError: 'Saisissez un numéro camerounais à 9 chiffres.',
+  phoneError:
+    'Saisissez un numéro camerounais : 9 chiffres commençant par 6 ou 2.',
   email: 'Adresse e-mail',
   emailPlaceholder: 'vous@exemple.com',
   emailError: 'Saisissez une adresse e-mail valide ou laissez ce champ vide.',
@@ -210,8 +214,8 @@ const fr: Record<Key, string> = {
   joinedError: 'Choisissez un mois valide qui n’est pas dans le futur.',
   photo: 'Photo de profil',
   addPhoto: 'Ajouter une photo',
-  photoHelp: 'JPG ou PNG · 5 Mo maximum',
-  photoError: 'Choisissez une image JPG ou PNG de 5 Mo maximum.',
+  photoHelp: `JPG ou PNG · ${AVATAR_MB} Mo maximum`,
+  photoError: `Choisissez une image JPG ou PNG de ${AVATAR_MB} Mo maximum.`,
   photoAlt: 'Votre photo de profil sélectionnée',
   note: 'Un message pour vos responsables',
   notePlaceholder: 'Que souhaitez-vous partager avec vos responsables ?',

@@ -90,6 +90,8 @@ export interface IActivity {
   createdBy: string;
   createdAt: string;
   updatedAt: string;
+  /** Raised by every change; send it back as `expectedVersion` to edit. */
+  editVersion?: number;
 }
 
 export interface ICreateActivityDto {
@@ -114,6 +116,11 @@ export interface IUpdateActivityDto {
   status?: ActivityStatus;
   changeReason?: string;
   includedTownIds?: string[];
+  /**
+   * The `editVersion` the form was loaded with. When someone else saved since,
+   * the edit is refused with ERR_ACTIVITY_VERSION_CONFLICT.
+   */
+  expectedVersion?: number;
 }
 
 export interface IActivityQueryDto {

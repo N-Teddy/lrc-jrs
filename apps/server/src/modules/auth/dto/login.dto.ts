@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsNotEmpty, IsString } from 'class-validator';
 
 export class LoginDto {
   @ApiProperty({
@@ -10,12 +10,12 @@ export class LoginDto {
   @IsString()
   identifier: string;
 
+  // No length rule: a short wrong password is simply wrong credentials.
   @ApiProperty({
     example: 'SecurePassword123!',
     description: 'Permanent or temporary password',
   })
   @IsNotEmpty()
   @IsString()
-  @MinLength(6)
   password: string;
 }

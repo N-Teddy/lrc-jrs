@@ -1,4 +1,6 @@
 import {
+  type AuthClient,
+  type CaptureClient,
   expect,
   expectAppError,
   expectSuccessResponse,
@@ -269,3 +271,166 @@ test.describe
       void api;
     });
   });
+
+test.describe('Users — leadership and role changes guard the accounts', () => {
+  /** A member of `townId` with a full session (password chosen). */
+  async function signedInMember(
+    auth: AuthClient,
+    users: UsersClient,
+    captures: CaptureClient,
+    apToken: string,
+    townId: string,
+  ) {
+    const member = await createMember(users, apToken, { homeTownId: townId });
+    const tempPassword = extractTempPassword(
+      (await waitForCredentialsMessage(captures, member.phoneNumber)).text,
+    );
+    const login = expectLoginSuccess(
+      await auth.login(member.phoneNumber, tempPassword),
+      'SUCCESS_AUTH_TEMP_PASSWORD_VERIFIED',
+    );
+    const password = 'E2E-Leadership-Pass7';
+    const setup = await expectSuccessResponse(
+      await auth.completeSetup(login.setupToken as string, password),
+    );
+    return {
+      member,
+      password,
+      accessToken: setup.data.accessToken as string,
+      refreshToken: setup.data.refreshToken as string,
+    };
+  }
+
+  /** Token times are whole seconds: start the change in a later second. */
+  const nextSecond = () => new Promise((resolve) => setTimeout(resolve, 1_100));
+
+  test('a suspended member cannot be named PC', async ({
+    api,
+    auth,
+    users,
+  }) => {
+    const ap = await loginAs(auth, 'ap');
+    const yde = await requireTownByCode(api, 'YDE');
+    const suspended = await createMember(users, ap.accessToken, {
+      homeTownId: yde.id,
+    });
+    await expectSuccessResponse(
+      await users.updateAccess(ap.accessToken, suspended.id, {
+        isAccessRevoked: true,
+      }),
+    );
+
+    await expectAppError(
+      await users.changePc(ap.accessToken, {
+        townId: yde.id,
+        newPcUserId: suspended.id,
+      }),
+      { status: 400, errorCode: 'ERR_PC_CANDIDATE_ACCESS_REVOKED' },
+    );
+    const detail = await expectSuccessResponse(
+      await users.get(ap.accessToken, suspended.id),
+    );
+    expect(detail.data.role).toBe('MEMBER');
+    expect(detail.data.account.isAccessRevoked).toBe(true);
+  });
+
+  test('only a PC of the town can be replaced', async ({
+    api,
+    auth,
+    users,
+  }) => {
+    const ap = await loginAs(auth, 'ap');
+    const yde = await requireTownByCode(api, 'YDE');
+    const candidate = await createMember(users, ap.accessToken, {
+      homeTownId: yde.id,
+    });
+    const plainMember = await createMember(users, ap.accessToken, {
+      homeTownId: yde.id,
+    });
+    const pcDla = await loginAs(auth, 'pcDla');
+    const pcDlaId = pcDla.user?.id as string;
+
+    for (const outgoingPcUserId of [plainMember.id, pcDlaId]) {
+      await expectAppError(
+        await users.changePc(ap.accessToken, {
+          townId: yde.id,
+          newPcUserId: candidate.id,
+          outgoingPcUserId,
+        }),
+        { status: 400, errorCode: 'ERR_OUTGOING_PC_NOT_TOWN_PC' },
+      );
+    }
+
+    // Nobody was demoted or promoted.
+    const pcDlaDetail = await expectSuccessResponse(
+      await users.get(ap.accessToken, pcDlaId),
+    );
+    expect(pcDlaDetail.data.role).toBe('PC');
+    const candidateDetail = await expectSuccessResponse(
+      await users.get(ap.accessToken, candidate.id),
+    );
+    expect(candidateDetail.data.role).toBe('MEMBER');
+  });
+
+  test('a role change ends the sessions of the person whose role changed', async ({
+    api,
+    auth,
+    captures,
+    users,
+  }) => {
+    const ap = await loginAs(auth, 'ap');
+    const dla = await requireTownByCode(api, 'DLA');
+    const person = await signedInMember(
+      auth,
+      users,
+      captures,
+      ap.accessToken,
+      dla.id,
+    );
+    const successor = await createMember(users, ap.accessToken, {
+      homeTownId: dla.id,
+    });
+
+    try {
+      // Promoted by the role command.
+      await nextSecond();
+      await expectSuccessResponse(
+        await users.updateRole(ap.accessToken, person.member.id, 'PC'),
+      );
+      await expectAppError(await auth.me(person.accessToken), {
+        status: 401,
+        errorCode: 'ERR_AUTH_TOKEN_EXPIRED',
+      });
+      await expectAppError(await auth.refresh(person.refreshToken), {
+        status: 401,
+      });
+
+      // Signed in again as PC, then replaced: demoted, so signed out again.
+      const asPc = expectLoginSuccess(
+        await auth.login(person.member.phoneNumber, person.password),
+      );
+      await nextSecond();
+      await expectSuccessResponse(
+        await users.changePc(ap.accessToken, {
+          townId: dla.id,
+          newPcUserId: successor.id,
+          outgoingPcUserId: person.member.id,
+          outgoingPcDisposition: 'demote_to_member',
+        }),
+        { status: 201, successCode: 'SUCCESS_PC_LEADERSHIP_TRANSFERRED' },
+      );
+      await expectAppError(await auth.me(asPc.accessToken as string), {
+        status: 401,
+        errorCode: 'ERR_AUTH_TOKEN_EXPIRED',
+      });
+      await expectAppError(await auth.refresh(asPc.refreshToken as string), {
+        status: 401,
+      });
+    } finally {
+      // Frees the place: a town has at most two active PCs.
+      for (const id of [person.member.id, successor.id]) {
+        await users.updateRole(ap.accessToken, id, 'MEMBER');
+      }
+    }
+  });
+});

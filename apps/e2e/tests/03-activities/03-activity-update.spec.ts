@@ -219,6 +219,81 @@ test.describe('Activities — update (PATCH /activities/:id)', () => {
     });
   });
 
+  test('an edit made from an older version is refused; cancel and restore need none', async ({
+    activities,
+    auth,
+  }) => {
+    const ap = await loginAs(auth, 'ap');
+    const pcDla = await loginAs(auth, 'pcDla');
+    const activity = await createActivity(activities, ap.accessToken, 'DLA', {
+      title: 'E2E Version Conflict',
+    });
+    const loaded = activity.editVersion as number;
+    expect(typeof loaded).toBe('number');
+
+    const first = await expectSuccessResponse(
+      await activities.update(ap.accessToken, activity.id, {
+        title: 'E2E Version First',
+        expectedVersion: loaded,
+      }),
+    );
+    expect(first.data.editVersion).toBe(loaded + 1);
+
+    // The second person still has the form from before the first save.
+    await expectAppError(
+      await activities.update(pcDla.accessToken, activity.id, {
+        title: 'E2E Version Second',
+        expectedVersion: loaded,
+      }),
+      { status: 409, errorCode: 'ERR_ACTIVITY_VERSION_CONFLICT' },
+    );
+    const current = await expectSuccessResponse(
+      await activities.get(ap.accessToken, activity.id),
+    );
+    expect(current.data.title).toBe('E2E Version First');
+
+    // Two saves from the same version at the same moment: one wins.
+    const racing = await Promise.all(
+      ['E2E Race A', 'E2E Race B'].map((title) =>
+        activities.update(ap.accessToken, activity.id, {
+          title,
+          expectedVersion: loaded + 1,
+        }),
+      ),
+    );
+    expect(racing.map((response) => response.status()).sort()).toEqual([
+      200, 409,
+    ]);
+
+    await expectSuccessResponse(
+      await activities.update(ap.accessToken, activity.id, {
+        status: 'CANCELLED',
+      }),
+      { successCode: 'SUCCESS_ACTIVITY_CANCELLED' },
+    );
+    await expectSuccessResponse(
+      await activities.update(ap.accessToken, activity.id, {
+        status: 'SCHEDULED',
+      }),
+    );
+  });
+
+  test('refuses an end at the very moment of the start', async ({
+    activities,
+    auth,
+  }) => {
+    const ap = await loginAs(auth, 'ap');
+    const activity = await createActivity(activities, ap.accessToken, 'DLA', {
+      title: 'E2E Zero Length',
+    });
+    await expectAppError(
+      await activities.update(ap.accessToken, activity.id, {
+        endDate: activity.startDate,
+      }),
+      { status: 400, errorCode: 'ERR_ACTIVITY_END_DATE_BEFORE_START' },
+    );
+  });
+
   test('enforces resource-based town scope for PC and MEMBER', async ({
     api,
     activities,

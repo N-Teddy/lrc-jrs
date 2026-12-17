@@ -28,4 +28,4 @@ export {
 } from './format';
 export { type DateInput, toDate } from './parse';
 export { formatRelativeTime, type TranslateFn } from './relative';
-export { getRecentYears } from './years';
+export { getActivityYears, getRecentYears } from './years';

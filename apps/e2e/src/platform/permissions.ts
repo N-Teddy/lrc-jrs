@@ -47,6 +47,112 @@ export const ROUTE_PERMISSION_MATRIX: RoutePermissionCase[] = [
   // Public infra
   { method: 'GET', path: '/health', auth: 'public', townScope: 'none' },
   { method: 'GET', path: '/api/towns', auth: 'public', townScope: 'none' },
+
+  // Drive (Reports page)
+  {
+    method: 'GET',
+    path: '/api/activities/report/folders',
+    auth: 'role',
+    roles: ['AP', 'PC', 'MEMBER'],
+    townScope: 'none',
+    notes:
+      'AP sees every folder; PC and MEMBER only their town folders and the shared ones',
+  },
+  {
+    method: 'GET',
+    path: '/api/activities/report/drive-files',
+    auth: 'role',
+    roles: ['AP', 'PC', 'MEMBER'],
+    townScope: 'none',
+    notes: 'AP sees every file; PC and MEMBER only their own town files',
+  },
+  {
+    method: 'GET',
+    path: '/api/activities/report/drive-file/:fileId/stream',
+    auth: 'authenticated',
+    townScope: 'param',
+    notes:
+      'Drive file: own town only (AP all). Report: anyone who may read the activity',
+  },
+  {
+    method: 'GET',
+    path: '/api/activities/report/drive-file/:fileId/download',
+    auth: 'authenticated',
+    townScope: 'param',
+    notes: 'Same rule as stream',
+  },
+  {
+    method: 'POST',
+    path: '/api/activities/report/drive-upload',
+    auth: 'role',
+    roles: ['AP', 'PC'],
+    townScope: 'body',
+    notes: 'PC only into their town folders or shared ones',
+  },
+  {
+    method: 'DELETE',
+    path: '/api/activities/report/drive-file/:fileId',
+    auth: 'role',
+    roles: ['AP', 'PC'],
+    townScope: 'param',
+    notes: 'PC write on the file town; files without owner: AP only',
+  },
+  {
+    method: 'POST',
+    path: '/api/activities/report/drive-folders',
+    auth: 'role',
+    roles: ['AP', 'PC'],
+    townScope: 'body',
+  },
+  {
+    method: 'PATCH',
+    path: '/api/activities/report/drive-folders/:id',
+    auth: 'role',
+    roles: ['AP', 'PC'],
+    townScope: 'param',
+  },
+  {
+    method: 'DELETE',
+    path: '/api/activities/report/drive-folders/:id',
+    auth: 'role',
+    roles: ['AP', 'PC'],
+    townScope: 'param',
+  },
+
+  // Activities read from any participating town
+  {
+    method: 'GET',
+    path: '/api/activities/:id',
+    auth: 'authenticated',
+    townScope: 'param',
+    notes: 'Readable from the host, venue or an included town',
+  },
+  {
+    method: 'GET',
+    path: '/api/activities/:id/attendance',
+    auth: 'authenticated',
+    townScope: 'param',
+    notes:
+      'Readable from any participating town; readers who do not manage get `people` and no contacts',
+  },
+
+  // Reservations from the app
+  {
+    method: 'POST',
+    path: '/api/activities/:id/reservations',
+    auth: 'role',
+    roles: ['AP', 'PC'],
+    townScope: 'body',
+    notes: 'Write on body townId, whose reservation link must be active',
+  },
+  {
+    method: 'DELETE',
+    path: '/api/activities/:id/reservations/:reservationId',
+    auth: 'role',
+    roles: ['AP', 'PC'],
+    townScope: 'param',
+    notes: 'Write on the host town or on the reservation town',
+  },
 ];
 
 export function findRouteCase(

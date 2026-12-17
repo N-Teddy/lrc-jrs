@@ -29,6 +29,7 @@ import { Switch } from '../../components/Switch';
 import { UserAvatar } from '../../components/UserAvatar';
 import { DEFAULT_ZOOM, getInitialZoom } from '../../hooks/use-zoom-shortcuts';
 import { tauriStoreAdapter } from '../../storage/tauri-store.adapter';
+import { canOpenTab } from '../dashboard/navigation';
 import {
   type DesktopPreferences,
   defaultPreferences,
@@ -253,12 +254,18 @@ export function SettingsFeature({
                   portalContainer={selectContainer}
                   className="w-48"
                   ariaLabel={t('common:settings.startupPage')}
-                  value={preferences.startupPage}
+                  value={
+                    canOpenTab(user?.role, preferences.startupPage)
+                      ? preferences.startupPage
+                      : 'dashboard'
+                  }
                   onChange={(value) => save({ startupPage: value })}
-                  options={startupPages.map((page) => ({
-                    value: page,
-                    label: t(`navigation:${page}`),
-                  }))}
+                  options={startupPages
+                    .filter((page) => canOpenTab(user?.role, page))
+                    .map((page) => ({
+                      value: page,
+                      label: t(`navigation:${page}`),
+                    }))}
                 />
               </SettingRow>
               <SettingRow

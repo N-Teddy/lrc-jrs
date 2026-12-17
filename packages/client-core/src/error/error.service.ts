@@ -235,64 +235,93 @@ export class ErrorService {
   }
 
   /**
+   * No answer came back. Offline, the Internet connection is the cause;
+   * online, the server is down or refuses this app (CORS), which only an
+   * administrator can fix.
+   */
+  private static networkErrorText(): string {
+    const isOnline =
+      typeof navigator !== 'undefined' && navigator.onLine === true;
+    return isOnline
+      ? i18n.t('errors:ERR_SERVER_UNREACHABLE', {
+          defaultValue:
+            'The server cannot be reached or does not accept this app. Contact the administrator.',
+        })
+      : i18n.t(`errors:${ErrorCode.NETWORK_ERROR}`, {
+          defaultValue:
+            'Network connection error. Please verify your internet connection.',
+        });
+  }
+
+  /**
+   * The text of an error in the current language, with no toast and no
+   * report. Safe to call while rendering, so a language change shows at once.
+   */
+  static localize(error: unknown): string {
+    const { statusCode, errorCode, message, details } =
+      ErrorService.extractErrorInfo(error);
+
+    let localizedMessage: string | undefined;
+    let hasErrorCodeTranslation = false;
+
+    if (errorCode === ErrorCode.NETWORK_ERROR) {
+      return ErrorService.networkErrorText();
+    }
+
+    if (errorCode) {
+      // Look up translation in errors namespace
+      const key = `errors:${errorCode}`;
+      if (i18n.exists(key)) {
+        localizedMessage = i18n.t(key, {
+          ...(details || {}),
+        });
+        hasErrorCodeTranslation = true;
+      } else {
+        localizedMessage = message;
+      }
+    }
+
+    // Safeguard: Never display raw technical error messages in the user toast
+    if (
+      !localizedMessage ||
+      ErrorService.isRawNetworkError(localizedMessage, errorCode)
+    ) {
+      localizedMessage = ErrorService.networkErrorText();
+    } else if (
+      ErrorService.isRawServerError(localizedMessage, statusCode) ||
+      localizedMessage.toLowerCase().includes('axioserror')
+    ) {
+      localizedMessage = i18n.t(`errors:${ErrorCode.INTERNAL_SERVER_ERROR}`, {
+        defaultValue: 'A server error occurred. Please try again later.',
+      });
+    } else if (
+      !hasErrorCodeTranslation &&
+      (ErrorService.isTechnicalOrValidationJargon(localizedMessage) ||
+        statusCode === 400)
+    ) {
+      const lower = (localizedMessage || '').toLowerCase();
+      if (lower.includes('attendance')) {
+        localizedMessage = i18n.t('errors:ERR_ATTENDANCE_RECORDING_FAILED', {
+          defaultValue: 'Failed to record attendance for the selected members.',
+        });
+      } else {
+        localizedMessage = i18n.t('errors:ERR_VALIDATION_FAILED', {
+          defaultValue:
+            'Some entered information is invalid or incomplete. Please verify the form and try again.',
+        });
+      }
+    }
+    return localizedMessage;
+  }
+
+  /**
    * Centralized error handler that localizes the error using i18n and triggers a toast notification
    */
   static handle(error: unknown, options?: HandleErrorOptions): string {
     const { statusCode, errorCode, message, details } =
       ErrorService.extractErrorInfo(error);
-
-    let localizedMessage = options?.customMessage;
-    let hasErrorCodeTranslation = false;
-
-    if (!localizedMessage) {
-      if (errorCode) {
-        // Look up translation in errors namespace
-        const key = `errors:${errorCode}`;
-        if (i18n.exists(key)) {
-          localizedMessage = i18n.t(key, {
-            ...(details || {}),
-          });
-          hasErrorCodeTranslation = true;
-        } else {
-          localizedMessage = message;
-        }
-      }
-
-      // Safeguard: Never display raw technical error messages in the user toast
-      if (
-        !localizedMessage ||
-        ErrorService.isRawNetworkError(localizedMessage, errorCode)
-      ) {
-        localizedMessage = i18n.t(`errors:${ErrorCode.NETWORK_ERROR}`, {
-          defaultValue:
-            'Network connection error. Please verify your internet connection.',
-        });
-      } else if (
-        ErrorService.isRawServerError(localizedMessage, statusCode) ||
-        localizedMessage.toLowerCase().includes('axioserror')
-      ) {
-        localizedMessage = i18n.t(`errors:${ErrorCode.INTERNAL_SERVER_ERROR}`, {
-          defaultValue: 'A server error occurred. Please try again later.',
-        });
-      } else if (
-        !hasErrorCodeTranslation &&
-        (ErrorService.isTechnicalOrValidationJargon(localizedMessage) ||
-          statusCode === 400)
-      ) {
-        const lower = (localizedMessage || '').toLowerCase();
-        if (lower.includes('attendance')) {
-          localizedMessage = i18n.t('errors:ERR_ATTENDANCE_RECORDING_FAILED', {
-            defaultValue:
-              'Failed to record attendance for the selected members.',
-          });
-        } else {
-          localizedMessage = i18n.t('errors:ERR_VALIDATION_FAILED', {
-            defaultValue:
-              'Some entered information is invalid or incomplete. Please verify the form and try again.',
-          });
-        }
-      }
-    }
+    const localizedMessage =
+      options?.customMessage ?? ErrorService.localize(error);
 
     const isNetwork =
       errorCode === ErrorCode.NETWORK_ERROR ||

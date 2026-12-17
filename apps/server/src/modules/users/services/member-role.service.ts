@@ -24,6 +24,7 @@ import { UserHelper } from '../helpers/user.helper';
 import { MemberLookup } from './member-lookup.service';
 import { PcQuotaService } from './pc-quota.service';
 import { SecurityAuditService } from './security-audit.service';
+import { SessionRevocationService } from './session-revocation.service';
 
 @Injectable()
 export class MemberRoleService {
@@ -34,6 +35,7 @@ export class MemberRoleService {
     private readonly pcQuota: PcQuotaService,
     private readonly audit: SecurityAuditService,
     private readonly unitOfWork: UnitOfWork,
+    private readonly sessionRevocation: SessionRevocationService,
   ) {}
 
   async updateRole(
@@ -61,6 +63,7 @@ export class MemberRoleService {
       throw new BadRequestAppException(ErrorCode.TOWN_NOT_FOUND);
     }
 
+    const roleChanged = user.role !== dto.role;
     user.role = dto.role;
     await this.unitOfWork.run(async () => {
       if (becomesPc) await this.pcQuota.reservePlace(user.homeTownId);
@@ -73,6 +76,10 @@ export class MemberRoleService {
         after: auditSnapshot(user),
         ipAddress,
       });
+      // The app holds the old rights: it signs in again to get the new ones.
+      if (roleChanged) {
+        await this.sessionRevocation.revokeAll(user._id, 'ACCOUNT_CHANGED');
+      }
     });
 
     const populated = await user.populate('homeTownId');

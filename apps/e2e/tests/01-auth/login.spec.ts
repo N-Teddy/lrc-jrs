@@ -107,12 +107,6 @@ test.describe('Auth — login', () => {
     let response = await api.post(apiPath('/auth/login'), { data: {} });
     await expectAppError(response, { status: 400 });
 
-    // Password below MinLength(6)
-    response = await api.post(apiPath('/auth/login'), {
-      data: { identifier: 'a@b.c', password: '123' },
-    });
-    await expectAppError(response, { status: 400 });
-
     // Non-whitelisted property
     response = await api.post(apiPath('/auth/login'), {
       data: {
@@ -122,6 +116,31 @@ test.describe('Auth — login', () => {
       },
     });
     await expectAppError(response, { status: 400 });
+  });
+
+  test('a short wrong password is wrong credentials, not a bad request', async ({
+    auth,
+  }) => {
+    const result = await auth.login(PRINCIPALS.memberDla.identifier, '123');
+
+    expect(result.status).toBe(401);
+    expect(result.body.errorCode).toBe('ERR_AUTH_INVALID_CREDENTIALS');
+  });
+
+  test('an unknown account takes as long to refuse as a wrong password', async ({
+    auth,
+  }) => {
+    const timed = async (identifier: string) => {
+      const started = Date.now();
+      const result = await auth.login(identifier, 'WrongPassword1!');
+      expect(result.status).toBe(401);
+      return Date.now() - started;
+    };
+    const known = await timed(PRINCIPALS.pcYde.identifier);
+    const unknown = await timed(`nobody-${Date.now()}@nowhere.test`);
+
+    // Both compare a password hash, which takes far longer than a lookup.
+    expect(unknown).toBeGreaterThan(known * 0.4);
   });
 
   test('limits repeated logins for one account to six a minute', async ({

@@ -102,4 +102,25 @@ test.describe('Auth — change-password (authenticated)', () => {
     });
     await expectAppError(response, { status: 400 });
   });
+
+  test('refuses digit runs and digits-only passwords', async ({
+    api,
+    auth,
+  }) => {
+    const session = await loginAs(auth, 'pcYde');
+    const headers = AuthClient.authHeaders(session.accessToken);
+
+    for (const newPassword of [
+      '1234567890',
+      '0987654321',
+      'Abc12345678!',
+      '20031999',
+    ]) {
+      const response = await api.post(apiPath('/auth/change-password'), {
+        headers,
+        data: { currentPassword: SEED_PASSWORD, newPassword },
+      });
+      await expectAppError(response, { status: 400 });
+    }
+  });
 });

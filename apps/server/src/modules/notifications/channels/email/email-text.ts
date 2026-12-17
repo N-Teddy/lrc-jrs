@@ -126,5 +126,19 @@ export function emailText(
             message:
               'your access to the LRC JRS platform has been turned off. If you have any questions, please contact your town coordinator.',
           };
+    case 'contact-changed': {
+      const { actor } = template.data;
+      return french
+        ? {
+            subject: 'Vos coordonnées LRC JRS ont été modifiées',
+            heading: 'Vos coordonnées ont été modifiées',
+            message: `${actor} a modifié le numéro de téléphone ou l'adresse e-mail de votre compte LRC JRS. Si vous n'étiez pas au courant, contactez immédiatement un administrateur.`,
+          }
+        : {
+            subject: 'Your LRC JRS contact details were changed',
+            heading: 'Your contact details were changed',
+            message: `${actor} changed the phone number or email address of your LRC JRS account. If you did not expect this, contact an administrator right away.`,
+          };
+    }
   }
 }

@@ -106,7 +106,7 @@
       "reset": "Réinitialiser les préférences du bureau",
       "saveError": "Impossible d’enregistrer les préférences. Réessayez.",
       "updateUnavailable": "La recherche est disponible dans l’application de bureau installée.",
-      "updateMissing": "Le manifeste est indisponible. Une version de bureau signée doit être publiée.",
+      "updateMissing": "Aucune mise à jour disponible pour le moment.",
       "updateFailed": "Impossible de rechercher les mises à jour. Vérifiez votre connexion et réessayez.",
       "appearance": "Apparence",
       "sections": "Sections des paramètres",
@@ -146,6 +146,7 @@
     },
     "country": "Cameroun",
     "selectOption": "Choisir...",
+    "noOptionMatch": "Aucun résultat",
     "missingApi": {
       "title": "La configuration du portail est incomplète",
       "desc": "L'adresse du serveur manque dans cette version. Contactez votre administrateur."
@@ -476,7 +477,13 @@
       "whatsappCta": "Souhaiter sur WhatsApp",
       "you": "vous",
       "communityFallback": "Communauté de Jeunesse",
-      "ageOn": "{{count}} ans le {{date}} 🎈"
+      "ageOn": "{{count}} ans le {{date}} 🎈",
+      "upcomingGreeting": "L’anniversaire de {{name}} est le {{date}}",
+      "pastGreeting": "L’anniversaire de {{name}} était le {{date}}",
+      "selfUpcomingGreeting": "Votre anniversaire est le {{date}}",
+      "selfPastGreeting": "Votre anniversaire était le {{date}}",
+      "upcomingQuote": "Pensez à lui souhaiter une belle journée le moment venu !",
+      "pastQuote": "Il n’est pas trop tard pour lui adresser vos vœux !"
     },
     "demographics": {
       "age": {
@@ -507,7 +514,7 @@
       "attendanceRate": "Taux d’Assiduité",
       "attendanceRegular": "Participation régulière",
       "audienceShare": "{{rate}}% de l’audience",
-      "communityMembers": "Membres Communauté",
+      "communityMembers": "Membres actifs",
       "completedCount": "{{count}} complétées",
       "guests": "invités",
       "jrTooltip": "Jeunes Relais: {{count}}",
@@ -817,6 +824,10 @@
       "noMatches": "Aucun membre correspondant. Le nom saisi sera inscrit comme invité.",
       "memberSelected": "Membre sélectionné : {{name}}",
       "saveFailed": "Impossible d'enregistrer la réservation. Réessayez.",
+      "duplicateTitle": "Déjà réservé",
+      "duplicateMessage": "{{name}} a déjà une réservation. Supprimez-la, ou fermez cette fenêtre pour saisir un autre nom.",
+      "duplicateRemove": "Supprimer la réservation",
+      "duplicateRemoving": "Suppression…",
       "saving": "Enregistrement…",
       "save": "Enregistrer la réservation"
     },
@@ -845,6 +856,7 @@
       "noPreview": "Ce type de fichier ({{type}}) n'a pas d'aperçu. Téléchargez-le pour l'ouvrir."
     },
     "form": {
+      "reloadLatest": "Recharger la dernière version",
       "titlePlaceholder": "ex. Réunion de coordination mensuelle et atelier",
       "hostTown": "Hub de la ville hôte",
       "changeReason": "Motif documenté du changement (Journal d'audit) *",
@@ -909,6 +921,8 @@
     "markAttendance": "Enregistrer les Présences",
     "duplicateGuestError": "Un invité portant ce nom a déjà été enregistré pour cette activité.",
     "markAllPresent": "Marquer tous présents",
+    "markShownPresent": "Marquer les {{count}} affichés présents",
+    "clearShown": "Effacer les {{count}} affichés",
     "clearAll": "Effacer tout",
     "visitor": "Visiteur",
     "markPresent": "Marquer présent",
@@ -975,6 +989,7 @@
       "filterAll": "Tous",
       "filterMale": "Hommes",
       "filterFemale": "Femmes",
+      "genderUnknown": "Genre non renseigné",
       "sortNewest": "Plus récents",
       "sortOldest": "Plus anciens",
       "loading": "Chargement des fiches en attente...",
@@ -1092,14 +1107,14 @@
       "viewProfile": "Voir le profil",
       "editRecord": "Modifier le profil",
       "manageAccess": "Gérer les accès",
-      "deactivateMember": "Désactiver",
+      "deactivateMember": "Supprimer définitivement",
       "phone": "Téléphone",
       "directoryEmpty": "Le répertoire communautaire est vide",
       "directoryEmptyDesc": "Aucun membre enregistré dans ce centre pour le moment.",
       "noFilterMatches": "Aucun membre ne correspond à vos filtres",
       "noFilterMatchesDesc": "Essayez d'ajuster votre recherche ou vos filtres.",
-      "deactivateSubtitle": "Confirmation de désactivation du membre",
-      "deactivating": "Désactivation..."
+      "deactivateSubtitle": "Le membre et ses informations personnelles seront supprimés",
+      "deactivating": "Suppression..."
     },
     "modal": {
       "registerTitle": "Enregistrer un Nouveau Membre",
@@ -1135,10 +1150,15 @@
       "saveChanges": "Enregistrer les Modifications",
       "defaultMemberName": "Membre",
       "emailPlaceholder": "membre@exemple.com",
-      "errorImageSize": "La taille de l'image doit être inférieure à 5 Mo",
+      "errorImageSize": "La taille de l'image doit être inférieure à {{max}} Mo",
       "errorFullNameRequired": "Le nom complet est obligatoire.",
       "errorDobRequired": "La date de naissance est obligatoire.",
-      "errorInvalidPhone": "Veuillez saisir un numéro de téléphone camerounais valide à 9 chiffres.",
+      "errorGenderRequired": "Choisissez le genre (Homme ou Femme).",
+      "errorInvalidPhone": "Veuillez saisir un numéro camerounais valide : 9 chiffres commençant par 6 (mobile) ou 2 (fixe).",
+      "errorOwnPasswordRequired": "Saisissez votre propre mot de passe pour confirmer ce changement.",
+      "ownPasswordLabel": "Votre mot de passe",
+      "ownPasswordPlaceholder": "Saisissez votre propre mot de passe",
+      "ownPasswordHint": "Vous modifiez le téléphone ou l'e-mail d'un autre coordinateur. Confirmez avec votre propre mot de passe ; les administrateurs et ses anciennes coordonnées seront prévenus.",
       "preferredLanguage": "Langue préférée"
     },
     "detail": {
@@ -1228,7 +1248,9 @@
       "optional": "(Optionnel)",
       "reasonPlaceholder": "ex. Déménagement à Douala pour études universitaires, emploi professionnel ou rapprochement familial...",
       "notice": "Le transfert d'un membre l'associe définitivement au nouveau centre régional, met à jour la visibilité administrative et conserve un enregistrement immuable dans son registre de mutations.",
-      "confirmTransfer": "Confirmer le Transfert de Centre"
+      "confirmTransfer": "Confirmer le Transfert de Centre",
+      "searchMember": "Rechercher par nom ou téléphone...",
+      "pcWarning": "{{name}} est PC de son centre actuel. Après le transfert, {{name}} deviendra un membre ordinaire et ne sera plus PC."
     },
     "actions": {
       "registerMember": "Enregistrer le premier membre"
@@ -1540,7 +1562,7 @@
     "typeFilters": {
       "ALL": "Tous",
       "PDF": "PDF",
-      "DOC": "Documents",
+      "TXT": "Texte",
       "SHEET": "Tableurs",
       "IMAGE": "Images"
     },

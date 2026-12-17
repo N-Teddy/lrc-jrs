@@ -2,6 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { AppConfigService } from '../../../../core/config/config.service';
+import { resolveUploadDir } from '../../../../core/config/upload-dir';
 import type {
   ImageStorageProvider,
   ImageUpload,
@@ -14,9 +15,7 @@ export class LocalImageStorage implements ImageStorageProvider {
   private readonly baseUrl: string;
 
   constructor(config: AppConfigService) {
-    this.uploadDir = config.media.uploadDir
-      ? path.resolve(config.media.uploadDir)
-      : path.join(process.cwd(), 'uploads');
+    this.uploadDir = resolveUploadDir(config.media);
     this.baseUrl = (
       config.media.appUrl ?? `http://localhost:${config.app.port}`
     ).replace(/\/$/, '');

@@ -1,5 +1,5 @@
 import type { INotification, SessionEndReason } from '@jrs/shared';
-import { useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useQueryClient } from '@tanstack/react-query';
 import React, {
   createContext,
   useCallback,
@@ -37,6 +37,60 @@ const defaultContext: WebSocketContextValue = {
   isDisconnected: true,
   subscribeToNotifications: () => () => {},
 };
+
+/**
+ * Someone else changed something: refresh the lists that show it, so open
+ * pages do not keep the old data until the next manual refresh.
+ */
+function refreshListsFor(
+  queryClient: QueryClient,
+  notification: INotification,
+): void {
+  const refresh = (queryKey: readonly unknown[]) =>
+    void queryClient.invalidateQueries({ queryKey });
+  const action = notification.action ?? '';
+  const resource = notification.resource;
+  const entityType = resource?.entityType;
+
+  if (
+    action.includes('INTAKE') ||
+    action.includes('MEMBER') ||
+    entityType === 'INTAKE' ||
+    entityType === 'MEMBER' ||
+    entityType === 'ACCESS'
+  ) {
+    refresh(queryKeys.registrationLinks.all);
+    refresh(queryKeys.users.all);
+    refresh(queryKeys.dashboard.all);
+  }
+
+  switch (entityType) {
+    case 'TOWN_TRANSFER':
+      // Covers the member lists, the town figures and the transfer history.
+      refresh(queryKeys.users.all);
+      refresh(queryKeys.dashboard.all);
+      break;
+    case 'ACTIVITY':
+      refresh(queryKeys.activities.all);
+      refresh(queryKeys.dashboard.all);
+      break;
+    case 'ATTENDANCE':
+      refresh(queryKeys.activities.all);
+      refresh(queryKeys.dashboard.all);
+      // Attendance notices point at the activity.
+      if (resource?.entityId) {
+        refresh(queryKeys.attendance.byActivity(resource.entityId));
+      }
+      break;
+    case 'REPORT':
+    case 'DRIVE_FILE':
+      refresh(['activities', 'drive-files']);
+      refresh(['activities', 'report-folders']);
+      break;
+    default:
+      break;
+  }
+}
 
 const WebSocketContext = createContext<WebSocketContextValue>(defaultContext);
 
@@ -167,19 +221,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
         queryClient.invalidateQueries({
           queryKey: queryKeys.notifications.unreadCount,
         });
-        if (
-          notification.action?.includes('INTAKE') ||
-          notification.action?.includes('MEMBER') ||
-          notification.resource?.entityType === 'INTAKE' ||
-          notification.resource?.entityType === 'MEMBER'
-        ) {
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.registrationLinks.all,
-          });
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.users.all,
-          });
-        }
+        refreshListsFor(queryClient, notification);
 
         // Notify registered subscribers; desktop settings control popup display.
         notificationListenersRef.current.forEach((listener) => {
@@ -226,6 +268,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
         socket.off('notification:new');
         socket.off('notification:unread_count');
         socket.off('connect_error');
+        socket.off('session:terminated');
         socket.io.off('reconnect_attempt');
         socket.io.off('reconnect');
         socket.io.off('reconnect_failed');

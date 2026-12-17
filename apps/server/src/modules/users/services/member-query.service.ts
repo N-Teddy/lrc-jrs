@@ -92,11 +92,7 @@ export class MemberQueryService {
     }
 
     // Search query matching name, phone, or email
-    const searchCondition = QueryFilterUtil.search(query.search, [
-      'fullName',
-      'phoneNumber',
-      'email',
-    ]);
+    const searchCondition = QueryFilterUtil.personSearch(query.search);
     if (searchCondition) andConditions.push(searchCondition);
 
     if (andConditions.length > 0) {

@@ -10,7 +10,8 @@ export type MessageTemplate =
       type: 'temporary-password';
       data: { fullName: string; tempPassword: string; expiresInHours: number };
     }
-  | { type: 'access-revoked'; data: { fullName: string } };
+  | { type: 'access-revoked'; data: { fullName: string } }
+  | { type: 'contact-changed'; data: { fullName: string; actor: string } };
 
 export interface MessageContact {
   phoneNumber?: string;

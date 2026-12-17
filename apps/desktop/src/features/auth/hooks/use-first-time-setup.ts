@@ -1,7 +1,7 @@
 import { useCompleteSetupMutation } from '@jrs/client-core';
 import type React from 'react';
-import { useState } from 'react';
-import { authErrorMessage } from '../utils/auth-error.utils';
+import { useSubmitOnce } from '../../../hooks/use-submit-once';
+import { authErrorMessage, useFormMessage } from '../utils/auth-error.utils';
 import { useCountdownTimer } from './use-countdown-timer';
 import { useNewPassword } from './use-new-password';
 
@@ -16,14 +16,15 @@ export function useFirstTimeSetup({
 }: UseFirstTimeSetupOptions) {
   const setup = useCompleteSetupMutation();
   const password = useNewPassword();
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useFormMessage();
+  const { run, isRunning } = useSubmitOnce();
 
   const { formattedTime, isExpired: isTimerExpired } = useCountdownTimer({
     initialSeconds: 15 * 60,
   });
 
   const isSubmitDisabled =
-    !password.isValid || setup.isPending || isTimerExpired;
+    !password.isValid || setup.isPending || isRunning || isTimerExpired;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,17 +32,19 @@ export function useFirstTimeSetup({
 
     setErrorMessage(null);
 
-    try {
-      await setup.mutateAsync({ newPassword: password.value, setupToken });
-      onSetupComplete();
-    } catch (err: unknown) {
-      setErrorMessage(authErrorMessage(err));
-    }
+    await run(async () => {
+      try {
+        await setup.mutateAsync({ newPassword: password.value, setupToken });
+        onSetupComplete();
+      } catch (err: unknown) {
+        setErrorMessage(authErrorMessage(err));
+      }
+    });
   };
 
   return {
     password,
-    isLoading: setup.isPending,
+    isLoading: setup.isPending || isRunning,
     errorMessage,
     formattedTime,
     isTimerExpired,

@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import { AppConfigService } from '../../../../core/config/config.service';
+import { resolveUploadDir } from '../../../../core/config/upload-dir';
 import { TemplateLoaderUtil } from '../../../../core/utils/template-loader.util';
 import type { Locale, MessageTemplate } from '../message-template.interface';
 import { EMAIL_GREETING, emailText } from './email-text';
@@ -98,7 +99,10 @@ export class NodemailerEmailChannel implements OnModuleInit {
   /** Emails load the logo from the public uploads folder. */
   private publishLogo(): void {
     try {
-      const target = path.join(process.cwd(), 'uploads/branding/logo.png');
+      const target = path.join(
+        resolveUploadDir(this.configService.media),
+        'branding/logo.png',
+      );
       if (fs.existsSync(target)) return;
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.copyFileSync(

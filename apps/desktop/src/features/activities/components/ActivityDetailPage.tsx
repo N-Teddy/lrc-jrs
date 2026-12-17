@@ -27,6 +27,7 @@ import { useMemo, useState } from 'react';
 import { Button } from '../../../components/Button';
 import { CopyButton } from '../../../components/CopyButton';
 import { ActivityDetailTab } from '../../../constants/enums';
+import { useSubmitOnce } from '../../../hooks/use-submit-once';
 import { isFuture } from '../../../shared/dates';
 import { getPublicLinkUrl } from '../../../shared/public-links';
 import type { ActivityActions } from '../hooks/use-activity-actions';
@@ -85,6 +86,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
   const createReservationLink = useCreateActivityReservationLinkMutation(
     activity.id,
   );
+  const linkSubmit = useSubmitOnce();
   const reservationSettings = useReservationSettingsQuery(
     canManageReservations,
   );
@@ -199,11 +201,12 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               {t('activities:detail.activityCancelledNotice')}
             </span>
           </div>
-          {canManage && (
+          {permissions.canRestore && (
             <Button
               variant="dangerOutline"
               size="sm"
               onClick={() => actions.restore(activity)}
+              loading={actions.isRestoring}
               className="self-start sm:self-auto"
             >
               <ArrowCounterClockwise size={14} weight="bold" />
@@ -249,6 +252,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
               <Button
                 variant="outline"
                 onClick={() => actions.restore(activity)}
+                loading={actions.isRestoring}
               >
                 <ArrowCounterClockwise size={16} weight="bold" />
                 <span>{t('activities:detail.restoreActivity')}</span>
@@ -303,8 +307,14 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
                 ) : (
                   <Button
                     key={townId}
-                    disabled={createReservationLink.isPending}
-                    onClick={() => createReservationLink.mutate(townId)}
+                    disabled={linkSubmit.isRunning}
+                    onClick={() =>
+                      void linkSubmit
+                        .run(() => createReservationLink.mutateAsync(townId))
+                        .catch(() => {
+                          // HttpService shows the error.
+                        })
+                    }
                   >
                     <LinkSimple size={15} />{' '}
                     {t('activities:reservations.createTownLink', {
@@ -357,6 +367,7 @@ export const ActivityDetailPage: React.FC<ActivityDetailPageProps> = ({
           <ActivityReservationsTab
             activityId={activity.id}
             token={reservationLink.token}
+            townId={reservationLink.townId}
           />
         )}
 

@@ -171,6 +171,13 @@ test('handles a missing invitation and supports pasted desktop links', async ({
       json: { errorCode: 'ERR_INTAKE_LINK_NOT_FOUND' },
     }),
   );
+  // An unknown invitation is then looked up as a reservation link.
+  await page.route('**/api/public/reservations/*', (route) =>
+    route.fulfill({
+      status: 404,
+      json: { errorCode: 'ERR_RESERVATION_LINK_NOT_FOUND' },
+    }),
+  );
   await page.goto('/r/unknown');
   await expect(
     page.getByText('We could not find this invitation.', { exact: false }),

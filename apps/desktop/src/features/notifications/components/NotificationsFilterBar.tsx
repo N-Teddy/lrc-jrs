@@ -57,6 +57,7 @@ export function NotificationsFilterBar({
       <SearchInput
         value={search}
         onChange={onSearchChange}
+        maxLength={100}
         placeholder={t('notifications:searchPlaceholder')}
       />
       <CustomSelect<NotificationFilters['category']>

@@ -23,6 +23,17 @@ export class RefreshToken extends BaseDocument {
   @Prop({ type: Boolean, default: false, index: true })
   isRevoked: boolean;
 
+  /**
+   * Shared by every token of one sign-in on one device, and written into its
+   * access tokens, so that device alone can be signed out.
+   */
+  @Prop({ type: String, index: true })
+  sessionId?: string;
+
+  /** Set when that device signed out: its access tokens stop working. */
+  @Prop({ type: Date })
+  sessionEndedAt?: Date;
+
   @Prop({ type: String })
   replacedByTokenHash?: string;
 

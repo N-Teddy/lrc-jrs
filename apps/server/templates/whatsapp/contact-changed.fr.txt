@@ -1,0 +1,4 @@
+*Vos coordonnées ont été modifiées*
+
+Bonjour {{fullName}},
+{{actor}} a modifié le numéro de téléphone ou l'adresse e-mail de votre compte LRC JRS. Si vous n'étiez pas au courant, contactez immédiatement un administrateur.

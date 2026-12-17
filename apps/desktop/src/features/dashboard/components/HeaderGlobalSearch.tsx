@@ -27,7 +27,10 @@ import { Button } from '../../../components/Button';
 import { Input } from '../../../components/Input';
 import { useDebouncedValue } from '../../../hooks/use-debounced-value';
 import { useDismiss } from '../../../hooks/use-dismiss';
-import type { DashboardTabId } from '../navigation';
+import { canOpenTab, type DashboardTabId } from '../navigation';
+
+/** The server refuses longer searches (global-search-query.dto.ts). */
+const GLOBAL_SEARCH_MAX_LENGTH = 100;
 
 interface HeaderGlobalSearchProps {
   onNavigateToResource: (resource: NotificationResource) => void;
@@ -98,28 +101,27 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
         icon: CalendarBlank,
       },
     ];
-    if (user?.role === 'AP' || user?.role === 'PC') {
-      shortcuts.push(
-        {
-          id: 'reports',
-          label: t('navigation:reports'),
-          keywords: 'reports files drive analytics',
-          icon: ChartBar,
-        },
-        {
-          id: 'transfers',
-          label: t('navigation:transfers'),
-          keywords: 'transfers relocation history',
-          icon: ArrowsLeftRight,
-        },
-      );
-    }
+    shortcuts.push(
+      {
+        id: 'reports',
+        label: t('navigation:reports'),
+        keywords: 'reports files drive analytics',
+        icon: ChartBar,
+      },
+      {
+        id: 'transfers',
+        label: t('navigation:transfers'),
+        keywords: 'transfers relocation history',
+        icon: ArrowsLeftRight,
+      },
+    );
+    const allowed = shortcuts.filter((item) => canOpenTab(user?.role, item.id));
     const normalized = query.trim().toLowerCase();
     return normalized
-      ? shortcuts.filter((item) =>
+      ? allowed.filter((item) =>
           `${item.label} ${item.keywords}`.toLowerCase().includes(normalized),
         )
-      : shortcuts;
+      : allowed;
   }, [query, t, user?.role]);
 
   const backendResults = useMemo(
@@ -163,6 +165,9 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape') {
+      // Escape always closes and empties the search, open or not.
+      event.preventDefault();
+      closeAndClear();
       inputRef.current?.blur();
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
@@ -191,7 +196,9 @@ export const HeaderGlobalSearch: React.FC<HeaderGlobalSearchProps> = ({
         ref={inputRef}
         variant="default"
         size="md"
-        type="search"
+        // Not "search": its native Escape clear would reopen the panel.
+        type="text"
+        maxLength={GLOBAL_SEARCH_MAX_LENGTH}
         value={query}
         onChange={(event) => {
           setQuery(event.target.value);

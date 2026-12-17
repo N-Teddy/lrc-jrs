@@ -1,5 +1,4 @@
 import {
-  buildActivityPayload,
   buildGuestAttendanceEntry,
   buildMemberAttendanceEntry,
   expect,
@@ -8,6 +7,7 @@ import {
   loginAs,
   test,
 } from '../../src/fixtures';
+import { createMember } from '../02-users/helpers';
 import {
   cleanupAllActivities,
   createActivity,
@@ -129,6 +129,83 @@ test.describe('Activities — attendance', () => {
       guestsPresent: 0,
     });
     expect(roster.data.activity.id).toBe(activity.id);
+  });
+
+  test('a deleted member cannot be put on the roster', async ({
+    activities,
+    auth,
+    users,
+  }) => {
+    const ap = await loginAs(auth, 'ap');
+    const gone = await createMember(users, ap.accessToken, {
+      homeTownId: 'DLA',
+    });
+    await expectSuccessResponse(await users.remove(ap.accessToken, gone.id));
+    const activity = await createActivity(activities, ap.accessToken, 'DLA', {
+      title: 'E2E Attendance Deleted Member',
+      ...inProgressDates(),
+    });
+    await expectAppError(
+      await activities.recordAttendance(ap.accessToken, activity.id, {
+        attendees: [buildMemberAttendanceEntry(gone.id)],
+      }),
+      { status: 400, errorCode: 'ERR_ATTENDANCE_MEMBER_NOT_ELIGIBLE' },
+    );
+  });
+
+  test('a member reads the whole roster, without phone numbers or e-mails', async ({
+    activities,
+    auth,
+  }) => {
+    const ap = await loginAs(auth, 'ap');
+    const memberDla = await loginAs(auth, 'memberDla');
+    const pcDla = await loginAs(auth, 'pcDla');
+    const pcId = (pcDla.user as { id: string }).id;
+    const activity = await createActivity(activities, ap.accessToken, 'DLA', {
+      title: 'E2E Attendance Reader',
+      ...inProgressDates(),
+    });
+    await expectSuccessResponse(
+      await activities.recordAttendance(ap.accessToken, activity.id, {
+        attendees: [
+          buildMemberAttendanceEntry(pcId, 'PRESENT'),
+          buildGuestAttendanceEntry('E2E Reader Guest', 'PRESENT', {
+            phoneNumber: '+237600000002',
+          }),
+        ],
+      }),
+    );
+
+    // Managers list members themselves and see contacts.
+    const managed = await expectSuccessResponse(
+      await activities.getAttendance(ap.accessToken, activity.id),
+    );
+    expect(managed.data.people).toBeUndefined();
+
+    const read = await expectSuccessResponse(
+      await activities.getAttendance(memberDla.accessToken, activity.id),
+    );
+    const people: Array<Record<string, unknown>> = read.data.people;
+    // Absent members are listed too: the reader is one of them.
+    const memberId = (memberDla.user as { id: string }).id;
+    expect(people.some((person) => person.id === memberId)).toBe(true);
+    for (const person of people) {
+      expect(person.fullName).toBeTruthy();
+      expect(person).not.toHaveProperty('phoneNumber');
+      expect(person).not.toHaveProperty('email');
+      expect(person).not.toHaveProperty('role');
+    }
+    const pcLine = read.data.attendees.find(
+      (item: { memberId?: string }) => item.memberId === pcId,
+    );
+    expect(pcLine.member.fullName).toBeTruthy();
+    expect(pcLine.member.phoneNumber).toBe('');
+    expect(pcLine.member.email).toBeUndefined();
+    expect(pcLine.member.role).toBeUndefined();
+    const guestLine = read.data.attendees.find(
+      (item: { attendeeType: string }) => item.attendeeType === 'GUEST',
+    );
+    expect(guestLine.guestInfo).toEqual({ fullName: 'E2E Reader Guest' });
   });
 
   test('validates attendee payloads', async ({ activities, auth }) => {
@@ -261,6 +338,21 @@ test.describe('Activities — attendance', () => {
       );
     });
 
+    test('refuses to lock an attendance that was never saved', async ({
+      activities,
+      auth,
+    }) => {
+      const ap = await loginAs(auth, 'ap');
+      const activity = await createActivity(activities, ap.accessToken, 'EDA', {
+        title: 'E2E Attendance Lock Empty',
+        ...inProgressDates(),
+      });
+      await expectAppError(
+        await activities.lockAttendance(ap.accessToken, activity.id),
+        { status: 400, errorCode: 'ERR_ATTENDANCE_EMPTY' },
+      );
+    });
+
     test('refuses to lock a scheduled activity', async ({
       activities,
       auth,
@@ -287,7 +379,13 @@ test.describe('Activities — attendance', () => {
         ...inProgressDates(),
       });
 
-      // PC(DLA) can lock a DLA-hosted activity.
+      // PC(DLA) can lock a DLA-hosted activity once its attendance is saved.
+      await expectSuccessResponse(
+        await activities.recordAttendance(pcDla.accessToken, activity.id, {
+          attendees: [buildGuestAttendanceEntry('E2E Before Lock')],
+        }),
+        { successCode: 'SUCCESS_ATTENDANCE_RECORDED' },
+      );
       await expectSuccessResponse(
         await activities.lockAttendance(pcDla.accessToken, activity.id),
         { successCode: 'SUCCESS_ATTENDANCE_LOCKED' },

@@ -16,6 +16,7 @@ import {
 } from '@nestjs/swagger';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
 import { Public } from '../../../core/decorators/public.decorator';
+import { SessionId } from '../../../core/decorators/session-id.decorator';
 import { SetupToken } from '../../../core/decorators/setup-token.decorator';
 import { SetupJwtAuthGuard } from '../../../core/guards/setup-jwt-auth.guard';
 import type { UserDocument } from '../../../database/schemas';
@@ -76,13 +77,19 @@ export class AuthSessionController {
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Logout and revoke active access and refresh tokens',
+    summary:
+      'Sign this device out: its access and refresh tokens stop working, other devices stay signed in',
   })
   async logout(
     @CurrentUser() user: IAuthUser,
+    @SessionId() sessionId: string | undefined,
     @Body() refreshTokenDto?: RefreshTokenDto,
   ) {
-    return this.sessionService.logout(user.id, refreshTokenDto?.refreshToken);
+    return this.sessionService.logout(
+      user.id,
+      sessionId,
+      refreshTokenDto?.refreshToken,
+    );
   }
 
   @ApiBearerAuth()

@@ -22,6 +22,7 @@ import { validateReportUpload } from '../../media/upload-validation.util';
 import { AppEvent } from '../../notifications/events/app.events';
 import { ActivityHelper } from '../helpers/activity.helper';
 import { activityStatus } from '../helpers/activity-status.util';
+import { safeDriveFilename } from '../helpers/drive-filename.util';
 import { ActivityLookup } from './activity-lookup.service';
 import { ActivityQueryService } from './activity-query.service';
 import { DriveFolderOwnershipService } from './drive-folder-ownership.service';
@@ -89,11 +90,16 @@ export class ActivityReportService {
 
     const uploadedFileIds: string[] = [];
     try {
-      const sanitizedTitle = activity.title.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const sanitizedTitle = safeDriveFilename(activity.title).replace(
+        / /g,
+        '_',
+      );
       for (const file of validFiles) {
         validateReportUpload(file.buffer, file.mimetype);
         const uploadResult = await this.storage.uploadFile({
-          filename: `Report_${sanitizedTitle}_${Date.now()}_${file.originalname}`,
+          filename: safeDriveFilename(
+            `Report_${sanitizedTitle}_${Date.now()}_${file.originalname}`,
+          ),
           mimeType: file.mimetype,
           content: file.buffer,
           folderId: targetFolderId,

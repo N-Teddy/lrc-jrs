@@ -31,7 +31,8 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
   return (
     <AppModal
       isOpen
-      onClose={onClose}
+      onClose={isPending ? undefined : onClose}
+      closeOnEscape={!isPending}
       panelClassName="relative w-full max-w-xl my-auto max-h-[92vh] bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col overflow-hidden"
       aria-labelledby="change-pw-title"
     >

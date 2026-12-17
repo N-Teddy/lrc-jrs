@@ -180,10 +180,12 @@ export function TownProvider({ children, storage }: TownProviderProps) {
       if (!match || !user || !evaluateTownPermissions(user, match.id).canRead)
         return;
       const canonicalId = match.id;
-      await queryClient.cancelQueries();
-      queryClient.removeQueries();
-      setActiveTownIdState(canonicalId);
       http.setActiveTownId(canonicalId);
+      setActiveTownIdState(canonicalId);
+      // Forget the previous town's data, then load again what is on screen.
+      // Cancelling and removing the queries instead left a page opened at the
+      // same moment (from a notification) waiting forever on a cancelled load.
+      void queryClient.resetQueries();
       await storage.setItem(STORAGE_ACTIVE_TOWN_KEY, canonicalId);
     },
     [http, storage, queryClient, availableTowns, user],

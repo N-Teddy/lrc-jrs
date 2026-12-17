@@ -18,6 +18,7 @@ import { Button } from '../../../components/Button';
 import { ModalHeader } from '../../../components/ModalHeader';
 import { QueryErrorNotice } from '../../../components/QueryErrorNotice';
 import { useDebouncedValue } from '../../../hooks/use-debounced-value';
+import { useSubmitOnce } from '../../../hooks/use-submit-once';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
 interface BatchInviteModalProps {
@@ -35,7 +36,7 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
   const searchQuery = useDebouncedValue(search.trim()) || undefined;
   // Kept whole, so a choice survives a new search.
   const [selected, setSelected] = useState<IUser[]>([]);
-  const [isSending, setIsSending] = useState(false);
+  const { run, isRunning: isSending } = useSubmitOnce();
   const [lastResult, setLastResult] = useState<{
     succeeded: number;
     failed: IUser[];
@@ -70,27 +71,26 @@ export const BatchInviteModal: React.FC<BatchInviteModalProps> = ({
         : [...selected, ...members.filter((member) => !isSelected(member))],
     );
 
-  const handleSend = async () => {
-    setIsSending(true);
-    const failed: IUser[] = [];
-    for (const member of selected) {
-      try {
-        await updateAccess.mutateAsync({
-          id: member.id,
-          dto: { hasAppAccess: true },
-        });
-      } catch {
-        failed.push(member);
+  const handleSend = () =>
+    run(async () => {
+      const failed: IUser[] = [];
+      for (const member of selected) {
+        try {
+          await updateAccess.mutateAsync({
+            id: member.id,
+            dto: { hasAppAccess: true },
+          });
+        } catch {
+          failed.push(member);
+        }
       }
-    }
-    setIsSending(false);
-    if (failed.length === 0) {
-      onClose();
-      return;
-    }
-    setLastResult({ succeeded: selected.length - failed.length, failed });
-    setSelected(failed);
-  };
+      if (failed.length === 0) {
+        onClose();
+        return;
+      }
+      setLastResult({ succeeded: selected.length - failed.length, failed });
+      setSelected(failed);
+    });
 
   return (
     <AppModal

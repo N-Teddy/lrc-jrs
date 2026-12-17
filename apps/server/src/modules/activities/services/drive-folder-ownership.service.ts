@@ -37,22 +37,7 @@ export class DriveFolderOwnershipService {
       .select('folderId townId')
       .lean()
       .exec();
-    const recorded = new Map(
-      records.map(({ folderId, townId }) => [folderId, townId.toString()]),
-    );
-    const parents = new Map(folders.map(({ id, parentId }) => [id, parentId]));
-    const ownerOf = (folderId: string): string | undefined => {
-      const visited = new Set<string>();
-      let current: string | undefined = folderId;
-      while (current && !visited.has(current)) {
-        const townId = recorded.get(current);
-        if (townId) return townId;
-        visited.add(current);
-        current = parents.get(current);
-      }
-      return undefined;
-    };
-    return folders.map((folder) => ({ ...folder, townId: ownerOf(folder.id) }));
+    return withFolderTowns(folders, records);
   }
 
   /** Refuses uploads and new folders inside another town's folder. */
@@ -85,6 +70,29 @@ export class DriveFolderOwnershipService {
   async forget(folderIds: string[]): Promise<void> {
     await this.records.deleteMany({ folderId: { $in: folderIds } }).exec();
   }
+}
+
+/** Each folder with the town that owns it: its own record, or its parent's. */
+export function withFolderTowns(
+  folders: IDriveFolderItem[],
+  records: ReadonlyArray<{ folderId: string; townId: { toString(): string } }>,
+): OwnedDriveFolder[] {
+  const recorded = new Map(
+    records.map(({ folderId, townId }) => [folderId, townId.toString()]),
+  );
+  const parents = new Map(folders.map(({ id, parentId }) => [id, parentId]));
+  const ownerOf = (folderId: string): string | undefined => {
+    const visited = new Set<string>();
+    let current: string | undefined = folderId;
+    while (current && !visited.has(current)) {
+      const townId = recorded.get(current);
+      if (townId) return townId;
+      visited.add(current);
+      current = parents.get(current);
+    }
+    return undefined;
+  };
+  return folders.map((folder) => ({ ...folder, townId: ownerOf(folder.id) }));
 }
 
 /** The folder itself and everything below it. */

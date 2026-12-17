@@ -23,10 +23,32 @@ export interface IReservePersonInput {
   fullName?: string;
 }
 
+/** A reservation made from the app: a member picked from the list counts as them. */
+export interface IReserveFromAppInput extends IReservePersonInput {
+  /** The town whose reservation link is used. */
+  townId: string;
+  memberId?: string;
+}
+
 interface IReservePersonResult {
   success: boolean;
+  id: string;
   fullName: string;
+  memberId?: string;
   reservations: IReservation[];
+}
+
+/** Everything that shows who reserved, so all of it shows a change at once. */
+function useRefreshReservations(activityId: string) {
+  const client = useQueryClient();
+  return () =>
+    Promise.all(
+      [
+        queryKeys.reservations.privateRoster(activityId),
+        queryKeys.reservations.roster(activityId),
+        queryKeys.attendance.byActivity(activityId),
+      ].map((queryKey) => client.invalidateQueries({ queryKey })),
+    );
 }
 
 export function useReservationSettingsQuery(enabled = true) {
@@ -136,16 +158,43 @@ export function useReserveActivityPersonMutation(
   token: string,
 ) {
   const http = useHttp();
-  const client = useQueryClient();
+  const refresh = useRefreshReservations(activityId);
   return useMutation({
     mutationFn: (input: IReservePersonInput) =>
       http.post<IReservePersonResult>(
         `/public/reservations/${encodeURIComponent(token)}`,
         input,
       ),
-    onSuccess: () =>
-      client.invalidateQueries({
-        queryKey: queryKeys.reservations.privateRoster(activityId),
-      }),
+    onSuccess: refresh,
+  });
+}
+
+/**
+ * Reserves from the app. A name already reserved fails with
+ * ERR_RESERVATION_ALREADY_EXISTS, which the caller shows itself.
+ */
+export function useReserveFromAppMutation(activityId: string) {
+  const http = useHttp();
+  const refresh = useRefreshReservations(activityId);
+  return useMutation({
+    mutationFn: (input: IReserveFromAppInput) =>
+      http.post<IReservePersonResult>(
+        `/activities/${encodeURIComponent(activityId)}/reservations`,
+        input,
+        { skipErrorToast: true },
+      ),
+    onSuccess: refresh,
+  });
+}
+
+export function useRemoveReservationMutation(activityId: string) {
+  const http = useHttp();
+  const refresh = useRefreshReservations(activityId);
+  return useMutation({
+    mutationFn: (reservationId: string) =>
+      http.delete<{ success: boolean; id: string }>(
+        `/activities/${encodeURIComponent(activityId)}/reservations/${encodeURIComponent(reservationId)}`,
+      ),
+    onSuccess: refresh,
   });
 }

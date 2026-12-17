@@ -26,6 +26,15 @@ export interface UserMemberUpdatedEvent extends MemberEvent {
   changedFields: string[];
 }
 
+/** A PC changed the phone or email of another PC. */
+export interface UserPcContactChangedEvent extends MemberEvent {
+  townId: string;
+  /** The contact details before the change, which are warned. */
+  phoneNumber?: string;
+  email?: string;
+  locale: Locale;
+}
+
 export interface UserMemberTransferredEvent extends MemberEvent {
   fromTownId: string;
   fromTownName: string;

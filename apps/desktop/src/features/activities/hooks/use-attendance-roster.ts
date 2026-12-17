@@ -30,6 +30,7 @@ import {
   markNow,
   NO_EDITS,
   type RosterEdits,
+  type RosterMember,
 } from '../utils/roster.utils';
 
 const { PRESENT, ABSENT } = AttendanceStatus;
@@ -56,24 +57,32 @@ export function useAttendanceRoster(activity: IActivity) {
   const [draft, setDraft] = useState(() => drafts.get(key) ?? NO_EDITS);
   const [memberSearch, setMemberSearch] = useState('');
 
+  const canManage = canManageActivity(user, activity);
   const attendanceQuery = useAttendanceQuery(activity.id);
+  // Only those who manage the activity may list members. Everyone else gets
+  // the people who may attend with the attendance, without their contacts.
   const townMembersQuery = useAllMembersQuery(
     activity.includedTownIds?.length
       ? { townIds: [activity.townId, ...activity.includedTownIds].join(',') }
       : { townId: activity.townId },
+    { enabled: canManage },
   );
   const recordAttendance = useRecordAttendanceMutation();
 
   const attendance = attendanceQuery.data;
-  const townMembers = townMembersQuery.data;
-  const isLoading = attendanceQuery.isLoading || townMembersQuery.isLoading;
+  const townMembers: readonly RosterMember[] | undefined = canManage
+    ? townMembersQuery.data?.items
+    : attendance?.people;
+  const isLoading =
+    attendanceQuery.isLoading || (canManage && townMembersQuery.isLoading);
   const isError = !isLoading && !(attendance && townMembers);
   const isReady = !isLoading && !isError;
+  /** Nothing was ever saved: saving the list as it is still counts. */
+  const isNeverSaved = isReady && !attendance?.recordedAt;
 
   const isCancelled = activity.status === ActivityStatus.CANCELLED;
   const isStarted = isActivityStarted(activity.startDate);
   const isLocked = Boolean(activity.isAttendanceLocked || attendance?.isLocked);
-  const canManage = canManageActivity(user, activity);
   const isEditable =
     canManage && isStarted && !isCancelled && !isLocked && isReady;
   const isSaving = recordAttendance.isPending;
@@ -81,7 +90,7 @@ export function useAttendanceRoster(activity: IActivity) {
   const edits = isEditable ? draft : NO_EDITS;
   const isDirty = hasEdits(edits);
   const saved = useMemo(
-    () => buildRoster(townMembers?.items ?? [], attendance),
+    () => buildRoster(townMembers ?? [], attendance),
     [townMembers, attendance],
   );
   const { members, guests } = useMemo(() => {
@@ -141,14 +150,21 @@ export function useAttendanceRoster(activity: IActivity) {
 
   const membersPresent = members.filter(isPresent).length;
   const guestsPresent = guests.filter(isPresent).length;
-  const totalMembers = townMembers?.total ?? members.length;
+  const totalMembers =
+    (canManage ? townMembersQuery.data?.total : townMembers?.length) ??
+    members.length;
 
+  // While searching, "all" means the listed members the search shows.
+  const listedIds = new Set(members.map(({ member }) => member.id));
+  const bulkTargets = search
+    ? visibleMembers.filter(({ member }) => listedIds.has(member.id))
+    : members;
   const setAllMembers = (status: AttendanceStatus) =>
     updateDraft(
       editMembers(
         saved,
         edits,
-        members
+        bulkTargets
           .filter((row) => row.status !== status)
           .map((row) => ({ member: row.member, ...markNow(status) })),
       ),
@@ -226,7 +242,7 @@ export function useAttendanceRoster(activity: IActivity) {
     isRetrying: attendanceQuery.isFetching || townMembersQuery.isFetching,
     retry: () => {
       if (!attendance) void attendanceQuery.refetch();
-      if (!townMembers) void townMembersQuery.refetch();
+      if (canManage && !townMembers) void townMembersQuery.refetch();
     },
     isCancelled,
     isStarted,
@@ -234,6 +250,7 @@ export function useAttendanceRoster(activity: IActivity) {
     isEditable,
     isSaving,
     isDirty,
+    isNeverSaved,
     memberSearch,
     setMemberSearch,
     isSearching: searchQuery.isFetching,
@@ -249,6 +266,8 @@ export function useAttendanceRoster(activity: IActivity) {
         : 0,
     },
     toggleMember,
+    /** How many members "mark all" acts on while a search is active. */
+    bulkCount: search ? bulkTargets.length : undefined,
     markAllPresent: () => setAllMembers(PRESENT),
     clearAll: () => setAllMembers(ABSENT),
     toggleGuest,

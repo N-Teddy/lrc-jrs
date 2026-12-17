@@ -11,7 +11,7 @@ import {
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
-import type { Model } from 'mongoose';
+import { type Model, Types } from 'mongoose';
 import {
   assertCanChangeMemberContact,
   assertCanManageMember,
@@ -27,6 +27,7 @@ import { refId } from '../../../core/utils/ref-id.util';
 import { toTownSummary } from '../../../core/utils/town-summary.util';
 import { User, type UserDocument } from '../../../database/schemas';
 import { NOT_REVOKED_FILTER } from '../../../shared/account-access.util';
+import { CredentialService, TokenService } from '../../../shared/token';
 import { TownLookup } from '../../../shared/town-lookup.service';
 import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import { MediaService } from '../../media/media.service';
@@ -36,6 +37,7 @@ import type {
   UserMemberDeletedEvent,
   UserMemberRegisteredEvent,
   UserMemberUpdatedEvent,
+  UserPcContactChangedEvent,
 } from '../../notifications/events/user.events';
 import type { CreateMemberDto, UpdateMemberDto } from '../dto';
 import { assertAgeEligible } from '../helpers/assert-age-eligible.util';
@@ -62,6 +64,8 @@ export class MemberCommandService {
     private readonly temporaryCredentials: TemporaryCredentialService,
     private readonly audit: SecurityAuditService,
     private readonly unitOfWork: UnitOfWork,
+    private readonly tokens: TokenService,
+    private readonly credentials: CredentialService,
   ) {}
 
   async createMember(
@@ -173,6 +177,7 @@ export class MemberCommandService {
       phoneNumber: user.phoneNumber,
       email: user.email,
     };
+    const { currentPassword, ...changes } = dto;
 
     const sanitizedPhone = dto.phoneNumber
       ? PhoneSanitizer.require(dto.phoneNumber)
@@ -183,8 +188,17 @@ export class MemberCommandService {
         : user.email;
     const contactChanged =
       sanitizedPhone !== user.phoneNumber || normalizedEmail !== user.email;
+    // A PC changing another PC's contact could take over that account.
+    const isPeerPcContactChange =
+      contactChanged &&
+      currentUser.role === UserRole.PC &&
+      user.role === UserRole.PC &&
+      currentUser.id !== user._id.toString();
     if (contactChanged) {
       assertCanChangeMemberContact(currentUser, user);
+      if (isPeerPcContactChange) {
+        await this.assertOwnPassword(currentUser.id, currentPassword);
+      }
       await this.members.assertContactFree({
         phone: sanitizedPhone,
         email: normalizedEmail,
@@ -268,8 +282,8 @@ export class MemberCommandService {
     const isEditedByLeader = currentUser.id !== user._id.toString();
 
     if (isSensitiveChange || isEditedByLeader) {
-      const changedFields = Object.keys(dto).filter(
-        (k) => (dto as Record<string, unknown>)[k] !== undefined,
+      const changedFields = Object.keys(changes).filter(
+        (k) => (changes as Record<string, unknown>)[k] !== undefined,
       );
       this.eventEmitter.emit(AppEvent.USER_MEMBER_UPDATED, {
         memberId: user._id.toString(),
@@ -281,9 +295,40 @@ export class MemberCommandService {
       } satisfies UserMemberUpdatedEvent);
     }
 
+    if (isPeerPcContactChange) {
+      this.eventEmitter.emit(AppEvent.USER_PC_CONTACT_CHANGED, {
+        memberId: user._id.toString(),
+        memberName: user.fullName,
+        townId: refId(user.homeTownId),
+        actorId: currentUser.id,
+        actorName: currentUser.fullName,
+        ...originalContact,
+        locale: user.preferredLanguage ?? 'fr',
+      } satisfies UserPcContactChangedEvent);
+    }
+
     return operationResult(
       await this.userHelper.present(populated),
       SuccessCode.MEMBER_UPDATED,
+    );
+  }
+
+  /** The actor confirms who they are with their own password. */
+  private async assertOwnPassword(
+    actorId: string,
+    password: string | undefined,
+  ): Promise<void> {
+    if (!password) {
+      throw new BadRequestAppException(
+        ErrorCode.AUTH_CURRENT_PASSWORD_REQUIRED,
+      );
+    }
+    const credential = await this.credentials.find(new Types.ObjectId(actorId));
+    await this.tokens.assertSecretMatches(
+      password,
+      credential?.passwordHash,
+      () =>
+        new BadRequestAppException(ErrorCode.AUTH_CURRENT_PASSWORD_INCORRECT),
     );
   }
 

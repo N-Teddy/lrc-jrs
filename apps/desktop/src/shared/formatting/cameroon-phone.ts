@@ -1,4 +1,4 @@
-import { CAMEROON_PHONE } from '@jrs/shared';
+import { CAMEROON_PHONE, isCameroonLocalNumber } from '@jrs/shared';
 
 const { COUNTRY_CODE, LOCAL_DIGITS } = CAMEROON_PHONE;
 
@@ -51,10 +51,13 @@ export function formatCameroonPhoneInput(
   return groupDigits(extractCameroonLocalDigits(val));
 }
 
-/** The number to send to the server, or `null` while digits are missing. */
+/**
+ * The number to send to the server, or `null` while it is not a Cameroonian
+ * number: nine digits starting with 6 (mobile) or 2 (landline).
+ */
 export function toInternationalCameroonPhone(val: string): string | null {
   const localDigits = extractCameroonLocalDigits(val);
-  return localDigits.length === LOCAL_DIGITS
+  return isCameroonLocalNumber(localDigits)
     ? `+${COUNTRY_CODE}${localDigits}`
     : null;
 }

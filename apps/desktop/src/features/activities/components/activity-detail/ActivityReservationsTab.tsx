@@ -1,30 +1,51 @@
 import {
+  ApiError,
+  ErrorService,
   useActivityReservationInfoQuery,
   useActivityReservationRosterQuery,
-  useReserveActivityPersonMutation,
+  useRemoveReservationMutation,
+  useReserveFromAppMutation,
   useSearchActivityReservationMembersQuery,
   useTranslation,
 } from '@jrs/client-core';
-import type { IReservationPublicMember } from '@jrs/shared';
+import { ErrorCode, type IReservationPublicMember } from '@jrs/shared';
 import { MagnifyingGlass, UserPlus, UsersThree } from '@phosphor-icons/react';
 import type React from 'react';
-import { useState } from 'react';
-import { Button, Input, UserAvatar } from '../../../../components';
+import { useRef, useState } from 'react';
+import {
+  Button,
+  ConfirmDestructiveDialog,
+  Input,
+  UserAvatar,
+} from '../../../../components';
 import { useDebouncedValue } from '../../../../hooks/use-debounced-value';
+import { useDismiss } from '../../../../hooks/use-dismiss';
+import { useSubmitOnce } from '../../../../hooks/use-submit-once';
 
 interface ActivityReservationsTabProps {
   activityId: string;
   token: string;
+  /** The town whose link the reservations go through. */
+  townId: string;
+}
+
+/** The reservation that already holds a name, as the server reports it. */
+interface ExistingReservation {
+  id: string;
+  fullName: string;
 }
 
 export const ActivityReservationsTab: React.FC<
   ActivityReservationsTabProps
-> = ({ activityId, token }) => {
+> = ({ activityId, token, townId }) => {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [selectedMember, setSelectedMember] =
     useState<IReservationPublicMember | null>(null);
+  const [isListOpen, setIsListOpen] = useState(false);
+  const [existing, setExisting] = useState<ExistingReservation | null>(null);
   const debouncedName = useDebouncedValue(name.trim());
+  const fieldRef = useRef<HTMLDivElement>(null);
 
   const reservationInfo = useActivityReservationInfoQuery(activityId, token);
   const reservationRoster = useActivityReservationRosterQuery(activityId);
@@ -32,20 +53,55 @@ export const ActivityReservationsTab: React.FC<
     activityId,
     selectedMember ? '' : debouncedName,
   );
-  const reservePerson = useReserveActivityPersonMutation(activityId, token);
+  const reservePerson = useReserveFromAppMutation(activityId);
+  const removeReservation = useRemoveReservationMutation(activityId);
+  const submit = useSubmitOnce();
 
-  const handleReserve = async (event: React.FormEvent<HTMLFormElement>) => {
+  useDismiss([fieldRef], () => setIsListOpen(false), isListOpen);
+
+  const isSearchDone =
+    !selectedMember && debouncedName.length >= 2 && !memberSearch.isFetching;
+  const matches = isSearchDone ? (memberSearch.data ?? []) : [];
+  const showList =
+    isListOpen &&
+    !selectedMember &&
+    debouncedName.length >= 2 &&
+    (memberSearch.isFetching || matches.length > 0);
+  const showGuestHint = isSearchDone && matches.length === 0;
+
+  const handleReserve = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const fullName = selectedMember?.fullName ?? name.trim();
     if (!fullName) return;
 
-    try {
-      await reservePerson.mutateAsync({ fullName });
-      setName('');
-      setSelectedMember(null);
-    } catch {
-      // The shared HTTP client displays the API error.
-    }
+    void submit.run(async () => {
+      try {
+        await reservePerson.mutateAsync(
+          selectedMember
+            ? { townId, memberId: selectedMember.id }
+            : { townId, fullName },
+        );
+        setName('');
+        setSelectedMember(null);
+      } catch (error) {
+        const details =
+          error instanceof ApiError &&
+          error.errorCode === ErrorCode.RESERVATION_ALREADY_EXISTS
+            ? error.details
+            : undefined;
+        if (details && typeof details.reservationId === 'string') {
+          setExisting({
+            id: details.reservationId,
+            fullName:
+              typeof details.fullName === 'string'
+                ? details.fullName
+                : fullName,
+          });
+        } else {
+          ErrorService.handle(error);
+        }
+      }
+    });
   };
 
   const reservations = reservationRoster.data ?? [];
@@ -134,7 +190,16 @@ export const ActivityReservationsTab: React.FC<
           >
             {t('activities:reservations.nameLabel')}
           </label>
-          <div className="relative">
+          <div
+            ref={fieldRef}
+            className="relative"
+            onBlur={(event) => {
+              // Leaving the field and its list closes the list.
+              if (!fieldRef.current?.contains(event.relatedTarget as Node)) {
+                setIsListOpen(false);
+              }
+            }}
+          >
             <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-outline">
               <MagnifyingGlass size={15} />
             </div>
@@ -144,23 +209,28 @@ export const ActivityReservationsTab: React.FC<
               onChange={(event) => {
                 setSelectedMember(null);
                 setName(event.target.value);
+                setIsListOpen(true);
               }}
+              onFocus={() => setIsListOpen(true)}
               autoComplete="off"
               placeholder={t('activities:reservations.namePlaceholder')}
               className="pl-9"
             />
-            {!selectedMember && debouncedName.length >= 2 && (
+            {showList && (
               <div
                 className="absolute inset-x-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-md border border-surface-container-highest bg-white p-1 shadow-lg"
                 role="listbox"
                 aria-label={t('activities:reservations.memberMatches')}
+                // Keeps the focus in the field, so the list is still there
+                // when the click arrives.
+                onMouseDown={(event) => event.preventDefault()}
               >
                 {memberSearch.isFetching ? (
                   <p className="px-3 py-2 text-xs text-outline">
                     {t('activities:reservations.searching')}
                   </p>
-                ) : memberSearch.data?.length ? (
-                  memberSearch.data.map((member) => (
+                ) : (
+                  matches.map((member) => (
                     <button
                       key={member.id}
                       type="button"
@@ -169,6 +239,7 @@ export const ActivityReservationsTab: React.FC<
                       onClick={() => {
                         setSelectedMember(member);
                         setName(member.fullName);
+                        setIsListOpen(false);
                       }}
                       className="flex w-full items-center gap-2.5 rounded-sm px-2 py-2 text-left hover:bg-surface-container-low"
                     >
@@ -189,14 +260,15 @@ export const ActivityReservationsTab: React.FC<
                       </span>
                     </button>
                   ))
-                ) : (
-                  <p className="px-3 py-2 text-xs text-outline">
-                    {t('activities:reservations.noMatches')}
-                  </p>
                 )}
               </div>
             )}
           </div>
+          {showGuestHint && (
+            <p className="text-[11px] text-outline">
+              {t('activities:reservations.noMatches')}
+            </p>
+          )}
 
           {selectedMember && (
             <p className="text-[11px] text-brand-secondary">
@@ -205,27 +277,39 @@ export const ActivityReservationsTab: React.FC<
               })}
             </p>
           )}
-          {reservePerson.isError && (
-            <p className="text-xs text-error" role="alert">
-              {t('activities:reservations.saveFailed')}
-            </p>
-          )}
 
           <Button
             type="submit"
             disabled={
               (!selectedMember && !name.trim()) ||
-              reservePerson.isPending ||
+              submit.isRunning ||
               !canReserve
             }
           >
             <UserPlus size={15} />
-            {reservePerson.isPending
+            {submit.isRunning
               ? t('activities:reservations.saving')
               : t('activities:reservations.save')}
           </Button>
         </form>
       </section>
+
+      <ConfirmDestructiveDialog
+        isOpen={existing !== null}
+        onClose={() => {
+          setExisting(null);
+        }}
+        onConfirm={async () => {
+          if (existing) await removeReservation.mutateAsync(existing.id);
+        }}
+        isConfirming={removeReservation.isPending}
+        title={t('activities:reservations.duplicateTitle')}
+        message={t('activities:reservations.duplicateMessage', {
+          name: existing?.fullName ?? '',
+        })}
+        confirmLabel={t('activities:reservations.duplicateRemove')}
+        confirmingLabel={t('activities:reservations.duplicateRemoving')}
+      />
     </div>
   );
 };

@@ -208,8 +208,10 @@ export const VerifyOtpScreen: React.FC<VerifyOtpScreenProps> = ({
                     type="text"
                     inputMode="numeric"
                     pattern="[0-9]*"
-                    maxLength={1}
+                    autoComplete="one-time-code"
                     value={digit}
+                    // Selected on focus, so typing replaces the digit.
+                    onFocus={(e) => e.currentTarget.select()}
                     disabled={isLockedOut || isTimerExpired || isVerifyPending}
                     onChange={(e) => handleCellChange(i, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(i, e)}

@@ -96,7 +96,8 @@ test.describe('Public intake (/public/registration/:token)', () => {
     expect(member.data.account.hasAppAccess).toBe(false);
     expect(member.data.isJr).toBe(true);
     expect(member.data.intakeNote).toBe('Came via youth group');
-    expect(member.data.integrationDate).toBe('10-2026');
+    // Sent as a month (MM-YYYY), stored as its first day.
+    expect(member.data.integrationDate).toBe('2026-10-01');
     expect(member.data.avatarUrl).toBeTruthy();
 
     // Appears in pending reviews.

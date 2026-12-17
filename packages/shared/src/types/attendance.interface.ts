@@ -4,6 +4,7 @@ import type {
 } from '../constants/activity.constant.js';
 import type { UserRole } from '../constants/roles.constant.js';
 import type { IActivity } from './activity.interface.js';
+import type { ITown } from './town.interface.js';
 
 export interface IGuestInfo {
   fullName: string;
@@ -16,8 +17,21 @@ export interface IAttendanceMemberSummary {
   fullName: string;
   phoneNumber: string;
   email?: string;
-  role: UserRole;
+  /** Left out for a reader who doesn't manage the activity. */
+  role?: UserRole;
   homeTownId: string;
+  avatarUrl?: string;
+}
+
+/**
+ * Someone who may attend, as shown to a reader who doesn't manage the
+ * activity: no phone number, e-mail or role.
+ */
+export interface IAttendancePerson {
+  id: string;
+  fullName: string;
+  homeTownId: string;
+  homeTown?: ITown;
   avatarUrl?: string;
 }
 
@@ -43,6 +57,11 @@ export interface IAttendance {
   lockedBy?: string;
   lockReason?: string;
   attendees: IAttendanceItem[];
+  /**
+   * The members of the venue and included towns. Only sent to readers who
+   * don't manage the activity, who can't list members themselves.
+   */
+  people?: IAttendancePerson[];
   summary: {
     totalPresent: number;
     membersPresent: number;

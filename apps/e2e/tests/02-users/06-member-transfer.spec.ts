@@ -1,4 +1,5 @@
 import {
+  apiPath,
   expect,
   expectAppError,
   expectSuccessResponse,
@@ -201,5 +202,96 @@ test.describe('Users — town transfer (POST /users/:id/transfer)', () => {
     });
     expect(body.data.role).toBe('MEMBER');
     expect(body.data.isActivePC).toBe(false);
+  });
+
+  test('the ledger reads directions from the active town and tells the town left behind', async ({
+    api,
+    auth,
+    users,
+  }) => {
+    const ap = await loginAs(auth, 'ap');
+    const pc = await loginAs(auth, 'pcDla');
+    const memberDla = await loginAs(auth, 'memberDla');
+    const dla = await requireTownByCode(api, 'DLA');
+    const yde = await requireTownByCode(api, 'YDE');
+    const member = await createMember(users, ap.accessToken, {
+      homeTownId: dla.id,
+    });
+    await expectSuccessResponse(
+      await users.transfer(ap.accessToken, member.id, { toTownId: yde.id }),
+      { status: 201 },
+    );
+
+    const ledger = async (
+      token: string,
+      params: Record<string, string>,
+    ): Promise<{ ids: string[]; status: number }> => {
+      const response = await api.get(
+        apiPath(
+          `/users/transfers?${new URLSearchParams({ limit: '100', ...params })}`,
+        ),
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      if (response.status() !== 200)
+        return { ids: [], status: response.status() };
+      const body = await response.json();
+      return {
+        status: 200,
+        ids: (body.data.items as Array<{ memberId: string }>).map(
+          (item) => item.memberId,
+        ),
+      };
+    };
+
+    for (const token of [ap.accessToken, pc.accessToken]) {
+      // From Douala, the move to Yaoundé goes out, even with Yaoundé chosen.
+      const between = { activeTownId: dla.id, townId: yde.id };
+      expect(
+        (await ledger(token, { ...between, direction: 'OUTBOUND' })).ids,
+      ).toContain(member.id);
+      expect(
+        (await ledger(token, { ...between, direction: 'INBOUND' })).ids,
+      ).not.toContain(member.id);
+      // From Yaoundé it comes in.
+      expect(
+        (
+          await ledger(token, {
+            activeTownId: yde.id,
+            townId: dla.id,
+            direction: 'INBOUND',
+          })
+        ).ids,
+      ).toContain(member.id);
+    }
+
+    // A member reads their town's transfers, but not as seen from another town.
+    expect(
+      (await ledger(memberDla.accessToken, { activeTownId: dla.id })).ids,
+    ).toContain(member.id);
+    expect(
+      (await ledger(memberDla.accessToken, { activeTownId: yde.id })).status,
+    ).toBe(403);
+
+    // The PC of the town the member left is told too.
+    await expect
+      .poll(
+        async () => {
+          const inbox = await api.get(apiPath('/notifications'), {
+            headers: { Authorization: `Bearer ${pc.accessToken}` },
+          });
+          const body = await inbox.json();
+          const items: Array<{
+            bodyKey: string;
+            resource?: { entityId?: string };
+          }> = body.data?.data ?? body.data?.items ?? body.data ?? [];
+          return items.some(
+            (item) =>
+              item.bodyKey === 'notifications:member.transferredOutBody' &&
+              item.resource?.entityId === member.id,
+          );
+        },
+        { timeout: 10_000 },
+      )
+      .toBe(true);
   });
 });

@@ -57,8 +57,10 @@ export const IntakeReviewCard: React.FC<IntakeReviewCardProps> = ({
               </span>
               <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-container-low text-on-surface-variant border border-surface-container-highest">
                 {member.gender === 'FEMALE'
-                  ? t('members:intake.filterFemale')
-                  : t('members:intake.filterMale')}
+                  ? t('members:gender.female')
+                  : member.gender === 'MALE'
+                    ? t('members:gender.male')
+                    : t('members:intake.genderUnknown')}
                 {age !== null
                   ? ` • ${age} ${t('members:intake.yearsOld')}`
                   : ''}

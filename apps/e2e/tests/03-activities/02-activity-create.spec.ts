@@ -118,6 +118,46 @@ test.describe('Activities — create (POST /activities)', () => {
       ),
       { status: 400, errorCode: 'ERR_ACTIVITY_END_DATE_BEFORE_START' },
     );
+    // Ending when it starts is no activity either.
+    await expectAppError(
+      await activities.create(
+        ap.accessToken,
+        buildActivityPayload('EDA', {
+          startDate: start.startDate,
+          endDate: start.startDate,
+        }),
+      ),
+      { status: 400, errorCode: 'ERR_ACTIVITY_END_DATE_BEFORE_START' },
+    );
+  });
+
+  test('two activities created at the same moment in the same slot: only one is kept', async ({
+    activities,
+    auth,
+  }) => {
+    const ap = await loginAs(auth, 'ap');
+    const pcDla = await loginAs(auth, 'pcDla');
+    const slot = scheduledDates(18);
+    const responses = await Promise.all(
+      [ap.accessToken, pcDla.accessToken, ap.accessToken].map((token, index) =>
+        activities.create(
+          token,
+          buildActivityPayload('DLA', {
+            title: `E2E Parallel ${index}`,
+            ...slot,
+          }),
+        ),
+      ),
+    );
+    const statuses = responses.map((response) => response.status());
+    expect(statuses.filter((status) => status === 201)).toHaveLength(1);
+    for (const response of responses) {
+      if (response.status() === 201) continue;
+      await expectAppError(response, {
+        status: 400,
+        errorCode: 'ERR_ACTIVITY_OVERLAPPING',
+      });
+    }
   });
 
   test('enforces the >=2026 and no-past-months date rules', async ({

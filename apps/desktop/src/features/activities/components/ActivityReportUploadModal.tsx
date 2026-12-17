@@ -16,6 +16,7 @@ import { Button } from '../../../components/Button';
 import { FilePicker } from '../../../components/FilePicker';
 import { ModalHeader } from '../../../components/ModalHeader';
 import { Textarea } from '../../../components/Textarea';
+import { useSubmitOnce } from '../../../hooks/use-submit-once';
 import { canAddToDriveFolder } from '../../drive/utils/drive-permissions.utils';
 import {
   createFolderTree,
@@ -48,6 +49,8 @@ export const ActivityReportUploadModal: React.FC<
   const uploadAbortRef = useRef<AbortController | null>(null);
 
   const uploadMutation = useUploadActivityReportMutation();
+  // The same upload ID protects the server; this protects the button.
+  const submit = useSubmitOnce();
   const { user } = useAuth();
   const { data: folders, isLoading: isFoldersLoading } = useDriveFoldersQuery();
   const canAddTo = (folder: IDriveFolderOption) =>
@@ -73,9 +76,19 @@ export const ActivityReportUploadModal: React.FC<
     onClose();
   };
 
-  const handleUpload = async (e: React.FormEvent) => {
-    e.preventDefault();
+  /** Escape never drops chosen files or notes, nor stops an upload. */
+  const handleEscape = () => {
+    const hasUnsavedWork =
+      selectedFiles.length > 0 || summary !== (activity.report?.summary || '');
+    if (!submit.isRunning && !hasUnsavedWork) onClose();
+  };
 
+  const handleUpload = (e: React.FormEvent) => {
+    e.preventDefault();
+    void submit.run(upload);
+  };
+
+  const upload = async () => {
     let controller: AbortController | null = null;
     try {
       const formData = new FormData();
@@ -126,8 +139,9 @@ export const ActivityReportUploadModal: React.FC<
     <>
       <AppModal
         isOpen
-        onClose={handleClose}
+        onClose={handleEscape}
         closeOnBackdrop={false}
+        closeOnEscape
         aria-labelledby={titleId}
         overlayClassName="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
         panelClassName="w-full max-w-[620px] max-h-[90vh] bg-white rounded-xl border border-surface-container-highest shadow-2xl overflow-hidden flex flex-col"

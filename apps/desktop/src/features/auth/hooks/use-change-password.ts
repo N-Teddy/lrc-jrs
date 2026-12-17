@@ -1,7 +1,7 @@
 import { useChangePasswordMutation } from '@jrs/client-core';
 import type React from 'react';
 import { useState } from 'react';
-import { authErrorMessage } from '../utils/auth-error.utils';
+import { authErrorMessage, useFormMessage } from '../utils/auth-error.utils';
 import { useNewPassword } from './use-new-password';
 
 interface UseChangePasswordOptions {
@@ -16,7 +16,7 @@ export function useChangePassword({ onClose }: UseChangePasswordOptions) {
   const change = useChangePasswordMutation();
   const [currentPassword, setCurrentPassword] = useState('');
   const password = useNewPassword();
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useFormMessage();
 
   const isReused =
     password.value.length > 0 && password.value === currentPassword;

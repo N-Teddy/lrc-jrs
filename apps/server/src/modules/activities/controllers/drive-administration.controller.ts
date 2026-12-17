@@ -23,7 +23,7 @@ import {
 import type { Response } from 'express';
 import { Authorize } from '../../../core/decorators/authorize.decorator';
 import { CurrentUser } from '../../../core/decorators/current-user.decorator';
-import { REPORT_UPLOAD_LIMITS } from '../../media/upload-limits';
+import { REPORT_UPLOAD_OPTIONS } from '../../media/upload-limits';
 import { DriveAdministrationService } from '../services/drive-administration.service';
 
 @ApiTags('Drive Administration')
@@ -32,28 +32,29 @@ import { DriveAdministrationService } from '../services/drive-administration.ser
 export class DriveAdministrationController {
   constructor(private readonly drive: DriveAdministrationService) {}
 
+  /** A MEMBER may look at their own town's files, never change them. */
   @Get('folders')
-  @Authorize({ roles: [UserRole.AP, UserRole.PC] })
+  @Authorize({ roles: [UserRole.AP, UserRole.PC, UserRole.MEMBER] })
   @ApiOperation({
     summary: 'List available Google Drive destination subfolders',
   })
-  getFolders() {
-    return this.drive.getFolders();
+  getFolders(@CurrentUser() user: IAuthUser) {
+    return this.drive.getFolders(user);
   }
 
   @Get('drive-files')
-  @Authorize({ roles: [UserRole.AP, UserRole.PC] })
+  @Authorize({ roles: [UserRole.AP, UserRole.PC, UserRole.MEMBER] })
   @ApiOperation({
     summary: 'List files stored in Google Drive',
   })
-  getFiles() {
-    return this.drive.getFiles();
+  getFiles(@CurrentUser() user: IAuthUser) {
+    return this.drive.getFiles(user);
   }
 
   @Post('drive-upload')
   @Authorize({ roles: [UserRole.AP, UserRole.PC] })
   @HttpCode(HttpStatus.OK)
-  @UseInterceptors(AnyFilesInterceptor({ limits: REPORT_UPLOAD_LIMITS }))
+  @UseInterceptors(AnyFilesInterceptor(REPORT_UPLOAD_OPTIONS))
   @ApiConsumes('multipart/form-data')
   uploadFiles(
     @UploadedFiles() files: Express.Multer.File[],

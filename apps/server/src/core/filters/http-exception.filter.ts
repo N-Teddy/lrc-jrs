@@ -21,6 +21,23 @@ const CODE_BY_STATUS: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.TOO_MANY_REQUESTS]: ErrorCode.TOO_MANY_REQUESTS,
 };
 
+/**
+ * Multer reports too many files with a plain message. Its wording changed
+ * between releases ("Unexpected field" became "Unexpected file field").
+ */
+const TOO_MANY_FILES_MESSAGES = [
+  'Too many files',
+  'Unexpected field',
+  'Unexpected file field',
+];
+
+function multerErrorCode(message: string | string[]): ErrorCode | undefined {
+  const text = Array.isArray(message) ? message.join(' ') : message;
+  return TOO_MANY_FILES_MESSAGES.some((prefix) => text.startsWith(prefix))
+    ? ErrorCode.TOO_MANY_FILES
+    : undefined;
+}
+
 @Catch(NestHttpException)
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger('HttpException');
@@ -57,6 +74,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
       }
     }
 
+    if (status === HttpStatus.BAD_REQUEST) {
+      errorCode ??= multerErrorCode(errorMessage);
+    }
     errorCode ??=
       CODE_BY_STATUS[status] ??
       (status < HttpStatus.INTERNAL_SERVER_ERROR

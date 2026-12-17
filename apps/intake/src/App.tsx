@@ -197,10 +197,15 @@ export function App() {
             })
             .catch((reservationError: unknown) => {
               if (controller.signal.aborted) return;
-              setReason(
+              const code =
                 reservationError instanceof IntakeError
                   ? reservationError.code
-                  : '',
+                  : '';
+              // Neither an invitation nor a reservation: the code is unknown.
+              setReason(
+                code === 'ERR_RESERVATION_LINK_NOT_FOUND'
+                  ? 'ERR_INTAKE_LINK_NOT_FOUND'
+                  : code,
               );
               setStatus(
                 isUnavailable(reservationError) ? 'unavailable' : 'connection',

@@ -1,6 +1,13 @@
 import { ActivityStatus, ActivityType } from '@jrs/shared';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsDateString, IsOptional, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsDateString,
+  IsInt,
+  IsOptional,
+  IsString,
+  Min,
+} from 'class-validator';
 import { IsStringEnum } from '../../../core/utils/is-string-enum.util';
 
 export class UpdateActivityDto {
@@ -56,4 +63,14 @@ export class UpdateActivityDto {
   @IsArray()
   @IsString({ each: true })
   includedTownIds?: string[];
+
+  @ApiPropertyOptional({
+    example: 3,
+    description:
+      'The editVersion the form was loaded with. Refused with 409 when the activity changed since.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  expectedVersion?: number;
 }

@@ -3,7 +3,8 @@
  */
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_CHARS_REGEX = /^[0-9+\-\s]{8,15}$/;
+/** 8 to 15 digits, once spaces and dashes are taken out. */
+const PHONE_REGEX = /^\+?\d{8,15}$/;
 
 /**
  * Checks if the given string represents an email address.
@@ -29,7 +30,9 @@ export function isPhoneIdentifier(value: string): boolean {
 export function isValidIdentifier(value: string): boolean {
   const clean = value.trim();
   if (!clean) return false;
-  return EMAIL_REGEX.test(clean) || PHONE_CHARS_REGEX.test(clean);
+  return (
+    EMAIL_REGEX.test(clean) || PHONE_REGEX.test(clean.replace(/[\s-]/g, ''))
+  );
 }
 
 /**

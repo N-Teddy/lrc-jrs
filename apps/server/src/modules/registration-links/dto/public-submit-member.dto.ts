@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { IsIntegrationDate } from '../../../core/utils/integration-date.util';
 
 export class PublicSubmitMemberDto {
   @ApiProperty({
@@ -52,10 +53,11 @@ export class PublicSubmitMemberDto {
 
   @ApiPropertyOptional({
     example: '10-2026',
-    description: 'Integration date in MM-YYYY format',
+    description:
+      'Integration date, MM-YYYY or YYYY-MM-DD; stored as YYYY-MM-DD',
   })
   @IsOptional()
-  @IsString()
+  @IsIntegrationDate()
   integrationDate?: string;
 
   @ApiPropertyOptional({

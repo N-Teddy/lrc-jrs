@@ -72,7 +72,7 @@ export const Header: React.FC<HeaderProps> = ({
       }`}
     >
       {/* 1. Left: Breadcrumbs / Title */}
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex items-center gap-3 min-w-0 shrink">
         {isSidebarCollapsed && (
           <Button
             variant="custom"
@@ -84,8 +84,9 @@ export const Header: React.FC<HeaderProps> = ({
           </Button>
         )}
 
-        <div className="flex flex-col">
-          <div className="flex items-center gap-1.5 text-[11px] text-outline">
+        <div className="flex flex-col min-w-0">
+          {/* Below lg the title alone fits beside the search. */}
+          <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-outline min-w-0 whitespace-nowrap">
             <span>{t('common:portal')}</span>
             <span>›</span>
             <span className="font-semibold text-primary-container">
@@ -95,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span className="text-on-surface font-medium">{title}</span>
           </div>
           <div className="flex items-baseline gap-2">
-            <h1 className="text-base font-bold text-on-surface tracking-tight">
+            <h1 className="text-base font-bold text-on-surface tracking-tight truncate">
               {title}
             </h1>
             {desktopConfig.isDev && (
@@ -103,7 +104,7 @@ export const Header: React.FC<HeaderProps> = ({
                 DEV
               </span>
             )}
-            <span className="text-[11px] text-outline hidden lg:inline">
+            <span className="text-[11px] text-outline hidden lg:inline whitespace-nowrap">
               • {todayFormatted.toUpperCase()}
             </span>
           </div>
@@ -111,7 +112,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* 2. Middle: Large Centered Search Bar */}
-      <div className="flex-1 flex justify-center max-w-xl mx-auto px-2">
+      <div className="flex-1 min-w-0 flex justify-center max-w-xl mx-auto px-2">
         <HeaderGlobalSearch
           key={activeTown?.id ?? 'no-town'}
           onNavigateToResource={onNavigateToResource}
@@ -131,6 +132,9 @@ export const Header: React.FC<HeaderProps> = ({
           <Button
             variant="custom"
             onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+            title={user?.fullName}
+            aria-label={user?.fullName}
+            aria-expanded={isProfileMenuOpen}
             className="h-10 flex items-center gap-2.5 px-3 rounded-sm border border-surface-container-highest bg-white hover:bg-surface-container-low transition cursor-pointer relative"
           >
             <div className="relative">
@@ -147,9 +151,9 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
 
-            {/* User Name & Role always visible */}
-            <div className="flex flex-col text-left leading-tight">
-              <span className="text-xs font-bold text-on-surface">
+            {/* Name and role from xl; the avatar alone on narrower windows. */}
+            <div className="hidden xl:flex flex-col text-left leading-tight min-w-0">
+              <span className="text-xs font-bold text-on-surface max-w-[160px] truncate">
                 {user?.fullName || 'User'}
               </span>
               <div className="flex items-center gap-1.5 mt-0.5">

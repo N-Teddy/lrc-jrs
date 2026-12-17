@@ -51,9 +51,9 @@ export class SearchService {
 
     const [members, intakes, activityDocs, attendanceDocs, transferUsers] =
       await Promise.all([
-        this.searchMembers(townId, regex, limit, false),
+        this.searchMembers(townId, term, limit, false),
         canSeeApplicants(currentUser, townId.toString())
-          ? this.searchMembers(townId, regex, limit, true)
+          ? this.searchMembers(townId, term, limit, true)
           : { items: [], total: 0 },
         this.activities
           .find({
@@ -146,7 +146,7 @@ export class SearchService {
 
   private async searchMembers(
     townId: Types.ObjectId,
-    regex: RegExp,
+    term: string,
     limit: number,
     pending: boolean,
   ) {
@@ -156,12 +156,7 @@ export class SearchService {
       intakeStatus: pending
         ? IntakeStatus.PENDING_REVIEW
         : IntakeStatus.APPROVED,
-      $or: [
-        { fullName: regex },
-        { phoneNumber: regex },
-        { email: regex },
-        ...(pending ? [{ intakeNote: regex }] : []),
-      ],
+      ...QueryFilterUtil.personSearch(term, pending ? ['intakeNote'] : []),
     };
     const [items, total] = await Promise.all([
       this.users.find(filter).sort({ fullName: 1 }).limit(limit).lean().exec(),

@@ -5,6 +5,8 @@ import {
   Activity,
   ActivityReservationLink,
   ActivityReservationLinkSchema,
+  ActivityScheduleLock,
+  ActivityScheduleLockSchema,
   ActivitySchema,
   Attendance,
   AttendanceSchema,
@@ -42,6 +44,7 @@ import { ReservationService } from './services/reservation.service';
     PublicAuthRateLimitModule,
     MongooseModule.forFeature([
       { name: Activity.name, schema: ActivitySchema },
+      { name: ActivityScheduleLock.name, schema: ActivityScheduleLockSchema },
       { name: Reservation.name, schema: ReservationSchema },
       {
         name: ActivityReservationLink.name,

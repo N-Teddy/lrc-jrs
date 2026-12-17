@@ -4,7 +4,13 @@ import {
   type NotificationQueryDto,
 } from '@jrs/shared';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsMongoId, IsOptional } from 'class-validator';
+import {
+  IsIn,
+  IsMongoId,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from 'class-validator';
 import { QueryBoolean } from '../../../core/utils/query-boolean.decorator';
 import { PaginationQueryDto } from '../../../shared/dto/pagination-query.dto';
 
@@ -27,4 +33,13 @@ export class NotificationListQueryDto
   @IsOptional()
   @IsMongoId()
   townId?: string;
+
+  @ApiPropertyOptional({
+    maxLength: 100,
+    description: 'Words to find in the text, in French or English',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  q?: string;
 }

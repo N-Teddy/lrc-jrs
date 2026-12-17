@@ -3,7 +3,11 @@ import { ErrorCode } from '@jrs/shared';
 import type React from 'react';
 import { useState } from 'react';
 import type { SetupSession } from '../auth-screen';
-import { authErrorMessage, hasErrorCode } from '../utils/auth-error.utils';
+import {
+  authErrorMessage,
+  hasErrorCode,
+  useFormMessage,
+} from '../utils/auth-error.utils';
 import {
   isEmailIdentifier,
   isPhoneIdentifier,
@@ -25,7 +29,7 @@ export function useLogin({
   const [password, setPassword] = useState('');
   const [keepSignedIn, setKeepSignedIn] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useFormMessage();
   const [isTempExpired, setIsTempExpired] = useState(false);
   const [isRevokedModalOpen, setIsRevokedModalOpen] = useState(false);
 
@@ -67,9 +71,9 @@ export function useLogin({
         setIsRevokedModalOpen(true);
       } else if (hasErrorCode(err, ErrorCode.AUTH_TEMP_PASSWORD_EXPIRED)) {
         setIsTempExpired(true);
-        setErrorMessage(t('auth:errors.tempPasswordExpired'));
+        setErrorMessage({ key: 'auth:errors.tempPasswordExpired' });
       } else if (err instanceof ApiError && err.statusCode === 401) {
-        setErrorMessage(t('auth:errors.invalidCredentials'));
+        setErrorMessage({ key: 'auth:errors.invalidCredentials' });
       } else {
         setErrorMessage(authErrorMessage(err));
       }

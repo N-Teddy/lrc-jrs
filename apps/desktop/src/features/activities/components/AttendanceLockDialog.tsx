@@ -11,6 +11,7 @@ import { AppModal } from '../../../components';
 import { Button } from '../../../components/Button';
 import { ModalHeader } from '../../../components/ModalHeader';
 import { Textarea } from '../../../components/Textarea';
+import { useSubmitOnce } from '../../../hooks/use-submit-once';
 
 interface AttendanceLockDialogProps {
   activity: IActivity;
@@ -31,26 +32,25 @@ export const AttendanceLockDialog: React.FC<AttendanceLockDialogProps> = ({
   const lock = useLockAttendanceMutation();
   const unlock = useUnlockAttendanceMutation();
   const [reason, setReason] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { run, isRunning: isSubmitting } = useSubmitOnce();
   const titleId = useId();
   const reasonId = useId();
   const Icon = isLocked ? LockOpen : Lock;
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    setIsSubmitting(true);
-    try {
-      if (!isLocked && onBeforeLock && !(await onBeforeLock())) return;
-      await (isLocked ? unlock : lock).mutateAsync({
-        activityId: activity.id,
-        reason: reason.trim() || undefined,
-      });
-      onClose();
-    } catch {
-      // HttpService shows the error.
-    } finally {
-      setIsSubmitting(false);
-    }
+    void run(async () => {
+      try {
+        if (!isLocked && onBeforeLock && !(await onBeforeLock())) return;
+        await (isLocked ? unlock : lock).mutateAsync({
+          activityId: activity.id,
+          reason: reason.trim() || undefined,
+        });
+        onClose();
+      } catch {
+        // HttpService shows the error.
+      }
+    });
   };
 
   return (

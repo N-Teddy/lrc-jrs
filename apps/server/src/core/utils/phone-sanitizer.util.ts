@@ -1,10 +1,15 @@
-import { CAMEROON_PHONE, ErrorCode } from '@jrs/shared';
+import { CAMEROON_PHONE, ErrorCode, isCameroonLocalNumber } from '@jrs/shared';
 import { BadRequestAppException } from '../exceptions/app.exception';
 
 const { COUNTRY_CODE, LOCAL_DIGITS } = CAMEROON_PHONE;
-const VALID_PHONE = new RegExp(
-  `^(${COUNTRY_CODE}\\d{${LOCAL_DIGITS}}|(?!${COUNTRY_CODE})\\d{8,15})$`,
-);
+const FOREIGN_PHONE = new RegExp(`^(?!${COUNTRY_CODE})\\d{8,15}$`);
+
+/** Whether stored digits are a valid number: Cameroonian or foreign. */
+function isValidPhone(digits: string): boolean {
+  return digits.startsWith(COUNTRY_CODE)
+    ? isCameroonLocalNumber(digits.slice(COUNTRY_CODE.length))
+    : FOREIGN_PHONE.test(digits);
+}
 
 export const PhoneSanitizer = {
   /**
@@ -24,10 +29,7 @@ export const PhoneSanitizer = {
     }
 
     // Cameroon 9 digits (starts with 6 or 2)
-    if (
-      digits.length === LOCAL_DIGITS &&
-      (digits.startsWith('6') || digits.startsWith('2'))
-    ) {
+    if (isCameroonLocalNumber(digits)) {
       digits = `${COUNTRY_CODE}${digits}`;
     }
 
@@ -35,12 +37,21 @@ export const PhoneSanitizer = {
   },
 
   /**
-   * The same, or an error when the number can't be real: 9 digits after 237 for
-   * Cameroon, 8 to 15 digits for other countries.
+   * The same, or an error when the number can't be real: 237 then nine digits
+   * starting with 6 or 2 for Cameroon, 8 to 15 digits for other countries. A
+   * number written without + or 00 and at most nine digits long is read as
+   * Cameroonian, so a wrong local number is refused, never kept as foreign.
    */
   require(input: string): string {
-    const digits = PhoneSanitizer.toInternationalDigits(input);
-    if (!VALID_PHONE.test(digits)) {
+    const written = (input ?? '').trim();
+    const digits = PhoneSanitizer.toInternationalDigits(written);
+    const looksLocal =
+      !/^(\+|00)/.test(written) &&
+      written.replace(/\D/g, '').length <= LOCAL_DIGITS;
+    const valid = looksLocal
+      ? digits.startsWith(COUNTRY_CODE) && isValidPhone(digits)
+      : isValidPhone(digits);
+    if (!valid) {
       throw new BadRequestAppException(ErrorCode.PHONE_INVALID);
     }
     return digits;

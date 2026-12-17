@@ -27,6 +27,7 @@ import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { ModalHeader } from '../../../components/ModalHeader';
 import { SearchInput } from '../../../components/SearchInput';
+import { useSubmitOnce } from '../../../hooks/use-submit-once';
 import { calculateAge } from '../../../shared/dates';
 import { formatCameroonPhone } from '../../../shared/formatting';
 
@@ -66,6 +67,8 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
   // Queries
   const { data: towns = [] } = useTownsQuery();
   const changeTownPcMutation = useChangeTownPcMutation();
+  const { run, isRunning } = useSubmitOnce();
+  const isChanging = changeTownPcMutation.isPending || isRunning;
 
   // Query all members in selected town to find candidates & active PCs
   const { data: townMembersResponse } = useAllMembersQuery(
@@ -91,11 +94,13 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
   const outgoingPcId =
     chosenOutgoingId ?? (activePcs.length === 1 ? activePcs[0].id : '');
 
-  // Members of this town who are young enough and not already its active PC.
+  // Members of this town who are young enough, not suspended and not already
+  // its active PC. Naming a suspended member would give their access back.
   const candidateMembers = useMemo(() => {
     return townMembers.filter((m) => {
       if (m.role === UserRole.PC && m.isActivePC) return false;
       if (m.id === outgoingPcId) return false;
+      if (m.account?.isAccessRevoked) return false;
       return isJrAgeEligible(m.dateOfBirth);
     });
   }, [townMembers, outgoingPcId]);
@@ -143,24 +148,27 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
       return;
     }
 
-    try {
-      await changeTownPcMutation.mutateAsync({
-        townId: selectedTownId,
-        newPcUserId: newPcId,
-        outgoingPcUserId: outgoingPcId || undefined,
-        outgoingPcDisposition: outgoingPcId ? disposition : undefined,
-      });
-      onClose();
-    } catch {
-      // HttpService displays the localized API error.
-    }
+    await run(async () => {
+      try {
+        await changeTownPcMutation.mutateAsync({
+          townId: selectedTownId,
+          newPcUserId: newPcId,
+          outgoingPcUserId: outgoingPcId || undefined,
+          outgoingPcDisposition: outgoingPcId ? disposition : undefined,
+        });
+        onClose();
+      } catch {
+        // HttpService displays the localized API error.
+      }
+    });
   };
 
   return (
     <AppModal
       isOpen
-      onClose={changeTownPcMutation.isPending ? undefined : onClose}
+      onClose={isChanging ? undefined : onClose}
       closeOnBackdrop={false}
+      closeOnEscape={!isChanging}
       aria-labelledby="change-pc-title"
       overlayClassName="fixed inset-0 z-50 bg-on-surface/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200"
       panelClassName="w-full max-w-2xl bg-white rounded-xl border border-surface-container-highest shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
@@ -170,7 +178,7 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
         icon={Crown}
         title={t('access:modals.title')}
         subtitle={t('access:modals.subtitle')}
-        onClose={onClose}
+        onClose={isChanging ? undefined : onClose}
       />
 
       {/* Content Form */}
@@ -445,9 +453,9 @@ export const ChangeTownPcModal: React.FC<ChangeTownPcModalProps> = ({
             variant="primary"
             size="md"
             type="submit"
-            disabled={changeTownPcMutation.isPending || !newPcId}
+            disabled={isChanging || !newPcId}
           >
-            {changeTownPcMutation.isPending ? (
+            {isChanging ? (
               <span>{t('common:loading')}</span>
             ) : (
               <>

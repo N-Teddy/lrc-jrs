@@ -14,6 +14,8 @@ export function useGlobalSearchQuery(
       http.get<IGlobalSearchResponse>('/search', {
         params: query as unknown as Record<string, unknown>,
         signal,
+        // The search panel shows its own error message.
+        skipToast: true,
       }),
     enabled:
       (options?.enabled ?? true) &&

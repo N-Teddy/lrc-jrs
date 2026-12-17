@@ -31,8 +31,8 @@ export class AttendanceController {
     summary: 'Get attendance roster and summary for an activity',
   })
   @ApiResponse({ status: 200, description: 'Attendance roster' })
-  getAttendance(@Param('id') id: string) {
-    return this.attendance.getAttendance(id);
+  getAttendance(@Param('id') id: string, @CurrentUser() user: IAuthUser) {
+    return this.attendance.getAttendance(id, undefined, undefined, user);
   }
 
   @Post(':id/attendance')

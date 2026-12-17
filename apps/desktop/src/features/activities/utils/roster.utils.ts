@@ -11,12 +11,12 @@ interface Mark {
   checkInTime?: string;
 }
 
-/** The profile fields a row needs. Saved attendance has no more than these. */
-export type RosterMember = Pick<
-  IUser,
-  'id' | 'fullName' | 'phoneNumber' | 'role' | 'homeTownId'
-> &
-  Partial<Pick<IUser, 'homeTown' | 'avatarUrl'>>;
+/**
+ * The profile fields a row needs. Saved attendance has no more than these, and
+ * someone who only reads the activity gets no phone number or role.
+ */
+export type RosterMember = Pick<IUser, 'id' | 'fullName' | 'homeTownId'> &
+  Partial<Pick<IUser, 'phoneNumber' | 'role' | 'homeTown' | 'avatarUrl'>>;
 
 export interface MemberRow extends Mark {
   member: RosterMember;
@@ -62,7 +62,7 @@ export const guestKey = (fullName: string): string =>
 
 /** Town members (absent by default) plus everyone on the saved list. */
 export function buildRoster(
-  townMembers: readonly IUser[],
+  townMembers: readonly RosterMember[],
   attendance: IAttendance | undefined,
 ): Roster {
   const members = new Map<string, MemberRow>(

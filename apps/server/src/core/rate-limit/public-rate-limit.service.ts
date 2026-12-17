@@ -19,16 +19,18 @@ export class PublicRateLimitService implements OnModuleInit {
 
   /**
    * Counts one more request and says whether it is still within `limit` per
-   * minute. `subject` (an IP address, an email) is only stored as a hash.
+   * window (a minute unless told). `subject` (an IP address, an email) is
+   * only stored as a hash.
    */
   async consume(
     scope: string,
     subject: string,
     limit: number,
+    windowMs = WINDOW_MS,
   ): Promise<boolean> {
     const key = `${scope}:${createHash('sha256').update(subject).digest('hex')}`;
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + WINDOW_MS);
+    const expiresAt = new Date(now.getTime() + windowMs);
     const expired = {
       $or: [
         { $eq: [{ $type: '$expiresAt' }, 'missing'] },

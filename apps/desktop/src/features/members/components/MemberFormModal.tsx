@@ -6,7 +6,7 @@ import {
   useUpdateMemberMutation,
   useUpdateMemberRoleMutation,
 } from '@jrs/client-core';
-import { type IUser, UserRole } from '@jrs/shared';
+import { AVATAR_UPLOAD, type IUser, UserRole } from '@jrs/shared';
 import { IdentificationBadge, PencilSimple } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
@@ -14,7 +14,9 @@ import { AppModal } from '../../../components/AppModal';
 import { Button } from '../../../components/Button';
 import { FormErrorNotice } from '../../../components/FormErrorNotice';
 import { ModalHeader } from '../../../components/ModalHeader';
+import { useSubmitOnce } from '../../../hooks/use-submit-once';
 import { toInternationalCameroonPhone } from '../../../shared/formatting';
+import { PasswordField } from '../../auth/components/PasswordField';
 import {
   getMemberChanges,
   getMemberFormError,
@@ -43,25 +45,36 @@ export const MemberFormModal: React.FC<MemberFormModalProps> = ({
   const createMember = useCreateMemberMutation();
   const updateMember = useUpdateMemberMutation();
   const updateRole = useUpdateMemberRoleMutation();
+  const { run, isRunning } = useSubmitOnce();
 
   const [initial] = useState(() => toMemberFormValues(member));
   const [values, setValues] = useState(initial);
   const [avatar, setAvatar] = useState<File | null>(null);
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [ownPassword, setOwnPassword] = useState('');
 
   const changes = getMemberChanges(initial, values);
   const hasProfileChanges = Object.keys(changes).length > 0 || Boolean(avatar);
   const isRoleChanged = values.role !== initial.role;
+  // A PC changing another PC's phone or email confirms with their password.
+  const needsOwnPassword =
+    user?.role === UserRole.PC &&
+    member?.role === UserRole.PC &&
+    member.id !== user.id &&
+    (changes.phoneNumber !== undefined || changes.email !== undefined);
   const canEditRole =
     user?.role === UserRole.AP && canManageMemberRole(user, member);
   const isSaving =
-    createMember.isPending || updateMember.isPending || updateRole.isPending;
+    isRunning ||
+    createMember.isPending ||
+    updateMember.isPending ||
+    updateRole.isPending;
 
   const save = async () => {
     if (!member) {
       const dto = {
         fullName: values.fullName.trim(),
-        gender: values.gender,
+        gender: values.gender || undefined,
         dateOfBirth: values.dateOfBirth,
         integrationDate: values.integrationDate || undefined,
         phoneNumber: toInternationalCameroonPhone(values.phone) ?? '',
@@ -81,25 +94,36 @@ export const MemberFormModal: React.FC<MemberFormModalProps> = ({
     if (hasProfileChanges) {
       await updateMember.mutateAsync({
         id: member.id,
-        dto: withAvatar(changes, avatar),
+        dto: withAvatar(
+          needsOwnPassword
+            ? { ...changes, currentPassword: ownPassword }
+            : changes,
+          avatar,
+        ),
       });
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const problem = getMemberFormError(
-      values,
-      !member || changes.phoneNumber !== undefined,
-    );
+    const problem =
+      getMemberFormError(
+        values,
+        !member || changes.phoneNumber !== undefined,
+      ) ??
+      (needsOwnPassword && !ownPassword
+        ? 'members:modal.errorOwnPasswordRequired'
+        : null);
     setErrorKey(problem);
     if (problem) return;
-    try {
-      await save();
-      onClose();
-    } catch {
-      // HttpService displays the localized API error.
-    }
+    await run(async () => {
+      try {
+        await save();
+        onClose();
+      } catch {
+        // HttpService displays the localized API error.
+      }
+    });
   };
 
   const handleAvatarChange = (file: File | null) => {
@@ -140,7 +164,9 @@ export const MemberFormModal: React.FC<MemberFormModalProps> = ({
         onSubmit={handleSubmit}
         className="p-6 flex flex-col gap-4 max-h-[calc(88vh-110px)] overflow-y-auto"
       >
-        <FormErrorNotice message={errorKey && t(errorKey)} />
+        <FormErrorNotice
+          message={errorKey && t(errorKey, { max: AVATAR_UPLOAD.MAX_FILE_MB })}
+        />
         <AvatarField
           file={avatar}
           onChange={handleAvatarChange}
@@ -152,6 +178,22 @@ export const MemberFormModal: React.FC<MemberFormModalProps> = ({
           onChange={(change) => setValues((prev) => ({ ...prev, ...change }))}
           canEditRole={canEditRole}
         />
+        {needsOwnPassword && (
+          <div className="flex flex-col gap-1.5">
+            <PasswordField
+              id="member-own-password"
+              label={t('members:modal.ownPasswordLabel')}
+              value={ownPassword}
+              onChange={setOwnPassword}
+              placeholder={t('members:modal.ownPasswordPlaceholder')}
+              autoComplete="current-password"
+              disabled={isSaving}
+            />
+            <p className="text-xs text-on-surface-variant">
+              {t('members:modal.ownPasswordHint')}
+            </p>
+          </div>
+        )}
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-surface-container">
           <Button variant="outline" onClick={onClose} disabled={isSaving}>
             {t('common:cancel')}

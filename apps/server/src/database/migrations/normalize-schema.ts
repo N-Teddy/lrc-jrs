@@ -1,6 +1,7 @@
 import { ActivityStatus } from '@jrs/shared';
 import { Logger } from '@nestjs/common';
 import type { Connection } from 'mongoose';
+import { normalizeName } from '../../core/utils/normalize-name.util';
 import { AccountStatus } from '../../shared/enums';
 import { splitReservations } from './split-reservations';
 import { moveCredentials, movePushDevices, moveTransfers } from './split-user';
@@ -29,6 +30,10 @@ export interface NormalizeSchemaSummary {
   credentialsMoved: number;
   /** Moved from a list per activity to a record each. */
   reservationsMoved: number;
+  /** Given the accent-free name that member search reads. */
+  searchNamesAdded: number;
+  /** Integration dates stored as MM-YYYY, now YYYY-MM-01 like the rest. */
+  integrationDatesFixed: number;
 }
 
 const FLAGGED_REVOKED = {
@@ -47,6 +52,11 @@ const UNLISTED_REPORT = {
       $in: ['$report.fileId', { $ifNull: ['$reports.fileId', []] }],
     },
   },
+};
+
+const WITHOUT_SEARCH_NAME = { searchName: { $exists: false } };
+const MONTH_YEAR_INTEGRATION = {
+  integrationDate: { $regex: /^(0[1-9]|1[0-2])-\d{4}$/ },
 };
 
 const LEGACY_USERS = {
@@ -153,8 +163,35 @@ export async function normalizeSchema(
     transfersMoved: await moveTransfers(connection, { apply }),
     credentialsMoved: await moveCredentials(connection, { apply }),
     reservationsMoved: await splitReservations(connection, { apply }),
+    searchNamesAdded: await users.countDocuments(WITHOUT_SEARCH_NAME),
+    integrationDatesFixed: await users.countDocuments(MONTH_YEAR_INTEGRATION),
   };
   if (!apply) return summary;
+
+  await users.updateMany(MONTH_YEAR_INTEGRATION, [
+    {
+      $set: {
+        integrationDate: {
+          $concat: [
+            { $substrBytes: ['$integrationDate', 3, 4] },
+            '-',
+            { $substrBytes: ['$integrationDate', 0, 2] },
+            '-01',
+          ],
+        },
+      },
+    },
+  ]);
+
+  // Accents are removed in code: the database cannot do it.
+  for await (const user of users.find(WITHOUT_SEARCH_NAME, {
+    projection: { fullName: 1 },
+  })) {
+    await users.updateOne(
+      { _id: user._id },
+      { $set: { searchName: normalizeName(String(user.fullName ?? '')) } },
+    );
+  }
 
   await users.updateMany(FLAGGED_REVOKED, {
     $set: { 'account.status': AccountStatus.REVOKED },

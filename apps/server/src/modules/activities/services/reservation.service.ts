@@ -17,6 +17,8 @@ import {
 } from '../../../core/access/town-access.policy';
 import {
   BadRequestAppException,
+  ConflictAppException,
+  ForbiddenAppException,
   NotFoundAppException,
 } from '../../../core/exceptions/app.exception';
 import { normalizeName } from '../../../core/utils/normalize-name.util';
@@ -41,11 +43,13 @@ import { UnitOfWork } from '../../../shared/unit-of-work.service';
 import type {
   CreateReservationLinkDto,
   ReserveDto,
+  StaffReserveDto,
   UpdateReservationSettingsDto,
 } from '../dto';
 import { ActivityHelper } from '../helpers/activity.helper';
 import {
   ATTENDANCE_MEMBER_FIELDS,
+  ELIGIBLE_ATTENDEE_FILTER,
   toAttendanceMember,
 } from '../helpers/attendance-member.util';
 import { ActivityLookup } from './activity-lookup.service';
@@ -221,7 +225,10 @@ export class ReservationService {
     const activity = await this.activities.require(link.activityId);
     await activity.populate('townId', 'name');
     const expired =
-      !link.isActive || activity.endDate <= new Date() || activity.isCancelled;
+      !link.isActive ||
+      activity.endDate <= new Date() ||
+      activity.isCancelled ||
+      !this.takesPart(activity, link.townId);
     return {
       token,
       title: activity.title,
@@ -238,14 +245,99 @@ export class ReservationService {
     };
   }
 
-  /** Adds a person to the activity; a person already on the list stays once. */
+  /** Adds a person to the activity through a town's public link. */
   async reserve(token: string, dto: ReserveDto) {
-    const { activityId, townId } = await this.requireUsableLink(token);
-    const fullName = dto.fullName?.trim();
-    if (!fullName || fullName.length > 100)
+    const link = await this.linkModel.findOne({ token }).exec();
+    const { activityId, townId } = await this.requireUsableLink(link);
+    return this.addReservation(activityId, {
+      fullName: this.requireName(dto.fullName),
+      townId,
+    });
+  }
+
+  /**
+   * Adds a person from the desktop app, through the link of `dto.townId`. A
+   * member must belong to one of the activity's towns and then counts as that
+   * member, not as a guest with the same name.
+   */
+  async reserveFromApp(activityId: string, dto: StaffReserveDto) {
+    const activity = await this.activities.require(activityId);
+    const town = await this.towns.require(dto.townId);
+    const link = await this.linkModel
+      .findOne({ activityId: activity._id, townId: town._id })
+      .exec();
+    const usable = await this.requireUsableLink(link);
+    if (!dto.memberId) {
+      return this.addReservation(usable.activityId, {
+        fullName: this.requireName(dto.fullName),
+        townId: usable.townId,
+      });
+    }
+    const member = await this.userModel
+      .findOne({ _id: dto.memberId, ...ELIGIBLE_ATTENDEE_FILTER })
+      .select('fullName homeTownId')
+      .lean()
+      .exec();
+    if (!member || !this.takesPart(activity, member.homeTownId)) {
+      throw new BadRequestAppException(
+        ErrorCode.RESERVATION_MEMBER_NOT_ELIGIBLE,
+      );
+    }
+    return this.addReservation(usable.activityId, {
+      fullName: member.fullName,
+      townId: member.homeTownId,
+      memberId: member._id,
+    });
+  }
+
+  /** Removes a reservation made by mistake, or by someone with the same name. */
+  async removeReservation(
+    activityId: string,
+    reservationId: string,
+    user: IAuthUser,
+  ) {
+    const activity = await this.activities.require(activityId);
+    const reservation = Types.ObjectId.isValid(reservationId)
+      ? await this.reservationModel
+          .findOne({ _id: reservationId, activityId: activity._id })
+          .exec()
+      : null;
+    if (!reservation) {
+      throw new NotFoundAppException(ErrorCode.RESERVATION_NOT_FOUND, {
+        id: reservationId,
+      });
+    }
+    const { hostTownId } = this.activityHelper.eventTowns(activity);
+    const managedTowns = [hostTownId, refId(reservation.townId)];
+    if (!managedTowns.some((town) => canAccessTown(user, town, 'write'))) {
+      throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+    }
+    await reservation.deleteOne();
+    return { success: true, id: reservation._id.toString() };
+  }
+
+  private requireName(fullName: string | undefined): string {
+    const name = fullName?.trim();
+    if (!name || name.length > 100)
       throw new BadRequestAppException(ErrorCode.BAD_REQUEST);
-    const person = { activityId, normalizedName: normalizeName(fullName) };
-    await this.unitOfWork.run(async () => {
+    return name;
+  }
+
+  /**
+   * Saves one reservation. The same person reserves once: a second time is
+   * refused with the existing reservation, so the caller can remove it or use
+   * another name.
+   */
+  private async addReservation(
+    activityId: Types.ObjectId,
+    person: {
+      fullName: string;
+      townId?: Types.ObjectId;
+      memberId?: Types.ObjectId;
+    },
+  ) {
+    const normalizedName = normalizeName(person.fullName);
+    const saved = await this.unitOfWork.run(async () => {
       // Every reservation changes the activity first. Two at the same moment
       // therefore wait for each other, and can't both take the last place.
       await this.activityModel
@@ -255,20 +347,42 @@ export class ReservationService {
           { timestamps: false },
         )
         .exec();
-      if (await this.reservationModel.exists(person).exec()) return;
+      const existing = await this.reservationModel
+        .findOne({
+          activityId,
+          $or: [
+            { normalizedName },
+            ...(person.memberId ? [{ memberId: person.memberId }] : []),
+          ],
+        })
+        .select('_id fullName')
+        .lean()
+        .exec();
+      if (existing) {
+        throw new ConflictAppException(ErrorCode.RESERVATION_ALREADY_EXISTS, {
+          reservationId: existing._id.toString(),
+          fullName: existing.fullName,
+        });
+      }
       const reserved = await this.reservationModel
         .countDocuments({ activityId })
         .exec();
       if (reserved >= MAX_RESERVATIONS_PER_ACTIVITY)
         throw new BadRequestAppException(ErrorCode.RESERVATION_LIMIT_REACHED);
-      await new this.reservationModel({
+      return new this.reservationModel({
         ...person,
-        fullName,
-        townId,
+        activityId,
+        normalizedName,
         reservedAt: new Date(),
       }).save();
     });
-    return { success: true, fullName, reservations: [] };
+    return {
+      success: true,
+      id: saved._id.toString(),
+      fullName: person.fullName,
+      memberId: person.memberId?.toString(),
+      reservations: [],
+    };
   }
 
   /** Everyone who reserved, first come first. */
@@ -294,13 +408,42 @@ export class ReservationService {
     });
   }
 
-  private async requireUsableLink(token: string) {
-    const link = await this.linkModel.findOne({ token }).exec();
+  private async requireUsableLink(
+    link: ActivityReservationLinkDocument | null,
+  ) {
     if (!link?.isActive)
       throw new NotFoundAppException(ErrorCode.RESERVATION_LINK_EXPIRED);
     const activity = await this.activities.require(link.activityId);
     if (activity.endDate <= new Date() || activity.isCancelled)
       throw new BadRequestAppException(ErrorCode.RESERVATION_ACTIVITY_ENDED);
+    // The town was taken out of the activity after the link was shared.
+    if (!this.takesPart(activity, link.townId))
+      throw new NotFoundAppException(ErrorCode.RESERVATION_LINK_EXPIRED);
     return link;
+  }
+
+  /** Whether a town is the host, the venue or an included town. */
+  private takesPart(activity: ActivityDocument, townId: unknown): boolean {
+    return this.activityHelper
+      .eventTowns(activity)
+      .townIds.includes(refId(townId));
+  }
+
+  /** Links of towns no longer in the activity stop working. */
+  async deactivateLinksOfRemovedTowns(
+    activityId: Types.ObjectId,
+    townIds: readonly string[],
+  ): Promise<void> {
+    if (!townIds.length) return;
+    await this.linkModel
+      .updateMany(
+        {
+          activityId,
+          townId: { $in: townIds.map((id) => new Types.ObjectId(id)) },
+          isActive: true,
+        },
+        { $set: { isActive: false } },
+      )
+      .exec();
   }
 }

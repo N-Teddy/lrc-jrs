@@ -140,6 +140,8 @@ export interface IUpdateMemberDto {
   integrationDate?: string;
   homeTownId?: string;
   preferredLanguage?: 'fr' | 'en';
+  /** The actor's own password: needed when a PC changes another PC's contact. */
+  currentPassword?: string;
 }
 
 export interface IUpdateMemberRoleDto {

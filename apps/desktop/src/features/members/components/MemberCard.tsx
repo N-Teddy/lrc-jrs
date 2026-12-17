@@ -141,7 +141,11 @@ export function MemberCard({
             </span>
           )}
           <span className="text-[11px] text-outline font-medium">
-            {member.integrationDate ? formatDate(member.integrationDate) : ''}
+            {member.integrationDate
+              ? formatDate(member.integrationDate, {
+                  fallback: t('common:notRecorded'),
+                })
+              : ''}
           </span>
         </div>
         <div className="flex items-center gap-1 shrink-0">

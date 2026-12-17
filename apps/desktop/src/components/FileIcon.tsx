@@ -1,8 +1,8 @@
 import {
-  FileDoc,
   FileImage,
   FilePdf,
   FileText,
+  FileTxt,
   FileXls,
   type Icon,
   type IconWeight,
@@ -12,7 +12,7 @@ import { type FileKind, getFileKind } from '../shared/files';
 
 const ICONS: Record<FileKind, { icon: Icon; color: string }> = {
   PDF: { icon: FilePdf, color: 'text-error' },
-  DOC: { icon: FileDoc, color: 'text-[#005ea2]' },
+  TXT: { icon: FileTxt, color: 'text-[#005ea2]' },
   SHEET: { icon: FileXls, color: 'text-success-text' },
   IMAGE: { icon: FileImage, color: 'text-[#6f42c1]' },
   OTHER: { icon: FileText, color: 'text-outline' },

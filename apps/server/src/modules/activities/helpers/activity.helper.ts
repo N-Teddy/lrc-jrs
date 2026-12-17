@@ -137,6 +137,7 @@ export class ActivityHelper {
       updatedAt: doc.updatedAt
         ? doc.updatedAt.toISOString()
         : new Date().toISOString(),
+      editVersion: doc.editVersion ?? 0,
     };
   }
 }

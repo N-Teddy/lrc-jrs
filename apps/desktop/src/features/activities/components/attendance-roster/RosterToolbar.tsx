@@ -60,16 +60,20 @@ export const RosterToolbar: React.FC<RosterToolbarProps> = ({
           <Button
             variant="outline"
             onClick={roster.markAllPresent}
-            disabled={isSaving}
+            disabled={isSaving || roster.bulkCount === 0}
           >
-            {t('attendance:markAllPresent')}
+            {roster.bulkCount === undefined
+              ? t('attendance:markAllPresent')
+              : t('attendance:markShownPresent', { count: roster.bulkCount })}
           </Button>
           <Button
             variant="outline"
             onClick={roster.clearAll}
-            disabled={isSaving}
+            disabled={isSaving || roster.bulkCount === 0}
           >
-            {t('attendance:clearAll')}
+            {roster.bulkCount === undefined
+              ? t('attendance:clearAll')
+              : t('attendance:clearShown', { count: roster.bulkCount })}
           </Button>
         </div>
       )}

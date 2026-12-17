@@ -43,7 +43,10 @@ function requireSignature(
   mimeType: string,
   signatures: Record<string, (content: Buffer) => boolean>,
 ): void {
-  if (!content?.length || !signatures[mimeType]?.(content)) {
+  if (!content?.length) {
+    throw new BadRequestAppException(ErrorCode.FILE_EMPTY);
+  }
+  if (!signatures[mimeType]?.(content)) {
     throw new BadRequestAppException(ErrorCode.FILE_TYPE_NOT_ALLOWED);
   }
 }

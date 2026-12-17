@@ -55,6 +55,7 @@ export class RolesGuard implements CanActivate {
       targetTown = await this.townResolver.resolve(
         policy.resource.type,
         resourceId,
+        action === 'read' ? user : undefined,
       );
     }
     const requestedTownIds = request.query?.townIds;

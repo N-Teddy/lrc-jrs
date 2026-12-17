@@ -1,5 +1,6 @@
 import {
   expect,
+  expectAppError,
   expectSuccessResponse,
   loginAs,
   requireTownByCode,
@@ -124,14 +125,26 @@ test.describe('Users — account and PC consistency', () => {
     );
     expect(revoked.data.items).toHaveLength(1);
 
-    // Re-appointing them restores access in every view.
-    const restored = await expectSuccessResponse(
-      await users.changePc(ap.accessToken, {
-        townId: to.id,
-        newPcUserId: pc.id,
-        outgoingPcUserId: replacement.id,
-        outgoingPcDisposition: 'demote_to_member',
+    // Naming them PC again never lifts the suspension by itself...
+    const reappoint = {
+      townId: to.id,
+      newPcUserId: pc.id,
+      outgoingPcUserId: replacement.id,
+      outgoingPcDisposition: 'demote_to_member' as const,
+    };
+    await expectAppError(await users.changePc(ap.accessToken, reappoint), {
+      status: 400,
+      errorCode: 'ERR_PC_CANDIDATE_ACCESS_REVOKED',
+    });
+
+    // ...once their access is given back, every view agrees.
+    await expectSuccessResponse(
+      await users.updateAccess(ap.accessToken, pc.id, {
+        isAccessRevoked: false,
       }),
+    );
+    const restored = await expectSuccessResponse(
+      await users.changePc(ap.accessToken, reappoint),
       { status: 201 },
     );
     expect(restored.data.newPc.account).toMatchObject({

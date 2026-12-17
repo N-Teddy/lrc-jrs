@@ -7,6 +7,7 @@ import { Plus, ShieldCheck } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
 import { Button } from '../../../../components/Button';
+import { useSubmitOnce } from '../../../../hooks/use-submit-once';
 
 interface CreateLinkFormProps {
   townId?: string;
@@ -29,16 +30,20 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
   const { t } = useTranslation();
   const [expiresInHours, setExpiresInHours] = useState<number>(72);
   const createLink = useCreateRegistrationLinkMutation();
+  const { run, isRunning } = useSubmitOnce();
+  const isGenerating = createLink.isPending || isRunning;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    try {
-      onCreated(
-        await createLink.mutateAsync({ homeTownId: townId, expiresInHours }),
-      );
-    } catch {
-      // HttpService displays the localized API error.
-    }
+    await run(async () => {
+      try {
+        onCreated(
+          await createLink.mutateAsync({ homeTownId: townId, expiresInHours }),
+        );
+      } catch {
+        // HttpService displays the localized API error.
+      }
+    });
   };
 
   return (
@@ -94,9 +99,9 @@ export const CreateLinkForm: React.FC<CreateLinkFormProps> = ({
         <Button variant="outline" onClick={onClose}>
           {t('common:cancel')}
         </Button>
-        <Button type="submit" loading={createLink.isPending}>
-          {!createLink.isPending && <Plus size={16} weight="bold" />}
-          {createLink.isPending
+        <Button type="submit" loading={isGenerating}>
+          {!isGenerating && <Plus size={16} weight="bold" />}
+          {isGenerating
             ? t('members:intakeLinks.generating')
             : t('members:intakeLinks.generateButton')}
         </Button>

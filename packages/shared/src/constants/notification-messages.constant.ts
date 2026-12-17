@@ -33,6 +33,8 @@ const en = {
       '{{title}} has concluded. Please finalize attendance and submit reports.',
     deletedTitle: 'Activity Deleted',
     deletedBody: '{{title}} was deleted',
+    townRemovedTitle: 'Town Removed From Activity',
+    townRemovedBody: '{{actor}} removed your town from {{title}}',
   },
   attendance: {
     recordedTitle: 'Attendance Finalized',
@@ -55,6 +57,11 @@ const en = {
       'You have been transferred from {{fromTown}} to {{toTown}}',
     transferredTitle: 'Town Relocation',
     transferredBody: '{{name}} was transferred from {{fromTown}} to {{toTown}}',
+    transferredOutTitle: 'Member Transferred Out',
+    transferredOutBody: '{{name}} left {{fromTown}} for {{toTown}}',
+    contactChangedByPcTitle: 'Coordinator Contact Changed',
+    contactChangedByPcBody:
+      '{{actor}} changed the phone number or email of coordinator {{name}}',
     updated: {
       fullNameBody: 'The full name of {{name}} was updated by {{actor}}',
       phoneNumberBody: 'The phone number of {{name}} was updated by {{actor}}',
@@ -170,6 +177,8 @@ const fr: typeof en = {
       '{{title}} a pris fin. Veuillez finaliser les présences et déposer le rapport.',
     deletedTitle: 'Activité supprimée',
     deletedBody: '{{title}} a été supprimée',
+    townRemovedTitle: "Ville retirée de l'activité",
+    townRemovedBody: '{{actor}} a retiré votre ville de {{title}}',
   },
   attendance: {
     recordedTitle: 'Présences enregistrées',
@@ -194,6 +203,11 @@ const fr: typeof en = {
       'Vous avez été transféré(e) de {{fromTown}} vers {{toTown}}',
     transferredTitle: 'Mutation de ville',
     transferredBody: '{{name}} a été transféré de {{fromTown}} vers {{toTown}}',
+    transferredOutTitle: 'Membre transféré',
+    transferredOutBody: '{{name}} a quitté {{fromTown}} pour {{toTown}}',
+    contactChangedByPcTitle: "Coordonnées d'un coordinateur modifiées",
+    contactChangedByPcBody:
+      "{{actor}} a modifié le téléphone ou l'e-mail du coordinateur {{name}}",
     updated: {
       fullNameBody: 'Le nom complet de {{name}} a été modifié par {{actor}}',
       phoneNumberBody:

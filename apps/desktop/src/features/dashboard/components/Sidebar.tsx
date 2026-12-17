@@ -23,7 +23,7 @@ import appIcon from '../../../assets/app-icon.jpg';
 import { Button } from '../../../components/Button';
 import { SignOutDialog } from '../../../components/SignOutDialog';
 import { desktopConfig } from '../../../config';
-import type { DashboardTabId } from '../navigation';
+import { canOpenTab, type DashboardTabId } from '../navigation';
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -67,7 +67,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     id: DashboardTabId;
     label: string;
     icon: React.ElementType;
-    requiresAdmin?: boolean;
   }[] = [
     {
       id: 'dashboard',
@@ -88,20 +87,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'transfers',
       label: t('navigation:transfers'),
       icon: ArrowsLeftRight,
-      requiresAdmin: true,
     },
     {
       id: 'reports',
       label: t('navigation:reports'),
       icon: ChartBar,
-      requiresAdmin: true,
     },
   ];
 
-  // Filter items based on user role (AP and PC have administrative rights)
-  const isPrivileged = user?.role === 'AP' || user?.role === 'PC';
-  const visibleNavItems = navItems.filter(
-    (item) => !item.requiresAdmin || isPrivileged,
+  const visibleNavItems = navItems.filter((item) =>
+    canOpenTab(user?.role, item.id),
   );
 
   // Measure active nav item position for fluid sliding indicator

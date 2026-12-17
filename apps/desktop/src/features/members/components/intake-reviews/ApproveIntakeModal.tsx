@@ -15,6 +15,7 @@ import { FormErrorNotice } from '../../../../components/FormErrorNotice';
 import { Input } from '../../../../components/Input';
 import { ModalHeader } from '../../../../components/ModalHeader';
 import { Switch } from '../../../../components/Switch';
+import { useSubmitOnce } from '../../../../hooks/use-submit-once';
 import { toInternationalCameroonPhone } from '../../../../shared/formatting';
 import {
   getMemberFormError,
@@ -40,6 +41,8 @@ export function ApproveIntakeModal({
   const { user } = useAuth();
   const { availableTowns } = useTownContext();
   const review = useReviewMemberMutation();
+  const { run, isRunning } = useSubmitOnce();
+  const isApproving = review.isPending || isRunning;
 
   const requestedTownId = getMemberHomeTownId(applicant);
   const towns = availableTowns.filter((town) =>
@@ -61,32 +64,34 @@ export function ApproveIntakeModal({
     setErrorKey(problem);
     if (problem) return;
 
-    try {
-      await review.mutateAsync({
-        memberId: applicant.id,
-        dto: {
-          action: 'APPROVE',
-          fullName: values.fullName.trim(),
-          gender: values.gender,
-          dateOfBirth: values.dateOfBirth,
-          phoneNumber: toInternationalCameroonPhone(values.phone) ?? '',
-          // Empty removes the one they gave.
-          email: values.email.trim(),
-          homeTownId: townId,
-          grantAppAccess,
-          notes: notes.trim() || undefined,
-        },
-      });
-      onClose();
-    } catch {
-      // HttpService displays the localized API error.
-    }
+    await run(async () => {
+      try {
+        await review.mutateAsync({
+          memberId: applicant.id,
+          dto: {
+            action: 'APPROVE',
+            fullName: values.fullName.trim(),
+            gender: values.gender || undefined,
+            dateOfBirth: values.dateOfBirth,
+            phoneNumber: toInternationalCameroonPhone(values.phone) ?? '',
+            // Empty removes the one they gave.
+            email: values.email.trim(),
+            homeTownId: townId,
+            grantAppAccess,
+            notes: notes.trim() || undefined,
+          },
+        });
+        onClose();
+      } catch {
+        // HttpService displays the localized API error.
+      }
+    });
   };
 
   return (
     <AppModal
       isOpen
-      onClose={review.isPending ? undefined : onClose}
+      onClose={isApproving ? undefined : onClose}
       closeOnBackdrop={false}
       closeOnEscape
       aria-labelledby="approve-intake-title"
@@ -99,7 +104,7 @@ export function ApproveIntakeModal({
           name: applicant.fullName,
         })}
         subtitle={t('members:intake.editProfileSubtitle')}
-        onClose={review.isPending ? undefined : onClose}
+        onClose={isApproving ? undefined : onClose}
       />
 
       <form
@@ -161,17 +166,13 @@ export function ApproveIntakeModal({
         </FormField>
 
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-surface-container">
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={review.isPending}
-          >
+          <Button variant="outline" onClick={onClose} disabled={isApproving}>
             {t('common:cancel')}
           </Button>
-          <Button type="submit" loading={review.isPending}>
-            {!review.isPending && <Check size={16} weight="bold" />}
+          <Button type="submit" loading={isApproving}>
+            {!isApproving && <Check size={16} weight="bold" />}
             {t(
-              review.isPending
+              isApproving
                 ? 'members:intake.approving'
                 : 'members:intake.confirmApprove',
             )}

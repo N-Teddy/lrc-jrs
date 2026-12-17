@@ -1,4 +1,4 @@
-import type { NotificationResource } from '@jrs/shared';
+import { type NotificationResource, UserRole } from '@jrs/shared';
 import {
   ActivityDetailTab,
   MemberDetailTab,
@@ -80,4 +80,20 @@ export function destinationOf({
     default:
       return { tab: 'dashboard' };
   }
+}
+
+/** Sections only some roles may open. The others are open to everyone. */
+const RESTRICTED_TABS: Partial<Record<DashboardTabId, readonly UserRole[]>> = {
+  // Members read their own town's transfers and files; only leaders write.
+  transfers: [UserRole.AP, UserRole.PC, UserRole.MEMBER],
+  reports: [UserRole.AP, UserRole.PC, UserRole.MEMBER],
+};
+
+/** Whether someone with this role may open the section. */
+export function canOpenTab(
+  role: UserRole | undefined,
+  tab: DashboardTabId,
+): boolean {
+  const roles = RESTRICTED_TABS[tab];
+  return !roles || (role !== undefined && roles.includes(role));
 }

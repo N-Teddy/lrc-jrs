@@ -45,7 +45,7 @@ export class ActivityNotificationListener {
   }
 
   @OnAppEvent(AppEvent.ACTIVITY_UPDATED)
-  onUpdated(event: ActivityUpdatedEvent): Promise<void> {
+  async onUpdated(event: ActivityUpdatedEvent): Promise<void> {
     // A new date or place gets its own message
     const { action, bodyText } = event.changedFields.includes('date')
       ? ({
@@ -59,7 +59,7 @@ export class ActivityNotificationListener {
           } as const)
         : ({ action: 'ACTIVITY_UPDATED', bodyText: undefined } as const);
 
-    return this.tellTowns(event, {
+    await this.tellTowns(event, {
       level: 'INFO',
       action,
       text: 'activity.updated',
@@ -71,6 +71,22 @@ export class ActivityNotificationListener {
         ...(event.newLocation ? { newLocation: event.newLocation } : {}),
       },
     });
+    await this.tellRemovedTowns(event);
+  }
+
+  /** The coordinators of a town taken out of the activity hear about it. */
+  private tellRemovedTowns(event: ActivityUpdatedEvent): Promise<void> {
+    if (!event.removedTownIds?.length) return Promise.resolve();
+    return this.dispatch.toGroup(
+      { townIds: event.removedTownIds, roles: [UserRole.PC] },
+      {
+        ...aboutActivity('ACTIVITY', event),
+        level: 'WARNING',
+        action: 'ACTIVITY_UPDATED',
+        text: 'activity.townRemoved',
+      },
+      event.actorId,
+    );
   }
 
   @OnAppEvent(AppEvent.ACTIVITY_CANCELLED)

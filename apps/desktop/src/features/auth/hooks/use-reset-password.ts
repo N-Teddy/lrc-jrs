@@ -1,7 +1,6 @@
 import { useResetPasswordMutation } from '@jrs/client-core';
 import type React from 'react';
-import { useState } from 'react';
-import { authErrorMessage } from '../utils/auth-error.utils';
+import { authErrorMessage, useFormMessage } from '../utils/auth-error.utils';
 import { useCountdownTimer } from './use-countdown-timer';
 import { useNewPassword } from './use-new-password';
 
@@ -12,7 +11,7 @@ interface UseResetPasswordOptions {
 export function useResetPassword({ resetToken }: UseResetPasswordOptions) {
   const reset = useResetPasswordMutation();
   const password = useNewPassword();
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useFormMessage();
 
   const { formattedTime, isExpired: isTimerExpired } = useCountdownTimer({
     initialSeconds: 15 * 60,

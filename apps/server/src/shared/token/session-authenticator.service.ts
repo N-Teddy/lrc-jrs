@@ -5,6 +5,7 @@ import { type Model, Types } from 'mongoose';
 import { UnauthorizedAppException } from '../../core/exceptions/app.exception';
 import { User, type UserDocument } from '../../database/schemas';
 import { assertAccountActive } from '../account-access.util';
+import { TokenService } from './token.service';
 import type { JwtPayload, JwtPurpose } from './token.types';
 
 /**
@@ -15,6 +16,7 @@ import type { JwtPayload, JwtPurpose } from './token.types';
 export class SessionAuthenticator {
   constructor(
     @InjectModel(User.name) private readonly userModel: Model<UserDocument>,
+    private readonly tokens: TokenService,
   ) {}
 
   /** The person behind a token whose signature was already checked. */
@@ -34,6 +36,10 @@ export class SessionAuthenticator {
     // Token times are in seconds, so compare whole seconds.
     const endedAt = Math.floor((user.lastLogoutAt?.getTime() ?? 0) / 1000);
     if (payload.iat && payload.iat < endedAt) {
+      throw new UnauthorizedAppException(ErrorCode.AUTH_TOKEN_EXPIRED);
+    }
+    // This device signed out; the person's other devices stay signed in.
+    if (await this.tokens.isSessionEnded(payload.sid)) {
       throw new UnauthorizedAppException(ErrorCode.AUTH_TOKEN_EXPIRED);
     }
     return user;

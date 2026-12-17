@@ -32,4 +32,20 @@ export class SessionRevocationService {
       this.notifications.terminateUserSession(userId.toString(), reason),
     );
   }
+
+  /** Ends one sign-in (one device); the other devices stay signed in. */
+  async revokeSession(
+    userId: Types.ObjectId,
+    sessionId: string,
+    reason: SessionEndReason,
+  ): Promise<void> {
+    await this.tokens.endSession(userId, sessionId);
+    this.unitOfWork.afterCommit(() =>
+      this.notifications.terminateDeviceSession(
+        userId.toString(),
+        sessionId,
+        reason,
+      ),
+    );
+  }
 }

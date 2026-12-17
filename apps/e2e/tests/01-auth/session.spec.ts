@@ -73,33 +73,62 @@ test.describe('Auth — session (refresh / logout / me)', () => {
     await expectAppError(noBody, { status: 400 });
   });
 
-  test('logout revokes the access token and all refresh tokens', async ({
+  test('logout ends this device only: its tokens stop working, the other device stays signed in', async ({
     auth,
   }) => {
-    const session = await loginAs(auth, 'memberDla');
+    const leaving = await loginAs(auth, 'memberDla');
+    const staying = await loginAs(auth, 'memberDla');
 
-    // lastLogoutAt is compared against the JWT iat at one-second precision —
-    // guarantee the token was issued in an earlier second than the logout.
-    await new Promise((resolve) => setTimeout(resolve, 1_100));
-
-    const logout = await auth.logout(session.accessToken, session.refreshToken);
+    const logout = await auth.logout(leaving.accessToken, leaving.refreshToken);
     await expectSuccessResponse(logout, {
       successCode: 'SUCCESS_AUTH_LOGOUT',
     });
 
-    // The access token is dead: lastLogoutAt is stamped and JWT iat < logout.
-    const me = await auth.me(session.accessToken);
-    await expectAppError(me, {
+    // The device that signed out can neither call the API nor refresh.
+    await expectAppError(await auth.me(leaving.accessToken), {
       status: 401,
       errorCode: 'ERR_AUTH_TOKEN_EXPIRED',
     });
-
-    // Every refresh token for the user was revoked.
-    const refresh = await auth.refresh(session.refreshToken as string);
-    await expectAppError(refresh, {
+    await expectAppError(await auth.refresh(leaving.refreshToken as string), {
       status: 401,
       errorCode: 'ERR_AUTH_INVALID_TOKEN',
     });
+
+    // The other device keeps both its access and its refresh token.
+    await expectSuccessResponse(await auth.me(staying.accessToken));
+    const refreshed = await auth.refresh(staying.refreshToken as string);
+    const body = await expectSuccessResponse(refreshed, {
+      successCode: 'SUCCESS_AUTH_TOKEN_REFRESHED',
+    });
+    await expectSuccessResponse(await auth.me(body.data.accessToken));
+
+    // Sending the old token again later is not taken for theft.
+    await expectAppError(await auth.refresh(leaving.refreshToken as string), {
+      status: 401,
+      errorCode: 'ERR_AUTH_INVALID_TOKEN',
+    });
+    await expectSuccessResponse(
+      await auth.refresh(body.data.refreshToken as string),
+    );
+  });
+
+  test('a refreshed access token of a signed-out device stops working too', async ({
+    auth,
+  }) => {
+    const session = await loginAs(auth, 'pcYde');
+    const refreshed = await expectSuccessResponse(
+      await auth.refresh(session.refreshToken as string),
+    );
+    const { accessToken, refreshToken } = refreshed.data;
+
+    await expectSuccessResponse(await auth.logout(accessToken, refreshToken));
+
+    for (const token of [session.accessToken, accessToken]) {
+      await expectAppError(await auth.me(token), {
+        status: 401,
+        errorCode: 'ERR_AUTH_TOKEN_EXPIRED',
+      });
+    }
   });
 
   test('logout requires a refreshToken field in the body', async ({

@@ -145,6 +145,13 @@ export class Activity extends BaseDocument {
   @Prop({ type: Number, default: 0 })
   attendanceVersion: number;
 
+  /**
+   * Raised by every change of the activity itself. An edit made from an older
+   * version is refused, so it can't undo someone else's.
+   */
+  @Prop({ type: Number, default: 0 })
+  editVersion: number;
+
   /** Raised by every reservation; see `ReservationService.reserve`. */
   @Prop({ type: Number, default: 0 })
   reservationVersion: number;

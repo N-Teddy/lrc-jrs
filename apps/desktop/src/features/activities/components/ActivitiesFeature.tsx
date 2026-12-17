@@ -80,11 +80,12 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
   const [isCreating, setIsCreating] = useState(false);
   const effectiveTownId = activeTownId || undefined;
 
-  const { data: statsData, isLoading: isStatsLoading } = useActivityStatsQuery({
+  const statsQuery = useActivityStatsQuery({
     townId: effectiveTownId,
     year,
     month,
   });
+  const { data: statsData, isLoading: isStatsLoading } = statsQuery;
 
   const calendarActiveMonth = month ?? new Date().getMonth() + 1;
   const calendarActiveYear = year ?? new Date().getFullYear();
@@ -177,6 +178,8 @@ export const ActivitiesFeature: React.FC<ActivitiesFeatureProps> = ({
           <ActivityStatsOverview
             stats={statsData}
             isLoading={isStatsLoading}
+            isError={statsQuery.isError}
+            onRetry={() => void statsQuery.refetch()}
             hubName={hubName}
           />
 

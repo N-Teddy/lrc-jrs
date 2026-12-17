@@ -31,6 +31,7 @@ export const DeleteMemberDialog: React.FC<DeleteMemberDialogProps> = ({
       message={t('members:accessModal.deactivateConfirmation', {
         name: member.fullName,
       })}
+      confirmLabel={t('members:table.deactivateMember')}
       confirmingLabel={t('members:table.deactivating')}
     >
       <div className="p-3.5 rounded-lg bg-surface-container-low border border-surface-container-highest flex flex-col gap-1">

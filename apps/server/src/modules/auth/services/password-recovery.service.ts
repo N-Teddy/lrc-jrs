@@ -4,14 +4,21 @@ import {
   operationResult,
   SuccessCode,
 } from '@jrs/shared';
-import { HttpException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model, Types } from 'mongoose';
 import { BadRequestAppException } from '../../../core/exceptions/app.exception';
+import { PublicRateLimitService } from '../../../core/rate-limit/public-rate-limit.service';
 import { PasswordGeneratorUtil } from '../../../core/utils/password-generator.util';
 import { User, type UserDocument } from '../../../database/schemas';
-import { PasswordResetTokenService, TokenService } from '../../../shared/token';
+import {
+  MAX_RESET_CODES_PER_HOUR,
+  PasswordResetTokenService,
+  RESET_CODE_WINDOW_MS,
+  resetLimitReached,
+  TokenService,
+} from '../../../shared/token';
 import { AppEvent } from '../../notifications/events/app.events';
 import type { AuthPasswordResetRequestedEvent } from '../../notifications/events/auth.events';
 import type { ForgotPasswordDto } from '../dto/forgot-password.dto';
@@ -30,13 +37,22 @@ export class PasswordRecoveryService {
     private readonly userModel: Model<UserDocument>,
     private readonly authHelper: AuthHelper,
     private readonly passwordChange: PasswordChangeService,
+    private readonly rateLimits: PublicRateLimitService,
   ) {}
 
   /**
-   * Sends a 6-digit OTP reset code via WhatsApp or Email.
-   * Always returns success to prevent account enumeration.
+   * Sends a 6-digit OTP reset code via WhatsApp or Email. Known or not, an
+   * identifier gets the same answer: sent, or the hourly limit reached.
    */
   async forgotPassword(forgotPasswordDto: ForgotPasswordDto) {
+    const withinLimit = await this.rateLimits.consume(
+      'reset-code:identifier',
+      this.authHelper.identifierKey(forgotPasswordDto.identifier),
+      MAX_RESET_CODES_PER_HOUR,
+      RESET_CODE_WINDOW_MS,
+    );
+    if (!withinLimit) throw resetLimitReached();
+
     const user = await this.userModel
       .findOne(
         this.authHelper.userIdentifierFilter(forgotPasswordDto.identifier),
@@ -47,27 +63,29 @@ export class PasswordRecoveryService {
       await this.tokenService.matchesSecret('not-a-real-reset-code', undefined);
     } else {
       const code = PasswordGeneratorUtil.generateNumericOtp();
-      try {
-        await this.passwordResetTokens.createCode(
-          user._id as Types.ObjectId,
-          code,
-        );
-        this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_RESET_REQUESTED, {
-          userId: user._id.toString(),
-          fullName: user.fullName,
-          code,
-          expiresInMinutes: AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
-          phoneNumber: user.phoneNumber,
-          email: user.email,
-          locale: user.preferredLanguage ?? 'fr',
-        } satisfies AuthPasswordResetRequestedEvent);
-      } catch (error) {
-        if (!(error instanceof HttpException) || error.getStatus() !== 429) {
-          throw error;
-        }
-      }
+      const isCreated = await this.passwordResetTokens.createCode(
+        user._id as Types.ObjectId,
+        code,
+      );
+      // The e-mail and the phone of one person are counted apart above, but share
+      // the account's limit. Saying it is reached would reveal that both belong
+      // to the same account, so nothing is sent and the answer stays the same.
+      if (!isCreated) return this.codeSent();
+      this.eventEmitter.emit(AppEvent.AUTH_PASSWORD_RESET_REQUESTED, {
+        userId: user._id.toString(),
+        fullName: user.fullName,
+        code,
+        expiresInMinutes: AUTH_LIFETIMES.PASSWORD_RESET_CODE_MINUTES,
+        phoneNumber: user.phoneNumber,
+        email: user.email,
+        locale: user.preferredLanguage ?? 'fr',
+      } satisfies AuthPasswordResetRequestedEvent);
     }
 
+    return this.codeSent();
+  }
+
+  private codeSent() {
     return operationResult(
       {
         sent: true,

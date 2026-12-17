@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { PassportModule } from '@nestjs/passport';
+import { PublicAuthRateLimitModule } from '../../core/rate-limit/public-auth-rate-limit.module';
 import { User, UserSchema } from '../../database/schemas';
 import { TokenModule } from '../../shared/token';
 import { UsersModule } from '../users/users.module';
@@ -19,6 +20,7 @@ import { SetupJwtStrategy } from './strategies/setup-jwt.strategy';
   imports: [
     UsersModule,
     TokenModule,
+    PublicAuthRateLimitModule,
     MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
     PassportModule.register({ defaultStrategy: 'jwt' }),
   ],

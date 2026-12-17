@@ -295,4 +295,83 @@ export class ActivitiesClient {
       { headers: this.auth(token) },
     );
   }
+
+  // ---- Reservations ----
+
+  updateReservationSettings(
+    token: string | undefined,
+    activityTypes: string[],
+  ): Promise<APIResponse> {
+    return this.api.patch(apiPath('/reservation-settings'), {
+      headers: this.auth(token),
+      data: { activityTypes },
+    });
+  }
+
+  createReservationLink(
+    token: string | undefined,
+    activityId: string,
+    townId: string,
+  ): Promise<APIResponse> {
+    return this.api.post(apiPath('/reservation-links'), {
+      headers: this.auth(token),
+      data: { activityId, townId },
+    });
+  }
+
+  reservationLinks(
+    token: string | undefined,
+    activityId: string,
+  ): Promise<APIResponse> {
+    return this.api.get(
+      apiPath(`/activities/${activityId}/reservation-links`),
+      {
+        headers: this.auth(token),
+      },
+    );
+  }
+
+  publicReservationInfo(token: string): Promise<APIResponse> {
+    return this.api.get(apiPath(`/public/reservations/${token}`));
+  }
+
+  publicReserve(
+    token: string,
+    payload: Record<string, unknown>,
+  ): Promise<APIResponse> {
+    return this.api.post(apiPath(`/public/reservations/${token}`), {
+      data: payload,
+    });
+  }
+
+  reserveFromApp(
+    token: string | undefined,
+    activityId: string,
+    payload: Record<string, unknown>,
+  ): Promise<APIResponse> {
+    return this.api.post(apiPath(`/activities/${activityId}/reservations`), {
+      headers: this.auth(token),
+      data: payload,
+    });
+  }
+
+  reservations(
+    token: string | undefined,
+    activityId: string,
+  ): Promise<APIResponse> {
+    return this.api.get(apiPath(`/activities/${activityId}/reservations`), {
+      headers: this.auth(token),
+    });
+  }
+
+  removeReservation(
+    token: string | undefined,
+    activityId: string,
+    reservationId: string,
+  ): Promise<APIResponse> {
+    return this.api.delete(
+      apiPath(`/activities/${activityId}/reservations/${reservationId}`),
+      { headers: this.auth(token) },
+    );
+  }
 }

@@ -42,6 +42,9 @@ export class SessionService {
       .findOne(this.authHelper.userIdentifierFilter(loginDto.identifier))
       .exec();
     if (!user) {
+      // Takes as long as a real check, so the answer time does not reveal
+      // whether the account exists.
+      await this.tokenService.assertSecretMatches(loginDto.password, undefined);
       throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_CREDENTIALS);
     }
 
@@ -123,7 +126,10 @@ export class SessionService {
     );
     return operationResult(
       {
-        accessToken: this.tokenService.signAccessToken(rotated.subject),
+        accessToken: this.tokenService.signAccessToken(
+          rotated.subject,
+          rotated.sessionId,
+        ),
         refreshToken: rotated.refreshToken,
         expiresIn: AUTH_LIFETIMES.REFRESH_TOKEN_SECONDS,
       },
@@ -132,14 +138,33 @@ export class SessionService {
   }
 
   /**
-   * Logs out user, invalidates access token sessions by stamping lastLogoutAt,
-   * and revokes refresh tokens.
+   * Signs this device out: the sign-in of its access token and of the refresh
+   * token it sent end. The person's other devices stay signed in.
    */
-  async logout(userId: string, refreshToken?: string) {
+  async logout(userId: string, sessionId?: string, refreshToken?: string) {
+    const id = new Types.ObjectId(userId);
+    const sessionIds = new Set<string>();
+    if (sessionId) sessionIds.add(sessionId);
     if (refreshToken) {
-      await this.tokenService.revokeToken(refreshToken);
+      const refreshSessionId = await this.tokenService.findSessionId(
+        id,
+        refreshToken,
+      );
+      if (refreshSessionId) sessionIds.add(refreshSessionId);
     }
-    await this.sessionRevocation.revokeAll(userId, 'SIGNED_OUT');
+
+    if (sessionIds.size === 0) {
+      // Tokens from before sessions were tracked cannot be told apart.
+      if (refreshToken) await this.tokenService.revokeToken(refreshToken);
+      await this.sessionRevocation.revokeAll(userId, 'SIGNED_OUT');
+    }
+    for (const endedSessionId of sessionIds) {
+      await this.sessionRevocation.revokeSession(
+        id,
+        endedSessionId,
+        'SIGNED_OUT',
+      );
+    }
 
     return operationResult({ success: true }, SuccessCode.AUTH_LOGOUT_SUCCESS);
   }

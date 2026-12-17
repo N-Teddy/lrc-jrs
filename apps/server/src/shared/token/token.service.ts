@@ -75,12 +75,13 @@ export class TokenService {
     }
   }
 
-  signAccessToken(user: UserDocument): string {
+  signAccessToken(user: UserDocument, sessionId?: string): string {
     const payload: JwtPayload = {
       sub: user._id.toString(),
       role: user.role,
       homeTownId: user.homeTownId.toString(),
       purpose: 'access',
+      ...(sessionId ? { sid: sessionId } : {}),
     };
     return this.jwtService.sign(payload);
   }
@@ -95,9 +96,10 @@ export class TokenService {
 
   async createSession(user: UserDocument): Promise<AuthSessionTokens> {
     const refreshToken = this.generateOpaqueToken();
-    await this.storeRefreshToken(user._id, refreshToken);
+    const sessionId = this.generateOpaqueToken(16);
+    await this.storeRefreshToken(user._id, refreshToken, sessionId);
     return {
-      accessToken: this.signAccessToken(user),
+      accessToken: this.signAccessToken(user, sessionId),
       refreshToken,
       expiresIn: AUTH_LIFETIMES.REFRESH_TOKEN_SECONDS,
     };
@@ -106,10 +108,12 @@ export class TokenService {
   private async storeRefreshToken(
     userId: Types.ObjectId,
     rawToken: string,
+    sessionId?: string,
   ): Promise<void> {
     await this.refreshTokenModel.create({
       userId,
       tokenHash: this.digestOpaqueToken(rawToken),
+      sessionId,
       expiresAt: DateUtil.addDays(
         DateUtil.now(),
         AUTH_LIFETIMES.REFRESH_TOKEN_DAYS,
@@ -124,12 +128,20 @@ export class TokenService {
   ): Promise<{
     userId: Types.ObjectId;
     refreshToken: string;
+    sessionId?: string;
     subject: T;
   }> {
     const storedToken = await this.refreshTokenModel.findOne({
       tokenHash: this.digestOpaqueToken(rawToken),
     });
     if (!storedToken) {
+      throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
+    }
+    // The device signed out: its token is simply over, not stolen.
+    if (
+      storedToken.sessionEndedAt ||
+      (await this.isSessionEnded(storedToken.sessionId))
+    ) {
       throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
     }
     if (storedToken.isRevoked) {
@@ -181,10 +193,15 @@ export class TokenService {
       }
       throw new UnauthorizedAppException(ErrorCode.AUTH_INVALID_TOKEN);
     }
-    await this.storeRefreshToken(claimed.userId, replacement);
+    await this.storeRefreshToken(
+      claimed.userId,
+      replacement,
+      claimed.sessionId,
+    );
     return {
       userId: claimed.userId,
       refreshToken: replacement,
+      sessionId: claimed.sessionId,
       subject,
     };
   }
@@ -199,6 +216,38 @@ export class TokenService {
     await this.refreshTokenModel.updateOne(
       { tokenHash: this.digestOpaqueToken(rawToken) },
       { isRevoked: true },
+    );
+  }
+
+  /** The sign-in a refresh token of this user belongs to, if any. */
+  async findSessionId(
+    userId: Types.ObjectId,
+    rawToken: string,
+  ): Promise<string | undefined> {
+    const stored = await this.refreshTokenModel
+      .findOne(
+        { userId, tokenHash: this.digestOpaqueToken(rawToken) },
+        { sessionId: 1 },
+      )
+      .lean()
+      .exec();
+    return stored?.sessionId ?? undefined;
+  }
+
+  /** Whether the device holding tokens of this sign-in signed out. */
+  async isSessionEnded(sessionId: string | undefined): Promise<boolean> {
+    if (!sessionId) return false;
+    const ended = await this.refreshTokenModel
+      .exists({ sessionId, sessionEndedAt: { $exists: true } })
+      .exec();
+    return ended !== null;
+  }
+
+  /** Signs out one device: its refresh and access tokens stop working. */
+  async endSession(userId: Types.ObjectId, sessionId: string): Promise<void> {
+    await this.refreshTokenModel.updateMany(
+      { userId, sessionId },
+      { isRevoked: true, sessionEndedAt: DateUtil.now() },
     );
   }
 

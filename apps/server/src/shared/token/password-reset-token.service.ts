@@ -1,9 +1,12 @@
 import { createHash } from 'node:crypto';
 import { AUTH_LIFETIMES, DateUtil, ErrorCode } from '@jrs/shared';
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
-import { BadRequestAppException } from '../../core/exceptions/app.exception';
+import {
+  AppException,
+  BadRequestAppException,
+} from '../../core/exceptions/app.exception';
 import {
   PasswordResetToken,
   type PasswordResetTokenDocument,
@@ -12,8 +15,14 @@ import { TokenService } from './token.service';
 import { SecretType } from './token.types';
 
 const MAX_RESET_CODE_ATTEMPTS = 5;
-const MAX_RESET_CODES_PER_HOUR = 3;
-const RESET_CODE_WINDOW_MS = 60 * 60 * 1000;
+export const MAX_RESET_CODES_PER_HOUR = 3;
+export const RESET_CODE_WINDOW_MS = 60 * 60 * 1000;
+
+/** Too many codes asked for one identifier this hour. */
+export const resetLimitReached = (): AppException =>
+  new AppException(ErrorCode.AUTH_RESET_LIMIT_REACHED, {
+    status: HttpStatus.TOO_MANY_REQUESTS,
+  });
 
 @Injectable()
 export class PasswordResetTokenService {
@@ -23,16 +32,17 @@ export class PasswordResetTokenService {
     private readonly tokens: TokenService,
   ) {}
 
-  async createCode(userId: Types.ObjectId, plainCode: string): Promise<void> {
+  /** Saves a new code, unless the account already got its codes this hour. */
+  async createCode(
+    userId: Types.ObjectId,
+    plainCode: string,
+  ): Promise<boolean> {
     const recentRequests = await this.resetTokenModel.countDocuments({
       userId,
       createdAt: { $gt: new Date(Date.now() - RESET_CODE_WINDOW_MS) },
     });
     if (recentRequests >= MAX_RESET_CODES_PER_HOUR) {
-      throw new HttpException(
-        'Too many reset code requests. Please try again later.',
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
+      return false;
     }
     await this.resetTokenModel.updateMany(
       { userId, used: false },
@@ -48,6 +58,7 @@ export class PasswordResetTokenService {
       attempts: 0,
       used: false,
     });
+    return true;
   }
 
   async verifyCode(userId: Types.ObjectId, plainCode: string): Promise<string> {
@@ -65,6 +76,23 @@ export class PasswordResetTokenService {
       .sort({ createdAt: -1 });
 
     if (!record) {
+      // The right code, but too late: say so, a new one is needed. Any other
+      // code gets the usual answer, or "expired" would reveal that the account
+      // exists.
+      const latest = await this.resetTokenModel
+        .findOne({ userId })
+        .sort({ createdAt: -1 })
+        .lean()
+        .exec();
+      if (
+        latest &&
+        !latest.used &&
+        latest.attempts < MAX_RESET_CODE_ATTEMPTS &&
+        DateUtil.isExpired(latest.expiresAt) &&
+        (await this.tokens.matchesSecret(plainCode, latest.codeHash))
+      ) {
+        throw new BadRequestAppException(ErrorCode.AUTH_OTP_EXPIRED);
+      }
       await this.resetTokenModel.updateMany(
         {
           userId,

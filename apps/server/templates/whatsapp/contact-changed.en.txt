@@ -1,0 +1,4 @@
+*Your contact details were changed*
+
+Hello {{fullName}},
+{{actor}} changed the phone number or email address of your LRC JRS account. If you did not expect this, contact an administrator right away.

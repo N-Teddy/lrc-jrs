@@ -34,6 +34,8 @@ export const ActivityAttendanceRoster: React.FC<
   const { user } = useAuth();
   const roster = useAttendanceRoster(activity);
   const { isCancelled, isLocked, isEditable, isSaving, isDirty } = roster;
+  // A list that was never saved can be saved as it is, with everyone absent.
+  const canSave = isDirty || roster.isNeverSaved;
   const [tab, setTab] = useState<'members' | 'guests'>('members');
   const [isAddingGuest, setIsAddingGuest] = useState(false);
   const [isLockDialogOpen, setIsLockDialogOpen] = useState(false);
@@ -57,7 +59,7 @@ export const ActivityAttendanceRoster: React.FC<
           </Button>
           <Button
             onClick={() => void roster.save()}
-            disabled={!isDirty}
+            disabled={!canSave}
             loading={isSaving}
           >
             <FloppyDisk size={16} weight="bold" />

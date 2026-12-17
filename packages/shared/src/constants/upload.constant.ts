@@ -1,3 +1,8 @@
+/** What the server accepts as a profile photo. */
+export const AVATAR_UPLOAD = {
+  MAX_FILE_MB: 5,
+} as const;
+
 /** What the server accepts as an activity report or Drive document. */
 export const REPORT_UPLOAD = {
   MAX_FILE_MB: 20,

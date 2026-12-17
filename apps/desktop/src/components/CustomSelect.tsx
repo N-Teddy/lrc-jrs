@@ -1,7 +1,14 @@
 import { useTranslation } from '@jrs/client-core';
 import { CaretDown, Check } from '@phosphor-icons/react';
 import type React from 'react';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { useDismiss } from '../hooks/use-dismiss';
 import { Button } from './Button';
@@ -33,12 +40,22 @@ export interface CustomSelectProps<T = string> {
   disablePortal?: boolean;
   /** Keep menus inside a modal's accessible dialog subtree when provided. */
   portalContainer?: Element | null;
+  /** Show a text field above the options that filters them by label. */
+  searchable?: boolean;
+  searchPlaceholder?: string;
 }
+
+/** Lowercase and without accents, so "edea" finds "Edéa". */
+const simplify = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '');
 
 export function CustomSelect<T extends string = string>({
   value,
   onChange,
-  options,
+  options: allOptions,
   placeholder,
   disabled = false,
   className = '',
@@ -50,13 +67,29 @@ export function CustomSelect<T extends string = string>({
   ariaLabel,
   disablePortal = false,
   portalContainer,
+  searchable = false,
+  searchPlaceholder,
 }: CustomSelectProps<T>) {
   const { t } = useTranslation('common');
   const generatedId = useId();
   const selectId = id || generatedId;
   const [isOpen, setIsOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  const simplifiedQuery = simplify(query.trim());
+  // The menu only lists what matches the search.
+  const options = useMemo(
+    () =>
+      simplifiedQuery
+        ? allOptions.filter((option) =>
+            simplify(option.label).includes(simplifiedQuery),
+          )
+        : allOptions,
+    [allOptions, simplifiedQuery],
+  );
 
   const [coords, setCoords] = useState<{
     top?: number;
@@ -66,7 +99,7 @@ export function CustomSelect<T extends string = string>({
     placement: 'bottom' | 'top';
   } | null>(null);
 
-  const selectedOption = options.find((opt) => opt.value === value);
+  const selectedOption = allOptions.find((opt) => opt.value === value);
   const focusOption = useCallback(
     (startIndex: number, direction: 1 | -1 = 1) => {
       if (!options.length) return;
@@ -128,6 +161,7 @@ export function CustomSelect<T extends string = string>({
   useEffect(() => {
     if (!isOpen) {
       setCoords(null);
+      setQuery('');
       return;
     }
 
@@ -157,10 +191,17 @@ export function CustomSelect<T extends string = string>({
   );
 
   useEffect(() => {
-    if (!isOpen) return;
+    // A searchable menu keeps the focus in its search field.
+    if (!isOpen || searchable) return;
     const selectedIndex = options.findIndex((option) => option.value === value);
     focusOption(Math.max(selectedIndex, 0));
-  }, [focusOption, isOpen, options, value]);
+  }, [focusOption, isOpen, options, value, searchable]);
+
+  // Stable, so the field is focused once when the menu opens.
+  const focusSearchField = useCallback((input: HTMLInputElement | null) => {
+    searchRef.current = input;
+    input?.focus();
+  }, []);
 
   const handleSelect = (option: SelectOption<T>) => {
     if (option.disabled) return;
@@ -169,6 +210,14 @@ export function CustomSelect<T extends string = string>({
   };
 
   const handleOptionKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const isInSearchField = event.target === searchRef.current;
+    if (isInSearchField && event.key === 'Enter') {
+      // Enter picks the first match instead of submitting the form.
+      event.preventDefault();
+      const firstMatch = options.find((option) => !option.disabled);
+      if (firstMatch) handleSelect(firstMatch);
+      return;
+    }
     const currentIndex = Array.from(
       popoverRef.current?.querySelectorAll<HTMLButtonElement>(
         '[role="option"]',
@@ -176,10 +225,16 @@ export function CustomSelect<T extends string = string>({
     ).indexOf(document.activeElement as HTMLButtonElement);
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
+      const isDown = event.key === 'ArrowDown';
       focusOption(
-        currentIndex + (event.key === 'ArrowDown' ? 1 : -1),
-        event.key === 'ArrowDown' ? 1 : -1,
+        currentIndex === -1 && !isDown
+          ? options.length - 1
+          : currentIndex + (isDown ? 1 : -1),
+        isDown ? 1 : -1,
       );
+    } else if (isInSearchField) {
+      // Home and End move the caret in the search field.
+      return;
     } else if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
       focusOption(
@@ -231,6 +286,25 @@ export function CustomSelect<T extends string = string>({
           : ''
       } max-h-64 overflow-y-auto bg-white rounded-sm border border-surface-container-highest shadow-2xl p-1 animate-in fade-in zoom-in-95 duration-100 focus:outline-none ${menuClassName}`}
     >
+      {searchable && (
+        <div className="sticky -top-1 -mx-1 -mt-1 mb-1 p-1.5 bg-white border-b border-surface-container">
+          <input
+            ref={focusSearchField}
+            type="text"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={searchPlaceholder ?? t('common:search')}
+            aria-label={searchPlaceholder ?? t('common:search')}
+            maxLength={100}
+            className="w-full h-8 px-2.5 rounded-sm border border-surface-container-highest bg-surface-container-low text-xs text-on-surface placeholder:text-outline focus:outline-none focus:bg-white focus:border-primary-container"
+          />
+        </div>
+      )}
+      {searchable && options.length === 0 && (
+        <p className="px-2.5 py-3 text-xs text-outline text-center">
+          {t('common:noOptionMatch')}
+        </p>
+      )}
       {options.map((option) => {
         const isSelected = option.value === value;
         const level = option.level || 0;

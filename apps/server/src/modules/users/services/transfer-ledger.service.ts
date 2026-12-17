@@ -1,13 +1,20 @@
 import {
+  ErrorCode,
+  type IAuthUser,
   type IRecentTransferItem,
   type ITownTransfer,
   PaginationUtil,
+  UserRole,
 } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, type PipelineStage, Types } from 'mongoose';
 import type { AuthorizedTownScope } from '../../../core/access/access-policy.types';
-import { scopeTownIds } from '../../../core/access/town-access.policy';
+import {
+  canAccessTown,
+  scopeTownIds,
+} from '../../../core/access/town-access.policy';
+import { ForbiddenAppException } from '../../../core/exceptions/app.exception';
 import { QueryFilterUtil } from '../../../core/utils/query-filter.util';
 import {
   Town,
@@ -105,11 +112,30 @@ export class TransferLedgerService {
     return history;
   }
 
-  async page(query: TransferQueryDto, scope: AuthorizedTownScope) {
+  /**
+   * Directions are seen from the active town. A chosen town is the other
+   * side: the page then lists the moves between the two towns.
+   */
+  async page(
+    query: TransferQueryDto,
+    scope: AuthorizedTownScope,
+    user: IAuthUser,
+  ) {
     const { page, limit, skip } = PaginationUtil.normalize(query);
-    const activeTownId = this.toObjectId(
-      scope.allTowns ? query.activeTownId : scope.townId,
-    );
+    const activeTownId = this.referenceTown(query.activeTownId, user);
+    const otherTownId =
+      query.townId && scope.townId && activeTownId?.toString() !== scope.townId
+        ? new Types.ObjectId(scope.townId)
+        : undefined;
+    const inScope =
+      otherTownId && activeTownId
+        ? {
+            $or: [
+              { fromTownId: activeTownId, toTownId: otherTownId },
+              { fromTownId: otherTownId, toTownId: activeTownId },
+            ],
+          }
+        : this.townFilter(scopeTownIds(scope));
 
     const itemConditions: Record<string, unknown>[] = [];
     if (query.direction === 'INBOUND' && activeTownId) {
@@ -136,7 +162,7 @@ export class TransferLedgerService {
 
     const [result] = await this.transfers
       .aggregate<TransferLedgerPage>([
-        { $match: this.townFilter(scopeTownIds(scope)) },
+        { $match: inScope },
         ...WITH_MEMBER,
         {
           $facet: {
@@ -299,6 +325,23 @@ export class TransferLedgerService {
   }
 
   /** Aggregations don't convert text IDs, and any text can be asked for. */
+  /** The active town once the person may read it; else their own town. */
+  private referenceTown(
+    requested: string | undefined,
+    user: IAuthUser,
+  ): Types.ObjectId | undefined {
+    if (requested) {
+      const townId = this.toObjectId(requested);
+      if (!townId || !canAccessTown(user, townId.toString(), 'read')) {
+        throw new ForbiddenAppException(ErrorCode.FORBIDDEN);
+      }
+      return townId;
+    }
+    return user.role === UserRole.AP
+      ? undefined
+      : this.toObjectId(String(user.homeTownId ?? ''));
+  }
+
   private toObjectId(id: string | undefined): Types.ObjectId | undefined {
     return id && Types.ObjectId.isValid(id)
       ? new Types.ObjectId(id)

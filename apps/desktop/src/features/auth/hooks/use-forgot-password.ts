@@ -1,8 +1,8 @@
-import { useForgotPasswordMutation, useTranslation } from '@jrs/client-core';
+import { useForgotPasswordMutation } from '@jrs/client-core';
 import type React from 'react';
 import { useState } from 'react';
 import type { AuthChannel } from '../auth-screen';
-import { authErrorMessage } from '../utils/auth-error.utils';
+import { authErrorMessage, useFormMessage } from '../utils/auth-error.utils';
 import {
   determineAuthChannel,
   isEmailIdentifier,
@@ -19,9 +19,8 @@ export function useForgotPassword({
   initialIdentifier,
   onCodeSent,
 }: UseForgotPasswordOptions) {
-  const { t } = useTranslation();
   const [identifier, setIdentifier] = useState(initialIdentifier);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useFormMessage();
 
   const forgotPasswordMutation = useForgotPasswordMutation();
 
@@ -40,12 +39,12 @@ export function useForgotPassword({
     const cleanId = identifier.trim();
 
     if (!cleanId) {
-      setErrorMessage(t('auth:errors.forgotEmpty'));
+      setErrorMessage({ key: 'auth:errors.forgotEmpty' });
       return;
     }
 
     if (!isValidIdentifier(cleanId)) {
-      setErrorMessage(t('auth:errors.forgotInvalid'));
+      setErrorMessage({ key: 'auth:errors.forgotInvalid' });
       return;
     }
 

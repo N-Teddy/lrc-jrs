@@ -1,4 +1,4 @@
-import { ErrorCode } from '@jrs/shared';
+import { ErrorCode, type IAuthUser } from '@jrs/shared';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
@@ -18,6 +18,7 @@ import {
 } from '../exceptions/app.exception';
 import { QueryFilterUtil } from '../utils/query-filter.util';
 import type { TownResource } from './access-policy.types';
+import { canAccessTown } from './town-access.policy';
 
 @Injectable()
 export class ResourceTownResolverService {
@@ -40,7 +41,16 @@ export class ResourceTownResolverService {
     return town._id.toString();
   }
 
-  async resolve(resource: TownResource, id: string): Promise<string> {
+  /**
+   * The town that decides access to a resource. An activity is managed by its
+   * host town, but may be read from any town taking part in it: for a read,
+   * pass the reader and the first of those towns they may read is returned.
+   */
+  async resolve(
+    resource: TownResource,
+    id: string,
+    reader?: IAuthUser,
+  ): Promise<string> {
     if (resource === 'member') {
       this.assertObjectId(id, ErrorCode.MEMBER_INVALID_ID);
       const member = await this.users
@@ -55,13 +65,24 @@ export class ResourceTownResolverService {
       this.assertObjectId(id, ErrorCode.ACTIVITY_INVALID_ID);
       const activity = await this.activities
         .findById(id)
-        .select('hostTownId townId')
+        .select('hostTownId townId includedTownIds')
         .lean()
         .exec();
       if (!activity) {
         throw new NotFoundAppException(ErrorCode.ACTIVITY_NOT_FOUND);
       }
-      return (activity.hostTownId ?? activity.townId).toString();
+      const hostTownId = (activity.hostTownId ?? activity.townId).toString();
+      if (!reader) return hostTownId;
+      const towns = [
+        hostTownId,
+        activity.townId?.toString(),
+        ...(activity.includedTownIds ?? []).map(String),
+      ];
+      return (
+        towns.find(
+          (townId) => townId && canAccessTown(reader, townId, 'read'),
+        ) ?? hostTownId
+      );
     }
     this.assertObjectId(id, ErrorCode.INTAKE_LINK_INVALID_ID);
     const link = await this.links

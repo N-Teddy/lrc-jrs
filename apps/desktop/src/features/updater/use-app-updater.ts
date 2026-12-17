@@ -1,4 +1,4 @@
-import { ErrorService, i18n, toast } from '@jrs/client-core';
+import { i18n, toast } from '@jrs/client-core';
 import type { Update } from '@tauri-apps/plugin-updater';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isTauri } from '../../shared/tauri';
@@ -21,7 +21,8 @@ export function useAppUpdater() {
   const [phase, setPhase] = useState<UpdaterPhase>('idle');
   const [availableUpdate, setAvailableUpdate] = useState<Update | null>(null);
   const [downloadProgress, setDownloadProgress] = useState(0);
-  const [error, setError] = useState<string | null>(null);
+  /** A text key, so the message follows a change of language. */
+  const [errorKey, setErrorKey] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   /** A check, a download or a finished installation rules out another check. */
   const isBusy = useRef(false);
@@ -30,13 +31,13 @@ export function useAppUpdater() {
   const checkForUpdates = useCallback(async (manual = false) => {
     if (isBusy.current) return;
     if (!isTauri()) {
-      if (manual) setError(i18n.t('common:settings.updateUnavailable'));
+      if (manual) setErrorKey('common:settings.updateUnavailable');
       return;
     }
 
     isBusy.current = true;
     setPhase('checking');
-    setError(null);
+    setErrorKey(null);
     try {
       const { check } = await import('@tauri-apps/plugin-updater');
       const update = await check({ timeout: 15000 });
@@ -48,16 +49,17 @@ export function useAppUpdater() {
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
       console.warn('[Updater] Check failed:', message);
+      // No release published yet: nothing to install, not a failure.
       const isManifestMissing =
         /404|Could not fetch a valid release JSON/i.test(message);
-      setPhase('idle');
-      setError(
-        i18n.t(
-          isManifestMissing
-            ? 'common:settings.updateMissing'
-            : 'common:settings.updateFailed',
-        ),
-      );
+      if (isManifestMissing) {
+        setAvailableUpdate(null);
+        setPhase('upToDate');
+        if (manual) toast.info(i18n.t('common:settings.updateMissing'));
+      } else {
+        setPhase('idle');
+        setErrorKey('common:settings.updateFailed');
+      }
     } finally {
       lastCheckedAt.current = Date.now();
       isBusy.current = false;
@@ -70,7 +72,7 @@ export function useAppUpdater() {
     isBusy.current = true;
     setPhase('downloading');
     setDownloadProgress(0);
-    setError(null);
+    setErrorKey(null);
     try {
       let total = 0;
       let downloaded = 0;
@@ -88,14 +90,13 @@ export function useAppUpdater() {
       });
       setPhase('installed');
     } catch (err: unknown) {
+      console.warn(
+        '[Updater] Install failed:',
+        err instanceof Error ? err.message : String(err),
+      );
       isBusy.current = false;
       setPhase('idle');
-      setError(
-        ErrorService.handle(err, {
-          silent: true,
-          customMessage: i18n.t('dashboard:whatsNewModal.installFailed'),
-        }),
-      );
+      setErrorKey('dashboard:whatsNewModal.installFailed');
     }
   };
 
@@ -123,7 +124,7 @@ export function useAppUpdater() {
     phase,
     availableUpdate,
     downloadProgress,
-    error,
+    errorKey,
     isOpen,
     checkForUpdates,
     startUpdate,

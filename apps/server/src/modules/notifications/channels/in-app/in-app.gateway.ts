@@ -52,11 +52,10 @@ export class InAppGateway
           return next(new Error('No auth token provided'));
         }
 
-        const user = await this.sessions.authenticate(
-          this.jwtService.verify<JwtPayload>(token),
-          'access',
-        );
+        const payload = this.jwtService.verify<JwtPayload>(token);
+        const user = await this.sessions.authenticate(payload, 'access');
         socket.data.userId = user._id.toString();
+        socket.data.sessionId = payload.sid;
         next();
       } catch (err: unknown) {
         // The app asks for a new token when the message says "expired".
@@ -76,13 +75,17 @@ export class InAppGateway
 
   async handleConnection(@ConnectedSocket() client: Socket): Promise<void> {
     try {
-      const { userId }: { userId?: string } = client.data ?? {};
+      const { userId, sessionId }: { userId?: string; sessionId?: string } =
+        client.data ?? {};
       if (!userId) {
         client.disconnect(true);
         return;
       }
 
-      await client.join([`user:${userId}`]);
+      await client.join([
+        `user:${userId}`,
+        ...(sessionId ? [`session:${sessionId}`] : []),
+      ]);
 
       this.logger.log(`Connected: user ${userId} on socket ${client.id}`);
     } catch (err: unknown) {
@@ -108,6 +111,17 @@ export class InAppGateway
 
   terminateSession(userId: string, reason: SessionEndReason): void {
     const room = `user:${userId}`;
+    this.server?.to(room).emit('session:terminated', { userId, reason });
+    this.server?.in(room).disconnectSockets(true);
+  }
+
+  /** Ends the app of one sign-in; the person's other devices stay connected. */
+  terminateDeviceSession(
+    userId: string,
+    sessionId: string,
+    reason: SessionEndReason,
+  ): void {
+    const room = `session:${sessionId}`;
     this.server?.to(room).emit('session:terminated', { userId, reason });
     this.server?.in(room).disconnectSockets(true);
   }

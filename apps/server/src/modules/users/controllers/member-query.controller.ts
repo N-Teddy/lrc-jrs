@@ -54,8 +54,9 @@ export class MemberQueryController {
   async getTransferLedger(
     @Query() query: TransferQueryDto,
     @AuthorizedScope() scope: AuthorizedTownScope,
+    @CurrentUser() currentUser: IAuthUser,
   ) {
-    return this.ledger.page(query, scope);
+    return this.ledger.page(query, scope, currentUser);
   }
 
   @Get(':id')

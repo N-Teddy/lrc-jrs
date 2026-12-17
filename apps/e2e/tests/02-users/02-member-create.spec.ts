@@ -322,6 +322,47 @@ test.describe('Users — create member (POST /users)', () => {
     }
   });
 
+  test('a Cameroonian number starts with 6 or 2; a wrong local number is never kept as foreign', async ({
+    api,
+    auth,
+    users,
+  }) => {
+    const ap = await loginAs(auth, 'ap');
+    const dla = await requireTownByCode(api, 'DLA');
+    const eight = () =>
+      String(10_000_000 + Math.floor(Math.random() * 89_999_999));
+
+    for (const phoneNumber of [
+      eight(), // 8 local digits
+      `5${eight()}`, // 9 digits, wrong first digit
+      `+2375${eight()}`,
+      `2371${eight()}`,
+    ]) {
+      await expectAppError(
+        await users.create(
+          ap.accessToken,
+          buildMemberPayload({ homeTownId: dla.id, phoneNumber }),
+        ),
+        { status: 400, errorCode: 'ERR_PHONE_INVALID' },
+      );
+    }
+
+    const local = `2${eight()}`; // a landline
+    const landline = await createMember(users, ap.accessToken, {
+      homeTownId: dla.id,
+      phoneNumber: local,
+    });
+    expect(landline.phoneNumber).toBe(`237${local}`);
+
+    // A foreign number written with + or 00 is kept as it is.
+    const foreign = `336${eight()}`;
+    const abroad = await createMember(users, ap.accessToken, {
+      homeTownId: dla.id,
+      phoneNumber: `00${foreign}`,
+    });
+    expect(abroad.phoneNumber).toBe(foreign);
+  });
+
   test('accepts avatarUrl and multipart avatar upload', async ({
     api,
     auth,

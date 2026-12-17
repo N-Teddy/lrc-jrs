@@ -1,6 +1,7 @@
 import { UserRole } from '@jrs/shared';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { type Document, Schema as MongooseSchema, type Types } from 'mongoose';
+import { normalizeName } from '../../core/utils/normalize-name.util';
 import { BaseDocument, baseSchemaOptions } from '../base.schema';
 
 export type UserDocument = User & Document;
@@ -42,6 +43,10 @@ class UserAccountInfo {
 export class User extends BaseDocument {
   @Prop({ type: String, required: true, trim: true })
   fullName: string;
+
+  /** `fullName` without accents or capitals, for search. Kept by a hook. */
+  @Prop({ type: String, index: true })
+  searchName?: string;
 
   @Prop({ required: true, unique: true, trim: true, index: true })
   phoneNumber: string;
@@ -129,6 +134,13 @@ export class User extends BaseDocument {
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
+
+// Every create and save keeps the searchable name in step with the name.
+UserSchema.pre('validate', function () {
+  if (this.isModified('fullName') || this.searchName === undefined) {
+    this.searchName = normalizeName(this.fullName ?? '');
+  }
+});
 
 // Indexes
 UserSchema.index({ homeTownId: 1, role: 1 });

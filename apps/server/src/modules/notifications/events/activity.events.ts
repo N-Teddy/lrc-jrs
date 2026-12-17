@@ -18,6 +18,8 @@ export interface ActivityUpdatedEvent extends ActivityEvent {
   changedFields: ('date' | 'location')[];
   newDate?: string;
   newLocation?: string;
+  /** Towns taken out of the activity: no longer in `townIds`. */
+  removedTownIds?: string[];
 }
 
 export interface AttendanceRecordedEvent extends ActivityEvent {

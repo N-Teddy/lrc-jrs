@@ -1,13 +1,16 @@
 import {
   useForgotPasswordMutation,
-  useTranslation,
   useVerifyResetCodeMutation,
 } from '@jrs/client-core';
 import { ErrorCode } from '@jrs/shared';
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { AuthChannel } from '../auth-screen';
-import { authErrorMessage, hasErrorCode } from '../utils/auth-error.utils';
+import {
+  authErrorMessage,
+  hasErrorCode,
+  useFormMessage,
+} from '../utils/auth-error.utils';
 import { maskIdentifier } from '../utils/identifier.utils';
 import { useCountdownTimer } from './use-countdown-timer';
 
@@ -34,14 +37,15 @@ export function useVerifyOtp({
   initialCode,
   onCodeVerified,
 }: UseVerifyOtpOptions) {
-  const { t } = useTranslation();
   const [digits, setDigits] = useState(() => toDigits(initialCode));
   const [attemptsRemaining, setAttemptsRemaining] = useState(MAX_ATTEMPTS);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useFormMessage();
   const [isLockedOut, setIsLockedOut] = useState(false);
-  const [resendNotice, setResendNotice] = useState<string | null>(null);
+  const [resendNotice, setResendNotice] = useFormMessage();
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  // Bumped to focus the first box once it can take focus again.
+  const [focusRequest, setFocusRequest] = useState(0);
 
   const {
     secondsRemaining,
@@ -53,13 +57,24 @@ export function useVerifyOtp({
   const verifyMutation = useVerifyResetCodeMutation();
   const resendMutation = useForgotPasswordMutation();
 
-  // Focus the first input upon mounting
+  // Focus the first input upon mounting, and after the boxes were cleared.
   useEffect(() => {
+    void focusRequest;
     inputRefs.current[0]?.focus();
-  }, []);
+  }, [focusRequest]);
+
+  const clearDigits = () => {
+    setDigits(toDigits());
+    setFocusRequest((request) => request + 1);
+  };
 
   const handleCellChange = (index: number, value: string) => {
-    const cleanDigit = value.replace(/\D/g, '').slice(-1);
+    // Typing into a filled box keeps the new digit, before or after the old.
+    const typed = value.replace(/\D/g, '');
+    const cleanDigit =
+      typed.length > 1 && typed.endsWith(digits[index])
+        ? typed[0]
+        : typed.slice(-1);
     const newDigits = [...digits];
     newDigits[index] = cleanDigit;
     setDigits(newDigits);
@@ -107,11 +122,11 @@ export function useVerifyOtp({
     const fullCode = digits.join('');
 
     if (fullCode.length < CODE_LENGTH) {
-      setErrorMessage(t('auth:errors.enterAllDigits'));
+      setErrorMessage({ key: 'auth:errors.enterAllDigits' });
       return;
     }
     if (isTimerExpired) {
-      setErrorMessage(t('auth:errors.codeExpiredRequestNew'));
+      setErrorMessage({ key: 'auth:errors.codeExpiredRequestNew' });
       return;
     }
     if (isLockedOut) {
@@ -132,7 +147,7 @@ export function useVerifyOtp({
     } catch (err: unknown) {
       if (hasErrorCode(err, ErrorCode.AUTH_TOO_MANY_ATTEMPTS)) {
         setIsLockedOut(true);
-        setErrorMessage(t('auth:errors.maxAttemptsReached'));
+        setErrorMessage({ key: 'auth:errors.maxAttemptsReached' });
         return;
       }
       if (!hasErrorCode(err, ErrorCode.AUTH_INVALID_VERIFICATION_CODE)) {
@@ -142,13 +157,18 @@ export function useVerifyOtp({
 
       const remaining = Math.max(0, attemptsRemaining - 1);
       setAttemptsRemaining(remaining);
+      // A wrong code is typed again from the start.
+      clearDigits();
 
       if (remaining <= 0) {
         setIsLockedOut(true);
-        setErrorMessage(t('auth:errors.maxAttemptsReached'));
+        setErrorMessage({ key: 'auth:errors.maxAttemptsReached' });
       } else {
         setErrorMessage(
-          `${authErrorMessage(err)} (${t('auth:errors.attemptsRemaining', { count: remaining })})`,
+          authErrorMessage(err, {
+            key: 'auth:errors.attemptsRemaining',
+            params: { count: remaining },
+          }),
         );
       }
     }
@@ -162,14 +182,18 @@ export function useVerifyOtp({
         identifier: identifier.trim(),
         channel,
       });
-      setDigits(toDigits());
+      clearDigits();
       resetTimer();
       setAttemptsRemaining(MAX_ATTEMPTS);
       setIsLockedOut(false);
-      setResendNotice(t('auth:errors.resendSuccess'));
-      inputRefs.current[0]?.focus();
-    } catch (_err) {
-      setErrorMessage(t('auth:errors.resendFailed'));
+      setResendNotice({ key: 'auth:errors.resendSuccess' });
+    } catch (err: unknown) {
+      // The hourly limit says so; anything else is a failed resend.
+      setErrorMessage(
+        hasErrorCode(err, ErrorCode.AUTH_RESET_LIMIT_REACHED)
+          ? authErrorMessage(err)
+          : { key: 'auth:errors.resendFailed' },
+      );
     }
   };
 

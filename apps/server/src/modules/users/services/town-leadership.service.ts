@@ -73,6 +73,10 @@ export class TownLeadershipService {
     const townObjectId = town._id;
 
     const newPc = await this.members.require(dto.newPcUserId);
+    // Naming a suspended member must not quietly give their access back.
+    if (isAccountRevoked(newPc)) {
+      throw new BadRequestAppException(ErrorCode.PC_CANDIDATE_ACCESS_REVOKED);
+    }
     assertAgeEligible(newPc.dateOfBirth, UserRole.PC);
     const newPcBefore = auditSnapshot(newPc);
 
@@ -85,6 +89,13 @@ export class TownLeadershipService {
       }
 
       outgoingPc = await this.members.require(dto.outgoingPcUserId);
+      // Only a coordinator of this very town can be replaced here.
+      if (
+        outgoingPc.role !== UserRole.PC ||
+        refId(outgoingPc.homeTownId) !== townObjectId.toString()
+      ) {
+        throw new BadRequestAppException(ErrorCode.OUTGOING_PC_NOT_TOWN_PC);
+      }
       outgoingBefore = auditSnapshot(outgoingPc);
       // Step down from PC role
       outgoingPc.role = UserRole.MEMBER;
@@ -109,7 +120,7 @@ export class TownLeadershipService {
     newPc.homeTownId = townObjectId;
 
     let temporaryPassword: TemporaryPassword | undefined;
-    if (!newPc.account?.hasAppAccess || isAccountRevoked(newPc)) {
+    if (!newPc.account?.hasAppAccess) {
       temporaryPassword = await this.temporaryCredentials.prepare(newPc);
     }
 
@@ -124,16 +135,16 @@ export class TownLeadershipService {
           after: auditSnapshot(outgoingPc),
           ipAddress,
         });
-        if (outgoingRevoked) {
-          await this.sessionRevocation.revokeAll(
-            outgoingPc._id,
-            'ACCESS_REVOKED',
-          );
-        }
+        // Their rights changed either way: the app signs in again.
+        await this.sessionRevocation.revokeAll(
+          outgoingPc._id,
+          outgoingRevoked ? 'ACCESS_REVOKED' : 'ACCOUNT_CHANGED',
+        );
       }
       // After the outgoing PC has left, so that the place is free.
       await this.pcQuota.reservePlace(townObjectId);
       await newPc.save();
+      await this.sessionRevocation.revokeAll(newPc._id, 'ACCOUNT_CHANGED');
       if (temporaryPassword) {
         await this.temporaryCredentials.issue(newPc, temporaryPassword);
       }

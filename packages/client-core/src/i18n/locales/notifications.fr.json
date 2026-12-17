@@ -23,7 +23,6 @@
   "allHubs": "Tous les centres",
   "allCategories": "Toutes les catégories",
   "searchPlaceholder": "Rechercher par titre ou détails...",
-  "searchThisPage": "Recherche dans les {{count}} notifications de cette page.",
   "noResultsTitle": "Aucune notification trouvée",
   "noResultsSubtitle": "Essayez de modifier votre recherche ou vos filtres de catégorie.",
   "today": "Aujourd'hui",

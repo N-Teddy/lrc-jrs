@@ -18,6 +18,9 @@ import {
 } from '../../../components';
 import { Button } from '../../../components/Button';
 import { ViewMode } from '../../../constants/enums';
+import { getActivityYears } from '../../../shared/dates';
+
+const ACTIVITY_YEARS = getActivityYears();
 
 interface ActivityFilterToolbarProps {
   search: string;
@@ -152,6 +155,7 @@ export const ActivityFilterToolbar: React.FC<ActivityFilterToolbarProps> = ({
       <DatePeriodFilter
         year={year}
         month={month}
+        availableYears={ACTIVITY_YEARS}
         onPeriodChange={(y, m) => {
           onYearChange(y);
           onMonthChange(m);

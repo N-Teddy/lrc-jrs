@@ -1,5 +1,5 @@
 import type { Gender, IUpdateMemberDto, IUser } from '@jrs/shared';
-import { UserRole } from '@jrs/shared';
+import { AVATAR_UPLOAD, UserRole } from '@jrs/shared';
 import {
   formatCameroonPhoneInput,
   toInternationalCameroonPhone,
@@ -7,7 +7,8 @@ import {
 
 export interface PersonFormValues {
   fullName: string;
-  gender: Gender;
+  /** Empty until someone chooses: applicants may leave it out. */
+  gender: Gender | '';
   dateOfBirth: string;
   /** Local number, spaced for reading. */
   phone: string;
@@ -20,16 +21,22 @@ export interface MemberFormValues extends PersonFormValues {
   preferredLanguage: 'fr' | 'en';
 }
 
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const MAX_AVATAR_BYTES = AVATAR_UPLOAD.MAX_FILE_MB * 1024 * 1024;
+
+/** The date picker reads YYYY-MM-DD; an older MM-YYYY is its first day. */
+function toPickerDate(value: string | undefined): string {
+  const month = value?.match(/^(0[1-9]|1[0-2])-(\d{4})$/);
+  return month ? `${month[2]}-${month[1]}-01` : (value ?? '');
+}
 
 export function toMemberFormValues(member?: IUser): MemberFormValues {
   return {
     fullName: member?.fullName ?? '',
-    gender: member?.gender ?? 'MALE',
+    gender: member?.gender ?? '',
     dateOfBirth: member?.dateOfBirth
       ? new Date(member.dateOfBirth).toISOString().slice(0, 10)
       : '',
-    integrationDate: member?.integrationDate ?? '',
+    integrationDate: toPickerDate(member?.integrationDate),
     phone: formatCameroonPhoneInput(member?.phoneNumber),
     email: member?.email ?? '',
     role: member?.role ?? UserRole.MEMBER,
@@ -47,7 +54,9 @@ export function getMemberChanges(
   const email = values.email.trim();
 
   if (fullName !== initial.fullName) changes.fullName = fullName;
-  if (values.gender !== initial.gender) changes.gender = values.gender;
+  if (values.gender && values.gender !== initial.gender) {
+    changes.gender = values.gender;
+  }
   if (values.dateOfBirth !== initial.dateOfBirth) {
     changes.dateOfBirth = values.dateOfBirth;
   }
@@ -71,6 +80,7 @@ export function getMemberFormError(
   isPhoneChanged: boolean,
 ): string | null {
   if (!values.fullName.trim()) return 'members:modal.errorFullNameRequired';
+  if (!values.gender) return 'members:modal.errorGenderRequired';
   if (!values.dateOfBirth) return 'members:modal.errorDobRequired';
   if (isPhoneChanged && !toInternationalCameroonPhone(values.phone)) {
     return 'members:modal.errorInvalidPhone';

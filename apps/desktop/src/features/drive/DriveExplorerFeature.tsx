@@ -12,9 +12,16 @@ import { FilesToolbar } from './components/drive-explorer/FilesToolbar';
 import { FoldersSection } from './components/drive-explorer/FoldersSection';
 import { useDriveExplorer } from './hooks/use-drive-explorer';
 
+/** A MEMBER reads their own town's files; only an AP or a PC changes them. */
+const DRIVE_ROLES: readonly UserRole[] = [
+  UserRole.AP,
+  UserRole.PC,
+  UserRole.MEMBER,
+];
+
 export const DriveExplorerFeature: React.FC = () => {
   const { user } = useAuth();
-  if (user?.role !== UserRole.AP && user?.role !== UserRole.PC) return null;
+  if (!user || !DRIVE_ROLES.includes(user.role)) return null;
   return <DriveExplorerContent />;
 };
 

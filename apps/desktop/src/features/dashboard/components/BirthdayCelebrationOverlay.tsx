@@ -78,26 +78,57 @@ export const BirthdayCelebrationOverlay: React.FC<
   const [celebrant] = celebrants;
   const isShared = celebrants.length > 1;
   const isSelf = celebrant.id === currentUserId;
-  const greeting = isShared
-    ? t('dashboard:birthdays.todayMany', { count: celebrants.length })
-    : t(
-        isSelf
-          ? 'dashboard:celebration.selfGreeting'
-          : 'dashboard:celebration.otherGreeting',
-        { name: celebrant.fullName },
-      );
-  const message = isShared
-    ? t('dashboard:celebration.manyQuote')
-    : t(
-        isSelf
-          ? 'dashboard:celebration.selfQuote'
-          : 'dashboard:celebration.otherQuote',
-        {
-          town:
-            celebrant.homeTownName ||
-            t('dashboard:celebration.communityFallback'),
-        },
-      );
+  // Fireworks and wishes only on the day itself; other days just give the date.
+  const isToday = celebrants.every((person) => person.isToday);
+  const isPast = !isToday && celebrant.daysUntil <= 0;
+  const birthdayDate = formatDate(
+    new Date(2000, celebrant.birthMonth - 1, celebrant.birthDay),
+    { day: 'numeric', month: 'long' },
+  );
+
+  let greeting: string;
+  let message: string | null;
+  if (isShared) {
+    greeting = t('dashboard:birthdays.todayMany', { count: celebrants.length });
+    message = t('dashboard:celebration.manyQuote');
+  } else if (isToday) {
+    greeting = t(
+      isSelf
+        ? 'dashboard:celebration.selfGreeting'
+        : 'dashboard:celebration.otherGreeting',
+      { name: celebrant.fullName },
+    );
+    message = t(
+      isSelf
+        ? 'dashboard:celebration.selfQuote'
+        : 'dashboard:celebration.otherQuote',
+      {
+        town:
+          celebrant.homeTownName ||
+          t('dashboard:celebration.communityFallback'),
+      },
+    );
+  } else {
+    const greetingKey = isSelf
+      ? isPast
+        ? 'dashboard:celebration.selfPastGreeting'
+        : 'dashboard:celebration.selfUpcomingGreeting'
+      : isPast
+        ? 'dashboard:celebration.pastGreeting'
+        : 'dashboard:celebration.upcomingGreeting';
+    greeting = t(greetingKey, {
+      name: celebrant.fullName,
+      date: birthdayDate,
+    });
+    message = isSelf
+      ? null
+      : t(
+          isPast
+            ? 'dashboard:celebration.pastQuote'
+            : 'dashboard:celebration.upcomingQuote',
+        );
+  }
+  const showAnimations = isToday && !reduceMotion;
   const [animationKey, setAnimationKey] = useState(0);
   const fireworksContainerRef = useRef<HTMLDivElement>(null);
 
@@ -105,7 +136,7 @@ export const BirthdayCelebrationOverlay: React.FC<
   // biome-ignore lint/correctness/useExhaustiveDependencies: animationKey intentionally restarts the show
   useEffect(() => {
     const container = fireworksContainerRef.current;
-    if (!container || reduceMotion) return;
+    if (!container || !showAnimations) return;
 
     const fireworks = new Fireworks(container, {
       hue: { min: 0, max: 360 },
@@ -117,11 +148,12 @@ export const BirthdayCelebrationOverlay: React.FC<
     return () => {
       fireworks.stop(true);
     };
-  }, [animationKey, reduceMotion]);
+  }, [animationKey, showAnimations]);
 
   // Generate randomized balloons
   // biome-ignore lint/correctness/useExhaustiveDependencies: animationKey is an intentional trigger to regenerate randomized positions
   const balloons = useMemo(() => {
+    if (!isToday) return [];
     return Array.from({ length: 16 }).map((_, i) => {
       const left = 5 + Math.random() * 90; // 5% to 95%
       const duration = 5.5 + Math.random() * 3.5; // 5.5s to 9s
@@ -143,11 +175,12 @@ export const BirthdayCelebrationOverlay: React.FC<
         wobbleOffset,
       };
     });
-  }, [animationKey]);
+  }, [animationKey, isToday]);
 
   // Generate randomized confetti particles
   // biome-ignore lint/correctness/useExhaustiveDependencies: animationKey is an intentional trigger to regenerate randomized positions
   const confettiParticles = useMemo(() => {
+    if (!isToday) return [];
     return Array.from({ length: 42 }).map((_, i) => {
       const left = Math.random() * 100; // 0% to 100%
       const duration = 3.5 + Math.random() * 3; // 3.5s to 6.5s
@@ -169,7 +202,7 @@ export const BirthdayCelebrationOverlay: React.FC<
         rotationSpeed,
       };
     });
-  }, [animationKey]);
+  }, [animationKey, isToday]);
 
   // Restart animation
   const handleReplay = () => {
@@ -275,15 +308,17 @@ export const BirthdayCelebrationOverlay: React.FC<
         <div className="pointer-events-auto w-full max-w-lg bg-white/95 backdrop-blur-md rounded-sm border-2 border-primary-container/25 shadow-2xl p-5 sm:p-6 flex flex-col gap-4 animate-in slide-in-from-bottom-8 duration-500">
           {/* Top Bar with action buttons */}
           <div className="flex items-center justify-end gap-1.5">
-            <Button
-              variant="custom"
-              onClick={handleReplay}
-              className="flex cursor-pointer items-center gap-1 rounded-sm px-2.5 py-1 text-[11px] font-bold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary-container"
-              title={t('dashboard:celebration.replayTitle')}
-            >
-              <Confetti size={14} weight="bold" />
-              <span>{t('dashboard:celebration.replay')}</span>
-            </Button>
+            {isToday && (
+              <Button
+                variant="custom"
+                onClick={handleReplay}
+                className="flex cursor-pointer items-center gap-1 rounded-sm px-2.5 py-1 text-[11px] font-bold text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-primary-container"
+                title={t('dashboard:celebration.replayTitle')}
+              >
+                <Confetti size={14} weight="bold" />
+                <span>{t('dashboard:celebration.replay')}</span>
+              </Button>
+            )}
             <Button
               variant="custom"
               onClick={onClose}
@@ -352,9 +387,11 @@ export const BirthdayCelebrationOverlay: React.FC<
             </div>
           )}
 
-          <div className="bg-surface-container-low rounded-sm p-3 border border-surface-container-highest text-xs text-on-surface-variant leading-relaxed italic">
-            {message}
-          </div>
+          {message && (
+            <div className="bg-surface-container-low rounded-sm p-3 border border-surface-container-highest text-xs text-on-surface-variant leading-relaxed italic">
+              {message}
+            </div>
+          )}
 
           {!isShared && !isSelf && celebrant.phoneNumber && (
             <div className="flex items-center justify-end pt-3 border-t border-surface-container">

@@ -22,6 +22,7 @@ import {
 } from '../../database/schemas/notification.schema';
 import { InAppGateway } from './channels/in-app/in-app.gateway';
 import { mapNotificationDoc } from './notification.mapper';
+import { notificationSearchFilter } from './notification-search.util';
 
 @Injectable()
 export class NotificationsService {
@@ -61,6 +62,8 @@ export class NotificationsService {
         { 'resource.townId': queryDto.townId },
       ];
     }
+    const search = notificationSearchFilter(queryDto.q);
+    if (search) Object.assign(filter, search);
 
     const [docs, total] = await Promise.all([
       this.notificationModel
@@ -150,5 +153,14 @@ export class NotificationsService {
   /** Signs the connected apps of this person out. */
   terminateUserSession(userId: string, reason: SessionEndReason): void {
     this.notificationsGateway.terminateSession(userId, reason);
+  }
+
+  /** Signs out the app of one sign-in only. */
+  terminateDeviceSession(
+    userId: string,
+    sessionId: string,
+    reason: SessionEndReason,
+  ): void {
+    this.notificationsGateway.terminateDeviceSession(userId, sessionId, reason);
   }
 }

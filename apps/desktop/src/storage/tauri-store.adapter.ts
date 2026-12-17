@@ -3,6 +3,17 @@ import { LazyStore } from '@tauri-apps/plugin-store';
 
 const SESSION_KEYS = ['jrs_access_token', 'jrs_refresh_token'];
 
+/**
+ * What the signed-in person sees. Without "stay signed in" it is kept in
+ * memory only, so nothing about them stays on the computer.
+ */
+const PRIVATE_KEYS = [
+  ...SESSION_KEYS,
+  'jrs_user',
+  'jrs_cached_towns',
+  'jrs_react_query_cache',
+];
+
 /** Earlier versions also kept a copy of these in the webview's localStorage. */
 const OLD_LOCAL_KEYS = [
   ...SESSION_KEYS,
@@ -26,8 +37,11 @@ class TauriStoreAdapter implements IStorageAdapter {
   private readonly memory = new Map<string, string>();
   private persistSession = true;
   private hasReportedError = false;
+  /** Every read and write waits for the start-up clean-up. */
+  private readonly ready = this.forgetUnkeptSession();
 
   async getItem(key: string): Promise<string | null> {
+    await this.ready;
     const known = this.memory.get(key);
     if (known !== undefined) return known;
 
@@ -36,8 +50,9 @@ class TauriStoreAdapter implements IStorageAdapter {
   }
 
   async setItem(key: string, value: string): Promise<void> {
+    await this.ready;
     this.memory.set(key, value);
-    if (SESSION_KEYS.includes(key) && !this.persistSession) return;
+    if (PRIVATE_KEYS.includes(key) && !this.persistSession) return;
 
     await this.attempt(async () => {
       await this.store.set(key, value);
@@ -46,6 +61,7 @@ class TauriStoreAdapter implements IStorageAdapter {
   }
 
   async removeItem(key: string): Promise<void> {
+    await this.ready;
     this.memory.delete(key);
     await this.attempt(async () => {
       await this.store.delete(key);
@@ -55,9 +71,30 @@ class TauriStoreAdapter implements IStorageAdapter {
 
   /** Without persistence, the session ends when the app is closed. */
   async setSessionPersistence(persist: boolean): Promise<void> {
+    await this.ready;
     this.persistSession = persist;
     if (persist) return;
-    for (const key of SESSION_KEYS) await this.removeItem(key);
+    // Kept in memory for this run, taken off the disk.
+    await this.deleteFromDisk(PRIVATE_KEYS);
+  }
+
+  /**
+   * A session that was not kept leaves no token on disk: what an older version
+   * saved about that person is removed when the app starts.
+   */
+  private async forgetUnkeptSession(): Promise<void> {
+    const token = await this.attempt(() =>
+      this.store.get<string>('jrs_refresh_token'),
+    );
+    if (token) return;
+    await this.deleteFromDisk(PRIVATE_KEYS);
+  }
+
+  private async deleteFromDisk(keys: string[]): Promise<void> {
+    await this.attempt(async () => {
+      for (const key of keys) await this.store.delete(key);
+      await this.store.save();
+    });
   }
 
   private async attempt<T>(action: () => Promise<T>): Promise<T | undefined> {

@@ -9,6 +9,7 @@ export const AppEvent = {
   USER_MEMBER_UPDATED: 'user.member_updated',
   USER_MEMBER_DELETED: 'user.member_deleted',
   USER_MEMBER_TRANSFERRED: 'user.member_transferred',
+  USER_PC_CONTACT_CHANGED: 'user.pc_contact_changed',
 
   // Access & roles
   USER_ACCESS_GRANTED: 'user.access_granted',

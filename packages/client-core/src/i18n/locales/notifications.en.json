@@ -23,7 +23,6 @@
   "allHubs": "All Hubs",
   "allCategories": "All categories",
   "searchPlaceholder": "Search notifications by title or details...",
-  "searchThisPage": "Searching the {{count}} notifications on this page.",
   "noResultsTitle": "No notifications found",
   "noResultsSubtitle": "Try adjusting your search query or category filters.",
   "today": "Today",

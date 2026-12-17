@@ -5,6 +5,7 @@ import {
   type IActivity,
   type IAttendance,
   type IAttendanceItem,
+  type IAttendancePerson,
   type IAuthUser,
   type OperationResult,
   operationResult,
@@ -14,12 +15,14 @@ import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectModel } from '@nestjs/mongoose';
 import { type Model, Types } from 'mongoose';
+import { canAccessTown } from '../../../core/access/town-access.policy';
 import {
   BadRequestAppException,
   ConflictAppException,
 } from '../../../core/exceptions/app.exception';
 import { normalizeName } from '../../../core/utils/normalize-name.util';
 import { refId } from '../../../core/utils/ref-id.util';
+import { toTownSummary } from '../../../core/utils/town-summary.util';
 import {
   Activity,
   type ActivityDocument,
@@ -36,7 +39,9 @@ import { ActivityHelper } from '../helpers/activity.helper';
 import { countPresentByType } from '../helpers/attendance-count.util';
 import {
   ATTENDANCE_MEMBER_FIELDS,
+  ELIGIBLE_ATTENDEE_FILTER,
   toAttendanceMember,
+  withoutContacts,
 } from '../helpers/attendance-member.util';
 import { ActivityLookup } from './activity-lookup.service';
 import { ActivityQueryService } from './activity-query.service';
@@ -154,6 +159,7 @@ export class AttendanceService {
       const matchingMembers = await this.userModel
         .countDocuments({
           _id: { $in: newMemberIds },
+          ...ELIGIBLE_ATTENDEE_FILTER,
         })
         .exec();
       if (matchingMembers !== newMemberIds.length) {
@@ -238,6 +244,7 @@ export class AttendanceService {
     activityId: string,
     existingActivity?: ActivityDocument,
     existingAttendance?: AttendanceDocument,
+    viewer?: IAuthUser,
   ): Promise<IAttendance> {
     const activity =
       existingActivity ?? (await this.activities.require(activityId));
@@ -276,6 +283,19 @@ export class AttendanceService {
       };
     });
     const present = countPresentByType(attendees);
+    const allListed = [
+      ...attendees,
+      ...(await this.reservedButNotListed(activity._id, attendees)),
+    ];
+    // Someone who only reads the activity can't list members, and sees no
+    // phone number, e-mail or role of anyone.
+    const isReader =
+      viewer !== undefined &&
+      !canAccessTown(
+        viewer,
+        this.activityHelper.eventTowns(activity).hostTownId,
+        'write',
+      );
 
     return {
       id: roster?._id.toString() ?? '',
@@ -288,16 +308,40 @@ export class AttendanceService {
       lockedAt: activity.attendanceLockedAt?.toISOString(),
       lockedBy: activity.attendanceLockedBy?.toString(),
       lockReason: activity.attendanceLockReason,
-      attendees: [
-        ...attendees,
-        ...(await this.reservedButNotListed(activity._id, attendees)),
-      ],
+      attendees: isReader ? allListed.map(withoutContacts) : allListed,
+      people: isReader ? await this.possibleAttendees(activity) : undefined,
       summary: {
         totalPresent: present.total,
         membersPresent: present.members,
         guestsPresent: present.guests,
       },
     };
+  }
+
+  /** Members of the venue and the included towns, by name, photo and town only. */
+  private async possibleAttendees(
+    activity: ActivityDocument,
+  ): Promise<IAttendancePerson[]> {
+    const townIds = [activity.townId, ...(activity.includedTownIds ?? [])].map(
+      (town) => new Types.ObjectId(refId(town)),
+    );
+    const members = await this.userModel
+      .find({
+        ...ELIGIBLE_ATTENDEE_FILTER,
+        homeTownId: { $in: townIds },
+      })
+      .select('fullName homeTownId avatarUrl')
+      .populate('homeTownId', 'name code')
+      .sort({ fullName: 1 })
+      .lean()
+      .exec();
+    return members.map((member) => ({
+      id: member._id.toString(),
+      fullName: member.fullName,
+      homeTownId: refId(member.homeTownId),
+      homeTown: toTownSummary(member.homeTownId),
+      avatarUrl: member.avatarUrl,
+    }));
   }
 
   /** People who reserved and aren't on the roster yet, shown as absent. */
@@ -347,6 +391,10 @@ export class AttendanceService {
     }
     if (activity.startDate > new Date()) {
       throw new BadRequestAppException(ErrorCode.ATTENDANCE_NOT_STARTED);
+    }
+    // Locking a list nobody saved would close the activity with nobody on it.
+    if (!(await this.attendanceModel.exists({ activityId: activity._id }))) {
+      throw new BadRequestAppException(ErrorCode.ATTENDANCE_EMPTY);
     }
 
     // One atomic update: it only applies if the activity has started and is

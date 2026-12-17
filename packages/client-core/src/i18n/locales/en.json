@@ -106,7 +106,7 @@
       "reset": "Reset desktop preferences",
       "saveError": "Could not save preferences. Please try again.",
       "updateUnavailable": "Update checks are available in the installed desktop application.",
-      "updateMissing": "The update manifest is unavailable. A signed desktop release must be published before updates can be checked.",
+      "updateMissing": "No update is available for now.",
       "updateFailed": "Could not check for updates. Check your internet connection and try again.",
       "appearance": "Appearance",
       "sections": "Settings sections",
@@ -146,6 +146,7 @@
     },
     "country": "Cameroon",
     "selectOption": "Select...",
+    "noOptionMatch": "No results",
     "missingApi": {
       "title": "Portal setup is incomplete",
       "desc": "This version is missing the server address. Please contact your administrator."
@@ -476,7 +477,13 @@
       "whatsappCta": "Wish on WhatsApp",
       "you": "you",
       "communityFallback": "Youth Community",
-      "ageOn": "{{count}} years old on {{date}} 🎈"
+      "ageOn": "{{count}} years old on {{date}} 🎈",
+      "upcomingGreeting": "{{name}}'s birthday is on {{date}}",
+      "pastGreeting": "{{name}}'s birthday was on {{date}}",
+      "selfUpcomingGreeting": "Your birthday is on {{date}}",
+      "selfPastGreeting": "Your birthday was on {{date}}",
+      "upcomingQuote": "Remember to wish them a wonderful day when it comes!",
+      "pastQuote": "It's not too late to send them your wishes!"
     },
     "demographics": {
       "age": {
@@ -507,7 +514,7 @@
       "attendanceRate": "Attendance Rate",
       "attendanceRegular": "Regular participation",
       "audienceShare": "{{rate}}% of the audience",
-      "communityMembers": "Community Members",
+      "communityMembers": "Active members",
       "completedCount": "{{count}} completed",
       "guests": "guests",
       "jrTooltip": "Young Relays: {{count}}",
@@ -817,6 +824,10 @@
       "noMatches": "No matching members. The entered name will be reserved as a guest.",
       "memberSelected": "Selected member: {{name}}",
       "saveFailed": "Could not save the reservation. Please try again.",
+      "duplicateTitle": "Already reserved",
+      "duplicateMessage": "{{name}} already has a reservation. Remove it, or close this window to enter another name.",
+      "duplicateRemove": "Remove the reservation",
+      "duplicateRemoving": "Removing…",
       "saving": "Saving…",
       "save": "Save reservation"
     },
@@ -845,6 +856,7 @@
       "noPreview": "This file type ({{type}}) has no preview. Download it to open it."
     },
     "form": {
+      "reloadLatest": "Reload the latest version",
       "titlePlaceholder": "e.g. Monthly Coordination Meeting & Workshop",
       "hostTown": "Host Town Hub",
       "changeReason": "Documented Change Reason (Audit Log) *",
@@ -933,6 +945,8 @@
       "badge": "Guest"
     },
     "markAllPresent": "Mark all present",
+    "markShownPresent": "Mark the {{count}} shown present",
+    "clearShown": "Clear the {{count}} shown",
     "clearAll": "Clear all",
     "visitor": "Visitor",
     "markPresent": "Mark present",
@@ -975,6 +989,7 @@
       "filterAll": "All",
       "filterMale": "Male",
       "filterFemale": "Female",
+      "genderUnknown": "Gender not given",
       "sortNewest": "Newest",
       "sortOldest": "Oldest",
       "loading": "Loading submitted member entries...",
@@ -1092,14 +1107,14 @@
       "viewProfile": "View Profile",
       "editRecord": "Edit Profile",
       "manageAccess": "Manage Access",
-      "deactivateMember": "Deactivate",
+      "deactivateMember": "Delete permanently",
       "phone": "Phone",
       "directoryEmpty": "Community directory is empty",
       "directoryEmptyDesc": "No members registered in this hub yet.",
       "noFilterMatches": "No members match your filters",
       "noFilterMatchesDesc": "Try adjusting your search query or filters.",
-      "deactivateSubtitle": "Member deactivation confirmation",
-      "deactivating": "Deactivating..."
+      "deactivateSubtitle": "The member and their personal details will be deleted",
+      "deactivating": "Deleting..."
     },
     "modal": {
       "registerTitle": "Register New Community Member",
@@ -1135,10 +1150,15 @@
       "saveChanges": "Save Changes",
       "defaultMemberName": "Member",
       "emailPlaceholder": "member@example.com",
-      "errorImageSize": "Image size must be less than 5MB",
+      "errorImageSize": "Image size must be less than {{max}} MB",
       "errorFullNameRequired": "Full name is required.",
       "errorDobRequired": "Date of birth is required.",
-      "errorInvalidPhone": "Please enter a valid 9-digit Cameroonian telephone number.",
+      "errorGenderRequired": "Choose the gender (Male or Female).",
+      "errorInvalidPhone": "Please enter a valid Cameroonian number: 9 digits starting with 6 (mobile) or 2 (landline).",
+      "errorOwnPasswordRequired": "Enter your own password to confirm this change.",
+      "ownPasswordLabel": "Your password",
+      "ownPasswordPlaceholder": "Enter your own password",
+      "ownPasswordHint": "You are changing the phone or email of another coordinator. Confirm with your own password; the administrators and their previous contact will be told.",
       "preferredLanguage": "Preferred Language"
     },
     "detail": {
@@ -1228,7 +1248,9 @@
       "optional": "(Optional)",
       "reasonPlaceholder": "e.g. Relocated to Douala for university studies, professional employment, or family relocation...",
       "notice": "Transferring a member permanently associates them with the new regional hub, adjusts administrative visibility, and preserves an immutable audit record in their relocation registry.",
-      "confirmTransfer": "Confirm Hub Transfer"
+      "confirmTransfer": "Confirm Hub Transfer",
+      "searchMember": "Search by name or phone...",
+      "pcWarning": "{{name}} is the PC of their current hub. After the transfer, {{name}} becomes an ordinary member and is no longer a PC."
     },
     "actions": {
       "registerMember": "Register First Member"
@@ -1540,7 +1562,7 @@
     "typeFilters": {
       "ALL": "All",
       "PDF": "PDF",
-      "DOC": "Documents",
+      "TXT": "Text",
       "SHEET": "Sheets",
       "IMAGE": "Images"
     },

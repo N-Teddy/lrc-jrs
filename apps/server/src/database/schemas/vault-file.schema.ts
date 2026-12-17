@@ -22,12 +22,16 @@ export class VaultFile extends BaseDocument {
   @Prop({ type: String, index: true })
   folderId?: string;
 
-  /** Home town of the uploader. Decides who may open the file. */
+  /**
+   * Town of the folder it was put in, or of the uploader when that folder
+   * belongs to no town. Decides who may see the file.
+   */
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Town', required: true })
   townId: Types.ObjectId;
 
-  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', required: true })
-  uploadedBy: Types.ObjectId;
+  /** Missing on files recorded after the fact (backfill-vault-files). */
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User' })
+  uploadedBy?: Types.ObjectId;
 
   @Prop({ type: String })
   uploadedByName?: string;

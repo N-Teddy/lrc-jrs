@@ -1,11 +1,10 @@
 import { getFileExtension } from './report-files';
 
-export type FileKind = 'PDF' | 'DOC' | 'SHEET' | 'IMAGE' | 'OTHER';
+export type FileKind = 'PDF' | 'TXT' | 'SHEET' | 'IMAGE' | 'OTHER';
 
 const KIND_BY_EXTENSION: Record<string, FileKind> = {
   pdf: 'PDF',
-  doc: 'DOC',
-  docx: 'DOC',
+  txt: 'TXT',
   xls: 'SHEET',
   xlsx: 'SHEET',
   csv: 'SHEET',
@@ -20,5 +19,6 @@ const KIND_BY_EXTENSION: Record<string, FileKind> = {
 export function getFileKind(filename: string, mimeType?: string): FileKind {
   if (mimeType === 'application/pdf') return 'PDF';
   if (mimeType?.startsWith('image/')) return 'IMAGE';
+  if (mimeType === 'text/plain') return 'TXT';
   return KIND_BY_EXTENSION[getFileExtension(filename)] ?? 'OTHER';
 }

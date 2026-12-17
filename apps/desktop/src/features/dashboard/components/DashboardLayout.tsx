@@ -13,6 +13,7 @@ import { getDesktopPreferences } from '../../settings/preferences';
 import { SettingsModal } from '../../settings/SettingsModal';
 import { UpdateAvailableBanner } from '../../updater/UpdateAvailableBanner';
 import {
+  canOpenTab,
   type DashboardTabId,
   type Destination,
   destinationOf,
@@ -78,39 +79,66 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const closeWindow = () => setOpenWindow(null);
   const toggleSidebar = () => setIsSidebarCollapsed((previous) => !previous);
 
-  // Every visit gets its own number. It is the section's key, so going to the
-  // section that is already open takes it back to its start.
-  const [place, setPlace] = useState<Destination & { visit: number }>(() => ({
-    tab: getDesktopPreferences().startupPage,
-    visit: 0,
-  }));
-  const navigate = (destination: Destination) =>
-    setPlace((previous) => ({ ...destination, visit: previous.visit + 1 }));
+  // Every visit gets its own number. It is part of the section's key, so going
+  // to the section that is already open takes it back to its start.
+  // `townId` is the town the visit was made for.
+  const [place, setPlace] = useState<
+    Destination & { visit: number; townId?: string }
+  >(() => {
+    // A page saved before the role changed may no longer be allowed.
+    const startupPage = getDesktopPreferences().startupPage;
+    return {
+      tab: canOpenTab(user.role, startupPage) ? startupPage : 'dashboard',
+      visit: 0,
+    };
+  });
+  const navigate = (destination: Destination, townId = activeTown?.id) =>
+    setPlace((previous) => ({
+      ...destination,
+      townId,
+      visit: previous.visit + 1,
+    }));
   const openSection = (tab: DashboardTabId) => navigate({ tab });
 
   const openResource = (resource: NotificationResource) => {
     const { entityType, townId } = resource;
+    let targetTownId = activeTown?.id;
     if (townId && townId !== activeTown?.id) {
       const town = availableTowns.find(
         ({ id, code }) =>
           id === townId || code.toLowerCase() === townId.toLowerCase(),
       );
-      if (town) void setActiveTownId(town.id);
+      if (town) {
+        targetTownId = town.id;
+        void setActiveTownId(town.id);
+      }
     }
     if (entityType === 'INTAKE') {
       void queryClient.invalidateQueries({
         queryKey: queryKeys.registrationLinks.all,
       });
     }
-    navigate(destinationOf(resource));
+    navigate(destinationOf(resource), targetTownId);
   };
+
+  // After a change of town, the section opens fresh: the member or activity
+  // that was open belongs to the previous town. A visit made for the new town
+  // (a notification or a search result) keeps what it should open.
+  const activeTownId = activeTown?.id;
+  const isVisitForThisTown =
+    place.townId === undefined || place.townId === activeTownId;
+  const shownTab = canOpenTab(user.role, place.tab) ? place.tab : 'dashboard';
+  const shown: Destination = isVisitForThisTown
+    ? { ...place, tab: shownTab }
+    : { tab: shownTab };
+  const pageKey = `${activeTownId ?? 'no-town'}:${place.visit}`;
 
   return (
     <div className="min-h-screen w-full bg-surface text-on-surface">
       <Sidebar
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={toggleSidebar}
-        activeTab={place.tab}
+        activeTab={shownTab}
         onSelectTab={openSection}
         onOpenHubSwitcher={() => setOpenWindow('towns')}
         hasMultiTownAccess={hasMultiTownAccess}
@@ -126,9 +154,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         onNavigateToResource={openResource}
         onNavigateToSection={openSection}
         title={
-          place.tab === 'dashboard'
+          shownTab === 'dashboard'
             ? t('dashboard:overview')
-            : t(`navigation:${place.tab}`)
+            : t(`navigation:${shownTab}`)
         }
         hasUpdate={Boolean(updateVersion)}
         onOpenWhatsNew={onOpenWhatsNew}
@@ -149,7 +177,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           <ExternalTownNotice homeTownId={user.homeTownId} />
 
           <motion.div
-            key={place.visit}
+            key={pageKey}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{
@@ -165,23 +193,23 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 </div>
               }
             >
-              {place.tab === 'members' ? (
+              {shown.tab === 'members' ? (
                 <MembersFeature
-                  initialSubTab={place.memberSubTab}
-                  initialMemberId={place.memberId}
-                  initialMemberTab={place.memberTab}
-                  initialIntakeSearch={place.search}
+                  initialSubTab={shown.memberSubTab}
+                  initialMemberId={shown.memberId}
+                  initialMemberTab={shown.memberTab}
+                  initialIntakeSearch={shown.search}
                 />
-              ) : place.tab === 'activities' ? (
+              ) : shown.tab === 'activities' ? (
                 <ActivitiesFeature
-                  initialActivityId={place.activityId}
-                  initialTab={place.activityTab}
+                  initialActivityId={shown.activityId}
+                  initialTab={shown.activityTab}
                 />
-              ) : place.tab === 'reports' ? (
+              ) : shown.tab === 'reports' ? (
                 <DriveExplorerFeature />
-              ) : place.tab === 'transfers' ? (
-                <TransfersFeature initialSearch={place.search} />
-              ) : place.tab === 'notifications' ? (
+              ) : shown.tab === 'transfers' ? (
+                <TransfersFeature initialSearch={shown.search} />
+              ) : shown.tab === 'notifications' ? (
                 <NotificationsFeature onNavigateToResource={openResource} />
               ) : (
                 <DashboardOverview

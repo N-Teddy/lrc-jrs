@@ -460,6 +460,38 @@ test.describe('Activities — query (GET /activities*)', () => {
     );
   });
 
+  test('a member of an included town reads the activity and its attendance, but cannot change it', async ({
+    api,
+    activities,
+    auth,
+  }) => {
+    const ap = await loginAs(auth, 'ap');
+    const memberDla = await loginAs(auth, 'memberDla');
+    const dla = await requireTownByCode(api, 'DLA');
+    const yde = await requireTownByCode(api, 'YDE');
+    const shared = await createActivity(activities, ap.accessToken, 'YDE', {
+      title: 'E2E YDE With DLA',
+      hostTownId: yde.id,
+      includedTownIds: [dla.id],
+      ...inProgressDates(),
+    });
+
+    const detail = await expectSuccessResponse(
+      await activities.get(memberDla.accessToken, shared.id),
+    );
+    expect(detail.data.id).toBe(shared.id);
+    await expectSuccessResponse(
+      await activities.getAttendance(memberDla.accessToken, shared.id),
+    );
+    // Reading from an included town gives no right to manage the activity.
+    await expectAppError(
+      await activities.update(memberDla.accessToken, shared.id, {
+        notes: 'nope',
+      }),
+      { status: 403, errorCode: 'ERR_FORBIDDEN' },
+    );
+  });
+
   test('GET /activities/member/:memberId/history returns engagement analytics', async ({
     activities,
     auth,

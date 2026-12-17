@@ -28,6 +28,14 @@ export class AuthHelper {
     };
   }
 
+  /** One spelling per identifier: lower-case email or international digits. */
+  identifierKey(identifier: string): string {
+    const normalized = identifier.trim();
+    return normalized.includes('@')
+      ? normalized.toLowerCase()
+      : PhoneSanitizer.toInternationalDigits(normalized);
+  }
+
   userIdentifierFilter(identifier: string): QueryFilter<UserDocument> {
     const normalized = identifier.trim();
     return normalized.includes('@')

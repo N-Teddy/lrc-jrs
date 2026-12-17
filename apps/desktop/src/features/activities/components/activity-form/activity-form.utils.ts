@@ -25,10 +25,26 @@ function toPickerValue(value: Date): string {
   return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}T${pad(value.getHours())}:${pad(value.getMinutes())}`;
 }
 
-function todayAt(hour: number): string {
-  const date = new Date();
-  date.setHours(hour, 0, 0, 0);
-  return toPickerValue(date);
+const DEFAULT_SLOT_HOURS = 3;
+
+/**
+ * A new activity starts at the next full hour and lasts three hours. When that
+ * would run past midnight, it is tomorrow from 9:00 to 12:00 instead.
+ */
+export function defaultSlot(now = new Date()): { start: Date; end: Date } {
+  const start = new Date(now);
+  start.setHours(start.getHours() + 1, 0, 0, 0);
+  const end = new Date(start);
+  end.setHours(end.getHours() + DEFAULT_SLOT_HOURS);
+  if (end.getDate() === start.getDate() && start.getDate() === now.getDate()) {
+    return { start, end };
+  }
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setHours(9, 0, 0, 0);
+  const tomorrowEnd = new Date(tomorrow);
+  tomorrowEnd.setHours(9 + DEFAULT_SLOT_HOURS);
+  return { start: tomorrow, end: tomorrowEnd };
 }
 
 export function toActivityFormValues(
@@ -36,13 +52,14 @@ export function toActivityFormValues(
   defaultTownId: string,
 ): ActivityFormValues {
   if (!activity) {
+    const { start, end } = defaultSlot();
     return {
       title: '',
       activityType: ActivityType.MONTHLY_MEETING,
       townId: defaultTownId,
       includedTownIds: [],
-      startDate: todayAt(9),
-      endDate: todayAt(12),
+      startDate: toPickerValue(start),
+      endDate: toPickerValue(end),
     };
   }
   return {
@@ -117,7 +134,8 @@ export function getActivityFormError(
   if (isStartChanged && start < earliestActivityStart()) {
     return 'activities:form.errorStartTooOld';
   }
-  if (getEnd(values) < start) {
+  // An activity must end after it starts, not at the same moment.
+  if (getEnd(values) <= start) {
     return 'errors:ERR_ACTIVITY_END_DATE_BEFORE_START';
   }
   return null;

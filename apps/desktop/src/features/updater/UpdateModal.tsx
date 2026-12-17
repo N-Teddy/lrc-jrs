@@ -101,7 +101,7 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
     phase,
     availableUpdate,
     downloadProgress,
-    error,
+    errorKey,
     checkForUpdates,
     startUpdate,
     close,
@@ -248,12 +248,12 @@ export const UpdateModal: React.FC<UpdateModalProps> = ({ updater }) => {
           </div>
         )}
 
-        {error && (
+        {errorKey && (
           <p
             role="alert"
             className="rounded-md border border-error bg-error-container p-3 text-sm text-on-error-container"
           >
-            {error}
+            {t(errorKey)}
           </p>
         )}
       </div>

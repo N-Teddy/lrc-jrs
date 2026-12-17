@@ -9,6 +9,7 @@ import { CalendarBlank, XCircle } from '@phosphor-icons/react';
 import type React from 'react';
 import { useState } from 'react';
 import { ConfirmDestructiveDialog } from '../../../components/ConfirmDestructiveDialog';
+import { useSubmitOnce } from '../../../hooks/use-submit-once';
 import { formatDate } from '../../../shared/dates';
 import { ActivityFormModal } from '../components/ActivityFormModal';
 import {
@@ -23,6 +24,8 @@ export interface ActivityActions {
   edit: (activity: IActivity) => void;
   cancel: (activity: IActivity) => void;
   restore: (activity: IActivity) => void;
+  /** A restore is on its way: its buttons wait for it. */
+  isRestoring: boolean;
   remove: (activity: IActivity) => void;
 }
 
@@ -34,6 +37,7 @@ export function useActivityActions(options: {
   const { user } = useAuth();
   const updateActivity = useUpdateActivityMutation();
   const deleteActivity = useDeleteActivityMutation();
+  const restoring = useSubmitOnce();
   const [open, setOpen] = useState<{
     action: ActivityAction;
     activity: IActivity;
@@ -49,13 +53,20 @@ export function useActivityActions(options: {
       cancel: start('cancel'),
       remove: start('delete'),
       restore: (activity) =>
-        updateActivity.mutate({
-          id: activity.id,
-          dto: {
-            status: ActivityStatus.SCHEDULED,
-            changeReason: t('activities:detail.restoreReason'),
-          },
-        }),
+        void restoring
+          .run(() =>
+            updateActivity.mutateAsync({
+              id: activity.id,
+              dto: {
+                status: ActivityStatus.SCHEDULED,
+                changeReason: t('activities:detail.restoreReason'),
+              },
+            }),
+          )
+          .catch(() => {
+            // HttpService shows the error.
+          }),
+      isRestoring: restoring.isRunning,
     },
     dialogs: (
       <>

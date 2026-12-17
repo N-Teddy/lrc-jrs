@@ -1,7 +1,12 @@
-import { type IAttendanceMemberSummary, UserRole } from '@jrs/shared';
+import {
+  type IAttendanceItem,
+  type IAttendanceMemberSummary,
+  UserRole,
+} from '@jrs/shared';
 import { Types } from 'mongoose';
 import { refId } from '../../../core/utils/ref-id.util';
 import type { User } from '../../../database/schemas';
+import { APPROVED_MEMBER_FILTER } from '../../../shared/approved-member-filter';
 
 /** What `toAttendanceMember` needs: pass it as the `select` of a populate. */
 export const ATTENDANCE_MEMBER_FIELDS =
@@ -26,5 +31,25 @@ export function toAttendanceMember(
     role: member.role ?? UserRole.MEMBER,
     homeTownId: refId(member.homeTownId),
     avatarUrl: member.avatarUrl,
+  };
+}
+
+/** Who may be put on a roster: not erased, not waiting for review, not refused. */
+export const ELIGIBLE_ATTENDEE_FILTER = {
+  isAnonymized: { $ne: true },
+  ...APPROVED_MEMBER_FILTER,
+};
+
+/** A roster line as a reader who doesn't manage the activity sees it. */
+export function withoutContacts(item: IAttendanceItem): IAttendanceItem {
+  return {
+    ...item,
+    member: item.member && {
+      ...item.member,
+      phoneNumber: '',
+      email: undefined,
+      role: undefined,
+    },
+    guestInfo: item.guestInfo && { fullName: item.guestInfo.fullName },
   };
 }

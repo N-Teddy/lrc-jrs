@@ -6,7 +6,7 @@ import { Button } from '../../../../components/Button';
 import { DriveSortBy, ViewMode } from '../../../../constants/enums';
 import type { DriveExplorerState } from '../../hooks/use-drive-explorer';
 
-const FILE_KINDS = ['ALL', 'PDF', 'DOC', 'SHEET', 'IMAGE'] as const;
+const FILE_KINDS = ['ALL', 'PDF', 'TXT', 'SHEET', 'IMAGE'] as const;
 
 interface FilesToolbarProps {
   explorer: DriveExplorerState;
