@@ -71,7 +71,7 @@
     "@types/passport-jwt": "^4.0.1",
     "@types/supertest": "^7.0.0",
     "jest": "^30.0.0",
-    "oxlint": "^1.96.0",
+    "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2008",
     "prettier": "^3.10.3",
     "supertest": "^7.0.0",
