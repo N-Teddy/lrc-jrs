@@ -28,7 +28,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.1.0",
     "react-loading-skeleton": "^3.5.0",
-    "react-simple-maps": "^5.0.5"
+    "react-simple-maps": "^5.1.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
